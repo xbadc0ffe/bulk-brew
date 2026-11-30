@@ -1,8 +1,8 @@
 {
   "schema": 2,
-  "version": "2026-11-23",
-  "url": "https://github.com/xbadc0ffe/bulk-brew/releases/download/data-2026-11-23/cards.v2.json.gz",
-  "sha256": "4536438329204ba656d24fca8047f9d2b19ae63afa901642d649f09c8fc266c0",
-  "bytes": 5618795,
+  "version": "2026-11-30",
+  "url": "https://github.com/xbadc0ffe/bulk-brew/releases/download/data-2026-11-30/cards.v2.json.gz",
+  "sha256": "7d0c70b1932c75e2ccf982fec6dfa92b9c2cbd070e886e75e6714ecbce446951",
+  "bytes": 5622376,
   "cardCount": 34236
 }
