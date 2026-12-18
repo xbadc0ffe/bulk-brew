@@ -68,7 +68,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 ## Reader misreads
 
-- Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves).
+- Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves). Making every tribe payoff need other members also takes 866 lords off the off-plan gate's bodies, where a lord that pumps only itself is rightly a plain creature; it needs a payoff count read apart from the bodies reading (no eval deck moved).
 - Cards that make one creature every type are no tribe setup: Amorphous Axe, Runed Stalactite, Arachnoform, and Maskwood Nexus's static ability.
 - Lands: animate conditions are missed, so Frostwalk Bastion (snow), Cavernous Maw (three other Caves), and Inkmoth Nexus (infect) count as creature lands for every shape.
 - Lands: typal or colorless abilities read with no need: Swarmyard, Tomb of the Spirit Dragon, and Minas Morgul, Dark Fortress (makes a Wraith).
