@@ -68,7 +68,7 @@ export function BackButton({ label, onClick }: { label: string; onClick(): void 
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-[0.875rem] font-semibold text-ink hover:bg-surface-2"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-[0.875rem] font-semibold text-ink hover:bg-surface-2 pointer-coarse:min-h-11"
     >
       <span aria-hidden className="text-[1rem] leading-none">
         ‹

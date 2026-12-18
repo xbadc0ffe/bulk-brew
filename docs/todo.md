@@ -6,9 +6,8 @@ Ranked within each group. The current work is at the top. One line per item. Fin
 
 The iOS app comes first: `docs/ios.md` is the brief for it, written for a session on the Mac. The phone items below wait until it runs on the phone.
 
-One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, the deck view, Decks, and the dialogs as sheets.
+One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, the deck view, Decks, the dialogs as sheets, and 44 px controls.
 
-- Phone: Toggle, Stepper, and Segmented are 24 to 34 px tall (`packages/ui/src/components/controls.tsx`); raise them to 44 px on touch screens, as buttons and fields are.
 - Phone: Settings, Import, and the Build form are the desktop layout squeezed; the Build page's 340 px archetype menu (`BuildScreen.tsx`) scrolls sideways under 360 px.
 - Phone: hover-only cues (the rename pencil, the reason Pair with is disabled in `DecksScreen.tsx`) need a touch equivalent.
 - Phone: the sheet's drag and the 16 px fields are checked only in an emulated browser; try them on a real iPhone.

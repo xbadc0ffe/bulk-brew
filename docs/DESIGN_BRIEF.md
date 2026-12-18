@@ -53,7 +53,7 @@ Below 768 px the web app keeps its colors and type and changes shape. Everything
 - Deck options: tighter cards with a larger name, a smaller color wheel and curve, and card types and roles as two columns of names and counts.
 - Deck view: one scrolling page. The name and details are centered and scroll away; card types and roles come first, then the cards, then the details. The actions (Accept, Back, Export, and a saved deck's) stay in a bar at the bottom.
 - Decks: the count; one toolbar row with search, a Filters button (colors, size, archetype) that carries the number of filters on, and a Sort button; then the decks as rows of two lines (colors and name, then size, archetype, date, and the "Cards in bulk list" badge). A tap on a row opens the deck, where its bar has Export, Remove, Accept, and Pair with, and the name renames it. Pair packets keeps Back and Merge in a bar at the bottom.
-- Buttons and fields are at least 44 px tall on touch screens, fields use 16 px text so iOS does not zoom, and safe-area insets keep the tabs and sheets clear of the notch and home bar.
+- Buttons, fields, switches, steppers, segmented choices, and menu items are at least 44 px tall on touch screens, fields use 16 px text so iOS does not zoom, and safe-area insets keep the tabs and sheets clear of the notch and home bar.
 - About shows the maker's logo beside the name at every width, and no app icon.
 - Not done yet: Settings, Import, and the Build form are the desktop layout squeezed.
 

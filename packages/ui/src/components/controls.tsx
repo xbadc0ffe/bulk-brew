@@ -4,6 +4,9 @@ import { curveBuckets, type Viability } from '../data/analysis.ts';
 
 export type Variant = 'desktop' | 'phone';
 
+/** At least 44px tall on touch screens, as `ui` buttons and fields are. */
+const TOUCH_HEIGHT = 'pointer-coarse:min-h-11';
+
 export interface SegmentOption<T extends string | number> {
   id: T;
   label: ReactNode;
@@ -27,11 +30,13 @@ export function Segmented<T extends string | number>(props: {
   const outer = phone ? 'rounded-lg' : 'rounded-md';
   const seg = phone
     ? 'flex-1 py-2 text-[0.8125rem]'
-    : compact
-      ? 'px-2.5 py-[3px] text-[0.75rem]'
-      : full
-        ? 'flex-1 py-2 text-[0.8125rem]'
-        : 'px-3 py-1.5 text-[0.78125rem]';
+    : `${TOUCH_HEIGHT} ${
+        compact
+          ? 'px-2.5 py-[3px] text-[0.75rem]'
+          : full
+            ? 'flex-1 py-2 text-[0.8125rem]'
+            : 'px-3 py-1.5 text-[0.78125rem]'
+      }`;
   return (
     <div
       role="group"
@@ -70,7 +75,11 @@ export function Toggle(props: {
   const { checked, onChange, label, variant = 'desktop', disabled } = props;
   const phone = variant === 'phone';
   // The desktop switch overhangs its row by 4px top and bottom, so rows keep their height.
-  const track = phone ? 'h-6 w-10 rounded-full' : '-my-1 h-[26px] w-[46px] rounded-[13px]';
+  // On a touch screen the button grows to 44px around the same track.
+  const button = phone
+    ? 'rounded-full'
+    : `-my-1 rounded-[13px] ${TOUCH_HEIGHT} pointer-coarse:my-0`;
+  const track = phone ? 'h-6 w-10 rounded-full' : 'h-[26px] w-[46px] rounded-[13px]';
   const knob = phone ? 'size-5' : 'size-[22px]';
   const shift = phone ? 'translate-x-4' : 'translate-x-5';
   return (
@@ -81,11 +90,13 @@ export function Toggle(props: {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative shrink-0 ${track} ${checked ? 'bg-ink' : 'bg-line-strong'} disabled:opacity-50`}
+      className={`flex shrink-0 items-center ${button} disabled:opacity-50`}
     >
-      <span
-        className={`absolute top-1/2 left-0.5 -translate-y-1/2 rounded-full bg-surface transition-transform ${knob} ${checked ? shift : ''}`}
-      />
+      <span className={`relative ${track} ${checked ? 'bg-ink' : 'bg-line-strong'}`}>
+        <span
+          className={`absolute top-1/2 left-0.5 -translate-y-1/2 rounded-full bg-surface transition-transform ${knob} ${checked ? shift : ''}`}
+        />
+      </span>
     </button>
   );
 }
@@ -104,7 +115,7 @@ export function Stepper(props: {
   const phone = variant === 'phone';
   const btn = phone
     ? 'min-h-11 min-w-11 text-[1rem] text-fg-1 active:bg-surface-2'
-    : 'px-2.5 py-[3px] text-[0.875rem] text-fg-1 hover:bg-surface-2';
+    : `${TOUCH_HEIGHT} pointer-coarse:min-w-11 px-2.5 py-[3px] text-[0.875rem] text-fg-1 hover:bg-surface-2`;
   return (
     <div
       role="group"
@@ -122,7 +133,7 @@ export function Stepper(props: {
       </button>
       <output
         aria-live="polite"
-        className={`flex items-center justify-center border-x border-line-strong font-mono text-ink tabular-nums ${phone ? 'min-w-11 text-[0.875rem]' : 'min-w-9 px-2 text-[0.8125rem]'}`}
+        className={`flex items-center justify-center border-x border-line-strong font-mono text-ink tabular-nums ${phone ? 'min-w-11 text-[0.875rem]' : 'min-w-9 px-2 text-[0.8125rem] pointer-coarse:min-w-11'}`}
       >
         {value}
       </output>
@@ -328,7 +339,7 @@ export function MenuItem({ children, onSelect }: { children: ReactNode; onSelect
     <button
       type="button"
       onClick={onSelect}
-      className="rounded px-2.5 py-1.5 text-left text-[0.8125rem] whitespace-nowrap text-ink hover:bg-surface-2"
+      className={`${TOUCH_HEIGHT} rounded px-2.5 py-1.5 text-left text-[0.8125rem] whitespace-nowrap text-ink hover:bg-surface-2`}
     >
       {children}
     </button>
@@ -402,7 +413,7 @@ export function MenuCheck({
       aria-checked={checked}
       aria-disabled={disabled || undefined}
       onClick={disabled ? undefined : onToggle}
-      className={`flex items-center gap-2 rounded px-2.5 py-1.5 text-left text-[0.8125rem] whitespace-nowrap text-ink ${disabled ? 'cursor-default opacity-60' : 'hover:bg-surface-2'}`}
+      className={`${TOUCH_HEIGHT} flex items-center gap-2 rounded px-2.5 py-1.5 text-left text-[0.8125rem] whitespace-nowrap text-ink ${disabled ? 'cursor-default opacity-60' : 'hover:bg-surface-2'}`}
     >
       <span
         aria-hidden
