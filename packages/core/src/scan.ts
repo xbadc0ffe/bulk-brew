@@ -126,24 +126,19 @@ function reportSynergy(
 
 function reportComposition(
   a: Archetype,
-  cands: Candidate[],
   config: BulkBrewConfig,
   template: DeckTemplate,
   spells: number,
   spellSlots: number,
   possible: boolean,
-  supply: DeckSupply,
+  roleCopies: (roleId: string) => number,
 ): ArchetypeReport {
   const quotas = effectiveQuotas(template, a);
   const notes: string[] = [];
   let margin = ratio(spells, spellSlots) - 1;
   for (const [roleId, q] of Object.entries(quotas)) {
     if (q.min <= 0) continue;
-    // A role counts only on cards that could earn it with what the pool supplies.
-    const have = countCopies(
-      cands,
-      (c) => c.facts.roles.includes(roleId) && creditEarned(c.facts.card, roleId, supply, config),
-    );
+    const have = roleCopies(roleId);
     const role = config.roles.roles.find((r) => r.id === roleId);
     const label = (role?.label ?? roleId).toLowerCase();
     if (have < q.min) notes.push(`needs ${q.min - have} more ${label}`);
@@ -394,11 +389,24 @@ export function scanCandidates(
   // The theme rules' view, as the grow builder counts the pool; the old fields stay as they were.
   // Under a commander, its named tribes get the same view (leadTribes).
   const rules = growViability(cands, config, size, commander, colors, supply);
+  // A role counts only on cards that could earn it with what the pool supplies; each once.
+  const counted = new Map<string, number>();
+  const roleCopies = (roleId: string) => {
+    let n = counted.get(roleId);
+    if (n === undefined) {
+      n = countCopies(
+        cands,
+        (c) => c.facts.roles.includes(roleId) && creditEarned(c.facts.card, roleId, supply, config),
+      );
+      counted.set(roleId, n);
+    }
+    return n;
+  };
   const archetypes = config.archetypes.archetypes.map((a) => {
     const report =
       a.kind === 'synergy'
         ? reportSynergy(a, config, cands, template, colors, possible)
-        : reportComposition(a, cands, config, template, spells, spellSlots, possible, supply);
+        : reportComposition(a, config, template, spells, spellSlots, possible, roleCopies);
     const view = rules && rulesView(a, rules[a.id], possible, size);
     if (view) report.rules = view;
     return report;
@@ -419,6 +427,11 @@ export function scanCandidates(
     minSpells,
     possible,
     archetypes,
+    roles: Object.fromEntries(
+      Object.entries(template.roles)
+        .filter(([, q]) => q.min > 0)
+        .map(([roleId]) => [roleId, roleCopies(roleId)]),
+    ),
     tribes,
     ...(leadTribes ? { leadTribes } : {}),
     notes,

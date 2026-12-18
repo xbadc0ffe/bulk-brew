@@ -13,6 +13,8 @@ const BASE = new URL('./', self.location.href).pathname;
 const INDEX = `${BASE}index.html`;
 // Replaced at build time by the Vite plugin in vite.config.ts.
 const ASSETS = /* @assets */ [];
+// The build this worker came with; the page asks for it to tell a newer deploy (BUILD_QUESTION).
+const BUILD = /* @build */ '';
 const SHELL = [
   BASE,
   INDEX,
@@ -102,6 +104,11 @@ async function staleWhileRevalidate(event, cacheName) {
   event.waitUntil(refresh);
   return cached || (await refresh) || Response.error();
 }
+
+// A page that sees a new worker take over asks which build it serves, to offer a reload.
+self.addEventListener('message', (event) => {
+  if (event.data === 'build?' && event.ports[0]) event.ports[0].postMessage(BUILD);
+});
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;

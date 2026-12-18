@@ -2,6 +2,18 @@
 // page inert, and what the phone's Back gesture or button does while a sheet is open.
 
 let inertHolds = 0;
+const overlayListeners = new Set<() => void>();
+
+/** Whether a sheet or dialog is open, for parts of the page that wait until none is. */
+export function overlayOpen(): boolean {
+  return inertHolds > 0;
+}
+
+/** Calls back when the first sheet or dialog opens and when the last one closes. */
+export function subscribeOverlay(listener: () => void): () => void {
+  overlayListeners.add(listener);
+  return () => overlayListeners.delete(listener);
+}
 
 /** Make the page behind inert until the returned release is called; holds stack. */
 export function holdInert(): () => void {
@@ -9,12 +21,16 @@ export function holdInert(): () => void {
   const root = document.getElementById('root');
   inertHolds++;
   root?.setAttribute('inert', '');
+  if (inertHolds === 1) for (const l of overlayListeners) l();
   let held = true;
   return () => {
     if (!held) return;
     held = false;
     inertHolds--;
-    if (inertHolds === 0) root?.removeAttribute('inert');
+    if (inertHolds === 0) {
+      root?.removeAttribute('inert');
+      for (const l of overlayListeners) l();
+    }
   };
 }
 

@@ -1,5 +1,7 @@
 import {
+  colorsLabel,
   FLOOR_WORDS,
+  templateFor,
   type ArchetypeReport,
   type BulkBrewConfig,
   type Color,
@@ -103,6 +105,31 @@ export function viabilityDetail(
 /** The scan's own reason a size cannot be built, without the aside in parentheses. */
 export function scanShortfall(scan: ScanReport): string | undefined {
   return scan.notes.find((n) => NEEDS.test(n))?.replace(/\s*\(.*\)$/, '');
+}
+
+/** The role the Build form names before building when the picked colors are short of it. */
+const INTERACTION = 'cheapInteraction';
+
+/**
+ * A hint for the Build form: the picked colors' cards hold fewer cheap
+ * interaction copies than the size's template asks at least, counted as the
+ * scan counts the plain shapes' roles. Undefined when they hold enough or
+ * the size cannot be built. Only the screen reads it; no deck changes.
+ */
+export function interactionHint(scan: ScanReport, config: BulkBrewConfig): string | undefined {
+  if (!scan.possible) return undefined;
+  const min = templateFor(config, scan.size).roles[INTERACTION]?.min ?? 0;
+  const have = scan.roles[INTERACTION] ?? 0;
+  if (have >= min) return undefined;
+  const match = config.roles.roles.find((r) => r.id === INTERACTION)?.match ?? [];
+  const maxMv = Math.max(...match.map((m) => m.maxMv ?? Infinity));
+  const cheap = Number.isFinite(maxMv) ? ` for ${maxMv} mana or less` : '';
+  const name = colorsLabel(scan.colors);
+  const head =
+    have === 0
+      ? `No cheap interaction in ${name}: your bulk list has no tricks or answers${cheap}`
+      : `Little cheap interaction in ${name}: your bulk list has ${have} ${have === 1 ? 'trick or answer' : 'tricks or answers'}${cheap}`;
+  return `${head}, and a ${scan.size}-card deck wants at least ${min}.`;
 }
 
 /** A style offered in the Build page's archetype pickers. */

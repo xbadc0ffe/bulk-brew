@@ -20,6 +20,7 @@ export {
 } from './components/controls.tsx';
 export {
   curveBuckets,
+  interactionHint,
   primaryLacks,
   scanShortfall,
   styleChoicesFrom,
@@ -195,4 +196,6 @@ export { CardDetail, type CardDetailProps } from './components/CardDetail.tsx';
 export { ReplaceDialog } from './components/ReplaceDialog.tsx';
 export { ErrorBoundary } from './components/ErrorBoundary.tsx';
 export { Sheet, type SheetProps } from './components/Sheet.tsx';
+export { overlayOpen, subscribeOverlay } from './components/overlay.ts';
+export { appUpdate, BUILD_QUESTION, showUpdateNotice, type UpdateEnv } from './data/appUpdate.ts';
 export { STORAGE_KEYS } from './storage/keys.ts';

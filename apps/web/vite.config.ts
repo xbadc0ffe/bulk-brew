@@ -5,9 +5,13 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+// One id per build: the app reads it as __BUILD_ID__ and the service worker as BUILD.
+const BUILD_ID = Date.now().toString(36);
+
 /**
  * Writes the emitted asset paths into the service worker, so its install step
- * caches the whole app shell and the app opens offline after one visit.
+ * caches the whole app shell and the app opens offline after one visit, and
+ * the build id, so a page can tell a newer deploy's worker from its own.
  */
 function serviceWorkerAssets(): Plugin {
   let base = '/';
@@ -30,8 +34,13 @@ function serviceWorkerAssets(): Plugin {
       if (!existsSync(file)) return;
       const source = readFileSync(file, 'utf8');
       const marker = '/* @assets */ []';
+      const build = "/* @build */ ''";
       if (!source.includes(marker)) throw new Error('sw.js is missing the @assets marker');
-      writeFileSync(file, source.replace(marker, JSON.stringify(assets)));
+      if (!source.includes(build)) throw new Error('sw.js is missing the @build marker');
+      writeFileSync(
+        file,
+        source.replace(marker, JSON.stringify(assets)).replace(build, JSON.stringify(BUILD_ID)),
+      );
     },
   };
 }
@@ -95,7 +104,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorkerAssets(), packManifest()],
   define: {
     // A new id per build gives the service worker a fresh shell cache.
-    __BUILD_ID__: JSON.stringify(Date.now().toString(36)),
+    __BUILD_ID__: JSON.stringify(BUILD_ID),
   },
   server: { port: 5173 },
 });
