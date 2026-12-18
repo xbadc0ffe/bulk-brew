@@ -5,6 +5,7 @@
 import {
   COLORS,
   commanderCopies,
+  countTheme,
   curveProfileFor,
   curveTargets,
   effectiveCurveProfile,
@@ -16,13 +17,16 @@ import {
   manaCostsOf,
   maxCopiesFor,
   templateFor,
+  themeStyleOf,
   unsupportedCards,
   type BulkBrewConfig,
   type CardIndex,
   type CardRecord,
   type Color,
   type Deck,
+  type FloorCount,
   type Settings,
+  type ThemeSize,
 } from '@bulk-brew/core';
 
 export interface RoleMetric {
@@ -69,6 +73,14 @@ export interface DeckMetrics {
   score?: number;
   /** Spell copies the deck does not support: a drawback it does not meet, no credit earned, or a reason not earned. */
   unsupported: number;
+  /**
+   * Whether the deck misses the theme floors of its own style at its size, counted from its
+   * cards with the theme rules (`countTheme`, as review:check counts); false for a style with
+   * no floors there. Absent in results recorded before it existed.
+   */
+  themeShort?: boolean;
+  /** The floors missed, for the alternative that missed the fewest; present when short. */
+  themeShortBy?: FloorCount[];
   castable: boolean;
   /** Names of spells whose pips cannot be paid with basics of the deck color. */
   offenders: string[];
@@ -109,6 +121,28 @@ export function castableIn(card: CardRecord, color: Color): boolean {
 function round(n: number, places = 3): number {
   const f = 10 ** places;
   return Math.round(n * f) / f;
+}
+
+/** The floors of the deck's own style it misses, every card and basic counted; [] when met or none. */
+export function themeFloorsMissed(
+  deck: Deck,
+  index: CardIndex,
+  config: BulkBrewConfig,
+): FloorCount[] {
+  const style = themeStyleOf(config, deck.archetype);
+  if (!style) return [];
+  const cards: { card: CardRecord; qty: number }[] = [];
+  for (const dc of deck.cards) {
+    const card = index.get(dc.cardId);
+    if (card) cards.push({ card, qty: dc.qty });
+  }
+  for (const c of COLORS) {
+    const qty = deck.basics[c] ?? 0;
+    const card = qty > 0 ? index.find(config.landRules.basics.names[c]) : undefined;
+    if (card) cards.push({ card, qty });
+  }
+  const check = countTheme(cards, style, deck.size as ThemeSize).minimums;
+  return check && !check.met ? check.short : [];
 }
 
 export function deckMetrics(
@@ -212,6 +246,7 @@ export function deckMetrics(
     synergyPairs += pairs;
     weighted += rule.weight * pairs;
   }
+  const themeShortBy = themeFloorsMissed(deck, index, config);
 
   return {
     total,
@@ -241,6 +276,8 @@ export function deckMetrics(
     strength: round(spells > 0 ? strengthTotal / spells : 0, 2),
     ...(deck.explanation?.score ? { score: deck.explanation.score.total } : {}),
     unsupported: unsupportedCards(deck, index, config).reduce((n, u) => n + u.qty, 0),
+    themeShort: themeShortBy.length > 0,
+    ...(themeShortBy.length ? { themeShortBy } : {}),
     castable: offenders.length === 0,
     offenders,
   };

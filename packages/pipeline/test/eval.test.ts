@@ -265,10 +265,20 @@ describe('deckMetrics', () => {
     expect(asAggro.castable).toBe(true);
     expect(asAggro.colorLegal).toBe(true);
   });
+
+  it("counts a deck short of its own style's theme floors, and a plain shape never", () => {
+    // Vanilla creatures hold no Tokens setup or payoff, so a Tokens packet misses its floors.
+    expect(m.themeShort).toBe(false);
+    expect(m.themeShortBy).toBeUndefined();
+    const tokens = deckMetrics({ ...midrange, archetype: 'tokens' }, index, CONFIG, SETTINGS);
+    expect(tokens.themeShort).toBe(true);
+    expect(tokens.themeShortBy?.length).toBeGreaterThan(0);
+    expect(tokens.themeShortBy!.every((f) => f.have < f.need)).toBe(true);
+  });
 });
 
 describe('eval summaries', () => {
-  const run = (unsupported?: number): DeckRun => ({
+  const run = (unsupported?: number, archetype = 'midrange'): DeckRun => ({
     pool: 'p',
     size: 60,
     color: 'W',
@@ -277,7 +287,7 @@ describe('eval summaries', () => {
     ms: 1,
     metrics: {
       ...deckMetrics(
-        deck({ cards: [{ cardId: 'one', qty: 12, why: 'Filler' }] }),
+        deck({ cards: [{ cardId: 'one', qty: 12, why: 'Filler' }], archetype }),
         index,
         CONFIG,
         SETTINGS,
@@ -294,6 +304,13 @@ describe('eval summaries', () => {
     const old = run();
     delete (old.metrics as Partial<DeckMetrics>).unsupported;
     expect(summarize([old], []).unsupported).toBeUndefined();
+    delete old.metrics!.themeShort;
+    expect(summarize([old, run()], []).themeShort).toBeUndefined();
+  });
+
+  it('counts the decks short of their own theme floors', () => {
+    expect(summarize([run(0, 'tokens'), run(0), run(0, 'tokens')], []).themeShort).toBe(2);
+    expect(summarize([run(0)], []).themeShort).toBe(0);
   });
 
   it('shows a metric with no earlier value without a verdict', () => {

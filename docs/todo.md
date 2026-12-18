@@ -58,7 +58,7 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 ## Measurement gaps
 
 - Best fit is a plain shape about 90% of the time (Midrange by the tie rule) and no measure tells plain decks apart; a panel should judge whether `picker.themeMargin` and `picker.richnessZ` are right.
-- `npm run eval`'s synergyPairs, synergyDensity, and filler are classic deck score measures; replace them with grow measures and add one for decks that miss their own theme floors.
+- `npm run eval`'s synergyPairs, synergyDensity, and filler are classic deck score measures; replace them with grow measures.
 - `corpus:eval` reads the classic deck score (`explanation.score`), so its score and "ref ahead" columns are empty for grow decks.
 - `corpus:eval`'s style-mix blockers apply the mechanical rule from before 2026-11-11; align them with the owner rule or label them diagnostics.
 - Two panels exist with two rubrics and packet formats (`corpus:panel`, and `review:packets` with `review:collate`); pick one.

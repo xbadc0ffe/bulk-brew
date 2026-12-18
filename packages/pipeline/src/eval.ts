@@ -88,6 +88,8 @@ export interface Summary {
   score?: number;
   /** Unsupported spell copies per deck; absent in results recorded before the card needs reader. */
   unsupported?: number;
+  /** Decks short of their own style's theme floors; absent in results recorded before the count. */
+  themeShort?: number;
   uncastable: number;
   sizeErrors: number;
   ms: number;
@@ -166,6 +168,9 @@ export function summarize(runs: DeckRun[], skips: Skip[]): Summary {
     ...(n > 0 && built.every((r) => r.metrics!.unsupported !== undefined)
       ? { unsupported: avg((m) => m.unsupported) }
       : {}),
+    ...(n > 0 && built.every((r) => r.metrics!.themeShort !== undefined)
+      ? { themeShort: built.filter((r) => r.metrics!.themeShort).length }
+      : {}),
     uncastable: built.filter((r) => !r.metrics!.castable).length,
     sizeErrors: built.filter((r) => hasSizeError(r.metrics!)).length,
     ms: n === 0 ? 0 : Math.round(built.reduce((s, r) => s + r.ms, 0) / n),
@@ -186,12 +191,12 @@ function loadPool(files: string[], index: CardIndex): { pool: Pool; unresolved: 
 }
 
 function row(name: string, s: Summary): string {
-  return `| ${name} | ${s.decks} | ${s.failures} | ${s.skipped} | ${s.lands} | ${s.averageMv} | ${s.curveDeviation} | ${s.rolesBelowMin} | ${s.synergyDensity} | ${s.filler} | ${s.strength ?? '-'} | ${s.score ?? '-'} | ${s.unsupported ?? '-'} | ${s.uncastable} | ${s.sizeErrors} | ${s.ms} |`;
+  return `| ${name} | ${s.decks} | ${s.failures} | ${s.skipped} | ${s.lands} | ${s.averageMv} | ${s.curveDeviation} | ${s.rolesBelowMin} | ${s.synergyDensity} | ${s.filler} | ${s.strength ?? '-'} | ${s.score ?? '-'} | ${s.unsupported ?? '-'} | ${s.themeShort ?? '-'} | ${s.uncastable} | ${s.sizeErrors} | ${s.ms} |`;
 }
 
 const HEADER = [
-  '| rows | decks | fail | skip | lands | avg mv | curve dev | roles < min | synergy | filler | strength | score | unsupported | uncastable | size errors | ms |',
-  '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  '| rows | decks | fail | skip | lands | avg mv | curve dev | roles < min | synergy | filler | strength | score | unsupported | theme short | uncastable | size errors | ms |',
+  '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
 ].join('\n');
 
 /** Latest earlier full run in a folder with the same styles and colors, by runAt. */
@@ -303,6 +308,8 @@ function printDeltas(previous: Results, current: Results, from: string): void {
     }
     if (after.unsupported !== undefined)
       console.log(deltaLine('unsupported', before.unsupported, after.unsupported, 'lower'));
+    if (after.themeShort !== undefined)
+      console.log(deltaLine('theme short', before.themeShort, after.themeShort, 'lower'));
     // Timings vary with the machine, so they are shown without a verdict.
     console.log(deltaLine('build ms', before.ms, after.ms, 'none'));
   }
@@ -559,6 +566,17 @@ function main(): number {
         .filter(Boolean)
         .join('; ');
       console.log(`  ${r.pool} ${r.size} ${r.color} ${r.commander ?? r.style}: ${why}`);
+    }
+  }
+
+  const short = runs.filter((r) => r.metrics?.themeShort);
+  if (short.length) {
+    console.log('\ndecks short of their own theme floors:');
+    for (const r of short) {
+      const by = (r.metrics!.themeShortBy ?? []).map((f) => `${f.floor} ${f.have} of ${f.need}`);
+      console.log(
+        `  ${r.pool} ${r.size} ${r.color} ${r.commander ?? r.style} (${r.archetype}): ${by.join(', ')}`,
+      );
     }
   }
 
