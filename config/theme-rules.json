@@ -1,5 +1,5 @@
 {
-  "version": "10",
+  "version": "11",
   "styles": {
     "tokens": {
       "resource": "creature tokens that stay on the battlefield, counted in bodies",
@@ -2915,6 +2915,11 @@
         "weight": 1,
         "text": "\\bcreates? [^.\\n]*\\bcreature tokens? with changeling\\b",
         "notText": "\\b(?:its|their) controller creates?\\b"
+      },
+      {
+        "job": "makes a creature every creature type",
+        "weight": 1,
+        "text": "\\b(?:equipped|enchanted) creature [^.\\n]*\\bis every creature type\\b"
       }
     ],
     "payoff": [

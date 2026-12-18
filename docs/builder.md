@@ -54,7 +54,7 @@ Meeting the floors gave a decent deck of the style only 40% to 60% of the time, 
 
 ## Theme rules
 
-`config/theme-rules.json` (rules version 9) holds, for 18 themed styles, setup and payoff jobs read from oracle text with reminder text removed, type lines, tags, keywords, mana value, and power, with weights, exclusions, and floors per size, plus one tribe style per creature type.
+`config/theme-rules.json` (rules version 11) holds, for 18 themed styles, setup and payoff jobs read from oracle text with reminder text removed, type lines, tags, keywords, mana value, and power, with weights, exclusions, and floors per size, plus one tribe style per creature type.
 
 ### Counting
 
@@ -113,7 +113,7 @@ Floors at 60: S setup units, Sw setup weight, R repeatable copies, P payoff unit
 
 **Energy** (S 8, R 3, P 8, Pw 12). About one maker per sink, since most sinks bring their first 2 or 3 energy; 9 makers show one in 89% of games. 108 of 141 energy cards make and spend, so each gets one job in a set order (get trigger, multiplier, variable spend, sink, maker). Pw 12 with P 8 asks for at least four repeatable sinks.
 
-**Tribes** (100 only: S 20, P 10). The floors stand in for the classic builder's 28 members and 4 payoffs, with each card counted once and payoffs at the Tokens and Artifacts level. Setup: creatures of the type, changelings (CR 702.73a), creatures whose own text makes them every type, and makers of creature tokens of the type or with changeling. A payoff needs the type's Tagger tag and text that names the type, not as "non-Elf" or only in a token: lords 2, other rewards 1. A lord of the type counts once, as a payoff, and supplies the others (`payoffSupplies`). "Time Lord" stays whole.
+**Tribes** (100 only: S 20, P 10). The floors stand in for the classic builder's 28 members and 4 payoffs, with each card counted once and payoffs at the Tokens and Artifacts level. Setup: creatures of the type, changelings (CR 702.73a), creatures whose own text makes them every type, Equipment and Auras that make their creature every type (one member each), and makers of creature tokens of the type or with changeling. A payoff needs the type's Tagger tag and text that names the type, not as "non-Elf" or only in a token: lords 2, other rewards 1. A lord of the type counts once, as a payoff, and supplies the others (`payoffSupplies`). "Time Lord" stays whole.
 
 **Plain shapes** have no rules: a plain deck with a working curve, enough interaction, and a way to win is decent.
 

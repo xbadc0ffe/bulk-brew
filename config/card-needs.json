@@ -1559,6 +1559,10 @@
         "supplies": ["lifegain"]
       },
       {
+        "re": "\\b(?:equipped|enchanted) creature [^.]*\\bis every creature type\\b",
+        "supplies": ["tribe:*"]
+      },
+      {
         "re": "\\b(?:you )?lose (?:\\w+ |that much |half your )?life\\b|\\bpay (?:\\w+) life\\b|\\bdeals? (?:\\w+ )?damage to you\\b",
         "supplies": ["lifeloss"]
       },

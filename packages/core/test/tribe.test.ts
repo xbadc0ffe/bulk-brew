@@ -151,6 +151,20 @@ describe('the tribe rules', () => {
       expect(cardSupply(more(name), CONFIG, 100)).toContain('tribe:*');
   });
 
+  it('count an Equipment or Aura that makes its creature every creature type as one member', () => {
+    const more = (name: string) => MORE_CARDS.find((c) => c.name === name)!;
+    for (const name of ['Amorphous Axe', 'Arachnoform']) {
+      for (const type of ['Elf', 'Time Lord']) {
+        expect(matchCard(more(name), themeStyleOf(CONFIG, `tribal:${type}`)!, 100)).toMatchObject({
+          as: 'setup',
+          job: 'makes a creature every creature type',
+          weight: 1,
+        });
+      }
+      expect(cardSupply(more(name), CONFIG, 100)).toContain('tribe:*');
+    }
+  });
+
   it('read a lord, a reward, and the type a token maker makes', () => {
     const elf = themeStyleOf(CONFIG, 'tribal:Elf')!;
     expect(matchCard(named('Imperious Perfect'), elf, 100)).toMatchObject({
