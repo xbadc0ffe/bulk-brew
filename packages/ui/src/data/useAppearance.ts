@@ -93,6 +93,15 @@ function apply(a: Appearance): void {
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"][data-dark]');
   const href = icon?.dataset[dark ? 'dark' : 'light'];
   if (icon && href) icon.href = href;
+  // The browser bar's color: each theme-color meta answers to the system's scheme,
+  // or, with a mode picked, only the one for that mode applies.
+  for (const scheme of ['light', 'dark'] as const) {
+    const bar = document.querySelector(`meta[name="theme-color"][data-scheme="${scheme}"]`);
+    const on = scheme === (dark ? 'dark' : 'light');
+    const media =
+      a.mode === 'system' ? `(prefers-color-scheme: ${scheme})` : on ? 'all' : 'not all';
+    bar?.setAttribute('media', media);
+  }
 }
 
 export interface AppearanceState {

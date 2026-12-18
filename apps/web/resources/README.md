@@ -11,6 +11,12 @@ Copies of both are in the iOS AppIcon set
 `AppIcon-light.png` (Any) and `AppIcon-dark.png` (Dark). After redrawing one,
 copy it there again.
 
+The web app's PNG icons in `apps/web/public/` are `app-icon-light.png` scaled
+down: `apple-touch-icon.png` (180, for an iPhone home screen) and
+`icon-192.png` and `icon-512.png` (the web manifest). After redrawing it, make
+them again from this folder, for example
+`sips -z 180 180 app-icon-light.png --out ../public/apple-touch-icon.png`.
+
 The SVG files are the sources. They match `apps/web/public/icon-light.svg` and
 `apps/web/public/icon.svg`, except that the web icons have rounded corners and
 the light web icon has a thin border. To redraw a PNG, render its SVG with a

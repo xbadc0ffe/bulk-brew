@@ -69,4 +69,40 @@ describe('the pre-paint scripts', () => {
       });
     }
   });
+
+  it('points the web page browser bar color at the picked mode, or the system scheme', () => {
+    const source = /<script>([\s\S]*?)<\/script>/.exec(webHtml)![1]!;
+    const run = (stored: string, systemDark: boolean) => {
+      const media: Record<string, string> = {};
+      const bar = (scheme: string) => ({
+        setAttribute: (_: string, v: string) => (media[scheme] = v),
+      });
+      const root = { style: { setProperty: () => {} }, setAttribute: () => {} };
+      const document = {
+        documentElement: root,
+        querySelector: (sel: string) => {
+          const scheme = /data-scheme="(\w+)"/.exec(sel)?.[1];
+          return scheme ? bar(scheme) : null;
+        },
+      };
+      const window = { matchMedia: () => ({ matches: systemDark }) };
+      new Function('window', 'document', 'localStorage', source)(window, document, {
+        getItem: () => stored,
+      });
+      return media;
+    };
+    const system = {
+      light: '(prefers-color-scheme: light)',
+      dark: '(prefers-color-scheme: dark)',
+    };
+    expect(run('{}', true)).toEqual(system);
+    expect(run('{"mode":"system"}', false)).toEqual(system);
+    expect(run('{"mode":"dark"}', false)).toEqual({ light: 'not all', dark: 'all' });
+    expect(run('{"mode":"light"}', true)).toEqual({ light: 'all', dark: 'not all' });
+    // The page ships with the system rule, so it holds before any script runs.
+    for (const [scheme, query] of Object.entries(system))
+      expect(webHtml).toMatch(
+        new RegExp(`media="${query.replace(/[()]/g, '\\$&')}"\\s+data-scheme="${scheme}"`),
+      );
+  });
 });
