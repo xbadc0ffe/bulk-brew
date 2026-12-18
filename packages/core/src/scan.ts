@@ -18,6 +18,7 @@ import { creditEarned, type DeckSupply } from './card-needs.ts';
 import { factsFor, listCandidates, type Candidate, type CardFacts } from './candidates.ts';
 import { colorsLabel, isCommanderSize, normalizeColors } from './colors.ts';
 import { growViability, namedTribes, poolSupply, type StyleViability } from './grow.ts';
+import { nonbasicShare } from './lands.ts';
 import { creatureTypes, inTribe, typalTag } from './matchers.ts';
 import type { CardIndex } from './pack.ts';
 import {
@@ -204,8 +205,10 @@ function poolCounts(
       else nonbasics += c.available;
     }
   }
-  // Lands the mana base could actually use: nonbasics are capped by their share.
-  const nonbasicCap = Math.floor(template.baseLands * config.landRules.nonbasic.maxShare);
+  // Lands fill whatever the spells leave, at least the clamp's minimum.
+  const landsNeeded = Math.max(template.landFormula.min, deckSlots - spells);
+  // Lands the mana base could actually use: nonbasics are capped by the share it applies.
+  const nonbasicCap = Math.floor(landsNeeded * nonbasicShare(config, colors.length));
   const lands = Math.min(nonbasics, nonbasicCap) + basics;
   // The builder's last fill pass ignores type caps, so a creature-only pool
   // with enough copies is buildable and "possible" only needs enough spells.
@@ -228,8 +231,6 @@ function poolCounts(
   } else if (creatures === spells && creatures >= spellSlots) {
     notes.push('all creatures: the deck will lean on combat with no spells');
   }
-  // Lands fill whatever the spells leave, at least the clamp's minimum.
-  const landsNeeded = Math.max(template.landFormula.min, deckSlots - spells);
   if (!settings.unlimitedBasics && lands < landsNeeded) {
     notes.push(`needs ${plural(landsNeeded - lands, 'more land')} (basics are tracked)`);
   }

@@ -725,6 +725,14 @@ export function colorWants(
   return want;
 }
 
+/** The most of a deck's lands that may be nonbasic, by its number of colors. */
+export function nonbasicShare(config: BulkBrewConfig, colorCount: number): number {
+  const one = config.landRules.nonbasic.maxShare;
+  return colorCount > 1
+    ? (config.landRules.colors.nonbasicMaxShare[String(colorCount)] ?? one)
+    : one;
+}
+
 /**
  * Pick nonbasics from the pool by score, then fill with basics. Mono decks
  * take basics of their color. Multi-color decks give basics first to the
@@ -748,9 +756,7 @@ export function chooseManaBase(
   const rules = config.landRules.nonbasic;
   const colors = plan.colors;
   const multi = colors.length > 1;
-  const shareByCount = config.landRules.colors.nonbasicMaxShare;
-  const maxShare = multi ? (shareByCount[String(colors.length)] ?? rules.maxShare) : rules.maxShare;
-  const maxNonbasics = Math.floor(count * maxShare);
+  const maxNonbasics = Math.floor(count * nonbasicShare(config, colors.length));
   const maxColorless = forSize(rules.maxColorlessOnly, size);
   // A one-color deck takes fewer colorless utility lands, so they never flood it.
   const preferredColorless = multi

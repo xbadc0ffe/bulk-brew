@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildDeck } from '../src/builder.ts';
 import { listCandidates } from '../src/candidates.ts';
 import { templateFor } from '../src/config.ts';
 import { CardIndex } from '../src/pack.ts';
@@ -137,5 +138,90 @@ describe('scan requires cards of the deck color', () => {
     );
     expect(at.colored).toBe(needed);
     expect(at.possible).toBe(true);
+  });
+});
+
+describe('scan with tracked basics', () => {
+  // Hand-copied from the 2026-12-14 pack (Meandering River, Plains), trimmed.
+  const river: CardRecord = {
+    id: 'meandering-river',
+    name: 'Meandering River',
+    layout: 'normal',
+    mv: 0,
+    typeLine: 'Land',
+    text: 'This land enters tapped.\n{T}: Add {W} or {U}.',
+    colors: [],
+    identity: ['U', 'W'],
+    keywords: [],
+    types: ['land'],
+    tags: [],
+    img: 'x',
+    produces: ['U', 'W'],
+    entersTapped: true,
+  };
+  const plains: CardRecord = {
+    id: 'plains',
+    name: 'Plains',
+    layout: 'normal',
+    mv: 0,
+    typeLine: 'Basic Land — Plains',
+    text: '({T}: Add {W}.)',
+    colors: [],
+    identity: ['W'],
+    keywords: [],
+    types: ['land'],
+    tags: [],
+    img: 'x',
+    produces: ['W'],
+  };
+  // One-drops keep the packet's land formula at its minimum of 7.
+  const bird = (i: number): CardRecord => ({
+    ...blueCreature(i),
+    id: `bird-${i}`,
+    name: `Bird ${i}`,
+    manaCost: '{W}',
+    mv: 1,
+    colors: ['W'],
+    identity: ['W'],
+  });
+  // A packet takes 2 copies of a card, so three duals of the same text.
+  const duals = [1, 2, 3].map((i) => ({
+    ...river,
+    id: `river-${i}`,
+    name: `Meandering River ${i}`,
+  }));
+  const all = [...cards, ...duals, plains, ...Array.from({ length: 8 }, (_, i) => bird(i))];
+  const twoColor = new CardIndex({ ...pack, cardCount: all.length, cards: all });
+
+  it('counts the nonbasics a multi-color mana base may use, not the one-color share', () => {
+    // A packet needs 7 lands: 3 Plains and 4 of the 6 duals. The one-color
+    // share (40% of 8 base lands, 3) left it a land short; two colors take
+    // 60% of 7, 4, as chooseManaBase does.
+    const pool = addToPool(
+      emptyPool('t'),
+      [
+        ...[...fishIds(8), ...Array.from({ length: 8 }, (_, i) => `bird-${i}`)].map((cardId) => ({
+          cardId,
+          qty: 1,
+        })),
+        ...duals.map((d) => ({ cardId: d.id, qty: 2 })),
+        { cardId: 'plains', qty: 3 },
+      ],
+      't',
+    );
+    const tracked = { ...SETTINGS, unlimitedBasics: false };
+    const scan = scanPool(pool, twoColor, CONFIG, tracked, 20, ['W', 'U']);
+    expect(scan.lands).toBe(7);
+    expect(scan.possible).toBe(true);
+    // The builder agrees: the packet is built on those 7 lands.
+    const { deck } = buildDeck(
+      { size: 20, colors: ['W', 'U'], settings: tracked, id: 't', createdAt: 't' },
+      pool,
+      twoColor,
+      CONFIG,
+    );
+    const lands = deck.cards.filter((c) => c.cardId.startsWith('river-'));
+    expect(lands.reduce((n, c) => n + c.qty, 0)).toBe(4);
+    expect(deck.basics.W).toBe(3);
   });
 });
