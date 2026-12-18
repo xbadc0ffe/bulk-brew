@@ -26,6 +26,11 @@ jobs:
       - run: npm ci
       - name: Install the pinned data pack (or rebuild it if the release is missing)
         run: npm run data:pull || (npm run data:fetch && npm run data:build)
+      # The gate runs here, not in a separate workflow this one waits for, so a failing
+      # commit never deploys, also when the weekly data refresh starts this workflow by
+      # hand. With the pack installed, the tests that read it run instead of skipping.
+      - name: Gate (typecheck, lint, format, tests, build)
+        run: npm run check
       - run: npm run build -w @bulk-brew/web
         env:
           BASE_PATH: /bulk-brew/
