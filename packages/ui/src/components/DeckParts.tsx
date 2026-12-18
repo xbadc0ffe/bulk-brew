@@ -49,9 +49,10 @@ export function DeckList(props: DeckListProps) {
             </h3>
             <ul className="pt-1">
               {g.rows.map((r) => (
+                // On a touch screen a row is 44px tall and a tap anywhere on it opens the card.
                 <li
                   key={r.key}
-                  className={`flex items-center gap-2 text-[0.8125rem] ${showArt ? 'h-[2.125rem]' : 'h-[1.625rem]'}`}
+                  className={`relative flex items-center gap-2 text-[0.8125rem] ${showArt ? 'h-[2.125rem]' : 'h-[1.625rem]'} pointer-coarse:h-11`}
                 >
                   <span className="w-[22px] shrink-0 font-mono text-[0.75rem] text-fg-1 tabular-nums">
                     {r.qty}
@@ -68,7 +69,7 @@ export function DeckList(props: DeckListProps) {
                       <button
                         type="button"
                         data-card-id={r.card!.id}
-                        className="truncate text-left hover:underline"
+                        className="truncate text-left hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-0"
                         onClick={() => onOpenCard(r.card!.id, r.printing)}
                       >
                         {r.name}

@@ -212,7 +212,7 @@ function Shell() {
         onClick={() => choose(n.screen)}
         aria-current={on ? 'page' : undefined}
         aria-label={icon ? n.label : undefined}
-        className={`flex h-10 items-center justify-center gap-1.5 rounded-t-[10px] border border-b-0 text-[0.8125rem] whitespace-nowrap ${
+        className={`flex h-10 items-center justify-center gap-1.5 rounded-t-[10px] border border-b-0 text-[0.8125rem] whitespace-nowrap pointer-coarse:min-h-11 ${
           icon ? 'w-11 shrink-0' : 'min-w-0 flex-auto px-2'
         } ${
           on
@@ -221,8 +221,12 @@ function Shell() {
         }`}
       >
         {icon ? <n.Icon size={22} /> : <span className="truncate">{n.label}</span>}
+        {/* On a narrow bar the counts go first, so the labels stay whole. The width is in
+            rem, so it follows the Text size setting. */}
         {count !== undefined && (
-          <span className={`text-[0.75rem] tabular-nums ${on ? 'text-fg-1' : 'text-fg-2'}`}>
+          <span
+            className={`text-[0.75rem] tabular-nums @max-[22rem]:hidden ${on ? 'text-fg-1' : 'text-fg-2'}`}
+          >
             {count.toLocaleString('en-US')}
           </span>
         )}
@@ -258,7 +262,7 @@ function Shell() {
         </nav>
         <nav
           aria-label="Main"
-          className="flex shrink-0 items-end gap-1 border-b border-line-strong bg-rail px-2 pt-[max(0.375rem,env(safe-area-inset-top))] md:hidden"
+          className="@container flex shrink-0 items-end gap-1 border-b border-line-strong bg-rail px-2 pt-[max(0.375rem,env(safe-area-inset-top))] md:hidden"
         >
           {NAV.map(tab)}
         </nav>

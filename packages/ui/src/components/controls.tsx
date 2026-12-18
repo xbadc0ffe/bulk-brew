@@ -6,6 +6,8 @@ export type Variant = 'desktop' | 'phone';
 
 /** At least 44px tall on touch screens, as `ui` buttons and fields are. */
 const TOUCH_HEIGHT = 'pointer-coarse:min-h-11';
+/** At least 44px wide on touch screens, for a button as narrow as one digit. */
+const TOUCH_WIDTH = 'pointer-coarse:min-w-11';
 
 export interface SegmentOption<T extends string | number> {
   id: T;
@@ -25,7 +27,7 @@ export function Segmented<T extends string | number>(props: {
   disabled?: boolean;
 }) {
   const { options, value, onChange, label, full, compact, disabled } = props;
-  const seg = `${TOUCH_HEIGHT} ${
+  const seg = `${TOUCH_HEIGHT} ${TOUCH_WIDTH} ${
     compact
       ? 'px-2.5 py-[3px] text-[0.75rem]'
       : full

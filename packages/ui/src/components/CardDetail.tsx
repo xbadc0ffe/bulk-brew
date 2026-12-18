@@ -306,18 +306,21 @@ function MajorTags(props: { tags: DisplayTagDef[]; bubble: string; small: string
       </ul>
     );
   const shown = tags.find((t) => t.id === open);
+  // Each bubble sits in a 44px tall button, which also spaces the rows apart.
   return (
     <>
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-x-1.5">
         {tags.map((t) => (
           <li key={t.id} className="flex">
             <button
               type="button"
               aria-expanded={t.id === open}
               onClick={() => setOpen(t.id === open ? undefined : t.id)}
-              className={`${look} ${t.id === open ? 'border-ink' : 'border-line-strong'}`}
+              className="flex min-h-11 items-center rounded-full"
             >
-              {t.label}
+              <span className={`${look} ${t.id === open ? 'border-ink' : 'border-line-strong'}`}>
+                {t.label}
+              </span>
             </button>
           </li>
         ))}

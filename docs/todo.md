@@ -8,7 +8,8 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 
 - Before the App Store build, point a subdomain of badc0ffe.net at GitHub Pages: the owner adds the DNS record and sets the custom domain in the Pages settings; then `BASE_PATH` becomes `/`, and the addresses in `packUpdates.ts`, `AboutScreen.tsx`, and `privacy.html` change. Export a backup from the old address first, since browser storage does not follow.
 - iOS: if the bulk list, decks, or settings do not survive on the phone (`docs/ios.md`, Storage), move the key-value store to the Filesystem plugin (a new dependency; ask first).
-- Phone touch targets: the folder tabs are 40 px tall and their labels truncate at 320 px; card rows in the deck view are about 20 px tall tap targets; tag bubbles in the card detail are 30 px; the Analysis "Max colors" segments are 29 px wide; in landscape the Decks table scrolls sideways inside its box.
+- Phone: in landscape the Decks table scrolls sideways inside its box.
+- Phone: at 140% text the folder tab labels truncate below about 410 px wide, even with the counts dropped (five tabs do not fit at that size).
 
 ## Builder defects
 

@@ -276,7 +276,7 @@ function RecommendedDecks() {
               ? 'The deck search stopped.'
               : `Checked ${fmt(built)} ${built === 1 ? 'deck' : 'decks'}.`}
         </span>
-        <div className="flex items-center gap-2 text-[0.78125rem] text-fg-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78125rem] text-fg-1">
           <span aria-hidden>Max colors per deck</span>
           <Segmented
             label="Max colors per deck"
