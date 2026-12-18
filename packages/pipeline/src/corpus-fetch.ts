@@ -48,8 +48,9 @@ import {
 } from './corpus.ts';
 
 const DECKS_URL = 'https://mtgjson.com/api/v5/AllDeckFiles.tar.gz';
+// The host 17Lands' own list (https://www.17lands.com/api/public_datasets) names; the old S3 bucket answers 403.
 const DRAFT_URL = (set: string) =>
-  `https://17lands-public.s3.amazonaws.com/analysis_data/game_data/game_data_public.${set}.PremierDraft.csv.gz`;
+  `https://data.17landscapes.com/analysis_data/game_data/game_data_public.${set}.PremierDraft.csv.gz`;
 const MAX_AGE_DAYS = 7;
 const PAUSE_MS = 1000;
 
