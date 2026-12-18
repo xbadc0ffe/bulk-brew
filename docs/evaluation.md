@@ -249,6 +249,19 @@ npm run needs:decks -- --label <name> [--pools <substring>]
 - `needs:report` measures the card needs reader over the pack and writes the committed `eval/needs-coverage.md` plus `data/review/needs/unparsed.md`. Rerun it after a card needs change.
 - `needs:decks` builds best fit, each viable theme, and the shapes on the eval pools and `plain-01` to `plain-10`, and counts unsupported cards and roles below minimum per builder.
 
+## Test fixtures
+
+The core tests read real card records copied from the data pack, never made-up card facts: the `.ts` files in `packages/core/test` whose header says so (`needs-cards.ts`, `land-cards.ts`, `tribe-cards.ts`, and the rest), and the `record` of each card in `needs-expected.json`. Each header names the pack the records came from.
+
+```sh
+npm run fixtures -- "Lo and Li, Twin Tutors"    # the card's record in the current pack, as JSON (names or oracle ids)
+npm run fixtures -- --check --ignore rank,img   # every fixture record that differs from the current pack
+```
+
+- To add a card, print its record and paste it into the file's list, then run `npm run format`. Records in `needs-expected.json` leave `flavorNames` out, and a record without them is not held to them.
+- `--check` lists each drifted record with the fields that differ (tags as added and removed) and exits 1 on any drift or a record no longer in the pack. Popularity rank and image ids move every week; `--ignore` hides them.
+- It only reports. Refresh a record by hand together with the tests that read it: a changed tag or text can change what a test expects.
+
 ## Files
 
 ```text

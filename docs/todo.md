@@ -62,7 +62,7 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 - `corpus:eval` reads the classic deck score (`explanation.score`), so its score and "ref ahead" columns are empty for grow decks.
 - `corpus:eval`'s style-mix blockers apply the mechanical rule from before 2026-11-11; align them with the owner rule or label them diagnostics.
 - Two panels exist with two rubrics and packet formats (`corpus:panel`, and `review:packets` with `review:collate`); pick one.
-- Test fixtures (`needs-cards.ts`, `land-cards.ts`, `needs-expected.json`, and the rest) are hand-copied from the 2026-11-03 pack (tag names renamed by hand to the 2026-12-14 pack's) with no documented way to add or refresh them.
+- 40 test fixture records differ from the 2026-12-14 pack beyond rank and image ids (38 in tags, Demonic Consultation and Gemstone Caverns now game changers, The Unicomplex now Commander-legal; `npm run fixtures -- --check --ignore rank,img`); refresh them with the tests that read them.
 - The 708 theme-rule example expectations sit in gitignored `data/review/scratch/tr/`; commit them as a fixture or accept losing them.
 - Rerun `npm run needs:report`: the coverage summary predates the card needs changes in 26.0.46 and 26.0.47.
 - Re-measure the Analyze search on a 3,000-card five-color list (last: about 1,500 decks in 75 s, before 20-card packets moved to the grow builder).
