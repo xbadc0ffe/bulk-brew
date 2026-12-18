@@ -1,10 +1,10 @@
 {
   "date": "2026-12-18",
-  "runAt": "2026-12-18T07:45:31.703Z",
-  "sha": "24831bc",
+  "runAt": "2026-12-18T20:28:52.283Z",
+  "sha": "a86d2b1",
   "dirty": false,
   "dataVersion": "2026-12-14.s2",
-  "configVersion": "t6.c4.r2.a11.s9.l7.w13.k3.h10.n7.qos437z.p1wyug0e.gdxii6t",
+  "configVersion": "t6.c4.r2.a11.s9.l7.w13.k3.h11.n8.qfhj4a0.p1ea5y7w.g1f0e8xl",
   "styles": false,
   "poolFilter": null,
   "poolNames": [
@@ -30,12 +30,13 @@
       "curveDeviation": 3.6,
       "rolesBelowMin": 0.4,
       "synergyDensity": 0.25,
-      "filler": 16,
-      "strength": 5.73,
+      "filler": 15.8,
+      "strength": 5.74,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 32
+      "ms": 10
     },
     "bulk-blue": {
       "decks": 5,
@@ -49,9 +50,10 @@
       "filler": 10.2,
       "strength": 6.02,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 19
+      "ms": 6
     },
     "bulk-green": {
       "decks": 5,
@@ -65,9 +67,10 @@
       "filler": 16.4,
       "strength": 5.57,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 15
+      "ms": 6
     },
     "bulk-red": {
       "decks": 5,
@@ -81,9 +84,10 @@
       "filler": 11.2,
       "strength": 5.64,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 15
+      "ms": 8
     },
     "creatures-only-green": {
       "decks": 3,
@@ -97,9 +101,10 @@
       "filler": 7.33,
       "strength": 5.44,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 12
+      "ms": 4
     },
     "elf-tribe": {
       "decks": 17,
@@ -113,9 +118,10 @@
       "filler": 2,
       "strength": 5.99,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 32
+      "ms": 15
     },
     "gold-heavy-black": {
       "decks": 8,
@@ -129,9 +135,10 @@
       "filler": 7.75,
       "strength": 5.66,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 11
+      "ms": 6
     },
     "lands-blue": {
       "decks": 5,
@@ -145,9 +152,10 @@
       "filler": 10.2,
       "strength": 5.66,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 13
+      "ms": 10
     },
     "thin-red": {
       "decks": 3,
@@ -161,9 +169,10 @@
       "filler": 5.33,
       "strength": 4.81,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 33
+      "ms": 3
     },
     "tiny-blue": {
       "decks": 3,
@@ -177,9 +186,10 @@
       "filler": 7.33,
       "strength": 5.13,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 15
+      "ms": 1
     },
     "white-bulk": {
       "decks": 5,
@@ -193,9 +203,10 @@
       "filler": 4.8,
       "strength": 6.78,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 128
+      "ms": 48
     }
   },
   "bySize": {
@@ -211,9 +222,10 @@
       "filler": 1.19,
       "strength": 6.13,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 20
+      "ms": 8
     },
     "40": {
       "decks": 16,
@@ -227,9 +239,10 @@
       "filler": 3.56,
       "strength": 5.96,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 24
+      "ms": 10
     },
     "60": {
       "decks": 16,
@@ -243,9 +256,10 @@
       "filler": 6,
       "strength": 5.69,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 27
+      "ms": 12
     },
     "100": {
       "decks": 16,
@@ -255,13 +269,14 @@
       "averageMv": 3.34,
       "curveDeviation": 3.44,
       "rolesBelowMin": 1.13,
-      "synergyDensity": 0.4,
-      "filler": 20.5,
+      "synergyDensity": 0.39,
+      "filler": 20.44,
       "strength": 5.37,
       "unsupported": 0,
+      "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 49
+      "ms": 18
     }
   },
   "overall": {
@@ -273,12 +288,13 @@
     "curveDeviation": 1.33,
     "rolesBelowMin": 0.36,
     "synergyDensity": 0.3,
-    "filler": 7.81,
+    "filler": 7.8,
     "strength": 5.79,
     "unsupported": 0,
+    "themeShort": 0,
     "uncastable": 0,
     "sizeErrors": 0,
-    "ms": 30
+    "ms": 12
   },
   "skips": [
     {
@@ -992,7 +1008,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 55,
+      "ms": 22,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1069,6 +1085,7 @@
         "filler": 12,
         "strength": 6.01,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1080,7 +1097,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 28,
+      "ms": 9,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1157,6 +1174,7 @@
         "filler": 8,
         "strength": 5.99,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1168,7 +1186,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 15,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -1245,6 +1263,7 @@
         "filler": 4,
         "strength": 6.44,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1257,7 +1276,7 @@
       "commander": "Iron Monger, Sadistic Tycoon",
       "ok": true,
       "archetype": "midrange",
-      "ms": 33,
+      "ms": 9,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1302,7 +1321,7 @@
             "target": 8
           },
           "removal": {
-            "have": 20,
+            "have": 21,
             "min": 6,
             "target": 8
           },
@@ -1322,7 +1341,7 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 6,
+            "have": 7,
             "min": 2,
             "target": 3
           },
@@ -1334,11 +1353,12 @@
         },
         "rolesBelowMin": 1,
         "rolesBelowTarget": 3,
-        "synergyPairs": 25,
-        "synergyDensity": 0.363,
-        "filler": 28,
-        "strength": 5.1,
+        "synergyPairs": 24,
+        "synergyDensity": 0.348,
+        "filler": 27,
+        "strength": 5.13,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1351,7 +1371,7 @@
       "commander": "Swarm, Being of Bees",
       "ok": true,
       "archetype": "midrange",
-      "ms": 30,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1396,7 +1416,7 @@
             "target": 8
           },
           "removal": {
-            "have": 20,
+            "have": 21,
             "min": 6,
             "target": 8
           },
@@ -1416,7 +1436,7 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 6,
+            "have": 7,
             "min": 2,
             "target": 3
           },
@@ -1428,11 +1448,12 @@
         },
         "rolesBelowMin": 1,
         "rolesBelowTarget": 3,
-        "synergyPairs": 25,
-        "synergyDensity": 0.363,
+        "synergyPairs": 24,
+        "synergyDensity": 0.351,
         "filler": 28,
-        "strength": 5.1,
+        "strength": 5.13,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1444,7 +1465,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 24,
+      "ms": 8,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1521,6 +1542,7 @@
         "filler": 3,
         "strength": 6.1,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1532,7 +1554,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 17,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1609,6 +1631,7 @@
         "filler": 3,
         "strength": 6.45,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1620,7 +1643,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -1697,6 +1720,7 @@
         "filler": 0,
         "strength": 6.75,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1709,7 +1733,7 @@
       "commander": "H.M.S. Bounty, Unlikely Timeship",
       "ok": true,
       "archetype": "midrange",
-      "ms": 21,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1791,6 +1815,7 @@
         "filler": 22,
         "strength": 5.4,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1803,7 +1828,7 @@
       "commander": "La Forge, Perceptive Engineer",
       "ok": true,
       "archetype": "midrange",
-      "ms": 22,
+      "ms": 5,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1885,6 +1910,7 @@
         "filler": 23,
         "strength": 5.41,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1896,7 +1922,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 22,
+      "ms": 7,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1973,6 +1999,7 @@
         "filler": 6,
         "strength": 5.57,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -1984,7 +2011,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2061,6 +2088,7 @@
         "filler": 7,
         "strength": 6.09,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2072,7 +2100,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 23,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2149,6 +2177,7 @@
         "filler": 1,
         "strength": 6.38,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2161,7 +2190,7 @@
       "commander": "Bushmaster, Coiled Henchman",
       "ok": true,
       "archetype": "aggro",
-      "ms": 9,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2243,6 +2272,7 @@
         "filler": 34,
         "strength": 4.91,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2255,7 +2285,7 @@
       "commander": "Nylea, God of the Hunt",
       "ok": true,
       "archetype": "aggro",
-      "ms": 14,
+      "ms": 5,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2337,6 +2367,7 @@
         "filler": 34,
         "strength": 4.89,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2348,7 +2379,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 18,
+      "ms": 8,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -2425,6 +2456,7 @@
         "filler": 2,
         "strength": 5.74,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2436,7 +2468,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 20,
+      "ms": 7,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2513,6 +2545,7 @@
         "filler": 4,
         "strength": 6.11,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2524,7 +2557,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 9,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2601,6 +2634,7 @@
         "filler": 1,
         "strength": 6.1,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2613,7 +2647,7 @@
       "commander": "Breeches, Eager Pillager",
       "ok": true,
       "archetype": "midrange",
-      "ms": 15,
+      "ms": 9,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2695,6 +2729,7 @@
         "filler": 24,
         "strength": 5.13,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2707,7 +2742,7 @@
       "commander": "Hobgoblin, Mantled Marauder",
       "ok": true,
       "archetype": "midrange",
-      "ms": 16,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2789,6 +2824,7 @@
         "filler": 25,
         "strength": 5.11,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2800,7 +2836,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 9,
+      "ms": 5,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -2877,6 +2913,7 @@
         "filler": 11,
         "strength": 5.21,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2888,7 +2925,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 4,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2965,6 +3002,7 @@
         "filler": 8,
         "strength": 5.31,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -2976,7 +3014,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 15,
+      "ms": 3,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -3053,6 +3091,7 @@
         "filler": 3,
         "strength": 5.79,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3064,7 +3103,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 37,
+      "ms": 17,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3141,6 +3180,7 @@
         "filler": 3,
         "strength": 6,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3152,7 +3192,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 18,
+      "ms": 10,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3229,6 +3269,7 @@
         "filler": 4,
         "strength": 5.75,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3240,7 +3281,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 26,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3317,6 +3358,7 @@
         "filler": 4,
         "strength": 5.8,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3328,7 +3370,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 31,
+      "ms": 12,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3405,6 +3447,7 @@
         "filler": 3,
         "strength": 5.71,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3416,7 +3459,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 31,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3493,6 +3536,7 @@
         "filler": 4,
         "strength": 5.87,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3504,7 +3548,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 31,
+      "ms": 10,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3581,6 +3625,7 @@
         "filler": 2,
         "strength": 6.15,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3592,7 +3637,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 7,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3669,6 +3714,7 @@
         "filler": 2,
         "strength": 6.11,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3680,7 +3726,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 22,
+      "ms": 12,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3757,6 +3803,7 @@
         "filler": 0,
         "strength": 6.1,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3768,7 +3815,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 39,
+      "ms": 11,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3845,6 +3892,7 @@
         "filler": 1,
         "strength": 6.03,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3933,6 +3981,7 @@
         "filler": 2,
         "strength": 6.19,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -3944,7 +3993,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 20,
+      "ms": 12,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4021,6 +4070,7 @@
         "filler": 0,
         "strength": 6.46,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4032,7 +4082,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 16,
+      "ms": 10,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4109,6 +4159,7 @@
         "filler": 0,
         "strength": 6.18,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4120,7 +4171,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 20,
+      "ms": 14,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4197,6 +4248,7 @@
         "filler": 0,
         "strength": 6.08,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4208,7 +4260,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 19,
+      "ms": 9,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4285,6 +4337,7 @@
         "filler": 1,
         "strength": 6.15,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4296,7 +4349,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 21,
+      "ms": 10,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4373,6 +4426,7 @@
         "filler": 3,
         "strength": 6.22,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4385,7 +4439,7 @@
       "commander": "Abomination of Llanowar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 105,
+      "ms": 54,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4467,6 +4521,7 @@
         "filler": 2,
         "strength": 5.55,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4479,7 +4534,7 @@
       "commander": "Harald, King of Skemfar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 76,
+      "ms": 36,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4561,6 +4616,7 @@
         "filler": 3,
         "strength": 5.52,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4572,7 +4628,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 8,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -4649,6 +4705,7 @@
         "filler": 2,
         "strength": 6.1,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4660,7 +4717,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 4,
+      "ms": 2,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -4737,6 +4794,7 @@
         "filler": 13,
         "strength": 5.19,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4748,7 +4806,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 11,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -4825,6 +4883,7 @@
         "filler": 1,
         "strength": 6.45,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4836,7 +4895,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 3,
+      "ms": 1,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -4913,6 +4972,7 @@
         "filler": 6,
         "strength": 5.34,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -4924,7 +4984,7 @@
       "style": "best",
       "ok": true,
       "archetype": "burn",
-      "ms": 13,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5001,6 +5061,7 @@
         "filler": 0,
         "strength": 6.18,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5012,7 +5073,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 4,
+      "ms": 1,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5089,6 +5150,7 @@
         "filler": 2,
         "strength": 5.39,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5101,7 +5163,7 @@
       "commander": "Lyzolda, the Blood Witch",
       "ok": true,
       "archetype": "aggro",
-      "ms": 23,
+      "ms": 12,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5183,6 +5245,7 @@
         "filler": 19,
         "strength": 5.32,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5195,7 +5258,7 @@
       "commander": "Totentanz, Swarm Piper",
       "ok": true,
       "archetype": "aggro",
-      "ms": 17,
+      "ms": 10,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5277,6 +5340,7 @@
         "filler": 19,
         "strength": 5.34,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5288,7 +5352,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 12,
+      "ms": 6,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5365,6 +5429,7 @@
         "filler": 2,
         "strength": 5.86,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5376,7 +5441,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 6,
+      "ms": 14,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5453,6 +5518,7 @@
         "filler": 1,
         "strength": 6.11,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5464,7 +5530,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 7,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5541,6 +5607,7 @@
         "filler": 2,
         "strength": 6,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5553,7 +5620,7 @@
       "commander": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
       "ok": true,
       "archetype": "midrange",
-      "ms": 21,
+      "ms": 13,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5635,6 +5702,7 @@
         "filler": 23,
         "strength": 5.14,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5647,7 +5715,7 @@
       "commander": "Ms. Marvel, Kamala Khan",
       "ok": true,
       "archetype": "midrange",
-      "ms": 18,
+      "ms": 9,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5729,6 +5797,7 @@
         "filler": 23,
         "strength": 5.19,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5740,7 +5809,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 4,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5817,6 +5886,7 @@
         "filler": 9,
         "strength": 4.49,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5828,7 +5898,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 87,
+      "ms": 2,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5905,6 +5975,7 @@
         "filler": 6,
         "strength": 4.67,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -5916,7 +5987,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 2,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5993,6 +6064,7 @@
         "filler": 1,
         "strength": 5.28,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6004,7 +6076,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 4,
+      "ms": 1,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6081,6 +6153,7 @@
         "filler": 15,
         "strength": 4.88,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6092,7 +6165,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6169,6 +6242,7 @@
         "filler": 6,
         "strength": 5.08,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6180,7 +6254,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 39,
+      "ms": 1,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6257,6 +6331,7 @@
         "filler": 1,
         "strength": 5.43,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6268,7 +6343,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 120,
+      "ms": 65,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6345,6 +6420,7 @@
         "filler": 3,
         "strength": 6.69,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6356,7 +6432,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 78,
+      "ms": 53,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6433,6 +6509,7 @@
         "filler": 0,
         "strength": 7.2,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6444,7 +6521,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 80,
+      "ms": 27,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6521,6 +6598,7 @@
         "filler": 0,
         "strength": 7.24,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6533,7 +6611,7 @@
       "commander": "Danitha Capashen, Paragon",
       "ok": true,
       "archetype": "midrange",
-      "ms": 187,
+      "ms": 55,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6615,6 +6693,7 @@
         "filler": 8,
         "strength": 6.57,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
@@ -6627,7 +6706,7 @@
       "commander": "Leonardo, Big Brother",
       "ok": true,
       "archetype": "aggro",
-      "ms": 177,
+      "ms": 42,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6709,6 +6788,7 @@
         "filler": 13,
         "strength": 6.22,
         "unsupported": 0,
+        "themeShort": false,
         "castable": true,
         "offenders": []
       }
