@@ -2,17 +2,14 @@
 
 Ranked within each group. The current work is at the top. One line per item. Finished items are removed, not struck through.
 
-## Next up: phone layout and iOS
+## Next up: App Store release
 
-The iOS app comes first: `docs/ios.md` is the brief for it, written for a session on the Mac. The phone items below wait until it runs on the phone.
+The iOS app is on TestFlight. What the owner checks on the phone is listed once, in `docs/ios.md` ("Check on the device"); fixes those checks call for go here.
 
-One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, the deck view, Decks, the dialogs as sheets, 44 px controls, Import, Settings, the Build form, and touch versions of hover cues.
-
-- Phone: the sheet's drag and the 16 px fields are checked only in an emulated browser; try them on a real iPhone.
 - Before the App Store build, point a subdomain of badc0ffe.net at GitHub Pages: the owner adds the DNS record and sets the custom domain in the Pages settings; then `BASE_PATH` becomes `/`, and the addresses in `packUpdates.ts`, `AboutScreen.tsx`, and `privacy.html` change. Export a backup from the old address first, since browser storage does not follow.
-- iOS: pick the bundle identifier with the owner (for example com.<name>.bulkbrew).
-- iOS: confirm IndexedDB persistence in the WebView, or move the key-value store to the Filesystem plugin (a new dependency; ask first).
-- iOS: check on the phone that external links open in Safari (Capacitor hands them to the system, per its source), and that the sheet's Back handling does no harm where there is no Back.
+- iOS: if the bulk list, decks, or settings do not survive on the phone (`docs/ios.md`, Storage), move the key-value store to the Filesystem plugin (a new dependency; ask first).
+- Storage: when reading the saved bulk list, decks, or settings fails (IndexedDB opens but a read rejects, or the stored value is unreadable), the app shows an empty list without a word, and the next save writes over the real data.
+- Phone touch targets: the folder tabs are 40 px tall and their labels truncate at 320 px; card rows in the deck view are about 20 px tall tap targets; tag bubbles in the card detail are 30 px; the Analysis "Max colors" segments are 29 px wide; in landscape the Decks table scrolls sideways inside its box.
 
 ## Builder defects
 

@@ -13,7 +13,7 @@ Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one 
 - `docs/builder.md` explains how the builder works and why.
 - `docs/evaluation.md` says how to measure a builder change.
 - `docs/DESIGN_BRIEF.md` describes the screens and flows as built.
-- `docs/ios.md` is the brief for the iOS app, the current work.
+- `docs/ios.md` says how the iOS app is built and shipped, and lists what the owner checks on a phone.
 - `docs/todo.md` is the one ranked backlog. Open items go there, not into code comments.
 
 ## Tech stack
@@ -82,7 +82,7 @@ npx -w @bulk-brew/web vite preview --port 4173 --strictPort   # in the backgroun
 npm run smoke                                                  # or: npm run smoke -- https://xbadc0ffe.github.io/bulk-brew/
 ```
 
-The smoke test imports `eval/pools/white-bulk.txt`, opens the strongest deck option, replaces a card in it, accepts it, and checks the Bulk List and Decks screens. Environment variables pick other paths: `SMOKE_COLORS=White,Blue`, `SMOKE_STYLE` and `SMOKE_SECONDARY` for the style drop-downs, `SMOKE_SIZE=100` with `SMOKE_COMMANDER=<part of a name>` for Commander, `SMOKE_ART=1` for card art, `SMOKE_PHONE=1` for the phone layout (an emulated 390 px touch phone, with checks of the two-line rows and the sheets), `SMOKE_WIDTH=420` for a narrow window (it will not go below about 500 px), and `SMOKE_TEXT=140` (or 90, 110, 125) to pick that Text size on Settings first. It also checks that `data/learned.json` loads and that About credits its sources. The Commander tribe check runs the Elf pool: `SMOKE_SIZE=100 SMOKE_COMMANDER=Lathril SMOKE_STYLE='Elf tribe' npm run smoke -- <url> eval/pools/elf-tribe.txt`. Screenshots land in `.smoke/` (gitignored).
+The smoke test imports `eval/pools/white-bulk.txt`, opens the strongest deck option, replaces a card in it, accepts it, and checks the Bulk List and Decks screens. Environment variables pick other paths: `SMOKE_COLORS=White,Blue`, `SMOKE_STYLE` and `SMOKE_SECONDARY` for the style drop-downs, `SMOKE_SIZE=100` with `SMOKE_COMMANDER=<part of a name>` for Commander, `SMOKE_ART=1` for card art, `SMOKE_PHONE=1` for the phone layout (an emulated 390 px touch phone, with checks of the two-line rows and the sheets), `SMOKE_WIDTH=420` for a narrow window (it will not go below about 500 px), and `SMOKE_TEXT=140` (or 90, 110, 125) to pick that Text size on Settings first. For two runs at once, give each its own `SMOKE_CDP_PORT` (the browser's debugging port, 9333 by default) and output folder (the fourth argument, after the pool file). It also checks that `data/learned.json` loads and that About credits its sources. The Commander tribe check runs the Elf pool: `SMOKE_SIZE=100 SMOKE_COMMANDER=Lathril SMOKE_STYLE='Elf tribe' npm run smoke -- <url> eval/pools/elf-tribe.txt`. Screenshots land in `.smoke/` (gitignored).
 
 ## Environment notes
 
