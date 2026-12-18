@@ -7,7 +7,6 @@
 | `manifest.json` | Pinned pointer to the published data pack: version, URL, checksum, size.    | yes    |
 | `learned.json`  | Card-level learned data from `npm run learn:build`; the apps serve it.      | yes    |
 | `corpus/`       | Reference decks and eval results from the `corpus:*` scripts.               | no     |
-| `edhrec/`       | EDHREC pages cached by `npm run edhrec:fetch` (refetched at most weekly).   | no     |
 | `spellbook/`    | Commander Spellbook's combo file from `npm run spellbook:fetch`.            | no     |
 | `review/`       | Panel pools (held out too), decks, packets, and keys; `docs/evaluation.md`. | no     |
 
@@ -17,4 +16,4 @@ When that check fails, Scryfall renamed or dropped a tag that config names (in `
 
 Scryfall asks that bulk files be fetched no more than once a day, so the fetch script skips files whose `updated_at` is unchanged.
 
-`learned.json` holds what the builder learned from real decks for cards the data covers well: how much each card fits each style, the plans each commander's decks run and the cards they play more than other decks of their colors, card pairs from draft decks, and combos. It is rebuilt with `npm run learn:build` (after `corpus:fetch`, `edhrec:fetch`, and `spellbook:fetch`) and committed. `data:pull` and `data:build` copy it beside the pack in each app's `public/data/`. The tag and style level part lives in `config/learned/`.
+`learned.json` holds what the builder learned from real decks for cards the data covers well: how much each card fits each style, card pairs from draft decks, and combos. Its `commanders` list stays empty for older app builds, which refuse a file without it. It is rebuilt with `npm run learn:build` (after `corpus:fetch` with the draft sets in `docs/evaluation.md`, and `spellbook:fetch`) and committed. `data:pull` and `data:build` copy it beside the pack in each app's `public/data/`. The tag and style level part lives in `config/learned/`.

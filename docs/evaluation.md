@@ -72,7 +72,7 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 ```
 
 - **plain:** `noisePool` over every card a bulk box can hold, 3,000 copies at 55% common, 30% uncommon, 12% rare, 3% mythic. Nothing is hidden in them; this is the main test.
-- **theme:** a plain base plus 120 copies of one style's matcher and EDHREC theme-page cards. `--themes <n>` per style; `--rotate-themes` spreads styles over the bases.
+- **theme:** a plain base plus 120 copies of one style's matcher cards. `--themes <n>` per style; `--rotate-themes` spreads styles over the bases.
 - **tribe:** a base of its own plus 120 copies of one creature type's cards and each commander that names it; `--tribes <n>` takes the top types by commanders times members.
 - **public:** `eval/pools/*.txt`. **owner:** `test-bulk/*.txt`, local only, printed as counts only.
 

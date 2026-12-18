@@ -2,7 +2,6 @@ import { configVersion, DATA_SCHEMA_VERSION } from '@bulk-brew/core';
 import {
   CONFIG_PROBLEMS,
   DECK_DATA_NOTICE,
-  EDHREC_URL,
   FAN_CONTENT_NOTICE,
   LEARNED_DATA_NOTICE,
   LICENSE_LINE,
@@ -142,9 +141,6 @@ export function AboutScreen() {
           </p>
           <p>
             {LEARNED_DATA_NOTICE}{' '}
-            <a className={ui.link} href={EDHREC_URL} target="_blank" rel="noreferrer">
-              edhrec.com
-            </a>{' '}
             <a className={ui.link} href={SPELLBOOK_URL} target="_blank" rel="noreferrer">
               commanderspellbook.com
             </a>

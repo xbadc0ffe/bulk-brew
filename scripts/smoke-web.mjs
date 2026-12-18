@@ -568,8 +568,9 @@ try {
   log('learned', `data/learned.json answered ${learned}`);
   await click('^About$');
   const about = await waitForText(/Commander Spellbook/, 10000);
-  if (!/EDHREC/.test(about)) throw new Error('About does not credit EDHREC');
-  log('about', 'credits EDHREC and Commander Spellbook');
+  for (const credit of ['Scryfall', '17Lands', 'MTGJSON'])
+    if (!about.includes(credit)) throw new Error(`About does not credit ${credit}`);
+  log('about', 'credits Scryfall, 17Lands, MTGJSON, and Commander Spellbook');
   await shot('6-about');
 
   if (pageErrors > 0) throw new Error(`${pageErrors} page or console errors`);

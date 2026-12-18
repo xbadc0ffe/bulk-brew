@@ -66,7 +66,6 @@ npm run eval             # score decks from every pool in eval/pools; exits 1 on
 npm run corpus:fetch     # reference decks into data/corpus/ (official precons; -- --drafts <sets> adds Arena draft decks); needed before corpus:eval and learn:build
 npm run corpus:eval      # build every reference deck from bulk plus its cards (about 20 minutes)
 npm run corpus:panel -- --a <old.json> --b <new.json>   # blind review packets from two corpus:eval runs
-npm run edhrec:fetch     # EDHREC pages into data/edhrec/ (one request per second, at most weekly)
 npm run spellbook:fetch  # Commander Spellbook's combo file into data/spellbook/
 npm run learn:build      # learned data: config/learned/ and data/learned.json
 npm run theme:bulk       # config/theme-bulk.json, the bulk baseline; rerun after a theme rules edit or a new data pack

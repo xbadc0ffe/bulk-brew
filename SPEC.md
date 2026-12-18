@@ -153,11 +153,11 @@ One compact JSON file, gzip-compressed by the host. Shape: `DataPack` in `packag
 
 ### Learned data
 
-`npm run learn:build` learns from real decks: the reference corpus's train split (never the owner's local lists), EDHREC's pages (`npm run edhrec:fetch`), and Commander Spellbook's combo file (`npm run spellbook:fetch`). Everything it writes is aggregate, rounded numbers keyed by oracle id, tag, or style.
+`npm run learn:build` learns from the reference corpus's train split (MTGJSON precons and 17Lands draft decks, never the owner's local lists) and Commander Spellbook's combo file (`npm run spellbook:fetch`). Everything it writes is aggregate, rounded numbers keyed by oracle id, tag, or style.
 
 - **Tag and style level**, in `config/learned/` (about 100 KB): each style's profile per size from its real decks, theme shares in random bulk, the tags each style's decks favor, and tag pairs. Versions are content hashes and join `configVersion()`.
-- **Card level**, `data/learned.json` (committed, about 1.6 MB): per-card plan fit, the plans and cards of each commander EDHREC covers, card pairs from draft decks, and combos of three cards or fewer. The apps load it beside the card data; the core treats it as optional.
-- **Who reads it**: only the classic builder, for requests that reach it directly (a secondary style), at the sizes `builderWeights.learned.plan[size].use` turns on (100, 60, and 20). The grow builder, and the classic builder as a grow request's fallback, read none of it. Classic decks record its version as `learnedVersion`. It is not relearned (see Decisions).
+- **Card level**, `data/learned.json` (committed, about 0.8 MB, schema 1): per-card plan fit, card pairs from draft decks, and combos of three cards or fewer, plus an empty `commanders` list that app builds up to 26.0.60 need to load the file. The apps load it beside the card data; the core treats it as optional.
+- **Who reads it**: only the classic builder, for requests that reach it directly (a secondary style), at the sizes `builderWeights.learned.plan[size].use` turns on (100, 60, and 20); under a commander it reads the plan profiles but not the card selection. The grow builder, and the classic builder as a grow request's fallback, read none of it. Classic decks record its version as `learnedVersion`. It is not tuned further (see Decisions).
 
 ### Publishing and updates
 
@@ -272,7 +272,7 @@ Runtime:
 - Image and data requests go from the user's device, never through a developer server.
 - The privacy policy is `apps/web/public/privacy.html` (on the site at `/privacy.html`), linked from About. Keep it true to the code when network use changes.
 - 17Lands public draft data (CC BY 4.0) and MTGJSON's preconstructed deck lists (MIT) tune the builder through developer-side scripts. Both are credited and thanked on the About screen of both apps and in `ATTRIBUTION.md`; no deck data from either ships.
-- EDHREC is read developer-side by `npm run edhrec:fetch`: one request per second with a named User-Agent, every answer cached under `data/edhrec/` (gitignored) and refetched at most weekly. Only derived, rounded numbers reach the apps. Commander Spellbook's bulk file, made for third parties, is downloaded at most weekly; the apps carry each combo's cards, results, bracket tag, legality, and variant id. Both are credited on the About screens and in `ATTRIBUTION.md`.
+- Commander Spellbook's bulk file, made for third parties, is downloaded at most weekly; the apps carry each combo's cards, results, bracket tag, legality, and variant id. It is credited on the About screens and in `ATTRIBUTION.md`.
 
 ## Status
 
@@ -304,7 +304,7 @@ Resolved questions, kept so they are not reopened by accident.
 - Rulings: never bundled.
 - Name: Bulk Brew, repo `bulk-brew`. An unrelated dormant repo shares the name; not a concern.
 - Deckbuilding guidance from outside material is restated in our own words in `docs/guides/` and config, with no source names in the repo.
-- Reference decks for tuning come from sources that allow automated download: MTGJSON's preconstructed decks (MIT) and 17lands' public draft data. Their names appear in the corpus fetch script and in the credits (the About screen and `ATTRIBUTION.md`), as Scryfall's do. Sites whose terms forbid automated access are not used, with one exception the owner decided on 2026-11-05: EDHREC, fetched developer-side at a gentle rate for learning in this personal, non-commercial, open-source project, credited with the other sources, with only derived numbers reaching the app. Commander Spellbook asks only for credit. Config learns numbers from the corpus; no third-party deck data ships in the app.
+- Reference data comes only from sources that allow automated download: MTGJSON's preconstructed decks (MIT), 17Lands' public draft data (CC BY 4.0), and Commander Spellbook's bulk combo file, which asks only for credit. Their names appear in the fetch scripts and in the credits (the About screen and `ATTRIBUTION.md`), as Scryfall's do. Sites whose terms forbid automated access are not used, and no learned data comes from them. Config learns numbers from the corpus; no third-party deck data ships in the app. Owner decision, 2026-12-18.
 - Game Changers are not filtered out; bulk rarely holds many.
 
 ### Pool, decks, and settings
@@ -350,6 +350,6 @@ Resolved questions, kept so they are not reopened by accident.
 - One set of definitions: everything the grow builder serves, and everything the player sees of it (scan counts, style pickers, commander leads, Roles bars, reasons, Replace's jobs, key synergies, card tags), reads the theme rules, counted as the builder counts them. The `archetypes.json` matchers stay only for the classic builder's path.
 - One plan picker: one score ranks the finished deck of every plan at every size, so best fit, the Build page's first option, and the Analyze pane agree card for card. A theme must beat the best plain shape by `picker.themeMargin`, not by richness noise.
 - The classic builder stays only while requests reach it (secondary styles, and a thin pool's plain shape at 60, 40, and 100). It should not stay where the grow builder can do the job; once those requests move over, it goes with its swap search, the `archetypes.json` matchers, and the learned plan files. Owner decision, 2026-11-16.
-- Learned plan data is retired for every grow path and every plan best fit compares, a commander's tribes included, and is not relearned; the files stay while the classic secondary styles read them. Owner decision, 2026-11-16.
+- Learned plan data is retired for every grow path and every plan best fit compares, a commander's tribes included, and is not tuned further; the files stay while the classic secondary styles read them. Owner decision, 2026-11-16.
 - Builder changes ship on a blind panel of agents judging held-out pools (`docs/evaluation.md`), never on the builder's own counts. Theme counts from the rules are never evidence that a builder is better.
 - Held-out pools are never opened, listed, or tuned on while building; only the panel reads them, and checks that print counts and style ids alone.
