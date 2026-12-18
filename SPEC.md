@@ -173,7 +173,8 @@ One compact JSON file, gzip-compressed by the host. Shape: `DataPack` in `packag
 
 - One default image per card, the printing Scryfall's oracle file chose. The pack stores the printing id; `imageUrl()` builds the URL.
 - Images load on demand from Scryfall's image host, directly from the user's device, and are cached there. Only cards in the pool and in decks are ever loaded, and nothing is requested while the art setting is off.
-- When an import line carried a set code (and collector number), the card detail shows that printing, falling back to the default image and then to text. List thumbnails use the default image. Set codes affect nothing else.
+- When an import line carried a set code (and collector number), the card detail shows that printing, falling back to the default image and then to text. List thumbnails (the Bulk List, deck lists, Replace's options) use the default image, so a list never sends a burst of lookups. Set codes affect nothing else.
+- The printing lookup is the app's only request to Scryfall's API, which allows 10 requests a second (2 for a lookup by name) and asks that a refusal is never ignored. Every card image shares one gate (`packages/ui/src/data/scryfallGate.ts`): lookups go one at a time, at least 100 ms apart (500 ms by name). An image load cannot tell a refusal from an unknown printing, so after any failed lookup the app asks nothing for a minute and shows the default image meanwhile, and never asks for that address again in the session. Default images come from Scryfall's image host, which has no such limit.
 - A card printed on two sides shows its front with a turn-over button for the back; the card detail's art opens full screen with zoom (`packages/ui/src/data/zoom.ts`).
 - Card art is off by default. Everything works as text without images.
 - Images are never cropped, distorted, recolored, or watermarked.

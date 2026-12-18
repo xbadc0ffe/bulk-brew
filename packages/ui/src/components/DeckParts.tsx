@@ -66,7 +66,6 @@ export function DeckList(props: DeckListProps) {
                       {showArt && r.card && (
                         <CardImage
                           card={r.card}
-                          printing={r.printing}
                           size="small"
                           className="h-[30px] w-[22px] shrink-0 rounded-[2px] object-contain"
                         />
@@ -115,7 +114,6 @@ export function DeckList(props: DeckListProps) {
                   {showArt && r.card && (
                     <CardImage
                       card={r.card}
-                      printing={r.printing}
                       size="small"
                       className="h-[30px] w-[22px] shrink-0 rounded-[2px] object-contain"
                     />

@@ -1057,7 +1057,6 @@ function BulkList() {
                             {showArt && (
                               <CardImage
                                 card={card}
-                                printing={e.printing}
                                 size="small"
                                 className="h-[44px] w-[32px] shrink-0 rounded-[3px] object-contain"
                               />
@@ -1109,7 +1108,6 @@ function BulkList() {
                           {showArt && (
                             <CardImage
                               card={card}
-                              printing={e.printing}
                               size="small"
                               className="h-[30px] w-[22px] shrink-0 rounded-[2px] object-contain"
                             />
