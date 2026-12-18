@@ -40,12 +40,20 @@ type Shot = (typeof SHOTS)[number];
 const BUILD: { size: DeckSize; colors: Color[] } = { size: 60, colors: ['B', 'G'] };
 /** The Commander shot's commander and the tribe it leads. */
 const COMMANDER = { name: 'Lathril, Blade of the Elves', style: 'tribal:Elf' };
+/**
+ * Left out of the demo list because they would show in the store images: a name that is a
+ * blank reads as a glitch, and a character from another company's comics does not belong
+ * in a store listing.
+ */
+const LEFT_OUT = ['_____ Bird Gets the Worm', 'Ant-Man, Scott Lang'];
 
 /**
  * Decks on the Decks screen, oldest first, built from the demo list with fixed dates.
  * Each asks for an archetype as the Build screen does; `keep` leaves its cards in the list.
  */
 const SAVED: { size: DeckSize; colors: Color[]; style: string; at: string; keep?: true }[] = [
+  { size: 60, colors: ['W', 'U'], style: 'flyers', at: '2026-11-03T18:00:00.000Z' },
+  { size: 20, colors: ['R'], style: 'aggro', at: '2026-11-08T18:00:00.000Z' },
   { size: 40, colors: ['U'], style: 'flyers', at: '2026-11-12T18:00:00.000Z' },
   { size: 60, colors: ['R', 'W'], style: 'aggro', at: '2026-11-15T18:00:00.000Z' },
   { size: 40, colors: ['W', 'B'], style: 'lifegain', at: '2026-11-19T18:00:00.000Z' },
@@ -56,7 +64,7 @@ const SAVED: { size: DeckSize; colors: Color[]; style: string; at: string; keep?
   { size: 40, colors: ['U', 'B'], style: 'control', at: '2026-12-05T18:00:00.000Z' },
   { size: 60, colors: ['W', 'G'], style: 'tokens', at: '2026-12-09T18:00:00.000Z', keep: true },
 ];
-const SEEDED_AT = '2026-11-10T18:00:00.000Z';
+const SEEDED_AT = '2026-11-01T18:00:00.000Z';
 
 /** What the Import shot has typed in: a short list with one misspelled name. */
 const IMPORT_TEXT = [
@@ -189,7 +197,11 @@ async function openBuild(shot: Shot, live: Live): Promise<void> {
 function seed(app: AppState, art: boolean): void {
   const index = app.index!;
   const settings = DEFAULT_SETTINGS;
-  const lines = resolveLines(parseDecklist(demoList).lines, index, { suggest: false }).resolved;
+  const list = demoList
+    .split('\n')
+    .filter((line) => !LEFT_OUT.some((name) => line.endsWith(name)))
+    .join('\n');
+  const lines = resolveLines(parseDecklist(list).lines, index, { suggest: false }).resolved;
   let pool = addToPool(emptyPool(SEEDED_AT), toPoolEntries(lines), SEEDED_AT);
   const decks: Deck[] = [];
   for (const s of SAVED) {

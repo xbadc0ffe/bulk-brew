@@ -10,6 +10,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 - Phone: the sheet's drag and the 16 px fields are checked only in an emulated browser; try them on a real iPhone.
 - Before the App Store build, point a subdomain of badc0ffe.net at GitHub Pages: the owner adds the DNS record and sets the custom domain in the Pages settings; then `BASE_PATH` becomes `/`, and the addresses in `packUpdates.ts`, `AboutScreen.tsx`, and `privacy.html` change. Export a backup from the old address first, since browser storage does not follow.
+- Once the subdomain exists, add an `og:image` tag with the absolute address of `social-preview.png` (made by `scripts/store-images.mjs`) to `apps/web/index.html`.
 - iOS: pick the bundle identifier with the owner (for example com.<name>.bulkbrew).
 - iOS: confirm IndexedDB persistence in the WebView, or move the key-value store to the Filesystem plugin (a new dependency; ask first).
 - iOS: check on the phone that external links open in Safari (Capacitor hands them to the system, per its source), and that the sheet's Back handling does no harm where there is no Back.
