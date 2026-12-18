@@ -49,7 +49,6 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - Symmetric or self-harming cards are not seen as such: Rites of Flourishing helps the opponent, Day of Black Sun kills your own creatures.
 - Decide how the builder treats modal double-faced cards with a land back face, which the pack marks `entersTapped` from the land face.
 - Judgment numbers sit in code, not config (a config format change; ask first): `grow.ts` peer group size, rich seed margins, and slack; `commander.ts` fixing lands, cheap mana value range, tier weights, and top-quarter minimum; `scan.ts` `MIN_COLORED_SHARE`, tribe member minimum, top 15 tribes, and the tribal curve profile; `matchers.ts` finisher thresholds and the mana source mana value.
-- `curveTargets` (`builder.ts`) returns a leading 0 for bucket 0 while its comment says buckets 1 through 7.
 - Validation gaps: the sign of `nonbasic.entersTapped` and size 100 in the merged `typeMixOverrides` are unchecked.
 - Dead config (a format change; ask first): `card-needs.json` `vocabulary.builtInSacrifice` is never read.
 - `pool.ts` defaults `now` to `new Date()`, the only clock in core, and `pool.ts` and `resolve.ts` call `localeCompare` with no locale, so export order and name suggestions depend on the device; neither feeds the builder.
