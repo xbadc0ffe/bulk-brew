@@ -59,8 +59,6 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 
 - Best fit is a plain shape about 90% of the time (Midrange by the tie rule) and no measure tells plain decks apart; a panel should judge whether `picker.themeMargin` and `picker.richnessZ` are right.
 - `npm run eval`'s synergyPairs, synergyDensity, and filler are classic deck score measures; replace them with grow measures.
-- `corpus:eval` reads the classic deck score (`explanation.score`), so its score and "ref ahead" columns are empty for grow decks.
-- `corpus:eval`'s style-mix blockers apply the mechanical rule from before 2026-11-11; align them with the owner rule or label them diagnostics.
 - Two panels exist with two rubrics and packet formats (`corpus:panel`, and `review:packets` with `review:collate`); pick one.
 - 40 test fixture records differ from the 2026-12-14 pack beyond rank and image ids (38 in tags, Demonic Consultation and Gemstone Caverns now game changers, The Unicomplex now Commander-legal; `npm run fixtures -- --check --ignore rank,img`); refresh them with the tests that read them.
 - The 708 theme-rule example expectations (each example card the theme guides name, with the job the guide gives it) exist only in a gitignored `data/review/scratch/tr/`, not on the Mac, and no script makes them: they were listed by hand from the guides, which survive at the `pre-audit` tag (`docs/review/themes/g1-*.md` to `g6-*.md`). Commit them as a test fixture from the machine that has them, or list them again from the guides, or accept losing them.

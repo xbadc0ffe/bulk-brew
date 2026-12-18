@@ -575,12 +575,16 @@ function main(): number {
       p();
       p(`## 6. Latest evaluation (${last})`);
       p();
-      p('| rows | decks | recall | style match | score | ref score | ref ahead | self fail |');
+      // The score columns are the classic deck score's, null where no build carries one (grow).
+      const cell = (x: unknown) => (x === null || x === undefined ? '-' : String(x));
+      p(
+        '| rows | decks | recall | style match | classic score | classic ref score | classic ref ahead | self fail |',
+      );
       p('| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |');
       for (const [k, s] of Object.entries(r.summary))
         if (k.endsWith(' all'))
           p(
-            `| ${k} | ${s.decks} | ${s.recall} | ${s.styleMatch} | ${s.score} | ${s.selfScore} | ${s.refAhead} | ${s.selfFailed} |`,
+            `| ${k} | ${s.decks} | ${s.recall} | ${s.styleMatch} | ${cell(s.score)} | ${cell(s.selfScore)} | ${cell(s.refAhead)} | ${s.selfFailed} |`,
           );
       const reasons = new Map<string, number>();
       for (const row of r.rows) {

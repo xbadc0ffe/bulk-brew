@@ -2,8 +2,9 @@
 // shuffled into a seeded random bulk list and built at its own size (under
 // its commander at 100, in the colors its pips ask for otherwise); the run measures how much
 // of the deck the builder finds and how its shape compares. Each deck is
-// also built from its own cards alone, to see whether our deck score rates
-// the reference at least as high as our build.
+// also built from its own cards alone ("self fail" counts the decks that
+// cannot be). The classic score columns compare the two builds' classic deck
+// score, which only classic builds carry: grow builds leave them "-".
 //
 // Usage: npm run corpus:eval                 every deck in data/corpus/decks.json
 //        --sizes 100,20         only these sizes
@@ -21,7 +22,7 @@
 //
 // Besides recall and shape, every run reports how the builder's plans compare
 // with real decks: the style mix (share of builds per style next to the share
-// of reference decks running it, with blockers flagged), profile distance
+// of reference decks running it, with skews listed to check), profile distance
 // (how far each build's makeup sits from real decks of its style), plan
 // recall (share of the reference deck's theme cards the build used), and
 // style match as decks gained and lost against the previous run.
@@ -144,9 +145,11 @@ interface SizeSummary {
   /** Among those, share of our builds that picked one of the styles the deck meets. */
   styleMatch: number;
   landRecall: number;
+  /** The classic deck score, over builds that carry one; NaN when none do (grow builds). */
   score: number;
+  /** The same for the builds from the deck's own cards, over pairs where both carry one. */
   selfScore: number;
-  /** Share of decks whose own cards score at least as high as our build. */
+  /** Share of those pairs whose own-cards build scores at least as high as ours. */
   refAhead: number;
   lands: number;
   refLands: number;
@@ -172,8 +175,12 @@ interface SizeSummary {
   mix: Record<string, { builds: number; refs: number }>;
   /** The shape group split by shape. */
   shapes: Record<string, { builds: number; refs: number }>;
-  /** Styles built far more often than real decks run them. */
-  blockers: string[];
+  /**
+   * Styles built far more often than real decks run them, by a mechanical rule from before
+   * the owner's style-mix rule (docs/evaluation.md): prompts to look for a scoring artifact,
+   * not a gate.
+   */
+  skews: string[];
   ms: number;
 }
 
@@ -210,7 +217,9 @@ function spellStats(
 
 function summarize(rows: EvalRow[]): SizeSummary {
   const built = rows.filter((r) => r.ok);
-  const both = built.filter((r) => r.selfOk);
+  // Only classic builds carry the classic deck score (JSON keeps NaN as null).
+  const classic = built.filter((r) => Number.isFinite(r.score));
+  const both = classic.filter((r) => r.selfOk && Number.isFinite(r.selfScore));
   const avg = (f: (r: EvalRow) => number, list = built) => round(mean(list.map(f)));
   const roleIds = new Set<string>();
   for (const r of built)
@@ -229,7 +238,7 @@ function summarize(rows: EvalRow[]): SizeSummary {
       built.filter((r) => r.styleMatch !== undefined),
     ),
     landRecall: avg((r) => r.landRecall!),
-    score: avg((r) => r.score!),
+    score: avg((r) => r.score!, classic),
     selfScore: avg((r) => r.selfScore!, both),
     refAhead: avg((r) => (r.selfScore! >= r.score! ? 1 : 0), both),
     lands: avg((r) => r.ours!.lands),
@@ -268,7 +277,7 @@ function summarize(rows: EvalRow[]): SizeSummary {
   };
 }
 
-/** A style built above this share of a size's decks is a blocker, unless real decks run it as often. */
+/** A style built above this share of a size's decks is a skew, unless real decks run it as often. */
 const MAX_STYLE_SHARE = 0.25;
 /** "As often": real decks run the style at least the build share over this. */
 const AS_OFTEN = 1.2;
@@ -277,7 +286,7 @@ const MAX_REF_MULTIPLE = 1.5;
 
 /**
  * Builds per style against reference decks per plan, over decks that built.
- * A blocker is any style, each plain shape on its own, above MAX_STYLE_SHARE
+ * A skew is any style, each plain shape on its own, above MAX_STYLE_SHARE
  * of builds, unless real decks run it about as often (a plain midrange deck
  * is a third of real 60-card decks), or any style (shapes as one group, since a deck with no theme
  * could be any of them) above MAX_REF_MULTIPLE times its reference share by
@@ -285,7 +294,7 @@ const MAX_REF_MULTIPLE = 1.5;
  * not count. `shapes` splits the shape group: builds by their shape, real
  * decks by the shape their curve is closest to.
  */
-function styleMix(rows: EvalRow[]): Pick<SizeSummary, 'mix' | 'shapes' | 'blockers'> {
+function styleMix(rows: EvalRow[]): Pick<SizeSummary, 'mix' | 'shapes' | 'skews'> {
   const mix: Record<string, { builds: number; refs: number }> = {};
   const shapes: Record<string, { builds: number; refs: number }> = {};
   const slot = (t: typeof mix, k: string) => (t[k] ??= { builds: 0, refs: 0 });
@@ -296,22 +305,22 @@ function styleMix(rows: EvalRow[]): Pick<SizeSummary, 'mix' | 'shapes' | 'blocke
     if (r.refShape) slot(shapes, r.refShape).refs++;
     if (r.mixStyle === SHAPE && r.style) slot(shapes, r.style).builds++;
   }
-  const blockers: string[] = [];
+  const skews: string[] = [];
   const n = Math.max(1, built.length);
   const own = new Map<string, number>();
   for (const r of built) own.set(r.style ?? SHAPE, (own.get(r.style ?? SHAPE) ?? 0) + 1);
   const realShare = (style: string) => ((shapes[style] ?? mix[style])?.refs ?? 0) / n;
   for (const [style, count] of [...own.entries()].sort())
     if (count / n > MAX_STYLE_SHARE && realShare(style) * AS_OFTEN < count / n)
-      blockers.push(`${style} ${pct(count / n)} of builds, ${pct(realShare(style))} of real decks`);
+      skews.push(`${style} ${pct(count / n)} of builds, ${pct(realShare(style))} of real decks`);
   for (const [style, m] of Object.entries(mix).sort()) {
     const share = m.builds / n;
     const refShare = m.refs / n;
     const excess = m.builds - MAX_REF_MULTIPLE * m.refs;
     if (share > MAX_REF_MULTIPLE * refShare && excess >= Math.max(3, 0.02 * n))
-      blockers.push(`${style} ${pct(share)} of builds, ${pct(refShare)} of real decks`);
+      skews.push(`${style} ${pct(share)} of builds, ${pct(refShare)} of real decks`);
   }
-  return { mix, shapes, blockers };
+  return { mix, shapes, skews };
 }
 
 function pct(x: number): string {
@@ -332,6 +341,9 @@ function previous(options: string): Results | undefined {
   return best;
 }
 
+/** A mean over no decks reads NaN here and null from a results file. */
+const orDash = (x: number | null) => (x === null || Number.isNaN(x) ? '-' : x);
+
 const COLUMNS: [string, (s: SizeSummary) => number | string][] = [
   ['decks', (s) => s.decks],
   ['fail', (s) => s.failed],
@@ -340,16 +352,16 @@ const COLUMNS: [string, (s: SizeSummary) => number | string][] = [
   ['land recall', (s) => s.landRecall],
   ['themed', (s) => s.themed],
   ['style match', (s) => s.styleMatch],
-  ['score', (s) => s.score],
-  ['ref score', (s) => s.selfScore],
-  ['ref ahead', (s) => s.refAhead],
+  ['classic score', (s) => orDash(s.score)],
+  ['classic ref score', (s) => orDash(s.selfScore)],
+  ['classic ref ahead', (s) => orDash(s.refAhead)],
   ['lands', (s) => `${s.lands}/${s.refLands}`],
   ['avg mv', (s) => `${s.avgMv}/${s.refAvgMv}`],
   ['creatures', (s) => `${s.creatureShare}/${s.refCreatureShare}`],
   ['plan recall', (s) => s.planRecall],
   ['distance', (s) => `${s.dist}/${s.refDist}`],
   ['core distance', (s) => `${s.coreDist}/${s.refCoreDist}`],
-  ['blockers', (s) => s.blockers.length],
+  ['skews', (s) => s.skews.length],
   ['strength', (s) => `${s.strength}/${s.refStrength}`],
   ['rank', (s) => `${s.rank}/${s.refRank}`],
   ['ms', (s) => s.ms],
@@ -381,7 +393,8 @@ function printSummary(summary: Record<string, SizeSummary>, rows: EvalRow[], pre
       .sort()
       .map(([k, m]) => `${k} ${pct(m.builds / built)}/${pct(m.refs / refs)}`);
     if (sh.length) console.log(`    shapes: ${sh.join(', ')}`);
-    if (s.blockers.length) console.log(`    BLOCKERS: ${s.blockers.join('; ')}`);
+    if (s.skews.length)
+      console.log(`    skews to check for a scoring artifact (not a gate): ${s.skews.join('; ')}`);
   }
   if (!prev) return;
   // Style match as a paired count: decks whose build gained or lost a style the deck meets.
@@ -391,6 +404,10 @@ function printSummary(summary: Record<string, SizeSummary>, rows: EvalRow[], pre
     const p = prev.summary[key];
     if (!p) continue;
     const d = (a: number, b: number) => `${a - b >= 0 ? '+' : ''}${round(a - b)}`;
+    const classicScore =
+      Number.isFinite(s.score) && Number.isFinite(p.score)
+        ? `, classic score ${d(s.score, p.score)}`
+        : '';
     const [size, part] = key.split(' ');
     let gained = 0;
     let lost = 0;
@@ -402,7 +419,7 @@ function printSummary(summary: Record<string, SizeSummary>, rows: EvalRow[], pre
       if (!r.styleMatch && o.styleMatch) lost++;
     }
     console.log(
-      `  ${key}: recall ${d(s.recall, p.recall)}, plan recall ${d(s.planRecall, p.planRecall ?? NaN)}, distance ${d(s.dist, p.dist ?? NaN)}, style match ${d(s.styleMatch, p.styleMatch)} (+${gained} -${lost} decks), self fail ${d(s.selfFailed, p.selfFailed)}, score ${d(s.score, p.score)}, avg mv ${d(s.avgMv, p.avgMv)}, lands ${d(s.lands, p.lands)}`,
+      `  ${key}: recall ${d(s.recall, p.recall)}, plan recall ${d(s.planRecall, p.planRecall ?? NaN)}, distance ${d(s.dist, p.dist ?? NaN)}, style match ${d(s.styleMatch, p.styleMatch)} (+${gained} -${lost} decks), self fail ${d(s.selfFailed, p.selfFailed)}${classicScore}, avg mv ${d(s.avgMv, p.avgMv)}, lands ${d(s.lands, p.lands)}`,
     );
   }
 }

@@ -47,7 +47,7 @@ npm run corpus:eval -- --sizes 100 --split train    # quick iteration
 
 `corpus:fetch` collects official precons (MTGJSON) and Arena draft decks with their records (17Lands) into `data/corpus/decks.json`. `corpus:eval` shuffles each real deck into about 3,000 random bulk cards, builds at its size, and compares; its options are in the script header, and `--rescore <file>` measures an earlier run's builds with the current styles. Results go to `data/corpus/results/`.
 
-It reports recall, plan recall (the share of the deck's theme cards the build used), profile distance from real decks of the plan, style match as decks gained and lost, self fail, and ours and real pairs for lands, mana value, and creatures. `score` and `ref ahead` read the classic deck score, so they are empty for grow decks.
+It reports recall, plan recall (the share of the deck's theme cards the build used), profile distance from real decks of the plan, style match as decks gained and lost, self fail, and ours and real pairs for lands, mana value, and creatures. `classic score`, `classic ref score`, and `classic ref ahead` compare the classic deck score of the two builds where both carry one; grow builds carry none, so they read `-`.
 
 **Train and test.** One deck in five is the test split (`splitOf` in `corpus.ts`). Tune on `--split train`; keep a change only if `--split test` is not worse, and record both per size in the commit body. Draft win correlations are under 0.07 either way, so they are tiebreakers, never reasons for a big change.
 
@@ -211,7 +211,7 @@ Noise on a decent rate: about 20 points at 40 judged decks per cell, 25 to 30 at
 - **Requested themed styles:** decent more often than shipped by more than the noise; the rate over all requests, declines and nearest decks counted as not decent, not lower; decent of its style more often; the other styles still listed.
 - A size or request kind that fails stays on its present path; the sizes that pass ship.
 
-**Style mix** (the owner's rule, 2026-11-11). Best fit means the best deck. There is no target mix: Aggro and Midrange being common from bulk is fine, as long as the other buildable styles stay in the list. A skew caused by a scoring artifact, such as a loose matcher or a score that rewards one style's cards, is a regression. A skew that reflects what the bulk builds best is fine. The mix is reported, not gated; the style-mix blockers `corpus:eval` prints predate this rule and are prompts to look, not a gate.
+**Style mix** (the owner's rule, 2026-11-11). Best fit means the best deck. There is no target mix: Aggro and Midrange being common from bulk is fine, as long as the other buildable styles stay in the list. A skew caused by a scoring artifact, such as a loose matcher or a score that rewards one style's cards, is a regression. A skew that reflects what the bulk builds best is fine. The mix is reported, not gated; the style-mix skews `corpus:eval` lists follow a mechanical rule from before this one (`eval/README.md`) and are prompts to look for an artifact, not a gate.
 
 ## review:check
 
