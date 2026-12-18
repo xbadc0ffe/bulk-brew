@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2038,9 +2038,9 @@
       "improvise": "\\bartifacts?\\b|\\bimprovise\\b",
       "artifactfall": "\\bartifacts?\\b",
       "cost-reducer-artifact": "\\bartifacts?\\b",
-      "gains-pp-counters": "\\+1/\\+1 counters?\\b|\\bproliferate\\b|\\b(?:increment|monstrosity|tribute|explores?|dethrone|adapt|evolve|bolster|support|outlast|renown|training|backup|mentor|graft|modular|riot|unleash|fabricate|scavenge|reinforce|amplify|bloodthirst|sunburst|devour|ravenous|exploit|level up)\\b",
+      "gains-p1-p1-counters": "\\+1/\\+1 counters?\\b|\\bproliferate\\b|\\b(?:increment|monstrosity|tribute|explores?|dethrone|adapt|evolve|bolster|support|outlast|renown|training|backup|mentor|graft|modular|riot|unleash|fabricate|scavenge|reinforce|amplify|bloodthirst|sunburst|devour|ravenous|exploit|level up)\\b",
       "repeatable-proliferate": "\\bproliferate\\b",
-      "pp-counters-matter": "\\bcounters?\\b",
+      "p1-p1-counters-matter": "\\bcounters?\\b",
       "counters-matter": "\\bcounters?\\b",
       "group-hug": "\\bcounters?\\b",
       "removal": "\\b(?:destroy|exile|damage|-\\d|fights?)\\b",

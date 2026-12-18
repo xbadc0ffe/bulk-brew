@@ -1,5 +1,5 @@
-// Card records copied verbatim from the data pack (2026-11-03, schema 2) for the tribe
-// tests: Lathril, Blade of the Elves and Elves from the eval pool elf-tribe (members and cards
+// Card records copied verbatim from the data pack (2026-11-03, schema 2; tag names as of
+// 2026-12-14) for the tribe tests: Lathril, Blade of the Elves and Elves from the eval pool elf-tribe (members and cards
 // that reward Elves), two Time Lord cards (CR 205.3m: the one two-word creature type), and two
 // changelings (CR 702.73a); and, for the reader and feed tests, cards whose text lists kinds
 // joined by "and" and a need with two alternatives. Tests read card facts from here and never
@@ -1119,7 +1119,7 @@ export const TRIBE_CARDS: CardRecord[] = [
       'attacking-matters',
       'attacking-matters-self',
       'enters-in-company',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'multiple-bodies',
       'power-boost-to-all',
       'power-matters',
@@ -1150,14 +1150,14 @@ export const TRIBE_CARDS: CardRecord[] = [
       'bottom-of-library-matters',
       'burn',
       'burn-player',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'hate',
       'hate-scry',
       'hate-surveil',
       'hate-tutor',
       'power-matters',
       'power-matters-self',
-      'repeatable-pp-counters',
+      'repeatable-p1-p1-counters',
       'scales-with-power',
       'triggered-ability',
       'tutor-interaction',

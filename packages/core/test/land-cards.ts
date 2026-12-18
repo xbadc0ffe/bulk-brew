@@ -1,5 +1,5 @@
-// Land records copied from the data pack (2026-11-03, schema 2), printings left out.
-// Tests read card facts from here and never make them up.
+// Land records copied from the data pack (2026-11-03, schema 2; tag names as of 2026-12-14),
+// printings left out. Tests read card facts from here and never make them up.
 import type { CardRecord } from '../src/types.ts';
 
 const RECORDS: CardRecord[] = [
@@ -833,7 +833,7 @@ const RECORDS: CardRecord[] = [
       'creature-ability-noncreature',
       'evasion',
       'gains-flying',
-      'gives-pp-counters',
+      'gives-p1-p1-counters',
       'library-manipulation',
       'mana-sink',
       'mill',
@@ -843,7 +843,7 @@ const RECORDS: CardRecord[] = [
       'repeatable-artifact-tokens',
       'repeatable-maps',
       'repeatable-noncreature-tokens',
-      'repeatable-pp-counters',
+      'repeatable-p1-p1-counters',
       'repeatable-surveil',
       'repeatable-token-generator',
       'surveil',

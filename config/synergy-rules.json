@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "rules": [
     {
       "id": "tokens-pump",
@@ -15,7 +15,7 @@
             "synergy-token",
             "synergy-token-creature",
             "overrun",
-            "gives-pp-counters-to-all"
+            "gives-p1-p1-counters-to-all"
           ]
         }
       ],
@@ -32,16 +32,16 @@
       "id": "counters",
       "note": "Counter placers and cards that care about counters.",
       "enabler": [
-        { "anyTags": ["gives-pp-counters", "gains-pp-counters", "repeatable-pp-counters"] }
+        { "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters", "repeatable-p1-p1-counters"] }
       ],
       "payoff": [
         {
           "anyTags": [
             "counters-matter",
-            "pp-counters-matter",
+            "p1-p1-counters-matter",
             "repeatable-proliferate",
             "pseudo-proliferate",
-            "gives-pp-counters-to-all"
+            "gives-p1-p1-counters-to-all"
           ]
         }
       ],

@@ -1,5 +1,5 @@
 {
-  "version": "2",
+  "version": "3",
   "tags": [
     {
       "id": "removal",
@@ -81,13 +81,15 @@
       "label": "+1/+1",
       "description": "Puts +1/+1 counters on creatures or rewards them.",
       "styles": ["counters"],
-      "match": [{ "anyTags": ["gives-pp-counters", "gains-pp-counters", "pp-counters-matter"] }]
+      "match": [
+        { "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters", "p1-p1-counters-matter"] }
+      ]
     },
     {
       "id": "minusCounters",
       "label": "-1/-1",
       "description": "Puts -1/-1 counters on creatures or rewards them.",
-      "match": [{ "anyTags": ["gives-mm-counters", "mm-counters-matter"] }]
+      "match": [{ "anyTags": ["gives-m1-m1-counters", "m1-m1-counters-matter"] }]
     },
     {
       "id": "lifegain",

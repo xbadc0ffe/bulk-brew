@@ -1,5 +1,5 @@
 {
-  "version": "2",
+  "version": "3",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -176,7 +176,7 @@
       "value": 0.6,
       "match": [
         {
-          "anyTags": ["repeatable-pp-counters", "gives-pp-counters-to-all"]
+          "anyTags": ["repeatable-p1-p1-counters", "gives-p1-p1-counters-to-all"]
         }
       ]
     },

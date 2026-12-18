@@ -1,5 +1,5 @@
-// Card records copied verbatim from the data pack (2026-11-03, schema 2) for the
-// agreement of the scan and the builder at 20 cards: a packet whose theme needs a
+// Card records copied verbatim from the data pack (2026-11-03, schema 2; tag names as of
+// 2026-12-14) for the agreement of the scan and the builder at 20 cards: a packet whose theme needs a
 // feed (cut from a development pool, d5b-tribe-dragon-18 in green) and a planeswalker
 // payoff whose other planeswalker no counters deck holds, and a commander that earns nothing alone (Tippy-Toe). Tests read card facts from
 // here and never make them up.
@@ -84,9 +84,9 @@ export const PACKET_CARDS: CardRecord[] = [
       'artifactfall',
       'creature-count-matters',
       'creaturefall',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'noncreature-typal',
-      'repeatable-pp-counters',
+      'repeatable-p1-p1-counters',
       'synergy-artifact',
       'synergy-food',
       'thingfall',
@@ -140,7 +140,7 @@ export const PACKET_CARDS: CardRecord[] = [
       'copy-self',
       'creates-token-of-a-card',
       'enters-in-company',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'has-identical-token',
       'intervening-if-clause',
       'mana-dork',
@@ -148,7 +148,7 @@ export const PACKET_CARDS: CardRecord[] = [
       'more-expensive-than-mv',
       'multiple-bodies',
       'ramp',
-      'repeatable-pp-counters',
+      'repeatable-p1-p1-counters',
       'staple-with-set-s-mechanic',
       'token-versions-of-cards',
       'triggered-ability',
@@ -246,7 +246,7 @@ export const PACKET_CARDS: CardRecord[] = [
       'card-advantage',
       'combat-trick',
       'draw',
-      'gives-mm-counters',
+      'gives-m1-m1-counters',
       'hate',
       'hate-flying',
       'more-expensive-than-mv',
@@ -335,7 +335,7 @@ export const PACKET_CARDS: CardRecord[] = [
     tags: [
       'burn',
       'burn-creature',
-      'gives-pp-counters',
+      'gives-p1-p1-counters',
       'multiple-targets',
       'removal',
       'removal-burn',
@@ -362,7 +362,7 @@ export const PACKET_CARDS: CardRecord[] = [
     tags: [
       'death-trigger',
       'death-trigger-self',
-      'gives-mm-counters',
+      'gives-m1-m1-counters',
       'poison-mechanics',
       'poisonous',
       'removal',

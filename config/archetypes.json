@@ -1,5 +1,5 @@
 {
-  "version": "10",
+  "version": "11",
   "archetypes": [
     {
       "kind": "composition",
@@ -90,7 +90,7 @@
             "synergy-token",
             "synergy-token-creature",
             "overrun",
-            "gives-pp-counters-to-all"
+            "gives-p1-p1-counters-to-all"
           ]
         }
       ],
@@ -108,16 +108,16 @@
       "description": "Creatures that grow, and cards that reward growing them.",
       "curveProfile": "midrange",
       "enablers": [
-        { "anyTags": ["gives-pp-counters", "gains-pp-counters", "repeatable-pp-counters"] }
+        { "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters", "repeatable-p1-p1-counters"] }
       ],
       "payoffs": [
         {
           "anyTags": [
             "counters-matter",
-            "pp-counters-matter",
+            "p1-p1-counters-matter",
             "repeatable-proliferate",
             "pseudo-proliferate",
-            "gives-pp-counters-to-all"
+            "gives-p1-p1-counters-to-all"
           ]
         }
       ],

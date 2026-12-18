@@ -1,5 +1,5 @@
-// Card records copied verbatim from the data pack (2026-11-03, schema 2) for the
-// agreement tests. Each pool is a few cards of a thinned development pool, shrunk to the
+// Card records copied verbatim from the data pack (2026-11-03, schema 2; tag names as of
+// 2026-12-14) for the agreement tests. Each pool is a few cards of a thinned development pool, shrunk to the
 // smallest set that still shows its case. Tests read card facts from here and never make them up.
 import type { CardRecord } from '../src/types.ts';
 
@@ -229,7 +229,7 @@ export const AGREEMENT_CARDS: CardRecord[] = [
       'burn-with-set-s-mechanic',
       'dilemma',
       'flavors-of-vanilla',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'group-slug',
       'intervening-if-clause',
       'opponent-chooses',
@@ -1161,14 +1161,14 @@ export const AGREEMENT_CARDS: CardRecord[] = [
       'attacking-matters-self',
       'burn',
       'burn-player',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'group-slug',
       'intervening-if-clause',
       'leaves-graveyard-trigger',
       'leaving-graveyard-matters',
       'power-matters',
       'power-matters-self',
-      'repeatable-pp-counters',
+      'repeatable-p1-p1-counters',
       'scales-with-power',
       'triggered-ability',
     ],
@@ -1905,7 +1905,7 @@ export const AGREEMENT_CARDS: CardRecord[] = [
       'death-trigger',
       'drawback',
       'evasion',
-      'gives-mm-counters',
+      'gives-m1-m1-counters',
       'group-slug',
       'mm-counter-cost',
       'noncreature-typal',
@@ -2219,9 +2219,9 @@ export const AGREEMENT_CARDS: CardRecord[] = [
     tags: [
       'flavors-of-vanilla',
       'french-vanilla',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'gives-first-strike',
-      'gives-pp-counters',
+      'gives-p1-p1-counters',
       'triggered-ability',
     ],
     img: '3c7ca435-aa84-4d35-80db-d1c74b878b12',
@@ -2626,7 +2626,7 @@ export const AGREEMENT_CARDS: CardRecord[] = [
       'combat-trick',
       'damage-prevention',
       'damage-prevention-creature',
-      'gives-pp-counters',
+      'gives-p1-p1-counters',
       'protection',
       'protects-creature',
       'single-target-instant-sorcery',
@@ -2760,9 +2760,9 @@ export const AGREEMENT_CARDS: CardRecord[] = [
       'evasion',
       'flavors-of-vanilla',
       'french-vanilla',
-      'gains-pp-counters',
+      'gains-p1-p1-counters',
       'power-matters',
-      'repeatable-pp-counters',
+      'repeatable-p1-p1-counters',
       'triggered-ability',
     ],
     img: '5317077b-370e-41a9-9162-c713362fd7f4',

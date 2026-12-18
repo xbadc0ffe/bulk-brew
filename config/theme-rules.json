@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "styles": {
     "tokens": {
       "resource": "creature tokens that stay on the battlefield, counted in bodies",
@@ -197,8 +197,8 @@
         {
           "job": "self-grower",
           "weight": 1,
-          "anyTags": ["gains-pp-counters"],
-          "notTags": ["gives-pp-counters", "synergy-pw-specific"],
+          "anyTags": ["gains-p1-p1-counters"],
+          "notTags": ["gives-p1-p1-counters", "synergy-pw-specific"],
           "text": "(^([^\\n—]*— )?(at the beginning of|whenever)|^[^:\\n]*\\{[^:\\n]*:)[^\\n]*\\+1/\\+1 counters? on ",
           "notText": "^[^:\\n]*remove [^:\\n]*\\+1/\\+1 counters? from (this creature|it)\\b[^:\\n]*:|enters with [^.\\n]*\\+1/\\+1 counters? on it",
           "repeatable": true
@@ -206,8 +206,8 @@
         {
           "job": "grows itself once",
           "weight": 0.5,
-          "anyTags": ["gains-pp-counters"],
-          "notTags": ["gives-pp-counters", "synergy-pw-specific"],
+          "anyTags": ["gains-p1-p1-counters"],
+          "notTags": ["gives-p1-p1-counters", "synergy-pw-specific"],
           "notText": "^[^:\\n]*remove [^:\\n]*\\+1/\\+1 counters? from (this creature|it)\\b[^:\\n]*:"
         },
         {
@@ -254,7 +254,7 @@
         {
           "job": "rewards counters",
           "weight": 1,
-          "anyTags": ["pp-counters-matter", "counters-matter"],
+          "anyTags": ["p1-p1-counters-matter", "counters-matter"],
           "text": "(creatures?|permanents?)( you control)? with (a |one or more )?(\\+1/\\+1 )?counters? on (it|them)|modified creatures?|\\+1/\\+1 counters? (on|among) (creatures|permanents) you control|counters? you(\\'ve)? put on",
           "notText": "^[^:\\n]*remove [^:\\n]*counters? from (this creature|it)\\b[^:\\n]*:|creatures? you control with [^\\n]*(you gain \\d+ life|scry 1)\\.?$"
         },

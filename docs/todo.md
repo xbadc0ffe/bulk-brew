@@ -90,7 +90,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - Two panels exist with two rubrics and packet formats (`corpus:panel`, and `review:packets` with `review:collate`); pick one.
 - Every eval run writes into the tracked `eval/results` folder (`eval.ts`); write runs that are not baselines elsewhere.
 - Nothing warns when `config/theme-bulk.json` and the pinned pack differ; the "shipped baseline" test skips when they do, and always in CI.
-- Test fixtures (`needs-cards.ts`, `land-cards.ts`, `needs-expected.json`, and the rest) are hand-copied from the 2026-11-03 pack with no documented way to add or refresh them.
+- Test fixtures (`needs-cards.ts`, `land-cards.ts`, `needs-expected.json`, and the rest) are hand-copied from the 2026-11-03 pack (tag names renamed by hand to the 2026-12-14 pack's) with no documented way to add or refresh them.
 - The 708 theme-rule example expectations sit in gitignored `data/review/scratch/tr/`; commit them as a fixture or accept losing them.
 - Rerun `npm run needs:report`: the coverage summary predates the card needs changes in 26.0.46 and 26.0.47.
 - Re-measure the Analyze search on a 3,000-card five-color list (last: about 1,500 decks in 75 s, before 20-card packets moved to the grow builder).
