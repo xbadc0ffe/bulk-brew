@@ -89,6 +89,7 @@ export {
   choosePack,
   matchesFile,
   parsePackManifest,
+  tagMisfit,
   toHex,
   updateVerdict,
   PACK_FILES,

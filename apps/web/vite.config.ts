@@ -67,7 +67,11 @@ function packManifest(): Plugin {
         schema: number;
         version: string;
         cardCount: number;
+        cards: { tags: string[] }[];
       };
+      // The pack keeps tags on each card; the app checks its config's tags against this list.
+      const tags = new Set<string>();
+      for (const card of pack.cards) for (const t of card.tags) tags.add(t);
       const learnedFile = JSON.parse(learned.toString('utf8')) as {
         schema: number;
         version: string;
@@ -78,6 +82,7 @@ function packManifest(): Plugin {
         cardCount: pack.cardCount,
         learned: { schema: learnedFile.schema, version: learnedFile.version },
         files: { 'cards.json': info(cards), 'learned.json': info(learned) },
+        tags: [...tags].sort(),
       };
       writeFileSync(path.join(dataDir, 'pack-manifest.json'), `${JSON.stringify(manifest)}\n`);
     },
