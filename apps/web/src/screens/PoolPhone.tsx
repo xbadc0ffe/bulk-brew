@@ -142,20 +142,24 @@ export function IconButton(props: {
   );
 }
 
-const pill = 'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem]';
-const pillOff = 'border-line-strong bg-surface text-fg-1';
-const pillOn = 'border-ink bg-ink font-semibold text-on-ink';
+export const pill =
+  'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem]';
+export const pillOff = 'border-line-strong bg-surface text-fg-1';
+export const pillOn = 'border-ink bg-ink font-semibold text-on-ink';
 
 /** Most values shown at once; a longer list gets a search box. */
 const CAP = 24;
 
-function FacetGroup<T extends string | number>(props: {
+/** A filter's values as pills with counts; tapping one turns it on or off. */
+export function FacetGroup<T extends string | number>(props: {
   name: string;
   options: Facet<T>[];
   selected: T[];
   onChange(next: T[]): void;
+  /** Shown before a value's label, such as its mana symbol. */
+  lead?(id: T): ReactNode;
 }) {
-  const { name, options, selected, onChange } = props;
+  const { name, options, selected, onChange, lead } = props;
   const [q, setQ] = useState('');
   if (options.length === 0) return null;
   const long = options.length > CAP;
@@ -208,6 +212,7 @@ function FacetGroup<T extends string | number>(props: {
               onClick={() => onChange(toggle(selected, o.id))}
               className={`${pill} ${on ? pillOn : pillOff}`}
             >
+              {lead?.(o.id)}
               {o.label}
               <span className={`tabular-nums ${on ? '' : 'text-fg-2'}`}>{o.count}</span>
             </button>

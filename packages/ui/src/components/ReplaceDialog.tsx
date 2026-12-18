@@ -6,6 +6,7 @@ import { useMediaQuery } from '../data/useMediaQuery.ts';
 import { ui } from '../styles.ts';
 import { CardArt } from './CardArt.tsx';
 import { CardImage } from './CardImage.tsx';
+import { Sheet } from './Sheet.tsx';
 import { TextCard } from './TextCard.tsx';
 import { useModal } from './useModal.ts';
 
@@ -63,11 +64,190 @@ function Picker(props: {
       list.current?.querySelector<HTMLElement>(`[data-option-id="${picked}"]`)?.focus(),
     );
   };
-  // Escape steps back from the large card before it closes the dialog.
-  useModal(true, () => (covered ? unzoom() : onCancel()), first);
+  // Escape steps back from the large card before it closes the dialog. On a phone the
+  // picker is a sheet, which keeps focus on its handle as the other sheets do.
+  const none = useRef<HTMLButtonElement>(null);
+  useModal(true, () => (covered ? unzoom() : onCancel()), wide ? first : none);
   useEffect(() => {
     if (covered) back.current?.focus();
   }, [covered, picked]);
+
+  const title = `Replace ${r.card.name}`;
+  const message = (
+    <>
+      {r.qty > 1 ? `${r.qty} copies in this deck. ` : ''}
+      {jobs.length > 0
+        ? `It counts as ${jobs.join(', ')}. `
+        : 'It fills no role or theme the deck counts. '}
+      These cards fit the deck, closest matches first.
+    </>
+  );
+  const status = (
+    <p aria-live="polite" className="min-w-0 flex-1 text-[0.8125rem] text-fg-1">
+      {choice
+        ? `Swap ${copiesOf(choice.qty, r.card.name, r.qty)} for ${copiesOf(choice.qty, choice.card.name)}.`
+        : r.options.length > 0
+          ? 'Pick a card to swap in.'
+          : ''}
+    </p>
+  );
+  const cancelButton = (className: string) => (
+    <button
+      ref={r.options.length === 0 ? first : undefined}
+      type="button"
+      className={className}
+      onClick={onCancel}
+    >
+      Cancel
+    </button>
+  );
+  const replaceButton = (className: string) => (
+    <button
+      type="button"
+      className={className}
+      disabled={!choice}
+      onClick={() => choice && onPick(choice)}
+    >
+      Replace
+    </button>
+  );
+  const listArea = (
+    <div
+      inert={covered}
+      className={`min-h-0 flex-1 overflow-y-auto px-5 py-4 ${wide ? '' : 'overscroll-none'}`}
+    >
+      {r.options.length === 0 ? (
+        <p className={ui.note}>
+          Nothing in your bulk list can take its place: no card of the same kind that fits this deck
+          has a copy to spare.
+        </p>
+      ) : (
+        <>
+          {/* Text cards need more width than images to stay readable. */}
+          <ul
+            ref={list}
+            className={`grid gap-3 ${
+              showArt
+                ? 'grid-cols-[repeat(auto-fill,minmax(max(140px,8.75rem),1fr))] md:grid-cols-[repeat(auto-fill,minmax(max(170px,10.625rem),1fr))]'
+                : 'grid-cols-[repeat(auto-fill,minmax(max(190px,11.875rem),1fr))] md:grid-cols-[repeat(auto-fill,minmax(max(210px,13.125rem),1fr))]'
+            }`}
+          >
+            {visible.map((o, i) => {
+              const on = o.card.id === picked;
+              const partial = partialOf(o, r);
+              const name = [o.card.name, ...labels(o.shared), ...labels(o.added), partial]
+                .filter(Boolean)
+                .join(', ');
+              return (
+                <li key={o.card.id} className="flex">
+                  <button
+                    ref={i === 0 ? first : undefined}
+                    type="button"
+                    data-option-id={o.card.id}
+                    aria-pressed={on}
+                    aria-label={name}
+                    title={o.card.name}
+                    onClick={() => {
+                      setPicked(o.card.id);
+                      setZoomed(true);
+                    }}
+                    onDoubleClick={() => onPick(o)}
+                    className={`flex w-full flex-col gap-1.5 rounded-lg border p-1.5 text-left ${
+                      on
+                        ? 'border-ink bg-surface-2 ring-2 ring-ink'
+                        : 'border-line hover:border-line-strong hover:bg-surface-2'
+                    }`}
+                  >
+                    {showArt ? (
+                      <CardImage
+                        card={o.card}
+                        size="normal"
+                        className="block h-auto w-full rounded-[4.75%/3.4%]"
+                        fallback={<TextCard card={o.card} />}
+                      />
+                    ) : (
+                      <TextCard card={o.card} />
+                    )}
+                    <JobLine option={o} />
+                    {partial && <span className="text-[0.75rem] text-fg-2">{partial}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {r.options.length > shown && (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                className={ui.secondary}
+                onClick={() => setShown((n) => n + PAGE)}
+              >
+                Show more ({r.options.length - shown} left)
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+  const preview = r.options.length > 0 && (wide || covered) && (
+    <Preview
+      replacements={r}
+      printing={props.printing}
+      choice={choice}
+      showArt={showArt}
+      className={
+        wide
+          ? 'w-[max(360px,22.5rem)] shrink-0 border-l border-line'
+          : 'absolute inset-0 bg-surface'
+      }
+      action={
+        !wide && (
+          <button
+            ref={back}
+            type="button"
+            className={`${ui.quiet} text-[0.8125rem] font-semibold pointer-coarse:min-h-11`}
+            onClick={unzoom}
+          >
+            Back to the list
+          </button>
+        )
+      }
+    />
+  );
+
+  // A phone gets a sheet like the rest: the handle, the dimmed page, a drag down, and Back
+  // all cancel, and the picked card covers the list until Back to the list.
+  if (!wide)
+    return (
+      <Sheet
+        open
+        onClose={onCancel}
+        label={title}
+        title={<h2 id={`${id}-title`}>{title}</h2>}
+        full
+        fill
+        describedBy={`${id}-message`}
+        footer={() => (
+          <div className="flex flex-col gap-2">
+            {status}
+            <div className="grid grid-cols-2 gap-2">
+              {cancelButton(`${ui.secondary} w-full`)}
+              {replaceButton(`${ui.go} w-full`)}
+            </div>
+          </div>
+        )}
+      >
+        <p
+          id={`${id}-message`}
+          className="shrink-0 border-b border-line px-5 pb-3 text-[0.8125rem] leading-[1.5] text-fg-1"
+        >
+          {message}
+        </p>
+        {listArea}
+        {preview}
+      </Sheet>
+    );
 
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
@@ -87,144 +267,23 @@ function Picker(props: {
       >
         <header className="flex flex-col gap-1.5 border-b border-line px-5 pt-5 pb-4">
           <h2 id={`${id}-title`} className="text-[1rem] font-semibold">
-            Replace {r.card.name}
+            {title}
           </h2>
           <p id={`${id}-message`} className="text-[0.8125rem] leading-[1.5] text-fg-1">
-            {r.qty > 1 ? `${r.qty} copies in this deck. ` : ''}
-            {jobs.length > 0
-              ? `It counts as ${jobs.join(', ')}. `
-              : 'It fills no role or theme the deck counts. '}
-            These cards fit the deck, closest matches first.
+            {message}
           </p>
         </header>
 
         <div className="relative flex min-h-0 flex-1">
-          <div inert={covered} className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-            {r.options.length === 0 ? (
-              <p className={ui.note}>
-                Nothing in your bulk list can take its place: no card of the same kind that fits
-                this deck has a copy to spare.
-              </p>
-            ) : (
-              <>
-                {/* Text cards need more width than images to stay readable. */}
-                <ul
-                  ref={list}
-                  className={`grid gap-3 ${
-                    showArt
-                      ? 'grid-cols-[repeat(auto-fill,minmax(max(140px,8.75rem),1fr))] md:grid-cols-[repeat(auto-fill,minmax(max(170px,10.625rem),1fr))]'
-                      : 'grid-cols-[repeat(auto-fill,minmax(max(190px,11.875rem),1fr))] md:grid-cols-[repeat(auto-fill,minmax(max(210px,13.125rem),1fr))]'
-                  }`}
-                >
-                  {visible.map((o, i) => {
-                    const on = o.card.id === picked;
-                    const partial = partialOf(o, r);
-                    const name = [o.card.name, ...labels(o.shared), ...labels(o.added), partial]
-                      .filter(Boolean)
-                      .join(', ');
-                    return (
-                      <li key={o.card.id} className="flex">
-                        <button
-                          ref={i === 0 ? first : undefined}
-                          type="button"
-                          data-option-id={o.card.id}
-                          aria-pressed={on}
-                          aria-label={name}
-                          title={o.card.name}
-                          onClick={() => {
-                            setPicked(o.card.id);
-                            setZoomed(true);
-                          }}
-                          onDoubleClick={() => onPick(o)}
-                          className={`flex w-full flex-col gap-1.5 rounded-lg border p-1.5 text-left ${
-                            on
-                              ? 'border-ink bg-surface-2 ring-2 ring-ink'
-                              : 'border-line hover:border-line-strong hover:bg-surface-2'
-                          }`}
-                        >
-                          {showArt ? (
-                            <CardImage
-                              card={o.card}
-                              size="normal"
-                              className="block h-auto w-full rounded-[4.75%/3.4%]"
-                              fallback={<TextCard card={o.card} />}
-                            />
-                          ) : (
-                            <TextCard card={o.card} />
-                          )}
-                          <JobLine option={o} />
-                          {partial && <span className="text-[0.75rem] text-fg-2">{partial}</span>}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {r.options.length > shown && (
-                  <div className="mt-4 flex justify-center">
-                    <button
-                      type="button"
-                      className={ui.secondary}
-                      onClick={() => setShown((n) => n + PAGE)}
-                    >
-                      Show more ({r.options.length - shown} left)
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-          {r.options.length > 0 && (wide || covered) && (
-            <Preview
-              replacements={r}
-              printing={props.printing}
-              choice={choice}
-              showArt={showArt}
-              className={
-                wide
-                  ? 'w-[max(360px,22.5rem)] shrink-0 border-l border-line'
-                  : 'absolute inset-0 bg-surface'
-              }
-              action={
-                !wide && (
-                  <button
-                    ref={back}
-                    type="button"
-                    className={`${ui.quiet} text-[0.8125rem] font-semibold`}
-                    onClick={unzoom}
-                  >
-                    Back to the list
-                  </button>
-                )
-              }
-            />
-          )}
+          {listArea}
+          {preview}
         </div>
 
         <footer className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3.5">
-          <p aria-live="polite" className="min-w-0 flex-1 text-[0.8125rem] text-fg-1">
-            {choice
-              ? `Swap ${copiesOf(choice.qty, r.card.name, r.qty)} for ${copiesOf(choice.qty, choice.card.name)}.`
-              : r.options.length > 0
-                ? 'Pick a card to swap in.'
-                : ''}
-          </p>
+          {status}
           <div className="ml-auto flex gap-2">
-            <button
-              ref={r.options.length === 0 ? first : undefined}
-              type="button"
-              className={ui.secondary}
-              onClick={onCancel}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={ui.go}
-              disabled={!choice}
-              onClick={() => choice && onPick(choice)}
-            >
-              Replace
-            </button>
+            {cancelButton(ui.secondary)}
+            {replaceButton(ui.go)}
           </div>
         </footer>
       </div>

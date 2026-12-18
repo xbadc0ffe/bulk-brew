@@ -15,6 +15,7 @@ import {
   MenuCheck,
   MV_OPS,
   nextSort,
+  PHONE_QUERY,
   Pip,
   poolFacets,
   poolRows,
@@ -68,7 +69,7 @@ export function BackButton({ label, onClick }: { label: string; onClick(): void 
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-[0.875rem] font-semibold text-ink hover:bg-surface-2"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-[0.875rem] font-semibold text-ink hover:bg-surface-2 pointer-coarse:min-h-11"
     >
       <span aria-hidden className="text-[1rem] leading-none">
         ‹
@@ -103,11 +104,11 @@ export function ImportScreen() {
     void addFiles(lists.map((o) => o.file));
   }, [opened, takeOpened, addFiles]);
 
-  const importButton = (
+  const importButton = (full = false) => (
     <button
       type="button"
       // Marked important: which of two text sizes wins otherwise depends on CSS order.
-      className={`${ui.primary} px-6 py-2.5 text-[0.875rem]!`}
+      className={`${ui.primary} px-6 py-2.5 text-[0.875rem]! ${full ? 'w-full' : ''}`}
       disabled={!imp.canImport}
       onClick={() => {
         if (imp.commit() > 0) hapticSuccess();
@@ -126,15 +127,17 @@ export function ImportScreen() {
     void imp.addFiles(Array.from(e.dataTransfer.files));
   };
 
+  // A phone keeps Import in a bar at the bottom, as the deck view keeps its actions; the
+  // header has no room for it beside the title.
   return (
     <div className="flex h-full flex-col">
-      <header className="flex shrink-0 items-center gap-4 border-b border-line px-6 py-3">
+      <header className="flex shrink-0 items-center gap-4 border-b border-line px-6 py-3 max-md:gap-3 max-md:px-4 max-md:py-2.5">
         <BackButton label="Bulk List" onClick={() => nav.go('pool')} />
         <h1 className="text-[1.25rem] font-semibold">Import</h1>
-        <span className="ml-auto lg:hidden">{importButton}</span>
+        <span className="ml-auto max-md:hidden lg:hidden">{importButton()}</span>
       </header>
-      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-2 lg:overflow-hidden">
-        <section className="flex min-h-[520px] flex-col gap-3.5 border-line px-8 py-6 lg:min-h-0 lg:border-r">
+      <div className="grid min-h-0 flex-1 overflow-y-auto max-md:block lg:grid-cols-2 lg:overflow-hidden">
+        <section className="flex min-h-[520px] flex-col gap-3.5 border-line px-8 py-6 max-md:min-h-0 max-md:px-4 max-md:py-4 lg:min-h-0 lg:border-r">
           <p className="text-[0.8125rem] leading-[1.5] text-fg-1">
             Paste a decklist or collection export, or drop text files into the box. Accepted lines:{' '}
             <code className={ui.code}>4 Lightning Bolt</code>{' '}
@@ -174,7 +177,7 @@ export function ImportScreen() {
                 }
                 <button
                   type="button"
-                  className="pointer-events-auto text-fg-1 underline underline-offset-2 hover:text-ink"
+                  className={`pointer-events-auto text-fg-1 underline underline-offset-2 hover:text-ink ${ui.reach}`}
                   onClick={() => fileInput.current?.click()}
                 >
                   choose files
@@ -208,7 +211,7 @@ export function ImportScreen() {
 
         <section
           aria-label="Live check"
-          className="flex flex-col gap-4 px-8 py-6 lg:overflow-y-auto"
+          className="flex flex-col gap-4 px-8 py-6 max-md:px-4 max-md:pt-2 max-md:pb-4 lg:overflow-y-auto"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p role="status" className="text-[0.8125rem] text-fg-1">
@@ -220,7 +223,7 @@ export function ImportScreen() {
                   }`
                 : ''}
             </p>
-            <span className="ml-auto hidden lg:inline-flex">{importButton}</span>
+            <span className="ml-auto hidden lg:inline-flex">{importButton()}</span>
           </div>
 
           {pack.status === 'loading' && (
@@ -236,7 +239,11 @@ export function ImportScreen() {
           )}
           {imp.done && !preview && (
             <p>
-              <button type="button" className={ui.link} onClick={() => nav.go('pool')}>
+              <button
+                type="button"
+                className={`${ui.link} pointer-coarse:min-h-11`}
+                onClick={() => nav.go('pool')}
+              >
                 Back to the bulk list
               </button>
             </p>
@@ -263,7 +270,7 @@ export function ImportScreen() {
                     <h2 className={ui.sectionLabel}>Not matched</h2>
                     <button
                       type="button"
-                      className={`${ui.quiet} text-[0.78125rem] underline`}
+                      className={`${ui.quiet} text-[0.78125rem] underline pointer-coarse:min-h-11`}
                       onClick={imp.skipAll}
                     >
                       Skip all
@@ -309,6 +316,9 @@ export function ImportScreen() {
           )}
         </section>
       </div>
+      <footer className="flex shrink-0 border-t border-line-strong bg-surface px-3 py-2 md:hidden">
+        {importButton(true)}
+      </footer>
     </div>
   );
 }
@@ -335,31 +345,78 @@ function UnresolvedRow(props: {
 }) {
   const { line, suggestions, onEdit, onSuggestion, onSkip } = props;
   const suggestion = suggestions[0];
+  const phone = useMediaQuery(PHONE_QUERY);
   const submit = (value: string) => {
     const name = value.trim();
     if (name && name !== line.name) onEdit(name);
   };
+  const qty = (
+    <span className="pt-1.5 font-mono text-[0.75rem] text-fg-1 tabular-nums pointer-coarse:pt-3">
+      {line.line.qty}
+    </span>
+  );
+  const input = (
+    <input
+      id={`unresolved-${line.line.line}`}
+      defaultValue={line.name}
+      aria-label={`Card name, line ${line.line.line}`}
+      onBlur={(e) => {
+        // Moving to this row's own buttons should not re-check under the pointer.
+        const row = e.currentTarget.closest('li');
+        if (row && e.relatedTarget instanceof Node && row.contains(e.relatedTarget)) return;
+        submit(e.currentTarget.value);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') submit(e.currentTarget.value);
+      }}
+      className="w-full min-w-0 rounded-[5px] border border-line-strong bg-surface px-[9px] py-[5px] text-[0.8125rem] pointer-coarse:min-h-11"
+    />
+  );
+  const skip = (className: string) => (
+    <button type="button" className={className} onClick={onSkip}>
+      Skip
+    </button>
+  );
+
+  // A phone gives the name the whole width, with Skip beside it, and the suggestions
+  // as buttons under it.
+  if (phone)
+    return (
+      <li className="grid grid-cols-[24px_1fr_auto] items-start gap-x-2.5 gap-y-2 border-b-1 border-surface-2 px-3 py-3 last:border-b-0">
+        {qty}
+        {input}
+        {skip(`${ui.quiet} px-1.5 text-[0.8125rem] pointer-coarse:min-h-11`)}
+        <div className="col-start-2 col-end-4 flex flex-col gap-1.5">
+          {suggestion ? (
+            <>
+              <span className="text-[0.75rem] text-fg-1">Did you mean</span>
+              <span className="flex flex-wrap gap-2">
+                {suggestions.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`${ui.small} text-[0.8125rem]`}
+                    onClick={() => onSuggestion(s)}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </span>
+            </>
+          ) : (
+            <span className="text-[0.75rem] text-fg-1">
+              No close match. Edit the name and press Enter.
+            </span>
+          )}
+        </div>
+      </li>
+    );
+
   return (
     <li className="grid grid-cols-[34px_1fr_auto] items-start gap-3 border-b-1 border-surface-2 px-3.5 py-2.5 last:border-b-0">
-      <span className="pt-1.5 font-mono text-[0.75rem] text-fg-1 tabular-nums">
-        {line.line.qty}
-      </span>
+      {qty}
       <div className="flex min-w-0 flex-col gap-1">
-        <input
-          id={`unresolved-${line.line.line}`}
-          defaultValue={line.name}
-          aria-label={`Card name, line ${line.line.line}`}
-          onBlur={(e) => {
-            // Moving to this row's own buttons should not re-check under the pointer.
-            const row = e.currentTarget.closest('li');
-            if (row && e.relatedTarget instanceof Node && row.contains(e.relatedTarget)) return;
-            submit(e.currentTarget.value);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') submit(e.currentTarget.value);
-          }}
-          className="w-full rounded-[5px] border border-line-strong bg-surface px-[9px] py-[5px] text-[0.8125rem]"
-        />
+        {input}
         <span className="text-[0.75rem] text-fg-1">
           {suggestion ? (
             <>
@@ -385,9 +442,7 @@ function UnresolvedRow(props: {
             Use suggestion
           </button>
         )}
-        <button type="button" className={`${ui.quiet} text-[0.78125rem]`} onClick={onSkip}>
-          Skip
-        </button>
+        {skip(`${ui.quiet} text-[0.78125rem] pointer-coarse:min-h-11`)}
       </div>
     </li>
   );

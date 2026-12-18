@@ -6,13 +6,8 @@ Ranked within each group. The current work is at the top. One line per item. Fin
 
 The iOS app comes first: `docs/ios.md` is the brief for it, written for a session on the Mac. The phone items below wait until it runs on the phone.
 
-One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, and the deck view.
+One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, the deck view, Decks, the dialogs as sheets, 44 px controls, Import, Settings, the Build form, and touch versions of hover cues.
 
-- Phone: the Decks table has `min-w-[760px]` and tapping a name starts a rename instead of opening the deck (`apps/web/src/screens/DecksScreen.tsx`); show a list where the name opens the deck.
-- Phone: Export, Replace, Accept, and the confirm boxes are centered dialogs; make them bottom sheets like the rest.
-- Phone: Toggle, Stepper, and Segmented are 24 to 34 px tall (`packages/ui/src/components/controls.tsx`); raise them to 44 px on touch screens, as buttons and fields are.
-- Phone: Settings, Import, and the Build form are the desktop layout squeezed; the Build page's 340 px archetype menu (`BuildScreen.tsx`) scrolls sideways under 360 px.
-- Phone: hover-only cues (the rename pencil, the reason Pair with is disabled in `DecksScreen.tsx`) need a touch equivalent.
 - Phone: the sheet's drag and the 16 px fields are checked only in an emulated browser; try them on a real iPhone.
 - Before the App Store build, point a subdomain of badc0ffe.net at GitHub Pages: the owner adds the DNS record and sets the custom domain in the Pages settings; then `BASE_PATH` becomes `/`, and the addresses in `packUpdates.ts`, `AboutScreen.tsx`, and `privacy.html` change. Export a backup from the old address first, since browser storage does not follow.
 - iOS: pick the bundle identifier with the owner (for example com.<name>.bulkbrew).

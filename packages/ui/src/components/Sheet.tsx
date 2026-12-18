@@ -20,6 +20,15 @@ export interface SheetProps {
   full?: boolean;
   /** No side padding, for content that brings its own. */
   flush?: boolean;
+  /**
+   * The content fills the space under the title and scrolls itself, with no
+   * padding, so a part of it can stay in place or cover the rest.
+   */
+  fill?: boolean;
+  /** A question that wants an answer, such as a confirm box. */
+  alert?: boolean;
+  /** The id of the text that describes the sheet, such as a question's message. */
+  describedBy?: string;
   /** Content, or a function of `close`, which rolls the sheet down first. */
   children: ReactNode | ((close: () => void) => ReactNode);
   /** Stays under the scrolling content, such as the button that applies it. */
@@ -43,7 +52,8 @@ export function Sheet(props: SheetProps) {
 }
 
 function OpenSheet(props: SheetProps) {
-  const { onClose, label, title, full, flush, children, footer, onStep, stepName = 'one' } = props;
+  const { onClose, label, title, full, flush, fill, alert, describedBy, children, footer } = props;
+  const { onStep, stepName = 'one' } = props;
   const [shown, setShown] = useState(false);
   const [drag, setDrag] = useState<number>();
   const latestStep = useRef(onStep);
@@ -242,10 +252,11 @@ function OpenSheet(props: SheetProps) {
       />
       <div
         ref={panel}
-        role="dialog"
+        role={alert ? 'alertdialog' : 'dialog'}
         data-sheet
         aria-modal="true"
         aria-label={label}
+        aria-describedby={describedBy}
         style={{
           transform: !shown ? 'translateY(100%)' : drag ? `translateY(${drag}px)` : 'none',
         }}
@@ -288,7 +299,11 @@ function OpenSheet(props: SheetProps) {
         {title && <div className="shrink-0 px-5 pb-3 text-[1.0625rem] font-semibold">{title}</div>}
         <div
           ref={scroller}
-          className={`min-h-0 flex-1 overflow-y-auto overscroll-none ${footer ? 'pb-4' : BOTTOM} ${flush ? '' : 'px-5'}`}
+          className={`min-h-0 flex-1 ${
+            fill
+              ? 'relative flex flex-col'
+              : `overflow-y-auto overscroll-none ${footer ? 'pb-4' : BOTTOM} ${flush ? '' : 'px-5'}`
+          }`}
         >
           {typeof children === 'function' ? children(requestClose) : children}
         </div>

@@ -497,7 +497,7 @@ function StylePicker(props: {
       buttonClassName={`${ui.secondary} w-full justify-between`}
     >
       {(close) => (
-        <div role="menu" aria-label={label} className="flex w-[340px] flex-col">
+        <div role="menu" aria-label={label} className="flex w-[340px] max-w-full flex-col">
           <StyleItem
             name={emptyLabel}
             description={emptyDescription}

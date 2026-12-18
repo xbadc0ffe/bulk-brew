@@ -25,6 +25,11 @@ export const ui = {
   hint: 'text-[0.71875rem] font-normal text-fg-2',
   quiet: 'text-fg-1 hover:text-ink disabled:cursor-default disabled:opacity-50',
   link: 'text-ink underline underline-offset-2 hover:text-fg-1',
+  /**
+   * Grows a text link's touch area to about 44px on a touch screen, without moving
+   * anything, for a link inside a sentence that cannot grow itself.
+   */
+  reach: 'relative pointer-coarse:after:absolute pointer-coarse:after:-inset-3',
   field:
     'pointer-coarse:min-h-11 rounded-md border border-line-strong bg-surface px-2.5 py-[6px] text-[0.8125rem] text-ink placeholder:text-fg-3',
   sectionLabel: 'text-[0.6875rem] font-semibold tracking-[0.04em] text-fg-2 uppercase',
