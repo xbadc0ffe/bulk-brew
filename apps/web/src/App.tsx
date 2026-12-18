@@ -24,6 +24,7 @@ import { DiscardSwapsDialog } from './screens/DeckLayout.tsx';
 import { DecksScreen } from './screens/DecksScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StorageNotice } from './StorageNotice.tsx';
+import { UpdateNotice } from './UpdateNotice.tsx';
 
 export type { ScreenId } from './nav.ts';
 
@@ -273,7 +274,8 @@ function Shell() {
             sr-only labels deep in a scrolling pane, are clipped here and never grow the page. */}
         <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:pt-[env(safe-area-inset-top)]">
           <StorageNotice />
-          {/* Screens fill this box, which gives up the notice's height while it shows. */}
+          <UpdateNotice />
+          {/* Screens fill this box, which gives up the notices' height while they show. */}
           <div className="relative min-h-0 flex-1">
             {unread.length > 0 ? (
               <p className={`${ui.note} p-8 max-md:p-4`}>

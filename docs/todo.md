@@ -77,7 +77,6 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 
 - Batch balanced mode: several decks of similar strength from one pool.
 - Download images for the pool for full offline use.
-- Service worker: show a "new version available" prompt instead of waiting for the next load.
 - Card detail: rulings fetched from Scryfall on demand.
 - Replace on saved decks (a kept deck in place; an accepted one also moves cards between pool and deck).
 - Hook tests in a DOM test environment (needs jsdom; ask first): `useBuildFlow` accept and reject, the packet merge.

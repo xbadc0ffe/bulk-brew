@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { appUpdate, BUILD_QUESTION } from '@bulk-brew/ui';
 import { App } from './App.tsx';
 import './index.css';
 import { isNative, screenshotRequest, startNative } from './native.ts';
@@ -28,11 +29,38 @@ if (screenshotRequest) {
 else render(BUNDLED_PACK);
 
 // Offline support ships only in production builds; the dev server has no cache to manage.
-// The iOS app bundles everything, so it needs none.
+// The iOS app bundles everything, so it needs none, and never shows the new version notice.
 if (import.meta.env.PROD && !isNative && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js?v=${__BUILD_ID__}`)
+      .then(watchForNewVersion)
       .catch((err: unknown) => console.error('service worker registration failed', err));
+  });
+}
+
+/** Offers a reload once a newer deploy's worker controls the page (UpdateNotice.tsx). */
+function watchForNewVersion(registration: ServiceWorkerRegistration) {
+  const sw = navigator.serviceWorker;
+  appUpdate.watch({
+    ownBuild: __BUILD_ID__,
+    controller: () => sw.controller,
+    onControllerChange: (f) => sw.addEventListener('controllerchange', f),
+    askBuild: (worker) =>
+      new Promise((resolve) => {
+        const channel = new MessageChannel();
+        // A worker from before this question was asked never answers.
+        const timer = setTimeout(() => resolve(undefined), 10_000);
+        channel.port1.onmessage = (e: MessageEvent) => {
+          clearTimeout(timer);
+          resolve(typeof e.data === 'string' ? e.data : undefined);
+        };
+        worker.postMessage(BUILD_QUESTION, [channel.port2]);
+      }),
+    checkForUpdate: () => registration.update(),
+    now: () => Date.now(),
+    visible: () => document.visibilityState === 'visible',
+    onVisible: (f) => document.addEventListener('visibilitychange', f),
+    every: (ms, f) => setInterval(f, ms),
   });
 }

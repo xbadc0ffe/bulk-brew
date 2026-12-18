@@ -2,6 +2,7 @@ import { storedPartNames, ui, useStatus, useStorageNotice } from '@bulk-brew/ui'
 import { useAppState } from './app-context.ts';
 import { saveBackupJson } from './backupFile.ts';
 import { useNav } from './nav.ts';
+import { NoticeBar } from './NoticeBar.tsx';
 
 const TEXT = {
   unsaved:
@@ -40,43 +41,41 @@ export function StorageNotice() {
     );
   };
   return (
-    <div
-      role="status"
-      className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface-2 px-4 py-2.5 text-[0.8125rem] text-ink md:px-8"
+    <NoticeBar
+      text={
+        <>
+          {notice === 'unreadable' ? unreadableText(storedPartNames(unreadable)) : TEXT[notice]}
+          {status && <span className="text-fg-1"> {status}</span>}
+        </>
+      }
     >
-      <p className="min-w-[min(100%,16rem)] flex-1">
-        {notice === 'unreadable' ? unreadableText(storedPartNames(unreadable)) : TEXT[notice]}
-        {status && <span className="text-fg-1"> {status}</span>}
-      </p>
-      <span className="flex gap-2">
-        {notice === 'unreadable' ? (
-          <>
-            {/* A reload opens storage afresh, which is what a lost connection needs. */}
-            <button type="button" className={ui.small} onClick={() => window.location.reload()}>
-              Try again
+      {notice === 'unreadable' ? (
+        <>
+          {/* A reload opens storage afresh, which is what a lost connection needs. */}
+          <button type="button" className={ui.small} onClick={() => window.location.reload()}>
+            Try again
+          </button>
+          {nav.screen !== 'settings' && (
+            <button type="button" className={ui.small} onClick={() => nav.go('settings')}>
+              Restore from backup
             </button>
-            {nav.screen !== 'settings' && (
-              <button type="button" className={ui.small} onClick={() => nav.go('settings')}>
-                Restore from backup
-              </button>
-            )}
-          </>
-        ) : (
-          <button
-            type="button"
-            className={ui.small}
-            disabled={!pool.loaded || !decks.loaded}
-            onClick={exportNow}
-          >
-            Export backup
-          </button>
-        )}
-        {notice === 'backupTip' && (
-          <button type="button" className={ui.small} onClick={tipDone}>
-            Dismiss
-          </button>
-        )}
-      </span>
-    </div>
+          )}
+        </>
+      ) : (
+        <button
+          type="button"
+          className={ui.small}
+          disabled={!pool.loaded || !decks.loaded}
+          onClick={exportNow}
+        >
+          Export backup
+        </button>
+      )}
+      {notice === 'backupTip' && (
+        <button type="button" className={ui.small} onClick={tipDone}>
+          Dismiss
+        </button>
+      )}
+    </NoticeBar>
   );
 }
