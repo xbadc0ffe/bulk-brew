@@ -1178,6 +1178,11 @@
         "ignore": true
       },
       {
+        "re": "you control {num} or more (?:lands with different names|differently named lands)",
+        "res": ["domain"],
+        "note": "differently named lands come from basics of several colors and nonbasics, as domain does: a one-color deck seldom has seven"
+      },
+      {
         "re": "you control {obj}",
         "obj": "yours"
       },

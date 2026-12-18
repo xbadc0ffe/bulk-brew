@@ -309,6 +309,18 @@ describe('mono-color mana bases', () => {
     expect(cardSupply(land('Swarmyard'), CONFIG, 60)).not.toContain('colored:C');
   });
 
+  it('reads the conditions on plan lands: seven land names, a colorless creature', () => {
+    // A one-color deck seldom has seven differently named lands; several colors may.
+    const tokens = (colors: Color[]) =>
+      scoreNonbasic(land('Field of the Dead'), colors, CONFIG, 60, ['tokens']).why;
+    expect(tokens(['B'])).not.toMatch(/helps the plan/);
+    expect(landUtilityEarned(land('Field of the Dead'), colorsSupply(['B', 'G'], 60), CONFIG)).toBe(
+      true,
+    );
+    const counters = scoreNonbasic(land('Ruins of Oran-Rief'), ['G'], CONFIG, 60, ['counters']);
+    expect(counters.why).not.toMatch(/helps the plan/);
+  });
+
   it('takes an artifact land for an Artifacts plan by its type alone', () => {
     const lands = [cand(land('Vault of Whispers')), cand(land('Darksteel Citadel'))];
     const artifacts = chooseManaBase(24, lands, plan('B'), [], CONFIG, SETTINGS, 60, index, [
