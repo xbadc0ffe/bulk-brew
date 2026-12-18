@@ -1,6 +1,10 @@
 # CLAUDE.md
 
-Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one to five colors, and 100-card Commander. One web app for desktop and phone, which the iOS app will wrap, on one TypeScript core. Open source, MIT.
+Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one to five colors, and 100-card Commander. One web app for desktop and phone, on one TypeScript core; the iOS app wraps it with Capacitor and reaches the owner's phone through TestFlight. Open source, MIT.
+
+- Gate: `npm run check`. Every push to main deploys the web app to GitHub Pages, so push only commits that pass it.
+- TODO: `docs/todo.md`. Docs: `SPEC.md` and `docs/` (see Authority below).
+- Version: `version` in the root `package.json`; `apps/web`, `apps/mobile`, and `packages/ui` carry the same number.
 
 ## Authority
 
@@ -18,18 +22,12 @@ TypeScript 6, npm workspaces, Node 24 (scripts run `.ts` directly, so core and p
 
 ## Working style
 
-- One phase at a time, each ending with `npm run check` green.
-- Read source first, configs second. Investigate the root cause before patching a symptom.
-- Minimal focused changes. No drive-by refactoring, no premature abstraction.
-- Do not claim something works without running it.
-- Be succinct. A question is not a go-ahead.
-- Commit when a step passes `npm run check`. Push at the end of a phase or when asked.
-- Every push to main deploys the web app, and the user tries the live site between steps. Push only green, usable states; label any unfinished screen with what is coming.
-- For multi-step phases the user likes a loop: one agent implements, a fresh agent reviews the diff, then verify in the browser before committing.
+- Read source first, configs second.
+- The owner tries changes on the live site (https://xbadc0ffe.github.io/bulk-brew/), so a change is in their hands only once it is pushed and deployed.
 
 ## Decision authority
 
-Stop and ask before: adding a dependency, changing the data pack schema, changing a config file format, or changing anything in `ATTRIBUTION.md` or `LICENSE`. Routine judgment calls inside the agreed scope do not need a question.
+Stop and ask before: changing the data pack schema, changing a config file format, or changing anything in `ATTRIBUTION.md` or `LICENSE`.
 
 ## Hard invariants
 
@@ -46,10 +44,8 @@ Card facts, rules text, and tag meanings come from the data files and `docs/rule
 
 ## Conventions
 
-- User-facing text: plain language, no em-dashes.
-- Comments are short and say why, not what.
-- Commit messages: a plain title in the imperative, optional body. Bump `version` in `package.json` in its own commit when a shipped change lands.
-- Versions are `<year>.<major>.<minor>`: the two-digit year the version was made, a major that only grows (it never resets with the year), and a minor that resets with each major. A shipped change bumps the minor; the owner decides when the major moves. The root, web, mobile, and ui packages share the version.
+- User-facing text has no em-dashes.
+- Commit titles are plain and in the imperative.
 - Line endings LF, two-space indent, single quotes (Prettier enforces).
 
 ## Running and verifying
@@ -92,11 +88,10 @@ The smoke test imports `eval/pools/white-bulk.txt`, opens the strongest deck opt
 
 ## Environment notes
 
-- Development is on Windows with Git Bash and PowerShell. iOS builds run on the user's Mac mini with Xcode.
-- Git Bash rewrites arguments that look like paths: run the Pages build locally with `MSYS_NO_PATHCONV=1 BASE_PATH=/bulk-brew/ npm run build -w @bulk-brew/web`.
-- Shell heredocs that contain backticks fail to parse in Claude Code's Bash tool here. Write such files with the file tools instead.
+- iOS builds run on the Mac mini; the steps are in `docs/ios.md`.
+- To run the Pages build locally in Git Bash: `MSYS_NO_PATHCONV=1 BASE_PATH=/bulk-brew/ npm run build -w @bulk-brew/web`.
 - Publishing a data release (`gh release create`) may need the user to run it; the weekly workflow normally does it.
 
 ## Session start
 
-Read `SPEC.md` "Status" and `docs/todo.md` to find the current phase, then continue from there. If `data/packs/` is empty, run `npm run data:pull` first.
+`SPEC.md` "Status" and `docs/todo.md` say where the work stands. If `data/packs/` is empty, run `npm run data:pull` first.

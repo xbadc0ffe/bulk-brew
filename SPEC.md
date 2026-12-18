@@ -276,7 +276,7 @@ Runtime:
 
 ## Status
 
-Version 26.0.56. Ranked open items are in `docs/todo.md`.
+The version is in the root `package.json`. Ranked open items are in `docs/todo.md`.
 
 **Built**
 

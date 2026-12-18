@@ -12,11 +12,11 @@ The web app (`apps/web`) running on the owner's iPhone as an installed app, wrap
 
 Settled, so the session can start without asking:
 
-- Dependencies: `@capacitor/core`, `@capacitor/ios`, and `@capacitor/cli` in `apps/web` are approved (the owner agreed to Capacitor around the web app on 2026-11-19). The owner also approved `@capacitor/filesystem`, `@capacitor/share`, `@capacitor/haptics`, and `@capacitor/app`, now in use. Any further plugin is a new dependency: ask first, as CLAUDE.md says.
+- Dependencies: `@capacitor/core`, `@capacitor/ios`, and `@capacitor/cli` in `apps/web` are approved (the owner agreed to Capacitor around the web app on 2026-11-19). The owner also approved `@capacitor/filesystem`, `@capacitor/share`, `@capacitor/haptics`, and `@capacitor/app`, now in use. Any further plugin is a new dependency: ask first.
 - The name under the icon: Bulk Brew.
 - Bundle identifier: `com.badc0ffe.bulkbrew`, in the same form as Pull State (`com.badc0ffe.pullstate`). The owner confirmed it on 2026-11-19. It cannot change once the app is in the App Store.
 - Lowest iOS version: whatever the current Capacitor sets by default. The dark app icon shows on iOS 18 and later; older phones show the light one.
-- The phone gets the app through TestFlight, not from Xcode: the Mac mini is headless and the owner has no physical access to it. To upload, run `npm run ios`, then `ship "App" <version>` from `apps/web/ios/App` (it pulls, archives, signs with the App Store Connect API key, and uploads). The App Store Connect record (Bulk Brew, SKU `bulkbrew`) and the bundle ID exist since 2026-11-19.
+- The phone gets the app through TestFlight, not from Xcode: the Mac mini is headless and the owner has no physical access to it. To upload, run `git pull --ff-only` and `npm run check` first (`npm run ios` builds from the files on disk, and `ship` pulls only after that build), then `npm run ios`, then `ship "App" <version>` from `apps/web/ios/App` (it pulls, archives, signs with the App Store Connect API key, and uploads). The App Store Connect record (Bulk Brew, SKU `bulkbrew`) and the bundle ID exist since 2026-11-19.
 
 Signing uses team ZWS3TP3W3Z, set in the project.
 
@@ -31,7 +31,7 @@ Signing uses team ZWS3TP3W3Z, set in the project.
 
 1. Install it on the phone from TestFlight and go through "Check on the device". (It runs in the simulator, checked headless with `simctl`.)
 2. Fix what the checks find. Each new plugin is a new dependency: ask first.
-3. Update `SPEC.md` (Platforms, Runtime, Status), `docs/DESIGN_BRIEF.md`, the README, and `docs/todo.md`; bump the version in its own commit.
+3. Update `SPEC.md` (Platforms, Runtime, Status), `docs/DESIGN_BRIEF.md`, the README, and `docs/todo.md`.
 
 ## Check on the device
 
@@ -57,10 +57,3 @@ Settled in the simulator: the launch screen, no service worker in the app, the s
 ## Later
 
 App Store listing and privacy answers (no data leaves the device). The privacy policy for the listing is `apps/web/public/privacy.html`, served at https://xbadc0ffe.github.io/bulk-brew/privacy.html.
-
-## How the owner works
-
-- Short replies: the answer first, in a few plain lines. No em-dashes in anything a user reads.
-- A question is not a go-ahead. Routine choices inside agreed scope need no question.
-- Commit when a step is green; plain imperative titles. Commit as `info@badc0ffe.net`; check `git config user.email` on the Mac before the first commit.
-- The owner tries each step for real, on the phone or the live site, before calling it done. Say what was and was not run.
