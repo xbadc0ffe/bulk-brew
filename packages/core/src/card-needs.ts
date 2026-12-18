@@ -3092,6 +3092,8 @@ const NO_USE = [
   /^if you do, exile a card from your hand\b/i,
   // A hand size that matters in Commander, not in a 60-card deck.
   /^you have no maximum hand size\b/i,
+  // Taking a keyword ability from one creature for a turn almost never matters (Tolaria's banding).
+  /^target creature loses [^.]* until end of turn\.?$/i,
 ];
 const allNoUse = (parts: string[]) =>
   parts.every((x) => MANA_ONLY.test(x) || NO_USE.some((re) => re.test(x)));

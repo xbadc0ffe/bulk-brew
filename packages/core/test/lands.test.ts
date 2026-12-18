@@ -259,6 +259,10 @@ describe('mono-color mana bases', () => {
       'Flagstones of Trokair',
       'Urborg, Tomb of Yawgmoth',
       'Uthros, Titanic Godcore',
+      // Taking banding, landwalk, or first strike from one creature for a turn.
+      'Tolaria',
+      'Hammerheim',
+      'Urborg',
     ];
     for (const n of none) expect(landHasUse(land(n), CONFIG), n).toBe(false);
     const some = [

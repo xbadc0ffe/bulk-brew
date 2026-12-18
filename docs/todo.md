@@ -70,7 +70,6 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 - Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves). Making every tribe payoff need other members also takes 866 lords off the off-plan gate's bodies, where a lord that pumps only itself is rightly a plain creature; it needs a payoff count read apart from the bodies reading (no eval deck moved).
 - Maskwood Nexus's "Creatures you control are every creature type" is no tribe setup beyond its changeling token maker: it makes every creature in the deck a member, and tallies and supply count cards, not a per-creature share.
-- Lands: abilities that almost never matter score as utility: Tolaria (banding), Hammerheim (landwalk), Urborg (first strike or swampwalk).
 - Lands: Phyrexian Tower reads as colorless only, so it cannot enter mono-black Aristocrats.
 - Lands: Theorist's Sanctum counts in mono-blue Graveyard, since Empower Jace reads as needing nothing.
 - Lands: these still read as always tapped: "your opponents control eight or more lands" and Starting Town's first three turns; Argoth's "legendary green creature" drops the color.
