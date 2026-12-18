@@ -168,6 +168,16 @@ describe('worked examples, in a mono-black 60', () => {
     expect(earned('Mirror Shield', themeCredit('auras', 'setup'))).toBe(true);
   });
 
+  it('Cloud Key: choosing a card type names nothing a deck must supply', () => {
+    const [choose, discount] = read('Cloud Key').abilities;
+    expect(choose!.unparsed).toBeUndefined();
+    expect(choose!.kind).toBe('unconditional');
+    expect(discount!.kind).toBe('unconditional');
+    expect(
+      creditNeeds(needsCard('Cloud Key'), themeCredit('artifacts', 'payoff'), CONFIG).kind,
+    ).toBe('unconditional');
+  });
+
   it('The Sword of Kahless: +2/+2 does not wait on the Warriors its granted trigger looks for', () => {
     const sword = needsCard('The Sword of Kahless');
     const [ref] = refsOf('The Sword of Kahless');

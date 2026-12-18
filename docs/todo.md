@@ -68,7 +68,6 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 ## Reader misreads
 
-- Cloud Key: "choose artifact, creature, enchantment, instant, or sorcery" is unparsed and reads as needing artifacts or enchantments.
 - Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves).
 - Cards that make one creature every type are no tribe setup: Amorphous Axe, Runed Stalactite, Arachnoform, and Maskwood Nexus's static ability.
 - Lands: animate conditions are missed, so Frostwalk Bastion (snow), Cavernous Maw (three other Caves), and Inkmoth Nexus (infect) count as creature lands for every shape.

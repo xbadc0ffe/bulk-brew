@@ -1838,6 +1838,10 @@
         "ignore": true
       },
       {
+        "re": "\\bchoose (?:(?:artifact|creature|enchantment|instant|sorcery|land|planeswalker|battle),? )+or (?:artifact|creature|enchantment|instant|sorcery|land|planeswalker|battle)\\b",
+        "ignore": true
+      },
+      {
         "re": "\\bnamed [^.,;]+",
         "ignore": true
       },
