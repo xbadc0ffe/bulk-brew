@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { buildDeck, landNote } from '../src/builder.ts';
-import { landHasUse } from '../src/card-needs.ts';
+import { cardNeeds, cardSupply, landHasUse, landUtilityEarned } from '../src/card-needs.ts';
 import { computeFacts, type Candidate } from '../src/candidates.ts';
 import { sourcesNeeded } from '../src/colors.ts';
 import { configVersion, validateConfig } from '../src/config.ts';
 import { commitDeck } from '../src/decks.ts';
 import {
   chooseManaBase,
+  colorsSupply,
   colorWants,
   landColors,
   landEntry,
@@ -286,6 +287,26 @@ describe('mono-color mana bases', () => {
     // {S} needs snow, three other Caves, and infect other infect cards; none in a plain deck.
     for (const name of ['Frostwalk Bastion', 'Cavernous Maw', 'Inkmoth Nexus'])
       expect(aggro(name), name).not.toMatch(/helps the plan/);
+  });
+
+  it('reads typal and colorless land abilities as needing their creatures', () => {
+    const refs = (name: string) => cardNeeds(land(name), CONFIG).abilities.flatMap((a) => a.refs);
+    expect(refs('Swarmyard')).toEqual([
+      expect.objectContaining({
+        kind: 'need',
+        anyOf: ['tribe:Insect', 'tribe:Rat', 'tribe:Spider', 'tribe:Squirrel'],
+      }),
+    ]);
+    expect(refs('Tomb of the Spirit Dragon')).toEqual([
+      expect.objectContaining({ kind: 'need', anyOf: ['colored:C'] }),
+    ]);
+    for (const name of ['Swarmyard', 'Tomb of the Spirit Dragon'])
+      expect(landUtilityEarned(land(name), colorsSupply(['B'], 60), CONFIG, true), name).toBe(
+        false,
+      );
+    // Colorless nonland cards supply it; lands do not.
+    expect(cardSupply(needsCard('Cloud Key'), CONFIG, 60)).toContain('colored:C');
+    expect(cardSupply(land('Swarmyard'), CONFIG, 60)).not.toContain('colored:C');
   });
 
   it('takes an artifact land for an Artifacts plan by its type alone', () => {

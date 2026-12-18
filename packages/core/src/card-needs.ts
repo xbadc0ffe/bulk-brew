@@ -765,7 +765,7 @@ const ARTIFACT_RES = 'type:artifact';
 const CARD_TYPE_WORDS = 'creature|artifact|enchantment|land|planeswalker|battle';
 // "Blue, black, or red" reads as "blue or black or red".
 const COLOR_RE =
-  /\b(non-?)?(white|blue|black|red|green)\b((?:(?:, (?:white|blue|black|red|green)\b)*,? (?:and\/or|or|and) (?:white|blue|black|red|green)\b)*)(?= (?:and\/or |or |and )?(?:\w+ )?(?:creatures?|permanents?|spells?|cards?|sources?|artifacts?|enchantments?)\b)/i;
+  /\b(non-?)?(white|blue|black|red|green|colorless)\b((?:(?:, (?:white|blue|black|red|green)\b)*,? (?:and\/or|or|and) (?:white|blue|black|red|green)\b)*)(?= (?:and\/or |or |and )?(?:\w+ )?(?:creatures?|permanents?|spells?|cards?|sources?|artifacts?|enchantments?)\b)/i;
 
 function lowerTypes(p: string, mode: ObjMode, out: string[]): void {
   const push = (r: string) => {
@@ -905,9 +905,12 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
   if ((m = c.creatureKeywordRe.exec(p))) push(`keyword:${m[1]!.toLowerCase()}`);
   if (/\bcommanders?\b/i.test(p)) push('commander');
   // Colors of permanents and spells, and the qualifiers of spells cast.
+  let colorless = false;
   if ((m = COLOR_RE.exec(p)) && !m[1])
-    for (const w of `${m[2]} ${m[3] ?? ''}`.match(/white|blue|black|red|green/gi) ?? [])
-      push(`colored:${COLOR_WORDS[w.toLowerCase()]}`);
+    for (const w of `${m[2]} ${m[3] ?? ''}`.match(/white|blue|black|red|green|colorless/gi) ?? []) {
+      if (w.toLowerCase() === 'colorless') colorless = true;
+      else push(`colored:${COLOR_WORDS[w.toLowerCase()]}`);
+    }
   if (/\bmulticolored\b/i.test(p) && !/\bnon-?multicolored\b/i.test(p)) push('colored:multi');
   let unread: string | undefined;
   if (/\bkicked\b/i.test(p)) {
@@ -915,6 +918,9 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
     else unread = 'kicked';
   }
   if ((m = /\bmana value (\d+) or greater\b/i.exec(p)) && mode === 'cast') push(`mv:${m[1]}`);
+  // Colorless alone: lands meet "a colorless card" or "permanent", and "colorless Eldrazi" says no more than Eldrazi.
+  if (colorless && typed.length === 0 && !/\bcolorless (?:cards?|permanents?)\b/i.test(p))
+    push('colored:C');
   const token = /\btokens?\b/i.test(p) && !/\bnontoken\b/i.test(p);
   // "An artifact, enchantment, or token": a token is one of the alternatives.
   const tokenAlt = /(?:,|\bor|\band\/or) (?:an? )?tokens?\b/i.test(p);
@@ -2197,6 +2203,8 @@ function typesSupply(card: CardRecord, c: Compiled): string[] {
   if (isCreature(card) && Number.parseInt(card.power ?? '', 10) >= 4) out.add('power');
   if (card.colors.length > 1) out.add('colored:multi');
   if (!card.types.includes('land')) for (const col of card.colors) out.add(`colored:${col}`);
+  // Colorless: artifacts, devoid, and Eldrazi spells ("a colorless creature you control").
+  if (!card.types.includes('land') && card.colors.length === 0) out.add('colored:C');
   if (card.keywords.some((k) => /^(?:multi)?kicker$/i.test(k))) out.add('kicked');
   if (!card.types.includes('land')) out.add(`mv:${Math.min(Math.floor(card.mv), 16)}`);
   if (isCreature(card)) {

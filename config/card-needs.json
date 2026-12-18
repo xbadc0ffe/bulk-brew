@@ -1791,6 +1791,11 @@
         "obj": "yours"
       },
       {
+        "re": "\\bregenerate target {obj}(?=[.,]|$)",
+        "obj": "yours",
+        "typed": true
+      },
+      {
         "re": "\\bdouble the number of {counter} counters on\\b",
         "counter": true
       },
