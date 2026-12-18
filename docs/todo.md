@@ -19,7 +19,6 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - iOS: confirm IndexedDB persistence in the WebView, or move the key-value store to the Filesystem plugin (a new dependency; ask first).
 - iOS: check on the phone that external links open in Safari (Capacitor hands them to the system, per its source), and that the sheet's Back handling does no harm where there is no Back.
 - Remove `apps/mobile`, its scripts, and the `phone` variants in `packages/ui` that only it uses, once the iOS project wraps `apps/web`; then drop the Mobile app from `docs/DESIGN_BRIEF.md`, the README, and CLAUDE.md.
-- Storage: the app now asks for persistent storage after the first saved bulk list or deck (`packages/ui/src/storage/kv.ts`); Firefox asks the user once. Still open: suggest a backup when the browser refuses.
 
 ## Builder defects
 

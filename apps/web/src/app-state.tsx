@@ -12,7 +12,7 @@ import {
   usePool,
   usePoolScans,
   useSettings,
-  type KeyValueStore,
+  type TrackedStore,
 } from '@bulk-brew/ui';
 import { AppContext, type AppState } from './app-context.ts';
 import { isNative, setNativeAppearance } from './native.ts';
@@ -28,7 +28,7 @@ export function AppStateProvider({
   packSource,
   children,
 }: {
-  kv: KeyValueStore;
+  kv: TrackedStore;
   /** The web app always loads the pack it was deployed with; the iOS app may pick a download. */
   packSource: PackSource;
   children: ReactNode;

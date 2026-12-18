@@ -50,7 +50,8 @@ export function useDecks(kv: KeyValueStore): DecksState {
   useEffect(() => {
     if (!loaded || !dirty.current) return;
     dirty.current = false;
-    void kv.set(DECKS_KEY, decks);
+    // A failed save is not lost: the store marks the key unsaved and the app says so.
+    kv.set(DECKS_KEY, decks).catch(() => undefined);
   }, [kv, decks, loaded]);
 
   const change = useCallback((fn: (d: Deck[]) => Deck[]) => {
