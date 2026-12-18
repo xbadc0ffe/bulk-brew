@@ -2378,6 +2378,33 @@ const RECORDS: CardRecord[] = [
     rank: 594,
     rarity: 'uncommon',
   },
+  {
+    id: '42bccda5-1754-4619-b94f-7a72f934a718',
+    name: 'Titania, Voice of Gaea',
+    layout: 'meld',
+    mv: 3,
+    typeLine: 'Legendary Creature — Elemental',
+    text: 'Reach\nWhenever one or more land cards are put into your graveyard from anywhere, you gain 2 life.\nAt the beginning of your upkeep, if there are four or more land cards in your graveyard and you both own and control Titania, Voice of Gaea and a land named Argoth, Sanctum of Nature, exile them, then meld them into Titania, Gaea Incarnate.',
+    colors: ['G'],
+    identity: ['G'],
+    keywords: ['Reach', 'Meld'],
+    types: ['creature'],
+    tags: [
+      'cards-in-graveyard-matter',
+      'intervening-if-clause',
+      'lands-in-graveyard-matter',
+      'lifegain',
+      'repeatable-lifegain',
+      'synergy-land-graveyard',
+      'triggered-ability',
+    ],
+    img: 'deeb6a21-23b0-44f1-b70e-5899bb9d4a84',
+    manaCost: '{1}{G}{G}',
+    power: '3',
+    toughness: '4',
+    rank: 5818,
+    rarity: 'mythic',
+  },
 ];
 
 /** Records by name. */

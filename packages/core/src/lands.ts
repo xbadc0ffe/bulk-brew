@@ -393,6 +393,9 @@ export interface LandEntry {
   life: number;
 }
 
+/** A Commander game's opponents: a four-player table. */
+const COMMANDER_OPPONENTS = 3;
+
 /**
  * How a land enters in this deck. The card needs reader reads the tapped line
  * (landEntryReading); this turns it into a chance against the deck: a
@@ -400,8 +403,10 @@ export interface LandEntry {
  * against its basics, "you may reveal a Dragon card" against its Dragons, "a
  * legendary creature" against its legends or a commander, "two or more
  * opponents" against Commander), land counts against the land drops of a
- * typical game, "pay 2 life" as a life cost instead. The chance weights are
- * the land rules'. A condition the reader does not read stays tapped.
+ * typical game (the opponents' lands too, three opponents in Commander, and
+ * "your first, second, or third turn" as the first three drops), "pay 2 life"
+ * as a life cost instead. The chance weights are the land rules'. A condition
+ * the reader does not read stays tapped.
  */
 export function landEntry(card: CardRecord, deck: LandDeck, config: BulkBrewConfig): LandEntry {
   if (!card.entersTapped) return { tapped: 0, life: 0 };
@@ -420,6 +425,9 @@ export function landEntry(card: CardRecord, deck: LandDeck, config: BulkBrewConf
     case 'lands': {
       const l = read.lands ?? {};
       if (l.atLeast !== undefined) return tapped(drops(l.atLeast));
+      // Each opponent has about as many lands as you had before this drop.
+      if (l.opponentsAtLeast !== undefined)
+        return tapped(drops(Math.ceil(l.opponentsAtLeast / (commander ? COMMANDER_OPPONENTS : 1))));
       if (l.atMost !== undefined) return tapped(drops(played - l.atMost - 1));
       return tapped(drops(played - (l.tappedFrom ?? 0)));
     }
@@ -440,8 +448,9 @@ export function landEntry(card: CardRecord, deck: LandDeck, config: BulkBrewConf
         delete r.selfVia;
         if (r.anyOf.includes('format:multiplayer')) return commander ? 0 : 1;
         // A legendary creature: the commander is one; else the deck's own legends.
-        if (r.anyOf.includes('type:legendary'))
-          return commander || needMet({ ...r, anyOf: ['type:legendary'] }, supply, card, config)
+        const legends = r.anyOf.filter((x) => x.startsWith('type:legendary'));
+        if (legends.length)
+          return commander || needMet({ ...r, anyOf: legends }, supply, card, config)
             ? e.legendInPlay
             : 1;
         const met = r.anyOf.some((x) => tribes.has(x)) || needMet(r, supply, card, config);

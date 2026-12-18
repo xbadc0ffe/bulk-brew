@@ -876,6 +876,16 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
     const t = `type:${head}`;
     if (typed.includes(t) && t !== 'type:creature') typed.splice(typed.indexOf(t), 1);
   }
+  // "A legendary green creature": the cards that are all three, not a legend or a green card.
+  const supColor = new RegExp(
+    `\\b(legendary|snow) (white|blue|black|red|green) (${CARD_TYPE_WORDS})s?\\b`,
+    'i',
+  ).exec(p);
+  if (supColor) {
+    const [sup, color, type] = supColor.slice(1).map((w) => w!.toLowerCase());
+    if (typed.includes(`type:${sup}`)) typed.splice(typed.indexOf(`type:${sup}`), 1);
+    push(`type:${sup}&${type}&colored:${COLOR_WORDS[color!]}`);
+  }
   // Qualifiers that name a resource.
   let m: RegExpExecArray | null;
   if (/\+1\/\+1 counters? on (?:it|them|~)/i.test(p)) push('counters:+1/+1');
@@ -906,7 +916,7 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
   if (/\bcommanders?\b/i.test(p)) push('commander');
   // Colors of permanents and spells, and the qualifiers of spells cast.
   let colorless = false;
-  if ((m = COLOR_RE.exec(p)) && !m[1])
+  if ((m = COLOR_RE.exec(p)) && !m[1] && !supColor)
     for (const w of `${m[2]} ${m[3] ?? ''}`.match(/white|blue|black|red|green|colorless/gi) ?? []) {
       if (w.toLowerCase() === 'colorless') colorless = true;
       else push(`colored:${COLOR_WORDS[w.toLowerCase()]}`);
@@ -2181,7 +2191,12 @@ function typesSupply(card: CardRecord, c: Compiled): string[] {
   for (const s of supers) {
     out.add(`type:${s}`);
     // "A legendary creature" counts the cards that are both.
-    for (const t of card.types) if (t !== 'kindred') out.add(`type:${s}&${t}`);
+    for (const t of card.types) {
+      if (t === 'kindred') continue;
+      out.add(`type:${s}&${t}`);
+      // "A legendary green creature" (Argoth) counts the cards that are all three.
+      if (s !== 'historic') for (const col of card.colors) out.add(`type:${s}&${t}&colored:${col}`);
+    }
   }
   for (const t of creatureTypes(card)) out.add(`tribe:${t}`);
   // Changeling, or a creature whose own text says it is every creature type (Mistform Ultimus).
@@ -2997,15 +3012,21 @@ export interface LandEntryReading {
   /**
    * `untapped`: no tapped line; `tapped`: always, or a condition this does not
    * read; `life`: pay life or enter tapped; `unless` and `reveal`: the refs;
-   * `lands`: a count of lands in play; `lowLife`: a player at low life.
+   * `lands`: a count of lands in play, or the first turns of the game (one
+   * land a turn); `lowLife`: a player at low life.
    */
   shape: 'untapped' | 'tapped' | 'life' | 'unless' | 'reveal' | 'lands' | 'lowLife';
   refs: NeedRef[];
   /** Life paid to enter untapped. */
   life?: number;
-  /** Untapped with at least (or at most) this many other lands; tapped from this many other lands. */
-  lands?: { atLeast?: number; atMost?: number; tappedFrom?: number };
+  /**
+   * Untapped with at least (or at most) this many other lands; tapped from this
+   * many other lands; untapped once the opponents together control this many.
+   */
+  lands?: { atLeast?: number; atMost?: number; tappedFrom?: number; opponentsAtLeast?: number };
 }
+
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
 
 const TAPPED_LINE = /\benters? (?:the battlefield )?tapped\b/i;
 
@@ -3035,6 +3056,14 @@ export function landEntryReading(card: CardRecord, config: BulkBrewConfig): Land
     return { shape: 'lands', refs: [], lands: { atLeast: n(m[1]!) } };
   if ((m = /^you control (\w+) or fewer other lands$/i.exec(unless)))
     return { shape: 'lands', refs: [], lands: { atMost: n(m[1]!) } };
+  if ((m = /^your opponents control (\w+) or more lands$/i.exec(unless)))
+    return { shape: 'lands', refs: [], lands: { opponentsAtLeast: n(m[1]!) } };
+  // "Your first, second, or third turn of the game": the first three land drops.
+  if ((m = /^it's your ((?:\w+,? )*?(?:or )?\w+) turn of the game$/i.exec(unless))) {
+    const turns = m[1]!.split(/,? (?:or )?/).map((w) => ORDINALS.indexOf(w.toLowerCase()) + 1);
+    if (turns.every((t) => t > 0))
+      return { shape: 'lands', refs: [], lands: { atMost: Math.max(...turns) - 1 } };
+  }
   if (/^a player has \d+ or less life$/i.test(unless)) return { shape: 'lowLife', refs: [] };
   return { shape: 'tapped', refs: [] };
 }

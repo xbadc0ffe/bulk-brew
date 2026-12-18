@@ -6,6 +6,7 @@ import {
   cardSupply,
   landHasUse,
   landUtilityEarned,
+  type DeckSupply,
 } from '../src/card-needs.ts';
 import { computeFacts, type Candidate } from '../src/candidates.ts';
 import { sourcesNeeded } from '../src/colors.ts';
@@ -82,6 +83,25 @@ describe('landEntry', () => {
     expect(entry("Witch's Cottage", ['W']).tapped).toBe(1);
     expect(entry('Luxury Suite', ['B', 'R'], 100).tapped).toBe(0);
     expect(entry('Luxury Suite', ['B', 'R'], 60).tapped).toBe(1);
+  });
+
+  it("reads the opponents' lands, the first turns, and a legend of a color", () => {
+    // Eight lands among the opponents: late with one, from the fourth drop with three.
+    expect(entry('Turbulent Crater', ['B', 'R']).tapped).toBe(1);
+    expect(entry('Turbulent Crater', ['B', 'R'], 100).tapped).toBeCloseTo(
+      3 / e.landsPlayed['100']!,
+    );
+    // Untapped on your first three turns: the first three land drops.
+    expect(entry('Starting Town', ['W', 'U']).tapped).toBeCloseTo((played - 3) / played);
+    // "A legendary green creature": black legends do not meet it, green ones do.
+    const argoth = (supply: DeckSupply) =>
+      landEntry(land('Argoth, Sanctum of Nature'), { colors: ['B', 'G'], size: 60, supply }, CONFIG)
+        .tapped;
+    const legends = colorsSupply(['B', 'G'], 60);
+    addSupply(legends, needsCard('Lo and Li, Twin Tutors'), 8, CONFIG);
+    expect(argoth(legends)).toBe(1);
+    addSupply(legends, needsCard('Titania, Voice of Gaea'), 8, CONFIG);
+    expect(argoth(legends)).toBe(e.legendInPlay);
   });
 
   it('reads life payments, reveals, plain tapped lands, and unknown conditions', () => {
