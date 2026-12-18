@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   EMPTY_FILTERS,
   ErrorBoundary,
@@ -13,7 +13,7 @@ import { AppStateProvider } from './app-state.tsx';
 import { useAppState } from './app-context.ts';
 import { FanIcon, GearIcon, InfoIcon, StackIcon, StacksIcon } from './icons.tsx';
 import { NavContext, type Nav, type OpenedFile, type ScreenId } from './nav.ts';
-import { isNative, listenForOpenedFiles } from './native.ts';
+import { isNative, listenForOpenedFiles, screenshotRequest } from './native.ts';
 import type { PackSource } from './packUpdates.ts';
 import { ImportScreen, PoolScreen } from './screens.tsx';
 import { AboutScreen } from './screens/AboutScreen.tsx';
@@ -24,6 +24,9 @@ import { SettingsScreen } from './screens/SettingsScreen.tsx';
 import { StorageNotice } from './StorageNotice.tsx';
 
 export type { ScreenId } from './nav.ts';
+
+// Debug iOS builds only, when launched for an App Store screenshot (docs/ios.md).
+const ScreenshotDriver = screenshotRequest ? lazy(() => import('./screenshot.tsx')) : undefined;
 
 export function App({ packSource }: { packSource: PackSource }) {
   const kv = useMemo(() => openKv(), []);
@@ -263,6 +266,11 @@ function Shell() {
         }}
         onCancel={() => setDiscard(false)}
       />
+      {ScreenshotDriver && screenshotRequest && (
+        <Suspense fallback={null}>
+          <ScreenshotDriver request={screenshotRequest} />
+        </Suspense>
+      )}
     </NavContext.Provider>
   );
 }

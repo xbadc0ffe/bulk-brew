@@ -91,6 +91,7 @@ export {
 export {
   useStorageNotice,
   storageNotice,
+  markTipSeen,
   type StorageNotice,
   type StorageNoticeState,
 } from './data/useStorageNotice.ts';

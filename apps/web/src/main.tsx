@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import './index.css';
-import { isNative, startNative } from './native.ts';
+import { isNative, screenshotRequest, startNative } from './native.ts';
 import { BUNDLED_PACK, nativePackSource, type PackSource } from './packUpdates.ts';
 
 startNative();
@@ -17,7 +17,14 @@ function render(packSource: PackSource) {
 
 // The iOS app first picks between its bundled pack and a downloaded one, from local
 // files only; the web app renders at once with the pack it was deployed with.
-if (isNative) void nativePackSource().then(render);
+// Screenshot mode (debug iOS builds only) keeps the bundled pack, so a capture is the same each time.
+if (screenshotRequest) {
+  const request = screenshotRequest;
+  void import('./screenshot.tsx').then((m) => {
+    m.prepare(request);
+    render(BUNDLED_PACK);
+  });
+} else if (isNative) void nativePackSource().then(render);
 else render(BUNDLED_PACK);
 
 // Offline support ships only in production builds; the dev server has no cache to manage.
