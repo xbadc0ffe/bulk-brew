@@ -57,7 +57,8 @@ export function useSettings(kv: KeyValueStore): SettingsState {
   useEffect(() => {
     if (!loaded || !dirty.current) return;
     dirty.current = false;
-    void kv.set(SETTINGS_KEY, settings);
+    // A failed save is not lost: the store marks the key unsaved and the app says so.
+    kv.set(SETTINGS_KEY, settings).catch(() => undefined);
   }, [kv, settings, loaded]);
 
   const update = useCallback((partial: Partial<Settings>) => {

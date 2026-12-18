@@ -5,13 +5,17 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { collectTagReferences, displayTagReferences } from '@bulk-brew/core';
 import {
   checkDue,
   choosePack,
   matchesFile,
   parsePackManifest,
+  tagMisfit,
   toHex,
   updateVerdict,
+  CONFIG,
+  DISPLAY_TAGS,
   PACK_FILES,
   PACK_MANIFEST_FILE,
   type PackManifest,
@@ -66,6 +70,17 @@ async function readCurrent(): Promise<PackManifest | undefined> {
   }
 }
 
+let referenced: Set<string> | undefined;
+
+/**
+ * Every tag the config built into this app names, as `npm run config:check` reads
+ * them; a pack must have them all to be used.
+ */
+function configTags(): Set<string> {
+  referenced ??= new Set([...collectTagReferences(CONFIG), ...displayTagReferences(DISPLAY_TAGS)]);
+  return referenced;
+}
+
 function why(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
@@ -95,8 +110,11 @@ export async function nativePackSource(): Promise<PackSource> {
       readCurrent(),
     ]);
     if (!current) return BUNDLED_PACK;
-    if (choosePack(bundled, current) === 'bundled') {
-      console.info(`card data: the bundled pack ${bundled?.version} replaces ${current.version}`);
+    if (choosePack(bundled, current, configTags()) === 'bundled') {
+      const misfit = tagMisfit(current, configTags());
+      console.info(
+        `card data: the bundled pack ${bundled?.version} replaces ${current.version}${misfit ? `, since ${misfit}` : ''}`,
+      );
       await dropDownloadedPacks();
       return BUNDLED_PACK;
     }
@@ -217,7 +235,8 @@ async function checkForPack(inUse: string): Promise<void> {
     const remote = parsePackManifest(await res.text());
     const current = await readCurrent();
     await pruneOldPacks(current?.version);
-    const verdict = updateVerdict(remote, current ? [inUse, current.version] : [inUse]);
+    const have = current ? [inUse, current.version] : [inUse];
+    const verdict = updateVerdict(remote, have, configTags());
     if (!verdict.download) {
       console.info(`card data: no download, ${verdict.reason}`);
       return;

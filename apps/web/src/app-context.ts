@@ -8,16 +8,16 @@ import type {
   CommanderList,
   DeckOptions,
   DecksState,
-  KeyValueStore,
   PackState,
   PoolState,
   ScansBySize,
   SettingsState,
+  TrackedStore,
 } from '@bulk-brew/ui';
 
 export interface AppState {
-  /** The store behind pool, decks, and settings; restore writes to it directly. */
-  kv: KeyValueStore;
+  /** The store behind pool, decks, and settings; restore writes to it directly. Its health drives the storage notice. */
+  kv: TrackedStore;
   /** Light, dark, or system mode and the theme color. Device-local, not in backups. */
   appearance: AppearanceState;
   pack: PackState;

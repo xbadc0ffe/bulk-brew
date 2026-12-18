@@ -21,6 +21,7 @@ import { BuildScreen } from './screens/BuildScreen.tsx';
 import { DiscardSwapsDialog } from './screens/DeckLayout.tsx';
 import { DecksScreen } from './screens/DecksScreen.tsx';
 import { SettingsScreen } from './screens/SettingsScreen.tsx';
+import { StorageNotice } from './StorageNotice.tsx';
 
 export type { ScreenId } from './nav.ts';
 
@@ -243,8 +244,12 @@ function Shell() {
         </nav>
         {/* Positioned so absolute children with no nearer positioned parent, such as
             sr-only labels deep in a scrolling pane, are clipped here and never grow the page. */}
-        <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden md:pt-[env(safe-area-inset-top)]">
-          <Screen key={visit} />
+        <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:pt-[env(safe-area-inset-top)]">
+          <StorageNotice />
+          {/* Screens fill this box, which gives up the notice's height while it shows. */}
+          <div className="relative min-h-0 flex-1">
+            <Screen key={visit} />
+          </div>
         </main>
       </div>
       <DiscardSwapsDialog

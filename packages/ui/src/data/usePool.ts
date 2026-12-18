@@ -53,7 +53,8 @@ export function usePool(kv: KeyValueStore): PoolState {
   useEffect(() => {
     if (!loaded || !dirty.current) return;
     dirty.current = false;
-    void kv.set(POOL_KEY, pool);
+    // A failed save is not lost: the store marks the key unsaved and the app says so.
+    kv.set(POOL_KEY, pool).catch(() => undefined);
   }, [kv, pool, loaded]);
 
   const update = useCallback((fn: (p: Pool) => Pool) => {

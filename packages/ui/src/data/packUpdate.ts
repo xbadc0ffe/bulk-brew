@@ -27,6 +27,8 @@ export interface PackManifest {
   /** The schema and version of learned.json. */
   learned: { schema: number; version: string };
   files: Record<PackFileName, PackFileInfo>;
+  /** Every tag the pack's cards carry, sorted. Manifests from before 2026-12 lack it. */
+  tags?: string[];
 }
 
 // Pack versions are data dates; they also name the folder a download is kept in.
@@ -61,12 +63,37 @@ export function parsePackManifest(text: string): PackManifest | undefined {
     return undefined;
   if (typeof m.files !== 'object' || m.files === null) return undefined;
   if (!PACK_FILES.every((f) => isFileInfo(m.files[f]))) return undefined;
+  if (
+    m.tags !== undefined &&
+    !(Array.isArray(m.tags) && m.tags.every((t) => typeof t === 'string'))
+  )
+    return undefined;
   return m;
 }
 
 /** True when this app build reads both the pack's schema and the learned data's. */
 export function knowsSchemas(m: PackManifest): boolean {
   return SUPPORTED_DATA_SCHEMAS.includes(m.schema) && m.learned.schema === LEARNED_SCHEMA;
+}
+
+/** How many missing tags a console message names before it stops. */
+const MISSING_SHOWN = 5;
+
+/**
+ * Why the pack cannot serve this app's config, or undefined when it can: every tag the
+ * config names (`referenced`) must be among the pack's. Scryfall renames Tagger tags
+ * now and then while the config is fixed when the app is built, so a newer pack
+ * without them would silently drop the cards they find. A manifest that does not list
+ * its tags cannot be checked, so it does not fit either.
+ */
+export function tagMisfit(m: PackManifest, referenced: Iterable<string>): string | undefined {
+  if (!m.tags) return 'its manifest does not list its tags';
+  const has = new Set(m.tags);
+  const missing = [...new Set(referenced)].filter((t) => !has.has(t)).sort();
+  if (missing.length === 0) return undefined;
+  const named = missing.slice(0, MISSING_SHOWN).join(', ');
+  const more = missing.length > MISSING_SHOWN ? `, and ${missing.length - MISSING_SHOWN} more` : '';
+  return `it lacks ${missing.length} tag(s) this app's config names: ${named}${more}`;
 }
 
 /** True when the last check was a day ago or more, or never happened, or the clock went back. */
@@ -78,11 +105,13 @@ export function checkDue(lastChecked: number | undefined, now: number): boolean 
 /**
  * Whether to download the site's pack: only a newer data date than every pack the
  * app already has (the one in use and any download waiting for the next launch),
- * and only in schemas it reads. Otherwise the reason not to, for the console.
+ * only in schemas it reads, and only with every tag the app's config names. Otherwise
+ * the reason not to, for the console; the next day's check asks again.
  */
 export function updateVerdict(
   remote: PackManifest | undefined,
   have: readonly string[],
+  referenced: Iterable<string>,
 ): { download: true } | { download: false; reason: string } {
   if (!remote) return { download: false, reason: 'the manifest is not readable' };
   if (!knowsSchemas(remote))
@@ -93,20 +122,27 @@ export function updateVerdict(
   const newest = have.reduce((a, b) => (b > a ? b : a), '');
   if (remote.version <= newest)
     return { download: false, reason: `${newest} is current (the site has ${remote.version})` };
+  const misfit = tagMisfit(remote, referenced);
+  if (misfit)
+    return { download: false, reason: `the site's pack ${remote.version} does not fit: ${misfit}` };
   return { download: true };
 }
 
 /**
- * Which pack to load at launch: a download only when it is readable and newer than
- * the pack bundled in the app. A new app build can bundle a newer pack than an old
- * download, and on a tie the bundle wins since it needs no files of its own.
+ * Which pack to load at launch: a download only when it is readable, newer than the
+ * pack bundled in the app, and has every tag the app's config names. A new app build
+ * can bundle a newer pack than an old download, and on a tie the bundle wins since it
+ * needs no files of its own. The tags are checked again here because an app update
+ * brings a new config to a download an older build checked.
  */
 export function choosePack(
   bundled: PackManifest | undefined,
   downloaded: PackManifest | undefined,
+  referenced: Iterable<string>,
 ): 'bundled' | 'downloaded' {
   if (!downloaded || !knowsSchemas(downloaded)) return 'bundled';
-  return downloaded.version > (bundled?.version ?? '') ? 'downloaded' : 'bundled';
+  if (downloaded.version <= (bundled?.version ?? '')) return 'bundled';
+  return tagMisfit(downloaded, referenced) ? 'bundled' : 'downloaded';
 }
 
 /** True when the bytes on disk are the file the manifest describes. */

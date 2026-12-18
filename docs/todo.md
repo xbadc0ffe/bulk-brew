@@ -14,13 +14,11 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - Phone: Settings, Import, and the Build form are the desktop layout squeezed; the Build page's 340 px archetype menu (`BuildScreen.tsx`) scrolls sideways under 360 px.
 - Phone: hover-only cues (the rename pencil, the reason Pair with is disabled in `DecksScreen.tsx`) need a touch equivalent.
 - Phone: the sheet's drag and the 16 px fields are checked only in an emulated browser; try them on a real iPhone.
-- Add an apple-touch-icon to the web app, and make the theme-color meta in `apps/web/index.html` follow the theme (it stays `#18181b`).
+- Before the App Store build, point a subdomain of badc0ffe.net at GitHub Pages: the owner adds the DNS record and sets the custom domain in the Pages settings; then `BASE_PATH` becomes `/`, and the addresses in `packUpdates.ts`, `AboutScreen.tsx`, and `privacy.html` change. Export a backup from the old address first, since browser storage does not follow.
 - iOS: pick the bundle identifier with the owner (for example com.<name>.bulkbrew).
 - iOS: confirm IndexedDB persistence in the WebView, or move the key-value store to the Filesystem plugin (a new dependency; ask first).
 - iOS: check on the phone that external links open in Safari (Capacitor hands them to the system, per its source), and that the sheet's Back handling does no harm where there is no Back.
-- iOS: the app downloads new packs but bundles its config, so after a Scryfall tag rename (as in the 2026-12-14 pack) a build older than the config fix silently drops those cards; before using a download, check its tags against the bundled config (`collectTagReferences`) and keep the bundled pack when any are missing.
 - Remove `apps/mobile`, its scripts, and the `phone` variants in `packages/ui` that only it uses, once the iOS project wraps `apps/web`; then drop the Mobile app from `docs/DESIGN_BRIEF.md`, the README, and CLAUDE.md.
-- Storage: the app now asks for persistent storage after the first saved bulk list or deck (`packages/ui/src/storage/kv.ts`); Firefox asks the user once. Still open: suggest a backup when the browser refuses.
 
 ## Builder defects
 
@@ -91,7 +89,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - `corpus:eval`'s style-mix blockers apply the mechanical rule from before 2026-11-11; align them with the owner rule or label them diagnostics.
 - Two panels exist with two rubrics and packet formats (`corpus:panel`, and `review:packets` with `review:collate`); pick one.
 - Every eval run writes into the tracked `eval/results` folder (`eval.ts`); write runs that are not baselines elsewhere.
-- Nothing warns when `config/theme-bulk.json` and the pinned pack differ; the "shipped baseline" test skips when they do, and always in CI.
+- Nothing warns when `config/theme-bulk.json` and the pinned pack differ; the "shipped baseline" test skips when they do, and always in CI, which runs without the pack (the deploy's gate pulls it).
 - Test fixtures (`needs-cards.ts`, `land-cards.ts`, `needs-expected.json`, and the rest) are hand-copied from the 2026-11-03 pack (tag names renamed by hand to the 2026-12-14 pack's) with no documented way to add or refresh them.
 - The 708 theme-rule example expectations sit in gitignored `data/review/scratch/tr/`; commit them as a fixture or accept losing them.
 - Rerun `npm run needs:report`: the coverage summary predates the card needs changes in 26.0.46 and 26.0.47.

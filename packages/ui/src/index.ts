@@ -81,7 +81,19 @@ export {
   openedFileKind,
   fileNameFromUrl,
 } from './util/files.ts';
-export { openKv, type KeyValueStore } from './storage/kv.ts';
+export {
+  openKv,
+  trackSaves,
+  type KeyValueStore,
+  type StorageHealth,
+  type TrackedStore,
+} from './storage/kv.ts';
+export {
+  useStorageNotice,
+  storageNotice,
+  type StorageNotice,
+  type StorageNoticeState,
+} from './data/useStorageNotice.ts';
 export { CONFIG, CONFIG_PROBLEMS, DEFAULT_SETTINGS, DISPLAY_TAGS } from './data/config.ts';
 export { usePack, type PackState } from './data/usePack.ts';
 export {
@@ -89,6 +101,7 @@ export {
   choosePack,
   matchesFile,
   parsePackManifest,
+  tagMisfit,
   toHex,
   updateVerdict,
   PACK_FILES,

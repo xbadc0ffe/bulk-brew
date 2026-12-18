@@ -68,4 +68,4 @@ npm run smoke                                          # browser test of the ful
 
 Code, configuration, and guides are released under the [MIT License](LICENSE).
 
-Bulk Brew is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. Card data and images come from [Scryfall](https://scryfall.com), which is not affiliated with this project. See [ATTRIBUTION.md](ATTRIBUTION.md).
+Bulk Brew is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images come from [Scryfall](https://scryfall.com), which is not affiliated with this project. See [ATTRIBUTION.md](ATTRIBUTION.md).

@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { collectionText, exportBackup, parseBackup } from '@bulk-brew/core';
+import { collectionText, parseBackup } from '@bulk-brew/core';
 import {
   APPEARANCE_MODES,
   applyBackup,
@@ -15,6 +15,7 @@ import {
   type ThemeColor,
 } from '@bulk-brew/ui';
 import { useAppState } from '../app-context.ts';
+import { saveBackupJson, type BackupPart } from '../backupFile.ts';
 import { isNative, saveText } from '../native.ts';
 import { useNav } from '../nav.ts';
 
@@ -31,8 +32,7 @@ const SWATCH: Record<ThemeColor, string> = {
   G: 'oklch(0.68 0.06 150)',
 };
 
-/** What an export or restore covers. */
-type Part = 'list' | 'decks' | 'both';
+type Part = BackupPart;
 
 const PART_LABELS: Record<Part, string> = { list: 'Bulk list', decks: 'Decks', both: 'Both' };
 
@@ -120,16 +120,8 @@ export function SettingsScreen() {
     let saved: Promise<boolean>;
     if (format === 'json') {
       // Both is a full backup, settings included, as before.
-      const json = exportBackup(
-        {
-          ...(withList ? { pool: pool.pool } : {}),
-          ...(withDecks ? { decks: decks.decks } : {}),
-          ...(what === 'both' ? { settings: s } : {}),
-          dataVersion: index?.version ?? '',
-        },
-        now.toISOString(),
-      );
-      saved = saveText(exportFilename(now, what, 'json'), json);
+      const data = { pool: pool.pool, decks: decks.decks, settings: s };
+      saved = saveBackupJson(what, { ...data, dataVersion: index?.version ?? '' }, now);
     } else {
       if (!index) {
         setMessage('The card data is still loading. Try the text export again in a moment.');

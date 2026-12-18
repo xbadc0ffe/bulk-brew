@@ -145,7 +145,6 @@ function Picker(props: {
                           {showArt ? (
                             <CardImage
                               card={o.card}
-                              printing={o.printing}
                               size="normal"
                               className="block h-auto w-full rounded-[4.75%/3.4%]"
                               fallback={<TextCard card={o.card} />}

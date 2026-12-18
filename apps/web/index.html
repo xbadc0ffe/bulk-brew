@@ -3,11 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#18181b" />
+    <!-- The browser bar takes the page background, --bg of the grey theme in
+         packages/ui/src/theme.css. A mode picked in Settings overrides the system's
+         by rewriting each media attribute (the script below and useAppearance.ts). -->
+    <meta
+      name="theme-color"
+      content="#f0f0f0"
+      media="(prefers-color-scheme: light)"
+      data-scheme="light"
+    />
+    <meta
+      name="theme-color"
+      content="#040404"
+      media="(prefers-color-scheme: dark)"
+      data-scheme="dark"
+    />
     <meta
       name="description"
       content="Turn a pile of bulk Magic: The Gathering cards into playable decks."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bulk Brew" />
+    <meta
+      property="og:description"
+      content="Turn a pile of bulk Magic: The Gathering cards into playable decks."
+    />
+    <meta name="twitter:card" content="summary" />
+    <!-- The social preview image goes here: og:image and twitter:image with the image's
+         full address (links shared elsewhere cannot resolve a relative one), and
+         twitter:card becomes summary_large_image. -->
     <link
       rel="icon"
       href="%BASE_URL%icon-light.svg"
@@ -15,6 +39,7 @@
       data-dark="%BASE_URL%icon.svg"
       type="image/svg+xml"
     />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <title>Bulk Brew</title>
     <script>
@@ -40,6 +65,16 @@
         root.style.setProperty('--root-scale', String(textSize / 100));
         var icon = document.querySelector('link[rel="icon"][data-dark]');
         if (icon) icon.setAttribute('href', icon.getAttribute(dark ? 'data-dark' : 'data-light'));
+        ['light', 'dark'].forEach(function (scheme) {
+          var bar = document.querySelector(
+            'meta[name="theme-color"][data-scheme="' + scheme + '"]',
+          );
+          if (!bar) return;
+          var on = scheme === (dark ? 'dark' : 'light');
+          var media =
+            mode === 'system' ? '(prefers-color-scheme: ' + scheme + ')' : on ? 'all' : 'not all';
+          bar.setAttribute('media', media);
+        });
       })();
     </script>
   </head>
