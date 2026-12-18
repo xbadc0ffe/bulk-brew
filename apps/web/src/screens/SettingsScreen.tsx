@@ -31,6 +31,14 @@ const SWATCH: Record<ThemeColor, string> = {
   G: 'oklch(0.68 0.06 150)',
 };
 
+/**
+ * 20px dots with a mouse. On a touch screen 32px dots 10px apart, whose tap areas reach
+ * into the gaps (from inside the 2px border: 28 + 2 x 7 wide, 28 + 2 x 8 tall), so each
+ * is about 44px and six still fit a 320px phone.
+ */
+const SWATCH_SIZE =
+  'size-5 pointer-coarse:size-8 relative pointer-coarse:after:absolute pointer-coarse:after:-inset-x-[7px] pointer-coarse:after:-inset-y-2';
+
 /** What an export or restore covers. */
 type Part = 'list' | 'decks' | 'both';
 
@@ -191,7 +199,7 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="h-full overflow-y-auto px-8 py-[22px] text-[0.8125rem]">
+    <div className="h-full overflow-y-auto px-8 py-[22px] text-[0.8125rem] max-md:px-4 max-md:py-4">
       <h1 className="mb-4 text-[1.25rem] font-semibold">Settings</h1>
       <div className="grid gap-x-10 gap-y-5 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
@@ -225,7 +233,11 @@ export function SettingsScreen() {
               />
             </Row>
             <Row label="Theme color" hint="Tints the whole app toward one color">
-              <div role="radiogroup" aria-label="Theme color" className="flex gap-1.5">
+              <div
+                role="radiogroup"
+                aria-label="Theme color"
+                className="flex gap-1.5 max-md:w-full pointer-coarse:gap-2.5"
+              >
                 {THEME_COLORS.map((t) => {
                   const on = appearance.appearance.theme === t.id;
                   return (
@@ -237,7 +249,7 @@ export function SettingsScreen() {
                       aria-label={`${t.label} theme`}
                       title={t.label}
                       onClick={() => appearance.setTheme(t.id)}
-                      className={`size-5 rounded-full ${on ? 'outline-2 outline-offset-2 outline-ink' : 'border border-line-strong'}`}
+                      className={`${SWATCH_SIZE} rounded-full ${on ? 'outline-2 outline-offset-2 outline-ink' : 'border border-line-strong'}`}
                       style={{ background: SWATCH[t.id] }}
                     />
                   );

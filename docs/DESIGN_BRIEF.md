@@ -55,7 +55,8 @@ Below 768 px the web app keeps its colors and type and changes shape. Everything
 - Decks: the count; one toolbar row with search, a Filters button (colors, size, archetype) that carries the number of filters on, and a Sort button; then the decks as rows of two lines (colors and name, then size, archetype, date, and the "Cards in bulk list" badge). A tap on a row opens the deck, where its bar has Export, Remove, Accept, and Pair with, and the name renames it. Pair packets keeps Back and Merge in a bar at the bottom.
 - Buttons, fields, switches, steppers, segmented choices, and menu items are at least 44 px tall on touch screens, fields use 16 px text so iOS does not zoom, and safe-area insets keep the tabs and sheets clear of the notch and home bar.
 - About shows the maker's logo beside the name at every width, and no app icon.
-- Not done yet: Settings, Import, and the Build form are the desktop layout squeezed.
+- Import: Back and the title in the header, Import in a bar at the bottom, and the box above the live check. A line that did not match has its name across the row with Skip beside it, and its suggestions as buttons under it.
+- Build form and Settings: the desktop forms with tighter page margins; a row's control drops under its label when the two do not fit, the archetype menu narrows to the screen, and the theme color dots are larger on touch screens.
 
 ### Phone layout (mobile app)
 
