@@ -49,7 +49,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - Decide how the builder treats modal double-faced cards with a land back face, which the pack marks `entersTapped` from the land face.
 - Judgment numbers sit in code, not config (a config format change; ask first): `grow.ts` peer group size, rich seed margins, and slack; `commander.ts` fixing lands, cheap mana value range, tier weights, and top-quarter minimum; `scan.ts` `MIN_COLORED_SHARE`, tribe member minimum, top 15 tribes, and the tribal curve profile; `matchers.ts` finisher thresholds and the mana source mana value.
 - Dead config (a format change; ask first): `card-needs.json` `vocabulary.builtInSacrifice` is never read.
-- `pool.ts` defaults `now` to `new Date()`, the only clock in core, and `pool.ts` and `resolve.ts` call `localeCompare` with no locale, so export order and name suggestions depend on the device; neither feeds the builder.
+- `pool.ts` defaults `now` to `new Date()`, the only clock in core; it stamps only the bulk list's `updatedAt`, never the builder. Removing it means passing `now` from the pool edits in `packages/ui` (`usePool`) and `apps/web`, which rely on the default.
 
 ## Reader misreads
 

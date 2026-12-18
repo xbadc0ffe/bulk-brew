@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseDecklist } from '../src/decklist.ts';
 import { CardIndex } from '../src/pack.ts';
 import { editDistance, resolveLines, suggestNames, toPoolEntries } from '../src/resolve.ts';
-import { PACK } from './fixtures.ts';
+import { CARDS, PACK } from './fixtures.ts';
 
 const index = new CardIndex(PACK);
 
@@ -35,6 +35,22 @@ describe('suggestNames', () => {
   it('offers close names only', () => {
     expect(suggestNames(index, 'Lightnin Bolt')).toEqual(['Lightning Bolt']);
     expect(suggestNames(index, 'Zebra Unicorn Rainbow')).toEqual([]);
+  });
+
+  it('breaks ties between names in a fixed locale, not the device one', () => {
+    // "Opt" is two edits from both names: a tie the name order settles.
+    const two = new CardIndex({
+      ...PACK,
+      cards: [
+        { ...CARDS[0]!, id: 'moat', name: 'Moat' },
+        { ...CARDS[0]!, id: 'jolt', name: 'Jolt' },
+      ],
+    });
+    const compare = vi.spyOn(String.prototype, 'localeCompare');
+    expect(suggestNames(two, 'Opt')).toEqual(['Jolt', 'Moat']);
+    expect(compare).toHaveBeenCalled();
+    for (const call of compare.mock.calls) expect(call[1]).toBe('en');
+    compare.mockRestore();
   });
 });
 
