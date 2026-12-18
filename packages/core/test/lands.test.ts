@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { buildDeck, landNote } from '../src/builder.ts';
-import { cardNeeds, cardSupply, landHasUse, landUtilityEarned } from '../src/card-needs.ts';
+import {
+  addSupply,
+  cardNeeds,
+  cardSupply,
+  landHasUse,
+  landUtilityEarned,
+} from '../src/card-needs.ts';
 import { computeFacts, type Candidate } from '../src/candidates.ts';
 import { sourcesNeeded } from '../src/colors.ts';
 import { configVersion, validateConfig } from '../src/config.ts';
@@ -319,6 +325,31 @@ describe('mono-color mana bases', () => {
     );
     const counters = scoreNonbasic(land('Ruins of Oran-Rief'), ['G'], CONFIG, 60, ['counters']);
     expect(counters.why).not.toMatch(/helps the plan/);
+  });
+
+  it('scores mana beyond a basic as utility, counted by what the deck holds', () => {
+    const mono = (name: string, color: Color, supply = colorsSupply([color], 60)) =>
+      scoreNonbasic(land(name), [color], CONFIG, 60, [], supply);
+    // Six {G} for creatures, {G} for each creature, {B} for each Swamp for {2}.
+    expect(mono('Castle Garenbrig', 'G')).toMatchObject({
+      score: 1,
+      why: 'Land: produces G, utility',
+    });
+    expect(mono("Gaea's Cradle", 'G')).toMatchObject({
+      score: 1,
+      why: 'Land: produces G, utility',
+    });
+    expect(mono('Cabal Coffers', 'B')).toMatchObject({
+      score: 1,
+      why: 'Land: produces B, utility',
+    });
+    // Two uses of {G}{G}, then it is gone: no more than a Forest.
+    expect(mono('Hickory Woodlot', 'G').score).toBe(0);
+    // {U} for each artifact: none without artifacts.
+    expect(mono('Tolarian Academy', 'U').why).toMatch(/no deck color/);
+    const artifacts = colorsSupply(['U'], 60);
+    addSupply(artifacts, needsCard('Cloud Key'), 12, CONFIG);
+    expect(mono('Tolarian Academy', 'U', artifacts).why).toBe('Land: produces U, utility');
   });
 
   it('takes an artifact land for an Artifacts plan by its type alone', () => {
