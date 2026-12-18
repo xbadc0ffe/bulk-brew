@@ -3111,6 +3111,28 @@ export function landUtilityEarned(
   );
 }
 
+/** A land ability that makes the land a creature ("this land becomes a 2/2 creature"). */
+export const LAND_ANIMATE = /\bthis land becomes an? [^.]*\bcreature\b/i;
+
+/**
+ * Whether a creature land's animate ability works in this deck: its needs met
+ * (Frostwalk Bastion's {S} needs snow, Inkmoth Nexus's infect other infect
+ * cards). Undefined when no ability reads as one.
+ */
+export function landAnimateEarned(
+  card: CardRecord,
+  supply: DeckSupply,
+  config: BulkBrewConfig,
+): boolean | undefined {
+  const animate = cardNeeds(card, config).abilities.filter((a) =>
+    LAND_ANIMATE.test(landText(card, a.text)),
+  );
+  if (animate.length === 0) return undefined;
+  return animate.some((a) =>
+    a.refs.every((r) => r.kind !== 'need' || needMet(r, supply, card, config)),
+  );
+}
+
 /**
  * Whether a land has any ability beyond its mana, how it enters, and its
  * costs, met or not: without one, what it does for a style comes from its

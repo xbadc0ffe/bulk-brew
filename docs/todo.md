@@ -70,7 +70,6 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 - Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves). Making every tribe payoff need other members also takes 866 lords off the off-plan gate's bodies, where a lord that pumps only itself is rightly a plain creature; it needs a payoff count read apart from the bodies reading (no eval deck moved).
 - Maskwood Nexus's "Creatures you control are every creature type" is no tribe setup beyond its changeling token maker: it makes every creature in the deck a member, and tallies and supply count cards, not a per-creature share.
-- Lands: animate conditions are missed, so Frostwalk Bastion (snow), Cavernous Maw (three other Caves), and Inkmoth Nexus (infect) count as creature lands for every shape.
 - Lands: typal or colorless abilities read with no need: Swarmyard, Tomb of the Spirit Dragon, and Minas Morgul, Dark Fortress (makes a Wraith).
 - Lands: conditions missed on plan lands: Field of the Dead (seven differently named lands) and Ruins of Oran-Rief (a colorless creature that entered this turn).
 - Lands: mana of more than one of the deck color reads as plain mana (Castle Garenbrig, Gaea's Cradle outside Tokens), and Cabal Coffers reads as no deck color.

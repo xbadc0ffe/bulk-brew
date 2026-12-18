@@ -5,6 +5,8 @@
 
 import {
   addSupply,
+  LAND_ANIMATE,
+  landAnimateEarned,
   landEntryReading,
   landHasUse,
   landText,
@@ -476,9 +478,7 @@ export function scoreNonbasic(
  */
 function landTags(card: CardRecord): readonly string[] {
   if (card.tags.includes('creatureland')) return card.tags;
-  return /\bthis land becomes an? [^.]*\bcreature\b/i.test(landText(card))
-    ? [...card.tags, 'creatureland']
-    : card.tags;
+  return LAND_ANIMATE.test(landText(card)) ? [...card.tags, 'creatureland'] : card.tags;
 }
 
 /** Whether the theme rules give a land a setup or payoff job in one of these styles. */
@@ -558,8 +558,12 @@ function scoreMono(
   // A land with no ability does a style's job by its types alone (an artifact land).
   const typeOnly = fits && !landHasUse(card, config);
   const tags = landTags(card);
+  // A creature land helps only when its animate ability works (Frostwalk Bastion's needs snow).
+  const animate = fits ? landAnimateEarned(card, supply, config) : false;
+  const planTag = (t: string) =>
+    tags.includes(t) && (t === 'creatureland' && animate !== undefined ? animate : lasting);
   const plan =
-    (lasting && styles.some((s) => (m.planTags[s] ?? []).some((t) => tags.includes(t)))) ||
+    styles.some((s) => (m.planTags[s] ?? []).some(planTag)) ||
     ((lasting || typeOnly) && themeWork(card, styles, config, size));
   // A colorless land costs a source of the deck color, so only the plan pays for it. A land of
   // the deck color also counts what it does as it enters and beyond its mana.

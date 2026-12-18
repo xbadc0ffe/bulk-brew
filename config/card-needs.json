@@ -1182,6 +1182,10 @@
         "obj": "yours"
       },
       {
+        "re": "the number of {obj} you control plus the number of [^,]+? cards? in your graveyard is {n} or greater",
+        "obj": "yours"
+      },
+      {
         "re": "there(?:'s| is| are) {obj} in your graveyard",
         "obj": "graveyard"
       },
@@ -1799,6 +1803,10 @@
         "re": "\\bthe (?:total )?number of {obj}(?=[,.]|$|\\s*¤| that | plus | rounded| to | among them| is | are | and (?:the|each|twice))",
         "obj": "yours",
         "place": "count"
+      },
+      {
+        "re": "\\bbecomes? an? [^.]*\\bcreature with [^.]*\\binfect\\b",
+        "res": ["keyword:infect"]
       },
       {
         "re": "\\b(?:artifact |enchantment |land )creatures?\\b(?= until end of turn| with base| in addition)|\\b(?:an? |X )?(?:[\\dx]+/[\\dx]+ )(?:[\\w'-]+ ){0,4}?creatures?\\b(?: with [^.]*)?|\\b(?:becomes?|become) (?:an? |the )?(?:[\\dx]+/[\\dx]+ )?[^.]*|\\bcan't be blocked except by [^.]*|\\bblocked except by [^.]*|\\bthat (?:artifact|creature|planeswalker|permanent|enchantment|land)'s controller\\b|\\benchanted (?:artifact|land|permanent|planeswalker)\\b|\\bcopy of (?:that|any|target|an?|each) [^.]*|\\b(?:destroy|exile|sacrifice) that (?:artifact|creature|planeswalker|permanent|enchantment|land)\\b|\\bremove (?:a|an|all|one|\\w+|x|up to \\w+|that many) (?:[\\w+/-]+ )?counters? from\\b|\\bpoison counters?\\b|\\brad counters?\\b|\\bmove (?:a|an|one|\\w+) [\\w+/-]* ?counters? from\\b[^.]*|\\bis dealt to [^.]* instead\\b|\\bwould\\b[^.]*\\binstead\\b",

@@ -280,6 +280,14 @@ describe('mono-color mana bases', () => {
     expect(none.nonbasics[0]!.why).toMatch(/utility/);
   });
 
+  it('takes a creature land for the plan only when it can become a creature in the deck', () => {
+    const aggro = (name: string) => scoreNonbasic(land(name), ['B'], CONFIG, 60, ['aggro']).why;
+    expect(aggro('Mutavault')).toMatch(/helps the plan/);
+    // {S} needs snow, three other Caves, and infect other infect cards; none in a plain deck.
+    for (const name of ['Frostwalk Bastion', 'Cavernous Maw', 'Inkmoth Nexus'])
+      expect(aggro(name), name).not.toMatch(/helps the plan/);
+  });
+
   it('takes an artifact land for an Artifacts plan by its type alone', () => {
     const lands = [cand(land('Vault of Whispers')), cand(land('Darksteel Citadel'))];
     const artifacts = chooseManaBase(24, lands, plan('B'), [], CONFIG, SETTINGS, 60, index, [
