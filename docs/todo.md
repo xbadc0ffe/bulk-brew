@@ -62,7 +62,6 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 - `corpus:eval` reads the classic deck score (`explanation.score`), so its score and "ref ahead" columns are empty for grow decks.
 - `corpus:eval`'s style-mix blockers apply the mechanical rule from before 2026-11-11; align them with the owner rule or label them diagnostics.
 - Two panels exist with two rubrics and packet formats (`corpus:panel`, and `review:packets` with `review:collate`); pick one.
-- Nothing warns when `config/theme-bulk.json` and the pinned pack differ; the "shipped baseline" test skips when they do, and always in CI, which runs without the pack (the deploy's gate pulls it).
 - Test fixtures (`needs-cards.ts`, `land-cards.ts`, `needs-expected.json`, and the rest) are hand-copied from the 2026-11-03 pack (tag names renamed by hand to the 2026-12-14 pack's) with no documented way to add or refresh them.
 - The 708 theme-rule example expectations sit in gitignored `data/review/scratch/tr/`; commit them as a fixture or accept losing them.
 - Rerun `npm run needs:report`: the coverage summary predates the card needs changes in 26.0.46 and 26.0.47.

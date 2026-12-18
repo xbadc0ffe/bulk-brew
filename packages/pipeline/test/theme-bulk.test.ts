@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { COLOR_CLASSES } from '@bulk-brew/core';
 import { parsePack, type CardRecord, type DataPack } from '@bulk-brew/core';
 import { PACK_FILE } from '../src/build.ts';
-import { loadConfigDir } from '../src/check-config.ts';
+import { loadConfigDir, pinnedPackVersion, themeBulkPinProblem } from '../src/check-config.ts';
 import { ROOT } from '../src/corpus.ts';
 import { computeThemeBulk } from '../src/theme-bulk.ts';
 
@@ -142,6 +142,20 @@ describe('the bulk baseline', () => {
     const fewer = CARDS.filter((c) => c.name !== 'Grave Count');
     expect(computeThemeBulk({ ...PACK, cards: fewer }, CONFIG).version).not.toBe(bulk.version);
     expect(computeThemeBulk({ ...PACK, version: 'next' }, CONFIG).version).not.toBe(bulk.version);
+  });
+});
+
+// Reads only committed files, so it runs in CI too, where the content check below skips.
+describe('the shipped baseline and the pin', () => {
+  it('was built from the pack data/manifest.json pins', () => {
+    expect(themeBulkPinProblem(CONFIG, pinnedPackVersion())).toBeUndefined();
+  });
+
+  it('names both packs and the fix when they differ', () => {
+    const stale = { ...CONFIG, themeBulk: { ...CONFIG.themeBulk!, dataVersion: '2000-01-01' } };
+    expect(themeBulkPinProblem(stale, '2000-01-08')).toMatch(
+      /built from data pack 2000-01-01, but data\/manifest.json pins 2000-01-08; run npm run data:pull, then npm run theme:bulk/,
+    );
   });
 });
 

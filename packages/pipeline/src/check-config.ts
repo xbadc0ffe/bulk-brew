@@ -1,4 +1,5 @@
-// Entry point for `npm run config:check`. Validates the config bundle, then,
+// Entry point for `npm run config:check`. Validates the config bundle and
+// checks that the bulk baseline was built from the pinned data pack, then,
 // when a built data pack is present, verifies every tag slug exists and
 // reports how many mono-color cards each role and archetype matches per
 // color, so unproductive tags and thin themes are visible before building.
@@ -24,6 +25,7 @@ import {
   type BulkBrewConfig,
   type CardRecord,
   type Color,
+  type DataManifest,
   type DataPack,
 } from '@bulk-brew/core';
 import { PACK_FILE } from './build.ts';
@@ -31,6 +33,24 @@ import { PACK_FILE } from './build.ts';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CONFIG_DIR = path.join(ROOT, 'config');
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
+/** The pinned data pack, committed. */
+export const MANIFEST_PATH = path.join(ROOT, 'data', 'manifest.json');
+
+export function pinnedPackVersion(): string {
+  return (JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) as DataManifest).version;
+}
+
+/**
+ * Why the bulk baseline does not fit the pinned pack, or undefined when it
+ * does or there is none. It compares with the pin, not with data/packs/, so
+ * the weekly refresh can check a newly built pack before pinning it and
+ * rebuilding the baseline.
+ */
+export function themeBulkPinProblem(config: BulkBrewConfig, pinned: string): string | undefined {
+  const built = config.themeBulk?.dataVersion;
+  if (built === undefined || built === pinned) return undefined;
+  return `config/${THEME_BULK_FILE} was built from data pack ${built}, but data/manifest.json pins ${pinned}; run npm run data:pull, then npm run theme:bulk`;
+}
 const COLORS: (Color | 'C')[] = ['W', 'U', 'B', 'R', 'G', 'C'];
 
 export function loadConfigDir(dir: string): BulkBrewConfig {
@@ -80,6 +100,18 @@ function main(): number {
   }
   console.log(`config ${configVersion(config)} is valid`);
 
+  const pinned = pinnedPackVersion();
+  const bulkProblem = themeBulkPinProblem(config, pinned);
+  if (bulkProblem) {
+    console.error(bulkProblem);
+    return 1;
+  }
+  console.log(
+    config.themeBulk
+      ? `config/${THEME_BULK_FILE} was built from the pinned data pack ${pinned}`
+      : `no config/${THEME_BULK_FILE}; run npm run theme:bulk`,
+  );
+
   if (!existsSync(PACK_PATH)) {
     console.log(
       'no data pack at data/packs/cards.json; skipping tag checks (run npm run data:build)',
@@ -87,6 +119,11 @@ function main(): number {
     return 0;
   }
   const pack = JSON.parse(readFileSync(PACK_PATH, 'utf8')) as DataPack;
+  // The weekly refresh checks a new pack here before pinning it; the tag checks read this one.
+  if (pack.version !== pinned)
+    console.log(
+      `data/packs holds pack ${pack.version}, not the pinned ${pinned}; the checks below read ${pack.version}`,
+    );
   const mono = pack.cards.filter((c) => c.identity.length <= 1 && !c.unset);
 
   const universe = new Set<string>();
