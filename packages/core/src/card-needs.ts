@@ -64,6 +64,12 @@ export interface NeedRef {
    * counters a "whenever you gain life" trigger puts): met when those are.
    */
   selfVia?: NeedRef[];
+  /**
+   * Read from an ability the sentence grants in quotes beside a stat change or
+   * keyword of its own: a credit read outside the quotes does not wait on it
+   * (Mirror Shield's +0/+2 and hexproof).
+   */
+  granted?: boolean;
 }
 
 /** One sentence of an ability, with every ref that governs it. */
@@ -343,6 +349,8 @@ interface Compiled {
   selfNoun: RegExp;
   keywordNames: string[];
   creatureKeywordRe: RegExp;
+  /** A stat change or keyword a sentence grants beside a quoted ability ("gets +0/+2 and has hexproof and"). */
+  ownGrantRe: RegExp;
   roleClauses: Map<string, CompiledPattern>;
   strengthClauses: Map<string, CompiledPattern>;
   themeTags: Map<string, RegExp>;
@@ -560,6 +568,10 @@ function compileNeeds(cfg: CardNeedsConfig, problems: string[]): Compiled {
     selfNoun: new RegExp(`\\b[Tt]his (?:${selfNouns || 'creature'})\\b`, 'g'),
     keywordNames: Object.keys(cfg.keywords ?? {}).sort((a, b) => b.length - a.length),
     creatureKeywordRe: new RegExp(`\\bwith (${kw || 'flying'})\\b`, 'i'),
+    ownGrantRe: new RegExp(
+      `\\b(?:gets? [+-][\\dX]+/[+-][\\dX]+|(?:has|have|gains?) (?:${kw || 'flying'})\\b)`,
+      'i',
+    ),
     roleClauses: clauses(cfg.credits?.roles, 'credits.roles'),
     strengthClauses: clauses(cfg.credits?.strength, 'credits.strength'),
     themeTags,
@@ -753,7 +765,7 @@ const ARTIFACT_RES = 'type:artifact';
 const CARD_TYPE_WORDS = 'creature|artifact|enchantment|land|planeswalker|battle';
 // "Blue, black, or red" reads as "blue or black or red".
 const COLOR_RE =
-  /\b(non-?)?(white|blue|black|red|green)\b((?:(?:, (?:white|blue|black|red|green)\b)*,? (?:and\/or|or|and) (?:white|blue|black|red|green)\b)*)(?= (?:and\/or |or |and )?(?:\w+ )?(?:creatures?|permanents?|spells?|cards?|sources?|artifacts?|enchantments?)\b)/i;
+  /\b(non-?)?(white|blue|black|red|green|colorless)\b((?:(?:, (?:white|blue|black|red|green)\b)*,? (?:and\/or|or|and) (?:white|blue|black|red|green)\b)*)(?= (?:and\/or |or |and )?(?:\w+ )?(?:creatures?|permanents?|spells?|cards?|sources?|artifacts?|enchantments?)\b)/i;
 
 function lowerTypes(p: string, mode: ObjMode, out: string[]): void {
   const push = (r: string) => {
@@ -864,6 +876,16 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
     const t = `type:${head}`;
     if (typed.includes(t) && t !== 'type:creature') typed.splice(typed.indexOf(t), 1);
   }
+  // "A legendary green creature": the cards that are all three, not a legend or a green card.
+  const supColor = new RegExp(
+    `\\b(legendary|snow) (white|blue|black|red|green) (${CARD_TYPE_WORDS})s?\\b`,
+    'i',
+  ).exec(p);
+  if (supColor) {
+    const [sup, color, type] = supColor.slice(1).map((w) => w!.toLowerCase());
+    if (typed.includes(`type:${sup}`)) typed.splice(typed.indexOf(`type:${sup}`), 1);
+    push(`type:${sup}&${type}&colored:${COLOR_WORDS[color!]}`);
+  }
   // Qualifiers that name a resource.
   let m: RegExpExecArray | null;
   if (/\+1\/\+1 counters? on (?:it|them|~)/i.test(p)) push('counters:+1/+1');
@@ -893,9 +915,12 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
   if ((m = c.creatureKeywordRe.exec(p))) push(`keyword:${m[1]!.toLowerCase()}`);
   if (/\bcommanders?\b/i.test(p)) push('commander');
   // Colors of permanents and spells, and the qualifiers of spells cast.
-  if ((m = COLOR_RE.exec(p)) && !m[1])
-    for (const w of `${m[2]} ${m[3] ?? ''}`.match(/white|blue|black|red|green/gi) ?? [])
-      push(`colored:${COLOR_WORDS[w.toLowerCase()]}`);
+  let colorless = false;
+  if ((m = COLOR_RE.exec(p)) && !m[1] && !supColor)
+    for (const w of `${m[2]} ${m[3] ?? ''}`.match(/white|blue|black|red|green|colorless/gi) ?? []) {
+      if (w.toLowerCase() === 'colorless') colorless = true;
+      else push(`colored:${COLOR_WORDS[w.toLowerCase()]}`);
+    }
   if (/\bmulticolored\b/i.test(p) && !/\bnon-?multicolored\b/i.test(p)) push('colored:multi');
   let unread: string | undefined;
   if (/\bkicked\b/i.test(p)) {
@@ -903,6 +928,9 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
     else unread = 'kicked';
   }
   if ((m = /\bmana value (\d+) or greater\b/i.exec(p)) && mode === 'cast') push(`mv:${m[1]}`);
+  // Colorless alone: lands meet "a colorless card" or "permanent", and "colorless Eldrazi" says no more than Eldrazi.
+  if (colorless && typed.length === 0 && !/\bcolorless (?:cards?|permanents?)\b/i.test(p))
+    push('colored:C');
   const token = /\btokens?\b/i.test(p) && !/\bnontoken\b/i.test(p);
   // "An artifact, enchantment, or token": a token is one of the alternatives.
   const tokenAlt = /(?:,|\bor|\band\/or) (?:an? )?tokens?\b/i.test(p);
@@ -1216,7 +1244,7 @@ function isArtifactSubtype(r: string, c: Compiled): boolean {
 }
 
 const COST_VERB =
-  /^(?:pay|sacrifice|discard|exile|tap|untap|remove|return|reveal|behold|put|mill|collect evidence|forage|\{)/i;
+  /^(?:pay|sacrifice|discard|exile|tap|untap|remove|return|reveal|behold|choose|put|mill|collect evidence|forage|\{)/i;
 
 /** Split a cost part at " or " or " and " only where a new cost starts ("behold a Dragon or pay {1}"). */
 function splitCostVerbs(part: string, sep: string): string[] {
@@ -1413,7 +1441,9 @@ function readSentence(raw: string, ctx: Ctx, prev: Found | undefined, abilityLev
   let s = raw.replace(/^(?:then|and),? /i, '').trim();
   // Quoted abilities a card grants are read as abilities of their own, except a
   // tax it puts on every player and the abilities of a token it makes (which
-  // only make the token better).
+  // only make the token better). Beside a stat change or keyword the sentence
+  // grants itself, they are `granted`: that effect does not wait on them.
+  const ownGrant = c.ownGrantRe.test(s.replace(/"[^"]*"/g, '""'));
   s = s.replace(/"([^"]*)"/g, (all, inner: string, at: number) => {
     const before = s.slice(0, at);
     if (/\bcosts? an additional $/i.test(before)) return `"${blank(inner)}"`;
@@ -1425,7 +1455,11 @@ function readSentence(raw: string, ctx: Ctx, prev: Found | undefined, abilityLev
       );
     if (!quiet)
       for (const ref of sub.refs)
-        f.refs.push(onToken && ref.kind === 'need' ? { ...ref, kind: 'bonus' } : ref);
+        f.refs.push({
+          ...ref,
+          ...(onToken && ref.kind === 'need' ? { kind: 'bonus' as const } : {}),
+          ...(ownGrant && ref.kind !== 'drawback' ? { granted: true } : {}),
+        });
     f.supplies.push(...sub.supplies);
     f.unparsed.push(...sub.unparsed);
     f.gameState.push(...sub.gameState);
@@ -2157,7 +2191,12 @@ function typesSupply(card: CardRecord, c: Compiled): string[] {
   for (const s of supers) {
     out.add(`type:${s}`);
     // "A legendary creature" counts the cards that are both.
-    for (const t of card.types) if (t !== 'kindred') out.add(`type:${s}&${t}`);
+    for (const t of card.types) {
+      if (t === 'kindred') continue;
+      out.add(`type:${s}&${t}`);
+      // "A legendary green creature" (Argoth) counts the cards that are all three.
+      if (s !== 'historic') for (const col of card.colors) out.add(`type:${s}&${t}&colored:${col}`);
+    }
   }
   for (const t of creatureTypes(card)) out.add(`tribe:${t}`);
   // Changeling, or a creature whose own text says it is every creature type (Mistform Ultimus).
@@ -2179,6 +2218,8 @@ function typesSupply(card: CardRecord, c: Compiled): string[] {
   if (isCreature(card) && Number.parseInt(card.power ?? '', 10) >= 4) out.add('power');
   if (card.colors.length > 1) out.add('colored:multi');
   if (!card.types.includes('land')) for (const col of card.colors) out.add(`colored:${col}`);
+  // Colorless: artifacts, devoid, and Eldrazi spells ("a colorless creature you control").
+  if (!card.types.includes('land') && card.colors.length === 0) out.add('colored:C');
   if (card.keywords.some((k) => /^(?:multi)?kicker$/i.test(k))) out.add('kicked');
   if (!card.types.includes('land')) out.add(`mv:${Math.min(Math.floor(card.mv), 16)}`);
   if (isCreature(card)) {
@@ -2349,18 +2390,29 @@ function ownRefs(needs: CardNeeds): Map<NeedClause, Set<NeedRef>> {
   return out;
 }
 
+/**
+ * What a credit read from a clause waits on. `inQuote`: the credit's words lie
+ * in a quoted ability; otherwise the refs that quote grants drop out.
+ */
+function creditOf(
+  cl: NeedClause,
+  own: ReadonlySet<NeedRef>,
+  inQuote: boolean,
+): { kind: NeedKind; needs: NeedRef[] } {
+  const refs = inQuote ? cl.refs : cl.refs.filter((r) => !r.granted);
+  const kind = refs.length === cl.refs.length ? cl.kind : kindOf(refs);
+  const needs = creditNeedRefs({ ...cl, refs }, own);
+  return { kind: needs.length && kind !== 'need' ? 'need' : kind, needs };
+}
+
 function clausesMatching(needs: CardNeeds, re: RegExp): CreditClause[] {
   const out: CreditClause[] = [];
   const own = ownRefs(needs);
   needs.abilities.forEach((a, i) => {
     for (const cl of a.clauses) {
       if (!re.test(cl.text)) continue;
-      const refs = creditNeedRefs(cl, own.get(cl)!);
-      out.push({
-        ability: i,
-        kind: refs.length && cl.kind !== 'need' ? 'need' : cl.kind,
-        needs: refs,
-      });
+      const inQuote = !re.test(cl.text.replace(/"[^"]*"/g, (q) => blank(q)));
+      out.push({ ability: i, ...creditOf(cl, own.get(cl)!, inQuote) });
     }
   });
   return out;
@@ -2410,13 +2462,10 @@ function themeClauses(
       needs.abilities.forEach((a, i) => {
         for (const cl of a.clauses)
           if (cl.start < to && cl.end > from) {
-            const refs = creditNeedRefs(cl, own.get(cl)!);
-            out.push({
-              ability: i,
-              kind: refs.length && cl.kind !== 'need' ? 'need' : cl.kind,
-              needs: refs,
-              weight,
-            });
+            const inQuote = [...cl.text.matchAll(/"[^"]*"/g)].some(
+              (q) => from < cl.start + q.index! + q[0].length && to > cl.start + q.index!,
+            );
+            out.push({ ability: i, ...creditOf(cl, own.get(cl)!, inQuote), weight });
           }
       });
     }
@@ -2963,15 +3012,21 @@ export interface LandEntryReading {
   /**
    * `untapped`: no tapped line; `tapped`: always, or a condition this does not
    * read; `life`: pay life or enter tapped; `unless` and `reveal`: the refs;
-   * `lands`: a count of lands in play; `lowLife`: a player at low life.
+   * `lands`: a count of lands in play, or the first turns of the game (one
+   * land a turn); `lowLife`: a player at low life.
    */
   shape: 'untapped' | 'tapped' | 'life' | 'unless' | 'reveal' | 'lands' | 'lowLife';
   refs: NeedRef[];
   /** Life paid to enter untapped. */
   life?: number;
-  /** Untapped with at least (or at most) this many other lands; tapped from this many other lands. */
-  lands?: { atLeast?: number; atMost?: number; tappedFrom?: number };
+  /**
+   * Untapped with at least (or at most) this many other lands; tapped from this
+   * many other lands; untapped once the opponents together control this many.
+   */
+  lands?: { atLeast?: number; atMost?: number; tappedFrom?: number; opponentsAtLeast?: number };
 }
+
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
 
 const TAPPED_LINE = /\benters? (?:the battlefield )?tapped\b/i;
 
@@ -3001,6 +3056,14 @@ export function landEntryReading(card: CardRecord, config: BulkBrewConfig): Land
     return { shape: 'lands', refs: [], lands: { atLeast: n(m[1]!) } };
   if ((m = /^you control (\w+) or fewer other lands$/i.exec(unless)))
     return { shape: 'lands', refs: [], lands: { atMost: n(m[1]!) } };
+  if ((m = /^your opponents control (\w+) or more lands$/i.exec(unless)))
+    return { shape: 'lands', refs: [], lands: { opponentsAtLeast: n(m[1]!) } };
+  // "Your first, second, or third turn of the game": the first three land drops.
+  if ((m = /^it's your ((?:\w+,? )*?(?:or )?\w+) turn of the game$/i.exec(unless))) {
+    const turns = m[1]!.split(/,? (?:or )?/).map((w) => ORDINALS.indexOf(w.toLowerCase()) + 1);
+    if (turns.every((t) => t > 0))
+      return { shape: 'lands', refs: [], lands: { atMost: Math.max(...turns) - 1 } };
+  }
   if (/^a player has \d+ or less life$/i.test(unless)) return { shape: 'lowLife', refs: [] };
   return { shape: 'tapped', refs: [] };
 }
@@ -3058,6 +3121,8 @@ const NO_USE = [
   /^if you do, exile a card from your hand\b/i,
   // A hand size that matters in Commander, not in a 60-card deck.
   /^you have no maximum hand size\b/i,
+  // Taking a keyword ability from one creature for a turn almost never matters (Tolaria's banding).
+  /^target creature loses [^.]* until end of turn\.?$/i,
 ];
 const allNoUse = (parts: string[]) =>
   parts.every((x) => MANA_ONLY.test(x) || NO_USE.some((re) => re.test(x)));
@@ -3081,6 +3146,28 @@ export function landUtilityEarned(
   riders = false,
 ): boolean {
   return landUses(card, config, riders).some((a) =>
+    a.refs.every((r) => r.kind !== 'need' || needMet(r, supply, card, config)),
+  );
+}
+
+/** A land ability that makes the land a creature ("this land becomes a 2/2 creature"). */
+export const LAND_ANIMATE = /\bthis land becomes an? [^.]*\bcreature\b/i;
+
+/**
+ * Whether a creature land's animate ability works in this deck: its needs met
+ * (Frostwalk Bastion's {S} needs snow, Inkmoth Nexus's infect other infect
+ * cards). Undefined when no ability reads as one.
+ */
+export function landAnimateEarned(
+  card: CardRecord,
+  supply: DeckSupply,
+  config: BulkBrewConfig,
+): boolean | undefined {
+  const animate = cardNeeds(card, config).abilities.filter((a) =>
+    LAND_ANIMATE.test(landText(card, a.text)),
+  );
+  if (animate.length === 0) return undefined;
+  return animate.some((a) =>
     a.refs.every((r) => r.kind !== 'need' || needMet(r, supply, card, config)),
   );
 }

@@ -5,6 +5,9 @@
 
 import {
   addSupply,
+  cardNeeds,
+  LAND_ANIMATE,
+  landAnimateEarned,
   landEntryReading,
   landHasUse,
   landText,
@@ -209,32 +212,108 @@ interface ManaLine {
   what: string;
 }
 
+/** Mana a cost pays besides {T}: generic, colored, and hybrid symbols. */
+function manaPaid(cost: string): number {
+  let n = 0;
+  for (const m of cost.matchAll(/\{([^}]+)\}/g))
+    if (/^\d+$/.test(m[1]!)) n += Number(m[1]);
+    else if (!/^[TQXE]$/i.test(m[1]!)) n += 1;
+  return n;
+}
+
+/**
+ * Mana of these colors a line adds at most: its symbols, "six {G}", "three
+ * mana of any one color", and many for a count ("for each Swamp you control").
+ */
+function manaMade(line: string, colors: readonly Color[], config: BulkBrewConfig): number {
+  // The mana is the first sentence; what follows is a rider ("equal to the number of times").
+  const what = line.split('. ')[0]!;
+  const any = /^(\w+) mana of any (?:one )?color\b/i.exec(what);
+  const ofColor = !!any || colors.some((c) => what.includes(`{${c}}`));
+  if (!ofColor) return 0;
+  // A count of what the deck holds; a storage land's counters are mana it saved, not more.
+  if (/\bfor each\b|\bequal to\b/i.test(what) && !/\bcounters? removed\b/i.test(what))
+    return Infinity;
+  const words = config.cardNeeds.vocabulary.numbers;
+  const times = (w: string | undefined) => (w ? (words[w.toLowerCase()] ?? Number(w)) || 1 : 1);
+  if (any) return times(any[1]);
+  // "{R}{R}, {R}{G}, or {G}{G}" adds one of them.
+  let most = 0;
+  for (const alt of what.split(/,? or |, /)) {
+    let n = 0;
+    for (const m of alt.matchAll(/(?:\b(\w+) )?\{([WUBRG])\}/g))
+      if (colors.includes(m[2] as Color)) n += times(m[1]);
+    most = Math.max(most, n);
+  }
+  return most;
+}
+
+/**
+ * Whether the mana of the ability printed as `line` is there in the deck: the
+ * count it adds by met ("{B} for each Swamp you control", "{U} for each
+ * artifact you control"), and an "Activate only if" condition (see
+ * manaConditionMet). Its costs and riders do not limit the mana.
+ */
+function lineNeedsMet(
+  card: CardRecord,
+  line: string,
+  supply: DeckSupply,
+  config: BulkBrewConfig,
+): boolean {
+  if (/Activate only if /i.test(line) && !manaConditionMet(card, line, supply, config))
+    return false;
+  const a = cardNeeds(card, config).abilities.find((x) => x.text === line.trim());
+  return (
+    !a ||
+    a.refs.every(
+      (r) => r.kind !== 'need' || r.place !== 'count' || needMet(r, supply, card, config),
+    )
+  );
+}
+
 /**
  * The text's mana abilities, and those of them a deck of these colors can
- * count on: {T} with no other mana cost, nothing sacrificed, no limit on what
- * the mana may be spent on, and no condition the deck's basics do not meet.
- * Mana that depends on other permanents ("any color among legendary
- * permanents you control") does not count either.
+ * count on: {T}, or {T} and generic mana when the line adds more than that
+ * and a basic's one mana (Cabal Coffers, not "{1}, {T}: Add {G}{W}"), nothing sacrificed, no limit on what the mana may be spent
+ * on, and needs the deck meets. Mana that depends on other permanents ("any
+ * color among legendary permanents you control") does not count either.
+ * `big`: lines that add more mana of the deck colors than a basic land, after
+ * what they cost, limits on spending allowed (Castle Garenbrig's six {G}).
  */
 function manaLines(
   card: CardRecord,
   supply: DeckSupply,
   config: BulkBrewConfig,
-): { any: boolean; steady: ManaLine[] } {
+): { any: boolean; steady: ManaLine[]; big: ManaLine[] } {
   const steady: ManaLine[] = [];
+  const big: ManaLine[] = [];
   let any = false;
   const text = card.text.replace(/\([^)]*\)/g, '');
   for (const line of text.split('\n')) {
     if (!/: Add /i.test(line)) continue;
     any = true;
-    const m = /^(\{T\}(?:, [^:]*)?): Add (.+)$/i.exec(line.trim());
-    if (!m || /\{\d+\}|\{[WUBRG]\}|sacrifice/i.test(m[1]!)) continue;
-    if (/spend this mana only/i.test(line)) continue;
+    const m = /^([^:]*\{T\}[^:]*): Add (.+)$/i.exec(line.trim());
+    if (!m || /sacrifice/i.test(m[1]!)) continue;
     if (/\bamong\b|that an? (?!land\b)\w+ you control could produce/i.test(m[2]!)) continue;
-    if (/Activate only if /i.test(line) && !manaConditionMet(card, line, supply, config)) continue;
-    steady.push({ cost: m[1]!, what: m[2]! });
+    if (!lineNeedsMet(card, line, supply, config)) continue;
+    const ml = { cost: m[1]!, what: m[2]! };
+    const paid = manaPaid(ml.cost);
+    const made = manaMade(ml.what, supply.colors, config);
+    // A basic land adds one mana: more than that, net, is a ramp ability, unless it spends
+    // counters the land runs out of (a depletion land, Throne of Makindi).
+    if (made - paid > 1 && !/\bremove\b[^:]*\bcounters?\b/i.test(ml.cost)) big.push(ml);
+    if (/spend this mana only/i.test(line)) continue;
+    // A mana cost before {T} is a filter unless the line adds more than it pays plus a basic's one.
+    const tapFirst = /^\{T\}(?:, [^:]*)?$/i.test(ml.cost);
+    if (
+      tapFirst
+        ? /\{\d+\}|\{[WUBRG]\}/i.test(ml.cost)
+        : !/^\{\d+\}, \{T\}$/i.test(ml.cost) || made - paid <= 1
+    )
+      continue;
+    steady.push(ml);
   }
-  return { any, steady };
+  return { any, steady, big };
 }
 
 const ANY_COLOR = /any (one )?color|any type|chosen color/i;
@@ -314,6 +393,9 @@ export interface LandEntry {
   life: number;
 }
 
+/** A Commander game's opponents: a four-player table. */
+const COMMANDER_OPPONENTS = 3;
+
 /**
  * How a land enters in this deck. The card needs reader reads the tapped line
  * (landEntryReading); this turns it into a chance against the deck: a
@@ -321,8 +403,10 @@ export interface LandEntry {
  * against its basics, "you may reveal a Dragon card" against its Dragons, "a
  * legendary creature" against its legends or a commander, "two or more
  * opponents" against Commander), land counts against the land drops of a
- * typical game, "pay 2 life" as a life cost instead. The chance weights are
- * the land rules'. A condition the reader does not read stays tapped.
+ * typical game (the opponents' lands too, three opponents in Commander, and
+ * "your first, second, or third turn" as the first three drops), "pay 2 life"
+ * as a life cost instead. The chance weights are the land rules'. A condition
+ * the reader does not read stays tapped.
  */
 export function landEntry(card: CardRecord, deck: LandDeck, config: BulkBrewConfig): LandEntry {
   if (!card.entersTapped) return { tapped: 0, life: 0 };
@@ -341,6 +425,9 @@ export function landEntry(card: CardRecord, deck: LandDeck, config: BulkBrewConf
     case 'lands': {
       const l = read.lands ?? {};
       if (l.atLeast !== undefined) return tapped(drops(l.atLeast));
+      // Each opponent has about as many lands as you had before this drop.
+      if (l.opponentsAtLeast !== undefined)
+        return tapped(drops(Math.ceil(l.opponentsAtLeast / (commander ? COMMANDER_OPPONENTS : 1))));
       if (l.atMost !== undefined) return tapped(drops(played - l.atMost - 1));
       return tapped(drops(played - (l.tappedFrom ?? 0)));
     }
@@ -361,8 +448,9 @@ export function landEntry(card: CardRecord, deck: LandDeck, config: BulkBrewConf
         delete r.selfVia;
         if (r.anyOf.includes('format:multiplayer')) return commander ? 0 : 1;
         // A legendary creature: the commander is one; else the deck's own legends.
-        if (r.anyOf.includes('type:legendary'))
-          return commander || needMet({ ...r, anyOf: ['type:legendary'] }, supply, card, config)
+        const legends = r.anyOf.filter((x) => x.startsWith('type:legendary'));
+        if (legends.length)
+          return commander || needMet({ ...r, anyOf: legends }, supply, card, config)
             ? e.legendInPlay
             : 1;
         const met = r.anyOf.some((x) => tribes.has(x)) || needMet(r, supply, card, config);
@@ -476,9 +564,7 @@ export function scoreNonbasic(
  */
 function landTags(card: CardRecord): readonly string[] {
   if (card.tags.includes('creatureland')) return card.tags;
-  return /\bthis land becomes an? [^.]*\bcreature\b/i.test(landText(card))
-    ? [...card.tags, 'creatureland']
-    : card.tags;
+  return LAND_ANIMATE.test(landText(card)) ? [...card.tags, 'creatureland'] : card.tags;
 }
 
 /** Whether the theme rules give a land a setup or payoff job in one of these styles. */
@@ -504,8 +590,9 @@ function themeWork(
  * dual stays out because its second color does nothing here, and a tapped land
  * with an ability is judged on what the ability does. An ability the card
  * needs reader says works in this deck gains, more when it does theme work for
- * one of the deck's styles. A land that makes only colorless mana gains only
- * when it helps the plan.
+ * one of the deck's styles, and so does mana beyond a basic's (Gaea's Cradle,
+ * Cabal Coffers). A land that makes only colorless mana gains only when it
+ * helps the plan.
  */
 function scoreMono(
   card: CardRecord,
@@ -522,7 +609,11 @@ function scoreMono(
   const makes = landColors(card, colors, size, config, supply);
   const colorlessOnly =
     makes.length === 0 && ((card.produces ?? []).length > 0 || producesOnlyColorless(card));
-  const colorless = makes.length === 0 && producesOnlyColorless(card);
+  // A steady {C} makes it a colorless land, whatever else it makes at a cost (Phyrexian Tower's {B}{B}).
+  const colorless =
+    makes.length === 0 &&
+    (producesOnlyColorless(card) ||
+      manaLines(card, supply, config).steady.some((l) => l.what.includes('{C}')));
   if (makes.length > 0) reasons.push(`produces ${makes.join('')}`);
   else if (colorless) {
     cost += m.colorlessOnly;
@@ -558,12 +649,20 @@ function scoreMono(
   // A land with no ability does a style's job by its types alone (an artifact land).
   const typeOnly = fits && !landHasUse(card, config);
   const tags = landTags(card);
+  // A creature land helps only when its animate ability works (Frostwalk Bastion's needs snow).
+  const animate = fits ? landAnimateEarned(card, supply, config) : false;
+  const planTag = (t: string) =>
+    tags.includes(t) && (t === 'creatureland' && animate !== undefined ? animate : lasting);
   const plan =
-    (lasting && styles.some((s) => (m.planTags[s] ?? []).some((t) => tags.includes(t)))) ||
+    styles.some((s) => (m.planTags[s] ?? []).some(planTag)) ||
     ((lasting || typeOnly) && themeWork(card, styles, config, size));
   // A colorless land costs a source of the deck color, so only the plan pays for it. A land of
   // the deck color also counts what it does as it enters and beyond its mana.
-  const earned = !colorless && fits && landUtilityEarned(card, supply, config, true);
+  const earned =
+    !colorless &&
+    fits &&
+    (landUtilityEarned(card, supply, config, true) ||
+      manaLines(card, supply, config).big.length > 0);
   const gain = Math.max(plan ? m.planUtility : 0, earned ? r.utility : 0);
   if (gain > 0) reasons.push(plan && gain === m.planUtility ? 'helps the plan' : 'utility');
   return { score: gain + cost, why: `Land: ${reasons.join(', ')}`, colorlessOnly };

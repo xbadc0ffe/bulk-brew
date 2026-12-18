@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { buildDeck, landNote } from '../src/builder.ts';
-import { landHasUse } from '../src/card-needs.ts';
+import {
+  addSupply,
+  cardNeeds,
+  cardSupply,
+  landHasUse,
+  landUtilityEarned,
+  type DeckSupply,
+} from '../src/card-needs.ts';
 import { computeFacts, type Candidate } from '../src/candidates.ts';
 import { sourcesNeeded } from '../src/colors.ts';
 import { configVersion, validateConfig } from '../src/config.ts';
 import { commitDeck } from '../src/decks.ts';
 import {
   chooseManaBase,
+  colorsSupply,
   colorWants,
   landColors,
   landEntry,
@@ -75,6 +83,25 @@ describe('landEntry', () => {
     expect(entry("Witch's Cottage", ['W']).tapped).toBe(1);
     expect(entry('Luxury Suite', ['B', 'R'], 100).tapped).toBe(0);
     expect(entry('Luxury Suite', ['B', 'R'], 60).tapped).toBe(1);
+  });
+
+  it("reads the opponents' lands, the first turns, and a legend of a color", () => {
+    // Eight lands among the opponents: late with one, from the fourth drop with three.
+    expect(entry('Turbulent Crater', ['B', 'R']).tapped).toBe(1);
+    expect(entry('Turbulent Crater', ['B', 'R'], 100).tapped).toBeCloseTo(
+      3 / e.landsPlayed['100']!,
+    );
+    // Untapped on your first three turns: the first three land drops.
+    expect(entry('Starting Town', ['W', 'U']).tapped).toBeCloseTo((played - 3) / played);
+    // "A legendary green creature": black legends do not meet it, green ones do.
+    const argoth = (supply: DeckSupply) =>
+      landEntry(land('Argoth, Sanctum of Nature'), { colors: ['B', 'G'], size: 60, supply }, CONFIG)
+        .tapped;
+    const legends = colorsSupply(['B', 'G'], 60);
+    addSupply(legends, needsCard('Lo and Li, Twin Tutors'), 8, CONFIG);
+    expect(argoth(legends)).toBe(1);
+    addSupply(legends, needsCard('Titania, Voice of Gaea'), 8, CONFIG);
+    expect(argoth(legends)).toBe(e.legendInPlay);
   });
 
   it('reads life payments, reveals, plain tapped lands, and unknown conditions', () => {
@@ -252,6 +279,10 @@ describe('mono-color mana bases', () => {
       'Flagstones of Trokair',
       'Urborg, Tomb of Yawgmoth',
       'Uthros, Titanic Godcore',
+      // Taking banding, landwalk, or first strike from one creature for a turn.
+      'Tolaria',
+      'Hammerheim',
+      'Urborg',
     ];
     for (const n of none) expect(landHasUse(land(n), CONFIG), n).toBe(false);
     const some = [
@@ -278,6 +309,80 @@ describe('mono-color mana bases', () => {
     expect(aggro.nonbasics[0]!.why).toMatch(/helps the plan/);
     const none = chooseManaBase(24, village, plan('G'), [], CONFIG, SETTINGS, 60, index);
     expect(none.nonbasics[0]!.why).toMatch(/utility/);
+  });
+
+  it('takes a creature land for the plan only when it can become a creature in the deck', () => {
+    const aggro = (name: string) => scoreNonbasic(land(name), ['B'], CONFIG, 60, ['aggro']).why;
+    expect(aggro('Mutavault')).toMatch(/helps the plan/);
+    // {S} needs snow, three other Caves, and infect other infect cards; none in a plain deck.
+    for (const name of ['Frostwalk Bastion', 'Cavernous Maw', 'Inkmoth Nexus'])
+      expect(aggro(name), name).not.toMatch(/helps the plan/);
+  });
+
+  it('reads typal and colorless land abilities as needing their creatures', () => {
+    const refs = (name: string) => cardNeeds(land(name), CONFIG).abilities.flatMap((a) => a.refs);
+    expect(refs('Swarmyard')).toEqual([
+      expect.objectContaining({
+        kind: 'need',
+        anyOf: ['tribe:Insect', 'tribe:Rat', 'tribe:Spider', 'tribe:Squirrel'],
+      }),
+    ]);
+    expect(refs('Tomb of the Spirit Dragon')).toEqual([
+      expect.objectContaining({ kind: 'need', anyOf: ['colored:C'] }),
+    ]);
+    for (const name of ['Swarmyard', 'Tomb of the Spirit Dragon'])
+      expect(landUtilityEarned(land(name), colorsSupply(['B'], 60), CONFIG, true), name).toBe(
+        false,
+      );
+    // Colorless nonland cards supply it; lands do not.
+    expect(cardSupply(needsCard('Cloud Key'), CONFIG, 60)).toContain('colored:C');
+    expect(cardSupply(land('Swarmyard'), CONFIG, 60)).not.toContain('colored:C');
+  });
+
+  it('reads the conditions on plan lands: seven land names, a colorless creature', () => {
+    // A one-color deck seldom has seven differently named lands; several colors may.
+    const tokens = (colors: Color[]) =>
+      scoreNonbasic(land('Field of the Dead'), colors, CONFIG, 60, ['tokens']).why;
+    expect(tokens(['B'])).not.toMatch(/helps the plan/);
+    expect(landUtilityEarned(land('Field of the Dead'), colorsSupply(['B', 'G'], 60), CONFIG)).toBe(
+      true,
+    );
+    const counters = scoreNonbasic(land('Ruins of Oran-Rief'), ['G'], CONFIG, 60, ['counters']);
+    expect(counters.why).not.toMatch(/helps the plan/);
+  });
+
+  it('scores mana beyond a basic as utility, counted by what the deck holds', () => {
+    const mono = (name: string, color: Color, supply = colorsSupply([color], 60)) =>
+      scoreNonbasic(land(name), [color], CONFIG, 60, [], supply);
+    // Six {G} for creatures, {G} for each creature, {B} for each Swamp for {2}.
+    expect(mono('Castle Garenbrig', 'G')).toMatchObject({
+      score: 1,
+      why: 'Land: produces G, utility',
+    });
+    expect(mono("Gaea's Cradle", 'G')).toMatchObject({
+      score: 1,
+      why: 'Land: produces G, utility',
+    });
+    expect(mono('Cabal Coffers', 'B')).toMatchObject({
+      score: 1,
+      why: 'Land: produces B, utility',
+    });
+    // Two uses of {G}{G}, then it is gone: no more than a Forest.
+    expect(mono('Hickory Woodlot', 'G').score).toBe(0);
+    // {U} for each artifact: none without artifacts.
+    expect(mono('Tolarian Academy', 'U').why).toMatch(/no deck color/);
+    const artifacts = colorsSupply(['U'], 60);
+    addSupply(artifacts, needsCard('Cloud Key'), 12, CONFIG);
+    expect(mono('Tolarian Academy', 'U', artifacts).why).toBe('Land: produces U, utility');
+  });
+
+  it('reads a steady {C} with the deck color only at a cost as a colorless land', () => {
+    // {B}{B} for a creature is no steady source, but its {C} is: a sacrifice outlet for Aristocrats.
+    expect(scoreNonbasic(land('Phyrexian Tower'), ['B'], CONFIG, 60, ['aristocrats'])).toEqual({
+      score: 1.5,
+      why: 'Land: colorless only, helps the plan',
+      colorlessOnly: true,
+    });
   });
 
   it('takes an artifact land for an Artifacts plan by its type alone', () => {

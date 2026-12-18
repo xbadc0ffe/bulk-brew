@@ -61,20 +61,10 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 ## Reader misreads
 
-- Dragon's Fire: the optional "you may reveal a Dragon card ... or choose a Dragon" cost reads as a required need, so the card is dead without Dragons.
-- Mirror Shield: the granted deathtouch trigger makes the whole Equipment clause need deathtouch creatures.
-- Cloud Key: "choose artifact, creature, enchantment, instant, or sorcery" is unparsed and reads as needing artifacts or enchantments.
-- Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves).
-- Cards that make one creature every type are no tribe setup: Amorphous Axe, Runed Stalactite, Arachnoform, and Maskwood Nexus's static ability.
-- Lands: animate conditions are missed, so Frostwalk Bastion (snow), Cavernous Maw (three other Caves), and Inkmoth Nexus (infect) count as creature lands for every shape.
-- Lands: typal or colorless abilities read with no need: Swarmyard, Tomb of the Spirit Dragon, and Minas Morgul, Dark Fortress (makes a Wraith).
-- Lands: conditions missed on plan lands: Field of the Dead (seven differently named lands) and Ruins of Oran-Rief (a colorless creature that entered this turn).
-- Lands: mana of more than one of the deck color reads as plain mana (Castle Garenbrig, Gaea's Cradle outside Tokens), and Cabal Coffers reads as no deck color.
-- Lands: abilities that almost never matter score as utility: Tolaria (banding), Hammerheim (landwalk), Urborg (first strike or swampwalk).
-- Lands: Phyrexian Tower reads as colorless only, so it cannot enter mono-black Aristocrats.
-- Lands: Theorist's Sanctum counts in mono-blue Graveyard, since Empower Jace reads as needing nothing.
-- Lands: these still read as always tapped: "your opponents control eight or more lands" and Starting Town's first three turns; Argoth's "legendary green creature" drops the color.
-- Theme rule patterns cannot strip abilities granted in quotes (Goad, Group hug), and `[^.]` stops at a period inside a name, so Black Waltz No. 3 misses the Burn payoff.
+- Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves). Making every tribe payoff need other members also takes 866 lords off the off-plan gate's bodies, where a lord that pumps only itself is rightly a plain creature; it needs a payoff count read apart from the bodies reading (no eval deck moved).
+- Maskwood Nexus's "Creatures you control are every creature type" is no tribe setup beyond its changeling token maker: it makes every creature in the deck a member, and tallies and supply count cards, not a per-creature share.
+- Lands: Theorist's Sanctum counts in mono-blue Graveyard, since Empower Jace reads as needing nothing. Checked: that reading is right (the reminder text creates the Jace token), and its token's surveil counts as Tocasia's Dig Site's {3}: Surveil 1 does; what is open is whether a slow surveil land should be a Graveyard plan land at all.
+- Theme rules read a quote granted to an opponent's permanent from your side: Mathas, Fiend Seeker's bounty "each opponent draws a card" counts as a Group hug gift, though one on one it draws for you. Stripping quotes is no fix: the other quote-only Goad and Group hug matches are right (Taunting Sliver's granted goad, Inzerva's emblem).
 
 ## Measurement gaps
 

@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -894,6 +894,10 @@
         "ignore": true
       },
       {
+        "re": "{obj} (?:blocks|becomes blocked by|blocks or becomes blocked by) (?:~|equipped creature|enchanted creature)",
+        "ignore": true
+      },
+      {
         "re": "{obj} (?:attacks|attack|blocks|block|attacks or blocks|blocks or becomes blocked|becomes blocked|is blocked|deals? (?:combat )?damage[^,]*|becomes tapped|becomes untapped|becomes the target of [^,]+|become the target of [^,]+|leaves? the battlefield|is dealt damage|explores|transforms|is turned face up|becomes? attached to [^,]+|becomes? unattached[^,]*|attacks alone|attacks and isn't blocked|becomes blocked by [^,]+|is exiled[^,]*|is returned [^,]+|becomes monstrous|becomes renowned|connives|mutates|becomes crewed[^,]*|becomes saddled[^,]*|attack[^,]*)",
         "obj": "yours"
       },
@@ -1174,7 +1178,16 @@
         "ignore": true
       },
       {
+        "re": "you control {num} or more (?:lands with different names|differently named lands)",
+        "res": ["domain"],
+        "note": "differently named lands come from basics of several colors and nonbasics, as domain does: a one-color deck seldom has seven"
+      },
+      {
         "re": "you control {obj}",
+        "obj": "yours"
+      },
+      {
+        "re": "the number of {obj} you control plus the number of [^,]+? cards? in your graveyard is {n} or greater",
         "obj": "yours"
       },
       {
@@ -1429,6 +1442,10 @@
         "obj": "yours"
       },
       {
+        "re": "choose {obj} you control(?: or an? [^,]* card you own in exile)?",
+        "obj": "yours"
+      },
+      {
         "re": "reveal {obj} from your hand",
         "obj": "card"
       },
@@ -1549,6 +1566,10 @@
       {
         "re": "\\blifelink\\b",
         "supplies": ["lifegain"]
+      },
+      {
+        "re": "\\b(?:equipped|enchanted) creature [^.]*\\bis every creature type\\b",
+        "supplies": ["tribe:*"]
       },
       {
         "re": "\\b(?:you )?lose (?:\\w+ |that much |half your )?life\\b|\\bpay (?:\\w+) life\\b|\\bdeals? (?:\\w+ )?damage to you\\b",
@@ -1775,6 +1796,11 @@
         "obj": "yours"
       },
       {
+        "re": "\\bregenerate target {obj}(?=[.,]|$)",
+        "obj": "yours",
+        "typed": true
+      },
+      {
         "re": "\\bdouble the number of {counter} counters on\\b",
         "counter": true
       },
@@ -1787,6 +1813,10 @@
         "re": "\\bthe (?:total )?number of {obj}(?=[,.]|$|\\s*¤| that | plus | rounded| to | among them| is | are | and (?:the|each|twice))",
         "obj": "yours",
         "place": "count"
+      },
+      {
+        "re": "\\bbecomes? an? [^.]*\\bcreature with [^.]*\\binfect\\b",
+        "res": ["keyword:infect"]
       },
       {
         "re": "\\b(?:artifact |enchantment |land )creatures?\\b(?= until end of turn| with base| in addition)|\\b(?:an? |X )?(?:[\\dx]+/[\\dx]+ )(?:[\\w'-]+ ){0,4}?creatures?\\b(?: with [^.]*)?|\\b(?:becomes?|become) (?:an? |the )?(?:[\\dx]+/[\\dx]+ )?[^.]*|\\bcan't be blocked except by [^.]*|\\bblocked except by [^.]*|\\bthat (?:artifact|creature|planeswalker|permanent|enchantment|land)'s controller\\b|\\benchanted (?:artifact|land|permanent|planeswalker)\\b|\\bcopy of (?:that|any|target|an?|each) [^.]*|\\b(?:destroy|exile|sacrifice) that (?:artifact|creature|planeswalker|permanent|enchantment|land)\\b|\\bremove (?:a|an|all|one|\\w+|x|up to \\w+|that many) (?:[\\w+/-]+ )?counters? from\\b|\\bpoison counters?\\b|\\brad counters?\\b|\\bmove (?:a|an|one|\\w+) [\\w+/-]* ?counters? from\\b[^.]*|\\bis dealt to [^.]* instead\\b|\\bwould\\b[^.]*\\binstead\\b",
@@ -1827,6 +1857,10 @@
       },
       {
         "re": "\\b(?:choose|chosen|of the chosen|a|that) creature type\\b[^.]*|\\bof the chosen type\\b|\\bcreature type of your choice\\b|\\bthe chosen type\\b",
+        "ignore": true
+      },
+      {
+        "re": "\\bchoose (?:(?:artifact|creature|enchantment|instant|sorcery|land|planeswalker|battle),? )+or (?:artifact|creature|enchantment|instant|sorcery|land|planeswalker|battle)\\b",
         "ignore": true
       },
       {
