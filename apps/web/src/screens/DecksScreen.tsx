@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { COLOR_LABELS, COLORS, pairPackets, type Color, type Deck } from '@bulk-brew/core';
 import {
   archetypeInfo,
@@ -10,17 +10,22 @@ import {
   Dropdown,
   landCount,
   MenuItem,
+  PHONE_QUERY,
   Pip,
   savedLabel,
   ui,
   useDeckActions,
+  useMediaQuery,
   useStatus,
 } from '@bulk-brew/ui';
 import { useAppState } from '../app-context.ts';
+import { FilterIcon, SortIcon } from '../icons.tsx';
 import { hapticSuccess } from '../native.ts';
 import { useNav } from '../nav.ts';
 import { BackButton, PackGate } from '../screens.tsx';
 import { DeckCardPanel, DeckLayout, ExportButton } from './DeckLayout.tsx';
+import { DeckFilterSheet, DeckSortSheet, type DeckFacets } from './DecksPhone.tsx';
+import { IconButton } from './PoolPhone.tsx';
 
 export function DecksScreen() {
   return (
@@ -71,8 +76,8 @@ function Decks() {
   return <DeckTable onOpen={(id) => setView({ kind: 'deck', id })} />;
 }
 
-type DeckSortKey = 'name' | 'size' | 'archetype' | 'saved';
-type DeckSort = { key: DeckSortKey; dir: 'asc' | 'desc' } | undefined;
+export type DeckSortKey = 'name' | 'size' | 'archetype' | 'saved';
+export type DeckSort = { key: DeckSortKey; dir: 'asc' | 'desc' } | undefined;
 
 function nextDeckSort(cur: DeckSort, key: DeckSortKey): DeckSort {
   const first = key === 'saved' ? 'desc' : 'asc';
@@ -222,6 +227,9 @@ function DeckTable({ onOpen }: { onOpen(id: string): void }) {
   const [removing, setRemoving] = useState<Deck>();
   // A click on the row that ends a rename only saves the name; it does not open the deck.
   const endingRename = useRef(false);
+  // The phone layout: a list where a tap opens the deck, with sheets for the filters and sort.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [sheet, setSheet] = useState<'filters' | 'sort'>();
   const list = decks.decks;
 
   const info = useMemo(
@@ -274,8 +282,160 @@ function DeckTable({ onOpen }: { onOpen(id: string): void }) {
     );
   }
 
-  const filtered = colors.length + sizes.length + styles.length > 0 || search.trim() !== '';
+  const filterCount = colors.length + sizes.length + styles.length;
+  const filtered = filterCount > 0 || search.trim() !== '';
+  const clearFilters = () => {
+    setColors([]);
+    setSizes([]);
+    setStyles([]);
+    setSearch('');
+  };
   const packets = list.filter((d) => d.size === 20).length;
+  const searchBox = (
+    <input
+      type="search"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      placeholder="Search deck names"
+      aria-label="Search deck names"
+      className={`${ui.field} ${phone ? 'min-w-0' : 'min-w-40'} flex-1`}
+    />
+  );
+  const statusLine = (
+    <p role="status" className={status ? 'text-[0.78125rem] text-fg-2' : 'sr-only'}>
+      {status}
+    </p>
+  );
+  const removeDialog = (
+    <RemoveDeckDialog
+      deck={removing}
+      onRemoved={() => {
+        const d = removing!;
+        const next = rows[rows.indexOf(d) + 1] ?? rows[rows.indexOf(d) - 1];
+        setRemoving(undefined);
+        focusLater(next ? `open-${next.id}` : 'decks-title');
+      }}
+      onCancel={() => setRemoving(undefined)}
+    />
+  );
+
+  if (phone) {
+    const count = (match: (d: Deck) => boolean) => list.filter(match).length;
+    const facets: DeckFacets = {
+      colors: present.colors.map((c) => ({
+        id: c,
+        label: COLOR_LABELS[c],
+        count: count((d) => info.get(d.id)!.colors.includes(c)),
+      })),
+      sizes: present.sizes.map((s) => ({
+        id: s,
+        label: s === 20 ? 'Packets' : `${s} cards`,
+        count: count((d) => d.size === s),
+      })),
+      styles: present.styles.map((s) => ({
+        id: s,
+        label: s,
+        count: count((d) => info.get(d.id)!.style === s),
+      })),
+    };
+    return (
+      <div className="flex h-full flex-col">
+        <header className="flex flex-col gap-2.5 px-4 pt-3 pb-3">
+          {/* The folder tab names the page. */}
+          <h1 id="decks-title" tabIndex={-1} className="sr-only">
+            Decks
+          </h1>
+          <span className="text-[0.8125rem] text-fg-1">
+            {list.length} saved · {packets} {packets === 1 ? 'packet' : 'packets'}
+          </span>
+          <div className="flex items-center gap-2">
+            {searchBox}
+            <IconButton
+              label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'}
+              badge={filterCount}
+              onClick={() => setSheet('filters')}
+            >
+              <FilterIcon size={22} />
+            </IconButton>
+            <IconButton label="Sort" badge={sort !== undefined} onClick={() => setSheet('sort')}>
+              <SortIcon size={22} />
+            </IconButton>
+          </div>
+        </header>
+        <ul
+          aria-label="Saved decks"
+          className="min-h-0 flex-1 overflow-y-auto border-t border-line"
+        >
+          {rows.map((d) => {
+            const i = info.get(d.id)!;
+            return (
+              <li key={d.id} className="border-b-1 border-surface-2">
+                {/* The whole row opens the deck, whose bar has Export, Remove, and the rest. */}
+                <button
+                  id={`open-${d.id}`}
+                  type="button"
+                  onClick={() => onOpen(d.id)}
+                  className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-surface-2"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex shrink-0 gap-0.5">
+                        {i.colors.map((c) => (
+                          <Pip key={c} symbol={c} size={16} label={COLOR_LABELS[c]} />
+                        ))}
+                      </span>
+                      <span className="truncate text-[0.875rem] font-semibold">{d.name}</span>
+                    </span>
+                    <span className="flex min-w-0 items-center gap-2 text-[0.75rem] text-fg-1">
+                      <span className="truncate">
+                        {d.size} cards · {i.style} · {savedLabel(d.createdAt)}
+                      </span>
+                      {!d.committed && (
+                        <span className={`${ui.badge} shrink-0`}>Cards in bulk list</span>
+                      )}
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-[1.25rem] leading-none text-fg-3">
+                    ›
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {rows.length === 0 && (
+          <div className="flex flex-col items-center gap-2 p-8 text-center">
+            <p className={ui.note}>No decks match these filters.</p>
+            <button type="button" className={ui.link} onClick={clearFilters}>
+              Clear filters
+            </button>
+          </div>
+        )}
+        <div className="px-4">{statusLine}</div>
+        <DeckFilterSheet
+          open={sheet === 'filters'}
+          onClose={() => setSheet(undefined)}
+          facets={facets}
+          colors={colors}
+          setColors={setColors}
+          sizes={sizes}
+          setSizes={setSizes}
+          styles={styles}
+          setStyles={setStyles}
+          filtered={filtered}
+          onClear={clearFilters}
+          shown={rows.length}
+        />
+        <DeckSortSheet
+          open={sheet === 'sort'}
+          onClose={() => setSheet(undefined)}
+          sort={sort}
+          onSort={(key) => setSort(nextDeckSort(sort, key))}
+        />
+        {removeDialog}
+      </div>
+    );
+  }
   const header = (key: DeckSortKey, label: string, className: string) => {
     const dir = sort?.key === key ? sort.dir : undefined;
     return (
@@ -360,24 +520,12 @@ function DeckTable({ onOpen }: { onOpen(id: string): void }) {
             ))
           }
         </Dropdown>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search deck names"
-          aria-label="Search deck names"
-          className={`${ui.field} min-w-40 flex-1`}
-        />
+        {searchBox}
         {filtered && (
           <button
             type="button"
             className={`${ui.quiet} px-1 text-[0.78125rem] underline`}
-            onClick={() => {
-              setColors([]);
-              setSizes([]);
-              setStyles([]);
-              setSearch('');
-            }}
+            onClick={clearFilters}
           >
             Clear filters
           </button>
@@ -460,20 +608,9 @@ function DeckTable({ onOpen }: { onOpen(id: string): void }) {
           <p className={`${ui.note} p-6 text-center`}>No decks match these filters.</p>
         )}
       </div>
-      <p role="status" className={status ? 'text-[0.78125rem] text-fg-2' : 'sr-only'}>
-        {status}
-      </p>
+      {statusLine}
 
-      <RemoveDeckDialog
-        deck={removing}
-        onRemoved={() => {
-          const d = removing!;
-          const next = rows[rows.indexOf(d) + 1] ?? rows[rows.indexOf(d) - 1];
-          setRemoving(undefined);
-          focusLater(next ? `open-${next.id}` : 'decks-title');
-        }}
-        onCancel={() => setRemoving(undefined)}
-      />
+      {removeDialog}
     </div>
   );
 }
@@ -576,19 +713,35 @@ function PairPackets(props: { packet: Deck; onBack(): void; onMerged(id: string)
     () => (other && index ? pairPackets(packet, other, index, config) : undefined),
     [packet, other, index, config],
   );
+  // A phone keeps Back and Merge in a bar at the bottom, as the deck view does.
+  const phone = useMediaQuery(PHONE_QUERY);
+  // Any action in the header or the bar closes the card detail.
+  const dismissOnAction = (e: MouseEvent) => {
+    if ((e.target as Element).closest('button')) detail.dismiss();
+  };
+  const back = <BackButton label={packet.name} onClick={onBack} />;
+  const merge = (
+    <button
+      type="button"
+      className={`${ui.primary} ${phone ? 'flex-1' : 'ml-auto'}`}
+      disabled={!pair?.ok}
+      onClick={() => setConfirm(true)}
+    >
+      Merge into one deck
+    </button>
+  );
 
   return (
     <div className="flex h-full flex-col">
       <header
-        // Any action in the header closes the card detail.
-        onClickCapture={(e) => {
-          if ((e.target as Element).closest('button')) detail.dismiss();
-        }}
-        className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-6 py-3.5"
+        onClickCapture={dismissOnAction}
+        className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface ${phone ? 'px-4 py-3' : 'px-6 py-3.5'}`}
       >
-        <BackButton label={packet.name} onClick={onBack} />
+        {!phone && back}
         <h1 className="text-[1.0625rem] font-semibold">Pair packets</h1>
-        <label className="flex items-center gap-2 text-[0.8125rem] text-fg-1">
+        <label
+          className={`flex items-center gap-2 text-[0.8125rem] text-fg-1 ${phone ? 'w-full' : ''}`}
+        >
           with
           <select
             value={otherId}
@@ -596,7 +749,7 @@ function PairPackets(props: { packet: Deck; onBack(): void; onMerged(id: string)
               detail.dismiss();
               setOtherId(e.target.value);
             }}
-            className={`${ui.field} min-w-56`}
+            className={`${ui.field} ${phone ? 'min-w-0 flex-1' : 'min-w-56'}`}
           >
             {others.map((p) => (
               <option key={p.id} value={p.id}>
@@ -605,17 +758,10 @@ function PairPackets(props: { packet: Deck; onBack(): void; onMerged(id: string)
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          className={`${ui.primary} ml-auto`}
-          disabled={!pair?.ok}
-          onClick={() => setConfirm(true)}
-        >
-          Merge into one deck
-        </button>
+        {!phone && merge}
       </header>
       <div className="relative min-h-0 flex-1">
-        <div className="h-full overflow-y-auto px-7 py-5">
+        <div className={`h-full overflow-y-auto ${phone ? 'px-4 py-4' : 'px-7 py-5'}`}>
           <p className="mb-4 max-w-2xl text-[0.8125rem] leading-[1.5] text-fg-1">
             This is a preview of the two packets played together as a 40-card deck. Nothing changes
             until you merge them. Merging replaces both packets with one deck.
@@ -645,6 +791,15 @@ function PairPackets(props: { packet: Deck; onBack(): void; onMerged(id: string)
         </div>
         <DeckCardPanel deck={pair?.ok ? pair.deck : undefined} />
       </div>
+      {phone && (
+        <footer
+          onClickCapture={dismissOnAction}
+          className="flex shrink-0 items-center gap-2 border-t border-line-strong bg-surface px-3 py-2"
+        >
+          {back}
+          {merge}
+        </footer>
+      )}
       <ConfirmDialog
         open={confirm}
         title="Merge these packets?"

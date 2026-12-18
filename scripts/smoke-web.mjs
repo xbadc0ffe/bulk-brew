@@ -22,9 +22,11 @@
 // the list marks Short. SMOKE_ART=1 turns card art on before the deck checks,
 // and SMOKE_WIDTH sets the window width (default 1280; 420 gives the narrow
 // layout, where the picked replacement covers the list until Back to the list).
-// SMOKE_PHONE=1 emulates a 390 by 844 touch phone, for the phone layout.
+// SMOKE_PHONE=1 emulates a 390 by 844 touch phone, for the phone layout, where a tap on a
+// deck's name in the Decks list must open the deck.
 // SMOKE_TEXT (90, 100, 110, 125, or 140) picks that Text size on Settings
-// first, checks it survives a reload, and runs the rest at that size.
+// first, checks it survives a reload, and runs the rest at that size. SMOKE_CDP_PORT
+// (default 9333) is the browser's DevTools port, for two runs at once.
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -35,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appUrl = process.argv[2] ?? 'http://localhost:4173/';
 const poolFile = path.resolve(ROOT, process.argv[3] ?? 'eval/pools/white-bulk.txt');
 const outDir = path.resolve(ROOT, process.argv[4] ?? '.smoke');
-const PORT = 9333;
+const PORT = Number(process.env.SMOKE_CDP_PORT ?? 9333);
 
 const BROWSERS = [
   process.env.BULK_BREW_BROWSER,
@@ -530,7 +532,39 @@ try {
   log('decks', oneLine(await waitForText(/1 saved/), 160));
   await shot('4-decks');
 
-  // A row's Export asks in a popup, as Remove does, and a choice there leaves the list showing.
+  // On a phone the decks are rows of two lines, and a tap on a name opens the deck, whose
+  // bar has Export and the rest.
+  if (phone) {
+    const row = await evaluate(`(() => {
+      const list = document.querySelector('ul[aria-label="Saved decks"]');
+      const b = list?.querySelector('li button');
+      const name = b?.querySelector('.truncate');
+      if (!b || !name) return undefined;
+      const r = name.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+        height: b.getBoundingClientRect().height,
+        wide: list.scrollWidth > list.clientWidth,
+      };
+    })()`);
+    if (!row) throw new Error('the phone Decks screen shows no list of decks');
+    if (row.wide) throw new Error('the Decks list scrolls sideways');
+    if (row.height < 44) throw new Error(`a deck row is only ${row.height}px tall`);
+    for (const type of ['touchStart', 'touchEnd'])
+      await send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: row.x, y: row.y }],
+      });
+    await sleep(500);
+    if (!(await evaluate(`!!document.querySelector('h1 button[aria-label^="Rename"]')`)))
+      throw new Error('tapping a deck name did not open the deck');
+    log('phone-decks', `a ${Math.round(row.height)}px row; tapping its name opened the deck`);
+    await shot('4-deck');
+  }
+
+  // Export asks in a popup, as Remove does, and a choice there leaves the list (or, on a
+  // phone, the deck) showing.
   await click('^Export$');
   await waitForText(/Export "[^"\n]+"/, 5000);
   const choices = await evaluate(
@@ -544,6 +578,11 @@ try {
   const copied = (await waitForText(/Copied "|Copy failed/)).match(/(Copied "|Copy failed)[^\n]*/);
   if (await evaluate(`!!document.querySelector('[role="alertdialog"]')`))
     throw new Error('the Export popup stayed open');
+  if (phone) {
+    if (!(await evaluate(`!!document.querySelector('h1 button[aria-label^="Rename"]')`)))
+      throw new Error('Export left the deck');
+    await click('^‹Decks$');
+  }
   if (!/1 saved/.test(await pageText())) throw new Error('Export opened the deck behind it');
   log('export', oneLine(copied[0], 120));
 

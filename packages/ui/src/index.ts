@@ -112,7 +112,7 @@ export { useBuildFlow, type BuildFlow, type BuildFlowInput } from './data/useBui
 export { useDeckOptions, type DeckOptions, type DeckOptionsInput } from './data/useDeckOptions.ts';
 export { useCardDetail, type CardDetailState, type OpenCard } from './data/useCardDetail.ts';
 export { useWindowedRows, type WindowedRows } from './data/useWindowedRows.ts';
-export { useMediaQuery } from './data/useMediaQuery.ts';
+export { PHONE_QUERY, useMediaQuery } from './data/useMediaQuery.ts';
 export { useStatus } from './data/useStatus.ts';
 export { poolShortfall, shortfallMessage } from './data/poolCheck.ts';
 export { useDeckActions, disassembleQuestion, type DeckActions } from './data/useDeckActions.ts';
