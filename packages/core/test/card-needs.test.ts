@@ -146,6 +146,21 @@ describe('worked examples, in a mono-black 60', () => {
     expect(earned('Caustic Exhale', 'removal')).toBe(true);
   });
 
+  it('Dragon\'s Fire: "you may reveal a Dragon card or choose a Dragon" is an optional cost', () => {
+    const [cost] = read("Dragon's Fire").abilities;
+    expect(cost!.unparsed).toBeUndefined();
+    expect(cost!.refs).toEqual([
+      expect.objectContaining({ kind: 'bonus', place: 'additionalCost', anyOf: ['tribe:Dragon'] }),
+      expect.objectContaining({ kind: 'bonus', place: 'additionalCost', anyOf: ['tribe:Dragon'] }),
+    ]);
+    expect(creditNeeds(needsCard("Dragon's Fire"), 'removal', CONFIG).gates).toEqual([]);
+    expect(earned("Dragon's Fire", 'removal', [], ['R'])).toBe(true);
+    // "Choose a creature you control" names nothing a deck must supply.
+    const [choose] = read('Monstrous Emergence').abilities;
+    expect(choose!.unparsed).toBeUndefined();
+    expect(choose!.kind).toBe('unconditional');
+  });
+
   it('Great Arashin City: always tapped without a Forest or Plains, as landEntry reads it', () => {
     const card = needsCard('Great Arashin City');
     const [ref] = refsOf('Great Arashin City');

@@ -68,7 +68,6 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 ## Reader misreads
 
-- Dragon's Fire: the optional "you may reveal a Dragon card ... or choose a Dragon" cost reads as a required need, so the card is dead without Dragons.
 - Mirror Shield: the granted deathtouch trigger makes the whole Equipment clause need deathtouch creatures.
 - Cloud Key: "choose artifact, creature, enchantment, instant, or sorcery" is unparsed and reads as needing artifacts or enchantments.
 - Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves).

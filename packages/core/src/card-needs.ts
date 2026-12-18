@@ -1216,7 +1216,7 @@ function isArtifactSubtype(r: string, c: Compiled): boolean {
 }
 
 const COST_VERB =
-  /^(?:pay|sacrifice|discard|exile|tap|untap|remove|return|reveal|behold|put|mill|collect evidence|forage|\{)/i;
+  /^(?:pay|sacrifice|discard|exile|tap|untap|remove|return|reveal|behold|choose|put|mill|collect evidence|forage|\{)/i;
 
 /** Split a cost part at " or " or " and " only where a new cost starts ("behold a Dragon or pay {1}"). */
 function splitCostVerbs(part: string, sep: string): string[] {

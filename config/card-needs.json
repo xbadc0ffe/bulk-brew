@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -1426,6 +1426,10 @@
       },
       {
         "re": "behold {obj}",
+        "obj": "yours"
+      },
+      {
+        "re": "choose {obj} you control(?: or an? [^,]* card you own in exile)?",
         "obj": "yours"
       },
       {
