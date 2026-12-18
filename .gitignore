@@ -46,3 +46,6 @@ data/review/
 
 # Agent worktrees
 .claude/worktrees/
+
+# Simulator captures behind the App Store images (scripts/store-images.mjs makes them again)
+apps/web/resources/store/raw/

@@ -1,0 +1,270 @@
+<!doctype html>
+<!--
+  App Store images, rendered by scripts/store-images.mjs in headless Chrome at each
+  image's exact size. Query parameters pick what to draw:
+    ?set=iphone-6.9&n=1&mode=light   one store screenshot (n from 1 to 6)
+    ?sheet=iphone-6.9&h=600&pad=40&gap=20   the six finished images side by side, for review
+    ?preview=1&mode=light            the 1200 by 630 link preview
+  Colors come from the app's own theme (packages/ui/src/theme.css), and the typeface is
+  the app's own system font. Captures are only ever scaled, never cropped.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bulk Brew store image</title>
+    <link rel="stylesheet" href="../../../../packages/ui/src/theme.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--surface);
+        color: var(--ink);
+        /* The app's font stack (theme.css --font-sans); SF Pro on a Mac. */
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .canvas {
+        position: relative;
+        overflow: hidden;
+      }
+      .step {
+        position: absolute;
+        display: flex;
+        align-items: center;
+      }
+      .step b {
+        font-weight: 600;
+        color: var(--text2);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+      .rule {
+        position: absolute;
+        background: var(--border2);
+      }
+      .caption {
+        position: absolute;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        line-height: 1.08;
+      }
+      .frame {
+        position: absolute;
+        overflow: hidden;
+        box-sizing: border-box;
+        border-style: solid;
+        border-color: var(--border2);
+        background: var(--bg);
+      }
+      .frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .sheet {
+        display: flex;
+        box-sizing: border-box;
+        background: var(--surface2);
+      }
+      .sheet img {
+        display: block;
+        border-radius: 14px;
+      }
+      .preview {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+      }
+      .preview {
+        justify-content: center;
+      }
+      .preview img {
+        box-sizing: border-box;
+        /* A thin edge, as the screenshots have, so the light icon does not melt into the page. */
+        border: 2px solid var(--border);
+        border-radius: 22.5%;
+      }
+      .preview h1 {
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .preview p {
+        margin: 0;
+        color: var(--text1);
+        line-height: 1.2;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // The six store screenshots, in order. The first three show in search results side
+      // by side, so they tell the whole story and share one line that runs across them.
+      // Each caption breaks where the bar shows; a shot is a capture in raw/ by its name
+      // in apps/web/src/screenshot.tsx.
+      const PANELS = [
+        { shot: 'import', caption: ['Paste the cards', 'you own'] },
+        { shot: 'options', caption: ['Get decks built', 'from your cards'] },
+        { shot: 'deck', caption: ['See why each card', 'made the cut'] },
+        { shot: 'replace', caption: ['Swap any card for', 'one you own'] },
+        { shot: 'commander', caption: ['Build 100-card', 'decks too'] },
+        { shot: 'pool', caption: ['Your cards stay', 'on your device'] },
+      ];
+      const SPAN = 3;
+
+      // Sizes App Store Connect accepts (scripts/store-images.mjs says where they come
+      // from); the layout is in points of a 1320-wide iPhone canvas or a 2064-wide iPad
+      // one and scales with the canvas.
+      const SETS = {
+        'iphone-6.9': { w: 1320, h: 2868, device: 'iphone', base: 1320 },
+        'iphone-6.3': { w: 1206, h: 2622, device: 'iphone', base: 1320 },
+        'ipad-13': { w: 2064, h: 2752, device: 'ipad', base: 2064 },
+      };
+      const LAYOUT = {
+        // margin: left and right of the screenshot; top: where it starts, chosen so the space
+        // under it matches the space over the step number. The iPad canvas has the
+        // screenshot's own shape, so height decides its width there.
+        iphone: { margin: 160, top: 548, stepY: 176, captionY: 246, size: 100, num: 44, rule: 3 },
+        ipad: { margin: 260, top: 500, stepY: 160, captionY: 226, size: 96, num: 44, rule: 3 },
+      };
+      const FRAME = { iphone: { radius: 58, border: 3 }, ipad: { radius: 40, border: 3 } };
+
+      const q = new URLSearchParams(location.search);
+      const mode = q.get('mode') ?? 'light';
+      document.documentElement.dataset.mode = mode;
+      document.documentElement.dataset.theme = 'grey';
+      const el = (tag, cls, style = {}) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        Object.assign(e.style, style);
+        return e;
+      };
+      const px = (n) => `${n}px`;
+
+      function storeImage(setName, n, mode) {
+        const set = SETS[setName];
+        const k = set.w / set.base;
+        const L = LAYOUT[set.device];
+        const F = FRAME[set.device];
+        const panel = PANELS[n - 1];
+        const canvas = el('div', 'canvas', { width: px(set.w), height: px(set.h) });
+        const left = L.margin * k;
+
+        if (n <= SPAN) {
+          // One rule across the first three images: it starts at 1, passes through 2, and
+          // ends at 3, so side by side they read as one strip and each still reads alone.
+          const step = el('div', 'step', { left: px(left), top: px((L.stepY - L.num / 2) * k) });
+          const b = el('b', '', { fontSize: px(L.num * k) });
+          b.textContent = String(n);
+          step.append(b);
+          canvas.append(step);
+          const y = L.stepY * k - (L.rule * k) / 2;
+          const gap = 0.75 * L.num * k;
+          const numW = 0.62 * L.num * k;
+          if (n > 1)
+            canvas.append(
+              el('div', 'rule', {
+                left: '0',
+                width: px(left - gap),
+                top: px(y),
+                height: px(L.rule * k),
+              }),
+            );
+          if (n < SPAN)
+            canvas.append(
+              el('div', 'rule', {
+                left: px(left + numW + gap),
+                right: '0',
+                top: px(y),
+                height: px(L.rule * k),
+              }),
+            );
+        }
+
+        const caption = el('h1', 'caption', {
+          left: px(left),
+          top: px(L.captionY * k),
+          fontSize: px(L.size * k),
+        });
+        panel.caption.forEach((line, i) => {
+          if (i) caption.append(document.createElement('br'));
+          caption.append(line);
+        });
+        canvas.append(caption);
+
+        const width = set.w - 2 * left;
+        const frame = el('div', 'frame', {
+          left: px(left),
+          top: px(L.top * k),
+          width: px(width),
+          borderWidth: px(F.border * k),
+          borderRadius: px(F.radius * k),
+        });
+        const img = el('img');
+        img.src = `raw/${set.device}-${mode}-${panel.shot}.png`;
+        img.alt = '';
+        frame.append(img);
+        canvas.append(frame);
+        document.body.append(canvas);
+        return img;
+      }
+
+      function sheet(setName) {
+        const set = SETS[setName];
+        const [height, pad, gap] = ['h', 'pad', 'gap'].map((k) => Number(q.get(k)));
+        const w = (height * set.w) / set.h;
+        const box = el('div', 'sheet', {
+          width: px(pad * 2 + 6 * w + 5 * gap),
+          height: px(pad * 2 + height),
+          padding: px(pad),
+          gap: px(gap),
+        });
+        const imgs = PANELS.map((_, i) => {
+          const img = el('img', '', { width: px(w), height: px(height) });
+          img.src = `screenshots/${setName}${mode === 'dark' ? '-dark' : ''}/0${i + 1}.png`;
+          img.alt = '';
+          box.append(img);
+          return img;
+        });
+        document.body.append(box);
+        return imgs;
+      }
+
+      function preview(mode) {
+        const box = el('div', 'preview', {
+          width: '1200px',
+          height: '630px',
+          gap: '64px',
+        });
+        const icon = el('img', '', { width: '232px', height: '232px' });
+        icon.src = `../app-icon-${mode}.png`;
+        icon.alt = '';
+        const text = el('div', '', { display: 'flex', flexDirection: 'column', gap: '22px' });
+        const h = el('h1', '', { fontSize: '92px' });
+        h.textContent = 'Bulk Brew';
+        const p = el('p', '', { fontSize: '44px' });
+        p.textContent = 'Build decks from spare cards';
+        text.append(h, p);
+        box.append(icon, text);
+        document.body.append(box);
+        return [icon];
+      }
+
+      const images = q.has('preview')
+        ? preview(mode)
+        : q.has('sheet')
+          ? sheet(q.get('sheet'))
+          : [storeImage(q.get('set'), Number(q.get('n')), mode)];
+      // The script waits for this before it takes the picture.
+      Promise.all(images.map((i) => i.decode())).then(
+        () => (document.title = 'ready'),
+        () => (document.title = 'failed'),
+      );
+    </script>
+  </body>
+</html>

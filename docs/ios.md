@@ -46,6 +46,19 @@ Settled in the simulator: the launch screen, no service worker in the app, the s
 - Card data updates (SPEC "Publishing and updates"): settled in the simulator against a local copy of the site (download, checksum refusal, unknown schema, stale and broken downloads, one check a day, superseding), and the live site serves its manifest. On the phone, after the next weekly data refresh: open the app, then close it in the app switcher, start it again, and see the new date on About; check that a launch with no connection opens normally and that the download leaves the app responsive.
 - iPad: the sidebar clears the status bar in portrait (simulator); try landscape and Split View.
 
+## Screenshot mode
+
+The App Store images are real captures from the simulator, which nothing can tap, so a debug build opens in a chosen state from its launch arguments. `scripts/store-images.mjs` drives it; `apps/web/resources/store/README.md` says how to run that.
+
+```sh
+xcrun simctl launch --console-pty <device> com.badc0ffe.bulkbrew \
+  -screenshot deck -screenshotAppearance light -screenshotArt off
+```
+
+- `-screenshot` names the state: `import` (a short list typed in, one name misspelled), `pool`, `build` (60 cards, Black and Green), `options`, `deck` (the first option open), `why` (its details), `replace` (the Replace sheet for its first card), `decks`, `commanders` (the 100-card commander list), or `commander` (Lathril's first Elf option open). `-screenshotAppearance` is `light` or `dark`; `-screenshotArt on` shows card art.
+- Each launch replaces the bulk list, decks, and settings with the same demo ones (`eval/pools/elf-tribe.txt` less two cards, and the saved decks listed in `screenshot.tsx`, built from it with fixed dates), marks the backup tip seen, and keeps the bundled card data, so the same arguments give the same screen. The page logs `screenshot ready: <shot>` once the screen has settled and its images have loaded, or `screenshot failed: ...`; `--console-pty` shows it, and closing that console ends the app.
+- Only debug builds have it: `AppViewController.swift` reads the arguments inside `#if DEBUG` and hands them to the page as `window.bulkBrewScreenshot`. Without that, `screenshotRequest` in `native.ts` is undefined and `src/screenshot.tsx` is never loaded. It overwrites the simulator app's own data, so use a simulator kept for it.
+
 ## Later
 
 App Store listing and privacy answers (no data leaves the device). The privacy policy for the listing is `apps/web/public/privacy.html`, served at https://xbadc0ffe.github.io/bulk-brew/privacy.html.

@@ -1,4 +1,5 @@
 import UIKit
+import WebKit
 import Capacitor
 
 /// The app's web view controller: Capacitor's, plus the app's own small plugin and the
@@ -14,12 +15,39 @@ class AppViewController: CAPBridgeViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(textSizeDidChange),
             name: UIContentSizeCategory.didChangeNotification, object: nil)
+        #if DEBUG
+        passScreenshotRequest()
+        #endif
     }
 
     @objc private func textSizeDidChange() {
         bridge?.triggerWindowJSEvent(eventName: "systemtextsize")
     }
 }
+
+#if DEBUG
+// Screenshot mode for the App Store images (docs/ios.md), in debug builds only:
+// `-screenshot <shot>`, `-screenshotAppearance light|dark`, and `-screenshotArt on|off`
+// on the launch line reach the page as window.bulkBrewScreenshot before its scripts run.
+extension AppViewController {
+    private func passScreenshotRequest() {
+        // Launch arguments of the form -key value land in the arguments domain.
+        let defaults = UserDefaults.standard
+        guard let shot = defaults.string(forKey: "screenshot") else { return }
+        let request = [
+            "shot": shot,
+            "appearance": defaults.string(forKey: "screenshotAppearance") ?? "light",
+            "art": defaults.string(forKey: "screenshotArt") ?? "off",
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: request),
+              let json = String(data: data, encoding: .utf8) else { return }
+        // capacitorDidLoad runs before the page loads, so the script is in place for it.
+        webView?.configuration.userContentController.addUserScript(WKUserScript(
+            source: "window.bulkBrewScreenshot = \(json);",
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+}
+#endif
 
 /// Lets the page's Light, Dark, or System setting drive the native appearance, so the
 /// status bar, keyboard, and system sheets match the page. Called from apps/web/src/native.ts.

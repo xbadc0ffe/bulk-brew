@@ -9,6 +9,22 @@ import { downloadText, fileNameFromUrl, type AppearanceMode } from '@bulk-brew/u
 /** True inside the iOS app. */
 export const isNative = Capacitor.isNativePlatform();
 
+/** A screen to open for an App Store screenshot (src/screenshot.tsx, docs/ios.md). */
+export interface ScreenshotRequest {
+  shot: string;
+  appearance: 'light' | 'dark';
+  /** "on" shows card art. */
+  art?: string;
+}
+
+/**
+ * Set only by a debug build of the iOS app launched with -screenshot
+ * (AppViewController.swift); undefined everywhere else, which leaves screenshot mode out.
+ */
+export const screenshotRequest: ScreenshotRequest | undefined = isNative
+  ? (window as { bulkBrewScreenshot?: ScreenshotRequest }).bulkBrewScreenshot
+  : undefined;
+
 // AppearancePlugin in ios/App/App/AppViewController.swift.
 const Appearance = registerPlugin<{ setMode(options: { mode: AppearanceMode }): Promise<void> }>(
   'Appearance',
