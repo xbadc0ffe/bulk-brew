@@ -356,6 +356,15 @@ describe('mono-color mana bases', () => {
     expect(mono('Tolarian Academy', 'U', artifacts).why).toBe('Land: produces U, utility');
   });
 
+  it('reads a steady {C} with the deck color only at a cost as a colorless land', () => {
+    // {B}{B} for a creature is no steady source, but its {C} is: a sacrifice outlet for Aristocrats.
+    expect(scoreNonbasic(land('Phyrexian Tower'), ['B'], CONFIG, 60, ['aristocrats'])).toEqual({
+      score: 1.5,
+      why: 'Land: colorless only, helps the plan',
+      colorlessOnly: true,
+    });
+  });
+
   it('takes an artifact land for an Artifacts plan by its type alone', () => {
     const lands = [cand(land('Vault of Whispers')), cand(land('Darksteel Citadel'))];
     const artifacts = chooseManaBase(24, lands, plan('B'), [], CONFIG, SETTINGS, 60, index, [

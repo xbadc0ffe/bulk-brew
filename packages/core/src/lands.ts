@@ -600,7 +600,11 @@ function scoreMono(
   const makes = landColors(card, colors, size, config, supply);
   const colorlessOnly =
     makes.length === 0 && ((card.produces ?? []).length > 0 || producesOnlyColorless(card));
-  const colorless = makes.length === 0 && producesOnlyColorless(card);
+  // A steady {C} makes it a colorless land, whatever else it makes at a cost (Phyrexian Tower's {B}{B}).
+  const colorless =
+    makes.length === 0 &&
+    (producesOnlyColorless(card) ||
+      manaLines(card, supply, config).steady.some((l) => l.what.includes('{C}')));
   if (makes.length > 0) reasons.push(`produces ${makes.join('')}`);
   else if (colorless) {
     cost += m.colorlessOnly;

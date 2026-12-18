@@ -2140,6 +2140,30 @@ const RECORDS: CardRecord[] = [
     rank: 9308,
     rarity: 'uncommon',
   },
+  {
+    id: '1861e642-21d5-4232-89f3-b5557f2946c1',
+    name: 'Phyrexian Tower',
+    layout: 'normal',
+    mv: 0,
+    typeLine: 'Legendary Land',
+    text: '{T}: Add {C}.\n{T}, Sacrifice a creature: Add {B}{B}.',
+    colors: [],
+    identity: ['B'],
+    keywords: [],
+    types: ['land'],
+    tags: [
+      'activated-ability',
+      'adds-multiple-mana',
+      'ramp',
+      'repeatable-sacrifice-outlet',
+      'sacrifice-outlet',
+      'sacrifice-outlet-creature',
+    ],
+    img: '0b47f6d2-9f65-47a4-bfc4-15619befe53d',
+    produces: ['B', 'C'],
+    rank: 193,
+    rarity: 'rare',
+  },
 ];
 
 /** Pack land records by name. */
