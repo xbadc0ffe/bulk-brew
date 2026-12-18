@@ -62,6 +62,7 @@ npm run symbols:fetch    # Scryfall symbol images into packages/ui/src/symbols (
 npm run config:check     # validate config/ and print role and archetype match counts
 npm run demo:build -- <pool.txt> <W|U|B|R|G> [60|40|20] [style]
 npm run eval             # score decks from every pool in eval/pools; exits 1 on failures
+npm run eval -- --baseline   # the same, written into eval/results as a new baseline (other runs go to data/eval/)
 npm run corpus:fetch     # reference decks into data/corpus/ (official precons; -- --drafts <sets> adds Arena draft decks); needed before corpus:eval and learn:build
 npm run corpus:eval      # build every reference deck from bulk plus its cards (about 20 minutes)
 npm run corpus:panel -- --a <old.json> --b <new.json>   # blind review packets from two corpus:eval runs

@@ -44,6 +44,9 @@ xcuserdata/
 # Review panel data, held-out pools and answer keys included (docs/evaluation.md)
 data/review/
 
+# npm run eval results that are not a baseline (baselines go to eval/results with --baseline)
+data/eval/
+
 # Agent worktrees
 .claude/worktrees/
 

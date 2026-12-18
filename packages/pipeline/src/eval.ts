@@ -1,10 +1,12 @@
 // Evaluation runner: build decks from every fixture pool, score them with
 // the automatic metrics, record the results, and show deltas against the
-// previous comparable run.
+// committed baseline.
 // Usage: npm run eval [-- --styles] [--pools <substring>] [--colors pairs|all] [--out <file>]
+//        npm run eval -- --baseline   (a full best-fit run written into eval/results as a new baseline)
 //        npm run eval -- --dir <folder> [--combine]   (a local folder, results written there)
 //        --commanders <n> builds the n most promising commanders of each pool (default 2, 0 skips)
-// Exits 1 when any build fails or any deck breaks a hard invariant.
+// Ordinary runs write to the gitignored data/eval/. Exits 1 when any build fails or any deck
+// breaks a hard invariant.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -38,7 +40,10 @@ import { deckMetrics, type DeckMetrics } from './metrics.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const POOLS_DIR = path.join(ROOT, 'eval', 'pools');
+/** Committed baselines; only `--baseline` writes here. */
 const RESULTS_DIR = path.join(ROOT, 'eval', 'results');
+/** Every other run, gitignored. */
+const LOCAL_RESULTS_DIR = path.join(ROOT, 'data', 'eval');
 const SIZES: DeckSize[] = [60, 40, 20];
 /** Every size a run may hold; Commander rows appear once a run builds them. */
 const ALL_SIZES: DeckSize[] = [100, ...SIZES];
@@ -189,19 +194,20 @@ const HEADER = [
   '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
 ].join('\n');
 
-/** Latest earlier full run with the same styles flag, by runAt. */
-function previousResults(
+/** Latest earlier full run in a folder with the same styles and colors, by runAt. */
+function latestIn(
+  dir: string,
   styles: boolean,
   colors: string | undefined,
   exclude: string,
 ): Results | undefined {
-  if (!existsSync(RESULTS_DIR)) return undefined;
+  if (!existsSync(dir)) return undefined;
   let best: Results | undefined;
-  for (const f of readdirSync(RESULTS_DIR)) {
-    if (!f.endsWith('.json') || path.join(RESULTS_DIR, f) === exclude) continue;
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.json') || path.join(dir, f) === exclude) continue;
     let r: Results;
     try {
-      r = JSON.parse(readFileSync(path.join(RESULTS_DIR, f), 'utf8')) as Results;
+      r = JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as Results;
     } catch {
       continue;
     }
@@ -210,6 +216,21 @@ function previousResults(
     if (!best || r.runAt > best.runAt) best = r;
   }
   return best;
+}
+
+/**
+ * The committed baseline with the same options; for options no baseline has
+ * (--styles, --colors), the latest earlier local run with them.
+ */
+function previousResults(
+  styles: boolean,
+  colors: string | undefined,
+  exclude: string,
+): { results: Results; from: string } | undefined {
+  const committed = latestIn(RESULTS_DIR, styles, colors, exclude);
+  if (committed) return { results: committed, from: 'the baseline' };
+  const local = latestIn(LOCAL_RESULTS_DIR, styles, colors, exclude);
+  return local && { results: local, from: 'a local run' };
 }
 
 /** Never overwrite an earlier result: add -2, -3, ... before the extension. */
@@ -243,10 +264,10 @@ export function deltaLine(
   return `  ${label.padEnd(16)} ${String(before).padStart(8)} -> ${String(after).padStart(8)}  (${sign}${d}${verdict})`;
 }
 
-function printDeltas(previous: Results, current: Results): void {
+function printDeltas(previous: Results, current: Results, from: string): void {
   const common = current.poolNames.filter((p) => (previous.poolNames ?? []).includes(p));
   console.log(
-    `\ndeltas against ${previous.runAt} (${previous.sha}${previous.dirty ? ', dirty' : ''}) over ${common.length} pools in both runs:`,
+    `\ndeltas against ${from}, ${previous.runAt} (${previous.sha}${previous.dirty ? ', dirty' : ''}), over ${common.length} pools in both runs:`,
   );
   if (common.length === 0) return;
   const inCommon = <T extends { pool: string; size: DeckSize }>(xs: T[], size: DeckSize) =>
@@ -307,6 +328,17 @@ function main(): number {
   const dir = arg('dir');
   const combine = process.argv.includes('--combine');
   const commanderCount = Math.max(0, Number(arg('commanders') ?? DEFAULT_COMMANDERS) || 0);
+  const baseline = process.argv.includes('--baseline');
+  // eval/results holds one full best-fit run with the default options, nothing else.
+  const notBaseline = ['pools', 'colors', 'dir', 'out', 'commanders', 'styles', 'combine'].filter(
+    (k) => process.argv.includes(`--${k}`),
+  );
+  if (baseline && notBaseline.length) {
+    console.error(
+      `--baseline is a full best-fit run with the default options; drop ${notBaseline.map((k) => `--${k}`).join(', ')}`,
+    );
+    return 1;
+  }
   const poolsDir = dir ? path.resolve(dir) : POOLS_DIR;
   const t0 = Date.now();
   const packPath = path.join(ROOT, 'data', 'packs', PACK_FILE);
@@ -475,8 +507,8 @@ function main(): number {
   ]
     .filter(Boolean)
     .join('-');
-  // Local folders keep their results beside the pools, out of the committed baselines.
-  const resultsDir = dir ? poolsDir : RESULTS_DIR;
+  // Local folders keep their results beside the pools; only a baseline goes into eval/results.
+  const resultsDir = dir ? poolsDir : baseline ? RESULTS_DIR : LOCAL_RESULTS_DIR;
   const outFile = uniquePath(path.resolve(arg('out') ?? path.join(resultsDir, `${stem}.json`)));
   const results: Results = {
     date,
@@ -531,12 +563,16 @@ function main(): number {
   }
 
   const previous = dir ? undefined : previousResults(styles, spread, outFile);
-  if (previous) printDeltas(previous, results);
+  if (previous) printDeltas(previous.results, results, previous.from);
   else console.log('\nno earlier full run with the same options to compare against');
 
   console.log(
     `\nwrote ${path.relative(ROOT, outFile)} in ${((Date.now() - t0) / 1000).toFixed(1)} s`,
   );
+  if (baseline)
+    console.log(
+      'a new baseline: commit it with the change, delete the older one, and add a row to eval/results/README.md',
+    );
   return overall.failures > 0 || overall.sizeErrors > 0 ? 1 : 0;
 }
 

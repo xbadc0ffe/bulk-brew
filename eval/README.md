@@ -1,12 +1,13 @@
 # Evaluation
 
-Regression tests for deck quality. Run the suite after every builder or config change and compare the numbers with the previous run. Builder changes ship on the blind review panel, not on these numbers: see `docs/evaluation.md`.
+Regression tests for deck quality. Run the suite after every builder or config change and compare the numbers with the committed baseline. Builder changes ship on the blind review panel, not on these numbers: see `docs/evaluation.md`.
 
 ## Running
 
 ```sh
 npm run data:pull      # or data:fetch and data:build; the suite needs data/packs/cards.json
 npm run eval           # best fit for every pool, size, and color the scan allows, plus Commander
+npm run eval -- --baseline        # the same run, written into results/ as a new baseline
 npm run eval -- --styles          # also build every viable style
 npm run eval -- --pools bulk      # only pools whose file name contains "bulk"
 npm run eval -- --colors pairs    # also every two-color set ("all": every set of one to five colors)
@@ -52,7 +53,7 @@ The plan measures (`packages/pipeline/src/plans.ts`) judge whether builds look l
 - `panel-rubric.md`: the blind panel's rubric. `review:packets` pastes it into every judge prompt and `review:collate` enforces its answer shape, so change its wording only together with `packages/pipeline/src/review/collate.ts`.
 - `rubric.md`: the older six-axis rubric for scoring a deck by hand; `corpus:panel` still cites it.
 - `needs-coverage.md`: the card needs reader's coverage over the pack, written by `npm run needs:report`.
-- `results/`: one JSON file per run, named by date and git commit, with `-dirty` when the working tree had uncommitted changes and a numeric suffix instead of overwriting. Deltas compare against the latest earlier full run (no `--pools` filter) with the same `--styles` and `--colors` settings, per deck size, over pools present in both runs. A size the earlier run did not build shows no deltas. Commit only full best-fit runs that establish a new baseline; `--styles` files are large and stay local.
+- `results/`: the committed baseline, written only by `npm run eval -- --baseline`. Every other run goes to the gitignored `data/eval/`. Files are named by date and git commit, with `-dirty` when the working tree had uncommitted changes and a numeric suffix instead of overwriting. Deltas compare against the baseline, per deck size, over pools present in both runs; a `--styles` or `--colors` run compares against the latest earlier full local run (no `--pools` filter) with the same settings. A size the earlier run did not build shows no deltas.
 
 ## Metrics
 

@@ -1,6 +1,6 @@
 # Eval baselines
 
-This folder holds the current baseline only: one JSON from a full best-fit run, named `<date>-<commit>.json`. `npm run eval` prints per-size deltas against it. When a builder or config change moves a metric on purpose, commit the new run and delete the old file, then add a row to the history below. How to read the deltas: `docs/evaluation.md`.
+This folder holds the current baseline only: one JSON from a full best-fit run, named `<date>-<commit>.json`. `npm run eval` prints per-size deltas against it and writes its own results to the gitignored `data/eval/`. When a builder or config change moves a metric on purpose, run `npm run eval -- --baseline`, which writes the new run here, commit it and delete the old file, then add a row to the history below. How to read the deltas: `docs/evaluation.md`.
 
 ## History
 
