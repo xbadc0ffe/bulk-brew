@@ -114,12 +114,14 @@ async function shot(name) {
   writeFileSync(path.join(outDir, `${name}.png`), Buffer.from(r.data, 'base64'));
 }
 
-const pageText = () => evaluate('document.body.innerText');
+const pageText = () => evaluate('document.body?.innerText ?? ""');
 
 async function waitForText(re, timeoutMs = 20000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
-    const t = await pageText();
+    // Right after a navigation or reload the page may have no body yet, or the read may
+    // land between documents and fail; keep waiting for the app instead.
+    const t = await pageText().catch(() => '');
     if (re.test(t)) return t;
     await sleep(300);
   }
