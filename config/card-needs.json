@@ -894,6 +894,10 @@
         "ignore": true
       },
       {
+        "re": "{obj} (?:blocks|becomes blocked by|blocks or becomes blocked by) (?:~|equipped creature|enchanted creature)",
+        "ignore": true
+      },
+      {
         "re": "{obj} (?:attacks|attack|blocks|block|attacks or blocks|blocks or becomes blocked|becomes blocked|is blocked|deals? (?:combat )?damage[^,]*|becomes tapped|becomes untapped|becomes the target of [^,]+|become the target of [^,]+|leaves? the battlefield|is dealt damage|explores|transforms|is turned face up|becomes? attached to [^,]+|becomes? unattached[^,]*|attacks alone|attacks and isn't blocked|becomes blocked by [^,]+|is exiled[^,]*|is returned [^,]+|becomes monstrous|becomes renowned|connives|mutates|becomes crewed[^,]*|becomes saddled[^,]*|attack[^,]*)",
         "obj": "yours"
       },

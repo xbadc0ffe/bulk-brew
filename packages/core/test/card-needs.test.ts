@@ -161,6 +161,24 @@ describe('worked examples, in a mono-black 60', () => {
     expect(choose!.kind).toBe('unconditional');
   });
 
+  it("Mirror Shield: the deathtouch creature its granted trigger names is an opponent's", () => {
+    const [shield] = read('Mirror Shield').abilities;
+    expect(shield!.kind).toBe('unconditional');
+    expect(shield!.refs).toEqual([]);
+    expect(earned('Mirror Shield', themeCredit('auras', 'setup'))).toBe(true);
+  });
+
+  it('The Sword of Kahless: +2/+2 does not wait on the Warriors its granted trigger looks for', () => {
+    const sword = needsCard('The Sword of Kahless');
+    const [ref] = refsOf('The Sword of Kahless');
+    expect(ref).toMatchObject({ kind: 'need', anyOf: ['tribe:Warrior'], granted: true });
+    expect(creditNeeds(sword, themeCredit('auras', 'setup'), CONFIG).kind).toBe('unconditional');
+    expect(earned('The Sword of Kahless', themeCredit('auras', 'setup'))).toBe(true);
+    // The card advantage is read from the quote, so it still needs Warriors.
+    expect(creditNeeds(sword, 'cardAdvantage', CONFIG).resources).toEqual(['tribe:Warrior']);
+    expect(earned('The Sword of Kahless', 'cardAdvantage')).toBe(false);
+  });
+
   it('Great Arashin City: always tapped without a Forest or Plains, as landEntry reads it', () => {
     const card = needsCard('Great Arashin City');
     const [ref] = refsOf('Great Arashin City');

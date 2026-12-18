@@ -64,6 +64,12 @@ export interface NeedRef {
    * counters a "whenever you gain life" trigger puts): met when those are.
    */
   selfVia?: NeedRef[];
+  /**
+   * Read from an ability the sentence grants in quotes beside a stat change or
+   * keyword of its own: a credit read outside the quotes does not wait on it
+   * (Mirror Shield's +0/+2 and hexproof).
+   */
+  granted?: boolean;
 }
 
 /** One sentence of an ability, with every ref that governs it. */
@@ -343,6 +349,8 @@ interface Compiled {
   selfNoun: RegExp;
   keywordNames: string[];
   creatureKeywordRe: RegExp;
+  /** A stat change or keyword a sentence grants beside a quoted ability ("gets +0/+2 and has hexproof and"). */
+  ownGrantRe: RegExp;
   roleClauses: Map<string, CompiledPattern>;
   strengthClauses: Map<string, CompiledPattern>;
   themeTags: Map<string, RegExp>;
@@ -560,6 +568,10 @@ function compileNeeds(cfg: CardNeedsConfig, problems: string[]): Compiled {
     selfNoun: new RegExp(`\\b[Tt]his (?:${selfNouns || 'creature'})\\b`, 'g'),
     keywordNames: Object.keys(cfg.keywords ?? {}).sort((a, b) => b.length - a.length),
     creatureKeywordRe: new RegExp(`\\bwith (${kw || 'flying'})\\b`, 'i'),
+    ownGrantRe: new RegExp(
+      `\\b(?:gets? [+-][\\dX]+/[+-][\\dX]+|(?:has|have|gains?) (?:${kw || 'flying'})\\b)`,
+      'i',
+    ),
     roleClauses: clauses(cfg.credits?.roles, 'credits.roles'),
     strengthClauses: clauses(cfg.credits?.strength, 'credits.strength'),
     themeTags,
@@ -1413,7 +1425,9 @@ function readSentence(raw: string, ctx: Ctx, prev: Found | undefined, abilityLev
   let s = raw.replace(/^(?:then|and),? /i, '').trim();
   // Quoted abilities a card grants are read as abilities of their own, except a
   // tax it puts on every player and the abilities of a token it makes (which
-  // only make the token better).
+  // only make the token better). Beside a stat change or keyword the sentence
+  // grants itself, they are `granted`: that effect does not wait on them.
+  const ownGrant = c.ownGrantRe.test(s.replace(/"[^"]*"/g, '""'));
   s = s.replace(/"([^"]*)"/g, (all, inner: string, at: number) => {
     const before = s.slice(0, at);
     if (/\bcosts? an additional $/i.test(before)) return `"${blank(inner)}"`;
@@ -1425,7 +1439,11 @@ function readSentence(raw: string, ctx: Ctx, prev: Found | undefined, abilityLev
       );
     if (!quiet)
       for (const ref of sub.refs)
-        f.refs.push(onToken && ref.kind === 'need' ? { ...ref, kind: 'bonus' } : ref);
+        f.refs.push({
+          ...ref,
+          ...(onToken && ref.kind === 'need' ? { kind: 'bonus' as const } : {}),
+          ...(ownGrant && ref.kind !== 'drawback' ? { granted: true } : {}),
+        });
     f.supplies.push(...sub.supplies);
     f.unparsed.push(...sub.unparsed);
     f.gameState.push(...sub.gameState);
@@ -2349,18 +2367,29 @@ function ownRefs(needs: CardNeeds): Map<NeedClause, Set<NeedRef>> {
   return out;
 }
 
+/**
+ * What a credit read from a clause waits on. `inQuote`: the credit's words lie
+ * in a quoted ability; otherwise the refs that quote grants drop out.
+ */
+function creditOf(
+  cl: NeedClause,
+  own: ReadonlySet<NeedRef>,
+  inQuote: boolean,
+): { kind: NeedKind; needs: NeedRef[] } {
+  const refs = inQuote ? cl.refs : cl.refs.filter((r) => !r.granted);
+  const kind = refs.length === cl.refs.length ? cl.kind : kindOf(refs);
+  const needs = creditNeedRefs({ ...cl, refs }, own);
+  return { kind: needs.length && kind !== 'need' ? 'need' : kind, needs };
+}
+
 function clausesMatching(needs: CardNeeds, re: RegExp): CreditClause[] {
   const out: CreditClause[] = [];
   const own = ownRefs(needs);
   needs.abilities.forEach((a, i) => {
     for (const cl of a.clauses) {
       if (!re.test(cl.text)) continue;
-      const refs = creditNeedRefs(cl, own.get(cl)!);
-      out.push({
-        ability: i,
-        kind: refs.length && cl.kind !== 'need' ? 'need' : cl.kind,
-        needs: refs,
-      });
+      const inQuote = !re.test(cl.text.replace(/"[^"]*"/g, (q) => blank(q)));
+      out.push({ ability: i, ...creditOf(cl, own.get(cl)!, inQuote) });
     }
   });
   return out;
@@ -2410,13 +2439,10 @@ function themeClauses(
       needs.abilities.forEach((a, i) => {
         for (const cl of a.clauses)
           if (cl.start < to && cl.end > from) {
-            const refs = creditNeedRefs(cl, own.get(cl)!);
-            out.push({
-              ability: i,
-              kind: refs.length && cl.kind !== 'need' ? 'need' : cl.kind,
-              needs: refs,
-              weight,
-            });
+            const inQuote = [...cl.text.matchAll(/"[^"]*"/g)].some(
+              (q) => from < cl.start + q.index! + q[0].length && to > cl.start + q.index!,
+            );
+            out.push({ ability: i, ...creditOf(cl, own.get(cl)!, inQuote), weight });
           }
       });
     }
