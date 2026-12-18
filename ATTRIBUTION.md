@@ -2,7 +2,7 @@
 
 ## Wizards of the Coast
 
-Bulk Brew is unofficial Fan Content permitted under the Fan Content Policy. Not approved or endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. © Wizards of the Coast LLC.
+Bulk Brew is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
 
 Magic: The Gathering, card names, card text, mana symbols, and card images are property of Wizards of the Coast. This project does not sell or paywall any of them.
 
