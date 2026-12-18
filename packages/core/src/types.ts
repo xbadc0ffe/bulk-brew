@@ -395,6 +395,12 @@ export interface ScanReport {
   /** Whether a deck of this size can be built at all. */
   possible: boolean;
   archetypes: ArchetypeReport[];
+  /**
+   * Copies that could earn each role the size's template asks a minimum of,
+   * counted as the plain shapes count them: only where the pool's supply meets
+   * the role's needs. Under a commander, the color set's counts.
+   */
+  roles: Record<string, number>;
   /** Creature types with at least a few members: members (changelings included) and type payoffs. */
   tribes?: TribeReport[];
   /**

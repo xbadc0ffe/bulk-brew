@@ -85,7 +85,6 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 - Drain as a theme rules style, with payoffs real drain decks run (the 2026-11-05 learned definition matched 1 or 2 real decks).
 - Let card quality compete only within a job (removal against removal) and measure again; the 2026-11-05 recalibrations cost plan recall.
 - Prefer spreading copies across more distinct cards when the pool allows.
-- The Build screen could say before building that a creature-only pool misses cheap interaction.
 - Move the Commander list's checks (`useCommanderList`, `commanderCanBuild`) to a worker if the list stutters.
 - Grow build speed: skipping the supply copy when a card supplies nothing its own refs read was tried on 2026-12-18 and not kept. It left 1,110 builds over the eval pools card for card the same, but saved only about 5 to 7% at 60, 40, and 20 (CPU time, the two versions alternating in one process), nothing at 100 (Lathril over `elf-tribe`, median of 41: 52 ms either way), and 2% on one `npm run eval` run's build ms (667 to 652). A larger lever found on the way: `readGate`'s gate cache works only for the first card of each build, since a checked copy leaves zero counts in the base and `base.counts.size === 0` turns false. Letting it work saved about 6% at 60, 40, and 20 (none at 100) and kept about 15 MB more heap after those 1,110 builds; with the skip, about 10%. Weigh the memory on the phone first.
 - Tune `config/display-tags.json` (Blink and -1/-1 match few cards, Artifacts and Graveyard many).

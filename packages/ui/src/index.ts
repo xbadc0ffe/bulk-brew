@@ -20,6 +20,7 @@ export {
 } from './components/controls.tsx';
 export {
   curveBuckets,
+  interactionHint,
   primaryLacks,
   scanShortfall,
   styleChoicesFrom,

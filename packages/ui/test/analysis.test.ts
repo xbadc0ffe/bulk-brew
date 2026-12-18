@@ -3,6 +3,7 @@ import { CardIndex, type ArchetypeReport, type Deck, type ScanReport } from '@bu
 import {
   archetypeViability,
   curveBuckets,
+  interactionHint,
   primaryLacks,
   styleChoicesFrom,
   viabilityDetail,
@@ -12,6 +13,7 @@ import { scanPool } from '@bulk-brew/core';
 import {
   bigPool,
   CONFIG_BUNDLE as CONFIG,
+  creaturePool,
   PACK,
   SETTINGS,
   thinPool,
@@ -180,6 +182,45 @@ describe('nearestNote', () => {
       'Asked for Graveyard: your bulk list has few repeatable ways to fill the graveyard (1 of 2). Built Aristocrats instead.',
     );
     expect(nearestNote(CONFIG, { archetype: 'aristocrats' } as Deck)).toBeUndefined();
+  });
+});
+
+describe('interactionHint', () => {
+  const scanOf = (have: number, over: Partial<ScanReport> = {}) =>
+    ({
+      possible: true,
+      size: 60,
+      colors: ['W'],
+      roles: { cheapInteraction: have },
+      ...over,
+    }) as unknown as ScanReport;
+
+  it('names cheap interaction below the size minimum, from config', () => {
+    // The 60-card template asks at least 2; the role reads mana value 2 or less.
+    expect(interactionHint(scanOf(0), CONFIG)).toBe(
+      'No cheap interaction in White: your bulk list has no tricks or answers for 2 mana or less, and a 60-card deck wants at least 2.',
+    );
+    expect(interactionHint(scanOf(1, { colors: ['W', 'U'] }), CONFIG)).toBe(
+      'Little cheap interaction in White-Blue: your bulk list has 1 trick or answer for 2 mana or less, and a 60-card deck wants at least 2.',
+    );
+    // At 40 one is enough.
+    expect(interactionHint(scanOf(1, { size: 40 }), CONFIG)).toBeUndefined();
+  });
+
+  it('stays quiet when there is enough or the size cannot be built', () => {
+    expect(interactionHint(scanOf(2), CONFIG)).toBeUndefined();
+    expect(interactionHint(scanOf(0, { possible: false }), CONFIG)).toBeUndefined();
+  });
+
+  it('shows for a creature-only bulk list and not for a mixed one', () => {
+    for (const size of [60, 40, 20] as const) {
+      expect(
+        interactionHint(scanPool(creaturePool(), index, CONFIG, SETTINGS, size, 'W'), CONFIG),
+      ).toMatch(/^No cheap interaction in White/);
+      expect(
+        interactionHint(scanPool(bigPool(), index, CONFIG, SETTINGS, size, 'W'), CONFIG),
+      ).toBeUndefined();
+    }
   });
 });
 

@@ -18,6 +18,7 @@ import {
   ChoiceDialog,
   copiesOf,
   Dropdown,
+  interactionHint,
   Pip,
   RarityPicker,
   Segmented,
@@ -74,6 +75,7 @@ function BuildForm() {
   const rarityKnown = (index?.pack.schema ?? 2) >= 2;
   const colorName = flow.colors.length > 0 ? colorsLabel(flow.colors) : undefined;
   const scan = flow.colorScan;
+  const hint = scan && interactionHint(scan, config);
   // At 100, colors and styles filter the commander list; with a commander picked,
   // changing one returns to that list, so the pickers offer its choices: the
   // commanders within the colors picked before the commander.
@@ -210,6 +212,7 @@ function BuildForm() {
                   : `Options use ${flow.colors.length > 1 ? 'any of these colors' : 'this color'}.`
                 : 'Pick one or more colors. Options can use any of them.'}
             </p>
+            {hint && <p className="text-[0.75rem] text-fg-2">{hint}</p>}
           </div>
         )}
 
@@ -301,10 +304,12 @@ const COUNT_WORDS = ['', 'one', 'both', 'all three', 'all four', 'all five'];
  * list with the colors on screen as the filter.
  */
 function CommanderColors() {
-  const { build: flow, commanders } = useAppState();
+  const { build: flow, commanders, config } = useAppState();
   const list = commanders.list;
   const picked = flow.colors;
   const name = picked.length > 0 ? colorsLabel(picked) : undefined;
+  // Only once a commander is picked: before that the colors filter the list.
+  const hint = flow.commander && flow.colorScan && interactionHint(flow.colorScan, config);
   return (
     <div className="flex flex-col gap-2">
       <h2 className={ui.sectionLabel}>Colors</h2>
@@ -350,6 +355,7 @@ function CommanderColors() {
               ? `Showing ${name.toLowerCase()} commanders. Pick more colors to add multicolor ones.`
               : `Showing commanders within ${name}, the ones with ${COUNT_WORDS[picked.length]} colors first.`}
       </p>
+      {hint && <p className="text-[0.75rem] text-fg-2">{hint}</p>}
     </div>
   );
 }

@@ -78,6 +78,22 @@ describe('scanPool', () => {
     expect(lifegain.notes.join(' ')).toMatch(/needs \d+ more Lifegain/);
   });
 
+  it('counts the copies that could earn each role the template asks a minimum of', () => {
+    const big = scanPool(bigPool(), index, CONFIG, SETTINGS, 60, 'W');
+    // Six one-mana tricks and three two-mana removal spells, four copies each.
+    expect(big.roles['cheapInteraction']).toBe(36);
+    expect(Object.keys(big.roles).sort()).toEqual(
+      Object.entries(CONFIG.deckTemplates.templates['60']!.roles)
+        .filter(([, q]) => q.min > 0)
+        .map(([id]) => id)
+        .sort(),
+    );
+    // The plain shapes read the same counts: Midrange is short of no role here.
+    expect(big.archetypes.find((a) => a.archetype === 'midrange')!.notes).toEqual([]);
+    const creatures = scanPool(creaturePool(), index, CONFIG, SETTINGS, 60, 'W');
+    expect(creatures.roles['cheapInteraction']).toBe(0);
+  });
+
   it('is empty for a color the pool lacks', () => {
     const blue = scanPool(bigPool(), index, CONFIG, SETTINGS, 40, 'U');
     // Four blue creatures plus four colorless rocks.
