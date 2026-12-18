@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { parseAppearance } from '../src/data/useAppearance.ts';
-import mobileHtml from '../../../apps/mobile/index.html?raw';
 import webHtml from '../../../apps/web/index.html?raw';
 
 describe('parseAppearance', () => {
@@ -45,7 +44,7 @@ function prePaint(html: string, stored: string | null) {
   return attrs;
 }
 
-describe('the pre-paint scripts', () => {
+describe('the pre-paint script', () => {
   const stored = [
     null,
     '{}',
@@ -56,13 +55,10 @@ describe('the pre-paint scripts', () => {
     '{"mode":"dark","theme":"U","textSize":90}',
     '{"mode":"system","theme":"x"}',
   ];
-  it.each([
-    ['web', webHtml],
-    ['mobile', mobileHtml],
-  ])('%s agrees with parseAppearance', (_, html) => {
+  it('agrees with parseAppearance', () => {
     for (const s of stored) {
       const a = parseAppearance(s);
-      expect(prePaint(html, s), s ?? 'null').toEqual({
+      expect(prePaint(webHtml, s), s ?? 'null').toEqual({
         'data-mode': a.mode === 'dark' ? 'dark' : 'light',
         'data-theme': a.theme,
         '--root-scale': String(a.textSize / 100),

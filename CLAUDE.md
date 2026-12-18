@@ -4,7 +4,7 @@ Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one 
 
 - Gate: `npm run check`. Every push to main deploys the web app to GitHub Pages, so push only commits that pass it.
 - TODO: `docs/todo.md`. Docs: `SPEC.md` and `docs/` (see Authority below).
-- Version: `version` in the root `package.json`; `apps/web`, `apps/mobile`, and `packages/ui` carry the same number.
+- Version: `version` in the root `package.json`; `apps/web` and `packages/ui` carry the same number.
 
 ## Authority
 
@@ -18,7 +18,7 @@ Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one 
 
 ## Tech stack
 
-TypeScript 6, npm workspaces, Node 24 (scripts run `.ts` directly, so core and pipeline use erasable syntax only). React 19 + Vite 8 + Tailwind 4 for both apps. Vitest for tests. ESLint + Prettier. GitHub Pages for the web app, Capacitor for iOS.
+TypeScript 6, npm workspaces, Node 24 (scripts run `.ts` directly, so core and pipeline use erasable syntax only). React 19 + Vite 8 + Tailwind 4 for the app. Vitest for tests. ESLint + Prettier. GitHub Pages for the web app, Capacitor for iOS.
 
 ## Working style
 
@@ -52,9 +52,8 @@ Card facts, rules text, and tag meanings come from the data files and `docs/rule
 
 ```sh
 npm run check            # the single gate: typecheck, lint, format, test, build
-npm run data:pull        # pinned card data pack into data/packs and each app's public/data
+npm run data:pull        # pinned card data pack into data/packs and apps/web/public/data
 npm run dev              # web app on 5173
-npm run dev:mobile       # the earlier phone app on 5174, being retired
 npm run ios              # build the web app for iOS (base /) and copy it into apps/web/ios (cap sync)
 npm run ios:open         # open the iOS project in Xcode (needs a GUI session on the Mac)
 npm run data:fetch       # Scryfall bulk files into data/raw/ (at most daily)

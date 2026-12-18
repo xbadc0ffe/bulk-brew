@@ -16,7 +16,7 @@ Targets: a static client-side web app and an iOS app, built together on one core
 
 - **Deterministic.** Same pool, settings, config version, and data version give the same deck.
 - **Logic as code, judgment as data.** Templates, theme rules, card needs, land rules, and weights live in versioned config files so they can be tuned without code changes and shipped to iOS without an App Store release.
-- **One core, two shells.** Parser, name resolution, pool, scan, builder, and export live in a platform-free core. The web app and the mobile app are separate interfaces with different layouts on the same core.
+- **One core, one app.** Parser, name resolution, pool, scan, builder, and export live in a platform-free core. One app on top of it serves desktop and phone, in the browser and wrapped for iOS.
 - **Deckbuilding is not "lands plus spells".** A deck is a curve, a type mix, role coverage, synergy, and a mana base sized to the spells it holds.
 - **Explainable.** Every card in a built deck records why it is there.
 
@@ -54,22 +54,22 @@ Basic lands are unlimited by default (the Infinite basics switch on the Build fo
 
 The Bulk List filters by color, type, subtype, mana value, short tags, and subtags, sorts by any column, selects cards to remove, and opens the Analyze pane under the list. Short tags come from `config/display-tags.json`; subtags are the config's role and style labels; the card detail also lists the raw Scryfall tags. A card detail opened from a deck shows only the roles, styles, and short tags the card earns in that deck, by the card needs reader against the deck's supply (`packages/core/src/deck-credits.ts`).
 
-**Replace** (web, a fresh build only; `packages/core/src/replace.ts`) lists pool cards that fit the build, a spell for a spell and a land for a land, closest first: shared jobs the deck counts (only where earned), then card strength, mana value, and creature or not; lands by the land rules. A nonbasic land can also give way to a basic of a deck color it makes. The swap labels the new card "Swapped in for" the old one and updates the explanation. Saved decks are not edited.
+**Replace** (a fresh build only; `packages/core/src/replace.ts`) lists pool cards that fit the build, a spell for a spell and a land for a land, closest first: shared jobs the deck counts (only where earned), then card strength, mana value, and creature or not; lands by the land rules. A nonbasic land can also give way to a basic of a deck color it makes. The swap labels the new card "Swapped in for" the old one and updates the explanation. Saved decks are not edited.
 
 ### Settings
 
 Defaults live in `config/settings.defaults.json`.
 
-- Max copies per card, per deck size (60: 4, 40: 4, 20: 2), on the Build form under the deck size (the phone app still lists them in Settings). 100 is always singleton, the stepper held at 1.
+- Max copies per card, per deck size (60: 4, 40: 4, 20: 2), on the Build form under the deck size. 100 is always singleton, the stepper held at 1.
 - Infinite basics (on) and rarities the builder may use (all four by default), on the Build form. Basic lands and cards with no known rarity are never filtered out.
 - Include Un-set and acorn cards (off). Show card art (off on first launch, remembered).
-- Export and restore (web) by part: Bulk list, Decks, or Both. JSON is a backup (Both adds the settings); TXT is plain card lists that import back (`collectionText`). Restore replaces only the chosen part and refuses a file without it. The phone app still exports and restores everything.
+- Export and restore by part: Bulk list, Decks, or Both. JSON is a backup (Both adds the settings); TXT is plain card lists that import back (`collectionText`). Restore replaces only the chosen part and refuses a file without it.
 - Appearance: light, dark, or system (the default), a theme color (grey or one of the five colors), and a text size (90 to 140%) that scales the layout, since sizes are in rem; in the iOS app it multiplies the system text size, and the product stays within 90 to 140%. Kept in `localStorage`, not in `Settings` or backups.
 
 ### Platforms
 
 - **Web app**: fully static, hosted on GitHub Pages. Works offline after first load. One set of screens serves every width: the desktop layout from 768 px, and a phone layout below it (folder tabs, two-line card rows, bottom sheets; see `docs/DESIGN_BRIEF.md`).
-- **iOS app**: the web app wrapped by Capacitor, bundling the data pack and config and updating both over the air (not built yet; see Status). `apps/mobile`, an earlier separate phone app, is being retired and gets no new work.
+- **iOS app**: the web app wrapped by Capacitor, bundling the data pack and config and updating both over the air (not built yet; see Status).
 
 ## Screens
 
@@ -92,7 +92,7 @@ Settings on the left, deck options on the right.
 
 ### Analyze pane
 
-The Analyze button on the Bulk List opens the pane under the list (web; the phone layout shows a per-color archetype table with the pool's counts against the rules' floors).
+The Analyze button on the Bulk List opens the pane under the list, or on a phone a sheet.
 
 - **Recommended decks**: the strongest decks found so far for Commander, 60, 40, and 20, five each, from the whole pool (two decks can share cards), filtered by Max colors per deck (one to five, two by default). The score is not shown. Picking one opens it on the Build page like a deck option.
 - **Search** (`bestDeckSearch` in `packages/core/src/best-decks.ts`): at 60, 40, and 20 every color set plans what best fit compares there, most promising first and fewer colors first in each turn; at 100 it builds best fit under every commander with enough cards for the 99. Results rank by the plan picker's score, as deck options with no picked colors, at most two per style, near copies dropped, each commander keeping its deck. Each color limit keeps its own list.
@@ -149,7 +149,7 @@ One compact JSON file, gzip-compressed by the host. Shape: `DataPack` in `packag
 
 ### Pipeline
 
-`npm run data:build` runs `packages/pipeline` under Node 24: read the raw bulk files; filter, trim, normalize, and derive fields; join Tagger tags and the overlay; write `data/packs/cards.json`, its gzip (the release asset, named with the schema, such as `cards.v2.json.gz`), and `data/packs/manifest.json` (version, URL, checksum, size, card count), and copy the pack into each app's `public/data/`. Tests cover the edge cases above with fixture cards.
+`npm run data:build` runs `packages/pipeline` under Node 24: read the raw bulk files; filter, trim, normalize, and derive fields; join Tagger tags and the overlay; write `data/packs/cards.json`, its gzip (the release asset, named with the schema, such as `cards.v2.json.gz`), and `data/packs/manifest.json` (version, URL, checksum, size, card count), and copy the pack into `apps/web/public/data/`. Tests cover the edge cases above with fixture cards.
 
 ### Learned data
 
@@ -257,9 +257,7 @@ npm workspaces monorepo, TypeScript throughout. Packages:
 - `@bulk-brew/ui`: shared React pieces and hooks: storage, pack and config loading, pool, decks, settings, build flow, card detail, deck view.
 - `@bulk-brew/pipeline`: developer-side data pipeline, evaluation, and review tools.
 - `@bulk-brew/web`: the React app for desktop and phone, a static build deployed to GitHub Pages and to be wrapped by Capacitor for iOS.
-- `@bulk-brew/mobile`: the earlier separate phone app, kept only until the iOS project wraps the web app.
-
-Runtime:
+  Runtime:
 
 - **Storage**: pool, decks, and settings in IndexedDB behind one key-value interface (`packages/ui/src/storage/kv.ts`). On iOS the same store runs in the WebView unless the iOS work moves it to native storage (see `docs/todo.md`). Backup is a JSON file export and import; restore writes the restored keys in one transaction. A save counts only once its transaction has committed. Saving never fails silently (`trackSaves`): while a save has failed and its key has not been saved since, or when the browser has no IndexedDB and the store lives in memory, a notice above every screen says changes are not being saved and offers the full backup (Both, as JSON). After the first saved bulk list or deck the app asks the browser once per session to keep the data (`navigator.storage.persist()`; Firefox asks the user); when it declines, the same bar suggests a backup once, until it is dismissed or used (remembered in `localStorage`).
 - **Offline**: the web app is an installable progressive web app. Its service worker precaches the app shell and built assets per deploy and keeps the data pack in a separate cache that survives deploys. The iOS app bundles everything and registers no service worker.
@@ -268,11 +266,11 @@ Runtime:
 ## Compliance
 
 - Scryfall data is free for Magic software. Credit Scryfall, never paywall its data, never imply endorsement, and add value beyond repackaging.
-- Wizards' Fan Content Policy governs card names, text, and images. Both apps carry the Fan Content notice on their About screen. See `ATTRIBUTION.md`.
+- Wizards' Fan Content Policy governs card names, text, and images. The About screen carries the Fan Content notice. See `ATTRIBUTION.md`.
 - Scryfall API requests carry a descriptive User-Agent and Accept header where the platform allows it, and are spaced at least 100 ms apart. Bulk files are fetched at most daily.
 - Image and data requests go from the user's device, never through a developer server.
 - The privacy policy is `apps/web/public/privacy.html` (on the site at `/privacy.html`), linked from About. Keep it true to the code when network use changes.
-- 17Lands public draft data (CC BY 4.0) and MTGJSON's preconstructed deck lists (MIT) tune the builder through developer-side scripts. Both are credited and thanked on the About screen of both apps and in `ATTRIBUTION.md`; no deck data from either ships.
+- 17Lands public draft data (CC BY 4.0) and MTGJSON's preconstructed deck lists (MIT) tune the builder through developer-side scripts. Both are credited and thanked on the About screen and in `ATTRIBUTION.md`; no deck data from either ships.
 - Commander Spellbook's bulk file, made for third parties, is downloaded at most weekly; the apps carry each combo's cards, results, bracket tag, legality, and variant id. It is credited on the About screens and in `ATTRIBUTION.md`.
 
 ## Status
@@ -288,7 +286,7 @@ The version is in the root `package.json`. Ranked open items are in `docs/todo.m
 - Evaluation: `npm run eval`, `corpus:eval`, and the blind panel tooling.
 - iOS app: a Capacitor project around the web app with the bundled data pack and config, card data that updates itself, the share sheet, opened files, and haptics, on TestFlight.
 
-**Next**: the iOS checks on a real phone (`docs/ios.md`), the rest of the phone layout, then removing `apps/mobile`.
+**Next**: the iOS checks on a real phone (`docs/ios.md`), the rest of the phone layout.
 
 **Later**: retire the classic builder by building secondary styles in the grow builder, batch balanced mode, image download for offline use.
 

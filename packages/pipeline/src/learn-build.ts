@@ -7,7 +7,7 @@
 // - config/learned/plans.json: plan profiles per style and size.
 // - config/learned/tags.json: tag fit per style and tag pairs.
 // - data/learned.json: per-card plan fit, card pairs, and combos; copied
-//   into each app's public/data/.
+//   into the app's public/data/.
 //
 // Only the corpus's train split is learned from, so corpus:eval's test split
 // stays decks the builder never saw.
@@ -66,7 +66,7 @@ import { gunzipText, readTopLevel, SPELLBOOK_FILE, type SpellbookVariant } from 
 
 const LEARNED_DIR = path.join(ROOT, 'config', 'learned');
 const DATA_FILE = path.join(ROOT, 'data', 'learned.json');
-const APP_DATA_DIRS = ['apps/web/public/data', 'apps/mobile/public/data'];
+const APP_DATA_DIRS = ['apps/web/public/data'];
 const TRIBAL = 'tribal:';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

@@ -1,6 +1,6 @@
-// Class strings for the shared look, so both apps and packages/ui agree.
+// Class strings for the shared look, so the app and packages/ui agree.
 // Text sizes are in rem (the design's px / 16), so they follow the Text size
-// setting and, on the phone, the system text size.
+// setting and, in the iOS app, the system text size.
 
 export const ui = {
   primary:
@@ -45,18 +45,11 @@ export const ui = {
   error: 'rounded-md bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink',
 } as const;
 
+/** The card detail in a sheet (`CardDetail` with `variant` phone). */
 export const phone = {
   primary:
     'flex h-12 w-full items-center justify-center rounded-xl bg-ink text-[0.9375rem] font-semibold text-on-ink active:opacity-90 disabled:opacity-50',
   secondary:
     'flex h-12 w-full items-center justify-center rounded-xl border border-line-strong bg-surface text-[0.9375rem] text-ink active:bg-surface-2 disabled:opacity-50',
-  field:
-    'rounded-lg border border-line-strong bg-surface px-3 py-[0.5625rem] text-[0.875rem] text-ink placeholder:text-fg-3',
-  group: 'overflow-hidden rounded-[10px] border border-line bg-surface',
   groupLabel: 'px-1 pb-1.5 text-[0.6875rem] font-semibold tracking-[0.04em] text-fg-2 uppercase',
-  row: 'flex min-h-11 items-center gap-3 border-b-1 border-surface-2 px-4 py-2.5 last:border-b-0',
-  badge:
-    'inline-flex items-center rounded bg-surface-2 px-[0.4375rem] py-0.5 text-[0.6875rem] whitespace-nowrap text-fg-1',
-  note: 'text-[0.8125rem] text-fg-2',
-  error: 'rounded-lg bg-surface-2 px-3 py-2 text-[0.8125rem] text-ink',
 } as const;

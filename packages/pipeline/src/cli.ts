@@ -18,8 +18,8 @@ function arg(name: string, fallback: string): string {
   return v ?? fallback;
 }
 
-/** Vite serves public/ as-is, so each app gets a copy of the pack for local dev. */
-const APP_PUBLIC_DIRS = ['apps/web/public/data', 'apps/mobile/public/data'];
+/** Vite serves public/ as-is, so the app gets a copy of the pack for local dev. */
+const APP_PUBLIC_DIRS = ['apps/web/public/data'];
 
 async function main(): Promise<number> {
   const started = Date.now();

@@ -32,7 +32,7 @@ export interface DeckActions {
   merge(a: Deck, b: Deck): { deck: Deck } | { error: string };
 }
 
-/** Saved-deck actions shared by both apps. Confirmation is the caller's job. */
+/** Saved-deck actions. Confirmation is the caller's job. */
 export function useDeckActions(input: {
   index: CardIndex | undefined;
   config: BulkBrewConfig;
@@ -118,12 +118,4 @@ export function useDeckActions(input: {
     }),
     [index, config, pool.pool, pool.actions, decks, settings],
   );
-}
-
-/** What Disassemble will do, for its confirmation. */
-export function disassembleQuestion(deck: Deck): string {
-  const cards = deck.cards.reduce((n, c) => n + c.qty, 0);
-  return deck.committed
-    ? `This deletes "${deck.name}" and returns its ${cards} cards to your bulk list.`
-    : `This deletes "${deck.name}". Its cards are still in your bulk list.`;
 }

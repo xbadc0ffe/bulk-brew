@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { RARITIES, RARITY_LABELS, type Rarity } from '@bulk-brew/core';
-import { curveBuckets, type Viability } from '../data/analysis.ts';
+import { curveBuckets } from '../data/analysis.ts';
 
 export type Variant = 'desktop' | 'phone';
 
@@ -18,30 +18,25 @@ export function Segmented<T extends string | number>(props: {
   value: T | undefined;
   onChange(value: T): void;
   label: string;
-  variant?: Variant;
   /** Equal-width segments across the full width. */
   full?: boolean;
   /** The small form used inside settings rows. */
   compact?: boolean;
   disabled?: boolean;
 }) {
-  const { options, value, onChange, label, variant = 'desktop', full, compact, disabled } = props;
-  const phone = variant === 'phone';
-  const outer = phone ? 'rounded-lg' : 'rounded-md';
-  const seg = phone
-    ? 'flex-1 py-2 text-[0.8125rem]'
-    : `${TOUCH_HEIGHT} ${
-        compact
-          ? 'px-2.5 py-[3px] text-[0.75rem]'
-          : full
-            ? 'flex-1 py-2 text-[0.8125rem]'
-            : 'px-3 py-1.5 text-[0.78125rem]'
-      }`;
+  const { options, value, onChange, label, full, compact, disabled } = props;
+  const seg = `${TOUCH_HEIGHT} ${
+    compact
+      ? 'px-2.5 py-[3px] text-[0.75rem]'
+      : full
+        ? 'flex-1 py-2 text-[0.8125rem]'
+        : 'px-3 py-1.5 text-[0.78125rem]'
+  }`;
   return (
     <div
       role="group"
       aria-label={label}
-      className={`${full || phone ? 'flex w-full' : 'inline-flex'} overflow-hidden border border-line-strong ${outer}`}
+      className={`${full ? 'flex w-full' : 'inline-flex'} overflow-hidden rounded-md border border-line-strong`}
     >
       {options.map((o, i) => {
         const on = o.id === value;
@@ -69,19 +64,11 @@ export function Toggle(props: {
   checked: boolean;
   onChange(checked: boolean): void;
   label: string;
-  variant?: Variant;
   disabled?: boolean;
 }) {
-  const { checked, onChange, label, variant = 'desktop', disabled } = props;
-  const phone = variant === 'phone';
-  // The desktop switch overhangs its row by 4px top and bottom, so rows keep their height.
+  const { checked, onChange, label, disabled } = props;
+  // The switch overhangs its row by 4px top and bottom, so rows keep their height.
   // On a touch screen the button grows to 44px around the same track.
-  const button = phone
-    ? 'rounded-full'
-    : `-my-1 rounded-[13px] ${TOUCH_HEIGHT} pointer-coarse:my-0`;
-  const track = phone ? 'h-6 w-10 rounded-full' : 'h-[26px] w-[46px] rounded-[13px]';
-  const knob = phone ? 'size-5' : 'size-[22px]';
-  const shift = phone ? 'translate-x-4' : 'translate-x-5';
   return (
     <button
       type="button"
@@ -90,11 +77,13 @@ export function Toggle(props: {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`flex shrink-0 items-center ${button} disabled:opacity-50`}
+      className={`-my-1 flex shrink-0 items-center rounded-[13px] ${TOUCH_HEIGHT} pointer-coarse:my-0 disabled:opacity-50`}
     >
-      <span className={`relative ${track} ${checked ? 'bg-ink' : 'bg-line-strong'}`}>
+      <span
+        className={`relative h-[26px] w-[46px] rounded-[13px] ${checked ? 'bg-ink' : 'bg-line-strong'}`}
+      >
         <span
-          className={`absolute top-1/2 left-0.5 -translate-y-1/2 rounded-full bg-surface transition-transform ${knob} ${checked ? shift : ''}`}
+          className={`absolute top-1/2 left-0.5 size-[22px] -translate-y-1/2 rounded-full bg-surface transition-transform ${checked ? 'translate-x-5' : ''}`}
         />
       </span>
     </button>
@@ -150,22 +139,6 @@ export function Stepper(props: {
   );
 }
 
-/** The 8px state dot. Always pair it with a label. */
-export function ViabilityDot({ state }: { state: Viability }) {
-  const fill =
-    state === 'viable'
-      ? 'bg-ink'
-      : state === 'short' || state === 'near'
-        ? 'bg-fg-3'
-        : 'bg-surface';
-  return (
-    <span
-      aria-hidden
-      className={`inline-block size-2 shrink-0 rounded-full border border-fg-2 ${fill}`}
-    />
-  );
-}
-
 /**
  * Role coverage: label, track, and "have/want". Lays out as three cells of
  * the parent grid, so put several inside a RoleBars and the tracks line up.
@@ -201,48 +174,38 @@ export function RoleBars({ children }: { children: ReactNode }) {
   );
 }
 
-/** Mana curve bars. Desktop shows counts above the bars; phone is shorter and bare. */
+/** Mana curve bars with their counts above them. */
 export function CurveChart({
   curve,
-  variant = 'desktop',
-  height: wanted,
+  height = 72,
 }: {
   curve: number[];
-  variant?: Variant;
   /** Height of the bars and their counts, in design pixels; 72 by default. */
   height?: number;
 }) {
   const buckets = curveBuckets(curve);
   const max = Math.max(1, ...buckets);
-  const phone = variant === 'phone';
-  const height = wanted ?? (phone ? 44 : 72);
   const name = (i: number) => (i === 6 ? '6+' : String(i));
   const summary = buckets.map((n, i) => `${n} at ${name(i)}`).join(', ');
   return (
     <div role="img" aria-label={`Mana curve: ${summary}`} className="flex flex-col gap-1">
       {/* In rem, so the counts above the bars keep their room at any text size. */}
-      <div
-        className={`flex items-end ${phone ? 'gap-[5px]' : 'gap-1.5'}`}
-        style={{ height: `${height / 16}rem` }}
-      >
+      <div className="flex items-end gap-1.5" style={{ height: `${height / 16}rem` }}>
         {buckets.map((n, i) => (
           <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5">
-            {!phone && <span className="text-[0.65625rem] text-fg-1 tabular-nums">{n}</span>}
+            <span className="text-[0.65625rem] text-fg-1 tabular-nums">{n}</span>
             <div
               className="w-full rounded-t-[2px] bg-bar"
               style={{
-                height: `${Math.max(n > 0 ? 3 : 2, (n / max) * (height - (phone ? 0 : 16))) / 16}rem`,
+                height: `${Math.max(n > 0 ? 3 : 2, (n / max) * (height - 16)) / 16}rem`,
               }}
             />
           </div>
         ))}
       </div>
-      <div className={`flex ${phone ? 'gap-[5px]' : 'gap-1.5'}`}>
+      <div className="flex gap-1.5">
         {buckets.map((_, i) => (
-          <span
-            key={i}
-            className={`flex-1 text-center text-fg-2 ${phone ? 'text-[0.625rem]' : 'text-[0.65625rem]'}`}
-          >
+          <span key={i} className="flex-1 text-center text-[0.65625rem] text-fg-2">
             {name(i)}
           </span>
         ))}

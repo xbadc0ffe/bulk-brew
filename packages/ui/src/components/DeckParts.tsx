@@ -11,12 +11,12 @@ import {
   type PrintingHint,
 } from '@bulk-brew/core';
 import { CardImage } from './CardImage.tsx';
-import { CurveChart, RoleBar, RoleBars, type Variant } from './controls.tsx';
+import { CurveChart, RoleBar, RoleBars } from './controls.tsx';
 import { ColorBreakdown, CountColumns, TypeBreakdown } from './DeckStats.tsx';
 import { ManaCost } from '../ManaCost.tsx';
 import { archetypeInfo, deckGroups, nearestNote } from '../data/deckGroups.ts';
 import { deckColorShares, deckStyleRows, deckTypeCounts } from '../data/deckStats.ts';
-import { phone as phoneStyles, ui } from '../styles.ts';
+import { ui } from '../styles.ts';
 
 export interface DeckListProps {
   deck: Deck;
@@ -24,69 +24,14 @@ export interface DeckListProps {
   config: BulkBrewConfig;
   showArt?: boolean | undefined;
   onOpenCard?: ((cardId: string, printing?: PrintingHint | undefined) => void) | undefined;
-  variant?: Variant;
-  /** Desktop only: keep one column even when there is room for two. */
+  /** Keep one column even when there is room for two. */
   singleColumn?: boolean;
 }
 
-/** The decklist grouped by type. Desktop flows the groups into two columns. */
+/** The decklist grouped by type. A wide box flows the groups into two columns. */
 export function DeckList(props: DeckListProps) {
-  const { deck, index, config, showArt, onOpenCard, variant = 'desktop' } = props;
+  const { deck, index, config, showArt, onOpenCard } = props;
   const groups = useMemo(() => deckGroups(deck, index, config), [deck, index, config]);
-  const phone = variant === 'phone';
-
-  if (phone) {
-    return (
-      <div className="flex flex-col">
-        {groups.map((g) => (
-          <section key={g.label} aria-label={g.label}>
-            <h3 className="flex justify-between border-y border-line bg-surface-2 px-4 py-1.5 text-[0.8125rem] tracking-[0.04em] text-fg-2 uppercase">
-              <span>{g.label}</span>
-              <span className="tabular-nums">{g.count}</span>
-            </h3>
-            <ul>
-              {g.rows.map((r) => {
-                const open =
-                  r.card && onOpenCard ? () => onOpenCard(r.card!.id, r.printing) : undefined;
-                return (
-                  <li
-                    key={r.key}
-                    className="border-b-1 border-surface-2 bg-surface last:border-b-0"
-                  >
-                    <button
-                      type="button"
-                      data-card-id={r.card?.id}
-                      disabled={!open}
-                      onClick={open}
-                      className="flex min-h-10 w-full items-center gap-3 px-4 py-1.5 text-left"
-                    >
-                      <span className="w-[22px] shrink-0 font-mono text-[0.75rem] text-fg-1 tabular-nums">
-                        {r.qty}
-                      </span>
-                      {showArt && r.card && (
-                        <CardImage
-                          card={r.card}
-                          size="small"
-                          className="h-[30px] w-[22px] shrink-0 rounded-[2px] object-contain"
-                        />
-                      )}
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-[0.875rem]">{r.name}</span>
-                        {r.why && (
-                          <span className="truncate text-[0.6875rem] text-fg-2">{r.why}</span>
-                        )}
-                      </span>
-                      <ManaCost cost={r.card?.manaCost} size={15} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
-    );
-  }
 
   return (
     <div className="@container">
@@ -227,13 +172,11 @@ export function DeckExplanation({
   deck,
   config,
   index,
-  variant = 'desktop',
   detailed = false,
 }: {
   deck: Deck;
   config: BulkBrewConfig;
   index?: CardIndex | undefined;
-  variant?: Variant;
   detailed?: boolean;
 }) {
   const [notesOpen, setNotes] = useState(false);
@@ -255,19 +198,16 @@ export function DeckExplanation({
   const e = deck.explanation;
   // A role the deck size does not ask for (a target of 0) has nothing to show.
   const roles = e && roleCounts ? Object.entries(roleCounts).filter(([, c]) => c.want > 0) : [];
-  const phone = variant === 'phone';
   const info = archetypeInfo(config, deck.archetype);
-  const label = phone ? 'text-[0.6875rem] tracking-[0.04em] text-fg-2 uppercase' : ui.sectionLabel;
-  const small = phone ? 'text-[0.8125rem] text-fg-1' : 'text-[0.75rem] text-fg-1';
+  const label = ui.sectionLabel;
+  const small = 'text-[0.75rem] text-fg-1';
   // A style asked for that the bulk list could not support: say so before what was built.
   const nearest = nearestNote(config, deck);
   if (!e) {
     return (
-      <div className={`flex flex-col gap-1 ${phone ? 'text-[0.875rem]' : 'text-[0.8125rem]'}`}>
+      <div className="flex flex-col gap-1 text-[0.8125rem]">
         <h3 className={label}>Archetype</h3>
-        <span className={`font-semibold ${phone ? 'text-[1rem]' : 'text-[0.875rem]'}`}>
-          {info.label}
-        </span>
+        <span className="text-[0.875rem] font-semibold">{info.label}</span>
         <p className="leading-[1.5] text-fg-1">
           {info.description || 'This deck was saved without an explanation.'}
         </p>
@@ -275,19 +215,17 @@ export function DeckExplanation({
     );
   }
   return (
-    <div className={`flex flex-col gap-[18px] ${phone ? 'text-[0.875rem]' : 'text-[0.8125rem]'}`}>
+    <div className="flex flex-col gap-[18px] text-[0.8125rem]">
       <section className="flex flex-col gap-1">
         <h3 className={label}>Archetype</h3>
-        <span className={`font-semibold ${phone ? 'text-[1rem]' : 'text-[0.875rem]'}`}>
-          {info.label}
-        </span>
-        {nearest && <p className={phone ? phoneStyles.error : ui.error}>{nearest}</p>}
+        <span className="text-[0.875rem] font-semibold">{info.label}</span>
+        {nearest && <p className={ui.error}>{nearest}</p>}
         {info.description && <p className="leading-[1.5] text-fg-1">{info.description}</p>}
       </section>
       {shares && (
         <section className="flex flex-col gap-2">
           <h3 className={label}>Colors</h3>
-          <ColorBreakdown shares={shares} size={phone ? 84 : 96} />
+          <ColorBreakdown shares={shares} size={96} />
           <p className={small}>Share of the colored mana symbols in the spells&apos; costs.</p>
         </section>
       )}
@@ -299,7 +237,7 @@ export function DeckExplanation({
       )}
       <section className="flex flex-col gap-2">
         <h3 className={label}>Mana curve</h3>
-        <CurveChart curve={e.curve} variant={variant} />
+        <CurveChart curve={e.curve} />
         <p className={small}>
           {e.lands.count} lands: average cost {e.lands.averageMv.toFixed(1)},{' '}
           {e.lands.cheapManaSources} cheap mana source{e.lands.cheapManaSources === 1 ? '' : 's'}
@@ -363,7 +301,7 @@ export function DeckExplanation({
               type="button"
               aria-expanded={notes}
               onClick={() => setNotes((n) => !n)}
-              className={`self-start text-fg-2 underline underline-offset-2 hover:text-ink ${phone ? 'text-[0.8125rem]' : 'text-[0.75rem]'}`}
+              className="self-start text-[0.75rem] text-fg-2 underline underline-offset-2 hover:text-ink"
             >
               {notes ? 'Hide builder notes' : 'Show builder notes'}
             </button>

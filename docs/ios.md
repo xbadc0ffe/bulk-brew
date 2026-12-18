@@ -6,8 +6,6 @@ The next piece of work, ahead of the rest of `docs/todo.md`. It runs on the owne
 
 The web app (`apps/web`) running on the owner's iPhone as an installed app, wrapped by Capacitor. Same screens, same code: the phone layout below 768 px is the app (SPEC "Decisions"). It reaches the owner's phone through TestFlight.
 
-`apps/mobile` is an older separate phone app. Do not build on it. The icons it had are now in `apps/web/resources/`.
-
 ## Decisions
 
 Settled, so the session can start without asking:

@@ -1,8 +1,7 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PHONE_QUERY, useMediaQuery } from '../data/useMediaQuery.ts';
-import { phone, ui } from '../styles.ts';
-import type { Variant } from './controls.tsx';
+import { ui } from '../styles.ts';
 import { Sheet } from './Sheet.tsx';
 import { useModal } from './useModal.ts';
 
@@ -16,15 +15,11 @@ export interface ConfirmDialogProps {
   onCancel(): void;
   /** Which button has focus when the dialog opens; Cancel by default. */
   focus?: 'confirm' | 'cancel';
-  variant?: Variant;
 }
 
-/**
- * The web app on a phone asks in a sheet, as its other panels open; the
- * Mobile app (`variant` phone) keeps its centered box.
- */
-function useSheet(variant: Variant): boolean {
-  return useMediaQuery(PHONE_QUERY) && variant !== 'phone';
+/** On a phone a question asks in a sheet, as the other panels open; wider, in a centered box. */
+function useSheet(): boolean {
+  return useMediaQuery(PHONE_QUERY);
 }
 
 function Shell(props: {
@@ -33,11 +28,10 @@ function Shell(props: {
   message: ReactNode;
   cancelLabel: string;
   onBackdrop(): void;
-  isPhone: boolean;
   sheet: boolean;
   children: ReactNode;
 }) {
-  const { id, title, message, cancelLabel, onBackdrop, isPhone, sheet, children } = props;
+  const { id, title, message, cancelLabel, onBackdrop, sheet, children } = props;
   if (sheet)
     // The handle, the dimmed page, a drag down, and Back all cancel, after the sheet rolls down.
     return (
@@ -74,20 +68,10 @@ function Shell(props: {
         // A short window, such as a phone on its side, scrolls a box that does not fit.
         className="relative flex max-h-full w-full max-w-sm flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface p-5"
       >
-        <h2
-          id={`${id}-title`}
-          className={isPhone ? 'text-[1.0625rem] font-semibold' : 'text-[1rem] font-semibold'}
-        >
+        <h2 id={`${id}-title`} className="text-[1rem] font-semibold">
           {title}
         </h2>
-        <div
-          id={`${id}-message`}
-          className={
-            isPhone
-              ? 'text-[0.875rem] leading-[1.5] text-fg-1'
-              : 'text-[0.8125rem] leading-[1.5] text-fg-1'
-          }
-        >
+        <div id={`${id}-message`} className="text-[0.8125rem] leading-[1.5] text-fg-1">
           {message}
         </div>
         {children}
@@ -99,18 +83,17 @@ function Shell(props: {
 
 /** A modal question with two named answers. Escape and the backdrop cancel. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { open, title, message, confirmLabel, cancelLabel = 'Cancel', variant = 'desktop' } = props;
+  const { open, title, message, confirmLabel, cancelLabel = 'Cancel' } = props;
   const id = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const none = useRef<HTMLButtonElement>(null);
-  const sheet = useSheet(variant);
+  const sheet = useSheet();
   // A sheet keeps focus on its handle, as the other sheets do.
   const first = sheet ? none : props.focus === 'confirm' ? confirmRef : cancelRef;
   const cancel = useModal(open, props.onCancel, first);
 
   if (!open) return null;
-  const isPhone = variant === 'phone';
   return (
     <Shell
       id={id}
@@ -118,16 +101,13 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       message={message}
       cancelLabel={cancelLabel}
       onBackdrop={() => cancel.current()}
-      isPhone={isPhone}
       sheet={sheet}
     >
-      <div
-        className={isPhone || sheet ? 'mt-2 grid grid-cols-2 gap-2' : 'mt-2 flex justify-end gap-2'}
-      >
+      <div className={sheet ? 'mt-2 grid grid-cols-2 gap-2' : 'mt-2 flex justify-end gap-2'}>
         <button
           ref={cancelRef}
           type="button"
-          className={isPhone ? phone.secondary : sheet ? `${ui.secondary} w-full` : ui.secondary}
+          className={sheet ? `${ui.secondary} w-full` : ui.secondary}
           onClick={() => cancel.current()}
         >
           {cancelLabel}
@@ -135,7 +115,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         <button
           ref={confirmRef}
           type="button"
-          className={isPhone ? phone.primary : sheet ? `${ui.primary} w-full` : ui.primary}
+          className={sheet ? `${ui.primary} w-full` : ui.primary}
           onClick={props.onConfirm}
         >
           {confirmLabel}
@@ -174,16 +154,14 @@ export function ChoiceDialog(props: {
   onCancel(): void;
   /** Index of the answer that takes focus, such as a safe Cancel. */
   focus?: number;
-  variant?: Variant;
 }) {
-  const { open, title, message, choices, focus = 0, variant = 'desktop' } = props;
+  const { open, title, message, choices, focus = 0 } = props;
   const id = useId();
   const focusRef = useRef<HTMLButtonElement>(null);
   const none = useRef<HTMLButtonElement>(null);
-  const sheet = useSheet(variant);
+  const sheet = useSheet();
   const cancel = useModal(open, props.onCancel, sheet ? none : focusRef);
   if (!open) return null;
-  const isPhone = variant === 'phone';
   return (
     <Shell
       id={id}
@@ -191,7 +169,6 @@ export function ChoiceDialog(props: {
       message={message}
       cancelLabel="Cancel"
       onBackdrop={() => cancel.current()}
-      isPhone={isPhone}
       sheet={sheet}
     >
       <div className="mt-2 flex flex-col gap-2">
@@ -201,22 +178,10 @@ export function ChoiceDialog(props: {
             ref={i === focus ? focusRef : undefined}
             type="button"
             onClick={c.onSelect}
-            className={`flex w-full flex-col items-center justify-center rounded-lg px-4 hover:brightness-110 ${TONE[c.tone]} ${isPhone ? 'min-h-12 py-2' : 'min-h-11 py-2'}`}
+            className={`flex min-h-11 w-full flex-col items-center justify-center rounded-lg px-4 py-2 hover:brightness-110 ${TONE[c.tone]}`}
           >
-            <span
-              className={
-                isPhone ? 'text-[0.9375rem] font-semibold' : 'text-[0.875rem] font-semibold'
-              }
-            >
-              {c.label}
-            </span>
-            {c.detail && (
-              <span
-                className={isPhone ? 'text-[0.75rem] opacity-90' : 'text-[0.71875rem] opacity-90'}
-              >
-                {c.detail}
-              </span>
-            )}
+            <span className="text-[0.875rem] font-semibold">{c.label}</span>
+            {c.detail && <span className="text-[0.71875rem] opacity-90">{c.detail}</span>}
           </button>
         ))}
       </div>
