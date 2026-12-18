@@ -13,6 +13,13 @@ describe('validateConfig', () => {
     expect(validateConfig(c).some((p) => p.includes('unknown key "anyTag"'))).toBe(true);
   });
 
+  it('requires theme floors at every size, so no themed style falls back to the classic builder', () => {
+    expect(validateConfig(CONFIG)).toEqual([]);
+    const c = clone();
+    delete c.themeRules.styles['mill']!.minimums!['40'];
+    expect(validateConfig(c)).toEqual(['themeRules.styles.mill.minimums: give floors at 40 cards']);
+  });
+
   it('rejects a clause made only of exclusions', () => {
     const c = clone();
     c.roles.roles[0]!.match = [{ excludeTypeLine: ['Curse'] }];

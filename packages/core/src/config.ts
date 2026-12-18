@@ -8,6 +8,7 @@ import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
 import {
   checkThemeBulk,
   checkThemeRules,
+  THEME_SIZES,
   type ThemeBulkConfig,
   type ThemeRulesFile,
 } from './theme-rules.ts';
@@ -1378,8 +1379,17 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     c.themeRules.styles && typeof c.themeRules.styles === 'object'
       ? Object.keys(c.themeRules.styles)
       : [];
-  for (const id of themed)
-    if (!ruled.includes(id)) problems.push(`themeRules: no rules for the themed style "${id}"`);
+  for (const id of themed) {
+    if (!ruled.includes(id)) {
+      problems.push(`themeRules: no rules for the themed style "${id}"`);
+      continue;
+    }
+    // A size without floors would send the style to the classic builder, with no lacks phrase.
+    const minimums = c.themeRules.styles[id]?.minimums as Record<string, unknown> | undefined;
+    for (const size of THEME_SIZES)
+      if (minimums?.[String(size)] === undefined)
+        problems.push(`themeRules.styles.${id}.minimums: give floors at ${size} cards`);
+  }
   for (const id of ruled)
     if (!themed.includes(id))
       problems.push(`themeRules.styles.${id}: not a synergy archetype in archetypes.json`);
