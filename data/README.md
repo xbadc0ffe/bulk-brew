@@ -11,7 +11,9 @@
 | `spellbook/`    | Commander Spellbook's combo file from `npm run spellbook:fetch`.            | no     |
 | `review/`       | Panel pools (held out too), decks, packets, and keys; `docs/evaluation.md`. | no     |
 
-Published packs live as GitHub release assets tagged `data-YYYY-MM-DD`. A weekly workflow refreshes the raw files, rebuilds the pack, publishes it, commits the `manifest.json` bump, and redeploys the web app. `npm run data:pull` downloads the pinned pack and installs it under each app's `public/data/` for local development and for the deploy build.
+Published packs live as GitHub release assets tagged `data-YYYY-MM-DD`. A weekly workflow refreshes the raw files, rebuilds the pack, checks config against it with `npm run config:check`, publishes it, commits the `manifest.json` bump with a rebuilt `config/theme-bulk.json`, and redeploys the web app. `npm run data:pull` downloads the pinned pack and installs it under each app's `public/data/` for local development and for the deploy build.
+
+When that check fails, Scryfall renamed or dropped a tag that config names (in `config/`, `config/learned/tags.json` included), and the run stopped before publishing anything. Build the new pack locally (`npm run data:fetch`, `npm run data:build`), compare its tags with the old pack's, and fix the names until `npm run config:check` passes: bump the version of each edited config file, rerun `npm run theme:bulk`, and in `config/learned/tags.json` recompute `version`, which `learn:build` makes a hash of the content. Then push and run the workflow by hand at once: until it finishes, the site pairs the new config with the old pack.
 
 Scryfall asks that bulk files be fetched no more than once a day, so the fetch script skips files whose `updated_at` is unchanged.
 

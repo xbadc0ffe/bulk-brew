@@ -714,6 +714,10 @@ export function collectTagReferences(c: BulkBrewConfig): Set<string> {
       for (const t of [...(rule.anyTags ?? []), ...(rule.allTags ?? []), ...(rule.notTags ?? [])])
         out.add(t);
   for (const t of Object.keys(c.cardNeeds?.credits?.themeTags ?? {})) out.add(t);
+  // Learned weights and pairs too: a tag the pack renames would silently lose its weight.
+  for (const fit of Object.values(c.learned?.tags.fit ?? {}))
+    for (const t of Object.keys(fit)) out.add(t);
+  for (const [a, b] of c.learned?.tags.pairs ?? []) out.add(a).add(b);
   for (const t of [...DERIVED_TAGS, ...LAND_TAGS]) out.add(t);
   return out;
 }

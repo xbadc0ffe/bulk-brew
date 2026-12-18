@@ -35,7 +35,7 @@ The 20-card template's `halfCast` (`{ "turn": 10, "minChance": 0.3 }`) keeps out
 
 What the apps show of a theme comes from the rules for every deck the grow builder made: the scan's viable styles and pool counts, the commander list's leads (a payoff job the pool pays for) and supports, the Roles bars (each floor of the alternative the deck was built to, the commander counted once), the "Setup:" and "Payoff:" reasons, Replace's jobs, the key synergies, and the card detail's style tags. A classic deck keeps the `archetypes.json` matchers its builder counted. `display-tags.json` `styles` count a card through its theme rule job (at the deck's size in a deck view, else 60).
 
-Edit, then run `npm run config:check`: it validates shapes and cross-references, confirms every tag slug exists in the current data pack, and prints per-color match counts for each role, archetype, and display tag. `npm test` runs the shape and cross-reference validation too, but not the tag check, which needs the data pack.
+Edit, then run `npm run config:check`: it validates shapes and cross-references, confirms every tag slug (those in `learned/tags.json` included) exists in the current data pack, and prints per-color match counts for each role, archetype, and display tag. `npm test` runs the shape and cross-reference validation too, but not the tag check, which needs the data pack.
 
 Builder tiebreaks in `builder-weights.json` apply in list order after one fixed leading check: a card that fills a curve bucket still below its target beats one that does not. Card id breaks any remaining tie.
 

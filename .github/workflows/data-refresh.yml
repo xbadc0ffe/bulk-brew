@@ -1,7 +1,8 @@
 name: Refresh card data
 
-# Weekly: fetch Scryfall bulk data, rebuild the pack, publish it as a release,
-# pin it in data/manifest.json, rebuild the bulk baseline, and redeploy the web app.
+# Weekly: fetch Scryfall bulk data, rebuild the pack, check config against it,
+# publish it as a release, pin it in data/manifest.json, rebuild the bulk
+# baseline, and redeploy the web app.
 
 on:
   schedule:
@@ -28,6 +29,11 @@ jobs:
       - run: npm ci
       - run: npm run data:fetch
       - run: npm run data:build
+      # Scryfall renames and drops Tagger tags. config:check reads the pack just built
+      # in data/packs/ and exits 1 when config names a tag it lacks; failing here stops
+      # the run before anything is published, pinned, or committed.
+      - name: Check config against the new pack
+        run: npm run config:check
       - id: pack
         run: |
           echo "version=$(node -p "require('./data/packs/manifest.json').version")" >> "$GITHUB_OUTPUT"

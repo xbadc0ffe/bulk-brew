@@ -18,6 +18,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 - iOS: pick the bundle identifier with the owner (for example com.<name>.bulkbrew).
 - iOS: confirm IndexedDB persistence in the WebView, or move the key-value store to the Filesystem plugin (a new dependency; ask first).
 - iOS: check on the phone that external links open in Safari (Capacitor hands them to the system, per its source), and that the sheet's Back handling does no harm where there is no Back.
+- iOS: the app downloads new packs but bundles its config, so after a Scryfall tag rename (as in the 2026-12-14 pack) a build older than the config fix silently drops those cards; before using a download, check its tags against the bundled config (`collectTagReferences`) and keep the bundled pack when any are missing.
 - Remove `apps/mobile`, its scripts, and the `phone` variants in `packages/ui` that only it uses, once the iOS project wraps `apps/web`; then drop the Mobile app from `docs/DESIGN_BRIEF.md`, the README, and CLAUDE.md.
 - Storage: the app now asks for persistent storage after the first saved bulk list or deck (`packages/ui/src/storage/kv.ts`); Firefox asks the user once. Still open: suggest a backup when the browser refuses.
 

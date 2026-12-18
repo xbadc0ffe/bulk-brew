@@ -119,6 +119,14 @@ describe('validateConfig', () => {
     credited.cardNeeds.credits.themeTags['not-a-tag'] = '\\bx\\b';
     expect(collectTagReferences(credited).has('not-a-tag')).toBe(true);
   });
+
+  it('checks the tags the learned config weighs and pairs', () => {
+    const learned = clone(CONFIG);
+    learned.learned!.tags.fit['aristocrats'] = { 'fit-tag': 2 };
+    learned.learned!.tags.pairs.push(['pair-a', 'pair-b', 2]);
+    const refs = collectTagReferences(learned);
+    for (const t of ['fit-tag', 'pair-a', 'pair-b']) expect(refs.has(t)).toBe(true);
+  });
 });
 
 describe('validateSettings', () => {
