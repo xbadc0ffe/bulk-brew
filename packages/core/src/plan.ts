@@ -1,7 +1,6 @@
 // Plan choice with learned plans: which of the styles a pool can build it
 // should build. Each plan gets a score from how often real decks run it (the
-// prior, from config/learned/plans.json, and under a commander from the
-// plans its EDHREC decks run) and how much more of its theme the pool holds
+// prior, from config/learned/plans.json) and how much more of its theme the pool holds
 // than random bulk of the same colors would (the lift), so a theme made of
 // common cards does not win by default, and a pool that holds nothing
 // unusual builds a plain shape, as most real decks without a theme are.
@@ -18,7 +17,7 @@ import { colorClassOf, expectedThemeCopies, type ColorClass } from './colors.ts'
 import { baseSpellSlots, learnedAt, learnedSizeKey, learnedTheme } from './learned.ts';
 import { inTribe } from './matchers.ts';
 import type { CardIndex } from './pack.ts';
-import type { CardRecord, DeckSize } from './types.ts';
+import type { DeckSize } from './types.ts';
 
 /** The plan id of the plain shapes (Aggro, Midrange, Control) together. */
 const SHAPE_PLAN = 'shape';
@@ -83,21 +82,6 @@ function planPriors(config: BulkBrewConfig, size: DeckSize): Map<string, number>
   return out;
 }
 
-/** The commander's EDHREC plan shares, with the plain shapes summed as "shape". */
-function commanderPlans(
-  index: CardIndex,
-  commander: CardRecord | undefined,
-): Map<string, number> | undefined {
-  const fit = commander ? index.learned?.commanders.get(commander.id) : undefined;
-  if (!fit) return undefined;
-  const out = new Map<string, number>();
-  for (const [style, share] of Object.entries(fit.plans)) {
-    const key = SHAPE_IDS.includes(style) ? SHAPE_PLAN : style;
-    out.set(key, Math.min(1, (out.get(key) ?? 0) + share));
-  }
-  return out;
-}
-
 /** The key a plan's calibrated weight is stored under: tribes share one. */
 export function planGroup(style: string): string {
   return style.startsWith(TRIBAL) ? 'tribal' : style;
@@ -124,7 +108,6 @@ export function planScores(
   config: BulkBrewConfig,
   index: CardIndex,
   size: DeckSize,
-  commander: CardRecord | undefined,
   pull: ReadonlyMap<string, number>,
 ): PlanScore[] {
   const w = config.builderWeights.learned;
@@ -134,11 +117,7 @@ export function planScores(
     return [];
   const sw = forSize(w.plan, size);
   const priors = planPriors(config, size);
-  const fromCommander = commanderPlans(index, commander);
-  // A commander EDHREC does not cover gets the weights calibrated for that case.
-  const block = plans.sizes[learnedSizeKey(size)];
-  const bias =
-    (commander && !fromCommander ? block?.biasNoCommander : undefined) ?? block?.bias ?? {};
+  const bias = plans.sizes[learnedSizeKey(size)]?.bias ?? {};
   // A theme the calibration never saw gets the middle of the themes' weights, not zero.
   const themeWeights = Object.entries(bias)
     .filter(([k]) => !SHAPE_IDS.includes(k))
@@ -147,12 +126,9 @@ export function planScores(
   const unseen = themeWeights.length ? themeWeights[Math.floor(themeWeights.length / 2)]! : 0;
   const cardFit = (style: string) => index.learned?.fit.get(style);
   const minPrior = Math.min(...[...priors.values()].filter((v) => v > 0), 1) / 2;
-  const prior = (style: string) => {
-    let p = priors.get(planGroup(style)) ?? minPrior;
-    if (fromCommander)
-      p = (1 - w.commanderShare) * p + w.commanderShare * (fromCommander.get(style) ?? 0);
-    return Math.max(p, minPrior) * (1 + w.pullBoost * (pull.get(style) ?? 0));
-  };
+  const prior = (style: string) =>
+    Math.max(priors.get(planGroup(style)) ?? minPrior, minPrior) *
+    (1 + w.pullBoost * (pull.get(style) ?? 0));
   const classes: Partial<Record<ColorClass, number>> = {};
   for (const c of cands) {
     if (!c.facts.spell) continue;

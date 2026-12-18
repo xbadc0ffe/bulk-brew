@@ -3,8 +3,7 @@
 // builderWeights.learned.selection:
 //
 // - fit: how much more the plan's real decks play the card's tags (config
-//   learned tag fit) and the card itself (data/learned.json), plus at 100
-//   how much more the commander's EDHREC decks play it;
+//   learned tag fit) and the card itself (data/learned.json);
 // - pairs: how much more real decks hold the card's tags, and the card
 //   itself, together with the cards already chosen (learned tag pairs, draft
 //   card pairs), counted as the deck grows;
@@ -16,7 +15,7 @@
 import { forSize, type BulkBrewConfig } from './config.ts';
 import type { Candidate } from './candidates.ts';
 import type { CardIndex } from './pack.ts';
-import type { CardRecord, DeckSize } from './types.ts';
+import type { DeckSize } from './types.ts';
 
 interface ComboUse {
   /** Position in Selection.combos. */
@@ -24,7 +23,7 @@ interface ComboUse {
 }
 
 export interface Selection {
-  /** Static value per card id, in objective points per copy: plan fit and commander fit. */
+  /** Static value per card id, in objective points per copy: plan fit. */
   fit: Map<string, number>;
   /** Per card id, the keys it pairs with (as key numbers) and the weight of each pair. */
   links: Map<string, { at: Int32Array; w: Float64Array }>;
@@ -36,8 +35,6 @@ export interface Selection {
   combos: { pieces: number; points: number }[];
   /** Per card id, the combos it is a piece of. */
   comboOf: Map<string, ComboUse[]>;
-  /** Combo pieces the commander already provides, per combo. */
-  given: Map<number, number>;
   /** Objective points per unit of pair synergy per spell. */
   pairWeight: number;
   /** Multiplier on the hand-written synergy rules, kept for cards no data covers. */
@@ -56,24 +53,18 @@ export interface LearnedTally {
   fit: number;
   /** Combo points, each combo scored by the square of the share of its pieces in the deck. */
   combo: number;
-  /** Distinct pieces of each combo in the deck, commander included. */
+  /** Distinct pieces of each combo in the deck. */
   present: Map<number, number>;
 }
 
 export function emptyLearnedTally(sel: Selection): LearnedTally {
-  const present = new Map(sel.given);
-  let combo = 0;
-  for (const [at, n] of present) {
-    const c = sel.combos[at]!;
-    combo += c.points * (n / c.pieces) ** 2;
-  }
   return {
     provided: new Float64Array(sel.keyCount),
     cards: new Map(),
     syn: 0,
     fit: 0,
-    combo,
-    present,
+    combo: 0,
+    present: new Map(),
   };
 }
 
@@ -136,9 +127,9 @@ function addOneLearned(sel: Selection, t: LearnedTally, id: string, qty: 1 | -1)
 }
 
 /**
- * The learned selection for one build: the plan (a style id, a tribe as
- * "tribal:<Type>", or undefined for a plain shape), the candidates, and the
- * commander. Undefined when the builder is not set to use it.
+ * The learned selection for one build without a commander: the plan (a style
+ * id, a tribe as "tribal:<Type>", or undefined for a plain shape) and the
+ * candidates. Undefined when the builder is not set to use it.
  */
 export function selectionFor(
   config: BulkBrewConfig,
@@ -146,7 +137,6 @@ export function selectionFor(
   cands: readonly Candidate[],
   plan: string | undefined,
   size: DeckSize,
-  commander: CardRecord | undefined,
 ): Selection | undefined {
   const w = config.builderWeights.learned?.selection;
   const tags = config.learned?.tags;
@@ -156,10 +146,6 @@ export function selectionFor(
   // Tribes share one tag fit table, but each has its own card fit.
   const tagFit = plan ? tags.fit[plan.startsWith('tribal:') ? 'tribal' : plan] : undefined;
   const cardFit = plan ? data?.fit.get(plan) : undefined;
-  const cmdFit = commander ? data?.commanders.get(commander.id)?.cards : undefined;
-  // At 100 the commander's own EDHREC cards lead; without them, the tag-level data alone
-  // pulled decks off the shape of real Commander decks, so those builds skip it.
-  if (commander && !cmdFit) return undefined;
   // Tag pairs as partner lists, in log form.
   const partners = new Map<string, [string, number][]>();
   for (const [a, b, lift] of tags.pairs) {
@@ -200,8 +186,6 @@ export function selectionFor(
     }
     const own = cardFit?.get(card.id);
     if (own && own > 1) f += sw.fit * Math.log(own);
-    const cf = cmdFit?.get(card.id);
-    if (cf) f += sw.commander * cf;
     if (f) fit.set(card.id, f);
     const l: [string, number][] = [];
     for (const t of card.tags) for (const p of partners.get(t) ?? []) l.push(p);
@@ -217,35 +201,28 @@ export function selectionFor(
       Int32Array.from([...card.tags.map((t) => TAG + t), CARD + card.id].map(keyOf)),
     );
   }
-  // Combos every piece of which the pool (or the commander) holds, legal at this size.
+  // Combos every piece of which the pool holds, legal in Vintage (no commander: 60, 40, or 20 cards).
   const combos: Selection['combos'] = [];
   const comboOf = new Map<string, ComboUse[]>();
-  const given = new Map<number, number>();
   const brackets = config.builderWeights.combos.brackets;
-  const legalHere = (c: { commanderLegal: boolean; vintageLegal: boolean }) =>
-    size === 100 ? c.commanderLegal : c.vintageLegal;
   if (data && sw.combos > 0) {
     const seen = new Set<string>();
-    for (const id of [...inPool, ...(commander ? [commander.id] : [])].sort())
+    for (const id of [...inPool].sort())
       for (const combo of data.combosByCard.get(id) ?? []) {
-        if (seen.has(combo.id) || !legalHere(combo)) continue;
+        if (seen.has(combo.id) || !combo.vintageLegal) continue;
         seen.add(combo.id);
         const points = sw.combos * (brackets[combo.bracket] ?? 0);
         if (points <= 0) continue;
-        const ok = combo.cards.every((x) => inPool.has(x) || x === commander?.id);
-        if (!ok) continue;
-        // A piece that must be the commander only counts when it is.
-        if (combo.commander && combo.commander !== commander?.id) continue;
-        if (size !== 100 && combo.cards.length > 2 && !sw.largeCombos) continue;
+        if (!combo.cards.every((x) => inPool.has(x))) continue;
+        // A piece that must be the commander cannot be one here.
+        if (combo.commander) continue;
+        if (combo.cards.length > 2 && !sw.largeCombos) continue;
         const at = combos.length;
         combos.push({ pieces: combo.cards.length, points });
         for (const x of combo.cards) {
-          if (x === commander?.id) given.set(at, (given.get(at) ?? 0) + 1);
-          else {
-            let list = comboOf.get(x);
-            if (!list) comboOf.set(x, (list = []));
-            list.push({ at });
-          }
+          let list = comboOf.get(x);
+          if (!list) comboOf.set(x, (list = []));
+          list.push({ at });
         }
       }
   }
@@ -256,7 +233,6 @@ export function selectionFor(
     keyCount: keyAt.size,
     combos,
     comboOf,
-    given,
     pairWeight: sw.pairs,
     ruleWeight: sw.rules,
   };

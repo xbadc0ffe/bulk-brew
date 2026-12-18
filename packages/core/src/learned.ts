@@ -4,8 +4,8 @@
 // - Tag and style level (config/learned/*.json): plan profiles per style and
 //   size, and tag fit and tag pairs. Small, bundled with the config, and part
 //   of the config version.
-// - Card level (data/learned.json): per-card plan fit, commander plans and
-//   card fit, card pairs, and combos. Loaded beside the card data and
+// - Card level (data/learned.json): per-card plan fit, card pairs, and
+//   combos. Loaded beside the card data and
 //   attached to the card index. Optional: without it the builder falls back
 //   to the tag level, so a missing or broken file never breaks a build.
 //
@@ -22,8 +22,8 @@ export type Spread = [number, number, number];
 export interface LearnedPlan {
   /** Real decks behind the profile. */
   decks: number;
-  /** Decks that run the plan, decks that only meet the style, or EDHREC's theme decks. */
-  source: 'plan' | 'met' | 'edhrec';
+  /** Decks that run the plan, or decks that only meet the style. */
+  source: 'plan' | 'met';
   /** One spread per feature of the size (see LearnedPlanSize.features); null when unscored. */
   q: (Spread | null)[];
   /** Land count spread. */
@@ -46,8 +46,6 @@ export interface LearnedPlanSize {
    * often as real decks of the size run it (see plan.ts).
    */
   bias?: Record<string, number>;
-  /** At 100, the weights for a commander the EDHREC data does not cover. */
-  biasNoCommander?: Record<string, number>;
 }
 
 /** config/learned/plans.json */
@@ -81,14 +79,17 @@ export const LEARNED_SCHEMA = 1;
 export interface LearnedDataFile {
   schema: number;
   version: string;
-  /** Where the numbers came from: corpus data version, EDHREC fetch date, Spellbook timestamp. */
+  /** Where the numbers came from: corpus data version, Spellbook timestamp. */
   sources: Record<string, string>;
   /** Oracle ids the lists refer to by position. */
   ids: string[];
   /** Per style: [card, lift] for cards the data covers well. */
   fit: Record<string, [number, number][]>;
-  /** Per commander: [card, plan shares by style, [card, fit][]]. */
-  commanders: [number, Record<string, number>, [number, number][]][];
+  /**
+   * Always empty, and not read: app builds up to 26.0.60 refuse a file
+   * without the list, so it stays for them.
+   */
+  commanders: [];
   /** Card pairs real decks play together more often than chance: [card, card, lift]. */
   pairs: [number, number, number][];
   /**
@@ -114,13 +115,6 @@ export interface Combo {
   vintageLegal: boolean;
 }
 
-export interface CommanderFit {
-  /** Share of the commander's decks that run each style. */
-  plans: Record<string, number>;
-  /** How much more the commander's decks play a card than decks of its colors do. */
-  cards: Map<string, number>;
-}
-
 /** Card-level learned data in lookup form. */
 export class LearnedCards {
   /** The file as loaded, to hand to a worker. */
@@ -129,7 +123,6 @@ export class LearnedCards {
   readonly sources: Record<string, string>;
   /** Style -> card id -> lift. */
   readonly fit = new Map<string, Map<string, number>>();
-  readonly commanders = new Map<string, CommanderFit>();
   /** Card id -> partner id -> lift, both directions. */
   readonly pairs = new Map<string, Map<string, number>>();
   readonly combos: Combo[] = [];
@@ -146,8 +139,6 @@ export class LearnedCards {
       for (const [c, lift] of list) m.set(id(c), lift);
       this.fit.set(style, m);
     }
-    for (const [c, plans, cards] of file.commanders)
-      this.commanders.set(id(c), { plans, cards: new Map(cards.map(([x, v]) => [id(x), v])) });
     const pair = (a: string, b: string, v: number) => {
       let m = this.pairs.get(a);
       if (!m) this.pairs.set(a, (m = new Map()));
@@ -211,7 +202,7 @@ export function validateLearnedConfig(c: LearnedConfig, styleIds: Set<string>): 
     }
     const n = block.features.length;
     if (block.all.length !== n) problems.push(`${w}.all: needs one entry per feature`);
-    for (const [k, v] of Object.entries({ ...block.bias, ...block.biasNoCommander }))
+    for (const [k, v] of Object.entries(block.bias ?? {}))
       if (!isNum(v)) problems.push(`${w}.bias.${k}: must be a number`);
     for (const [style, p] of Object.entries(block.plans ?? {})) {
       if (!known(style)) problems.push(`${w}.plans.${style}: unknown style`);
@@ -276,8 +267,6 @@ function checkEntries(
   for (const [style, list] of Object.entries(file.fit ?? {}))
     if (!Array.isArray(list) || list.some(([c, v]) => !ok(c) || !isNum(v)))
       problems.push(`fit.${style}: bad entry`);
-  if (!Array.isArray(file.commanders) || file.commanders.some(([c]) => !ok(c)))
-    problems.push('commanders: bad entry');
   if (!Array.isArray(file.pairs) || file.pairs.some(([a, b, v]) => !ok(a) || !ok(b) || !isNum(v)))
     problems.push('pairs: bad entry');
   if (
@@ -291,8 +280,7 @@ function checkEntries(
 
 /**
  * The learned data a pool can use: only entries whose cards are all in
- * `keep` (a commander's plans and fit when the commander is), so a worker
- * that builds from one pool is not sent the whole file.
+ * `keep`, so a worker that builds from one pool is not sent the whole file.
  */
 export function trimLearned(file: LearnedDataFile, keep: ReadonlySet<string>): LearnedDataFile {
   const ids: string[] = [];
@@ -314,13 +302,7 @@ export function trimLearned(file: LearnedDataFile, keep: ReadonlySet<string>): L
     ...file,
     ids,
     fit,
-    commanders: file.commanders
-      .filter(([c]) => has(c))
-      .map(([c, plans, cards]) => [
-        at(c),
-        plans,
-        cards.filter(([x]) => has(x)).map(([x, v]) => [at(x), v]),
-      ]),
+    commanders: [],
     pairs: file.pairs.filter(([a, b]) => has(a) && has(b)).map(([a, b, v]) => [at(a), at(b), v]),
     combos: file.combos
       .filter(([, cards]) => cards.every(has))

@@ -1,12 +1,13 @@
-// Learn from real decks: turn the reference corpus, EDHREC's pages, and
-// Commander Spellbook's combos into the learned data the builder reads.
-// Developer-side only; everything it writes is aggregate, rounded numbers
-// keyed by oracle id, tag, or style, never a source's pages or deck lists.
+// Learn from real decks: turn the reference corpus (MTGJSON's preconstructed
+// decks and 17Lands draft decks) and Commander Spellbook's combos into the
+// learned data the builder reads. Developer-side only; everything it writes
+// is aggregate, rounded numbers keyed by oracle id, tag, or style, never a
+// source's deck lists.
 //
 // - config/learned/plans.json: plan profiles per style and size.
 // - config/learned/tags.json: tag fit per style and tag pairs.
-// - data/learned.json: per-card plan fit, commander plans and card fit, card
-//   pairs, and combos; copied into each app's public/data/.
+// - data/learned.json: per-card plan fit, card pairs, and combos; copied
+//   into each app's public/data/.
 //
 // Only the corpus's train split is learned from, so corpus:eval's test split
 // stays decks the builder never saw.
@@ -52,7 +53,6 @@ import {
   splitOf,
   type CorpusDeck,
 } from './corpus.ts';
-import { EDHREC_DIR, edhrecSlug, readPage, type EdhrecPage } from './edhrec.ts';
 import {
   bulkThemeShares,
   featureNames,
@@ -62,93 +62,12 @@ import {
   SHAPE,
   type DeckPlan,
 } from './plans.ts';
-import { readJsonl } from './read.ts';
 import { gunzipText, readTopLevel, SPELLBOOK_FILE, type SpellbookVariant } from './spellbook.ts';
 
 const LEARNED_DIR = path.join(ROOT, 'config', 'learned');
 const DATA_FILE = path.join(ROOT, 'data', 'learned.json');
 const APP_DATA_DIRS = ['apps/web/public/data', 'apps/mobile/public/data'];
 const TRIBAL = 'tribal:';
-
-/**
- * EDHREC theme pages and their style ids. Several themes can feed one
- * style; tribes map to "tribal:<Type>". Themes not listed are not learned.
- */
-export const EDHREC_THEMES: Record<string, string> = {
-  tokens: 'tokens',
-  'go-wide': 'tokens',
-  populate: 'tokens',
-  'plus-1-plus-1-counters': 'counters',
-  'counters-matter': 'counters',
-  proliferate: 'counters',
-  aristocrats: 'aristocrats',
-  sacrifice: 'aristocrats',
-  reanimator: 'graveyard',
-  graveyard: 'graveyard',
-  'self-mill': 'graveyard',
-  dredge: 'graveyard',
-  spellslinger: 'spells',
-  prowess: 'spells',
-  storm: 'spells',
-  'spell-copy': 'spells',
-  lifegain: 'lifegain',
-  artifacts: 'artifacts',
-  affinity: 'artifacts',
-  voltron: 'auras',
-  equipment: 'auras',
-  auras: 'auras',
-  flying: 'flyers',
-  unblockable: 'flyers',
-  burn: 'burn',
-  pingers: 'burn',
-  landfall: 'landfall',
-  'lands-matter': 'landfall',
-  mill: 'mill',
-  enchantress: 'enchantments',
-  ramp: 'bigCreatures',
-  'big-mana': 'bigCreatures',
-  stompy: 'bigCreatures',
-  'group-hug': 'groupHug',
-  'forced-combat': 'goad',
-  energy: 'energy',
-  aggro: 'aggro',
-  midrange: 'midrange',
-  control: 'control',
-  angels: 'tribal:Angel',
-  assassins: 'tribal:Assassin',
-  birds: 'tribal:Bird',
-  cats: 'tribal:Cat',
-  demons: 'tribal:Demon',
-  dinosaurs: 'tribal:Dinosaur',
-  dragons: 'tribal:Dragon',
-  dwarves: 'tribal:Dwarf',
-  eldrazi: 'tribal:Eldrazi',
-  elementals: 'tribal:Elemental',
-  elves: 'tribal:Elf',
-  faeries: 'tribal:Faerie',
-  goblins: 'tribal:Goblin',
-  horrors: 'tribal:Horror',
-  humans: 'tribal:Human',
-  hydras: 'tribal:Hydra',
-  insects: 'tribal:Insect',
-  knights: 'tribal:Knight',
-  merfolk: 'tribal:Merfolk',
-  ninjas: 'tribal:Ninja',
-  phyrexians: 'tribal:Phyrexian',
-  pirates: 'tribal:Pirate',
-  rats: 'tribal:Rat',
-  rogues: 'tribal:Rogue',
-  shapeshifters: 'tribal:Shapeshifter',
-  slivers: 'tribal:Sliver',
-  soldiers: 'tribal:Soldier',
-  spiders: 'tribal:Spider',
-  spirits: 'tribal:Spirit',
-  squirrels: 'tribal:Squirrel',
-  vampires: 'tribal:Vampire',
-  warriors: 'tribal:Warrior',
-  wizards: 'tribal:Wizard',
-  zombies: 'tribal:Zombie',
-};
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -162,7 +81,7 @@ const IGNORED_TAG = /^(meme|deprecated-|interrupt$|cycle-|reprint|french-vanilla
 const smoothLift = (share: number, base: number) => (share + SMOOTH) / (base + SMOOTH);
 /** Tags that only say which color a card is; pairs of them are colors, not synergy. */
 const COLOR_TAG = /-effect$/;
-/** A card's fit to a plan is capped here, from either source. */
+/** A card's fit to a plan is capped here. */
 const MAX_FIT = 4;
 /** Pseudo-decks a card's rate in a plan's decks is shrunk with, toward its rate everywhere. */
 const PSEUDO_DECKS = 8;
@@ -351,44 +270,6 @@ async function main(): Promise<number> {
   }
   log('corpus tag fit done');
 
-  // EDHREC theme pages at 100: tags of a theme's cards, weighted by inclusion, against Commander decks in general.
-  const printToOracle = await printingMap(index);
-  const oracleOf = (id: string, name: string) =>
-    printToOracle.get(id) ?? index.find(name)?.id ?? undefined;
-  const themeCards = new Map<string, Map<string, { incl: number; lift: number; decks: number }>>();
-  const commanderAll = allShares.get(100)!;
-  for (const [slug, style] of Object.entries(EDHREC_THEMES)) {
-    const page = readPage<EdhrecPage>(`tags/${slug}`);
-    if (!page) continue;
-    const cards = themeCards.get(style) ?? new Map();
-    themeCards.set(style, cards);
-    const tagW = new Map<string, number>();
-    let total = 0;
-    for (const list of page.container.json_dict.cardlists) {
-      if (/commanders/i.test(list.header)) continue;
-      for (const v of list.cardviews) {
-        const id = oracleOf(v.id, v.name);
-        const card = id ? index.get(id) : undefined;
-        if (!card || !v.potential_decks || !v.num_decks) continue;
-        if (!factsFor(index, config, card).spell) continue;
-        const incl = v.num_decks / v.potential_decks;
-        const prev = cards.get(card.id);
-        if (!prev || prev.lift < (v.lift ?? 1))
-          cards.set(card.id, { incl, lift: v.lift ?? 1, decks: v.num_decks });
-        total += incl;
-        for (const t of card.tags) tagW.set(t, (tagW.get(t) ?? 0) + incl);
-      }
-    }
-    if (style.startsWith(TRIBAL) || ['aggro', 'midrange', 'control'].includes(style)) continue;
-    for (const [tag, w] of tagW) {
-      const share = w / Math.max(1, total);
-      const base = commanderAll.get(tag) ?? 0;
-      if (share < 0.03 || IGNORED_TAG.test(tag)) continue;
-      const lift = smoothLift(share, base);
-      if (lift >= 1.3) addFit(style, tag, lift, 50);
-    }
-  }
-  log('EDHREC theme pages read');
   const tags: LearnedTagsConfig = { version: '', fit: {}, pairs: [] };
   for (const [style, m] of [...fitSum.entries()].sort()) {
     const list = [...m.entries()]
@@ -475,7 +356,7 @@ async function main(): Promise<number> {
     .slice(0, 1500);
   log(`tag pairs: ${tags.pairs.length}`);
 
-  // ---- 4. Card level: plan fit, commanders, card pairs, combos.
+  // ---- 4. Card level: plan fit, card pairs, combos.
   const ids: string[] = [];
   const idx = new Map<string, number>();
   const ref = (id: string) => {
@@ -488,16 +369,13 @@ async function main(): Promise<number> {
     return i;
   };
 
-  // Plan fit from EDHREC theme pages (lift over decks of the card's colors) and the corpus.
+  // Plan fit from the corpus.
   const cardFit = new Map<string, Map<string, number>>();
   const setFit = (style: string, id: string, lift: number) => {
     let m = cardFit.get(style);
     if (!m) cardFit.set(style, (m = new Map()));
     m.set(id, Math.max(m.get(id) ?? 0, lift));
   };
-  for (const [style, cards] of themeCards)
-    for (const [id, c] of cards)
-      if (c.decks >= 100 && c.lift >= 1.3) setFit(style, id, Math.min(MAX_FIT, c.lift));
   // Corpus lift, shrunk toward no lift with pseudo-decks so a card seen only in a rare
   // style's few decks does not read as a perfect fit, and at 40 within one set, so a
   // set's main archetype does not lift every card printed in it.
@@ -546,48 +424,6 @@ async function main(): Promise<number> {
   }
   log('card plan fit done');
 
-  // Commanders: the plans their decks run and the 30 cards they play most beyond decks of their colors.
-  const commanders: LearnedDataFile['commanders'] = [];
-  const seenCommanders = new Set<string>();
-  const wantedCommanders = index.pack.cards
-    .filter((c) => c.identity.length > 0 && !c.commanderLegality)
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
-  for (const card of wantedCommanders) {
-    const page = readPage<EdhrecPage>(`commanders/${edhrecSlug(card.name)}`);
-    if (!page || seenCommanders.has(card.id)) continue;
-    const head = page.container.json_dict.card;
-    if (!head?.num_decks || (head.name && edhrecSlug(head.name) !== edhrecSlug(card.name)))
-      continue;
-    seenCommanders.add(card.id);
-    const shares: Record<string, number> = {};
-    for (const t of page.panels?.taglinks ?? []) {
-      const style = EDHREC_THEMES[t.slug];
-      if (!style) continue;
-      shares[style] = Math.min(1, (shares[style] ?? 0) + t.count / head.num_decks);
-    }
-    const plansOut = Object.fromEntries(
-      Object.entries(shares)
-        .filter(([, v]) => v >= 0.03)
-        .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-        .map(([k, v]) => [k, r2(v)]),
-    );
-    const fitList: [number, number][] = [];
-    const seen = new Set<string>();
-    const views = page.container.json_dict.cardlists.flatMap((l) => l.cardviews);
-    views.sort((a, b) => (b.synergy ?? 0) - (a.synergy ?? 0) || (a.id < b.id ? -1 : 1));
-    for (const v of views) {
-      if ((v.synergy ?? 0) < 0.1 || fitList.length >= 30) break;
-      const id = oracleOf(v.id, v.name);
-      const c = id ? index.get(id) : undefined;
-      if (!c || seen.has(c.id) || !factsFor(index, config, c).spell) continue;
-      seen.add(c.id);
-      // Kept coarse (steps of 0.05): a derived fit, not EDHREC's numbers.
-      fitList.push([ref(c.id), Math.round(v.synergy! * 20) / 20]);
-    }
-    commanders.push([ref(card.id), plansOut, fitList]);
-  }
-  log(`commanders: ${commanders.length}`);
-
   // Card pairs from draft decks of one set and color pair, so a shared color is not mistaken for synergy.
   const pairs = draftPairs(bySize.get(40)!, index, config).map(
     ([a, b, v]) => [ref(a), ref(b), v] as [number, number, number],
@@ -634,7 +470,6 @@ async function main(): Promise<number> {
     combos.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   }
   log(`combos: ${combos.length}`);
-  if (existsSync(path.join(EDHREC_DIR, 'index.json'))) sources.edhrec = latestFetch();
 
   // ---- Write, with versions that change only when the content does.
   const dataFile: LearnedDataFile = {
@@ -643,7 +478,8 @@ async function main(): Promise<number> {
     sources,
     ids,
     fit,
-    commanders,
+    // Not read by this core; app builds up to 26.0.60 refuse a file without the list.
+    commanders: [],
     pairs,
     combos,
     results,
@@ -671,27 +507,9 @@ async function main(): Promise<number> {
         .map((d) => d.id),
     );
     const decks = labeled.filter((l) => size !== 40 || evalDecks.has(l.deck.id)).map((l) => l.deck);
-    // At 100, the weights for commanders the EDHREC data covers are fitted on those alone.
-    const covered =
-      size === 100
-        ? decks.filter((d) => index.learned!.commanders.has(d.commander?.[0] ?? ''))
-        : decks;
-    const cases = calibrationCases(covered, size, index, withLearned, yard, bulk, source, settings);
+    const cases = calibrationCases(decks, size, index, withLearned, yard, bulk, source, settings);
     const fit = calibrate(cases);
     plans.sizes[String(size) as '100']!.bias = fit.bias;
-    if (size === 100) {
-      // Commanders EDHREC does not cover get weights fitted with the commander data hidden.
-      const full: LearnedCards | undefined = index.learned;
-      index.learned = new LearnedCards({ ...dataFile, commanders: [] });
-      const bare = calibrate(
-        calibrationCases(decks, size, index, withLearned, yard, bulk, source, settings),
-      );
-      index.learned = full;
-      plans.sizes['100']!.biasNoCommander = bare.bias;
-      log(
-        `100 without commander data: ${Math.round(bare.themedHit * 100)}% of themed decks get their plan, ${bare.over.toFixed(1)} builds over the limits`,
-      );
-    }
     log(
       `${size}: plan choice calibrated on ${cases.length} pools, ${Math.round(fit.themedHit * 100)}% of themed decks get their plan, ${fit.over.toFixed(1)} builds over the style-mix limits`,
     );
@@ -727,22 +545,6 @@ async function main(): Promise<number> {
 /** A deterministic sample of decks. */
 function sampleOf<T extends { deck: CorpusDeck }>(list: readonly T[], n: number): T[] {
   return [...list].sort((a, b) => hash32(`s:${a.deck.id}`) - hash32(`s:${b.deck.id}`)).slice(0, n);
-}
-
-/** Scryfall printing id to oracle id, from default_cards. */
-async function printingMap(index: CardIndex): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  const file = path.join(ROOT, 'data', 'raw', 'default_cards.jsonl.gz');
-  if (!existsSync(file)) return out;
-  for await (const p of readJsonl<{
-    id: string;
-    oracle_id?: string;
-    card_faces?: { oracle_id?: string }[];
-  }>(file)) {
-    const oid = p.oracle_id ?? p.card_faces?.[0]?.oracle_id;
-    if (oid && index.get(oid)) out.set(p.id, oid);
-  }
-  return out;
 }
 
 /**
@@ -835,15 +637,6 @@ function tagOverlap(
     out.set(k, n / Math.max(1, Math.min(count.get(a) ?? 0, count.get(b) ?? 0)));
   }
   return out;
-}
-
-function latestFetch(): string {
-  const idxFile = JSON.parse(readFileSync(path.join(EDHREC_DIR, 'index.json'), 'utf8')) as Record<
-    string,
-    { at: number }
-  >;
-  const at = Math.max(...Object.values(idxFile).map((e) => e.at));
-  return new Date(at).toISOString().slice(0, 10);
 }
 
 /** A short hash of the content without its version, so an unchanged learn keeps its version. */

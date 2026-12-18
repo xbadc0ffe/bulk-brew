@@ -443,13 +443,7 @@ function main(): number {
     readFileSync(path.join(ROOT, 'config', 'settings.defaults.json'), 'utf8'),
   ) as Settings;
   const corpus = loadCorpus();
-  // The test split's commanders get no EDHREC commander data, so test decks stay unseen.
-  const heldOut = new Set(
-    corpus.decks
-      .filter((d) => d.size === 100 && splitOf(d.id) === 'test')
-      .flatMap((d) => d.commander ?? []),
-  );
-  const learnedVersion = attachLearned(index, heldOut);
+  const learnedVersion = attachLearned(index);
   const source = noiseSource(index);
   const yard = config;
   const bulk = bulkThemeShares(index, yard, source);

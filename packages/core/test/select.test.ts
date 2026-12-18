@@ -41,7 +41,6 @@ const SEL: Selection = {
     ['a', [{ at: 0 }]],
     ['c', [{ at: 0 }]],
   ]),
-  given: new Map(),
   pairWeight: 1,
   ruleWeight: 0.25,
 };

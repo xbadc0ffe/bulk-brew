@@ -428,7 +428,7 @@ export interface BuilderWeightsConfig {
       /** Plan score points per deck score point when best fit compares the plans it built. */
       deckScoreWeight: number;
     }>;
-    /** Weight of the commander's EDHREC plan shares against the size's real decks. */
+    /** Not read: the per-commander data it weighed is gone. Kept so the config format stays. */
     commanderShare: number;
     /** A style the commander's own text rewards gets its prior raised by this times its pull. */
     pullBoost: number;
@@ -436,11 +436,13 @@ export interface BuilderWeightsConfig {
     candidates: number;
     /**
      * Learned card selection per size, in objective points (see select.ts):
-     * fit per log of a card's tag and card lift for the plan, commander per
-     * point of EDHREC commander fit, pairs per log lift of pairs per spell,
-     * cardPair scales draft card pairs against tag pairs, combos per complete
-     * combo at bracket weight 1, largeCombos lets three-card combos count at
-     * 60, 40, and 20, rules scales the hand-written synergy rules.
+     * fit per log of a card's tag and card lift for the plan, pairs per log
+     * lift of pairs per spell, cardPair scales draft card pairs against tag
+     * pairs, combos per complete combo at bracket weight 1, largeCombos lets
+     * three-card combos count at 60, 40, and 20, rules scales the
+     * hand-written synergy rules. Commander builds skip learned selection, so
+     * the 100 row and `commander` (the per-commander data it weighed is gone)
+     * are not read; both stay so the config format stays.
      */
     selection?: PerSize<{
       fit: number;

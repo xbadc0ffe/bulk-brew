@@ -15,7 +15,7 @@ const FILE: LearnedDataFile = {
   sources: { corpus: '2026-11-03.s2' },
   ids: ['a', 'b', 'c'],
   fit: { tokens: [[0, 2.5]] },
-  commanders: [[2, { tokens: 0.4 }, [[0, 0.3]]]],
+  commanders: [],
   pairs: [[0, 1, 1.8]],
   combos: [['1-2', [0, 1], -1, [13], 'C', 3]],
   results: { '13': 'Infinite damage' },
@@ -48,17 +48,23 @@ const LEARNED: LearnedConfig = {
 };
 
 describe('learned card data', () => {
-  it('reads plan fit, commanders, pairs both ways, and combos', () => {
+  it('reads plan fit, pairs both ways, and combos', () => {
     const { data, problems } = parseLearnedData(JSON.stringify(FILE));
     expect(problems).toEqual([]);
     expect(data!.version).toBe('abc');
     expect(data!.fit.get('tokens')!.get('a')).toBe(2.5);
-    expect(data!.commanders.get('c')!.plans.tokens).toBe(0.4);
-    expect(data!.commanders.get('c')!.cards.get('a')).toBe(0.3);
     expect(data!.pairs.get('b')!.get('a')).toBe(1.8);
     const combo = data!.combosByCard.get('b')![0]!;
     expect(combo).toMatchObject({ id: '1-2', cards: ['a', 'b'], results: ['Infinite damage'] });
     expect(combo.commanderLegal && combo.vintageLegal).toBe(true);
+  });
+
+  it('loads an older file that still lists commanders, and ignores them', () => {
+    const old = { ...FILE, commanders: [[2, { tokens: 0.4 }, [[0, 0.3]]]] };
+    const { data, problems } = parseLearnedData(JSON.stringify(old));
+    expect(problems).toEqual([]);
+    expect(data!.fit.get('tokens')!.get('a')).toBe(2.5);
+    expect(trimLearned(data!.file, new Set(['a', 'c'])).commanders).toEqual([]);
   });
 
   it('refuses a file with bad card references, another schema, or broken JSON', () => {
@@ -75,10 +81,10 @@ describe('learned card data', () => {
 describe('trimLearned', () => {
   it('keeps only what a pool of the given cards can use', () => {
     const t = trimLearned(FILE, new Set(['a', 'c']));
-    expect(t.ids).toEqual(['a', 'c']);
+    expect(t.ids).toEqual(['a']);
     expect(t.pairs).toEqual([]);
     expect(t.combos).toEqual([]);
-    expect(t.commanders).toEqual([[1, { tokens: 0.4 }, [[0, 0.3]]]]);
+    expect(t.commanders).toEqual([]);
     expect(parseLearnedData(JSON.stringify(t)).problems).toEqual([]);
   });
 });

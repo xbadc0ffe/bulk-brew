@@ -1421,16 +1421,18 @@ function contextFor(
     },
     theme,
     profile: planShapeOf(archetype, config, size),
-    selection: learnedAt(config, size)
-      ? selectionFor(
-          config,
-          index,
-          spells,
-          archetype.kind === 'synergy' ? archetype.id : undefined,
-          size,
-          commander,
-        )
-      : undefined,
+    // Not under a commander: there the tag-level data alone pulled decks off the shape of
+    // real Commander decks.
+    selection:
+      learnedAt(config, size) && !commander
+        ? selectionFor(
+            config,
+            index,
+            spells,
+            archetype.kind === 'synergy' ? archetype.id : undefined,
+            size,
+          )
+        : undefined,
   };
   return ctx;
 }
@@ -1800,7 +1802,6 @@ export function buildClassic(
           config,
           index,
           size,
-          commander,
           pull,
         )
       : [];

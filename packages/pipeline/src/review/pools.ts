@@ -26,7 +26,6 @@ import {
 import { PACK_FILE } from '../build.ts';
 import { loadConfigDir } from '../check-config.ts';
 import { arg, flag, hash32, median, noisePool, noiseSource, ROOT } from '../corpus.ts';
-import { readPage, type EdhrecPage } from '../edhrec.ts';
 
 export type PoolKind = 'plain' | 'theme' | 'tribe' | 'public' | 'owner';
 export const KINDS: readonly PoolKind[] = ['plain', 'theme', 'tribe', 'public', 'owner'];
@@ -83,31 +82,6 @@ export function themeBases(k: number, perStyle: number, plain: number, rotate: b
 }
 
 const RARITIES: readonly Rarity[] = ['common', 'uncommon', 'rare', 'mythic'];
-
-/**
- * EDHREC theme pages per themed style: the synergy entries of EDHREC_THEMES
- * in learn-build.ts, copied because that file runs when imported. Tappers has
- * no page there, so its pools use the matchers alone.
- */
-export const EDHREC_PAGES: Record<string, readonly string[]> = {
-  tokens: ['tokens', 'go-wide', 'populate'],
-  counters: ['plus-1-plus-1-counters', 'counters-matter', 'proliferate'],
-  aristocrats: ['aristocrats', 'sacrifice'],
-  graveyard: ['reanimator', 'graveyard', 'self-mill', 'dredge'],
-  spells: ['spellslinger', 'prowess', 'storm', 'spell-copy'],
-  lifegain: ['lifegain'],
-  artifacts: ['artifacts', 'affinity'],
-  auras: ['voltron', 'equipment', 'auras'],
-  flyers: ['flying', 'unblockable'],
-  burn: ['burn', 'pingers'],
-  landfall: ['landfall', 'lands-matter'],
-  mill: ['mill'],
-  enchantments: ['enchantress'],
-  bigCreatures: ['ramp', 'big-mana', 'stompy'],
-  groupHug: ['group-hug'],
-  goad: ['forced-combat'],
-  energy: ['energy'],
-};
 
 export const twoDigits = (n: number): string => String(n).padStart(2, '0');
 export const plainSeed = (n: number): number => hash32(poolNames().plainSeedText(n));
@@ -378,73 +352,26 @@ export function formatPool(pool: PoolFile): string {
 export interface ThemeStats {
   /** Cards the style's enabler or payoff matchers accept. */
   matchers: number;
-  /** EDHREC pages read for the style. */
-  pages: string[];
-  /** Cards from those pages that can be drawn. */
-  edhrec: number;
-  /** Of those, cards the matchers do not accept. */
-  edhrecAdded: number;
-  /** EDHREC names that matched no card in the pack. */
-  edhrecUnknown: number;
-  /** The union, by rarity. */
+  /** Those cards, by rarity. */
   byRarity: Record<Rarity, number>;
   candidates: number;
   /** Copies of candidate cards already in the plain base of each of the style's pools. */
   baseCopies: number[];
 }
 
-/**
- * Spells on a style's EDHREC theme pages that a bulk box can hold. Commander
- * lists are skipped, and so are cards with no positive synergy: those are
- * format staples such as Sol Ring, not theme cards.
- */
-function edhrecCards(
-  style: string,
-  index: CardIndex,
-  config: BulkBrewConfig,
-  drawable: ReadonlySet<string>,
-): { pages: string[]; ids: Set<string>; unknown: number } {
-  const pages: string[] = [];
-  const ids = new Set<string>();
-  const unknown = new Set<string>();
-  for (const slug of EDHREC_PAGES[style] ?? []) {
-    const page = readPage<EdhrecPage>(`tags/${slug}`);
-    if (!page) continue;
-    pages.push(slug);
-    for (const list of page.container.json_dict.cardlists) {
-      if (/commanders/i.test(list.header)) continue;
-      for (const v of list.cardviews) {
-        if (!(typeof v.synergy === 'number' && v.synergy > 0)) continue;
-        const card = index.find(v.name);
-        if (!card) unknown.add(v.name);
-        else if (drawable.has(card.id) && factsFor(index, config, card).spell) ids.add(card.id);
-      }
-    }
-  }
-  return { pages, ids, unknown: unknown.size };
-}
-
-/**
- * A style's theme cards: spells its enabler or payoff matchers accept (the
- * facts scan.ts counts), plus the spells on its EDHREC theme pages.
- */
+/** A style's theme cards: spells its enabler or payoff matchers accept (the facts scan.ts counts). */
 function themeCandidates(
   style: string,
   source: Map<Rarity, CardRecord[]>,
   index: CardIndex,
   config: BulkBrewConfig,
 ): { ids: Set<string>; stats: ThemeStats } {
-  const drawable = new Set<string>();
-  const matched = new Set<string>();
+  const ids = new Set<string>();
   for (const list of source.values())
     for (const card of list) {
-      drawable.add(card.id);
       const f = factsFor(index, config, card);
-      if (f.spell && (f.enablerOf.includes(style) || f.payoffOf.includes(style)))
-        matched.add(card.id);
+      if (f.spell && (f.enablerOf.includes(style) || f.payoffOf.includes(style))) ids.add(card.id);
     }
-  const edh = edhrecCards(style, index, config, drawable);
-  const ids = new Set([...matched, ...edh.ids]);
   const restricted = restrictSource(source, ids);
   const byRarity = Object.fromEntries(
     RARITIES.map((r) => [r, restricted.get(r)!.length]),
@@ -452,11 +379,7 @@ function themeCandidates(
   return {
     ids,
     stats: {
-      matchers: matched.size,
-      pages: edh.pages,
-      edhrec: edh.ids.size,
-      edhrecAdded: [...edh.ids].filter((id) => !matched.has(id)).length,
-      edhrecUnknown: edh.unknown,
+      matchers: ids.size,
       byRarity,
       candidates: ids.size,
       baseCopies: [],
@@ -623,9 +546,6 @@ function main(): number {
       const theme = themeCandidates(style, source, index, config);
       stats[style] = theme.stats;
       const themeSource = restrictSource(source, theme.ids);
-      const from = theme.stats.pages.length
-        ? `${theme.stats.matchers} from the matchers, ${theme.stats.edhrecAdded} more from EDHREC pages ${theme.stats.pages.join(', ')}`
-        : `${theme.stats.matchers} from the matchers, no EDHREC page`;
       for (const n of themeBases(k, opts.themes, opts.plain, opts.rotate)) {
         made++;
         const base = plainOf(n);
@@ -639,7 +559,7 @@ function main(): number {
           kind: 'theme',
           recipe:
             `${names.plainId(n)} [${plainRecipe(n)}] plus ${opts.extra} copies from ` +
-            `${theme.stats.candidates} ${style} cards (${from}), drawn by noisePool with ` +
+            `${theme.stats.candidates} ${style} cards (from the matchers), drawn by noisePool with ` +
             `hash32('${names.themeSeedText(style, n)}')`,
           seed,
           ...versions,
@@ -655,16 +575,13 @@ function main(): number {
         (opts.rotate ? ', bases rotated' : '') +
         (opts.prefix ? `, seed prefix ${opts.prefix} (counts in ${names.themesFile})` : ''),
     );
-    console.log(
-      '  style          matchers  edhrec  +edhrec  cands   c    u    r    m  base copies  pages',
-    );
+    console.log('  style          cands   c    u    r    m  base copies');
     for (const [style, s] of Object.entries(stats)) {
       const r = s.byRarity;
       console.log(
-        `  ${style.padEnd(14)} ${String(s.matchers).padStart(8)} ${String(s.edhrec).padStart(7)} ` +
-          `${String(s.edhrecAdded).padStart(8)} ${String(s.candidates).padStart(6)} ` +
+        `  ${style.padEnd(14)} ${String(s.candidates).padStart(5)} ` +
           `${[r.common, r.uncommon, r.rare, r.mythic].map((x) => String(x).padStart(4)).join(' ')}  ` +
-          `${s.baseCopies.join('/').padEnd(11)}  ${s.pages.join(', ') || '(none)'}`,
+          `${s.baseCopies.join('/')}`,
       );
     }
   }

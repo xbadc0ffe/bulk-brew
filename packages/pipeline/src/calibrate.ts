@@ -57,7 +57,7 @@ export function calibrationCases(
         ...config.learned!.plans,
         sizes: {
           ...config.learned!.plans.sizes,
-          [String(size)]: { ...block!, bias: {}, biasNoCommander: {} },
+          [String(size)]: { ...block!, bias: {} },
         },
       },
     },
@@ -99,7 +99,6 @@ export function calibrationCases(
       raw,
       index,
       size,
-      commander,
       pull,
     ).map((p) => ({ style: p.style, score: p.score }));
     if (scores.length === 0) continue;
