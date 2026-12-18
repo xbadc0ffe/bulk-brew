@@ -1,7 +1,9 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { PHONE_QUERY, useMediaQuery } from '../data/useMediaQuery.ts';
 import { phone, ui } from '../styles.ts';
 import type { Variant } from './controls.tsx';
+import { Sheet } from './Sheet.tsx';
 import { useModal } from './useModal.ts';
 
 export interface ConfirmDialogProps {
@@ -17,6 +19,14 @@ export interface ConfirmDialogProps {
   variant?: Variant;
 }
 
+/**
+ * The web app on a phone asks in a sheet, as its other panels open; the
+ * Mobile app (`variant` phone) keeps its centered box.
+ */
+function useSheet(variant: Variant): boolean {
+  return useMediaQuery(PHONE_QUERY) && variant !== 'phone';
+}
+
 function Shell(props: {
   id: string;
   title: string;
@@ -24,9 +34,29 @@ function Shell(props: {
   cancelLabel: string;
   onBackdrop(): void;
   isPhone: boolean;
+  sheet: boolean;
   children: ReactNode;
 }) {
-  const { id, title, message, cancelLabel, onBackdrop, isPhone, children } = props;
+  const { id, title, message, cancelLabel, onBackdrop, isPhone, sheet, children } = props;
+  if (sheet)
+    // The handle, the dimmed page, a drag down, and Back all cancel, after the sheet rolls down.
+    return (
+      <Sheet
+        open
+        onClose={onBackdrop}
+        label={title}
+        title={<h2 id={`${id}-title`}>{title}</h2>}
+        alert
+        describedBy={`${id}-message`}
+      >
+        <div className="flex flex-col gap-3">
+          <div id={`${id}-message`} className="text-[0.875rem] leading-[1.5] text-fg-1">
+            {message}
+          </div>
+          {children}
+        </div>
+      </Sheet>
+    );
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <button
@@ -72,7 +102,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   const id = useId();
   const confirmRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const cancel = useModal(open, props.onCancel, props.focus === 'confirm' ? confirmRef : cancelRef);
+  const none = useRef<HTMLButtonElement>(null);
+  const sheet = useSheet(variant);
+  // A sheet keeps focus on its handle, as the other sheets do.
+  const first = sheet ? none : props.focus === 'confirm' ? confirmRef : cancelRef;
+  const cancel = useModal(open, props.onCancel, first);
 
   if (!open) return null;
   const isPhone = variant === 'phone';
@@ -84,12 +118,15 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       cancelLabel={cancelLabel}
       onBackdrop={() => cancel.current()}
       isPhone={isPhone}
+      sheet={sheet}
     >
-      <div className={isPhone ? 'mt-2 grid grid-cols-2 gap-2' : 'mt-2 flex justify-end gap-2'}>
+      <div
+        className={isPhone || sheet ? 'mt-2 grid grid-cols-2 gap-2' : 'mt-2 flex justify-end gap-2'}
+      >
         <button
           ref={cancelRef}
           type="button"
-          className={isPhone ? phone.secondary : ui.secondary}
+          className={isPhone ? phone.secondary : sheet ? `${ui.secondary} w-full` : ui.secondary}
           onClick={() => cancel.current()}
         >
           {cancelLabel}
@@ -97,7 +134,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         <button
           ref={confirmRef}
           type="button"
-          className={isPhone ? phone.primary : ui.primary}
+          className={isPhone ? phone.primary : sheet ? `${ui.primary} w-full` : ui.primary}
           onClick={props.onConfirm}
         >
           {confirmLabel}
@@ -141,7 +178,9 @@ export function ChoiceDialog(props: {
   const { open, title, message, choices, focus = 0, variant = 'desktop' } = props;
   const id = useId();
   const focusRef = useRef<HTMLButtonElement>(null);
-  const cancel = useModal(open, props.onCancel, focusRef);
+  const none = useRef<HTMLButtonElement>(null);
+  const sheet = useSheet(variant);
+  const cancel = useModal(open, props.onCancel, sheet ? none : focusRef);
   if (!open) return null;
   const isPhone = variant === 'phone';
   return (
@@ -152,6 +191,7 @@ export function ChoiceDialog(props: {
       cancelLabel="Cancel"
       onBackdrop={() => cancel.current()}
       isPhone={isPhone}
+      sheet={sheet}
     >
       <div className="mt-2 flex flex-col gap-2">
         {choices.map((c, i) => (

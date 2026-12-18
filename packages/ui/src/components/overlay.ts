@@ -55,8 +55,11 @@ function onPop() {
   }
   if (!entry) return;
   entry = false;
-  // A dialog over the sheet keeps both; Back does nothing then.
-  const dialog = document.querySelector('[role="alertdialog"], [role="dialog"]:not([data-sheet])');
+  // A dialog over the sheet keeps both; Back does nothing then. A question shown as a
+  // sheet is a sheet like the others.
+  const dialog = document.querySelector(
+    '[role="alertdialog"]:not([data-sheet]), [role="dialog"]:not([data-sheet])',
+  );
   if (!dialog) sheets.pop()?.close();
   settleSoon();
 }

@@ -23,7 +23,8 @@
 // and SMOKE_WIDTH sets the window width (default 1280; 420 gives the narrow
 // layout, where the picked replacement covers the list until Back to the list).
 // SMOKE_PHONE=1 emulates a 390 by 844 touch phone, for the phone layout, where a tap on a
-// deck's name in the Decks list must open the deck.
+// deck's name in the Decks list must open the deck, and Replace, Accept, and Export must
+// open as sheets that Back closes.
 // SMOKE_TEXT (90, 100, 110, 125, or 140) picks that Text size on Settings
 // first, checks it survives a reload, and runs the rest at that size. SMOKE_CDP_PORT
 // (default 9333) is the browser's DevTools port, for two runs at once.
@@ -463,7 +464,10 @@ try {
   // Replace offers cards from the bulk list; picking one swaps it in.
   await click('^Replace this card$');
   await waitForText(/Pick a card to swap in\./, 5000);
-  await evaluate(`document.querySelector('[role="dialog"] li button').click()`);
+  // On a phone the picker is a sheet like the others.
+  if (phone && !(await evaluate(`!!document.querySelector('[data-sheet] [data-option-id]')`)))
+    throw new Error('Replace did not open as a sheet');
+  await evaluate(`document.querySelector('[data-option-id]').click()`);
   await sleep(600);
   // The picked card shows large: beside the list, or over it on a narrow window.
   const preview = await evaluate(`(() => {
@@ -518,6 +522,17 @@ try {
   // The dialog stacks Confirm (remove), Confirm (keep), and Decline.
   await waitForText(/Remove cards from bulk list/);
   await shot('3-accept-dialog');
+  // On a phone a question rolls up from the bottom as a sheet.
+  const sheetQuestion = async (name) => {
+    await sleep(300);
+    const gap = await evaluate(`(() => {
+      const d = document.querySelector('[role="alertdialog"][data-sheet]');
+      return d ? innerHeight - d.getBoundingClientRect().bottom : null;
+    })()`);
+    if (gap === null || Math.abs(gap) > 1)
+      throw new Error(`${name} did not open as a sheet at the bottom (${gap})`);
+  };
+  if (phone) await sheetQuestion('Accept');
   // The label and its detail line run together in textContent.
   await click('^ConfirmRemove cards from bulk list$');
   log('accept', oneLine((await waitForText(/Saved "/)).match(/Saved "[^\n]*/)[0], 160));
@@ -569,6 +584,19 @@ try {
   // phone, the deck) showing.
   await click('^Export$');
   await waitForText(/Export "[^"\n]+"/, 5000);
+  // On a phone the question is a sheet, and the phone's Back closes it like any sheet.
+  if (phone) {
+    await sheetQuestion('Export');
+    await evaluate('history.back()');
+    await sleep(600);
+    if (await evaluate(`!!document.querySelector('[role="alertdialog"]')`))
+      throw new Error('Back left the Export sheet open');
+    if (!(await evaluate(`!!document.querySelector('h1 button[aria-label^="Rename"]')`)))
+      throw new Error('Back with the Export sheet open left the deck');
+    log('phone-sheets', 'Replace, Accept, and Export open as sheets; Back closes one');
+    await click('^Export$');
+    await waitForText(/Export "[^"\n]+"/, 5000);
+  }
   const choices = await evaluate(
     `[...document.querySelectorAll('[role="alertdialog"] button')].map((b) => b.textContent.trim())`,
   );
