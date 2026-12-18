@@ -20,6 +20,7 @@ import {
   inTribe,
   isBasicLand,
   isCommanderSize,
+  isFetch,
   isLand,
   landColors,
   maxCopiesFor,
@@ -415,14 +416,6 @@ export function checkLegality(d: ReviewDeck, ctx: CheckContext): LegalityResult 
   };
 }
 
-/** Same test as the core's private isFetch in lands.ts: a land that only fetches basics. */
-function isFetchLand(card: CardRecord): boolean {
-  return (
-    (card.produces ?? []).length === 0 &&
-    (card.tags.includes('fetchland') || card.tags.includes('tutor-land-basic'))
-  );
-}
-
 /** score.castability from a version's explanation, when it has one. */
 function explainedCastability(explanation: unknown): number | null {
   const score = (explanation as { score?: { castability?: unknown } } | undefined)?.score;
@@ -467,7 +460,7 @@ export function sourceCheck(
       basicFor.set(c, (basicFor.get(c) ?? 0) + e.qty);
   }
   for (const e of landCards) {
-    const fetch = isFetchLand(e.card);
+    const fetch = isFetch(e.card);
     for (const c of landColors(e.card, colors, size, config)) {
       if (fetch && multi && !(basicFor.get(c) ?? 0)) continue;
       sources[c]! += e.qty;

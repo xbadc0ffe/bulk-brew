@@ -135,14 +135,6 @@ function producesOnlyColorless(card: CardRecord): boolean {
   return p.length === 0 || p.every((m) => m === 'C');
 }
 
-/** A land that fetches a basic rather than tapping for mana itself. */
-export function isFetch(card: CardRecord): boolean {
-  return (
-    (card.produces ?? []).length === 0 &&
-    (card.tags.includes('fetchland') || card.tags.includes('tutor-land-basic'))
-  );
-}
-
 const BASIC_TYPE_COLOR: Record<string, Color> = {
   plains: 'W',
   island: 'U',
@@ -150,6 +142,25 @@ const BASIC_TYPE_COLOR: Record<string, Color> = {
   mountain: 'R',
   forest: 'G',
 };
+
+/**
+ * A land that fetches a land rather than tapping for mana itself: a basic
+ * (Evolving Wilds), or a card of a basic land type (Polluted Delta), which
+ * finds a basic of that type.
+ */
+export function isFetch(card: CardRecord): boolean {
+  return (
+    (card.produces ?? []).length === 0 &&
+    (card.tags.includes('fetchland') ||
+      card.tags.includes('tutor-land-basic') ||
+      Object.keys(BASIC_TYPE_COLOR).some((type) => card.tags.includes(`tutor-land-${type}`)))
+  );
+}
+
+/** Whether what a fetch land puts onto the battlefield arrives tapped, or the fetch itself does. */
+function fetchTapped(card: CardRecord): number {
+  return card.entersTapped || /onto the battlefield tapped/i.test(card.text) ? 1 : 0;
+}
 
 /** Colors of the basic land types on a card's front face type line. */
 function basicTypeColors(card: CardRecord): Color[] {
@@ -341,10 +352,13 @@ export function landMana(
   return out;
 }
 
-/** Basic land colors a fetching land can find: its named types, or every color. */
+/** Basic land colors a fetching land can find: its named types ("basic Forest" or "Forest card"), or every color. */
 function fetchColors(card: CardRecord): Color[] {
   const named = Object.entries(BASIC_TYPE_COLOR)
-    .filter(([type]) => card.tags.includes(`tutor-land-basic-${type}`))
+    .filter(
+      ([type]) =>
+        card.tags.includes(`tutor-land-basic-${type}`) || card.tags.includes(`tutor-land-${type}`),
+    )
     .map(([, c]) => c);
   return named.length > 0 ? named : [...COLORS];
 }
@@ -545,7 +559,7 @@ export function scoreNonbasic(
     reasons.push('colorless only');
   }
   const tapped = isFetch(card)
-    ? 1
+    ? fetchTapped(card)
     : landEntry(card, { colors, size, styles, supply }, config).tapped;
   score += tapped * config.landRules.colors.entersTappedMulticolor;
   const words = tappedWords(tapped, config);
@@ -607,10 +621,15 @@ function scoreMono(
   const reasons: string[] = [];
   let cost = 0;
   const makes = landColors(card, colors, size, config, supply);
+  // A fetch land that finds no basic of the deck color does nothing here (Bad River in white).
+  const deadFetch = isFetch(card) && !fetchColors(card).some((c) => colors.includes(c));
   const colorlessOnly =
-    makes.length === 0 && ((card.produces ?? []).length > 0 || producesOnlyColorless(card));
+    !deadFetch &&
+    makes.length === 0 &&
+    ((card.produces ?? []).length > 0 || producesOnlyColorless(card));
   // A steady {C} makes it a colorless land, whatever else it makes at a cost (Phyrexian Tower's {B}{B}).
   const colorless =
+    !deadFetch &&
     makes.length === 0 &&
     (producesOnlyColorless(card) ||
       manaLines(card, supply, config).steady.some((l) => l.what.includes('{C}')));
@@ -643,8 +662,8 @@ function scoreMono(
     reasons.push('drawback');
   }
   // An ability that asks for mana of another color does nothing in this deck, nor
-  // one whose needs the deck does not meet (the reader reads the land's text).
-  const fits = card.identity.every((c) => colors.includes(c));
+  // one whose needs the deck does not meet (the reader reads the land's text), nor a dead fetch's.
+  const fits = !deadFetch && card.identity.every((c) => colors.includes(c));
   const lasting = fits && landUtilityEarned(card, supply, config);
   // A land with no ability does a style's job by its types alone (an artifact land).
   const typeOnly = fits && !landHasUse(card, config);
@@ -725,6 +744,14 @@ export function colorWants(
   return want;
 }
 
+/** The most of a deck's lands that may be nonbasic, by its number of colors. */
+export function nonbasicShare(config: BulkBrewConfig, colorCount: number): number {
+  const one = config.landRules.nonbasic.maxShare;
+  return colorCount > 1
+    ? (config.landRules.colors.nonbasicMaxShare[String(colorCount)] ?? one)
+    : one;
+}
+
 /**
  * Pick nonbasics from the pool by score, then fill with basics. Mono decks
  * take basics of their color. Multi-color decks give basics first to the
@@ -748,9 +775,7 @@ export function chooseManaBase(
   const rules = config.landRules.nonbasic;
   const colors = plan.colors;
   const multi = colors.length > 1;
-  const shareByCount = config.landRules.colors.nonbasicMaxShare;
-  const maxShare = multi ? (shareByCount[String(colors.length)] ?? rules.maxShare) : rules.maxShare;
-  const maxNonbasics = Math.floor(count * maxShare);
+  const maxNonbasics = Math.floor(count * nonbasicShare(config, colors.length));
   const maxColorless = forSize(rules.maxColorlessOnly, size);
   // A one-color deck takes fewer colorless utility lands, so they never flood it.
   const preferredColorless = multi
@@ -806,7 +831,9 @@ export function chooseManaBase(
   const maxTapped = multi && tappedShare !== undefined ? Math.floor(count * tappedShare) : Infinity;
   // Each copy counts its chance to enter tapped, so a check land of the deck colors adds little.
   const tappedChance = (card: CardRecord) =>
-    multi && isFetch(card) ? 1 : landEntry(card, { colors, size, styles, supply }, config).tapped;
+    multi && isFetch(card)
+      ? fetchTapped(card)
+      : landEntry(card, { colors, size, styles, supply }, config).tapped;
   const take = (
     least: number,
     limit: number,

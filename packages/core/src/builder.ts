@@ -464,7 +464,8 @@ function tally(state: State, ctx: Ctx): Tally {
 const TARGETS_CACHE = new WeakMap<number[], Map<number, number[]>>();
 
 /**
- * Curve targets per bucket 1 through 7 for a slot count, rounded so they sum
+ * Curve targets for a slot count, indexed by bucket: index 0 is always 0 (zero-drops
+ * count with the one-drops), and 1 through 7 hold the targets, rounded so they sum
  * to the slots. Cached per shape and slot count; callers must not change the result.
  */
 export function curveTargets(shape: number[], slots: number): number[] {

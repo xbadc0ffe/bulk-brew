@@ -125,6 +125,26 @@ describe('land mana', () => {
     expect(landColors(land('Mirrex'), ['B'], 60, CONFIG)).toEqual([]);
   });
 
+  it('reads fetch lands that find a land type, and one that finds no deck color', () => {
+    // "An Island or Swamp card" finds a basic Island or Swamp.
+    expect(landColors(land('Polluted Delta'), ['U', 'B'], 60, CONFIG)).toEqual(['U', 'B']);
+    expect(landColors(land('Polluted Delta'), ['W', 'U'], 60, CONFIG)).toEqual(['U']);
+    // What Polluted Delta finds enters untapped; Evolving Wilds' basic and Bad River do not.
+    expect(scoreNonbasic(land('Polluted Delta'), ['U', 'B'], CONFIG, 60).why).toBe(
+      'Land: produces UB',
+    );
+    expect(scoreNonbasic(land('Evolving Wilds'), ['U', 'B'], CONFIG, 60).why).toMatch(/tapped/);
+    expect(scoreNonbasic(land('Bad River'), ['U', 'B'], CONFIG, 60).why).toMatch(/tapped/);
+    // In white Bad River finds nothing, so it does nothing for a Landfall plan either.
+    const river = scoreNonbasic(land('Bad River'), ['W'], CONFIG, 60, ['landfall']);
+    expect(river.why).toMatch(/no deck color/);
+    expect(river.why).not.toMatch(/helps the plan/);
+    expect(river.score).toBeLessThan(0);
+    expect(scoreNonbasic(land('Bad River'), ['U'], CONFIG, 60, ['landfall']).why).toMatch(
+      /helps the plan/,
+    );
+  });
+
   it('finds the life a land costs each time it taps for a deck color', () => {
     expect(lifePerTap(land('Eumidian Hatchery'), ['B'], CONFIG)).toBe(1);
     expect(lifePerTap(land('Castle Locthwain'), ['B'], CONFIG)).toBe(0);

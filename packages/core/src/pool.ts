@@ -73,7 +73,8 @@ export function poolToDecklist(pool: Pool, index: CardIndex): string {
       : '';
     lines.push(`${e.qty} ${card.name}${printing}`);
   }
+  // A fixed locale, so the order is the same on every device.
   return lines
-    .sort((a, b) => a.slice(a.indexOf(' ') + 1).localeCompare(b.slice(b.indexOf(' ') + 1)))
+    .sort((a, b) => a.slice(a.indexOf(' ') + 1).localeCompare(b.slice(b.indexOf(' ') + 1), 'en'))
     .join('\n');
 }

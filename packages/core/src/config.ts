@@ -8,6 +8,7 @@ import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
 import {
   checkThemeBulk,
   checkThemeRules,
+  THEME_SIZES,
   type ThemeBulkConfig,
   type ThemeRulesFile,
 } from './theme-rules.ts';
@@ -961,8 +962,9 @@ export function validateConfig(c: BulkBrewConfig): string[] {
       if (!(SIZE_KEYS as readonly string[]).includes(key))
         problems.push(`${w}.roleOverrides: size "${key}" is not 60, 40, or 20`);
     checkTypeMix(`${w}.typeMixOverrides`, a.typeMixOverrides, problems);
-    // Overrides replace template values one key at a time, so check the merged result.
-    for (const key of SIZE_KEYS) {
+    // Overrides replace template values one key at a time, so check the merged result
+    // (Commander's too: the grow builder merges them there).
+    for (const key of [...SIZE_KEYS, '100'] as const) {
       const t = c.deckTemplates.templates[key];
       if (!t?.typeMix || !a.typeMixOverrides) continue;
       const merged = { ...t.typeMix, ...a.typeMixOverrides };
@@ -1022,6 +1024,9 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     }
     if (isNum(nb.maxShare) && (nb.maxShare < 0 || nb.maxShare > 1))
       problems.push('landRules.nonbasic.maxShare: must be a share between 0 and 1');
+    // Costs: above 0 they would reward a tapped or colorless land over a basic.
+    for (const k of ['entersTapped', 'colorlessOnly'] as const)
+      if (isNum(nb[k]) && nb[k] > 0) problems.push(`landRules.nonbasic.${k}: must be 0 or less`);
     for (const key of [...SIZE_KEYS, '100'] as const) {
       if (key === '100' && nb.maxColorlessOnly?.[key] === undefined) continue;
       if (!isNum(nb.maxColorlessOnly?.[key]))
@@ -1320,8 +1325,8 @@ export function validateConfig(c: BulkBrewConfig): string[] {
   }
   if (!isNum(lc?.producesExtraDeckColor))
     problems.push('landRules.colors.producesExtraDeckColor: must be a number');
-  if (!isNum(lc?.entersTappedMulticolor))
-    problems.push('landRules.colors.entersTappedMulticolor: must be a number');
+  if (!isNum(lc?.entersTappedMulticolor) || lc.entersTappedMulticolor > 0)
+    problems.push('landRules.colors.entersTappedMulticolor: must be 0 or less');
   for (const n of ['2', '3', '4', '5']) {
     const v = lc?.tappedMaxShare?.[n];
     if (!isNum(v) || v < 0 || v > 1)
@@ -1378,8 +1383,17 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     c.themeRules.styles && typeof c.themeRules.styles === 'object'
       ? Object.keys(c.themeRules.styles)
       : [];
-  for (const id of themed)
-    if (!ruled.includes(id)) problems.push(`themeRules: no rules for the themed style "${id}"`);
+  for (const id of themed) {
+    if (!ruled.includes(id)) {
+      problems.push(`themeRules: no rules for the themed style "${id}"`);
+      continue;
+    }
+    // A size without floors would send the style to the classic builder, with no lacks phrase.
+    const minimums = c.themeRules.styles[id]?.minimums as Record<string, unknown> | undefined;
+    for (const size of THEME_SIZES)
+      if (minimums?.[String(size)] === undefined)
+        problems.push(`themeRules.styles.${id}.minimums: give floors at ${size} cards`);
+  }
   for (const id of ruled)
     if (!themed.includes(id))
       problems.push(`themeRules.styles.${id}: not a synergy archetype in archetypes.json`);

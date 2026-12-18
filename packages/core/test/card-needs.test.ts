@@ -11,9 +11,11 @@ import {
   needMet,
   needThreshold,
   pluralOf,
+  refSupplies,
   strengthCredit,
   themeCredit,
   type CardNeedsConfig,
+  type DeckSupply,
   type NeedRef,
 } from '../src/card-needs.ts';
 import { configVersion, validateConfig, type BulkBrewConfig } from '../src/config.ts';
@@ -531,6 +533,67 @@ describe('deck supply', () => {
     ]);
     expect(needMet(ref, ten, card, CONFIG)).toBe(true);
     expect(needMet({ ...ref, anyOf: [] }, ten, card, CONFIG)).toBe(false);
+  });
+
+  it('names as suppliers (refSupplies) exactly the resources that meet a need (needMet)', () => {
+    // refSupplies mirrors resourceMet by hand: each resource it names meets the need alone at
+    // its threshold, and it names none only for needs a spell cannot feed.
+    const card = needsCard('Walking Corpse');
+    const empty = (): DeckSupply => ({
+      size: 60,
+      colors: ['B'],
+      commander: false,
+      counts: new Map(),
+      devotion: new Map(),
+    });
+    const ref = (r: string, head?: string): NeedRef => ({
+      kind: 'need',
+      place: 'condition',
+      anyOf: [r],
+      // One card in the graveyard is free (freeCount): ask for three.
+      ...(r === 'graveyard:any' ? { count: 3 } : {}),
+      self: false,
+      text: '',
+      ...(head ? { head } : {}),
+    });
+    const fed: [string, string?][] = [
+      ['type:artifact'],
+      ['cast:artifact'],
+      ['spells'],
+      ['tribe:Elf'],
+      ['mv:5'],
+      ['graveyard:any'],
+      ['graveyard:creature'],
+      ['graveyard:instant'],
+      ['creatures'],
+      ['land:Forest'],
+      ['type:legendary', 'creature'],
+      ['counters:+1/+1'],
+      ['tokens'],
+    ];
+    for (const [r, head] of fed) {
+      const need = ref(r, head);
+      expect(needMet(need, empty(), card, CONFIG), r).toBe(false);
+      const suppliers = refSupplies(need);
+      expect(suppliers.length, r).toBeGreaterThan(0);
+      for (const s of suppliers) {
+        const deck = empty();
+        deck.counts.set(s, needThreshold(s, 60, CONFIG));
+        expect(needMet(need, deck, card, CONFIG), `${r} by ${s}`).toBe(true);
+      }
+    }
+    // Met by the deck's colors, size, commander, or lands, or by devotion (colored pips, not a
+    // supplied resource): a spell's supply never meets them, so none is fed.
+    for (const r of [
+      'color:B',
+      'land:basic',
+      'type:land',
+      'domain',
+      'commander',
+      'format:multiplayer',
+      'devotion:B',
+    ])
+      expect(refSupplies(ref(r)), r).toEqual([]);
   });
 });
 

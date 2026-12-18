@@ -13,6 +13,13 @@ describe('validateConfig', () => {
     expect(validateConfig(c).some((p) => p.includes('unknown key "anyTag"'))).toBe(true);
   });
 
+  it('requires theme floors at every size, so no themed style falls back to the classic builder', () => {
+    expect(validateConfig(CONFIG)).toEqual([]);
+    const c = clone();
+    delete c.themeRules.styles['mill']!.minimums!['40'];
+    expect(validateConfig(c)).toEqual(['themeRules.styles.mill.minimums: give floors at 40 cards']);
+  });
+
   it('rejects a clause made only of exclusions', () => {
     const c = clone();
     c.roles.roles[0]!.match = [{ excludeTypeLine: ['Curse'] }];
@@ -33,6 +40,23 @@ describe('validateConfig', () => {
     const a = c.archetypes.archetypes.find((x) => x.kind === 'composition')!;
     a.typeMixOverrides = { creatureMin: 0.95 };
     expect(validateConfig(c).some((p) => p.includes('creatureMin exceeds creatureMax'))).toBe(true);
+    // 0.65 fits every template's creatureMax but Commander's 0.6, where the grow builder merges it too.
+    a.typeMixOverrides = { creatureMin: 0.65 };
+    expect(validateConfig(c)).toEqual([
+      `archetypes.${a.id}.typeMixOverrides: creatureMin exceeds creatureMax for size 100`,
+    ]);
+  });
+
+  it('rejects a land cost above 0, which would reward a tapped or colorless land', () => {
+    const c = clone();
+    c.landRules.nonbasic.entersTapped = 0.5;
+    c.landRules.nonbasic.colorlessOnly = 1;
+    c.landRules.colors.entersTappedMulticolor = 0.5;
+    expect(validateConfig(c)).toEqual([
+      'landRules.nonbasic.entersTapped: must be 0 or less',
+      'landRules.nonbasic.colorlessOnly: must be 0 or less',
+      'landRules.colors.entersTappedMulticolor: must be 0 or less',
+    ]);
   });
 
   it('rejects deck score weights that are all zero and fractional or negative best fit counts', () => {

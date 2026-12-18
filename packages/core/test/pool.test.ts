@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CardIndex } from '../src/pack.ts';
 import {
   addToPool,
@@ -61,6 +61,22 @@ describe('pool operations', () => {
       T,
     );
     expect(poolToDecklist(pool, index)).toBe('3 Forest\n4 Lightning Bolt (M10) 146');
+  });
+
+  it('sorts the decklist in a fixed locale, not the device one', () => {
+    const compare = vi.spyOn(String.prototype, 'localeCompare');
+    const pool = addToPool(
+      emptyPool(T),
+      [
+        { cardId: 'forest', qty: 3 },
+        { cardId: 'bolt', qty: 4 },
+      ],
+      T,
+    );
+    poolToDecklist(pool, index);
+    expect(compare).toHaveBeenCalled();
+    for (const call of compare.mock.calls) expect(call[1]).toBe('en');
+    compare.mockRestore();
   });
 
   it('exports the bulk list and decks as text that reads back as a card list', () => {

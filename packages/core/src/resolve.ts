@@ -81,7 +81,8 @@ export function suggestNames(index: CardIndex, name: string, limit = 3): string[
     const d = editDistance(key, candidate, maxDistance);
     if (d <= maxDistance) scored.push({ name: candidate, d });
   }
-  scored.sort((a, b) => a.d - b.d || a.name.localeCompare(b.name));
+  // A fixed locale, so ties suggest the same names on every device.
+  scored.sort((a, b) => a.d - b.d || a.name.localeCompare(b.name, 'en'));
   return scored
     .slice(0, limit)
     .map((s) => index.find(s.name, { includeUnsets: true })?.name ?? s.name);
