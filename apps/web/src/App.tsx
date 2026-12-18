@@ -5,6 +5,8 @@ import {
   openedFileKind,
   openKv,
   poolSummary,
+  storedPartNames,
+  ui,
   type PoolFilters,
   type PoolSort,
 } from '@bulk-brew/ui';
@@ -36,6 +38,19 @@ export function App({ packSource }: { packSource: PackSource }) {
   );
 }
 
+/**
+ * The saved data each screen shows or changes. Decks move cards to and from the bulk
+ * list, and Build reads the settings and saves decks. Settings keeps its Restore.
+ */
+const SCREEN_NEEDS: Record<ScreenId, readonly ('pool' | 'decks' | 'settings')[]> = {
+  import: ['pool'],
+  pool: ['pool'],
+  build: ['pool', 'decks', 'settings'],
+  decks: ['pool', 'decks'],
+  settings: [],
+  about: [],
+};
+
 const NAV: { screen: ScreenId; label: string; Icon: (p: { size?: number }) => ReactNode }[] = [
   { screen: 'pool', label: 'Bulk List', Icon: StacksIcon },
   { screen: 'build', label: 'Build', Icon: FanIcon },
@@ -59,7 +74,7 @@ function Shell() {
   const [analysisColors, setAnalysisColors] = useState(2);
   const [discard, setDiscard] = useState(false);
   const [opened, setOpened] = useState<readonly OpenedFile[]>([]);
-  const { detail, pool, index, decks, build } = useAppState();
+  const { detail, pool, index, decks, settings, build } = useAppState();
   const closeDetail = detail.close;
   const nav: Nav = useMemo(
     () => ({
@@ -114,9 +129,14 @@ function Shell() {
     [index, pool.pool],
   );
   const counts: Partial<Record<ScreenId, number | undefined>> = {
-    pool: cards,
+    pool: pool.loaded ? cards : undefined,
     decks: decks.loaded ? decks.decks.length : undefined,
   };
+  // A screen that shows or changes saved data that could not be read waits for it, so
+  // nothing shows it as empty or changes it; the storage notice says why and offers a way out.
+  const unread = SCREEN_NEEDS[screen].filter(
+    (part) => ({ pool, decks, settings })[part].readFailed,
+  );
   // Import lives under the Bulk List, so the Bulk List item stays lit.
   const active = screen === 'import' ? 'pool' : screen;
 
@@ -248,7 +268,13 @@ function Shell() {
           <StorageNotice />
           {/* Screens fill this box, which gives up the notice's height while it shows. */}
           <div className="relative min-h-0 flex-1">
-            <Screen key={visit} />
+            {unread.length > 0 ? (
+              <p className={`${ui.note} p-8 max-md:p-4`}>
+                This screen waits until your saved {storedPartNames(unread)} can be read.
+              </p>
+            ) : (
+              <Screen key={visit} />
+            )}
           </div>
         </main>
       </div>

@@ -1,8 +1,9 @@
 // Tiny promise-based key-value store on IndexedDB, with an in-memory fallback
 // for environments that have no IndexedDB (tests, private windows that block it).
-// openKv wraps it so a failed save is never silent (trackSaves).
+// openKv wraps it so a failed save is never silent and data that could not be
+// read is never written over (trackSaves).
 
-import { STORAGE_KEYS } from './keys.ts';
+import { readableValue, STORAGE_KEYS } from './keys.ts';
 
 export interface KeyValueStore {
   get<T>(key: string): Promise<T | undefined>;
@@ -21,6 +22,19 @@ export interface StorageHealth {
   unsaved: boolean;
   /** True when the browser declined to keep the data safe from cleanup (`navigator.storage.persist()`). */
   persistRefused: boolean;
+  /**
+   * Keys whose last read failed or found a value of the wrong shape, in `STORAGE_KEYS`
+   * order. Nothing saves over them until a read succeeds or a restore replaces them.
+   */
+  unreadable: readonly string[];
+}
+
+/** A save refused because the key's stored value could not be read. */
+export class UnreadableKeyError extends Error {
+  constructor(key: string) {
+    super(`The saved ${key} could not be read, so it is not saved over.`);
+    this.name = 'UnreadableKeyError';
+  }
 }
 
 /** A store that reports its health, for a notice that stays while saving fails. */
@@ -124,20 +138,43 @@ export interface TrackOptions {
  * changes nothing on screen until it has landed. Once the bulk list or the decks are
  * saved, the browser is asked once to keep the data (Safari can clear a site's
  * storage after seven days without a visit), and a refusal is recorded.
+ *
+ * A read that fails, or finds a value of the wrong shape (`readableValue`), rejects
+ * rather than reading as nothing saved, and marks the key unreadable: a plain save of
+ * it is refused, so data the app could not read is never written over. A later read
+ * that works clears the mark, as do setMany (a restore or clear all, which replaces
+ * the value on purpose) and delete.
  */
 export function trackSaves(inner: KeyValueStore, options: TrackOptions = {}): TrackedStore {
   const memoryOnly = options.memoryOnly === true;
   const failing = new Set<string>();
+  const unreadable = new Set<string>();
   const listeners = new Set<() => void>();
   let persistRefused = false;
   let asked = false;
-  let health: StorageHealth = { unsaved: memoryOnly, persistRefused };
+  let health: StorageHealth = { unsaved: memoryOnly, persistRefused, unreadable: [] };
+
+  const unreadableList = () => {
+    const known: string[] = Object.values(STORAGE_KEYS);
+    return [...unreadable].sort((a, b) => known.indexOf(a) - known.indexOf(b));
+  };
 
   const update = () => {
     const unsaved = memoryOnly || failing.size > 0;
-    if (unsaved === health.unsaved && persistRefused === health.persistRefused) return;
-    health = { unsaved, persistRefused };
+    const unread = unreadableList();
+    if (
+      unsaved === health.unsaved &&
+      persistRefused === health.persistRefused &&
+      unread.join() === health.unreadable.join()
+    )
+      return;
+    health = { unsaved, persistRefused, unreadable: unread };
     for (const listener of listeners) listener();
+  };
+
+  const readable = (keys: string[]) => {
+    for (const key of keys) unreadable.delete(key);
+    update();
   };
 
   const askToPersist = (keys: string[]) => {
@@ -159,8 +196,25 @@ export function trackSaves(inner: KeyValueStore, options: TrackOptions = {}): Tr
   };
 
   return {
-    get: (key) => inner.get(key),
+    async get<T>(key: string) {
+      let value: T | undefined;
+      try {
+        value = await inner.get<T>(key);
+      } catch (err) {
+        unreadable.add(key);
+        update();
+        throw err;
+      }
+      if (!readableValue(key, value)) {
+        unreadable.add(key);
+        update();
+        throw new Error(`The saved ${key} is not in a shape Bulk Brew can read.`);
+      }
+      readable([key]);
+      return value;
+    },
     async set(key, value) {
+      if (unreadable.has(key)) throw new UnreadableKeyError(key);
       try {
         await inner.set(key, value);
       } catch (err) {
@@ -175,10 +229,13 @@ export function trackSaves(inner: KeyValueStore, options: TrackOptions = {}): Tr
     async setMany(entries) {
       await inner.setMany(entries);
       for (const [key] of entries) failing.delete(key);
-      update();
+      readable(entries.map(([key]) => key));
       askToPersist(entries.map(([key]) => key));
     },
-    delete: (key) => inner.delete(key),
+    async delete(key) {
+      await inner.delete(key);
+      readable([key]);
+    },
     health: () => health,
     subscribe(listener) {
       listeners.add(listener);

@@ -82,6 +82,7 @@ export {
 export {
   useStorageNotice,
   storageNotice,
+  storedPartNames,
   type StorageNotice,
   type StorageNoticeState,
 } from './data/useStorageNotice.ts';

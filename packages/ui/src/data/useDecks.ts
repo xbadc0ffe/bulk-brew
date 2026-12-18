@@ -6,11 +6,17 @@ const DECKS_KEY = 'decks';
 
 export interface DecksState {
   decks: Deck[];
+  /** False until the saved decks have been read from storage, and while they could not be. */
   loaded: boolean;
+  /** The saved decks could not be read: they are not shown as none and nothing saves over them. */
+  readFailed: boolean;
   save(deck: Deck): void;
   update(deck: Deck): void;
   remove(id: string): void;
-  /** Replace the whole list, for restoring a backup. */
+  /**
+   * Replace the whole list, for restoring a backup or clearing everything. It counts
+   * as read, so it also ends a read that failed.
+   */
   replaceAll(decks: Deck[]): void;
 }
 
@@ -18,6 +24,7 @@ export interface DecksState {
 export function useDecks(kv: KeyValueStore): DecksState {
   const [decks, setDecks] = useState<Deck[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
   const dirty = useRef(false);
   /** Ids removed before the stored list arrived, so the load does not resurrect them. */
   const removed = useRef(new Set<string>());
@@ -40,7 +47,8 @@ export function useDecks(kv: KeyValueStore): DecksState {
         setLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setLoaded(true);
+        // Not read is not none: stay unloaded, so nothing shows the list as empty or saves it.
+        if (!cancelled && !replaced.current) setReadFailed(true);
       });
     return () => {
       cancelled = true;
@@ -62,6 +70,7 @@ export function useDecks(kv: KeyValueStore): DecksState {
   return {
     decks,
     loaded,
+    readFailed,
     save: useCallback(
       (deck) => change((d) => [deck, ...d.filter((x) => x.id !== deck.id)]),
       [change],
@@ -81,6 +90,8 @@ export function useDecks(kv: KeyValueStore): DecksState {
       (list) => {
         replaced.current = true;
         change(() => [...list]);
+        setReadFailed(false);
+        setLoaded(true);
       },
       [change],
     ),
