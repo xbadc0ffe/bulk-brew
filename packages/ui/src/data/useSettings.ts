@@ -7,10 +7,17 @@ const SETTINGS_KEY = 'settings';
 
 export interface SettingsState {
   settings: Settings;
-  /** False until the stored settings were read; controls should wait for it. */
+  /** False until the stored settings were read, and while they could not be; controls should wait for it. */
   loaded: boolean;
+  /** The stored settings could not be read: nothing saves over them. */
+  readFailed: boolean;
   update(partial: Partial<Settings>): void;
   reset(): void;
+  /**
+   * Take settings just written to storage, as a restore does, over the current ones.
+   * They count as read, so this also ends a read that failed.
+   */
+  replaceAll(partial: Partial<Settings>): void;
 }
 
 function merge(saved: Partial<Settings> | undefined): Settings {
@@ -25,16 +32,19 @@ function merge(saved: Partial<Settings> | undefined): Settings {
 export function useSettings(kv: KeyValueStore): SettingsState {
   const [settings, setSettings] = useState<Settings>(() => merge(undefined));
   const [loaded, setLoaded] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
   const dirty = useRef(false);
   /** Keys edited before the stored value arrived; those edits win over the load. */
   const edited = useRef(new Set<keyof Settings>());
+  /** A restore before the load wins outright. */
+  const replaced = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     kv.get<Partial<Settings>>(SETTINGS_KEY)
       .then((saved) => {
         if (cancelled) return;
-        if (saved) {
+        if (saved && !replaced.current) {
           setSettings((current) => {
             const fromStore = merge(saved);
             for (const key of edited.current) {
@@ -47,7 +57,8 @@ export function useSettings(kv: KeyValueStore): SettingsState {
         setLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setLoaded(true);
+        // Not read is not the defaults: stay unloaded, so controls wait and nothing saves.
+        if (!cancelled && !replaced.current) setReadFailed(true);
       });
     return () => {
       cancelled = true;
@@ -73,5 +84,15 @@ export function useSettings(kv: KeyValueStore): SettingsState {
     setSettings(merge(undefined));
   }, []);
 
-  return { settings, loaded, update, reset };
+  const replaceAll = useCallback(
+    (partial: Partial<Settings>) => {
+      replaced.current = true;
+      update(partial);
+      setReadFailed(false);
+      setLoaded(true);
+    },
+    [update],
+  );
+
+  return { settings, loaded, readFailed, update, reset, replaceAll };
 }

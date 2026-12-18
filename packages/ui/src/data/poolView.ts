@@ -92,14 +92,6 @@ export function nextSort(current: PoolSort, key: SortKey): PoolSort {
   return undefined;
 }
 
-/** Sort choices for a plain picker (phone). */
-export const SORT_CHOICES: { id: string; label: string; sort: PoolSort }[] = [
-  { id: 'name', label: 'Name', sort: undefined },
-  { id: 'cost', label: 'Mana value', sort: { key: 'cost', dir: 'asc' } },
-  { id: 'qty', label: 'Quantity', sort: { key: 'qty', dir: 'desc' } },
-  { id: 'type', label: 'Type', sort: { key: 'type', dir: 'asc' } },
-];
-
 export interface PoolViewOptions extends Partial<PoolFilters> {
   sort?: PoolSort;
   /** Needed for tag filters and the tags column. */

@@ -47,7 +47,8 @@ export interface RestoreParts {
  * Replace what the app stores with the backup's parts. Storage is written
  * first in one transaction; state follows only when that succeeded, so a
  * failed restore leaves both storage and screen as they were. A part the
- * file lacks is left alone.
+ * file lacks is left alone. A restored part counts as read, so a restore also
+ * replaces saved data that could not be read.
  */
 export async function applyBackup(
   backup: Backup,
@@ -62,8 +63,8 @@ export async function applyBackup(
   if (decks) writes.push([STORAGE_KEYS.decks, decks]);
   if (settings) writes.push([STORAGE_KEYS.settings, settings]);
   await state.kv.setMany(writes);
-  if (pool) state.pool.actions.transform(() => pool);
+  if (pool) state.pool.actions.replaceAll(pool);
   if (decks) state.decks.replaceAll(decks);
   if (settings)
-    state.settings.update({ ...settings, rarities: settings.rarities ?? [...RARITIES] });
+    state.settings.replaceAll({ ...settings, rarities: settings.rarities ?? [...RARITIES] });
 }

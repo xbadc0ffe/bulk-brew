@@ -1,6 +1,6 @@
 # Config
 
-Versioned data files that hold every judgment call the builder makes. Logic lives in `packages/core`; numbers and rules live here, so tuning never needs a code change. Both apps load these files, and the iOS app can refresh them over the air together with the card data. The reasoning behind the numbers is in `docs/guides/`.
+Versioned data files that hold every judgment call the builder makes. Logic lives in `packages/core`; numbers and rules live here, so tuning never needs a code change. The app bundles these files when it is built, so a change reaches the web app with its next deploy and the iOS app with its next App Store release; only the card data and learned data update by themselves (SPEC "Publishing and updates"). The reasoning behind the numbers is in `docs/guides/`.
 
 | File                     | Purpose                                                                                                                                                                                                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

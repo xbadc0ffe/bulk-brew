@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CardIndex, type ArchetypeReport, type Deck, type ScanReport } from '@bulk-brew/core';
 import {
-  analysisRows,
   archetypeViability,
-  buildableSizes,
   curveBuckets,
   primaryLacks,
   styleChoicesFrom,
   viabilityDetail,
-  viabilityLabel,
 } from '../src/data/analysis.ts';
 import { nearestNote } from '../src/data/deckGroups.ts';
-import { DECK_SIZES, type ScansBySize } from '../src/data/analysis.ts';
-import { scanAll, scanPool } from '@bulk-brew/core';
+import { scanPool } from '@bulk-brew/core';
 import {
   bigPool,
   CONFIG_BUNDLE as CONFIG,
@@ -22,12 +18,6 @@ import {
 } from '../../core/test/builder-fixtures.ts';
 
 const index = new CardIndex(PACK);
-
-function scans(pool = bigPool()): ScansBySize {
-  const out = {} as ScansBySize;
-  for (const size of DECK_SIZES) out[size] = scanAll(pool, index, CONFIG, SETTINGS, size);
-  return out;
-}
 
 const report = (over: Partial<ArchetypeReport>): ArchetypeReport => ({
   archetype: 'tokens',
@@ -91,7 +81,6 @@ describe('archetypeViability with the theme rules', () => {
   });
 
   it('says what a short style lacks in a sentence', () => {
-    expect(viabilityLabel('short')).toBe('Short');
     expect(viabilityDetail(ruled(false, near), possible, 'short')).toBe(
       'Few repeatable ways to fill the graveyard (1 of 2)',
     );
@@ -191,25 +180,6 @@ describe('nearestNote', () => {
       'Asked for Graveyard: your bulk list has few repeatable ways to fill the graveyard (1 of 2). Built Aristocrats instead.',
     );
     expect(nearestNote(CONFIG, { archetype: 'aristocrats' } as Deck)).toBeUndefined();
-  });
-});
-
-describe('analysisRows', () => {
-  it('puts the most buildable styles first and covers every size', () => {
-    const rows = analysisRows(scans(), 'W', CONFIG);
-    expect(rows.length).toBe(CONFIG.archetypes.archetypes.length);
-    const states = rows.map((r) => DECK_SIZES.filter((s) => r.cells[s].state === 'viable').length);
-    expect(states).toEqual([...states].sort((a, b) => b - a));
-    const tokens = rows.find((r) => r.archetype === 'tokens')!;
-    expect(tokens.cells[60].state).toBe('viable');
-    // The pool's counts as the builder counts them, against the rules' floors.
-    expect(tokens.cells[60].detail).toMatch(/^[\d.]+ setup cards · .*[\d.]+ payoff cards$/);
-  });
-
-  it('reports which sizes a color can build', () => {
-    expect(buildableSizes(scans(), 'W')).toEqual([60, 40, 20]);
-    expect(buildableSizes(scans(), 'U')).toEqual([]);
-    expect(buildableSizes(scans(thinPool()), 'W')).toEqual([]);
   });
 });
 

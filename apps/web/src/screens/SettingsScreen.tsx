@@ -85,6 +85,8 @@ export function SettingsScreen() {
   const s = settings.settings;
   // Controls wait for the stored settings so an early edit cannot be overwritten.
   const ready = settings.loaded && pool.loaded && decks.loaded;
+  // Restore also replaces saved data that could not be read, so it waits only for the reads to end.
+  const settled = [settings, pool, decks].every((part) => part.loaded || part.readFailed);
   const [message, setMessage] = useState<string>();
   const restoreInput = useRef<HTMLInputElement>(null);
   /** The open export question: what to export, then which format. */
@@ -98,7 +100,7 @@ export function SettingsScreen() {
   // One backup at a time: the next waits until this one's restore has finished.
   const [restoringOpened, setRestoringOpened] = useState(false);
   const opened = nav.opened.find((o) => o.kind === 'backup');
-  const openedBackup = ready && !restoringOpened ? opened?.file : undefined;
+  const openedBackup = settled && !restoringOpened ? opened?.file : undefined;
 
   const cancelRestore = () => {
     setRestoreAsk(false);
@@ -276,7 +278,7 @@ export function SettingsScreen() {
               <button
                 type="button"
                 className={ui.small}
-                disabled={!ready}
+                disabled={!settled}
                 onClick={() => setRestoreAsk(true)}
               >
                 Restore

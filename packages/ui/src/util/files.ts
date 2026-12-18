@@ -1,4 +1,4 @@
-// Browser file helpers shared by both apps.
+// Browser file helpers.
 
 /** Offer a text file for download through a temporary object URL. */
 export function downloadText(filename: string, text: string, type = 'application/json'): void {
@@ -16,10 +16,6 @@ export function downloadText(filename: string, text: string, type = 'application
 
 export function readFileText(file: File): Promise<string> {
   return file.text();
-}
-
-export function backupFilename(now: Date): string {
-  return `bulk-brew-backup-${now.toISOString().slice(0, 10)}.json`;
 }
 
 /** Name for a Settings export: the bulk list, the decks, or both (a backup). */

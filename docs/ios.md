@@ -1,16 +1,14 @@
-# iOS app: brief for the Mac session
+# iOS app
 
-The next piece of work, ahead of the rest of `docs/todo.md`. It runs on the owner's Mac mini with Xcode, in a session that starts from a fresh clone and knows nothing of earlier sessions. Delete this file's "Steps" as they are done, and fold what remains into `SPEC.md` and `docs/todo.md` when the app runs on the phone.
+How the iOS app is built and shipped, the decisions behind it, and the one list of what the owner checks on a real phone before the App Store release. What the app does on iOS is in `SPEC.md` (Platforms, Runtime, Publishing and updates).
 
-## Goal
+## What it is
 
-The web app (`apps/web`) running on the owner's iPhone as an installed app, wrapped by Capacitor. Same screens, same code: the phone layout below 768 px is the app (SPEC "Decisions"). It reaches the owner's phone through TestFlight.
-
-`apps/mobile` is an older separate phone app. Do not build on it. The icons it had are now in `apps/web/resources/`.
+The web app (`apps/web`) wrapped by Capacitor (`apps/web/ios`), installed on the owner's iPhone through TestFlight. Same screens, same code: the phone layout below 768 px is the app (SPEC "Decisions"). Builds run on the Mac mini with Xcode.
 
 ## Decisions
 
-Settled, so the session can start without asking:
+Settled, so a session can start without asking:
 
 - Dependencies: `@capacitor/core`, `@capacitor/ios`, and `@capacitor/cli` in `apps/web` are approved (the owner agreed to Capacitor around the web app on 2026-11-19). The owner also approved `@capacitor/filesystem`, `@capacitor/share`, `@capacitor/haptics`, and `@capacitor/app`, now in use. Any further plugin is a new dependency: ask first.
 - The name under the icon: Bulk Brew.
@@ -27,15 +25,9 @@ Signing uses team ZWS3TP3W3Z, set in the project.
 - The web build takes its base path from `BASE_PATH` (default `/`). The Pages build uses `/bulk-brew/`; the iOS build must use `/`.
 - Node 24 or later.
 
-## Steps
-
-1. Install it on the phone from TestFlight and go through "Check on the device". (It runs in the simulator, checked headless with `simctl`.)
-2. Fix what the checks find. Each new plugin is a new dependency: ask first.
-3. Update `SPEC.md` (Platforms, Runtime, Status), `docs/DESIGN_BRIEF.md`, the README, and `docs/todo.md`.
-
 ## Check on the device
 
-Known risks, most likely first. None has been tried in a WebView yet.
+What the owner checks on the phone from TestFlight, known risks first. Fixes the checks call for go into `docs/todo.md`; a fix that needs a new plugin is a new dependency: ask first. The app also runs in the simulator, driven headless with `simctl`, but nothing can tap it there.
 
 Settled in the simulator: the launch screen, no service worker in the app, the status bar following the Appearance setting, the system text size, the share sheet for exports (iPhone, and centered on iPad), Bulk Brew offered as a target in the share sheet, and opening a .txt (into Import) or a backup .json (into the Restore question) from a file URL, both on a cold start and while the app is open. Still to see on the phone: the long-press and bounce behavior (`html.native` in `apps/web/src/index.css`) and the text size following a change made in Control Center while the app is open.
 
@@ -51,7 +43,7 @@ Settled in the simulator: the launch screen, no service worker in the app, the s
 - Text fields are 16 px so iOS does not zoom on focus; check the search box, the import box, and the filter search.
 - The keyboard must not cover the field being typed in, on Import and in the Filters sheet.
 - Speed: Analyze and the deck options run in web workers; time them on the phone with a large bulk list.
-- Card data updates (SPEC "Publishing and updates"): settled in the simulator against a local copy of the site (download, checksum refusal, unknown schema, stale and broken downloads, one check a day, superseding). The live site serves a manifest only once this work is pushed. On the phone, after the next weekly data refresh: open the app, then close it in the app switcher, start it again, and see the new date on About; check that a launch with no connection opens normally and that the download leaves the app responsive.
+- Card data updates (SPEC "Publishing and updates"): settled in the simulator against a local copy of the site (download, checksum refusal, unknown schema, stale and broken downloads, one check a day, superseding), and the live site serves its manifest. On the phone, after the next weekly data refresh: open the app, then close it in the app switcher, start it again, and see the new date on About; check that a launch with no connection opens normally and that the download leaves the app responsive.
 - iPad: the sidebar clears the status bar in portrait (simulator); try landscape and Split View.
 
 ## Later

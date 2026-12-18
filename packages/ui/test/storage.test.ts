@@ -1,19 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { STORAGE_KEYS } from '../src/storage/keys.ts';
-import { trackSaves, type KeyValueStore } from '../src/storage/kv.ts';
+import { addToPool, emptyPool } from '@bulk-brew/core';
+import { DEFAULT_SETTINGS } from '../src/data/config.ts';
+import { readableValue, STORAGE_KEYS } from '../src/storage/keys.ts';
+import { trackSaves, UnreadableKeyError, type KeyValueStore } from '../src/storage/kv.ts';
 import {
   BACKUP_TIP_KEY,
   markTipSeen,
   readTipSeen,
   storageNotice,
+  storedPartNames,
 } from '../src/data/useStorageNotice.ts';
 
-/** A store whose writes fail while `broken` is set, as a full or blocked disk does. */
-function flakyStore() {
-  const map = new Map<string, unknown>();
+/**
+ * A store whose writes fail while `broken` is set, as a full or blocked disk does, and
+ * whose reads fail while `readBroken` is set, as a lost IndexedDB connection does.
+ */
+function flakyStore(saved: Record<string, unknown> = {}) {
+  const map = new Map<string, unknown>(Object.entries(saved));
   const store = {
+    map,
     broken: false,
+    readBroken: false,
     async get<T>(key: string) {
+      if (store.readBroken) throw new Error('UnknownError');
       return map.get(key) as T | undefined;
     },
     async set<T>(key: string, value: T) {
@@ -28,8 +37,12 @@ function flakyStore() {
       map.delete(key);
     },
   };
-  return store satisfies KeyValueStore & { broken: boolean };
+  return store satisfies KeyValueStore & { broken: boolean; readBroken: boolean };
 }
+
+/** Saved data as the app writes it today. */
+const POOL = addToPool(emptyPool('2026-12-01T00:00:00.000Z'), [{ cardId: 'a', qty: 3 }]);
+const DECKS = [{ id: 'd1', name: 'White 60', size: 60, cards: [{ cardId: 'a', qty: 3 }] }];
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -109,7 +122,7 @@ describe('trackSaves', () => {
     await kv.set(STORAGE_KEYS.decks, 1);
     await flush();
     expect(asks).toBe(1);
-    expect(kv.health()).toEqual({ unsaved: false, persistRefused: true });
+    expect(kv.health()).toEqual({ unsaved: false, persistRefused: true, unreadable: [] });
   });
 
   it('records nothing when the browser keeps the data, or the request fails', async () => {
@@ -140,16 +153,122 @@ describe('trackSaves', () => {
   });
 });
 
+describe('trackSaves when saved data cannot be read', () => {
+  it('rejects a read that fails, marks the key, and refuses to save over it', async () => {
+    const inner = flakyStore({ [STORAGE_KEYS.pool]: POOL });
+    const kv = trackSaves(inner);
+    let told = 0;
+    kv.subscribe(() => told++);
+    inner.readBroken = true;
+    await expect(kv.get(STORAGE_KEYS.pool)).rejects.toThrow('UnknownError');
+    expect(kv.health().unreadable).toEqual([STORAGE_KEYS.pool]);
+    expect(told).toBe(1);
+    inner.readBroken = false;
+    // The empty list a screen might hold is never written over the real one.
+    await expect(kv.set(STORAGE_KEYS.pool, emptyPool())).rejects.toThrow(UnreadableKeyError);
+    expect(inner.map.get(STORAGE_KEYS.pool)).toBe(POOL);
+    // A refused save is not a failed one: the notice says the data could not be read.
+    expect(kv.health().unsaved).toBe(false);
+    // Other keys still save.
+    await kv.set(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+    expect(inner.map.get(STORAGE_KEYS.settings)).toBe(DEFAULT_SETTINGS);
+  });
+
+  it('reads a value of the wrong shape as unreadable, not as nothing saved', async () => {
+    const inner = flakyStore({
+      [STORAGE_KEYS.pool]: { cards: [] },
+      [STORAGE_KEYS.decks]: { d1: {} },
+      [STORAGE_KEYS.settings]: 'dark',
+    });
+    const kv = trackSaves(inner);
+    for (const key of Object.values(STORAGE_KEYS))
+      await expect(kv.get(key)).rejects.toThrow('not in a shape');
+    expect(kv.health().unreadable).toEqual(['pool', 'decks', 'settings']);
+    await expect(kv.set(STORAGE_KEYS.decks, [])).rejects.toThrow(UnreadableKeyError);
+    expect(inner.map.get(STORAGE_KEYS.decks)).toEqual({ d1: {} });
+  });
+
+  it('reads saved data in the current format, and nothing saved, as before', async () => {
+    const kv = trackSaves(
+      flakyStore({
+        [STORAGE_KEYS.pool]: POOL,
+        [STORAGE_KEYS.decks]: DECKS,
+        [STORAGE_KEYS.settings]: DEFAULT_SETTINGS,
+      }),
+    );
+    expect(await kv.get(STORAGE_KEYS.pool)).toBe(POOL);
+    expect(await kv.get(STORAGE_KEYS.decks)).toBe(DECKS);
+    expect(await kv.get(STORAGE_KEYS.settings)).toBe(DEFAULT_SETTINGS);
+    expect(await trackSaves(flakyStore()).get(STORAGE_KEYS.pool)).toBeUndefined();
+    expect(kv.health().unreadable).toEqual([]);
+  });
+
+  it('clears the mark once a read works again, and saving resumes', async () => {
+    const inner = flakyStore({ [STORAGE_KEYS.decks]: DECKS });
+    const kv = trackSaves(inner);
+    inner.readBroken = true;
+    await kv.get(STORAGE_KEYS.decks).catch(() => undefined);
+    inner.readBroken = false;
+    expect(await kv.get(STORAGE_KEYS.decks)).toBe(DECKS);
+    expect(kv.health().unreadable).toEqual([]);
+    await kv.set(STORAGE_KEYS.decks, []);
+    expect(inner.map.get(STORAGE_KEYS.decks)).toEqual([]);
+  });
+
+  it('lets a restore or a delete replace what could not be read', async () => {
+    const inner = flakyStore({ [STORAGE_KEYS.pool]: POOL, [STORAGE_KEYS.decks]: DECKS });
+    const kv = trackSaves(inner);
+    inner.readBroken = true;
+    await kv.get(STORAGE_KEYS.pool).catch(() => undefined);
+    await kv.get(STORAGE_KEYS.decks).catch(() => undefined);
+    inner.readBroken = false;
+    const restored = emptyPool();
+    await kv.setMany([[STORAGE_KEYS.pool, restored]]);
+    expect(inner.map.get(STORAGE_KEYS.pool)).toBe(restored);
+    expect(kv.health().unreadable).toEqual([STORAGE_KEYS.decks]);
+    await kv.delete(STORAGE_KEYS.decks);
+    expect(kv.health().unreadable).toEqual([]);
+  });
+
+  it('checks only the outer shape, and leaves keys it does not know alone', () => {
+    expect(readableValue(STORAGE_KEYS.pool, { entries: {}, updatedAt: '' })).toBe(true);
+    expect(readableValue(STORAGE_KEYS.pool, { entries: [] })).toBe(false);
+    expect(readableValue(STORAGE_KEYS.pool, null)).toBe(false);
+    expect(readableValue(STORAGE_KEYS.decks, [])).toBe(true);
+    expect(readableValue(STORAGE_KEYS.settings, {})).toBe(true);
+    expect(readableValue(STORAGE_KEYS.settings, [])).toBe(false);
+    expect(readableValue('other', 7)).toBe(true);
+  });
+});
+
 describe('storageNotice', () => {
+  const health = (over: Partial<Parameters<typeof storageNotice>[0]>) => ({
+    unsaved: false,
+    persistRefused: false,
+    unreadable: [],
+    ...over,
+  });
+
+  it('says saved data could not be read first, over not saved and the tip', () => {
+    const unread = health({ unreadable: ['pool'], unsaved: true, persistRefused: true });
+    expect(storageNotice(unread, false)).toBe('unreadable');
+  });
+
   it('says not saved while that lasts, over the backup tip', () => {
-    expect(storageNotice({ unsaved: true, persistRefused: true }, false)).toBe('unsaved');
-    expect(storageNotice({ unsaved: true, persistRefused: false }, true)).toBe('unsaved');
+    expect(storageNotice(health({ unsaved: true, persistRefused: true }), false)).toBe('unsaved');
+    expect(storageNotice(health({ unsaved: true }), true)).toBe('unsaved');
   });
 
   it('gives the backup tip once the browser refused, until it was seen', () => {
-    expect(storageNotice({ unsaved: false, persistRefused: true }, false)).toBe('backupTip');
-    expect(storageNotice({ unsaved: false, persistRefused: true }, true)).toBeUndefined();
-    expect(storageNotice({ unsaved: false, persistRefused: false }, false)).toBeUndefined();
+    expect(storageNotice(health({ persistRefused: true }), false)).toBe('backupTip');
+    expect(storageNotice(health({ persistRefused: true }), true)).toBeUndefined();
+    expect(storageNotice(health({}), false)).toBeUndefined();
+  });
+
+  it('names the parts that could not be read in a sentence', () => {
+    expect(storedPartNames(['pool'])).toBe('bulk list');
+    expect(storedPartNames(['pool', 'decks'])).toBe('bulk list and decks');
+    expect(storedPartNames(['pool', 'decks', 'settings'])).toBe('bulk list, decks, and settings');
   });
 
   it('remembers the tip on the device, and survives blocked storage', () => {

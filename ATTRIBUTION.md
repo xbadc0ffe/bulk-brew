@@ -33,4 +33,4 @@ Commander Spellbook is not affiliated with Bulk Brew and does not endorse it.
 
 ## In the apps
 
-Both apps show these notices on their About screen.
+The app shows these notices on its About screen, on the web and in the iOS app.

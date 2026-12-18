@@ -25,17 +25,6 @@ export const DECK_SIZES: readonly ScannedSize[] = [60, 40, 20];
 /** Scans for every color at every analyzed deck size. */
 export type ScansBySize = Record<ScannedSize, Record<Color, ScanReport>>;
 
-const VIABILITY_LABEL: Record<Viability, string> = {
-  viable: 'Viable',
-  short: 'Short',
-  near: 'Near miss',
-  none: 'Not enough',
-};
-
-export function viabilityLabel(state: Viability): string {
-  return VIABILITY_LABEL[state];
-}
-
 /**
  * How many cards short a style may be and still count as a near miss. This
  * only labels the scan for display; the builder never reads it.
@@ -114,43 +103,6 @@ export function viabilityDetail(
 /** The scan's own reason a size cannot be built, without the aside in parentheses. */
 export function scanShortfall(scan: ScanReport): string | undefined {
   return scan.notes.find((n) => NEEDS.test(n))?.replace(/\s*\(.*\)$/, '');
-}
-
-/** Sizes the color can build at all, largest first. */
-export function buildableSizes(scans: ScansBySize, color: Color): ScannedSize[] {
-  return DECK_SIZES.filter((size) => scans[size][color].possible);
-}
-
-export interface AnalysisRow {
-  archetype: string;
-  label: string;
-  cells: Record<DeckSize, { state: Viability; detail: string }>;
-}
-
-/**
- * One row per archetype for a color, the most buildable first; ties keep
- * the config order.
- */
-export function analysisRows(
-  scans: ScansBySize,
-  color: Color,
-  config: BulkBrewConfig,
-): AnalysisRow[] {
-  const base = scans[60][color].archetypes;
-  const rows = base.map((a, order) => {
-    const cells = {} as AnalysisRow['cells'];
-    let score = 0;
-    for (const size of DECK_SIZES) {
-      const scan = scans[size][color];
-      const report = scan.archetypes.find((r) => r.archetype === a.archetype) ?? a;
-      const state = archetypeViability(report, scan, config);
-      score += state === 'viable' ? 2 : state === 'short' || state === 'near' ? 1 : 0;
-      cells[size] = { state, detail: viabilityDetail(report, scan, state) };
-    }
-    return { row: { archetype: a.archetype, label: a.label, cells }, score, order };
-  });
-  rows.sort((a, b) => b.score - a.score || a.order - b.order);
-  return rows.map((r) => r.row);
 }
 
 /** A style offered in the Build page's archetype pickers. */

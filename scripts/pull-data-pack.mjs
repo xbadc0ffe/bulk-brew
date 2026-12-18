@@ -11,7 +11,7 @@ import { gunzipSync } from 'node:zlib';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACKS_DIR = path.join(ROOT, 'data', 'packs');
-const APP_PUBLIC_DIRS = ['apps/web/public/data', 'apps/mobile/public/data'];
+const APP_PUBLIC_DIRS = ['apps/web/public/data'];
 
 async function main() {
   const manifest = JSON.parse(await readFile(path.join(ROOT, 'data', 'manifest.json'), 'utf8'));

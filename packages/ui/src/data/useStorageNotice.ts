@@ -1,21 +1,38 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
+import { STORAGE_KEYS } from '../storage/keys.ts';
 import type { StorageHealth, TrackedStore } from '../storage/kv.ts';
 
 /**
- * What the app should say about storage: `unsaved` while changes are not being kept
- * (it stays as long as that lasts), `backupTip` once when the browser declined to
- * keep the data, until the person exports or dismisses it.
+ * What the app should say about storage: `unreadable` while saved data could not be
+ * read (nothing is saved over it until it can be, or a restore replaces it),
+ * `unsaved` while changes are not being kept (it stays as long as that lasts),
+ * `backupTip` once when the browser declined to keep the data, until the person
+ * exports or dismisses it.
  */
-export type StorageNotice = 'unsaved' | 'backupTip';
+export type StorageNotice = 'unreadable' | 'unsaved' | 'backupTip';
 
 // In localStorage, like the appearance: a device-local note, not part of a backup.
 export const BACKUP_TIP_KEY = 'bulk-brew.backupTipSeen';
 
-/** The notice to show, if any; not being saved outweighs the tip. */
+/** The notice to show, if any: data that could not be read comes first, then not being saved, then the tip. */
 export function storageNotice(health: StorageHealth, tipSeen: boolean): StorageNotice | undefined {
+  if (health.unreadable.length > 0) return 'unreadable';
   if (health.unsaved) return 'unsaved';
   if (health.persistRefused && !tipSeen) return 'backupTip';
   return undefined;
+}
+
+const PART_NAMES: Record<string, string> = {
+  [STORAGE_KEYS.pool]: 'bulk list',
+  [STORAGE_KEYS.decks]: 'decks',
+  [STORAGE_KEYS.settings]: 'settings',
+};
+
+/** "bulk list", "bulk list and decks", "bulk list, decks, and settings": the parts named in a sentence. */
+export function storedPartNames(keys: readonly string[]): string {
+  const names = keys.map((k) => PART_NAMES[k] ?? k);
+  if (names.length <= 2) return names.join(' and ');
+  return `${names.slice(0, -1).join(', ')}, and ${names.at(-1)}`;
 }
 
 type TipStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -48,6 +65,8 @@ export function markTipSeen(storage = deviceStorage()): void {
 
 export interface StorageNoticeState {
   notice: StorageNotice | undefined;
+  /** Keys whose saved value could not be read, for the `unreadable` notice. */
+  unreadable: readonly string[];
   /** The backup tip was dismissed or acted on; it does not come back. */
   tipDone(): void;
 }
@@ -60,5 +79,5 @@ export function useStorageNotice(store: TrackedStore): StorageNoticeState {
     markTipSeen();
     setTipSeen(true);
   }, []);
-  return { notice: storageNotice(health, tipSeen), tipDone };
+  return { notice: storageNotice(health, tipSeen), unreadable: health.unreadable, tipDone };
 }

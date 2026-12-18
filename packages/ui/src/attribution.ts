@@ -1,4 +1,4 @@
-// Notices shown on the About screen of both apps. Keep in step with ATTRIBUTION.md.
+// Notices shown on the About screen. Keep in step with ATTRIBUTION.md.
 
 export const FAN_CONTENT_NOTICE =
   'Bulk Brew is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.';
@@ -21,6 +21,4 @@ export const REPO_URL = 'https://github.com/xbadc0ffe/bulk-brew';
 export const SCRYFALL_URL = 'https://scryfall.com';
 export const SEVENTEEN_LANDS_URL = 'https://www.17lands.com';
 export const MTGJSON_URL = 'https://mtgjson.com';
-/** Only the retired apps/mobile About page still links it; remove with apps/mobile. */
-export const EDHREC_URL = 'https://edhrec.com';
 export const SPELLBOOK_URL = 'https://commanderspellbook.com';

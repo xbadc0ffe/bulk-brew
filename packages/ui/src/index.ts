@@ -1,14 +1,13 @@
-// Shared pieces for both apps: presentational components, data hooks, and
-// the key-value store they persist to. No app-specific layout lives here.
+// Shared pieces for the app: presentational components, data hooks, and
+// the key-value store they persist to. No screen layout lives here.
 
 export { ManaCost, Pip, SymbolText, type PipSize } from './ManaCost.tsx';
 export { symbolName, symbolUrl } from './symbols.ts';
-export { ui, phone } from './styles.ts';
+export { ui } from './styles.ts';
 export {
   Segmented,
   Toggle,
   Stepper,
-  ViabilityDot,
   RoleBar,
   RoleBars,
   CurveChart,
@@ -20,18 +19,11 @@ export {
   type SegmentOption,
 } from './components/controls.tsx';
 export {
-  analysisRows,
-  archetypeViability,
-  buildableSizes,
   curveBuckets,
   primaryLacks,
   scanShortfall,
   styleChoicesFrom,
-  viabilityDetail,
-  viabilityLabel,
-  DECK_SIZES,
   NEAR_MISS_SHORTFALL,
-  type AnalysisRow,
   type ScannedSize,
   type ScansBySize,
   type StyleChoice,
@@ -76,7 +68,6 @@ export { compactCount } from './util/format.ts';
 export {
   downloadText,
   readFileText,
-  backupFilename,
   exportFilename,
   openedFileKind,
   fileNameFromUrl,
@@ -91,6 +82,7 @@ export {
 export {
   useStorageNotice,
   storageNotice,
+  storedPartNames,
   type StorageNotice,
   type StorageNoticeState,
 } from './data/useStorageNotice.ts';
@@ -128,7 +120,7 @@ export { useWindowedRows, type WindowedRows } from './data/useWindowedRows.ts';
 export { PHONE_QUERY, useMediaQuery } from './data/useMediaQuery.ts';
 export { useStatus } from './data/useStatus.ts';
 export { poolShortfall, shortfallMessage } from './data/poolCheck.ts';
-export { useDeckActions, disassembleQuestion, type DeckActions } from './data/useDeckActions.ts';
+export { useDeckActions, type DeckActions } from './data/useDeckActions.ts';
 export { applyBackup, restoreQuestion, type RestoreParts } from './data/backup.ts';
 export {
   poolRows,
@@ -144,7 +136,6 @@ export {
   COLOR_KEYS,
   EMPTY_FILTERS,
   MV_OPS,
-  SORT_CHOICES,
   TYPE_KEYS,
   type CardTag,
   type ColorKey,
@@ -202,6 +193,5 @@ export { TextCard } from './components/TextCard.tsx';
 export { CardDetail, type CardDetailProps } from './components/CardDetail.tsx';
 export { ReplaceDialog } from './components/ReplaceDialog.tsx';
 export { ErrorBoundary } from './components/ErrorBoundary.tsx';
-export { useModal } from './components/useModal.ts';
 export { Sheet, type SheetProps } from './components/Sheet.tsx';
 export { STORAGE_KEYS } from './storage/keys.ts';

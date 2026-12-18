@@ -2,7 +2,7 @@
   "name": "@bulk-brew/ui",
   "version": "26.0.64",
   "private": true,
-  "description": "Shared React pieces used by both the web and mobile apps: mana symbols, card rows, deck lists.",
+  "description": "Shared React pieces and hooks for the app: mana symbols, controls, card detail, deck lists, storage.",
   "license": "MIT",
   "type": "module",
   "main": "./src/index.ts",

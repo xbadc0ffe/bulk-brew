@@ -18,12 +18,19 @@ export interface PoolActions {
   clear(): void;
   /** Apply any pure pool function, for deck commits and returns. */
   transform(fn: (pool: Pool) => Pool): void;
+  /**
+   * Replace the whole pool with one just written to storage, as a restore does. It
+   * counts as read, so it also ends a read that failed.
+   */
+  replaceAll(pool: Pool): void;
 }
 
 export interface PoolState {
   pool: Pool;
-  /** False until the saved pool has been read from storage. */
+  /** False until the saved pool has been read from storage, and while it could not be. */
   loaded: boolean;
+  /** The saved pool could not be read: it is not shown as empty and nothing saves over it. */
+  readFailed: boolean;
   actions: PoolActions;
 }
 
@@ -31,7 +38,10 @@ export interface PoolState {
 export function usePool(kv: KeyValueStore): PoolState {
   const [pool, setPool] = useState<Pool>(() => emptyPool());
   const [loaded, setLoaded] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
   const dirty = useRef(false);
+  /** A restore before the load wins outright. */
+  const replaced = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,11 +49,12 @@ export function usePool(kv: KeyValueStore): PoolState {
       .then((saved) => {
         if (cancelled) return;
         // Never clobber edits made while the saved pool was still loading.
-        if (saved && saved.entries && !dirty.current) setPool(saved);
+        if (saved && saved.entries && !dirty.current && !replaced.current) setPool(saved);
         setLoaded(true);
       })
       .catch(() => {
-        if (!cancelled) setLoaded(true);
+        // Not read is not empty: stay unloaded, so nothing shows it as empty or saves it.
+        if (!cancelled && !replaced.current) setReadFailed(true);
       });
     return () => {
       cancelled = true;
@@ -68,7 +79,16 @@ export function usePool(kv: KeyValueStore): PoolState {
     setQty: useCallback((cardId, qty) => update((p) => setPoolQty(p, cardId, qty)), [update]),
     clear: useCallback(() => update(() => emptyPool()), [update]),
     transform: useCallback((fn) => update(fn), [update]),
+    replaceAll: useCallback(
+      (next) => {
+        replaced.current = true;
+        update(() => next);
+        setReadFailed(false);
+        setLoaded(true);
+      },
+      [update],
+    ),
   };
 
-  return { pool, loaded, actions };
+  return { pool, loaded, readFailed, actions };
 }

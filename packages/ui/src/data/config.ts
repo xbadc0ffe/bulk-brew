@@ -1,6 +1,6 @@
 // The config bundle and default settings, imported from config/ at build
-// time so both apps ship the same judgment data. The iOS app can later
-// replace this with a pack downloaded over the air.
+// time: config ships with each build of the app and changes only with a new
+// build. Only the card data and learned data update by themselves (packUpdate.ts).
 
 import {
   validateConfig,
