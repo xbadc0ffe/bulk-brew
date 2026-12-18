@@ -37,6 +37,9 @@ export function DecksScreen() {
 
 type View = { kind: 'list' } | { kind: 'deck'; id: string } | { kind: 'pair'; id: string };
 
+/** Why Pair with is off: a packet needs another of a different color. */
+const NO_PAIR = 'Save a 20-card packet of another color to pair with this one.';
+
 /** Move focus once the element that had it is gone. */
 function focusLater(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -137,12 +140,16 @@ function DeckName({ deck, heading }: { deck: Deck; heading?: boolean }) {
         e.stopPropagation();
         setDraft(deck.name);
       }}
-      className={`group inline-flex items-baseline gap-1.5 text-left font-semibold ${size}`}
+      className={`group inline-flex items-baseline gap-1.5 text-left font-semibold ${size} ${ui.reach}`}
     >
       <span className="decoration-fg-3 decoration-dotted underline-offset-4 group-hover:underline">
         {deck.name}
       </span>
-      <span aria-hidden className="text-[0.75rem] text-fg-3 opacity-0 group-hover:opacity-100">
+      {/* A touch screen has no hover, so it always shows the pencil. */}
+      <span
+        aria-hidden
+        className="text-[0.75rem] text-fg-3 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100"
+      >
         ✎
       </span>
     </button>
@@ -641,16 +648,14 @@ function SavedDeck({ deck, onBack, onPair }: { deck: Deck; onBack(): void; onPai
               </button>
             )}
             {deck.size === 20 && (
+              // Without a packet to pair, it looks disabled but a tap or click still says why,
+              // which a hover title cannot do on a touch screen.
               <button
                 type="button"
-                className={ui.secondary}
-                disabled={otherPackets.length === 0}
-                title={
-                  otherPackets.length === 0
-                    ? 'Save a 20-card packet of another color to pair with this one.'
-                    : undefined
-                }
-                onClick={onPair}
+                className={`${ui.secondary} aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-surface`}
+                aria-disabled={otherPackets.length === 0 || undefined}
+                title={otherPackets.length === 0 ? NO_PAIR : undefined}
+                onClick={otherPackets.length === 0 ? () => setStatus(NO_PAIR) : onPair}
               >
                 Pair with…
               </button>

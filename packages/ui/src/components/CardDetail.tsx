@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   deckCredits,
   type BulkBrewConfig,
   type CardIndex,
   type CardRecord,
   type Deck,
+  type DisplayTagDef,
   type PrintingHint,
 } from '@bulk-brew/core';
 import { CardArt } from './CardArt.tsx';
@@ -12,6 +13,7 @@ import { Stepper, type Variant } from './controls.tsx';
 import { ManaCost, SymbolText } from '../ManaCost.tsx';
 import { DISPLAY_TAGS } from '../data/config.ts';
 import { cardTags, majorTags, typeParts } from '../data/poolView.ts';
+import { useMediaQuery } from '../data/useMediaQuery.ts';
 import { phone as phoneStyles, ui } from '../styles.ts';
 
 export interface CardDetailProps {
@@ -226,17 +228,7 @@ export function CardDetail(props: CardDetailProps) {
       {major.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <h3 className={label}>Tags</h3>
-          <ul className="flex flex-wrap gap-1.5">
-            {major.map((t) => (
-              <li
-                key={t.id}
-                title={t.description}
-                className={`rounded-full border border-line-strong bg-surface font-semibold text-ink ${bubble}`}
-              >
-                {t.label}
-              </li>
-            ))}
-          </ul>
+          <MajorTags tags={major} bubble={bubble} small={small} />
         </section>
       )}
 
@@ -292,5 +284,47 @@ export function CardDetail(props: CardDetailProps) {
         </div>
       )}
     </div>
+  );
+}
+
+/** A screen that cannot hover never shows a title, so there a tap shows a tag's meaning. */
+const NO_HOVER_QUERY = '(hover: none)';
+
+function MajorTags(props: { tags: DisplayTagDef[]; bubble: string; small: string }) {
+  const { tags, bubble, small } = props;
+  const touch = useMediaQuery(NO_HOVER_QUERY);
+  const [open, setOpen] = useState<string>();
+  const look = `rounded-full border bg-surface font-semibold text-ink ${bubble}`;
+  if (!touch)
+    return (
+      <ul className="flex flex-wrap gap-1.5">
+        {tags.map((t) => (
+          <li key={t.id} title={t.description} className={`${look} border-line-strong`}>
+            {t.label}
+          </li>
+        ))}
+      </ul>
+    );
+  const shown = tags.find((t) => t.id === open);
+  return (
+    <>
+      <ul className="flex flex-wrap gap-1.5">
+        {tags.map((t) => (
+          <li key={t.id} className="flex">
+            <button
+              type="button"
+              aria-expanded={t.id === open}
+              onClick={() => setOpen(t.id === open ? undefined : t.id)}
+              className={`${look} ${t.id === open ? 'border-ink' : 'border-line-strong'}`}
+            >
+              {t.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p aria-live="polite" className={shown ? small : 'sr-only'}>
+        {shown ? `${shown.label}: ${shown.description}` : ''}
+      </p>
+    </>
   );
 }

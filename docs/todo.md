@@ -6,9 +6,8 @@ Ranked within each group. The current work is at the top. One line per item. Fin
 
 The iOS app comes first: `docs/ios.md` is the brief for it, written for a session on the Mac. The phone items below wait until it runs on the phone.
 
-One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, the deck view, Decks, the dialogs as sheets, 44 px controls, Import, Settings, and the Build form.
+One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (SPEC "Decisions"). Done so far: folder tabs, the sheet, the Bulk List, deck options, the deck view, Decks, the dialogs as sheets, 44 px controls, Import, Settings, the Build form, and touch versions of hover cues.
 
-- Phone: hover-only cues (the rename pencil, the reason Pair with is disabled in `DecksScreen.tsx`) need a touch equivalent.
 - Phone: the sheet's drag and the 16 px fields are checked only in an emulated browser; try them on a real iPhone.
 - Add an apple-touch-icon to the web app, and make the theme-color meta in `apps/web/index.html` follow the theme (it stays `#18181b`).
 - iOS: pick the bundle identifier with the owner (for example com.<name>.bulkbrew).
