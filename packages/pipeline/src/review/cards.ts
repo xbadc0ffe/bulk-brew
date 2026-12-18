@@ -1,5 +1,6 @@
-// Review tool: print card facts from the data pack and what the builder's
-// matchers make of each card. Offline and deterministic.
+// Review tool: print card facts from the data pack and what the builder makes
+// of each card: roles, theme rule jobs, card needs, and the classic builder's
+// matchers. Offline and deterministic.
 // Usage: npm run -s review:cards -- [names or oracle ids] [--file list.txt]
 //   [--tag slug [--limit n]] [--style id] [--json] [--compact]
 
@@ -22,7 +23,7 @@ const USAGE = `usage: npm run review:cards -- [name or oracle id ...] [options]
   --file <list.txt>  every card in a decklist file, with quantities
   --tag <slug>       every card with this tag, sorted by name
   --limit <n>        cards shown for --tag (default 50, 0 for all)
-  --style <id>       also show which of this style's matcher clauses each card meets
+  --style <id>       also show which of this style's classic matcher clauses each card meets
   --json             one JSON array instead of text (run npm run -s to keep npm's header off stdout)
   --compact          one line per card`;
 

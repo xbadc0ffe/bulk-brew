@@ -1,23 +1,28 @@
 // Card facts for the review tools: what the data pack says about a card and
-// what the live builder's matchers make of it. Review tools print or embed
-// these instead of card text from memory. Matching goes through the core's
-// own functions, so the facts are what the builder sees.
+// what the live builder makes of it: roles, the theme rules' jobs and the
+// card needs the grow builder reads, and the classic builder's style
+// matchers and synergy rules. Review tools print or embed these instead of
+// card text from memory. Matching goes through the core's own functions, so
+// the facts are what the builder sees.
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   CardIndex,
+  cardNeeds,
   cardStrength,
   clauseMatches,
   factsFor,
   hasColorlessPip,
   isBasicLand,
   isLand,
+  matchCard,
   needsCommander,
   parseDecklist,
   parsePack,
   resolveLines,
+  themeRulesFor,
   toPoolEntries,
   validateConfig,
   type BulkBrewConfig,
@@ -27,6 +32,8 @@ import {
   type DataPack,
   type ManaColor,
   type MatcherClause,
+  type NeedKind,
+  type NeedRef,
   type Rarity,
   type Settings,
   type StrengthPart,
@@ -106,6 +113,35 @@ export interface StyleMembership {
   as: ('enabler' | 'payoff')[];
 }
 
+/** The size theme jobs are read at; some jobs weigh differently at other sizes. */
+export const THEME_JOB_SIZE = 60;
+
+/** One theme rule job the card does for a style, or the exclude rule that removed it. */
+export interface ThemeJobFact {
+  style: string;
+  as: 'setup' | 'payoff' | 'excluded';
+  job: string;
+  weight?: number;
+  repeatable?: boolean;
+}
+
+/** An ability the card needs reader found a resource in, or could not read. */
+export interface NeedAbilityFact {
+  starts: string;
+  kind: NeedKind;
+  /** Each resource reference, as "need tribe:Noble or subtype:Lesson". */
+  refs: string[];
+  unparsed?: string;
+}
+
+export interface NeedsFacts {
+  /** The most severe kind among the abilities. */
+  kind: NeedKind;
+  abilities: NeedAbilityFact[];
+  /** Resources the card supplies to a deck. */
+  supplies: string[];
+}
+
 export interface CardFactsSheet {
   id: string;
   name: string;
@@ -146,16 +182,20 @@ export interface CardFactsSheet {
   tags: string[];
   /** Role ids from config/roles.json. */
   roles: string[];
-  /** Synergy styles from config/archetypes.json the card counts toward. */
+  /** Theme rule jobs at THEME_JOB_SIZE cards (config/theme-rules.json), as the grow builder reads them; tribes left out. */
+  themeJobs: ThemeJobFact[];
+  /** What the card needs from a deck and supplies to it (config/card-needs.json). */
+  needs: NeedsFacts;
+  /** Classic builder: synergy styles from config/archetypes.json the card counts toward. */
   styles: StyleMembership[];
-  /** Synergy rule ids from config/synergy-rules.json. */
+  /** Classic builder: synergy rule ids from config/synergy-rules.json. */
   synergyRules: { enabler: string[]; payoff: string[] };
   finisher: boolean;
   evasive: boolean;
   manaSource?: string;
   strength: number;
   strengthParts: StrengthPart[];
-  /** Present when a style was asked for: which of its matcher clauses the card meets. */
+  /** Present when a style was asked for: which of its classic matcher clauses the card meets. */
   styleCheck?: StyleCheck;
 }
 
@@ -231,6 +271,46 @@ export function leftOutBy(card: CardRecord): string[] {
   return out;
 }
 
+/** The jobs the theme rules give the card, one per style it meets or is excluded from. */
+export function themeJobs(card: CardRecord, config: BulkBrewConfig): ThemeJobFact[] {
+  const out: ThemeJobFact[] = [];
+  for (const style of themeRulesFor(config).styles.values()) {
+    const m = matchCard(card, style, THEME_JOB_SIZE);
+    if (!m) continue;
+    if (m.as === 'excluded') out.push({ style: style.id, as: 'excluded', job: m.job });
+    else
+      out.push({
+        style: style.id,
+        as: m.as,
+        job: m.job,
+        weight: m.weight,
+        repeatable: m.repeatable,
+      });
+  }
+  return out;
+}
+
+function refText(r: NeedRef): string {
+  const count = r.count !== undefined ? ` (${r.count})` : '';
+  return `${r.kind} ${r.anyOf.join(' or ')}${count}${r.self ? ', self-supplied' : ''}`;
+}
+
+/** The card needs reader's view: abilities with a resource reference or an unparsed part. */
+export function needsFacts(card: CardRecord, config: BulkBrewConfig): NeedsFacts {
+  const n = cardNeeds(card, config);
+  const abilities: NeedAbilityFact[] = [];
+  for (const a of n.abilities) {
+    if (!a.refs.length && !a.unparsed) continue;
+    abilities.push({
+      starts: a.starts,
+      kind: a.kind,
+      refs: a.refs.map(refText),
+      ...maybe('unparsed', a.unparsed),
+    });
+  }
+  return { kind: n.kind, abilities, supplies: n.supplies };
+}
+
 /** `{ key: v }`, or nothing when v is undefined, so optional fields stay absent rather than undefined. */
 function maybe<K extends string, V>(key: K, v: V | undefined): { [P in K]?: V } {
   return v === undefined ? {} : ({ [key]: v } as { [P in K]?: V });
@@ -296,6 +376,8 @@ export function cardFacts(
     ...maybe('leftOut', leftOut.length ? leftOut : undefined),
     tags: card.tags,
     roles: f.roles,
+    themeJobs: themeJobs(card, config),
+    needs: needsFacts(card, config),
     styles,
     synergyRules: { enabler: f.ruleEnabler, payoff: f.rulePayoff },
     finisher: f.finisher,
@@ -322,6 +404,11 @@ function signed(n: number): string {
 
 function styleText(styles: readonly StyleMembership[]): string {
   return styles.map((s) => `${s.style} (${s.as.join(', ')})`).join(', ') || 'none';
+}
+
+function jobText(j: ThemeJobFact): string {
+  if (j.as === 'excluded') return `${j.style} excluded (${j.job})`;
+  return `${j.style} ${j.as} (${j.job}, weight ${j.weight}${j.repeatable ? ', repeatable' : ''})`;
 }
 
 function hitText(h: ClauseHit): string {
@@ -355,14 +442,17 @@ export function formatCardFacts(s: CardFactsSheet, opts: { compact?: boolean } =
     ];
     if (pt) cells.push(pt);
     cells.push(`roles: ${s.roles.join(', ') || 'none'}`);
-    cells.push(`styles: ${styleText(s.styles)}`);
+    const jobs = s.themeJobs.filter((j) => j.as !== 'excluded');
+    cells.push(`theme jobs: ${jobs.map((j) => `${j.style} ${j.as}`).join(', ') || 'none'}`);
+    cells.push(`needs: ${s.needs.kind}`);
+    cells.push(`classic styles: ${styleText(s.styles)}`);
     cells.push(`strength ${s.strength}`);
     if (s.leftOut) cells.push(`left out: ${s.leftOut.join('; ')}`);
     if (s.styleCheck) {
       const c = s.styleCheck;
       const e = c.enabler.map((h) => `#${h.clause}`).join(',') || 'no';
       const p = c.payoff.map((h) => `#${h.clause}`).join(',') || 'no';
-      cells.push(`${c.style}: enabler ${e}, payoff ${p}`);
+      cells.push(`${c.style} classic: enabler ${e}, payoff ${p}`);
     }
     return cells.join(' | ');
   }
@@ -396,12 +486,19 @@ export function formatCardFacts(s: CardFactsSheet, opts: { compact?: boolean } =
   lines.push(`  keywords: ${s.keywords.join(', ') || 'none'}`);
   lines.push(`  tags: ${s.tags.join(', ') || 'none'}`);
   lines.push(`  roles: ${s.roles.join(', ') || 'none'}`);
-  lines.push(`  styles: ${styleText(s.styles)}`);
+  lines.push(`  theme jobs at ${THEME_JOB_SIZE}: ${s.themeJobs.map(jobText).join('; ') || 'none'}`);
+  lines.push(`  card needs: ${s.needs.kind}`);
+  for (const a of s.needs.abilities) {
+    const what = [...a.refs, ...(a.unparsed ? [`unparsed (${a.unparsed})`] : [])];
+    lines.push(`    "${a.starts}": ${what.join('; ')}`);
+  }
+  lines.push(`  supplies: ${s.needs.supplies.join(', ') || 'none'}`);
+  lines.push(`  classic styles: ${styleText(s.styles)}`);
   const rules = [
     ...s.synergyRules.enabler.map((r) => `${r} (enabler)`),
     ...s.synergyRules.payoff.map((r) => `${r} (payoff)`),
   ];
-  lines.push(`  synergy rules: ${rules.join(', ') || 'none'}`);
+  lines.push(`  classic synergy rules: ${rules.join(', ') || 'none'}`);
   const derived: string[] = [];
   if (s.finisher) derived.push('finisher');
   if (s.evasive) derived.push('evasive');
@@ -411,7 +508,7 @@ export function formatCardFacts(s: CardFactsSheet, opts: { compact?: boolean } =
   lines.push(`  strength: ${s.strength}${parts ? ` (${parts})` : ''}`);
   if (s.styleCheck) {
     const c = s.styleCheck;
-    lines.push(`  ${c.style} matchers met:`);
+    lines.push(`  ${c.style} classic matchers met:`);
     lines.push(`    enabler: ${c.enabler.map(hitText).join('; ') || 'none'}`);
     lines.push(`    payoff: ${c.payoff.map(hitText).join('; ') || 'none'}`);
   }

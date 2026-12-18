@@ -185,6 +185,21 @@ describe('card facts on fixture cards', () => {
     expect(formatCardFacts(boss, { compact: true })).toContain('left out: mentions a commander');
   });
 
+  it('shows the theme rule jobs and card needs, and labels the classic matchers', () => {
+    const looter = cardFacts(LOOTER, CONFIG, index);
+    // Without the repeatable-loot tag the rules read a one-shot loot.
+    expect(looter.themeJobs).toContainEqual(
+      expect.objectContaining({ style: 'graveyard', as: 'setup', repeatable: false }),
+    );
+    expect(looter.needs.kind).toBe('unconditional');
+    const text = formatCardFacts(looter);
+    expect(text).toMatch(/theme jobs at 60: .*graveyard setup/);
+    expect(text).toContain('  card needs: unconditional');
+    expect(text).toContain('  classic styles: ');
+    expect(text).toContain('  classic synergy rules: ');
+    expect(formatCardFacts(looter, { compact: true })).toContain('theme jobs: graveyard setup');
+  });
+
   it('rejects shape styles and unknown styles with the valid ids', () => {
     expect(synergyStyle(CONFIG, 'aggro')).toMatch(/shape style.*graveyard/);
     expect(synergyStyle(CONFIG, 'nope')).toMatch(/no style "nope".*graveyard/);
@@ -230,6 +245,18 @@ describe.skipIf(!HAS_PACK)('card facts on the data pack', () => {
     const l = cardFacts(looting, ctx.config, ctx.index, { style: gy });
     expect(l.styleCheck?.enabler[0]).toMatchObject({ clause: 2 });
     expect(l.styleCheck?.enabler[0]?.hits).toContain('castable-from-graveyard');
+  });
+
+  it("shows a card's needs as the reader reads them", () => {
+    // Oracle text in the pack: "When Lo and Li enter, search your library for a Lesson or Noble card, ..."
+    const lo = findCard(ctx.index, 'Lo and Li, Twin Tutors')!;
+    expect(lo.text).toContain('search your library for a Lesson or Noble card');
+    const n = cardFacts(lo, ctx.config, ctx.index).needs;
+    expect(n.kind).toBe('need');
+    expect(n.abilities[0]).toMatchObject({
+      starts: expect.stringMatching(/^When Lo and Li enter/),
+      refs: ['need subtype:Lesson or tribe:Noble'],
+    });
   });
 
   it('lists a tag through the command line as JSON, sorted by name', () => {

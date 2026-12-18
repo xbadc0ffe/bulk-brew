@@ -245,7 +245,7 @@ npm run needs:report
 npm run needs:decks -- --label <name> [--pools <substring>]
 ```
 
-- `review:cards` prints a card's facts from the data pack and the core's view of it (roles, the classic style matchers, strength, why the builder leaves it out); `--file` and `--compact` also work. Use it instead of card text from memory. It does not show theme rule jobs or card needs.
+- `review:cards` prints a card's facts from the data pack and the core's view of it: roles, its theme rule jobs at 60 cards, what the card needs reader finds in each ability and what the card supplies, the classic builder's styles and synergy rules (labelled classic), strength, and why the builder leaves it out. `--style` adds which of a style's classic matcher clauses it meets; `--file`, `--tag`, `--json`, and `--compact` also work. Use it instead of card text from memory.
 - `needs:report` measures the card needs reader over the pack and writes the committed `eval/needs-coverage.md` plus `data/review/needs/unparsed.md`. Rerun it after a card needs change.
 - `needs:decks` builds best fit, each viable theme, and the shapes on the eval pools and `plain-01` to `plain-10`, and counts unsupported cards and roles below minimum per builder.
 

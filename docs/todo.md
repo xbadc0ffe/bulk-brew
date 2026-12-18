@@ -65,7 +65,6 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 - Re-measure the Analyze search on a 3,000-card five-color list (last: about 1,500 decks in 75 s, before 20-card packets moved to the grow builder).
 - Recheck whether the Analyze pane still needs its two-color default now that the picker charges `picker.colorCost` per color.
 - Recheck `review:check`'s theme-flag minimums and proxy thresholds against the anchors and the last two panels.
-- `review:cards` shows classic matchers and learned notes, not theme rule jobs or card needs.
 - Judge agreement was last measured in the builder review (86% to 96%); give a share of packets to second judges on the next panel.
 
 ## Later
