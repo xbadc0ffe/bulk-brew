@@ -70,7 +70,7 @@ One app: `apps/web` has a phone layout below 768 px and Capacitor will wrap it (
 
 - Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves). Making every tribe payoff need other members also takes 866 lords off the off-plan gate's bodies, where a lord that pumps only itself is rightly a plain creature; it needs a payoff count read apart from the bodies reading (no eval deck moved).
 - Maskwood Nexus's "Creatures you control are every creature type" is no tribe setup beyond its changeling token maker: it makes every creature in the deck a member, and tallies and supply count cards, not a per-creature share.
-- Lands: Theorist's Sanctum counts in mono-blue Graveyard, since Empower Jace reads as needing nothing.
+- Lands: Theorist's Sanctum counts in mono-blue Graveyard, since Empower Jace reads as needing nothing. Checked: that reading is right (the reminder text creates the Jace token), and its token's surveil counts as Tocasia's Dig Site's {3}: Surveil 1 does; what is open is whether a slow surveil land should be a Graveyard plan land at all.
 - Lands: these still read as always tapped: "your opponents control eight or more lands" and Starting Town's first three turns; Argoth's "legendary green creature" drops the color.
 - Theme rule patterns cannot strip abilities granted in quotes (Goad, Group hug), and `[^.]` stops at a period inside a name, so Black Waltz No. 3 misses the Burn payoff.
 
