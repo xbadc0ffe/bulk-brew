@@ -1,6 +1,6 @@
 {
   "name": "@bulk-brew/ui",
-  "version": "26.0.67",
+  "version": "26.0.68",
   "private": true,
   "description": "Shared React pieces and hooks for the app: mana symbols, controls, card detail, deck lists, storage.",
   "license": "MIT",
