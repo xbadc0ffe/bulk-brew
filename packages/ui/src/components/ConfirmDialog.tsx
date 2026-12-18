@@ -71,7 +71,8 @@ function Shell(props: {
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-message`}
-        className="relative flex w-full max-w-sm flex-col gap-3 rounded-xl border border-line bg-surface p-5"
+        // A short window, such as a phone on its side, scrolls a box that does not fit.
+        className="relative flex max-h-full w-full max-w-sm flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface p-5"
       >
         <h2
           id={`${id}-title`}
