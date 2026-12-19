@@ -27,8 +27,9 @@ class AppViewController: CAPBridgeViewController {
 
 #if DEBUG
 // Screenshot mode for the App Store images (docs/ios.md), in debug builds only:
-// `-screenshot <shot>`, `-screenshotAppearance light|dark`, and `-screenshotArt on|off`
-// on the launch line reach the page as window.bulkBrewScreenshot before its scripts run.
+// `-screenshot <shot>`, `-screenshotAppearance light|dark`, `-screenshotArt on|off`, and
+// `-screenshotTextSize <percent>` on the launch line reach the page as
+// window.bulkBrewScreenshot before its scripts run.
 extension AppViewController {
     private func passScreenshotRequest() {
         // Launch arguments of the form -key value land in the arguments domain.
@@ -38,6 +39,7 @@ extension AppViewController {
             "shot": shot,
             "appearance": defaults.string(forKey: "screenshotAppearance") ?? "light",
             "art": defaults.string(forKey: "screenshotArt") ?? "off",
+            "textSize": defaults.string(forKey: "screenshotTextSize") ?? "100",
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: request),
               let json = String(data: data, encoding: .utf8) else { return }

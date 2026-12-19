@@ -15,6 +15,8 @@ export interface ScreenshotRequest {
   appearance: 'light' | 'dark';
   /** "on" shows card art. */
   art?: string;
+  /** The Text size setting, in percent (90, 100, 110, 125, or 140). */
+  textSize?: string;
 }
 
 /**

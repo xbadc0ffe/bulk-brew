@@ -121,6 +121,7 @@ export { useCardDetail, type CardDetailState, type OpenCard } from './data/useCa
 export { useWindowedRows, type WindowedRows } from './data/useWindowedRows.ts';
 export { PHONE_QUERY, useMediaQuery } from './data/useMediaQuery.ts';
 export { useStatus } from './data/useStatus.ts';
+export { isScryfallApi } from './data/scryfallGate.ts';
 export { poolShortfall, shortfallMessage } from './data/poolCheck.ts';
 export { useDeckActions, type DeckActions } from './data/useDeckActions.ts';
 export { applyBackup, restoreQuestion, type RestoreParts } from './data/backup.ts';

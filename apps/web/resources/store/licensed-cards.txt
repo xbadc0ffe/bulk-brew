@@ -1,0 +1,82 @@
+// Written by scripts/store-images.mjs before each capture: demo list cards whose default
+// image comes from a licensed (Universes Beyond) product. Screenshot mode leaves them out.
+Ace's Baseball Bat
+Adventurer's Inn
+Amazing Alliance
+Ant-Man, Scott Lang
+Arcane Signet
+Bagel and Schmear
+Billiard Room
+Brilliant Wings
+Captain America's Motorcycle
+City Pigeon
+Command Tower
+Common Crook
+Count Nefaria
+Crustacean Commando
+Cult of Skaro
+Deny Entry
+Deny the Witch
+Diligent Zookeeper
+Elvish Archdruid
+Elvish Mystic
+Ether
+Fate of the Sun-Cryst
+Fire Nation Raider
+Fire Nation Sentinels
+First-Time Flyer
+Flame of Anor
+Flatman
+Flying Dolphin-Fish
+Foot Chopper
+Forest
+Frog Butler
+Gift of Immortality
+Gwen Stacy // Ghost-Spider
+Hour of Defeat
+HYDRA Disintegrator
+Kindred Dominance
+Lake-town Mariners // Gone Fishing
+Laughing Mad
+Masked Meower
+Minion Missile
+MJ, Rising Star
+Molly Hayes, Runaway
+Momo, Rambunctious Rascal
+Origin of the Hulk
+Overkill
+Path of Ancestry
+PuPu UFO
+Quake, Agent of S.H.I.E.L.D.
+Quantum Misalignment
+Quicksilver, Pietro Maximoff
+Raft Security Officer
+Rockalanche
+Sauron, the Lidless Eye
+Silk, Web Weaver
+Sisterhood of Karn
+Sol Ring
+Stolen Stark Tech
+Stomped by the Foot
+Subterranean Cavern
+Summon: Shiva
+Summon: Yojimbo
+Surveillance Room
+Swamp
+The Art of Tea
+The Wasp, Janet Van Dyne
+Thirst for Knowledge
+Thorin's Last Stand
+Thrór's Map
+Turncoat Kunoichi
+Unclaimed Territory
+Uruk-hai Berserker
+Utrom Scientists
+Valkyrior Skyrider
+Volcanic Villain
+Whoosh!
+Wild Pack Squad
+Wild Wasteland
+Wolf Cove Villager
+Wood Elves
+Zygon Infiltrator
