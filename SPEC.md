@@ -306,7 +306,7 @@ Resolved questions, kept so they are not reopened by accident.
 - Rulings: never bundled.
 - Name: Bulk Brew, repo `bulk-brew`. An unrelated dormant repo shares the name; not a concern.
 - Deckbuilding guidance from outside material is restated in our own words in `docs/guides/` and config, with no source names in the repo.
-- Reference data comes only from sources that allow automated download: MTGJSON's preconstructed decks (MIT), 17Lands' public draft data (CC BY 4.0), and Commander Spellbook's bulk combo file, which asks only for credit. Their names appear in the fetch scripts and in the credits (the About screen and `ATTRIBUTION.md`), as Scryfall's do. Sites whose terms forbid automated access are not used, and no learned data comes from them. Config learns numbers from the corpus; no third-party deck data ships in the app. Owner decision, 2026-12-18.
+- Reference data comes only from sources that allow automated download: MTGJSON's preconstructed decks (MIT), 17Lands' public draft data (CC BY 4.0), and Commander Spellbook's bulk combo file, which asks only for credit. Their names appear in the fetch scripts and in the credits (the About screen and `ATTRIBUTION.md`), as Scryfall's do. Sites whose terms forbid automated access are not used, and no learned data comes from them. Config learns numbers from the corpus; no third-party deck data ships in the app. Card strength's popularity term (`cardStrength.rank`, and the one-color land order in `lands.ts`) stays: it reads the pack's `rank`, Scryfall's `edhrec_rank` field, which comes with Scryfall's card data (credited like the rest of it), not from a site of its own. Owner decisions, 2026-12-18.
 - Game Changers are not filtered out; bulk rarely holds many.
 
 ### Pool, decks, and settings
