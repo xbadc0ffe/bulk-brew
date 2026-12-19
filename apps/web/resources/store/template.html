@@ -61,9 +61,14 @@
         line-height: 1.08;
         color: var(--ink);
       }
+      /* A thin edge just lighter than the canvas, outside the capture, so a capture whose
+         top is dimmed by a sheet still shows where it ends. */
       .frame {
         position: absolute;
         overflow: hidden;
+        box-sizing: border-box;
+        border-style: solid;
+        border-color: var(--border);
       }
       .frame img {
         display: block;
@@ -140,7 +145,8 @@
       };
       // top: where the words start; head, sub, and caption: type sizes; gap: between head
       // and sub; shotTop and bottom: the capture's space, which sets its width, since it is
-      // shown whole; radius: its corners, no rounder than the device's own. The capture is
+      // shown whole; radius: its corners, no rounder than the device's own; edge: the line
+      // around it. The capture is
       // centered. The headline is about the same share of the width on both devices, so it
       // reads alike in search results.
       const LAYOUT = {
@@ -150,9 +156,10 @@
           sub: 62,
           gap: 34,
           caption: 112,
-          shotTop: 560,
-          bottom: 120,
+          shotTop: 548,
+          bottom: 104,
           radius: 64,
+          edge: 3,
         },
         ipad: {
           top: 140,
@@ -160,9 +167,10 @@
           sub: 80,
           gap: 40,
           caption: 136,
-          shotTop: 640,
-          bottom: 110,
+          shotTop: 630,
+          bottom: 100,
           radius: 36,
+          edge: 3,
         },
       };
       // The captures' own shape: the simulator screen in device pixels.
@@ -214,8 +222,10 @@
           left: px((set.w - width) / 2),
           top: px(L.shotTop * k),
           width: px(width),
+          borderWidth: px(L.edge * k),
           borderRadius: px(L.radius * k),
         });
+        frame.dataset.mode = 'dark';
         const img = el('img');
         img.src = `raw/${set.device}-${mode}-${panel[set.device] ?? panel.shot}.png`;
         img.alt = '';

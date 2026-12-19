@@ -9,7 +9,7 @@
 
 ## What they show
 
-Real captures of the app in light appearance with card art on, shown whole and only scaled, centered on the app's dark ink (the icon's flask color), with corners no rounder than the device's own. The first three make one banner in search results: one large headline runs across them, "Bulk in. Decks out. See why.", over the Bulk List, the deck options, and an open deck, and a subline under each word makes each image read alone on the product page. Images 4 to 6 have a two-line caption: Replace, the commander list, and the Decks screen (on the iPad, Lathril's 100-card deck, since the Decks screen fills only half of it). The type is the system font in the app's own colors, and the words name no trademark. The iPad captures use the 125% Text size, so their screens read at the size the store shows them.
+Real captures of the app in light appearance with card art on, shown whole and only scaled, centered on the app's dark ink (the icon's flask color), with a thin lighter edge around each (so a screen dimmed by a sheet still shows where it ends) and corners no rounder than the device's own. The first three make one banner in search results: one large headline runs across them, "Bulk in. Decks out. See why.", over the Bulk List, the deck options, and an open deck, and a subline under each word makes each image read alone on the product page. Images 4 to 6 have a two-line caption: Replace, the commander list, and the Decks screen (on the iPad, Lathril's 100-card deck, since the Decks screen fills only half of it). The type is the system font in the app's own colors, and the words name no trademark. The iPad captures use the 125% Text size, so their screens read at the size the store shows them.
 
 ## Making them again
 
