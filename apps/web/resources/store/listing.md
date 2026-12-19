@@ -158,7 +158,7 @@ Still empty:
 - **App Review Information**: refused through the API (409): the record cannot be created without the contact's first name, last name, and phone number, which only the owner has. Paste the App Review notes above into Notes, leave "Sign-in required" off, and add the contact name, phone, and email (info@badc0ffe.net or another).
 - **What's New**: refused (409, "cannot be edited at this time"). App Store Connect takes it from the second version on; the text above is ready for that.
 - **App Privacy**: browser only; answer Data Not Collected.
-- **Screenshots**: made, not uploaded. Upload `screenshots/iphone-6.9/`, `screenshots/iphone-6.3/`, and `screenshots/ipad-13/` (`01.png` to `06.png`, in order) to the matching size slots; `README.md` says how they are made.
+- **Screenshots**: uploaded on 2026-12-18, six each, in order: `screenshots/iphone-6.9/` in the 6.9-inch iPhone slot, `screenshots/iphone-6.3/` in the 6.3-inch slot, and `screenshots/ipad-13/` in the 13-inch iPad slot. After making them again (`README.md`), upload them again.
 - **Build**: none attached. A build's version must match the version number, so when the build for review is uploaded, change the version number to the build's (now 26.0.62).
 
 Left as found: release after approval (automatic), and no phased release. Apple marks every country "unreleased app" until the first release. China mainland asks for an ICP filing number in App Store Connect for an app sold there, and Apple removes apps without one from that store; if there is none, take China mainland off the list in Pricing and Availability.
