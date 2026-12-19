@@ -84,8 +84,8 @@ export {
   useStorageNotice,
   storageNotice,
   storedPartNames,
-  markTipSeen,
   type StorageNotice,
+  type StorageNoticeOptions,
   type StorageNoticeState,
 } from './data/useStorageNotice.ts';
 export { CONFIG, CONFIG_PROBLEMS, DEFAULT_SETTINGS, DISPLAY_TAGS } from './data/config.ts';

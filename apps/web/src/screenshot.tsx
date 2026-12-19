@@ -15,7 +15,7 @@ import {
   type Deck,
   type DeckSize,
 } from '@bulk-brew/core';
-import { APPEARANCE_KEY, CONFIG, DEFAULT_SETTINGS, markTipSeen } from '@bulk-brew/ui';
+import { APPEARANCE_KEY, CONFIG, DEFAULT_SETTINGS } from '@bulk-brew/ui';
 import demoList from '../../../eval/pools/elf-tribe.txt?raw';
 import { useAppState, type AppState } from './app-context.ts';
 import type { ScreenshotRequest } from './native.ts';
@@ -76,17 +76,13 @@ const IMPORT_TEXT = [
   '12 Forest',
 ].join('\n');
 
-/**
- * Before the first render: the appearance asked for, at the normal size and theme, and
- * the backup tip already seen, so it never covers a capture.
- */
+/** Before the first render: the appearance asked for, at the normal size and theme. */
 // eslint-disable-next-line react-refresh/only-export-components -- loaded once, never hot-reloaded
 export function prepare(request: ScreenshotRequest): void {
   localStorage.setItem(
     APPEARANCE_KEY,
     JSON.stringify({ mode: request.appearance, theme: 'grey', textSize: 100 }),
   );
-  markTipSeen();
 }
 
 type Live = () => { app: AppState; nav: Nav };

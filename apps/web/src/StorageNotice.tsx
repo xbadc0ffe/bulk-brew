@@ -1,6 +1,7 @@
 import { storedPartNames, ui, useStatus, useStorageNotice } from '@bulk-brew/ui';
 import { useAppState } from './app-context.ts';
 import { saveBackupJson } from './backupFile.ts';
+import { isNative } from './native.ts';
 import { useNav } from './nav.ts';
 import { NoticeBar } from './NoticeBar.tsx';
 
@@ -21,10 +22,12 @@ function unreadableText(parts: string): string {
  * again, which reloads, and the restore on Settings), while saving does not work (it
  * stays until a save lands again), or once when the browser declined to keep the
  * data. The last two offer the full backup that Settings exports as Both, as JSON.
+ * The iOS app leaves out the last: its web view always declines, and the warning
+ * about the device clearing a site's data does not apply to an app.
  */
 export function StorageNotice() {
   const { kv, pool, decks, settings, index } = useAppState();
-  const { notice, unreadable, tipDone } = useStorageNotice(kv);
+  const { notice, unreadable, tipDone } = useStorageNotice(kv, { backupTip: !isNative });
   const nav = useNav();
   const [status, setStatus] = useStatus(4000);
   if (!notice) return null;
