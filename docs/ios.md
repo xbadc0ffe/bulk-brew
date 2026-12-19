@@ -33,7 +33,7 @@ Settled in the simulator: the launch screen, no service worker in the app, the s
 
 - Files: save an export to Files, AirDrop or mail one, and close the share sheet without choosing (no message should appear). Share a .txt, a ManaBox .csv, and a backup from Files or Mail into Bulk Brew. Restore and Import's "choose files" use a file input: check the picker opens and the right files are not greyed out.
 - Haptics: a tap on Accept, on a successful Import, and a lighter one on Replace; nothing on ordinary taps.
-- Storage: the bulk list, decks, and settings are in IndexedDB (`packages/ui/src/storage/kv.ts`). Confirm they survive closing the app, restarting the phone, and installing a new build over the old one.
+- Storage: the bulk list, decks, and settings are in IndexedDB (`packages/ui/src/storage/kv.ts`). Confirm they survive closing the app, restarting the phone, and installing a new build over the old one. The bar suggesting a backup (the web's backup tip) must not appear in the app.
 - Copy to clipboard in the Export dialog. The page is a secure context in the app and `navigator.clipboard` exists; a copy outside a tap is refused, as it should be, and the copy from the tap could not be driven headless.
 - Links on About must open in Safari, not inside the app. Capacitor's navigation handler (`WebViewDelegationHandler.swift`) hands every top-level or new-window link outside the app, `mailto:` included, to the system; try one on the phone.
 - Card images come from Scryfall over the network; the no-art setting must still work in airplane mode.
@@ -52,11 +52,11 @@ The App Store images are real captures from the simulator, which nothing can tap
 
 ```sh
 xcrun simctl launch --console-pty <device> com.badc0ffe.bulkbrew \
-  -screenshot deck -screenshotAppearance light -screenshotArt off
+  -screenshot deck -screenshotAppearance light -screenshotArt on -screenshotTextSize 100
 ```
 
-- `-screenshot` names the state: `import` (a short list typed in, one name misspelled), `pool`, `build` (60 cards, Black and Green), `options`, `deck` (the first option open), `why` (its details), `replace` (the Replace sheet for its first card), `decks`, `commanders` (the 100-card commander list), or `commander` (Lathril's first Elf option open). `-screenshotAppearance` is `light` or `dark`; `-screenshotArt on` shows card art.
-- Each launch replaces the bulk list, decks, and settings with the same demo ones (`eval/pools/elf-tribe.txt` less two cards, and the saved decks listed in `screenshot.tsx`, built from it with fixed dates), marks the backup tip seen, and keeps the bundled card data, so the same arguments give the same screen. The page logs `screenshot ready: <shot>` once the screen has settled and its images have loaded, or `screenshot failed: ...`; `--console-pty` shows it, and closing that console ends the app.
+- `-screenshot` names the state: `import` (a short list typed in, one name misspelled), `pool`, `build` (60 cards, Black and Green), `options`, `deck` (the first option open), `why` (its details), `replace` (the Replace sheet for its first card), `decks`, `commanders` (the 100-card commander list, scrolled to it on a phone), or `commander` (Lathril's first Elf option open). `-screenshotAppearance` is `light` or `dark`; `-screenshotArt on` shows card art; `-screenshotTextSize` is the Text size setting in percent (90, 100, 110, 125, or 140; 100 when left out).
+- Each launch replaces the bulk list, decks, and settings with the same demo ones (`eval/pools/elf-tribe.txt` less a blank-named card and the licensed cards in `apps/web/resources/store/licensed-cards.txt`, and the saved decks listed in `screenshot.tsx`, built from it with fixed dates) and keeps the bundled card data, so the same arguments give the same screen. The sidebar leaves out the version number, which would date the images. The page logs `screenshot ready: <shot>` once the screen has settled and every image on it has loaded and faded in, or `screenshot failed: ...` (also when a card image does not load); `--console-pty` shows it, and closing that console ends the app.
 - Only debug builds have it: `AppViewController.swift` reads the arguments inside `#if DEBUG` and hands them to the page as `window.bulkBrewScreenshot`. Without that, `screenshotRequest` in `native.ts` is undefined and `src/screenshot.tsx` is never loaded. It overwrites the simulator app's own data, so use a simulator kept for it.
 
 ## Later

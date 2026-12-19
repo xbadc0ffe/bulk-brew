@@ -6,7 +6,7 @@
     ?sheet=iphone-6.9&h=600&pad=40&gap=20   the six finished images side by side, for review
     ?preview=1&mode=light            the 1200 by 630 link preview
   Colors come from the app's own theme (packages/ui/src/theme.css), and the typeface is
-  the app's own system font. Captures are only ever scaled, never cropped.
+  the app's own system font. Captures are only ever scaled, never cropped or covered.
 -->
 <html lang="en">
   <head>
@@ -26,39 +26,49 @@
         font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
+      /* The light theme's ink, the color of the icon's flask, behind light captures; the
+         words take the dark theme's text colors (data-mode="dark" on them). */
       .canvas {
         position: relative;
         overflow: hidden;
+        background: var(--ink);
       }
-      .step {
+      .words {
         position: absolute;
-        display: flex;
-        align-items: center;
+        left: 0;
+        right: 0;
+        margin: 0;
+        text-align: center;
       }
-      .step b {
-        font-weight: 600;
-        color: var(--text2);
-        font-variant-numeric: tabular-nums;
+      .head {
+        display: block;
+        font-weight: 700;
+        letter-spacing: -0.03em;
         line-height: 1;
+        color: var(--ink);
       }
-      .rule {
-        position: absolute;
-        background: var(--border2);
+      .sub {
+        display: block;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+        color: var(--text1);
       }
       .caption {
-        position: absolute;
-        margin: 0;
-        font-weight: 600;
-        letter-spacing: -0.015em;
+        display: block;
+        font-weight: 650;
+        letter-spacing: -0.025em;
         line-height: 1.08;
+        color: var(--ink);
       }
+      /* A thin edge just lighter than the canvas, outside the capture, so a capture whose
+         top is dimmed by a sheet still shows where it ends. */
       .frame {
         position: absolute;
         overflow: hidden;
         box-sizing: border-box;
         border-style: solid;
-        border-color: var(--border2);
-        background: var(--bg);
+        border-color: var(--border);
       }
       .frame img {
         display: block;
@@ -78,8 +88,6 @@
         box-sizing: border-box;
         display: flex;
         align-items: center;
-      }
-      .preview {
         justify-content: center;
       }
       .preview img {
@@ -102,41 +110,77 @@
     </style>
   </head>
   <body>
+    <!--
+      The six store screenshots, in order; scripts/store-images.mjs reads this block too.
+      The first three show side by side in search results: their headlines read as one line
+      across them (Bulk in. Decks out. See why.), and each still reads alone with its
+      subline. The other three carry a short caption. `shot` is the capture (a shot in
+      apps/web/src/screenshot.tsx); `ipad` names another for the iPad, where the Decks
+      screen leaves half the frame empty. Captions break where the bar shows.
+    -->
+    <script type="application/json" id="panels">
+      [
+        { "shot": "pool", "head": "Bulk in.", "sub": "Paste or open the cards you own" },
+        {
+          "shot": "options",
+          "head": "Decks out.",
+          "sub": "Deck options built only from your cards"
+        },
+        { "shot": "deck", "head": "See why.", "sub": "Each card shows the job it does" },
+        { "shot": "replace", "caption": ["Swap any card for", "one you own"] },
+        { "shot": "commanders", "caption": ["Build 100-card", "decks too"] },
+        { "shot": "decks", "ipad": "commander", "caption": ["Your decks stay", "on your device"] }
+      ]
+    </script>
     <script>
-      // The six store screenshots, in order. The first three show in search results side
-      // by side, so they tell the whole story and share one line that runs across them.
-      // Each caption breaks where the bar shows; a shot is a capture in raw/ by its name
-      // in apps/web/src/screenshot.tsx.
-      const PANELS = [
-        { shot: 'import', caption: ['Paste the cards', 'you own'] },
-        { shot: 'options', caption: ['Get decks built', 'from your cards'] },
-        { shot: 'deck', caption: ['See why each card', 'made the cut'] },
-        { shot: 'replace', caption: ['Swap any card for', 'one you own'] },
-        { shot: 'commander', caption: ['Build 100-card', 'decks too'] },
-        { shot: 'pool', caption: ['Your cards stay', 'on your device'] },
-      ];
-      const SPAN = 3;
+      const PANELS = JSON.parse(document.getElementById('panels').textContent);
 
       // Sizes App Store Connect accepts (scripts/store-images.mjs says where they come
-      // from); the layout is in points of a 1320-wide iPhone canvas or a 2064-wide iPad
+      // from); the layout is in pixels of a 1320-wide iPhone canvas or a 2064-wide iPad
       // one and scales with the canvas.
       const SETS = {
         'iphone-6.9': { w: 1320, h: 2868, device: 'iphone', base: 1320 },
         'iphone-6.3': { w: 1206, h: 2622, device: 'iphone', base: 1320 },
         'ipad-13': { w: 2064, h: 2752, device: 'ipad', base: 2064 },
       };
+      // top: where the words start; head, sub, and caption: type sizes; gap: between head
+      // and sub; shotTop and bottom: the capture's space, which sets its width, since it is
+      // shown whole; radius: its corners, no rounder than the device's own; edge: the line
+      // around it. The capture is
+      // centered. The headline is about the same share of the width on both devices, so it
+      // reads alike in search results.
       const LAYOUT = {
-        // margin: left and right of the screenshot; top: where it starts, chosen so the space
-        // under it matches the space over the step number. The iPad canvas has the
-        // screenshot's own shape, so height decides its width there.
-        iphone: { margin: 160, top: 548, stepY: 176, captionY: 246, size: 100, num: 44, rule: 3 },
-        ipad: { margin: 260, top: 500, stepY: 160, captionY: 226, size: 96, num: 44, rule: 3 },
+        iphone: {
+          top: 172,
+          head: 208,
+          sub: 62,
+          gap: 34,
+          caption: 112,
+          shotTop: 548,
+          bottom: 104,
+          radius: 64,
+          edge: 3,
+        },
+        ipad: {
+          top: 140,
+          head: 270,
+          sub: 80,
+          gap: 40,
+          caption: 136,
+          shotTop: 630,
+          bottom: 100,
+          radius: 36,
+          edge: 3,
+        },
       };
-      const FRAME = { iphone: { radius: 58, border: 3 }, ipad: { radius: 40, border: 3 } };
+      // The captures' own shape: the simulator screen in device pixels.
+      const CAPTURE = { iphone: [1320, 2868], ipad: [2064, 2752] };
 
       const q = new URLSearchParams(location.search);
       const mode = q.get('mode') ?? 'light';
-      document.documentElement.dataset.mode = mode;
+      // The page itself keeps the light theme's colors whichever captures it shows, so a
+      // dark set keeps the same canvas and words; mode only picks the captures.
+      document.documentElement.dataset.mode = 'light';
       document.documentElement.dataset.theme = 'grey';
       const el = (tag, cls, style = {}) => {
         const e = document.createElement(tag);
@@ -150,63 +194,40 @@
         const set = SETS[setName];
         const k = set.w / set.base;
         const L = LAYOUT[set.device];
-        const F = FRAME[set.device];
         const panel = PANELS[n - 1];
         const canvas = el('div', 'canvas', { width: px(set.w), height: px(set.h) });
-        const left = L.margin * k;
 
-        if (n <= SPAN) {
-          // One rule across the first three images: it starts at 1, passes through 2, and
-          // ends at 3, so side by side they read as one strip and each still reads alone.
-          const step = el('div', 'step', { left: px(left), top: px((L.stepY - L.num / 2) * k) });
-          const b = el('b', '', { fontSize: px(L.num * k) });
-          b.textContent = String(n);
-          step.append(b);
-          canvas.append(step);
-          const y = L.stepY * k - (L.rule * k) / 2;
-          const gap = 0.75 * L.num * k;
-          const numW = 0.62 * L.num * k;
-          if (n > 1)
-            canvas.append(
-              el('div', 'rule', {
-                left: '0',
-                width: px(left - gap),
-                top: px(y),
-                height: px(L.rule * k),
-              }),
-            );
-          if (n < SPAN)
-            canvas.append(
-              el('div', 'rule', {
-                left: px(left + numW + gap),
-                right: '0',
-                top: px(y),
-                height: px(L.rule * k),
-              }),
-            );
+        const words = el('h1', 'words', { top: px(L.top * k) });
+        words.dataset.mode = 'dark';
+        if (panel.head) {
+          const head = el('span', 'head', { fontSize: px(L.head * k) });
+          head.textContent = panel.head;
+          const sub = el('span', 'sub', { fontSize: px(L.sub * k), marginTop: px(L.gap * k) });
+          sub.textContent = panel.sub;
+          words.append(head, sub);
+        } else {
+          const caption = el('span', 'caption', { fontSize: px(L.caption * k) });
+          panel.caption.forEach((line, i) => {
+            if (i) caption.append(document.createElement('br'));
+            caption.append(line);
+          });
+          words.append(caption);
         }
+        canvas.append(words);
 
-        const caption = el('h1', 'caption', {
-          left: px(left),
-          top: px(L.captionY * k),
-          fontSize: px(L.size * k),
-        });
-        panel.caption.forEach((line, i) => {
-          if (i) caption.append(document.createElement('br'));
-          caption.append(line);
-        });
-        canvas.append(caption);
-
-        const width = set.w - 2 * left;
+        const [cw, ch] = CAPTURE[set.device];
+        const height = set.h - (L.shotTop + L.bottom) * k;
+        const width = (height * cw) / ch;
         const frame = el('div', 'frame', {
-          left: px(left),
-          top: px(L.top * k),
+          left: px((set.w - width) / 2),
+          top: px(L.shotTop * k),
           width: px(width),
-          borderWidth: px(F.border * k),
-          borderRadius: px(F.radius * k),
+          borderWidth: px(L.edge * k),
+          borderRadius: px(L.radius * k),
         });
+        frame.dataset.mode = 'dark';
         const img = el('img');
-        img.src = `raw/${set.device}-${mode}-${panel.shot}.png`;
+        img.src = `raw/${set.device}-${mode}-${panel[set.device] ?? panel.shot}.png`;
         img.alt = '';
         frame.append(img);
         canvas.append(frame);

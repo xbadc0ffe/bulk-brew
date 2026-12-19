@@ -70,7 +70,9 @@ export function Toggle(props: {
 }) {
   const { checked, onChange, label, disabled } = props;
   // The switch overhangs its row by 4px top and bottom, so rows keep their height.
-  // On a touch screen the button grows to 44px around the same track.
+  // On a touch screen the button grows to 44px around the same track. The track is in
+  // px, so the knob's offsets are too: in rem they grew with the Text size and pushed the
+  // knob past the track's end.
   return (
     <button
       type="button"
@@ -85,7 +87,7 @@ export function Toggle(props: {
         className={`relative h-[26px] w-[46px] rounded-[13px] ${checked ? 'bg-ink' : 'bg-line-strong'}`}
       >
         <span
-          className={`absolute top-1/2 left-0.5 size-[22px] -translate-y-1/2 rounded-full bg-surface transition-transform ${checked ? 'translate-x-5' : ''}`}
+          className={`absolute top-1/2 left-[2px] size-[22px] -translate-y-1/2 rounded-full bg-surface transition-transform ${checked ? 'translate-x-[20px]' : ''}`}
         />
       </span>
     </button>

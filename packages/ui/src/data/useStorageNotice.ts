@@ -7,18 +7,30 @@ import type { StorageHealth, TrackedStore } from '../storage/kv.ts';
  * read (nothing is saved over it until it can be, or a restore replaces it),
  * `unsaved` while changes are not being kept (it stays as long as that lasts),
  * `backupTip` once when the browser declined to keep the data, until the person
- * exports or dismisses it.
+ * exports or dismisses it (where the tip is offered at all).
  */
 export type StorageNotice = 'unreadable' | 'unsaved' | 'backupTip';
 
 // In localStorage, like the appearance: a device-local note, not part of a backup.
 export const BACKUP_TIP_KEY = 'bulk-brew.backupTipSeen';
 
+export interface StorageNoticeOptions {
+  /**
+   * Offer the backup tip when the browser declines to keep the data. False in the iOS
+   * app, whose web view always declines though the warning does not apply there.
+   */
+  backupTip?: boolean;
+}
+
 /** The notice to show, if any: data that could not be read comes first, then not being saved, then the tip. */
-export function storageNotice(health: StorageHealth, tipSeen: boolean): StorageNotice | undefined {
+export function storageNotice(
+  health: StorageHealth,
+  tipSeen: boolean,
+  { backupTip = true }: StorageNoticeOptions = {},
+): StorageNotice | undefined {
   if (health.unreadable.length > 0) return 'unreadable';
   if (health.unsaved) return 'unsaved';
-  if (health.persistRefused && !tipSeen) return 'backupTip';
+  if (backupTip && health.persistRefused && !tipSeen) return 'backupTip';
   return undefined;
 }
 
@@ -72,12 +84,19 @@ export interface StorageNoticeState {
 }
 
 /** The storage notice for a tracked store, following its health as it changes. */
-export function useStorageNotice(store: TrackedStore): StorageNoticeState {
+export function useStorageNotice(
+  store: TrackedStore,
+  options: StorageNoticeOptions = {},
+): StorageNoticeState {
   const health = useSyncExternalStore(store.subscribe, store.health);
   const [tipSeen, setTipSeen] = useState(() => readTipSeen());
   const tipDone = useCallback(() => {
     markTipSeen();
     setTipSeen(true);
   }, []);
-  return { notice: storageNotice(health, tipSeen), unreadable: health.unreadable, tipDone };
+  return {
+    notice: storageNotice(health, tipSeen, options),
+    unreadable: health.unreadable,
+    tipDone,
+  };
 }

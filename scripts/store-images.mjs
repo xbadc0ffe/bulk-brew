@@ -5,7 +5,8 @@
 // Chrome. How to run it: apps/web/resources/store/README.md.
 //
 // Usage: node scripts/store-images.mjs [capture|compose|all] [light|dark]
-//   capture  build the debug app, capture every shot on a fresh iPhone and iPad simulator
+//   capture  list the licensed cards to leave out, build the debug app, and capture every
+//            shot on a fresh iPhone and iPad simulator (needs the network)
 //   compose  turn the captures into the store images (no simulator needed)
 //   all      both (the default)
 // Mac only for capture (Xcode and its simulators); compose needs Chrome or Edge.
@@ -21,6 +22,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STORE = path.join(ROOT, 'apps/web/resources/store');
 const RAW = path.join(STORE, 'raw');
 const BUNDLE_ID = 'com.badc0ffe.bulkbrew';
+/** The demo bulk list screenshot mode loads (apps/web/src/screenshot.tsx imports the same file). */
+const DEMO_LIST = path.join(ROOT, 'eval/pools/elf-tribe.txt');
+/** The card data the iOS build bundles, which screenshot mode keeps. */
+const PACK = path.join(ROOT, 'apps/web/public/data/cards.json');
+/** Demo cards whose default image comes from a licensed product; screenshot mode leaves them out. */
+const LICENSED = path.join(STORE, 'licensed-cards.txt');
 
 const stage = process.argv[2] ?? 'all';
 const appearance = process.argv[3] ?? 'light';
@@ -29,7 +36,10 @@ if (!['capture', 'compose', 'all'].includes(stage) || !['light', 'dark'].include
   process.exit(2);
 }
 
-/** Simulators to capture on: the 6.9-inch iPhone and 13-inch iPad slots. */
+/**
+ * Simulators to capture on: the 6.9-inch iPhone and 13-inch iPad slots. The iPad uses the
+ * 125% Text size, so its screens read at the size the store shows them.
+ */
 const DEVICES = [
   // island: the middle of the Dynamic Island in a capture, which is blank unless a system
   // event draws the island over the status bar for a moment.
@@ -37,16 +47,28 @@ const DEVICES = [
     id: 'iphone',
     type: 'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max',
     island: [660, 95],
+    textSize: '100',
   },
-  { id: 'ipad', type: 'com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB' },
+  {
+    id: 'ipad',
+    type: 'com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB',
+    textSize: '125',
+  },
 ];
 
-/** Shots each device captures (the names screenshot.tsx knows), in store order. Art stays off,
- * so no card image can be cut by a frame edge or a seam. */
-const SHOTS = ['import', 'options', 'deck', 'replace', 'commander', 'pool'].map((shot) => ({
-  shot,
-  art: 'off',
-}));
+/**
+ * The six images, from the JSON block in template.html, which is their one home. Each names
+ * the capture it shows (a shot screenshot.tsx knows), optionally another on the iPad.
+ */
+const PANELS = JSON.parse(
+  /<script type="application\/json" id="panels">([\s\S]*?)<\/script>/.exec(
+    readFileSync(path.join(STORE, 'template.html'), 'utf8'),
+  )[1],
+);
+/** The shots a device captures, in store order. Card art is on in every one. */
+const shotsFor = (device) => [...new Set(PANELS.map((p) => p[device.id] ?? p.shot))];
+/** A capture's file in raw/, as template.html names it. */
+const rawFile = (device, shot) => path.join(RAW, `${device.id}-${appearance}-${shot}.png`);
 
 /** The status bar clock: 9:41 local time on a fixed day, since the iPad shows the date. */
 const CLOCK = new Date(2027, 0, 12, 9, 41).toISOString();
@@ -58,6 +80,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---------------------------------------------------------------- capture
 
 async function capture() {
+  await listLicensed();
   console.log('building the web app for iOS');
   run('npm', ['run', 'ios'], { cwd: ROOT, stdio: 'inherit' });
   const derived = path.join(tmpdir(), 'bulk-brew-store-build');
@@ -159,15 +182,15 @@ async function captureOn(device, app) {
     ]);
     run('xcrun', ['simctl', 'install', udid, app]);
     // The first launch fills the WebView's caches, so every capture after it starts alike.
-    await shoot(udid, device, { shot: 'pool', art: 'off' }, undefined);
-    for (const s of SHOTS) {
-      const file = path.join(RAW, `${device.id}-${appearance}-${s.shot}.png`);
+    await shoot(udid, device, 'pool', undefined);
+    for (const shot of shotsFor(device)) {
+      const file = rawFile(device, shot);
       for (let attempt = 1; ; attempt++) {
-        await shoot(udid, device, s, file);
+        await shoot(udid, device, shot, file);
         if (!device.island || !islandShowing(file, device.island)) break;
         if (attempt === 3)
-          throw new Error(`${device.id}: ${s.shot}: the Dynamic Island kept showing`);
-        console.log(`${device.id}: ${s.shot}: the Dynamic Island showed a system event; again`);
+          throw new Error(`${device.id}: ${shot}: the Dynamic Island kept showing`);
+        console.log(`${device.id}: ${shot}: the Dynamic Island showed a system event; again`);
       }
       console.log(`${device.id}: ${path.relative(ROOT, file)}`);
     }
@@ -191,9 +214,10 @@ function islandShowing(file, [cx, cy]) {
 /**
  * Launch the app on one shot, wait for the page to log that it is ready, and capture
  * the screen. The launch stays attached to the app's console until then; closing it
- * ends the app, which is what the next launch wants anyway.
+ * ends the app, which is what the next launch wants anyway. Ready means every card image
+ * on screen has loaded (screenshot.tsx), so a capture never shows a blank card.
  */
-async function shoot(udid, device, { shot, art }, file) {
+async function shoot(udid, device, shot, file) {
   const child = spawn(
     'xcrun',
     [
@@ -208,7 +232,9 @@ async function shoot(udid, device, { shot, art }, file) {
       '-screenshotAppearance',
       appearance,
       '-screenshotArt',
-      art,
+      'on',
+      '-screenshotTextSize',
+      device.textSize,
     ],
     { stdio: ['ignore', 'pipe', 'pipe'] },
   );
@@ -229,6 +255,65 @@ async function shoot(udid, device, { shot, art }, file) {
     child.kill();
     await sleep(1000);
   }
+}
+
+/**
+ * Writes licensed-cards.txt: the demo list's cards whose default image, the one the app
+ * shows, comes from a Universes Beyond product (another company's characters or world),
+ * as Scryfall marks it. Screenshot mode leaves them out, so no store image shows one.
+ * Default images change with the card data, so this runs before every capture.
+ */
+async function listLicensed() {
+  const pack = JSON.parse(readFileSync(PACK, 'utf8'));
+  const byName = new Map();
+  for (const c of pack.cards) {
+    byName.set(c.name.toLowerCase(), c);
+    if (c.name.includes(' // ')) byName.set(c.name.split(' // ')[0].toLowerCase(), c);
+  }
+  const names = readFileSync(DEMO_LIST, 'utf8')
+    .split('\n')
+    .map((line) => /^\d+\s+(.+)$/.exec(line.trim())?.[1])
+    .filter(Boolean);
+  const byImage = new Map();
+  for (const name of names) {
+    const card = byName.get(name.toLowerCase());
+    if (!card)
+      throw new Error(`${name} (${path.relative(ROOT, DEMO_LIST)}) is not in the card data`);
+    if (card.img) byImage.set(card.img, name);
+  }
+  const ids = [...byImage.keys()];
+  const licensed = [];
+  // Scryfall's collection lookup takes 75 cards a request and asks for a pause between them.
+  for (let i = 0; i < ids.length; i += 75) {
+    const res = await fetch('https://api.scryfall.com/cards/collection', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'User-Agent': 'BulkBrewStoreImages/1.0',
+      },
+      body: JSON.stringify({ identifiers: ids.slice(i, i + 75).map((id) => ({ id })) }),
+    });
+    if (!res.ok) throw new Error(`Scryfall answered ${res.status} to the collection lookup`);
+    const json = await res.json();
+    if (json.not_found?.length)
+      throw new Error(`Scryfall does not know ${JSON.stringify(json.not_found)}`);
+    for (const card of json.data)
+      if (card.promo_types?.includes('universesbeyond') || card.security_stamp === 'triangle')
+        licensed.push(byImage.get(card.id));
+    await sleep(150);
+  }
+  licensed.sort((a, b) => a.localeCompare(b, 'en'));
+  writeFileSync(
+    LICENSED,
+    [
+      '// Written by scripts/store-images.mjs before each capture: demo list cards whose default',
+      '// image comes from a licensed (Universes Beyond) product. Screenshot mode leaves them out.',
+      ...licensed,
+      '',
+    ].join('\n'),
+  );
+  console.log(`${licensed.length} licensed cards left out of the demo list`);
 }
 
 // ---------------------------------------------------------------- compose

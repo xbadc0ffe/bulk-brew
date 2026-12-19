@@ -250,7 +250,10 @@ function Shell() {
           {NAV.map(tile)}
           <div className="mt-auto flex flex-col items-center gap-1 pt-4 text-center">
             <span className="text-[0.8125rem] leading-tight font-semibold">Bulk Brew</span>
-            <span className="text-[0.6875rem] leading-tight text-fg-2">Version {version}</span>
+            {/* Left out of the App Store images, which would date with each version. */}
+            {!screenshotRequest && (
+              <span className="text-[0.6875rem] leading-tight text-fg-2">Version {version}</span>
+            )}
             {/* The icon follows light and dark mode. */}
             <img
               src={`${import.meta.env.BASE_URL}icon-light.svg`}

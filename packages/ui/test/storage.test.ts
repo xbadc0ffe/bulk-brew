@@ -265,6 +265,18 @@ describe('storageNotice', () => {
     expect(storageNotice(health({}), false)).toBeUndefined();
   });
 
+  it('leaves the backup tip out where it is not offered, and keeps the other notices', () => {
+    const off = { backupTip: false };
+    expect(storageNotice(health({ persistRefused: true }), false, off)).toBeUndefined();
+    expect(storageNotice(health({ unsaved: true, persistRefused: true }), false, off)).toBe(
+      'unsaved',
+    );
+    expect(storageNotice(health({ unreadable: ['decks'] }), false, off)).toBe('unreadable');
+    expect(storageNotice(health({ persistRefused: true }), false, { backupTip: true })).toBe(
+      'backupTip',
+    );
+  });
+
   it('names the parts that could not be read in a sentence', () => {
     expect(storedPartNames(['pool'])).toBe('bulk list');
     expect(storedPartNames(['pool', 'decks'])).toBe('bulk list and decks');
