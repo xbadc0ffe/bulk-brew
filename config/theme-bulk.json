@@ -1,6 +1,6 @@
 {
-  "version": "fhj4a0",
-  "dataVersion": "2026-12-14",
+  "version": "1j1hkfd",
+  "dataVersion": "2026-12-21",
   "rulesVersion": "11",
   "styles": {
     "aristocrats": {
@@ -536,8 +536,8 @@
         "payoffWeight": 0.09432
       },
       "R": {
-        "setupUnits": 0.042298,
-        "setupWeight": 0.051546,
+        "setupUnits": 0.042602,
+        "setupWeight": 0.05185,
         "repeatable": 0.018799,
         "payoffUnits": 0.029715,
         "payoffWeight": 0.029715
@@ -669,8 +669,8 @@
     "lifegain": {
       "W": {
         "setupUnits": 0.113602,
-        "setupWeight": 0.172496,
-        "repeatable": 0.068161,
+        "setupWeight": 0.173094,
+        "repeatable": 0.068759,
         "payoffUnits": 0.007474,
         "payoffWeight": 0.007474
       },
@@ -683,8 +683,8 @@
       },
       "B": {
         "setupUnits": 0.091738,
-        "setupWeight": 0.145808,
-        "repeatable": 0.061665,
+        "setupWeight": 0.147023,
+        "repeatable": 0.06288,
         "payoffUnits": 0.008202,
         "payoffWeight": 0.008202
       },
@@ -697,22 +697,22 @@
       },
       "G": {
         "setupUnits": 0.062538,
-        "setupWeight": 0.081545,
-        "repeatable": 0.020846,
+        "setupWeight": 0.081852,
+        "repeatable": 0.021153,
         "payoffUnits": 0.003679,
         "payoffWeight": 0.003679
       },
       "M": {
         "setupUnits": 0.094181,
-        "setupWeight": 0.151863,
-        "repeatable": 0.06585,
+        "setupWeight": 0.152374,
+        "repeatable": 0.06636,
         "payoffUnits": 0.007147,
         "payoffWeight": 0.007147
       },
       "C": {
         "setupUnits": 0.06659,
-        "setupWeight": 0.107348,
-        "repeatable": 0.040758,
+        "setupWeight": 0.107922,
+        "repeatable": 0.041332,
         "payoffUnits": 0.000574,
         "payoffWeight": 0.000574
       }
