@@ -8,7 +8,7 @@
 // Pure and deterministic: no DOM, Node, or network.
 
 import type { CardRecord } from '../types.ts';
-import type { CompiledTemplate, Grammar, Segment, SubjectKind } from './grammar.ts';
+import type { CompiledTemplate, Grammar, Segment, SubjectKind, Whose } from './grammar.ts';
 import { matchSegments, type Capture } from './match.ts';
 import {
   parseAmount,
@@ -631,6 +631,29 @@ function build(
         break;
     }
   }
+  // A card in a zone the template names ("search your library for a card",
+  // "discard a card") is in the zone of the player who acts.
+  if (t.set?.zone && objects) {
+    const whose: Whose | undefined =
+      base.who === 'you' ? 'yours' : /opponent/.test(base.who ?? '') ? 'opponent' : undefined;
+    if (whose)
+      objects = objects.map((o) =>
+        o.whose === 'any' && o.kind.startsWith('card-in-') ? { ...o, whose } : o,
+      );
+  }
+  // "You get {E}{E}": a player's counters written as symbols.
+  if (base.verb === 'put-counters' && base.mana?.symbols && !base.counter) {
+    const syms = base.mana.symbols.join('').match(/\{[^}]+\}/g) ?? [];
+    const kind = syms.every((x) => x === '{E}')
+      ? 'energy'
+      : syms.every((x) => x === '{TK}')
+        ? 'ticket'
+        : undefined;
+    if (!kind) return undefined;
+    base.counter = kind;
+    base.amount = { value: syms.length };
+    delete base.mana;
+  }
   subject.who = base.who;
   subject.source = base.source;
   subject.object = objects?.[0];
@@ -649,6 +672,8 @@ function build(
     if (objs[0]) d.object = objs[0];
     if (base.optional) d.optional = true;
     applySet(d, a.set);
+    // "set": { "object": null }: the record acts on nothing ("then shuffle").
+    if (d.object === null) delete d.object;
     recs.push(d);
   }
   return { recs, subject };
@@ -682,6 +707,24 @@ function readSentence(
     const conds: { kind: string; from: number; to: number }[] = [];
     const caps = matchSegments(n.segs, c.s, from, end, (ph, a, b) => readPlaceholder(c, ph, a, b));
     if (!caps) continue;
+    // A line of keywords alone ("7+ | Flying"): the card has them.
+    const kw = caps.find((x) => x.ph === 'keywords');
+    if (kw && caps.length === 1 && n.n.note === 'keywords')
+      return {
+        from,
+        to,
+        effects: [
+          {
+            verb: 'grant-keyword',
+            from,
+            to: end,
+            object: { kind: 'self', whose: 'yours', select: 'self', limits: [], text: '~' },
+            keywords: kw.value as string[],
+            duration: { kind: 'while' },
+          },
+        ],
+        notes: [],
+      };
     for (const cap of caps)
       if (cap.ph === 'condition') conds.push({ kind: 'if', from: cap.from, to: cap.to });
     return {
@@ -694,9 +737,11 @@ function readSentence(
   const r = readClauses(c, from, end, undefined, false);
   if (!r) return undefined;
   const lasting = shape === 'static' || shape === 'level';
+  // A spell's ability about itself ("This spell costs {1} less") works while it is a spell.
+  const whileSelf = (d: Draft) => shape === 'spell' && d.object?.select === 'self';
   const effects = r.recs.map((d) =>
     c.g.continuous.has(d.verb) && !d.duration
-      ? { ...d, duration: { kind: lasting ? 'while' : 'lasting' } }
+      ? { ...d, duration: { kind: lasting || whileSelf(d) ? 'while' : 'lasting' } }
       : d,
   );
   return { from, to, effects, notes: [] };
@@ -870,7 +915,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
           ];
       if (s.effects.length) last = s.effects[s.effects.length - 1];
     }
-    resolve(sentences, a.trigger?.normalized, g);
+    resolve(sentences, a.trigger?.normalized, a.shape, g);
     return {
       face: a.face,
       text: a.text,
@@ -911,26 +956,40 @@ function isPronoun(o: EffectObject): boolean {
  * it ("When ~ dies, return it"); then apply the grammar's refine rules, which
  * may depend on what a pronoun turned out to be.
  */
-function resolve(sentences: SentenceEffects[], trigger: string | undefined, g: Grammar): void {
+function resolve(
+  sentences: SentenceEffects[],
+  trigger: string | undefined,
+  shape: AbilityShape,
+  g: Grammar,
+): void {
+  const self = (kind: string): EffectObject => ({
+    kind,
+    whose: 'yours',
+    select: 'self',
+    limits: [],
+    text: '~',
+  });
   let last: EffectObject | undefined;
-  if (trigger && /^~ /.test(trigger)) {
-    const dies = /^~ (?:dies|is put into (?:a|your) graveyard)/.test(trigger);
-    last = {
-      kind: dies ? 'card-in-graveyard' : 'self',
-      whose: 'yours',
-      select: 'self',
-      limits: [],
-      text: '~',
-    };
-  }
+  if (trigger && /^~ /.test(trigger))
+    last = self(
+      /^~ (?:dies|is put into (?:a|your) graveyard)/.test(trigger) ? 'card-in-graveyard' : 'self',
+    );
+  // With no trigger to point at, "it" before any other object is the card itself
+  // ("Remove a counter from ~: It deals 1 damage", "If you don't, it enters tapped").
+  const fallback = shape === 'activated' || shape === 'static' ? self('self') : undefined;
+  const to = (o: EffectObject, ante: EffectObject): EffectObject => {
+    const { count: _c, upTo: _u, ...rest } = ante;
+    return { ...rest, select: ante.select === 'self' ? 'self' : 'referenced', text: o.text };
+  };
   const walk = (list: SentenceEffects[]) => {
     for (const s of list)
       for (const r of s.effects) {
+        if (r.source && isPronoun(r.source) && (last ?? fallback))
+          r.source = to(r.source, (last ?? fallback)!);
         if (r.object) {
-          if (isPronoun(r.object) && last) {
-            const { count: _c, upTo: _u, ...rest } = last;
-            r.object = { ...rest, select: 'referenced', text: r.object.text };
-          } else if (r.object.kind !== 'player') last = r.object;
+          if (isPronoun(r.object) && (last ?? fallback))
+            r.object = to(r.object, (last ?? fallback)!);
+          else if (r.object.kind !== 'player') last = r.object;
         }
         refine(r, g);
         for (const ga of r.granted ?? [])

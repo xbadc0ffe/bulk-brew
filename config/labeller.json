@@ -72,7 +72,6 @@
     "learn": "A player learns.",
     "random": "A player flips a coin or rolls a die.",
     "skip": "A player skips a turn, step, or phase.",
-    "level-up": "A Class gains a level.",
     "amass": "Amasses: puts +1/+1 counters on an Army, making one first if needed.",
     "double": "Doubles a number: counters, power, life, damage.",
     "redirect": "Damage that would be dealt to one object is dealt to another.",
@@ -1459,6 +1458,10 @@
       {
         "re": "for each player, {rest}",
         "rider": "each-player"
+      },
+      {
+        "re": "while voting, {rest}",
+        "condition": "while-voting"
       }
     ],
     "trail": [
@@ -2257,18 +2260,16 @@
     },
     {
       "verb": "set-stats",
-      "re": "~'s power is equal to {quantity}",
+      "subject": "object",
+      "re": "(?:'s|s') power is equal to {quantity}",
       "set": {
         "detail": "power"
       }
     },
     {
       "verb": "set-stats",
-      "re": "~'s power and toughness are each equal to {quantity}"
-    },
-    {
-      "verb": "set-stats",
-      "re": "~'s toughness is equal to {quantity}",
+      "subject": "object",
+      "re": "(?:'s|s') toughness is equal to {quantity}",
       "set": {
         "detail": "toughness"
       }
@@ -2975,16 +2976,9 @@
       "re": "it becomes (?:day|night)"
     },
     {
-      "verb": "level-up",
-      "re": "level {amount}"
-    },
-    {
       "verb": "put-counters",
       "subject": "player",
-      "re": "gets? {mana}",
-      "set": {
-        "counter": "energy"
-      }
+      "re": "gets? {mana}"
     },
     {
       "verb": "put-counters",
@@ -3940,7 +3934,10 @@
       "continuation": true,
       "also": [
         {
-          "verb": "shuffle"
+          "verb": "shuffle",
+          "set": {
+            "object": null
+          }
         }
       ]
     },
@@ -3950,7 +3947,10 @@
       "continuation": true,
       "also": [
         {
-          "verb": "shuffle"
+          "verb": "shuffle",
+          "set": {
+            "object": null
+          }
         }
       ]
     },
@@ -4517,6 +4517,18 @@
       "re": "doubles? (?:its|their) power(?: and toughness)?",
       "set": {
         "detail": "double"
+      }
+    },
+    {
+      "verb": "arrange",
+      "re": "put (?:the rest|them|the other cards|the remaining cards) on the bottom(?: of (?:your|their) library)? in (?:a random|any) order"
+    },
+    {
+      "verb": "vote",
+      "subject": "player",
+      "re": "(?:may )?votes? an additional time",
+      "set": {
+        "detail": "additional"
       }
     }
   ],

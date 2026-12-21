@@ -143,7 +143,7 @@ export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
   // "Target creature's owner", "the controller of target spell".
   const m =
     /^(?<of>.+?)(?:'s|s') (?<who>owner|controller)s?$/.exec(t) ??
-    /^the (?<who>owner|controller)s? of (?<of>.+)$/.exec(t);
+    /^the (?<who>owner|controller)s? of (?<of>.+)$/i.exec(t);
   if (!m) return undefined;
   const o = parseObject(m.groups!.of!, g);
   if (!o || o.kind === 'player') return undefined;
@@ -425,9 +425,14 @@ function assemble(
     if (cardTypes.length && !(ck === 'token' && cardTypes.length === 1)) typeList = cardTypes;
   } else {
     const spells = types.every((x) => x === 'instant' || x === 'sorcery');
+    const stack = types.every((x) => ['spell', 'ability', 'instant', 'sorcery'].includes(x));
     if (types.length === 1 && !spells) kind = types[0]!;
     else if (spells) {
       kind = 'spell';
+      typeList = types;
+    } else if (stack) {
+      // "target spell or ability": an object on the stack.
+      kind = types.includes('ability') ? 'object' : 'spell';
       typeList = types;
     } else if (types.includes('player')) {
       kind = 'any';
@@ -438,6 +443,17 @@ function assemble(
     }
   }
   if (kind === 'spell' && typeList?.length === 0) typeList = undefined;
+  // "lands from your graveyard": a permanent type in a zone is a card there.
+  if (
+    o.zone &&
+    !kind.startsWith('card') &&
+    g.cardTypes.has(kind) &&
+    kind !== 'instant' &&
+    kind !== 'sorcery'
+  ) {
+    typeList = [kind];
+    kind = `card-in-${o.zone}`;
+  }
   return {
     kind,
     ...(typeList && typeList.length ? { types: typeList } : {}),

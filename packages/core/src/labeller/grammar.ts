@@ -461,7 +461,12 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     for (const s of [t.set, ...(t.also ?? []).map((a) => a.set)])
       for (const k of Object.keys(s ?? {}))
         if (!SET_KEYS.has(k)) problems.push(`${at}: "set" has an unknown field "${k}"`);
-    const segs = compileSegments(t.re, at, problems);
+    // With a subject, "may" is read by the variants below, so the record notes it.
+    const segs = compileSegments(
+      t.subject ? t.re.replace(/^\(\?:may \)\?/, '') : t.re,
+      at,
+      problems,
+    );
     if (segs.some((s) => 'ph' in s && (s.ph === 'rest' || s.ph === 'subject')))
       problems.push(`${at}: {rest} and {subject} belong to riders and are added for a subject`);
     if (segs.some((s) => 'ph' in s && s.ph === 'condition'))
@@ -472,7 +477,9 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       for (const may of [false, true]) {
         // "Each opponent also discards a card": "also" only says the effect is in addition.
         // "Up to two target creatures each get +1/+1": "each" after a plural subject.
-        const s = ` (?:also )?(?:each )?${may ? 'may ' : ''}(?:${first.src})`;
+        // "~'s power ...": a possessive joins the subject with no space.
+        const gap = /^(?:\(\?:'s|')/.test(first.src) && !may ? '' : ' (?:also )?(?:each )?';
+        const s = `${gap}${may ? 'may ' : ''}(?:${first.src})`;
         variants.push({
           segs: [
             { ph: 'subject' },
