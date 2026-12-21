@@ -18,7 +18,7 @@ Scryfall's tags stay as a check on its output, never as its input.
 
 The labeller turns a card record into one `CardReading`.
 
-**1. Structure.** The whole card: faces, then abilities, each with its shape (keyword, static, triggered, activated, spell, Saga chapter, level, mode), and its parts: cost, trigger event, conditions, and effect sentences. Reminder text is removed and the card's own name reads as `~`. This exists in `card-needs.ts` (`readCard`, `readAbilityText`) and is lifted out unchanged.
+**1. Structure.** The whole card: faces, then abilities, each with its shape (keyword, static, triggered, activated, spell, Saga chapter, level, mode), and its parts: cost, trigger event, conditions, and effect sentences. Reminder text is removed and the card's own name reads as `~`. Built: `packages/core/src/labeller/structure.ts` (`cardStructure`), which the card needs reader reads on top of. Its known misreads are in `docs/todo.md`.
 
 **2. Effects.** Every effect sentence becomes one or more effect records, from a closed list of verbs:
 

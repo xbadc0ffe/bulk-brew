@@ -20,7 +20,6 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 Our own card parser and labeller, replacing Scryfall's tags as the source of card labels (SPEC "Deckbuilding rules"). Built alongside the App Store release; nothing here goes to TestFlight until the owner asks. In order:
 
 - Fetch the raw Scryfall files and the reference corpus on the Mac (`npm run data:fetch`, `npm run corpus:fetch`); neither is there.
-- Lift the card structure reading (faces, abilities, costs, triggers, conditions, sentences) out of `card-needs.ts` into `packages/core/src/labeller/`, with no change to any deck (`npm run eval` card for card the same).
 - Add the effect layer: every effect sentence read into effect records from a closed verb list, or marked unread and never guessed; `npm run labels:report` for coverage, to 98% of sentences on commons and uncommons and 95% over the pack.
 - Build the checks: a committed gold set of expectations agents write from card text alone (`eval/labels/`), `npm run labels:compare` against Scryfall's tags through a mapping file, and `npm run labels:diff` for the cards an edit changes; add the report and the comparison to the weekly data workflow.
 - Define the labels as rules over effect records, with our guideline for each in `docs/guides/`, and write the reading into the pack as an optional field the core computes itself when a pack lacks it.
@@ -66,6 +65,14 @@ Our own card parser and labeller, replacing Scryfall's tags as the source of car
 
 ## Reader misreads
 
+- Structure reading (`packages/core/src/labeller/structure.ts`), found when it was lifted out of the card needs reader and not fixed there; each changes what the reader sees, so fix them with the effect layer and check the decks that move:
+  - A trigger event that holds a list is cut at its first comma when no needs template matches, and the rest reads as effect (21 cards: Quirion Dryad, Harsh Mentor, Syr Konrad); the structure's own split, by text alone, gets these right and Valley Floodcaller wrong.
+  - "Choose two target creatures" and its kin read as a modal header with no modes on 51 lines, and their first sentence is dropped; ten are Saga chapters (Battle for Bretagard III).
+  - 270 bullet lines on 101 cards find no header and so carry none of its trigger, cost, or conditions: "Choose one." inside an activated ability (Aetheric Amplifier), "choose one or more." before another sentence (Balor), "choose one—" with no space, a Siege's choice, "choose two abilities for it to gain —".
+  - The `level` shape is never produced: a Class line "{2}{U}: Level 2" reads as an activated ability.
+  - Station cards: the pack writes thresholds as "12+ | ..." (84 lines), which read as part of a cost or as a static line whose keywords are missed; the old "STATION N+" branch never runs.
+  - Spell or static is decided by the whole card's types, not the face's: a modal double-faced card's land face reads as `spell`, an Adventure's spell face as `static` (Stomp).
+  - An ability granted in quotes is not split into its own structure; the needs reader reads it as a nested ability.
 - Imperious Perfect, Elvish Archdruid, and Crown of Skemfar earn tribe payoff credit with no other card of the type (they supply or count themselves). Making every tribe payoff need other members also takes 866 lords off the off-plan gate's bodies, where a lord that pumps only itself is rightly a plain creature; it needs a payoff count read apart from the bodies reading (no eval deck moved).
 - Maskwood Nexus's "Creatures you control are every creature type" is no tribe setup beyond its changeling token maker: it makes every creature in the deck a member, and tallies and supply count cards, not a per-creature share.
 - Lands: Theorist's Sanctum counts in mono-blue Graveyard, since Empower Jace reads as needing nothing. Checked: that reading is right (the reminder text creates the Jace token), and its token's surveil counts as Tocasia's Dig Site's {3}: Surveil 1 does; what is open is whether a slow surveil land should be a Graveyard plan land at all.

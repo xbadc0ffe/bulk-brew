@@ -127,7 +127,7 @@ Floors at 60: S setup units, Sw setup weight, R repeatable copies, P payoff unit
 
 ## Card needs
 
-`card-needs.ts` reads each card's text into what every ability depends on, with the vocabulary and templates in `config/card-needs.json` and the parsing in code. The owner's rule (2026-11-16): a card earns a job only in a deck that supplies what the job depends on, decided by an automated reader with no one in the loop. Agents do not tag cards.
+`card-needs.ts` reads each card's text into what every ability depends on, on top of the card's structure (`labeller/structure.ts`: faces, abilities and their shapes, costs, triggers, conditions, and sentences, with no meaning read), with the vocabulary and templates in `config/card-needs.json` and the parsing in code. The owner's rule (2026-11-16): a card earns a job only in a deck that supplies what the job depends on, decided by an automated reader with no one in the loop. Agents do not tag cards.
 
 Tags cannot decide it. About 15,000 cards carry a tag hinting at a dependency, but `typal` sits on Lo and Li (useless without Nobles or Lessons), Shilgengar (an Angel bonus), and Caustic Exhale (cheaper with a Dragon) alike. So the reader splits text into abilities by shape, and each resource an ability names gets a place (condition, trigger, cost, selection, count, replacement) and a kind fixed by its template: a need, a bonus ("instead", "or pay"), a drawback (an "unless" over an effect that harms its owner), or unconditional (always the body and keywords). A card can supply its own need.
 
