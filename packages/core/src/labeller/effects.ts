@@ -246,7 +246,7 @@ function text(c: Ctx, a: number, b: number): string {
  */
 function freeText(t: string): string | undefined {
   if (!t || t !== t.trim() || /^[,;]|[,;]$/.test(t)) return undefined;
-  return /, or |, then |, and then |; | — /.test(stripQuotes(t)) ? undefined : t;
+  return /, or |, then |, and then |; | — | is equal to /.test(stripQuotes(t)) ? undefined : t;
 }
 
 /** Text with quoted parts blanked, so a quote's own punctuation is not read as a boundary. */
@@ -1030,6 +1030,8 @@ function resolve(
   // With no trigger to point at, "it" before any other object is the card itself
   // ("Remove a counter from ~: It deals 1 damage", "If you don't, it enters tapped").
   const fallback = shape === 'activated' || shape === 'static' ? self('self') : undefined;
+  // Only a bare "it" falls back to the card; "that card" with nothing before it is unresolved.
+  const ante = (o: EffectObject) => last ?? (/^it$/i.test(o.text) ? fallback : undefined);
   const to = (o: EffectObject, ante: EffectObject): EffectObject => {
     const { count: _c, upTo: _u, ...rest } = ante;
     return { ...rest, select: ante.select === 'self' ? 'self' : 'referenced', text: o.text };
@@ -1044,6 +1046,17 @@ function resolve(
   const pronoun = (o: EffectObject) =>
     isPronoun(o) ||
     (o.kind === 'player' && o.select === 'referenced' && /^they$/i.test(o.text) && plural(last));
+  // After "put it onto the battlefield", "it" is the permanent, not the card.
+  let onField = false;
+  const moved = (o: EffectObject, r: EffectRecord): EffectObject =>
+    onField &&
+    o.kind.startsWith('card-in-') &&
+    /^(?:it|them|that \w+|those \w+)$/i.test(r.object?.text ?? '') &&
+    !r.riders?.some((x) => x.kind === 'otherwise' || x.kind === 'if-you-dont')
+      ? o.types?.length === 1
+        ? (({ types: _t, ...rest }) => ({ ...rest, kind: o.types![0]! }))(o)
+        : { ...o, kind: 'permanent' }
+      : o;
   const walk = (list: SentenceEffects[]) => {
     for (const s of list)
       for (const r of s.effects) {
@@ -1051,11 +1064,16 @@ function resolve(
         // a pronoun after a condition means the condition's subject.
         const named = conditionSubject(r, g);
         if (named) last = named;
-        if (r.source && pronoun(r.source) && (last ?? fallback))
-          r.source = to(r.source, (last ?? fallback)!);
+        if (r.source && pronoun(r.source) && ante(r.source))
+          r.source = to(r.source, ante(r.source)!);
         if (r.object) {
-          if (pronoun(r.object) && (last ?? fallback)) r.object = to(r.object, (last ?? fallback)!);
-          else if (r.object.kind !== 'player') last = r.object;
+          if (pronoun(r.object) && ante(r.object)) {
+            r.object = to(r.object, moved(ante(r.object)!, r));
+            if (r.to === 'battlefield') onField = true;
+          } else if (r.object.kind !== 'player') {
+            last = r.object;
+            onField = r.to === 'battlefield';
+          }
         }
         // "Create a Role token and attach it": the token just made.
         if (r.verb === 'create-token' && r.token) last = tokenObject(r.token);

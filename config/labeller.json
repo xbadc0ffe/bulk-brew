@@ -120,7 +120,12 @@
       "sorcery",
       "tribal"
     ],
-    "supertypes": ["basic", "legendary", "snow", "world"],
+    "supertypes": [
+      "basic",
+      "legendary",
+      "snow",
+      "world"
+    ],
     "nouns": [
       {
         "re": "permanent cards?",
@@ -288,12 +293,12 @@
         "select": "each"
       },
       {
-        "re": "{n}, {n}, or {n} target",
+        "re": "(?:one|two|three|four), (?:one|two|three|four|five), or {n} target",
         "select": "target",
         "upTo": true
       },
       {
-        "re": "{n} or {n} target",
+        "re": "(?:one|two|three|four|five) or {n} target",
         "select": "target",
         "upTo": true
       },
@@ -1495,6 +1500,16 @@
         "condition": "unless"
       },
       {
+        "re": "{rest} for as long as {condition}",
+        "condition": "as-long-as",
+        "duration": "while"
+      },
+      {
+        "re": "{rest} as long as {condition}",
+        "condition": "as-long-as",
+        "duration": "while"
+      },
+      {
         "re": "{rest} until end of turn",
         "duration": "end-of-turn"
       },
@@ -1509,16 +1524,6 @@
       {
         "re": "{rest} until end of combat",
         "duration": "combat"
-      },
-      {
-        "re": "{rest} for as long as {condition}",
-        "condition": "as-long-as",
-        "duration": "while"
-      },
-      {
-        "re": "{rest} as long as {condition}",
-        "condition": "as-long-as",
-        "duration": "while"
       },
       {
         "re": "{rest} instead",
@@ -1935,14 +1940,14 @@
     },
     {
       "verb": "tuck",
-      "re": "put {object} on top of (?:its owner's|their owner's|their owners'|your|their) librar(?:y|ies)",
+      "re": "put {object} on top of (?:its owner's|their owner's|their owners'|your|their|that player's) librar(?:y|ies)",
       "set": {
         "to": "library-top"
       }
     },
     {
       "verb": "tuck",
-      "re": "put {object} on the bottom of (?:its owner's|their owner's|their owners'|your|their) librar(?:y|ies)",
+      "re": "put {object} on the bottom of (?:its owner's|their owner's|their owners'|your|their|that player's) librar(?:y|ies)",
       "set": {
         "to": "library-bottom"
       }
@@ -1956,7 +1961,7 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|those cards|the other cards|the remaining cards|that card|it) (?:back )?on (?:the bottom|top) of (?:your|their|that player's) library"
+      "re": "put (?:the rest|them|those cards|the other cards|the remaining cards) (?:back )?on (?:the bottom|top) of (?:your|their|that player's) library"
     },
     {
       "verb": "arrange",
@@ -1996,8 +2001,12 @@
           "count": {
             "value": 1
           },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Clue"
+          ],
           "text": "Clue"
         },
         "amount": 1
@@ -2012,8 +2021,12 @@
           "count": {
             "value": 1
           },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Clue"
+          ],
           "text": "Clue"
         }
       }
@@ -2027,8 +2040,12 @@
           "count": {
             "value": 1
           },
-          "types": ["artifact"],
-          "subtypes": ["Incubator"],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Incubator"
+          ],
           "text": "Incubator"
         }
       }
@@ -2266,7 +2283,15 @@
     {
       "verb": "set-stats",
       "subject": "object",
-      "re": "(?:'s|s') power is equal to {quantity}",
+      "re": "(?:'s|s'|s) power is equal to {quantity} and (?:its|their) toughness is equal to {text}",
+      "set": {
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:'s|s'|s) power is equal to {quantity}",
       "set": {
         "detail": "power"
       }
@@ -2274,7 +2299,7 @@
     {
       "verb": "set-stats",
       "subject": "object",
-      "re": "(?:'s|s') toughness is equal to {quantity}",
+      "re": "(?:'s|s'|s) toughness is equal to {quantity}",
       "set": {
         "detail": "toughness"
       }
@@ -2787,7 +2812,9 @@
       "subject": "object",
       "re": "becomes? the color of your choice",
       "set": {
-        "colors": ["chosen"]
+        "colors": [
+          "chosen"
+        ]
       }
     },
     {
@@ -3695,12 +3722,12 @@
     {
       "verb": "set-stats",
       "subject": "object",
-      "re": "(?:'s|s') power and toughness are each equal to {quantity}"
+      "re": "(?:'s|s'|s) power and toughness are each equal to {quantity}"
     },
     {
       "verb": "set-stats",
       "subject": "object",
-      "re": "(?:'s|s') power and toughness are each {amount}"
+      "re": "(?:'s|s'|s) power and toughness are each {amount}"
     },
     {
       "verb": "restrict",
@@ -4245,8 +4272,12 @@
           "count": {
             "value": 1
           },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
+          "types": [
+            "artifact"
+          ],
+          "subtypes": [
+            "Clue"
+          ],
           "text": "Clue"
         },
         "amount": 2
@@ -4594,6 +4625,13 @@
         "keywords": "^(?:hexproof|shroud|indestructible|protection from .+|hexproof from .+|ward.*)$"
       },
       "then": "protect"
+    },
+    {
+      "verb": "tuck",
+      "when": {
+        "objectKind": "^card-in-library$"
+      },
+      "then": "arrange"
     }
   ]
 }
