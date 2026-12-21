@@ -120,12 +120,7 @@
       "sorcery",
       "tribal"
     ],
-    "supertypes": [
-      "basic",
-      "legendary",
-      "snow",
-      "world"
-    ],
+    "supertypes": ["basic", "legendary", "snow", "world"],
     "nouns": [
       {
         "re": "permanent cards?",
@@ -2001,12 +1996,8 @@
           "count": {
             "value": 1
           },
-          "types": [
-            "artifact"
-          ],
-          "subtypes": [
-            "Clue"
-          ],
+          "types": ["artifact"],
+          "subtypes": ["Clue"],
           "text": "Clue"
         },
         "amount": 1
@@ -2021,12 +2012,8 @@
           "count": {
             "value": 1
           },
-          "types": [
-            "artifact"
-          ],
-          "subtypes": [
-            "Clue"
-          ],
+          "types": ["artifact"],
+          "subtypes": ["Clue"],
           "text": "Clue"
         }
       }
@@ -2040,12 +2027,8 @@
           "count": {
             "value": 1
           },
-          "types": [
-            "artifact"
-          ],
-          "subtypes": [
-            "Incubator"
-          ],
+          "types": ["artifact"],
+          "subtypes": ["Incubator"],
           "text": "Incubator"
         }
       }
@@ -2812,9 +2795,7 @@
       "subject": "object",
       "re": "becomes? the color of your choice",
       "set": {
-        "colors": [
-          "chosen"
-        ]
+        "colors": ["chosen"]
       }
     },
     {
@@ -4272,12 +4253,8 @@
           "count": {
             "value": 1
           },
-          "types": [
-            "artifact"
-          ],
-          "subtypes": [
-            "Clue"
-          ],
+          "types": ["artifact"],
+          "subtypes": ["Clue"],
           "text": "Clue"
         },
         "amount": 2
