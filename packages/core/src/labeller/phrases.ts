@@ -106,14 +106,24 @@ export function numberOf(word: string, g: Grammar): number | 'X' | undefined {
 /** A limit with "{n}", "{kw}", "{color}", "{type}", "{counter}", "{name}" filled from the match. */
 function fill(limit: string, m: RegExpExecArray, g: Grammar): string {
   const gr = m.groups ?? {};
-  return limit
-    .replace('{n}', () => String(gr.n !== undefined ? (numberOf(gr.n, g) ?? gr.n) : ''))
-    .replace('{kw}', (gr.kw ?? '').toLowerCase())
-    .replace('{color}', g.colors.get((gr.color ?? '').toLowerCase()) ?? gr.color ?? '')
-    .replace('{type}', (gr.type ?? '').toLowerCase())
-    .replace('{counter}', gr.counter ?? '')
-    .replace('{name}', gr.name ?? '')
-    .replace('{text}', gr.text ?? '');
+  return (
+    limit
+      .replace('{n}', () => String(gr.n !== undefined ? (numberOf(gr.n, g) ?? gr.n) : ''))
+      .replace('{kw}', (gr.kw ?? '').toLowerCase())
+      .replace('{color}', g.colors.get((gr.color ?? '').toLowerCase()) ?? gr.color ?? '')
+      .replace('{type}', (gr.type ?? '').toLowerCase())
+      .replace('{counter}', gr.counter ?? '')
+      .replace('{name}', gr.name ?? '')
+      .replace('{text}', gr.text ?? '')
+      // "with flying or reach": each keyword, as alternatives.
+      .replace(
+        '{kws}',
+        (gr.text ?? '')
+          .toLowerCase()
+          .split(/ or | and |, /)
+          .join('|'),
+      )
+  );
 }
 
 // ---------------------------------------------------------------- amounts
@@ -360,8 +370,13 @@ function assemble(
   const colors = ws.filter((w) => w.cls === 'color' && !w.neg);
   if (colors.length) {
     const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
-    limits.push(`color:${colors.map((w) => w.value).join(join)}`);
+    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
   }
+  // Each separator starts an alternative: "red creature or red planeswalker" is two.
+  const segOf = new Map<Word, number>();
+  ws.forEach((w, i) =>
+    segOf.set(w, (i ? segOf.get(ws[i - 1]!)! : 0) + (i && w.sep !== '' ? 1 : 0)),
+  );
   for (const w of ws) {
     if (w.neg) {
       const k =
@@ -386,8 +401,9 @@ function assemble(
     category = heads.pop();
   const alts: Word[][] = [];
   for (const h of heads) {
-    if (!alts.length || h.sep !== '') alts.push([h]);
-    else alts[alts.length - 1]!.push(h);
+    const prev = alts[alts.length - 1];
+    if (!prev || segOf.get(h) !== segOf.get(prev[0]!)) alts.push([h]);
+    else prev.push(h);
   }
   const typeOf = (w: Word): string => {
     if (w.cls === 'type') return w.value;

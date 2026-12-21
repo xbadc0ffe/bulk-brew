@@ -466,8 +466,13 @@
         "limit": "another"
       },
       {
-        "re": "enchanted (?:creature|permanent)",
+        "re": "enchanted creature",
         "kind": "creature",
+        "select": "attached"
+      },
+      {
+        "re": "enchanted permanent",
+        "kind": "permanent",
         "select": "attached"
       },
       {
@@ -905,8 +910,8 @@
         "limit": "no-keyword:{kw}"
       },
       {
-        "re": "with {kw} or {kw}",
-        "limit": "keyword:{kw}"
+        "re": "with (?<text>{kw} or {kw})",
+        "limit": "keyword:{kws}"
       },
       {
         "re": "with (?:a|one or more) {counter} counters? on (?:it|them)",
@@ -1478,6 +1483,18 @@
         "rider": "instead"
       },
       {
+        "re": "{rest} if able",
+        "rider": "if-able"
+      },
+      {
+        "re": "{rest} if {condition}",
+        "condition": "if"
+      },
+      {
+        "re": "{rest} unless {condition}",
+        "condition": "unless"
+      },
+      {
         "re": "{rest} until end of turn",
         "duration": "end-of-turn"
       },
@@ -1504,25 +1521,8 @@
         "duration": "while"
       },
       {
-        "re": "{rest} until {condition}",
-        "condition": "until",
-        "duration": "while"
-      },
-      {
         "re": "{rest} instead",
         "rider": "instead"
-      },
-      {
-        "re": "{rest} if able",
-        "rider": "if-able"
-      },
-      {
-        "re": "{rest} if {condition}",
-        "condition": "if"
-      },
-      {
-        "re": "{rest} unless {condition}",
-        "condition": "unless"
       },
       {
         "re": "{rest} for each {count}"
@@ -1558,6 +1558,11 @@
       {
         "re": "{rest} for the rest of the game",
         "duration": "game"
+      },
+      {
+        "re": "{rest} until {condition}",
+        "condition": "until",
+        "duration": "while"
       }
     ]
   },
@@ -2360,7 +2365,7 @@
       "subject": "object",
       "re": "can't be blocked except by {object2}",
       "set": {
-        "detail": "be-blocked"
+        "detail": "blocked-only-by"
       }
     },
     {
@@ -3552,6 +3557,7 @@
       "subject": "object",
       "re": "can't be blocked this turn except by {object2}",
       "set": {
+        "detail": "blocked-only-by",
         "duration": "end-of-turn"
       }
     },

@@ -11,6 +11,7 @@ import type { CardRecord } from '../types.ts';
 import type { CompiledTemplate, Grammar, Segment, SubjectKind, Whose } from './grammar.ts';
 import { matchSegments, type Capture } from './match.ts';
 import {
+  numberOf,
   parseAmount,
   parseBecome,
   parseColors,
@@ -470,8 +471,23 @@ function readRidered(
         // The rider's own words: the match before or after its rest.
         const span: [number, number] =
           restCap.from > from ? [from, restCap.from] : [restCap.to, to];
+        // A trailing rider after "A, then B" qualifies B ("exile it, then return it at
+        // the beginning of the next end step"). "Where X is" defines X for all, and a
+        // duration also reaches earlier continuous effects ("gets +2/+0, gains flying,
+        // and gains trample until end of turn").
+        let cut = restCap.from;
+        if (list === c.g.trail)
+          for (const d of read.recs)
+            if (
+              d.from > cut &&
+              /[,;] (?:and |or )?(?:then )?$/.test(c.s.slice(restCap.from, d.from))
+            )
+              cut = d.from;
+        const durationOnly = !!r.r.duration && !r.r.rider && !r.r.condition && caps.length === 1;
+        const applies = (d: Draft) =>
+          d.from >= cut || r.r.rider === 'where-x' || (durationOnly && c.g.continuous.has(d.verb));
         return {
-          recs: read.recs.map((d) => applyRider(c, d, r.r, caps, span)),
+          recs: read.recs.map((d) => (applies(d) ? applyRider(c, d, r.r, caps, span) : d)),
           subject: read.subject,
         };
       }
@@ -509,6 +525,12 @@ function applyRider(
   }
   if (r.rider && !caps.some((x) => x.ph === 'text'))
     out.riders = [...(out.riders ?? []), { kind: r.rider, from: span[0], to: span[1] }];
+  // "During your turn, ...": a condition written out in the rider's own words.
+  if (r.condition && !caps.some((x) => x.ph === 'condition')) {
+    let end = span[1];
+    while (end > span[0] && /[\s,]/.test(c.s[end - 1]!)) end--;
+    out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: span[0], to: end }];
+  }
   if (r.duration && !d.duration) out.duration = { kind: r.duration };
   if (r.optional) out.optional = true;
   return out;
@@ -633,13 +655,19 @@ function build(
   }
   // A card in a zone the template names ("search your library for a card",
   // "discard a card") is in the zone of the player who acts.
-  if (t.set?.zone && objects) {
+  if (t.set?.zone && objects && !/(?:'s|s') (?:library|hand|graveyard)/.test(text(c, from, to))) {
     const whose: Whose | undefined =
       base.who === 'you' ? 'yours' : /opponent/.test(base.who ?? '') ? 'opponent' : undefined;
     if (whose)
       objects = objects.map((o) =>
         o.whose === 'any' && o.kind.startsWith('card-in-') ? { ...o, whose } : o,
       );
+  }
+  // "Add three mana of any one color": the amount is in the words.
+  if (base.mana && !base.amount) {
+    const n = /^(\w+) mana\b/i.exec(base.mana.text)?.[1];
+    const v = n ? numberOf(n, c.g) : undefined;
+    if (v !== undefined) base.amount = { value: v };
   }
   // "You get {E}{E}": a player's counters written as symbols.
   if (base.verb === 'put-counters' && base.mana?.symbols && !base.counter) {
@@ -915,6 +943,22 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
           ];
       if (s.effects.length) last = s.effects[s.effects.length - 1];
     }
+    // "If damage would be dealt to ~, prevent that damage. Remove a +1/+1 counter
+    // from ~.": in a static ability, a one-shot sentence after a replacement is
+    // part of that replacement.
+    if (a.shape === 'static' || a.shape === 'level') {
+      let would: EffectCondition | undefined;
+      for (const s of sentences) {
+        const oneShot =
+          s.effects.length > 0 &&
+          s.effects.every((r) => !g.continuous.has(r.verb) && !r.conditions && !r.riders);
+        if (would && oneShot) for (const r of s.effects) r.conditions = [would];
+        would =
+          s.effects
+            .flatMap((r) => r.conditions ?? [])
+            .find((x) => x.kind === 'if' && / would /.test(x.text)) ?? would;
+      }
+    }
     resolve(sentences, a.trigger?.normalized, a.shape, g);
     return {
       face: a.face,
@@ -970,10 +1014,19 @@ function resolve(
     text: '~',
   });
   let last: EffectObject | undefined;
-  if (trigger && /^~ /.test(trigger))
+  if (trigger && /^(?:~ |you cast ~$)/.test(trigger))
     last = self(
       /^~ (?:dies|is put into (?:a|your) graveyard)/.test(trigger) ? 'card-in-graveyard' : 'self',
     );
+  else if (trigger && /\b(?:dies|is put into (?:a|your|its owner's) graveyard)\b/.test(trigger))
+    // "Whenever enchanted creature dies, return that card": the card that died.
+    last = {
+      kind: 'card-in-graveyard',
+      whose: 'any',
+      select: 'referenced',
+      limits: [],
+      text: trigger,
+    };
   // With no trigger to point at, "it" before any other object is the card itself
   // ("Remove a counter from ~: It deals 1 damage", "If you don't, it enters tapped").
   const fallback = shape === 'activated' || shape === 'static' ? self('self') : undefined;
@@ -981,22 +1034,65 @@ function resolve(
     const { count: _c, upTo: _u, ...rest } = ante;
     return { ...rest, select: ante.select === 'self' ? 'self' : 'referenced', text: o.text };
   };
+  // "They" reads as a player, but after "untap up to two target lands" it means the lands.
+  const plural = (o: EffectObject | undefined) =>
+    !!o &&
+    (o.select === 'each' ||
+      !!o.upTo ||
+      o.count?.value === 'X' ||
+      (typeof o.count?.value === 'number' && o.count.value > 1));
+  const pronoun = (o: EffectObject) =>
+    isPronoun(o) ||
+    (o.kind === 'player' && o.select === 'referenced' && /^they$/i.test(o.text) && plural(last));
   const walk = (list: SentenceEffects[]) => {
     for (const s of list)
       for (const r of s.effects) {
-        if (r.source && isPronoun(r.source) && (last ?? fallback))
+        // "If the creature an opponent controls would die, exile it instead":
+        // a pronoun after a condition means the condition's subject.
+        const named = conditionSubject(r, g);
+        if (named) last = named;
+        if (r.source && pronoun(r.source) && (last ?? fallback))
           r.source = to(r.source, (last ?? fallback)!);
         if (r.object) {
-          if (isPronoun(r.object) && (last ?? fallback))
-            r.object = to(r.object, (last ?? fallback)!);
+          if (pronoun(r.object) && (last ?? fallback)) r.object = to(r.object, (last ?? fallback)!);
           else if (r.object.kind !== 'player') last = r.object;
         }
+        // "Create a Role token and attach it": the token just made.
+        if (r.verb === 'create-token' && r.token) last = tokenObject(r.token);
         refine(r, g);
-        for (const ga of r.granted ?? [])
-          for (const gs of ga.sentences) for (const gr of gs.effects) refine(gr, g);
+        // A granted ability's "it" and "this creature" are the object that has it.
+        for (const ga of r.granted ?? []) {
+          const gt = ga.trigger?.text
+            .replace(/^(?:when|whenever|at)\s+/i, '')
+            .replace(/^this (?:creature|permanent|artifact|land|enchantment|token)\b/i, '~');
+          resolve(ga.sentences, gt, ga.shape, g);
+        }
       }
   };
   walk(sentences);
+}
+
+function tokenObject(tk: TokenSpec): EffectObject {
+  const types = tk.types.filter((x) => x !== 'token');
+  return {
+    kind: types.includes('creature') ? 'creature' : (types[0] ?? 'permanent'),
+    whose: 'yours',
+    select: 'referenced',
+    limits: ['token'],
+    text: 'the token',
+  };
+}
+
+/** The object a record's condition is about ("if the creature ... would die"), when it names one. */
+function conditionSubject(r: EffectRecord, g: Grammar): EffectObject | undefined {
+  for (const c of r.conditions ?? []) {
+    if (c.kind !== 'if') continue;
+    const m = /^(.+?) (?:would|is|was|are|were|has|had|dies|died) /.exec(c.text);
+    if (!m) continue;
+    const o = parseObject(m[1]!, g);
+    if (o && o.kind !== 'player' && !isPronoun(o) && o.kind !== 'self') return o;
+  }
+  return undefined;
 }
 
 function fieldOf(r: EffectRecord, k: string): string[] {

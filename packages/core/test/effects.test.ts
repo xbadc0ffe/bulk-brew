@@ -120,7 +120,7 @@ const EXPECTED: Record<string, string[]> = {
   'Zulaport Cutthroat': ['lose-life who=each-opponent n=1 + gain-life who=you n=1'],
   'Feed the Swarm': ['destroy o=permanent/target/opponent', 'lose-life who=you n=text'],
   'Sol Ring': ['add-mana who=you m={C}{C}'],
-  'Command Tower': ['add-mana who=you m=any'],
+  'Command Tower': ['add-mana who=you n=1 m=any'],
   "Conjurer's Closet": [
     'exile o=creature/target/yours opt + put-onto-battlefield o=creature/referenced/yours to=battlefield opt',
   ],
@@ -203,7 +203,7 @@ const EXPECTED: Record<string, string[]> = {
   'Patchwork Banner': [
     'choose who=you',
     'pump o=creature/each/yours stats=+1/+1 dur=while',
-    'add-mana who=you m=any',
+    'add-mana who=you n=1 m=any',
   ],
   'Ballot Broker': ['vote who=you opt d=additional'],
   "Ixalli's Diviner": ['explore o=self/self/yours'],
@@ -339,7 +339,7 @@ describe('effects layer', () => {
     const ga = r.granted![0]!;
     expect(ga.shape).toBe('activated');
     expect(ga.cost?.text).toBe('{T}');
-    expect(ga.sentences.map(sentence)).toEqual(['add-mana who=you m=any']);
+    expect(ga.sentences.map(sentence)).toEqual(['add-mana who=you n=1 m=any']);
     const emblem = read('Ob Nixilis Reignited').abilities[2]!.sentences[0]!.effects[0]!;
     expect(emblem.granted![0]!.shape).toBe('triggered');
     expect(emblem.granted![0]!.sentences.map(sentence)).toEqual(['lose-life who=you n=2']);

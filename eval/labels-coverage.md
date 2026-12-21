@@ -43,7 +43,7 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | restrict              | 2147       | 1359                  |
 | gain-life             | 1810       | 1215                  |
 | destroy               | 1804       | 1142                  |
-| return-from-graveyard | 1286       | 685                   |
+| return-from-graveyard | 1364       | 724                   |
 | reveal                | 1172       | 594                   |
 | discard               | 1168       | 725                   |
 | lose-life             | 1128       | 600                   |
@@ -51,9 +51,9 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | choose                | 1012       | 390                   |
 | sacrifice             | 917        | 409                   |
 | put-into-hand         | 886        | 440                   |
-| put-onto-battlefield  | 885        | 249                   |
-| bounce                | 862        | 571                   |
 | search                | 860        | 464                   |
+| bounce                | 835        | 556                   |
+| put-onto-battlefield  | 832        | 227                   |
 | enters-tapped         | 828        | 475                   |
 | tap                   | 780        | 573                   |
 | protect               | 772        | 381                   |
@@ -72,7 +72,7 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | tuck                  | 455        | 248                   |
 | scry                  | 441        | 307                   |
 | set-stats             | 425        | 174                   |
-| land-to-battlefield   | 415        | 243                   |
+| land-to-battlefield   | 417        | 241                   |
 | freeze                | 384        | 266                   |
 | gain-control          | 375        | 139                   |
 | transform             | 360        | 163                   |
@@ -165,4 +165,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 180 ms per 1,000 cards (6.2 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `0b021dc04c791b88`.
+Reading: 182 ms per 1,000 cards (6.2 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `2e01bd6efd6f6cef`.
