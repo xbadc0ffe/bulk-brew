@@ -15,6 +15,19 @@ The iOS app is on TestFlight. What the owner checks on the phone is listed once,
 - Phone: in landscape the Decks table scrolls sideways inside its box.
 - Phone: at 140% text the folder tab labels truncate below about 410 px wide, even with the counts dropped (five tabs do not fit at that size).
 
+## The labeller
+
+Our own card parser and labeller, replacing Scryfall's tags as the source of card labels (SPEC "Deckbuilding rules"). Built alongside the App Store release; nothing here goes to TestFlight until the owner asks. In order:
+
+- Fetch the raw Scryfall files and the reference corpus on the Mac (`npm run data:fetch`, `npm run corpus:fetch`); neither is there.
+- Lift the card structure reading (faces, abilities, costs, triggers, conditions, sentences) out of `card-needs.ts` into `packages/core/src/labeller/`, with no change to any deck (`npm run eval` card for card the same).
+- Add the effect layer: every effect sentence read into effect records from a closed verb list, or marked unread and never guessed; `npm run labels:report` for coverage, to 98% of sentences on commons and uncommons and 95% over the pack.
+- Build the checks: a committed gold set of expectations agents write from card text alone (`eval/labels/`), `npm run labels:compare` against Scryfall's tags through a mapping file, and `npm run labels:diff` for the cards an edit changes; add the report and the comparison to the weekly data workflow.
+- Define the labels as rules over effect records, with our guideline for each in `docs/guides/`, and write the reading into the pack as an optional field the core computes itself when a pack lacks it.
+- Move the consumers off tags one family at a time, each on `npm run eval` and a blind panel: roles, strength effects, card needs (its credit clauses go), theme rules style by style, then display tags and the land rules' tags. The classic builder stays on tags until it is removed.
+- Drop the tags from the pack once no shipped build reads them (they are 27% of its size).
+- Then redesign card score on the reading (SPEC "Deckbuilding rules"), checked by rank within a job and mana value against 17Lands win rates and by a panel; then revisit the builder.
+
 ## Builder defects
 
 - Teach the grow builder secondary styles (a tribe as the secondary included): the owner wants secondary styles kept (2026-11-18), and they are the only reason the apps still reach the classic builder. Build a secondary style as a second, smaller set of floors, judge it on new held-out pools, then remove the classic builder as below.
