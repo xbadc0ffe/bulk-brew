@@ -2,10 +2,12 @@
 // depends on, read from its rules text, and whether a deck supplies it. Rules
 // text is templated, so the same words always mean the same thing: the
 // vocabulary and the templates live in config/card-needs.json, the reading
-// lives here. Pure and deterministic: no DOM, Node, or network. Format and
-// meaning: config/README.md.
+// lives here, on the card's structure (labeller/structure.ts). Pure and
+// deterministic: no DOM, Node, or network. Format and meaning: config/README.md.
 
 import type { BulkBrewConfig } from './config.ts';
+import { cardStructure, splitAbility, type AbilityShape } from './labeller/structure.ts';
+import { escapeRe, keywordParts, sentences, splitTop } from './labeller/text.ts';
 import { cardMatches, creatureTypes, isCreature, typalTag } from './matchers.ts';
 import {
   matchCard,
@@ -82,17 +84,7 @@ export interface NeedClause {
   kind: NeedKind;
 }
 
-export type AbilityShape =
-  | 'keyword'
-  | 'activated'
-  | 'triggered'
-  | 'static'
-  | 'spell'
-  | 'chapter'
-  | 'level'
-  | 'mode'
-  | 'modal'
-  | 'additionalCost';
+export type { AbilityShape };
 
 export interface CardAbility {
   /** 0 for the front face (or the only one), 1 for the back or second half. */
@@ -346,7 +338,6 @@ interface Compiled {
   statOnly: RegExp;
   bonusSentence: RegExp;
   resourceWords: RegExp;
-  selfNoun: RegExp;
   keywordNames: string[];
   creatureKeywordRe: RegExp;
   /** A stat change or keyword a sentence grants beside a quoted ability ("gets +0/+2 and has hexproof and"). */
@@ -354,7 +345,6 @@ interface Compiled {
   roleClauses: Map<string, CompiledPattern>;
   strengthClauses: Map<string, CompiledPattern>;
   themeTags: Map<string, RegExp>;
-  keywordActions: Set<string>;
 }
 
 type CompiledPattern = CreditPattern & { re?: RegExp; weak?: RegExp };
@@ -377,10 +367,6 @@ const COLOR_WORDS: Record<string, Color> = {
   red: 'R',
   green: 'G',
 };
-
-function escapeRe(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 /** A word's plural: the config's, else English rules (the pack's words follow them). */
 export function pluralOf(word: string, plurals: Record<string, string>): string {
@@ -549,7 +535,6 @@ function compileNeeds(cfg: CardNeedsConfig, problems: string[]): Compiled {
     if (!/^[a-z0-9-]+$/.test(tag)) problems.push(`credits.themeTags: "${tag}" is not a tag slug`);
     themeTags.set(tag, compileRe(src, 'i', `credits.themeTags.${tag}`, problems));
   }
-  const selfNouns = (v.selfNouns ?? []).map(escapeRe).join('|');
   const kw = (v.creatureKeywords ?? []).map((k) => escapeRe(k.toLowerCase())).join('|');
   return {
     cfg,
@@ -565,7 +550,6 @@ function compileNeeds(cfg: CardNeedsConfig, problems: string[]): Compiled {
     statOnly: compileRe(cfg.statOnly ?? '$^', 'i', 'statOnly', problems),
     bonusSentence: compileRe(cfg.bonusSentence ?? '$^', 'i', 'bonusSentence', problems),
     resourceWords: compileRe(cfg.resourceWords ?? '', 'i', 'resourceWords', problems),
-    selfNoun: new RegExp(`\\b[Tt]his (?:${selfNouns || 'creature'})\\b`, 'g'),
     keywordNames: Object.keys(cfg.keywords ?? {}).sort((a, b) => b.length - a.length),
     creatureKeywordRe: new RegExp(`\\bwith (${kw || 'flying'})\\b`, 'i'),
     ownGrantRe: new RegExp(
@@ -575,7 +559,6 @@ function compileNeeds(cfg: CardNeedsConfig, problems: string[]): Compiled {
     roleClauses: clauses(cfg.credits?.roles, 'credits.roles'),
     strengthClauses: clauses(cfg.credits?.strength, 'credits.strength'),
     themeTags,
-    keywordActions: new Set((cfg.keywordActions ?? []).map((k) => k.toLowerCase())),
   };
 }
 
@@ -993,82 +976,11 @@ function resolveObj(phrase: string, given: ObjMode, c: Compiled): ObjReading {
 interface Ctx {
   c: Compiled;
   card: CardRecord;
-  names: RegExp[];
   hasBody: boolean;
   /** The card's color identity: mana outside it is a need. */
   identity: Set<string>;
   /** How many lines of text the card has ("gets +N/+N as long as" alone is a need). */
   lines: number;
-}
-
-/** The card's own names (full, faces, short "Lo and Li" before a comma) as "~", longest first. */
-function selfNames(card: CardRecord): RegExp[] {
-  const names = new Set<string>();
-  for (const n of [card.name, ...(card.faces ?? []).map((f) => f.name)]) {
-    for (const part of n.split(' // ')) {
-      names.add(part);
-      const short = part.split(', ')[0]!;
-      if (short.length >= 3) names.add(short);
-      const the = / the /.exec(part);
-      if (the && the.index >= 3) names.add(part.slice(0, the.index));
-    }
-  }
-  return [...names]
-    .filter((n) => n.length >= 3)
-    .sort((a, b) => b.length - a.length)
-    .map((n) => new RegExp(`(?<![\\w'])${escapeRe(n)}(?![\\w])`, 'g'));
-}
-
-function normalize(text: string, ctx: Ctx): string {
-  let s = text.replace(/[’‘]/g, "'").replace(/−/g, '-').replace(/\s+/g, ' ').trim();
-  for (const re of ctx.names) s = s.replace(re, '~');
-  return s.replace(ctx.c.selfNoun, '~');
-}
-
-/** Split at sentence ends outside quotes; offsets are into `text`. */
-function sentences(text: string): { text: string; start: number }[] {
-  const out: { text: string; start: number }[] = [];
-  let quote = false;
-  let start = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '"' || ch === '“' || ch === '”') quote = !quote;
-    if (
-      ch === '.' &&
-      !quote &&
-      (i + 1 === text.length || text[i + 1] === ' ') &&
-      !/(?:^|[\s.])(?:[A-WYZ]|Lt|Dr|Mr|Mrs|Ms|St|Jr|Sr|Capt|Cmdr|Gen|Sgt|Col|vs)$/.test(
-        text.slice(start, i),
-      )
-    ) {
-      const s = text.slice(start, i + 1);
-      if (s.trim()) out.push({ text: s, start });
-      start = i + 2;
-    }
-  }
-  if (start < text.length && text.slice(start).trim()) out.push({ text: text.slice(start), start });
-  return out;
-}
-
-/** Split at a separator outside quotes and braces. */
-function splitTop(text: string, sep: string): string[] {
-  const out: string[] = [];
-  let quote = false;
-  let depth = 0;
-  let last = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '"') quote = !quote;
-    else if (ch === '{') depth++;
-    else if (ch === '}') depth--;
-    else if (!quote && depth === 0 && text.startsWith(sep, i)) {
-      out.push(text.slice(last, i));
-      last = i + sep.length;
-      i += sep.length - 1;
-    }
-  }
-  out.push(text.slice(last));
-  return out;
 }
 
 const BLANK = '¤';
@@ -1630,31 +1542,15 @@ interface AbilityRead {
   gameState: string[];
 }
 
-function isCostPrefix(prefix: string): boolean {
-  // A trigger or a nested quote ("... and '{R}: ...'") is not a cost.
-  if (prefix.includes('"') || prefix.includes("'{") || /^(?:When|Whenever|At)\b/i.test(prefix))
-    return false;
-  if (/\{/.test(prefix)) return true;
-  if (/^[+-]?(?:\d+|X)$/.test(prefix)) return true;
-  return /^(?:sacrifice|discard|exile|pay|tap|untap|remove|return|put|collect evidence|forage|reveal|mill|behold|exert|blight)\b/i.test(
-    prefix,
-  );
-}
-
 /** Read an ability's text (normalized): its shape, then each sentence. */
 function readAbilityText(text: string, ctx: Ctx, fallback: AbilityShape): AbilityRead {
   const level = newFound();
-  let shapeOf: AbilityShape = fallback;
+  const split = splitAbility(text, fallback);
+  const shapeOf = split.shape;
   let body = text;
-  const add = /^As an additional cost to cast (?:~|this spell|it), (.+?)\.?$/i.exec(body);
-  if (add) {
-    readCost(
-      add[1]!.replace(/^you may /i, ''),
-      level,
-      ctx,
-      'additionalCost',
-      /^you may /i.test(add[1]!),
-    );
+  if (shapeOf === 'additionalCost') {
+    const cost = split.cost!.text;
+    readCost(cost.replace(/^you may /i, ''), level, ctx, 'additionalCost', /^you may /i.test(cost));
     return {
       shape: 'additionalCost',
       level,
@@ -1665,13 +1561,11 @@ function readAbilityText(text: string, ctx: Ctx, fallback: AbilityShape): Abilit
       gameState: level.gameState,
     };
   }
-  const act = /^([^":]+?): (.+)$/.exec(body);
-  if (act && isCostPrefix(act[1]!)) {
-    shapeOf = 'activated';
-    readCost(act[1]!, level, ctx, 'cost', false);
-    body = act[2]!;
-  } else if (/^(?:When|Whenever|At)\b/i.test(body) && fallback !== 'chapter') {
-    shapeOf = 'triggered';
+  if (shapeOf === 'activated') {
+    readCost(split.cost!.text, level, ctx, 'cost', false);
+    body = split.rest!.text;
+  } else if (shapeOf === 'triggered') {
+    // The trigger templates say where the event ends, so the split stays here.
     const first = sentences(body)[0]?.text ?? body;
     const effect = readTrigger(first.replace(/\.$/, ''), level, ctx);
     let after = effect;
@@ -1732,56 +1626,6 @@ function purelyHarmful(text: string, c: Compiled): boolean {
   );
 }
 
-const KEYWORD_PART =
-  /^(?: ?\d+| ?X| ?N| ?(?:\{[^}]+\})+(?: plus .*|, .*)?| from .*| for .*| onto .*| with .*| (?:an?|another|target) .*| [a-z]+ (?:creature|permanent|land|artifact|planeswalker)s?(?: or (?:creature|permanent|land|artifact|planeswalker)s?)?(?: you control)?| creature.*| land.*| player| permanent.*| artifact.*| enchantment.*| planeswalker.*| [A-Z][\w'-]*(?: [A-Z][\w'-]*)*(?: \{.*)?| \d+—.*| \d+ \{.*)$/;
-
-/** Keyword parts of a line: a keyword with "—" takes the rest of the line as its cost. */
-function keywordParts(line: string): string[] {
-  const out: string[] = [];
-  for (const piece of splitTop(line.replace(/\.$/, ''), '; ')) {
-    const dash = piece.indexOf('—');
-    const head = dash >= 0 ? piece.slice(0, dash) : piece;
-    const parts = splitTop(head, ', ');
-    if (dash >= 0) parts[parts.length - 1] += piece.slice(dash);
-    out.push(...parts);
-  }
-  return out.map((p) => p.trim());
-}
-
-/** Whether a line is a list of keyword abilities ("Flying, trample", "Ward—Discard a card."). */
-function keywordLine(line: string, card: CardRecord, c: Compiled): boolean {
-  const kws = card.keywords.map((k) => k.toLowerCase()).filter((k) => !c.keywordActions.has(k));
-  if (kws.length === 0) return false;
-  return keywordParts(line).every((part) => {
-    const lower = part.toLowerCase();
-    const kw = kws
-      .filter((k) => lower === k || lower.startsWith(`${k} `) || lower.startsWith(`${k}—`))
-      .sort((a, b) => b.length - a.length)[0];
-    if (!kw) return /^[A-Z][\w'-]* offering$/.test(part);
-    // A trailing cost ("Equip legendary creature {3}") does not change the keyword's shape.
-    const rest = part.slice(kw.length).replace(/ ?(?:\{[^}]+\})+(?: plus .*|, .*)?$/, '');
-    return rest === '' || rest.startsWith('—') || KEYWORD_PART.test(rest);
-  });
-}
-
-const ROMAN = /^((?:I|II|III|IV|V|VI|VII)(?:, (?:I|II|III|IV|V|VI|VII))*) — (.+)$/;
-
-/** A card's text as lines, with faces, in `ruleText` coordinates. */
-function lines(card: CardRecord): { text: string; start: number; face: number }[] {
-  const text = ruleText(card);
-  const out: { text: string; start: number; face: number }[] = [];
-  let face = 0;
-  let at = 0;
-  for (const line of text.split('\n')) {
-    const lead = line.length - line.trimStart().length;
-    const t = line.trim();
-    if (t === '//') face++;
-    else if (t) out.push({ text: t, start: at + lead, face });
-    at += line.length + 1;
-  }
-  return out;
-}
-
 function keywordRefs(line: string, f: Found, ctx: Ctx): void {
   const c = ctx.c;
   for (const part of keywordParts(line)) {
@@ -1816,66 +1660,29 @@ function keywordSupply(text: string, card: CardRecord, c: Compiled): string[] {
   return out;
 }
 
-const TRIGGERED_MODAL =
-  /\bchoose (?:one|two|three|one or more|one or both|any number|up to \w+)(?: or both| or more)?(?: that hasn't been chosen(?: this turn)?)? —$/i;
-
 function readCard(card: CardRecord, config: BulkBrewConfig): CardNeeds {
   const c = compiledFor(config);
-  const all = lines(card);
+  const structure = cardStructure(card, config);
   const ctx: Ctx = {
     c,
     card,
-    names: selfNames(card),
     hasBody: card.power !== undefined || card.types.includes('planeswalker'),
     identity: new Set(card.identity),
-    lines: all.length,
+    lines: structure.lines,
   };
   const abilities: CardAbility[] = [];
   /** What the earlier sentences of a ref's own ability make. */
   const earlier = new Map<NeedRef, Set<string>>();
-  let level: number | undefined;
-  let header: number | undefined;
-  let headerRefs: NeedRef[] = [];
-  for (const l of all) {
-    let text = l.text;
-    let shapeOf: AbilityShape | undefined;
-    let parent: number | undefined;
-    // Leveler and station headers and their stat lines are not abilities.
-    if (/^(?:LEVEL|STATION) \d+(?:-\d+|\+)?$/.test(text)) {
-      level = Number(/\d+/.exec(text)![0]);
-      continue;
-    }
-    if (/^\d+\/\d+$/.test(text)) continue;
-    const ch = ROMAN.exec(text);
-    const lv = /^((?:\{[^}]+\})+): Level (\d+)$/.exec(text);
-    if (ch) {
-      shapeOf = 'chapter';
-      text = ch[2]!;
-    } else if (lv) {
-      level = Number(lv[2]);
-    } else if (/^• /.test(text)) {
-      shapeOf = 'mode';
-      text = text.slice(2);
-      parent = header;
-    } else if (/^\+ (?:\{[^}]+\})+ — /.test(text) || /^(?:\{P\})+ — /.test(text)) {
-      // Spree and Season modes.
-      shapeOf = 'mode';
-      text = text.replace(/^(?:\+ )?(?:\{[^}]+\})+ — /, '');
-      parent = header;
-    } else header = undefined;
-    // Ability words ("Infusion — ") name nothing; a braced prefix is a keyword line.
-    const aw = /^([A-Z][^—{}:•]*?) — (.+)$/.exec(text);
-    let keyword = false;
-    if (aw && !shapeOf) {
-      if (/^To solve$/i.test(aw[1]!)) text = `If ${aw[2]!.replace(/\.$/, '')}, ~ is solved.`;
-      else text = aw[2]!;
-    } else if (/^[A-Z][\w' -]* (?:\{[^}]+\})+ — /.test(text)) keyword = true;
-    const n = normalize(text, ctx);
+  /** Each ability's trigger, cost, and conditions, which its bullets carry. */
+  const levelRefsOf: NeedRef[][] = [];
+  for (const l of structure.abilities) {
+    let n = l.body.normalized;
+    // A Case's solve condition reads as a condition.
+    if (l.abilityWord !== undefined && /^To solve$/i.test(l.abilityWord))
+      n = `If ${n.replace(/\.$/, '')}, ~ is solved.`;
     const f = newFound();
     let read: AbilityRead | undefined;
-    let isHeader = false;
-    if (!shapeOf && !lv && (keyword || keywordLine(n, card, c))) {
-      shapeOf = 'keyword';
+    if (l.shape === 'keyword') {
       keywordRefs(n, f, ctx);
       // Keyword actions and lifelink on a keyword line still supply ("Investigate.").
       for (const tpl of c.effect)
@@ -1883,29 +1690,16 @@ function readCard(card: CardRecord, config: BulkBrewConfig): CardNeeds {
           tpl.re.lastIndex = 0;
           for (const m of n.matchAll(tpl.re)) f.supplies.push(...supplyOfTemplate(tpl.t, m, c));
         }
+    } else if (l.shape === 'modal' && l.choice) {
+      read = readAbilityText(n.slice(l.choice.normalized.length).trim() || '.', ctx, 'modal');
     } else {
-      const fallback: AbilityShape =
-        shapeOf ??
-        (lv
-          ? 'level'
-          : card.types.some((t) => t === 'instant' || t === 'sorcery')
-            ? 'spell'
-            : 'static');
-      const modal =
-        /^Choose (?:one|two|three|one or more|any number|up to \w+)\b[^.—]*(?:—|\.)\s*/i.exec(n);
-      if (modal) {
-        isHeader = true;
-        shapeOf = 'modal';
-        read = readAbilityText(n.slice(modal[0].length).trim() || '.', ctx, 'modal');
-      } else {
-        read = readAbilityText(n, ctx, fallback);
-        // "Whenever you cast a spell, choose one —": the bullets share the trigger.
-        isHeader = !shapeOf && TRIGGERED_MODAL.test(n);
-      }
-      shapeOf = shapeOf ?? read.shape;
+      // The structure's shape: a chapter is never read as triggered, and the
+      // other shapes read alike, since the split finds the same cost or trigger.
+      read = readAbilityText(n, ctx, l.shape);
     }
+    levelRefsOf.push(read?.level.refs ?? []);
     // A bullet carries its header's trigger, cost, and conditions.
-    const inherited = shapeOf === 'mode' && parent !== undefined ? headerRefs : [];
+    const inherited = l.shape === 'mode' && l.parent !== undefined ? levelRefsOf[l.parent]! : [];
     const refs = [...inherited, ...(read ? read.refs : f.refs)];
     const levelRefs = [...inherited, ...(read?.level.refs ?? [])];
     // Clause offsets come from the printed line, sentence for sentence, so theme rules map onto them.
@@ -1982,17 +1776,15 @@ function readCard(card: CardRecord, config: BulkBrewConfig): CardNeeds {
       face: l.face,
       text: l.text,
       starts: l.text.split(/\s+/).slice(0, 6).join(' '),
-      shape: shapeOf,
+      shape: l.shape,
       start: l.start,
-      end: l.start + l.text.length,
+      end: l.end,
       refs,
       clauses,
       kind: kindOf(refs),
       supplies,
-      ...(level !== undefined && (lv || card.layout === 'class' || card.layout === 'leveler')
-        ? { level }
-        : {}),
-      ...(parent !== undefined ? { parent } : {}),
+      ...(l.level !== undefined ? { level: l.level } : {}),
+      ...(l.parent !== undefined ? { parent: l.parent } : {}),
       ...(unparsed.length ? { unparsed: unparsed[0]! } : {}),
       ...(state.length ? { gameState: state } : {}),
     };
@@ -2015,10 +1807,6 @@ function readCard(card: CardRecord, config: BulkBrewConfig): CardNeeds {
         }
         ab.kind = 'need';
       }
-    }
-    if (isHeader) {
-      header = abilities.length;
-      headerRefs = read?.level.refs ?? [];
     }
     abilities.push(ab);
   }
