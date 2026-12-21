@@ -28,6 +28,7 @@ export * from './display-tags.ts';
 export * from './learned.ts';
 export * from './plan.ts';
 export * from './theme-rules.ts';
+export * from './labeller/structure.ts';
 export * from './card-needs.ts';
 export * from './deck-credits.ts';
 export * from './deck-themes.ts';
