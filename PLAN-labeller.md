@@ -51,6 +51,17 @@ This is not a rules engine. It does not model the stack, layers, timing, or how 
 | `needs`      | The resources the ability depends on, as the card needs reader finds them    |
 | `amount`     | How much                                                                     |
 
+### Two sides of every resource
+
+Cards interact through resources: cards drawn, tokens, life gained, creatures dying, +1/+1 counters, artifacts, the graveyard, a creature type. The reading records both sides for each ability, from one shared list of resources:
+
+- **Makes**: what the ability produces or does (draws cards, makes tokens, gains life, sacrifices a creature).
+- **Wants**: what it reacts to, counts, or spends (triggers when you draw, gets bigger for each token, costs a sacrifice), with how it wants it: it does nothing without it, it is only better with it, or it is a drawback without it.
+
+So "draw" and "draw payoff" are two labels on the same resource, and two cards interact when one makes what the other wants. A card can be on both sides, and can feed itself. The labeller only states the two sides per card; it never pairs cards. Finding the pairs in a pool, and deciding whether a deck holds enough makers for a card that wants them, stays with the builder.
+
+The card needs reader holds this today as supplies and needs, for the resources its templates know. The labeller makes it complete: every effect verb is a resource a card can make, and every trigger, count, condition, and cost names the resource it wants.
+
 ### Label calls made here
 
 These follow the guides and the defects on record; each is one line of config and can change.
