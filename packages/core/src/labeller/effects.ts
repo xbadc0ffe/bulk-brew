@@ -239,8 +239,18 @@ function text(c: Ctx, a: number, b: number): string {
 }
 
 /** Free words (a condition, a name): any words, but whole ones. */
+/**
+ * Words the grammar keeps as text (an amount, a condition). They may not reach
+ * past a clause boundary, so a trailing ", or destroy ..." is never swallowed.
+ */
 function freeText(t: string): string | undefined {
-  return t && t === t.trim() && !/^[,;]|[,;]$/.test(t) ? t : undefined;
+  if (!t || t !== t.trim() || /^[,;]|[,;]$/.test(t)) return undefined;
+  return /, or |, then |, and then |; | — /.test(stripQuotes(t)) ? undefined : t;
+}
+
+/** Text with quoted parts blanked, so a quote's own punctuation is not read as a boundary. */
+function stripQuotes(t: string): string {
+  return t.replace(/"[^"]*"/g, (q) => ' '.repeat(q.length));
 }
 
 function readPlaceholder(
@@ -486,6 +496,11 @@ function applyRider(
     else if (cap.ph === 'count') {
       const v = cap.value as Amount;
       out.amount = { ...(d.amount ?? {}), ...v };
+    } else if (cap.ph === 'counter' && !d.counter) {
+      // "... to the battlefield with a +1/+1 counter on it".
+      const cv = cap.value as { kind: string; amount: Amount };
+      out.counter = cv.kind;
+      out.amount = { ...cv.amount, ...(d.amount ?? {}) };
     } else if (cap.ph === 'text' && r.rider) {
       if (r.rider === 'where-x' && d.amount?.value === 'X')
         out.amount = { ...d.amount, text: text(c, cap.from, cap.to) };
@@ -793,6 +808,38 @@ function readPart(
   return { ...out, text: part.text, start: part.start, end: part.end };
 }
 
+/**
+ * The structure ends a sentence at a period, so a sentence that follows a
+ * quoted ability ("... with "Flying." Activate only as a sorcery.") stays
+ * joined to it. Split it off where a quote closes after a period.
+ */
+function splitAfterQuote(p: TextPart, names: RegExp[], selfNoun: RegExp): TextPart[] {
+  const t = p.text;
+  const cuts: number[] = [];
+  let quotes = 0;
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] !== '"') continue;
+    quotes++;
+    if (quotes % 2 === 0 && /[.!]/.test(t[i - 1] ?? '') && /^ [A-Z{]/.test(t.slice(i + 1, i + 3)))
+      cuts.push(i + 1);
+  }
+  if (!cuts.length) return [p];
+  const out: TextPart[] = [];
+  let from = 0;
+  for (const cut of [...cuts, t.length]) {
+    const a = from + (t.slice(from, cut).length - t.slice(from, cut).trimStart().length);
+    const text = t.slice(a, cut);
+    out.push({
+      text,
+      normalized: normalizeText(text, names, selfNoun).text,
+      start: p.start + a,
+      end: p.start + cut,
+    });
+    from = cut;
+  }
+  return out;
+}
+
 const effectsCache = new WeakMap<CardRecord, WeakMap<Grammar, CardEffects>>();
 
 /**
@@ -809,7 +856,9 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   const names = selfNames(card);
   const selfNoun = selfNounPattern(g.structure);
   const abilities = st.abilities.map((a, ai): AbilityEffects => {
-    const sentences = a.sentences.map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si));
+    const sentences = a.sentences
+      .flatMap((p) => splitAfterQuote(p, names, selfNoun))
+      .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si));
     // "Spend this mana only ...": the note joins the ability's last record before it.
     let last: EffectRecord | undefined;
     for (const s of sentences) {

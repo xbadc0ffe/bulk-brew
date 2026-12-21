@@ -139,7 +139,15 @@ export interface PlayerReading {
 
 export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
   const p = whole(g.players, t);
-  return p ? { who: p.e.who, whose: p.e.whose, select: p.e.select } : undefined;
+  if (p) return { who: p.e.who, whose: p.e.whose, select: p.e.select };
+  // "Target creature's owner", "the controller of target spell".
+  const m =
+    /^(?<of>.+?)(?:'s|s') (?<who>owner|controller)s?$/.exec(t) ??
+    /^the (?<who>owner|controller)s? of (?<of>.+)$/.exec(t);
+  if (!m) return undefined;
+  const o = parseObject(m.groups!.of!, g);
+  if (!o || o.kind === 'player') return undefined;
+  return { who: m.groups!.who!, whose: 'any', select: o.select };
 }
 
 // ---------------------------------------------------------------- objects
@@ -194,7 +202,7 @@ function wordAt(s: string, pos: number, g: Grammar): Omit<Word, 'sep'> | undefin
   const m = sub.exec(s);
   if (m)
     return { cls: 'sub', value: g.subtypes.get(m[0])!.subtype, neg: !!neg, len: end(m[0].length) };
-  if (neg) return undefined;
+  // "nontoken" and the like: a whole word, not "non-" before a type.
   const noun = longest(g.nouns, s, pos);
   if (noun)
     return {
@@ -447,8 +455,8 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   const one = parseObject(t, g, zone);
   if (one) return [one];
   const parts = splitTop(t, ', ').flatMap((p, i, all) => {
-    const q = i === all.length - 1 ? p.replace(/^(?:and|or) /, '') : p;
-    return splitTop(q, ' and ');
+    const q = i === all.length - 1 ? p.replace(/^(?:and|or|and\/or) /, '') : p;
+    return splitTop(q, ' and ').flatMap((x) => splitTop(x, ' and/or '));
   });
   if (parts.length < 2) return undefined;
   const out: EffectObject[] = [];
@@ -498,19 +506,21 @@ export function parseMana(t: string, g: Grammar): ManaSpec | undefined {
 
 export function parseCounter(t: string, g: Grammar): { kind: string; amount: Amount } | undefined {
   const m = new RegExp(
-    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of)(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
+    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
     'i',
   ).exec(t);
   if (!m) return undefined;
   const n = m.groups!.n!;
-  const v = numberOf(n.replace(/^an additional$/i, 'an'), g);
-  return { kind: m.groups!.kind ?? 'any', amount: v !== undefined ? { value: v } : { text: n } };
+  const upTo = /^up to /i.test(n);
+  const v = numberOf(n.replace(/^an additional$/i, 'an').replace(/^up to /i, ''), g);
+  const amount: Amount = v !== undefined ? { value: v } : { text: n };
+  return { kind: m.groups!.kind ?? 'any', amount: upTo ? { ...amount, text: n } : amount };
 }
 
 // ---------------------------------------------------------------- tokens and types
 
 const TOKEN_WORDS =
-  /^(?:(?<tapped>tapped) )?(?:(?<legendary>legendary) )?(?:(?<snow>snow) )?(?:(?<pt>(?:\d+|X|\*)\/(?:\d+|X|\*)) )?(?:(?<colors>colorless|(?:white|blue|black|red|green)(?:(?:, | and |, and )(?:white|blue|black|red|green))*) )?(?<subs>(?:[A-Z][\w'-]*(?: |$))*)(?<types>(?:(?:artifact|enchantment|land|creature|kindred|tribal)(?: |$))*)/;
+  /^(?:(?<tapped>tapped) )?(?:(?<legendary>legendary) )?(?:(?<snow>snow) )?(?:(?<pt>(?:\d+|X|\*)\/(?:\d+|X|\*)) )?(?:(?<colors>colorless|(?:white|blue|black|red|green)(?:(?:, | and |, and )(?:white|blue|black|red|green))*) )?(?<subs>(?:[A-Z][\w'-]*(?: |$))*)(?<types>(?:(?:artifact|enchantment|land|creature|kindred|tribal)s?(?: |$))*)/;
 
 export interface TokenRead {
   spec: Omit<TokenSpec, 'count' | 'text'>;
@@ -532,7 +542,12 @@ function tokenWords(t: string, g: Grammar, needNoun: 'token' | 'type'): TokenRea
     name = subtypes.slice(0, firstKnown).join(' ');
     subtypes = subtypes.slice(firstKnown);
   }
-  const types = (gr.types ?? '').trim().split(' ').filter(Boolean);
+  // "become artifact creatures": a plural type word names the same type.
+  const types = (gr.types ?? '')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((x) => x.replace(/s$/, ''));
   if (needNoun === 'token') {
     const tok = /^tokens?/.exec(rest);
     if (!tok) return undefined;
@@ -703,7 +718,7 @@ export function parseBecome(
   const w = tokenWords(body, g, 'type');
   if (!w) return undefined;
   const spec: Omit<TokenSpec, 'count'> = { ...w.spec, text: t };
-  let rest = w.rest;
+  const rest = w.rest;
   if (!rest) return spec;
   const wm = /^ with (.+)$/.exec(rest);
   if (!wm) return undefined;
@@ -714,7 +729,6 @@ export function parseBecome(
   });
   if (!list) return undefined;
   if (list.keywords.length) spec.keywords = list.keywords;
-  rest = '';
   return spec;
 }
 

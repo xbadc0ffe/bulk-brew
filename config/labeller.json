@@ -78,7 +78,13 @@
     "redirect": "Damage that would be dealt to one object is dealt to another.",
     "become-day-night": "It becomes day or night.",
     "connive": "A creature connives: its controller draws and discards, and it may get a +1/+1 counter.",
-    "prepare": "A permanent becomes prepared: its controller may cast a copy of its spell."
+    "prepare": "A permanent becomes prepared: its controller may cast a copy of its spell.",
+    "alternative-cost": "Lets a spell be cast by paying something other than its mana cost.",
+    "change-rule": "Changes how a game rule applies, such as combat damage assigned by toughness or the legend rule.",
+    "sticker": "Puts a sticker on a permanent (an Unfinity mechanic).",
+    "end-turn": "Ends the turn: spells and abilities on the stack are exiled and the game moves to the cleanup step.",
+    "set-life": "A player's life total becomes a given number.",
+    "emblem": "A player gets an emblem, a permanent ability in the command zone."
   },
   "continuous": [
     "pump",
@@ -163,6 +169,15 @@
         "re": "commanders?",
         "kind": "permanent",
         "limit": "commander"
+      },
+      {
+        "re": "(?:equip|exhaust|loyalty|crew|power-up|boast) abilit(?:y|ies)",
+        "kind": "ability"
+      },
+      {
+        "re": "piles?",
+        "kind": "card",
+        "limit": "pile"
       }
     ],
     "adjectives": [
@@ -257,9 +272,32 @@
       {
         "re": "goaded",
         "limit": "goaded"
+      },
+      {
+        "re": "(?<text>\\d+/\\d+)",
+        "limit": "pt:{text}"
       }
     ],
     "determiners": [
+      {
+        "re": "the (?:first|second|third|next)",
+        "select": "chosen",
+        "limit": "ordinal"
+      },
+      {
+        "re": "that many",
+        "select": "each"
+      },
+      {
+        "re": "{n}, {n}, or {n} target",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "{n} or {n} target",
+        "select": "target",
+        "upTo": true
+      },
       {
         "re": "each of up to {n} target",
         "select": "target",
@@ -399,6 +437,10 @@
       {
         "re": "each of (?:those|the)",
         "select": "referenced"
+      },
+      {
+        "re": "all the",
+        "select": "each"
       }
     ],
     "references": [
@@ -534,6 +576,36 @@
         "re": "(?:their|your) hand and graveyard",
         "kind": "card",
         "select": "each"
+      },
+      {
+        "re": "itself|themselves",
+        "kind": "object",
+        "select": "referenced"
+      },
+      {
+        "re": "he|she|him|her",
+        "kind": "self",
+        "select": "self"
+      },
+      {
+        "re": "{n}, {n}, or {n} targets",
+        "kind": "any",
+        "select": "target"
+      },
+      {
+        "re": "the other|the others|the other one",
+        "kind": "card",
+        "select": "referenced"
+      },
+      {
+        "re": "{n}",
+        "kind": "card",
+        "select": "referenced"
+      },
+      {
+        "re": "each of up to {n} targets|each of {n} targets",
+        "kind": "any",
+        "select": "target"
       }
     ],
     "players": [
@@ -650,6 +722,30 @@
         "who": "each-player",
         "whose": "any",
         "select": "each"
+      },
+      {
+        "re": "you and target opponent",
+        "who": "you-and-target-opponent",
+        "whose": "any",
+        "select": "target"
+      },
+      {
+        "re": "you and each opponent|you and each of your opponents",
+        "who": "each-player",
+        "whose": "any",
+        "select": "each"
+      },
+      {
+        "re": "each player who searched their library this way",
+        "who": "each-player",
+        "whose": "any",
+        "select": "referenced"
+      },
+      {
+        "re": "the player with the most life",
+        "who": "player",
+        "whose": "any",
+        "select": "chosen"
       }
     ],
     "qualifiers": [
@@ -944,6 +1040,135 @@
       {
         "re": "from a single graveyard",
         "zone": "graveyard"
+      },
+      {
+        "re": "with a single target",
+        "limit": "single-target"
+      },
+      {
+        "re": "that targets (?:only )?(?:you|~|a player|a creature|a permanent|an enchantment|an artifact or creature you control|you or a creature you control|you or a permanent you control|a creature you control|a permanent you control|one or more creatures you control|a creature or player)",
+        "limit": "targets"
+      },
+      {
+        "re": "(?:that's|that are) (?<text>(?:white|blue|black|red|green|colorless|multicolored)(?: or (?:white|blue|black|red|green))?)",
+        "limit": "color:{text}"
+      },
+      {
+        "re": "that's one or more colors",
+        "limit": "colored"
+      },
+      {
+        "re": "(?:that's|that are) (?:an? )?(?<text>[A-Z][\\w-]+(?: or (?:an? )?[A-Z][\\w-]+)?)",
+        "limit": "is:{text}"
+      },
+      {
+        "re": "that (?:are|is) (?<text>enchanted|equipped|enchanted or equipped)",
+        "limit": "{text}"
+      },
+      {
+        "re": "with {counter} counters on (?:it|them)",
+        "limit": "counter:{counter}"
+      },
+      {
+        "re": "with no counters on (?:it|them)",
+        "limit": "no-counters"
+      },
+      {
+        "re": "with no abilities",
+        "limit": "no-abilities"
+      },
+      {
+        "re": "with (?:a|an) {counter} counter on (?:it|them)",
+        "limit": "counter:{counter}"
+      },
+      {
+        "re": "with power or toughness {n} or greater",
+        "limit": "power-or-toughness>={n}"
+      },
+      {
+        "re": "with total power and toughness {n} or less",
+        "limit": "total-pt<={n}"
+      },
+      {
+        "re": "with toughness greater than (?:its|their) power",
+        "limit": "toughness>power"
+      },
+      {
+        "re": "controlled by (?:different players|the same (?:player|opponent))",
+        "limit": "controllers"
+      },
+      {
+        "re": "that share (?:a|no) (?:card|creature) types?",
+        "limit": "share-type"
+      },
+      {
+        "re": "attached to (?:a|an|target) (?:creature|land|permanent)(?: you control)?",
+        "limit": "attached"
+      },
+      {
+        "re": "that blocked or was blocked by {text} this turn",
+        "limit": "combat-with"
+      },
+      {
+        "re": "that dealt damage this turn",
+        "limit": "dealt-damage"
+      },
+      {
+        "re": "that's attacking you(?: or a planeswalker you control)?",
+        "limit": "attacking-you"
+      },
+      {
+        "re": "of that color|of that type",
+        "limit": "that-kind"
+      },
+      {
+        "re": "each with mana value {n} or less",
+        "limit": "mv<={n}"
+      },
+      {
+        "re": "from graveyards",
+        "zone": "graveyard"
+      },
+      {
+        "re": "in graveyards|in all graveyards",
+        "zone": "graveyard"
+      },
+      {
+        "re": "on it|on them",
+        "limit": "on"
+      },
+      {
+        "re": "that targets? (?:~|it)",
+        "limit": "targets-self"
+      },
+      {
+        "re": "with total mana value {n} or less",
+        "limit": "total-mv<={n}"
+      },
+      {
+        "re": "you activate",
+        "whose": "yours"
+      },
+      {
+        "re": "with the same name as (?:that creature|that artifact|that enchantment|it)",
+        "limit": "same-name"
+      },
+      {
+        "re": "from all graveyards|from graveyards",
+        "zone": "graveyard"
+      },
+      {
+        "re": "from the top of (?:your|their) library",
+        "zone": "library",
+        "limit": "top"
+      },
+      {
+        "re": "you cast each turn|you cast this turn",
+        "limit": "cast-this-turn"
+      },
+      {
+        "re": "from anywhere other than your hand",
+        "limit": "not-from-hand"
       }
     ],
     "keywords": [
@@ -1013,7 +1238,29 @@
       "(?:plains|island|swamp|mountain|forest|desert|nonbasic land|legendary land|snow land|land)walk",
       "protection from (?:the color of your choice|each color|everything|all colors|multicolored|monocolored|colorless|creatures|artifacts|enchantments|instants|sorceries|planeswalkers|(?:white|blue|black|red|green)(?: and from (?:white|blue|black|red|green))*|(?:non-?)?[A-Z][\\w'-]+s?|the chosen (?:color|player|type)|mana value \\d+ or (?:less|greater)|creatures of the chosen type|each of your opponents|the colors of (?:your|their) choice)",
       "enchant (?:creature|permanent|land|artifact|enchantment|planeswalker|player|opponent)",
-      "suspend"
+      "suspend",
+      "equip(?: [\\w-]+)? (?:\\{[^}]+\\})+",
+      "crew \\d+",
+      "(?:[\\w-]+ )?(?:land)?cycling (?:\\{[^}]+\\})+",
+      "cumulative upkeep(?:—| )[^.]+",
+      "enchant [\\w ,/'-]+",
+      "(?:firebending|afterlife|poisonous|fabricate|tribute|crew|bushido|dredge|soulshift|amplify|graft|devour|backup|casualty|squad|ravenous|saddle|mobilize|hideaway|reconfigure|toxic) (?:\\d+|x)",
+      "hexproof from each color",
+      "protection from each color among permanents you control",
+      "outlast (?:\\{[^}]+\\})+",
+      "unearth (?:\\{[^}]+\\})+",
+      "flashback (?:\\{[^}]+\\})+",
+      "scavenge(?: (?:\\{[^}]+\\})+)?",
+      "bands with other [\\w ]+",
+      "landwalk of the chosen type",
+      "all creature types",
+      "kicker (?:\\{[^}]+\\})+(?: and/or (?:\\{[^}]+\\})+)?",
+      "sticker kicker (?:\\{[^}]+\\})+",
+      "(?:slivercycling|swampcycling|islandcycling|forestcycling|mountaincycling|plainscycling) (?:\\{[^}]+\\})+",
+      "disturb",
+      "recover (?:\\{[^}]+\\})+",
+      "flashback",
+      "suspend x—(?:\\{[^}]+\\})+"
     ],
     "amounts": [
       "that many",
@@ -1042,11 +1289,48 @@
       "an amount of {mana} equal to {text}",
       "{mana} or {n} mana of any color",
       "{n} mana of any color in your commander's color identity",
-      "{mana} or {n} mana of the chosen color"
+      "{mana} or {n} mana of the chosen color",
+      "{n} mana of different colors",
+      "{n} mana of any one color and {n} mana of any other color",
+      "one mana of any (?:color|type) that {text} could produce",
+      "one mana of any color among {text}",
+      "one mana of any of {text} colors",
+      "one mana of either of the circled colors",
+      "one mana of the color last chosen",
+      "{n} (?:additional )?mana of any type that land produced",
+      "{n} (?:additional )?mana of any one type that land produced"
     ]
   },
   "riders": {
     "lead": [
+      {
+        "re": "\\d+(?:[—-]\\d+|\\+| or (?:less|more))? \\| {rest}",
+        "rider": "die-result"
+      },
+      {
+        "re": "{text} — {rest}",
+        "rider": "label"
+      },
+      {
+        "re": "instead {rest}",
+        "rider": "instead"
+      },
+      {
+        "re": "as (?:it|~|that creature|that permanent) enters(?: or is turned face up)?, {rest}",
+        "rider": "as-enters"
+      },
+      {
+        "re": "during each of your turns, {rest}",
+        "condition": "during"
+      },
+      {
+        "re": "during turns other than yours, {rest}",
+        "condition": "during"
+      },
+      {
+        "re": "during your turn, {rest}",
+        "condition": "during"
+      },
       {
         "re": "until the end of your next turn, {rest}",
         "duration": "next-turn"
@@ -1159,9 +1443,33 @@
       {
         "re": "you may {rest}",
         "optional": true
+      },
+      {
+        "re": "if the player does, {rest}",
+        "rider": "if-they-do"
+      },
+      {
+        "re": "if ~ was kicked, {rest}",
+        "condition": "kicked"
+      },
+      {
+        "re": "until your next end step, {rest}",
+        "duration": "next-end-step"
+      },
+      {
+        "re": "for each player, {rest}",
+        "rider": "each-player"
       }
     ],
     "trail": [
+      {
+        "re": "{rest} with {counter} on (?:it|them)",
+        "rider": "with-counters"
+      },
+      {
+        "re": "{rest} with an additional {counter} on (?:it|them)",
+        "rider": "with-counters"
+      },
       {
         "re": "{rest} instead of {text}",
         "rider": "instead"
@@ -1243,6 +1551,10 @@
       {
         "re": "{rest} face down",
         "rider": "face-down"
+      },
+      {
+        "re": "{rest} for the rest of the game",
+        "duration": "game"
       }
     ]
   },
@@ -1400,6 +1712,107 @@
     {
       "re": "{keywords}",
       "note": "keywords"
+    },
+    {
+      "re": "activate (?:only|no more than|no more times) {condition}",
+      "note": "activate-only"
+    },
+    {
+      "re": "any player may activate this ability but only {condition}",
+      "note": "any-player"
+    },
+    {
+      "re": "if it's neither day nor night, it becomes day as ~ enters",
+      "note": "day-night"
+    },
+    {
+      "re": "if you cast it any time a sorcery couldn't have been cast, the controller of the permanent it becomes sacrifices it at the beginning of the next cleanup step",
+      "note": "flash-sacrifice"
+    },
+    {
+      "re": "you may reveal ~ from your opening hand",
+      "note": "opening-hand"
+    },
+    {
+      "re": "reveal ~ as you draft it",
+      "note": "draft"
+    },
+    {
+      "re": "during the draft, you may turn ~ face down",
+      "note": "draft"
+    },
+    {
+      "re": "each mode must target a different player",
+      "note": "modes"
+    },
+    {
+      "re": "this effect can't reduce the mana in that cost to less than (?:one|two|three|\\d+) mana",
+      "note": "cost-floor"
+    },
+    {
+      "re": "this effect reduces only the amount of (?:colored|generic) mana you pay",
+      "note": "cost-floor"
+    },
+    {
+      "re": "spell commander",
+      "note": "commander"
+    },
+    {
+      "re": "only your opponents may activate this ability",
+      "note": "any-player"
+    },
+    {
+      "re": "this mana can't be spent to cast spells from your hand",
+      "note": "spend-only",
+      "attach": true
+    },
+    {
+      "re": "the damage can't be prevented",
+      "note": "unpreventable",
+      "attach": true
+    },
+    {
+      "re": "spend only (?:white|blue|black|red|green) mana on x",
+      "note": "spend-only"
+    },
+    {
+      "re": "the new target must be a player",
+      "note": "new-targets",
+      "attach": true
+    },
+    {
+      "re": "this ability can't cause the total number of {text} counters on ~ to be greater than {text}",
+      "note": "counter-cap"
+    },
+    {
+      "re": "(?:until end of turn, )?you don't lose (?:this|unspent (?:white|blue|black|red|green) ) ?mana as steps and phases end",
+      "note": "mana-persists",
+      "attach": true
+    },
+    {
+      "re": "when you do, choose {text}",
+      "note": "modes"
+    },
+    {
+      "re": "choose (?:one|two) or both",
+      "note": "modes"
+    },
+    {
+      "re": "this mana can't be spent to {text}",
+      "note": "spend-only",
+      "attach": true
+    },
+    {
+      "re": "the (?:flashback|replicate|escape|disturb|unearth|madness|retrace|jump-start|\\w+) cost is equal to {text}",
+      "note": "cost-rule"
+    },
+    {
+      "re": "round (?:up|down) each time",
+      "note": "rounding"
+    },
+    {
+      "re": "x is {text}",
+      "note": "x-is"
     }
   ],
   "templates": [
@@ -2890,6 +3303,1220 @@
       "re": "forages?",
       "set": {
         "detail": "forage"
+      }
+    },
+    {
+      "verb": "alternative-cost",
+      "re": "(?:you )?may {text} rather than pay (?:~'s|its|this spell's) mana cost",
+      "set": {
+        "optional": true
+      }
+    },
+    {
+      "verb": "alternative-cost",
+      "re": "(?:you )?may {text} rather than pay the mana cost for {object}",
+      "set": {
+        "optional": true
+      }
+    },
+    {
+      "verb": "alternative-cost",
+      "re": "you may cast ~ by {text} rather than paying its mana cost",
+      "set": {
+        "optional": true
+      }
+    },
+    {
+      "verb": "alternative-cost",
+      "re": "you may cast ~ from your graveyard by {text} rather than paying its mana cost",
+      "set": {
+        "optional": true,
+        "from": "graveyard"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "subject": "object",
+      "re": "assigns? combat damage equal to (?:its|their) toughness rather than (?:its|their) power",
+      "set": {
+        "detail": "toughness-damage"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "subject": "object",
+      "re": "(?:may )?assigns? (?:its|their) combat damage as though (?:it|they) weren't blocked",
+      "set": {
+        "detail": "unblocked-damage"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "subject": "player",
+      "re": "(?:may )?have {object} assign (?:its|their) combat damage as though (?:it|they) weren't blocked",
+      "set": {
+        "detail": "unblocked-damage"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "re": "the \"legend rule\" doesn't apply to {object}",
+      "set": {
+        "detail": "legend-rule"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "can't cast more than (?:one|two) {object} each turn",
+      "set": {
+        "detail": "cast-limit"
+      }
+    },
+    {
+      "verb": "restrict",
+      "re": "all {object2} able to block {object} do so",
+      "set": {
+        "detail": "lure"
+      }
+    },
+    {
+      "verb": "restrict",
+      "re": "all {object2} able to block {object} this turn do so",
+      "set": {
+        "detail": "lure",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "distributes? {counter} among {object}",
+      "set": {
+        "detail": "distribute"
+      }
+    },
+    {
+      "verb": "redirect",
+      "subject": "player",
+      "re": "changes? the target of {object}",
+      "set": {
+        "detail": "change-target"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "detains? {object}",
+      "set": {
+        "detail": "detain"
+      }
+    },
+    {
+      "verb": "gain-control",
+      "subject": "player",
+      "re": "exchanges? control of {object}",
+      "set": {
+        "detail": "exchange"
+      }
+    },
+    {
+      "verb": "pump",
+      "subject": "player",
+      "re": "doubles? the power(?: and toughness)? of {object}",
+      "set": {
+        "detail": "double"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? the number of each kind of counter on {object}"
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? the number of {counter} on {object}"
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? (?:a|an|one|two|three) (?:color|colors|creature type|card name|nonland card name|card type|number|basic land types?|land types?|creature card name)(?: other than (?:white|blue|black|red|green|wall|[A-Z]\\w+))?"
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? a number between \\d+ and \\d+"
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? (?:white|blue|black|red|green) or (?:white|blue|black|red|green)"
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? a land type and a basic land type"
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? this turn if able",
+      "set": {
+        "detail": "must-attack",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? each combat if able",
+      "set": {
+        "detail": "must-attack"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "blocks? this turn if able",
+      "set": {
+        "detail": "must-block",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "blocks? each combat if able",
+      "set": {
+        "detail": "must-block"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attack(?:s)? {who} each combat if able",
+      "set": {
+        "detail": "must-attack"
+      }
+    },
+    {
+      "verb": "goad",
+      "subject": "object",
+      "re": "(?:is|are) goaded"
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't attack, block, or crew Vehicles",
+      "set": {
+        "detail": "attack-block-crew"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't attack, block, or transform",
+      "set": {
+        "detail": "attack-block-transform"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't become untapped",
+      "set": {
+        "detail": "untap"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't have counters put on (?:it|them)",
+      "set": {
+        "detail": "counters"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't have {counter} put on (?:it|them)",
+      "set": {
+        "detail": "counters"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't be blocked except by (?:two|three|\\d+) or more creatures",
+      "set": {
+        "detail": "menace-like"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't be blocked this turn except by {object2}",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can only attack alone",
+      "set": {
+        "detail": "attack-alone"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't be enchanted by other Auras",
+      "set": {
+        "detail": "enchanted"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can't block or be blocked by {object2}",
+      "set": {
+        "detail": "block"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can block {object2} as though they didn't have {text}",
+      "set": {
+        "detail": "block-landwalk"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can attack as though (?:it|they) had haste",
+      "set": {
+        "detail": "haste"
+      }
+    },
+    {
+      "verb": "lose-abilities",
+      "subject": "object",
+      "re": "loses? {keywords} and can't have or gain {keywords}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} in addition to (?:its|their) other (?:creature |card |land )?types"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} in addition to (?:its|their) other colors and types"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) all creature types"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) every basic land type in addition to (?:its|their) other types"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) the chosen (?:type|color)"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? the (?:creature|basic land) type of your choice"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? that type"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? the second chosen type"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) no longer snow",
+      "set": {
+        "detail": "not-snow"
+      }
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) snow"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) legendary"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "gains? all creature types"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all creature types",
+      "set": {
+        "detail": "lose-types"
+      }
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:has|have) base power(?: and toughness)? {stats}"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:has|have) base (?:power|toughness) {amount}"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:'s|s') power and toughness are each equal to {quantity}"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:'s|s') power and toughness are each {amount}"
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "can't cast spells during {text}",
+      "set": {
+        "detail": "cast"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "can't cast spells or activate abilities that aren't mana abilities",
+      "set": {
+        "detail": "cast-activate"
+      }
+    },
+    {
+      "verb": "restrict",
+      "re": "{object} can't be cast",
+      "set": {
+        "detail": "cast"
+      }
+    },
+    {
+      "verb": "freeze",
+      "re": "{object} (?:don't|doesn't) untap during {text}",
+      "set": {
+        "detail": "untap"
+      }
+    },
+    {
+      "verb": "freeze",
+      "re": "{object} (?:don't|doesn't) untap during (?:its|their) controllers?'s? next untap steps?"
+    },
+    {
+      "verb": "restrict",
+      "re": "{object} (?:enter|enters) tapped",
+      "set": {
+        "detail": "enter-tapped"
+      }
+    },
+    {
+      "verb": "enters-tapped",
+      "subject": "object",
+      "re": "enters? tapped"
+    },
+    {
+      "verb": "play-from-zone",
+      "subject": "player",
+      "re": "(?:may )?(?:play lands and cast spells|play lands|cast spells|play those cards|play them|cast them|play that card|cast that card|look at and play those cards) from the top of (?:your|their) library",
+      "set": {
+        "from": "library"
+      }
+    },
+    {
+      "verb": "play-from-zone",
+      "subject": "player",
+      "re": "(?:may )?cast {object} from the top of (?:your|their) library",
+      "set": {
+        "from": "library"
+      }
+    },
+    {
+      "verb": "play-from-zone",
+      "subject": "player",
+      "re": "(?:may )?play lands and cast {object} from the top of (?:your|their) library",
+      "set": {
+        "from": "library"
+      }
+    },
+    {
+      "verb": "play-from-zone",
+      "subject": "player",
+      "re": "(?:may )?play lands and cast spells from among {object}",
+      "set": {
+        "from": "exile"
+      }
+    },
+    {
+      "verb": "cast-free",
+      "subject": "player",
+      "re": "(?:may )?cast (?:any number of )?the copies without paying their mana costs"
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "(?:may )?cast {object} as though (?:it|they) had flash",
+      "set": {
+        "detail": "flash"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "(?:may )?cast spells this turn as though they had flash",
+      "set": {
+        "detail": "flash",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "(?:may )?activate abilities of {object} as though (?:those creatures|they) had haste",
+      "set": {
+        "detail": "haste"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "(?:may )?spend mana as though it were mana of any (?:color|type)",
+      "set": {
+        "detail": "any-mana"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "(?:may )?spend mana as though it were mana of any (?:color|type) to {text}",
+      "set": {
+        "detail": "any-mana"
+      }
+    },
+    {
+      "verb": "put-into-graveyard",
+      "subject": "player",
+      "re": "(?:may )?puts? {object} into (?:their|that player's|its owner's|their owners') graveyards?",
+      "set": {
+        "to": "graveyard"
+      }
+    },
+    {
+      "verb": "tuck",
+      "subject": "player",
+      "re": "puts? {object} into (?:its|their) owner's library {text} from the top",
+      "set": {
+        "to": "library"
+      }
+    },
+    {
+      "verb": "tuck",
+      "subject": "player",
+      "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
+      "set": {
+        "to": "library"
+      }
+    },
+    {
+      "verb": "tuck",
+      "subject": "player",
+      "re": "shuffles? {object} into (?:their|its owner's) library",
+      "set": {
+        "to": "library"
+      }
+    },
+    {
+      "verb": "pay",
+      "subject": "player",
+      "re": "(?:may )?pays? {mana} any number of times"
+    },
+    {
+      "verb": "pay",
+      "subject": "player",
+      "re": "(?:may )?pays? {mana} up to (?:two|three|four|five) times"
+    },
+    {
+      "verb": "transform",
+      "subject": "player",
+      "re": "(?:may )?flips? {object}"
+    },
+    {
+      "verb": "untap",
+      "subject": "player",
+      "re": "(?:may )?untaps? {object} and removes? (?:it|them) from combat",
+      "set": {
+        "detail": "remove-from-combat"
+      }
+    },
+    {
+      "verb": "put-onto-battlefield",
+      "subject": "player",
+      "re": "(?:may )?returns? {object} to the battlefield attached to {object2}",
+      "set": {
+        "to": "battlefield"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?(?:have ~ )?enters? as a copy of {object}",
+      "set": {
+        "detail": "clone"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "(?:may )?enters? as a copy of {object2}",
+      "set": {
+        "detail": "clone"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "becomes? a copy of {object2}",
+      "set": {
+        "detail": "clone"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "becomes? a copy of {object2}, except {text}",
+      "set": {
+        "detail": "clone"
+      }
+    },
+    {
+      "verb": "sacrifice",
+      "subject": "player",
+      "re": "sacrifices? {object} or discards? {object2}",
+      "set": {
+        "detail": "or-discard"
+      }
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
+      "re": "(?:may )?reveals? the first card (?:you|they) draw each turn as (?:you|they) draw it"
+    },
+    {
+      "verb": "arrange",
+      "re": "shuffle and put {object} on top(?: of (?:your|their) library)?",
+      "continuation": true,
+      "also": [
+        {
+          "verb": "shuffle"
+        }
+      ]
+    },
+    {
+      "verb": "arrange",
+      "re": "shuffle and put {object} on top(?: of (?:your|their) library)? in any order",
+      "continuation": true,
+      "also": [
+        {
+          "verb": "shuffle"
+        }
+      ]
+    },
+    {
+      "verb": "fight",
+      "subject": "object",
+      "re": "fight each other"
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "(?:may )?blights? {amount}",
+      "set": {
+        "counter": "-1/-1",
+        "detail": "blight"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "puts? (?:its|their|~'s) counters on {object}",
+      "set": {
+        "detail": "move"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "moves? {counter} from {object2} onto {object}",
+      "set": {
+        "detail": "move"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "object",
+      "re": "endures? {amount}",
+      "set": {
+        "counter": "+1/+1",
+        "detail": "endure"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "object",
+      "re": "enters? tapped with {counter} on (?:it|them)",
+      "also": [
+        {
+          "verb": "enters-tapped"
+        }
+      ]
+    },
+    {
+      "verb": "put-counters",
+      "subject": "object",
+      "re": "escapes? with {counter} on (?:it|them)",
+      "set": {
+        "detail": "escape"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "object",
+      "re": "enters? with {counter} on (?:it|them) and with {keywords}",
+      "also": [
+        {
+          "verb": "grant-keyword"
+        }
+      ]
+    },
+    {
+      "verb": "change-rule",
+      "subject": "object",
+      "re": "crews {object2} as though (?:its|their) power were \\d+ greater",
+      "set": {
+        "detail": "crew-power"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "subject": "object",
+      "re": "saddles {object2} and crews Vehicles as though (?:its|their) power were \\d+ greater",
+      "set": {
+        "detail": "crew-power"
+      }
+    },
+    {
+      "verb": "sticker",
+      "subject": "player",
+      "re": "(?:may )?puts? (?:a|an|N) (?:name |art |ability )?stickers? on {object}"
+    },
+    {
+      "verb": "redirect",
+      "re": "the next {amount} damage that would be dealt to {object} this turn is dealt to {object2} instead",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "gain-life",
+      "re": "if you would gain life, you gain that much life plus {amount} instead",
+      "set": {
+        "detail": "replacement",
+        "who": "you"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?cop(?:y|ies) {object} and may choose (?:a )?new targets? for (?:that|the) copy"
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?cop(?:y|ies) {object} and (?:you )?may choose new targets for the copy"
+    },
+    {
+      "verb": "draw",
+      "subject": "player",
+      "re": "recruits?",
+      "set": {
+        "detail": "recruit",
+        "amount": 1
+      },
+      "also": [
+        {
+          "verb": "discard",
+          "set": {
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
+      "verb": "exile",
+      "subject": "player",
+      "re": "airbends? {object}",
+      "set": {
+        "detail": "airbend"
+      }
+    },
+    {
+      "verb": "pay",
+      "subject": "player",
+      "re": "(?:may )?collects? evidence {amount}",
+      "set": {
+        "detail": "collect-evidence"
+      }
+    },
+    {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "(?:may )?puts? {object} back on top of (?:your|their) library"
+    },
+    {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "puts? {object} on top of (?:your|their) library",
+      "set": {
+        "to": "library-top"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "subject": "object",
+      "re": "becomes? blocked",
+      "set": {
+        "detail": "becomes-blocked"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt this turn to {object}, divided as you choose",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt to {object} this turn",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage that would be dealt to and dealt by {object}",
+      "set": {
+        "detail": "combat"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage {object} would deal",
+      "set": {
+        "detail": "combat"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt to {object} by {object2}"
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt to {object} this turn by {object2}",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt this turn (?:to|by) {object}",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent {amount} of that damage"
+    },
+    {
+      "verb": "damage",
+      "re": "excess damage is dealt to {object} instead",
+      "set": {
+        "detail": "excess"
+      }
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
+      "re": "play with (?:their|your) hands revealed",
+      "set": {
+        "detail": "play-revealed"
+      }
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
+      "re": "play with the top card of (?:their|your) librar(?:y|ies) revealed",
+      "set": {
+        "detail": "play-revealed"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "re": "(?:your|each opponent's|each player's|their|its controller's) maximum hand size is (?:reduced|increased) by {amount}",
+      "set": {
+        "detail": "hand-size"
+      }
+    },
+    {
+      "verb": "extra-land-drop",
+      "subject": "player",
+      "re": "(?:may )?play up to {amount} additional lands(?: on each of your turns| this turn)?"
+    },
+    {
+      "verb": "untap",
+      "re": "untap {object} during each other player's untap step",
+      "set": {
+        "detail": "each-untap-step"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "player",
+      "re": "suspects? {object}",
+      "set": {
+        "detail": "suspect"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "can block an additional creature this turn",
+      "set": {
+        "detail": "block-extra",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
+      "re": "investigates? twice",
+      "set": {
+        "token": {
+          "count": {
+            "value": 1
+          },
+          "types": ["artifact"],
+          "subtypes": ["Clue"],
+          "text": "Clue"
+        },
+        "amount": 2
+      }
+    },
+    {
+      "verb": "put-onto-battlefield",
+      "subject": "player",
+      "re": "opens? an Attraction",
+      "set": {
+        "to": "battlefield",
+        "detail": "attraction"
+      }
+    },
+    {
+      "verb": "shuffle",
+      "subject": "player",
+      "re": "shuffles?"
+    },
+    {
+      "verb": "discard",
+      "subject": "player",
+      "re": "discards? all the cards in (?:your|their) hand",
+      "set": {
+        "detail": "hand"
+      }
+    },
+    {
+      "verb": "draw",
+      "subject": "player",
+      "re": "draws? that many cards plus one",
+      "set": {
+        "detail": "plus-one"
+      }
+    },
+    {
+      "verb": "draw",
+      "subject": "player",
+      "re": "draws? that many cards minus one",
+      "set": {
+        "detail": "minus-one"
+      }
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? {types} that's still a land"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} that's still a land"
+    },
+    {
+      "verb": "exile",
+      "subject": "player",
+      "re": "exiles? cards from the top of (?:your|their) library until (?:you|they) exile {object}",
+      "set": {
+        "detail": "until"
+      }
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "separates? {object} into (?:two|three) piles",
+      "set": {
+        "detail": "piles"
+      }
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? {object} of those piles",
+      "set": {
+        "detail": "piles"
+      }
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? friend or foe",
+      "set": {
+        "detail": "friend-or-foe"
+      }
+    },
+    {
+      "verb": "arrange",
+      "re": "the other on (?:the bottom|top) of (?:your|their) library",
+      "continuation": true
+    },
+    {
+      "verb": "put-into-graveyard",
+      "re": "the other into (?:your|their) graveyard",
+      "continuation": true,
+      "set": {
+        "to": "graveyard"
+      }
+    },
+    {
+      "verb": "put-into-hand",
+      "re": "the other into (?:your|their) hand",
+      "continuation": true,
+      "set": {
+        "to": "hand"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "subject": "player",
+      "re": "(?:don't|doesn't) lose the game for having \\d+ or less life",
+      "set": {
+        "detail": "no-life-loss"
+      }
+    },
+    {
+      "verb": "change-rule",
+      "re": "(?:your|each opponent's|each player's) maximum hand size is {amount}",
+      "set": {
+        "detail": "hand-size"
+      }
+    },
+    {
+      "verb": "transform",
+      "subject": "player",
+      "re": "converts? {object}",
+      "set": {
+        "detail": "convert"
+      }
+    },
+    {
+      "verb": "transform",
+      "subject": "player",
+      "re": "turns? {object} face down",
+      "set": {
+        "detail": "face-down"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "time travels?",
+      "set": {
+        "counter": "time",
+        "detail": "time-travel"
+      }
+    },
+    {
+      "verb": "end-turn",
+      "subject": "player",
+      "re": "ends? the turn"
+    },
+    {
+      "verb": "set-life",
+      "re": "(?:your|their|each player's|target player's|that player's) life totals? becomes? {amount}"
+    },
+    {
+      "verb": "emblem",
+      "subject": "player",
+      "re": "gets? an emblem with {ability}"
+    },
+    {
+      "verb": "gain-control",
+      "subject": "player",
+      "re": "controls? {object} during that player's next turn",
+      "set": {
+        "detail": "player-turn"
+      }
+    },
+    {
+      "verb": "double",
+      "re": "if one or more tokens would be created under your control, twice that many of those tokens are created instead",
+      "set": {
+        "detail": "tokens"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "re": "if one or more {text} counters would be put on {object}, (?:that many plus one|twice that many) {text} counters are put on (?:it|that permanent|that creature) instead",
+      "set": {
+        "detail": "replacement"
+      }
+    },
+    {
+      "verb": "become-type",
+      "re": "{object}'s {types}"
+    },
+    {
+      "verb": "become-type",
+      "re": "{object}'s {types} in addition to (?:its|their) other (?:creature |card )?types"
+    },
+    {
+      "verb": "become-type",
+      "re": "{object}'s also {types}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) (?:also )?{types}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) the chosen (?:creature )?type in addition to (?:its|their) other types"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? {types} with base power and toughness {stats}",
+      "also": [
+        {
+          "verb": "set-stats"
+        }
+      ]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? {types} with power and toughness each equal to {quantity}",
+      "also": [
+        {
+          "verb": "set-stats"
+        }
+      ]
+    },
+    {
+      "verb": "put-onto-battlefield",
+      "re": "return {object} to the battlefield tapped and transformed under (?:your|its owner's|their owner's) control",
+      "set": {
+        "to": "battlefield",
+        "tapped": true,
+        "detail": "transformed"
+      },
+      "also": [
+        {
+          "verb": "transform"
+        }
+      ]
+    },
+    {
+      "verb": "cast-free",
+      "subject": "player",
+      "re": "(?:may )?(?:play|cast)s? {object} without paying (?:its|their) mana costs?"
+    },
+    {
+      "verb": "play-from-zone",
+      "subject": "player",
+      "re": "(?:may )?(?:play|cast) {object} for as long as (?:it remains|they remain) exiled"
+    },
+    {
+      "verb": "play-from-zone",
+      "subject": "player",
+      "re": "(?:may )?look at and play {object} for as long as (?:it remains|they remain) exiled"
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? {who} this combat if able",
+      "set": {
+        "detail": "must-attack"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      }
+    },
+    {
+      "verb": "pump",
+      "subject": "player",
+      "re": "doubles? (?:its|their) power(?: and toughness)?",
+      "set": {
+        "detail": "double"
       }
     }
   ],

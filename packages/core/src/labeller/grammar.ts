@@ -277,11 +277,13 @@ function vocabSource(
 ): string {
   let n = 0;
   let k = 0;
+  let c = 0;
+  let t = 0;
   return src
     .replace(/\{n\}/g, () => (n++ === 0 ? `(?<n>${g.numberSrc})` : `(?:${g.numberSrc})`))
-    .replace(/\{color\}/g, `(?<color>${g.colorSrc})`)
+    .replace(/\{color\}/g, () => (c++ === 0 ? `(?<color>${g.colorSrc})` : `(?:${g.colorSrc})`))
     .replace(/\{kw\}/g, () => (k++ === 0 ? `(?<kw>${g.kwSrc})` : `(?:${g.kwSrc})`))
-    .replace(/\{type\}/g, `(?<type>${g.typeSrc})`)
+    .replace(/\{type\}/g, () => (t++ === 0 ? `(?<type>${g.typeSrc})` : `(?:${g.typeSrc})`))
     .replace(/\{counter\}/g, `(?<counter>[+-]\\d+/[+-]\\d+|[a-z]+)`)
     .replace(/\{mana\}/g, '(?:\\{[^}]+\\})+')
     .replace(/\{name\}/g, '(?<name>[A-Z~][^,.;"]*)')
@@ -468,7 +470,9 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     const first = segs[0];
     if (t.subject && first && 'lit' in first) {
       for (const may of [false, true]) {
-        const s = ` ${may ? 'may ' : ''}${first.src}`;
+        // "Each opponent also discards a card": "also" only says the effect is in addition.
+        // "Up to two target creatures each get +1/+1": "each" after a plural subject.
+        const s = ` (?:also )?(?:each )?${may ? 'may ' : ''}(?:${first.src})`;
         variants.push({
           segs: [
             { ph: 'subject' },
