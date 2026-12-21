@@ -97,8 +97,11 @@ interface Vocabulary {
 
 const vocabularyCache = new WeakMap<object, Vocabulary>();
 
+/** The part of the config the structure reads: the card needs vocabulary. */
+export type StructureConfig = Pick<BulkBrewConfig, 'cardNeeds'>;
+
 /** The words the structure needs from the card needs vocabulary, compiled once per config. */
-function vocabularyFor(config: BulkBrewConfig): Vocabulary {
+function vocabularyFor(config: StructureConfig): Vocabulary {
   const cfg = config.cardNeeds;
   let v = vocabularyCache.get(cfg);
   if (!v) {
@@ -225,13 +228,13 @@ function readStructure(card: CardRecord, v: Vocabulary): CardStructure {
   const abilities: AbilityStructure[] = [];
   let level: number | undefined;
   let header: number | undefined;
+  const spellCard = card.types.some((t) => t === 'instant' || t === 'sorcery');
   for (const l of all) {
     let text = l.text;
     let shape: AbilityShape | undefined;
     let parent: number | undefined;
     let chapters: number[] | undefined;
     let modeCost: string | undefined;
-    let abilityWord: string | undefined;
     // Leveler and station headers and their stat lines are not abilities.
     if (/^(?:LEVEL|STATION) \d+(?:-\d+|\+)?$/.test(text)) {
       level = Number(/\d+/.exec(text)![0]);
@@ -258,79 +261,104 @@ function readStructure(card: CardRecord, v: Vocabulary): CardStructure {
       text = text.slice(cost.length);
       parent = header;
     } else header = undefined;
-    // Ability words ("Infusion — ") name nothing; a braced prefix is a keyword line.
-    const aw = /^([A-Z][^—{}:•]*?) — (.+)$/.exec(text);
-    let keyword = false;
-    if (aw && !shape) {
-      abilityWord = aw[1]!;
-      text = aw[2]!;
-    } else if (/^[A-Z][\w' -]* (?:\{[^}]+\})+ — /.test(text)) keyword = true;
-    // The ability's text is the end of its line.
-    const bodyAt = l.start + l.text.length - text.length;
-    const norm = normalizeText(text, names, v.selfNoun);
-    const n = norm.text;
-    const part = (from: number, to: number): TextPart | undefined =>
-      to > from ? partOf(printed, norm, bodyAt, from, to) : undefined;
-    const parts: Partial<AbilityStructure> = {};
-    let isHeader = false;
-    if (!shape && !lv && (keyword || keywordLine(n, card, v))) {
-      shape = 'keyword';
-      let at = 0;
-      // Each part is the next stretch of the line it was split from.
-      parts.keywords = keywordParts(n).flatMap((k) => {
-        const i = n.indexOf(k, at);
-        if (i < 0) return [];
-        at = i + k.length;
-        return part(i, at) ?? [];
-      });
-    } else {
-      const fallback: AbilityShape =
-        shape ??
-        (lv
-          ? 'level'
-          : card.types.some((t) => t === 'instant' || t === 'sorcery')
-            ? 'spell'
-            : 'static');
-      const modal = MODAL.exec(n);
-      let split: AbilitySplit;
-      let at = 0;
-      if (modal) {
-        isHeader = true;
-        shape = 'modal';
-        const choice = part(0, modal[0].trimEnd().length);
-        if (choice) parts.choice = choice;
-        const rest = n.slice(modal[0].length);
-        at = modal[0].length + rest.length - rest.trimStart().length;
-        split = splitAbility(rest.trim(), 'modal');
-      } else {
-        split = splitAbility(n, fallback);
-        // "Whenever you cast a spell, choose one —": the bullets share the trigger.
-        isHeader = !shape && TRIGGERED_MODAL.test(n);
-      }
-      shape = shape ?? split.shape;
-      Object.assign(parts, splitParts(split, at, part));
-    }
-    if (isHeader) header = abilities.length;
-    const body = partOf(printed, norm, bodyAt, 0, n.length);
+    const read = readLine(card, v, printed, names, l, text, shape, !!lv, spellCard);
+    if (read.isHeader) header = abilities.length;
     abilities.push({
       face: l.face,
       text: l.text,
       start: l.start,
       end: l.start + l.text.length,
-      shape,
-      body,
+      shape: read.shape,
+      body: read.body,
       ...(level !== undefined && (lv || card.layout === 'class' || card.layout === 'leveler')
         ? { level }
         : {}),
       ...(parent !== undefined ? { parent } : {}),
       ...(chapters ? { chapters } : {}),
-      ...(abilityWord !== undefined ? { abilityWord } : {}),
+      ...(read.abilityWord !== undefined ? { abilityWord: read.abilityWord } : {}),
       ...(modeCost !== undefined ? { modeCost } : {}),
-      ...parts,
-      sentences: parts.sentences ?? [],
+      ...read.parts,
+      sentences: read.parts.sentences ?? [],
     });
   }
   return { text: printed, lines: all.length, abilities };
+}
+
+interface LineRead {
+  shape: AbilityShape;
+  body: TextPart;
+  abilityWord?: string;
+  parts: Partial<AbilityStructure>;
+  isHeader: boolean;
+}
+
+/**
+ * One line's ability after its printed prefix (chapter numbers, bullet, mode
+ * cost): its ability word, then its shape and parts. `text` is the end of the
+ * line `l`; `spell` says whether a line with no other shape is a spell.
+ */
+function readLine(
+  card: CardRecord,
+  v: Vocabulary,
+  printed: string,
+  names: RegExp[],
+  l: { text: string; start: number },
+  lineText: string,
+  given: AbilityShape | undefined,
+  lv: boolean,
+  spell: boolean,
+): LineRead {
+  let text = lineText;
+  let shape = given;
+  let abilityWord: string | undefined;
+  // Ability words ("Infusion — ") name nothing; a braced prefix is a keyword line.
+  const aw = /^([A-Z][^—{}:•]*?) — (.+)$/.exec(text);
+  let keyword = false;
+  if (aw && !shape) {
+    abilityWord = aw[1]!;
+    text = aw[2]!;
+  } else if (/^[A-Z][\w' -]* (?:\{[^}]+\})+ — /.test(text)) keyword = true;
+  // The ability's text is the end of its line.
+  const bodyAt = l.start + l.text.length - text.length;
+  const norm = normalizeText(text, names, v.selfNoun);
+  const n = norm.text;
+  const part = (from: number, to: number): TextPart | undefined =>
+    to > from ? partOf(printed, norm, bodyAt, from, to) : undefined;
+  const parts: Partial<AbilityStructure> = {};
+  let isHeader = false;
+  if (!shape && !lv && (keyword || keywordLine(n, card, v))) {
+    shape = 'keyword';
+    let at = 0;
+    // Each part is the next stretch of the line it was split from.
+    parts.keywords = keywordParts(n).flatMap((k) => {
+      const i = n.indexOf(k, at);
+      if (i < 0) return [];
+      at = i + k.length;
+      return part(i, at) ?? [];
+    });
+  } else {
+    const fallback: AbilityShape = shape ?? (lv ? 'level' : spell ? 'spell' : 'static');
+    const modal = MODAL.exec(n);
+    let split: AbilitySplit;
+    let at = 0;
+    if (modal) {
+      isHeader = true;
+      shape = 'modal';
+      const choice = part(0, modal[0].trimEnd().length);
+      if (choice) parts.choice = choice;
+      const rest = n.slice(modal[0].length);
+      at = modal[0].length + rest.length - rest.trimStart().length;
+      split = splitAbility(rest.trim(), 'modal');
+    } else {
+      split = splitAbility(n, fallback);
+      // "Whenever you cast a spell, choose one —": the bullets share the trigger.
+      isHeader = !shape && TRIGGERED_MODAL.test(n);
+    }
+    shape = shape ?? split.shape;
+    Object.assign(parts, splitParts(split, at, part));
+  }
+  const body = partOf(printed, norm, bodyAt, 0, n.length);
+  return { shape, body, ...(abilityWord !== undefined ? { abilityWord } : {}), parts, isHeader };
 }
 
 /** A part of an ability's normalized text, `[from, to)`, with its printed text and offsets. */
@@ -390,7 +418,7 @@ const structureCache = new WeakMap<CardRecord, WeakMap<object, CardStructure>>()
  * card's own names read as "~". Cached per card record and card-needs config
  * (whose vocabulary names the nouns a card uses for itself and the keyword actions).
  */
-export function cardStructure(card: CardRecord, config: BulkBrewConfig): CardStructure {
+export function cardStructure(card: CardRecord, config: StructureConfig): CardStructure {
   let byConfig = structureCache.get(card);
   if (!byConfig) structureCache.set(card, (byConfig = new WeakMap()));
   let out = byConfig.get(config.cardNeeds);
@@ -398,5 +426,129 @@ export function cardStructure(card: CardRecord, config: BulkBrewConfig): CardStr
     out = readStructure(card, vocabularyFor(config));
     byConfig.set(config.cardNeeds, out);
   }
+  return out;
+}
+
+/**
+ * An ability's normalized text (a quoted ability) split as a line's is: its
+ * shape, cost, trigger, intervening "if", and sentences, offsets into `text`.
+ */
+export function abilityTextParts(
+  text: string,
+  fallback: AbilityShape,
+): Pick<AbilityStructure, 'shape' | 'cost' | 'trigger' | 'condition' | 'sentences'> {
+  const part = (from: number, to: number): TextPart | undefined =>
+    to > from
+      ? { text: text.slice(from, to), normalized: text.slice(from, to), start: from, end: to }
+      : undefined;
+  const split = splitAbility(text, fallback);
+  const parts = splitParts(split, 0, part);
+  return { shape: split.shape, ...parts, sentences: parts.sentences ?? [] };
+}
+
+/** The pattern for the nouns a card uses for itself ("this creature"), as the structure reads them. */
+export function selfNounPattern(config: StructureConfig): RegExp {
+  return vocabularyFor(config).selfNoun;
+}
+
+/** An ability as the effect layer reads it. */
+export interface EffectAbilityStructure extends AbilityStructure {
+  /** A Station line's threshold ("8+ | Flying" is 8). */
+  station?: number;
+}
+
+export interface EffectStructure {
+  text: string;
+  abilities: EffectAbilityStructure[];
+}
+
+const effectCache = new WeakMap<CardRecord, WeakMap<object, EffectStructure>>();
+
+/** Whether a face (or the card, without faces) is an instant or sorcery by its own type line. */
+function spellFace(card: CardRecord, face: number): boolean {
+  const f = card.faces?.[face];
+  if (!f) return card.types.some((t) => t === 'instant' || t === 'sorcery');
+  return /\b(?:Instant|Sorcery)\b/.test(f.typeLine.split(' — ')[0]!);
+}
+
+/**
+ * The structure the effect layer reads: `cardStructure` with the corrections
+ * the card needs reader does not see (docs/todo.md, "Reader misreads"). Spell
+ * or static follows the face's own types; a Station line is read after its
+ * "N+ |" threshold; a "Choose two target creatures" line with no modes is the
+ * sentence it is; a bullet with no header takes the ability before it that
+ * says "choose". `cardStructure` itself is left as it is.
+ */
+export function effectStructure(card: CardRecord, config: StructureConfig): EffectStructure {
+  let byConfig = effectCache.get(card);
+  if (!byConfig) effectCache.set(card, (byConfig = new WeakMap()));
+  let out = byConfig.get(config.cardNeeds);
+  if (out) return out;
+  const base = cardStructure(card, config);
+  const v = vocabularyFor(config);
+  const names = selfNames(card);
+  const abilities = base.abilities.map((a, i): EffectAbilityStructure => {
+    const spell = spellFace(card, a.face);
+    const station = /^(\d+)\+ \| /.exec(a.text);
+    if (station) {
+      const read = readLine(
+        card,
+        v,
+        base.text,
+        names,
+        a,
+        a.text.slice(station[0].length),
+        undefined,
+        false,
+        spell,
+      );
+      const {
+        level: _l,
+        abilityWord: _w,
+        keywords: _k,
+        choice: _c,
+        cost: _o,
+        trigger: _t,
+        condition: _d,
+        ...rest
+      } = a;
+      return {
+        ...rest,
+        shape: read.shape,
+        body: read.body,
+        ...(read.abilityWord !== undefined ? { abilityWord: read.abilityWord } : {}),
+        ...read.parts,
+        sentences: read.parts.sentences ?? [],
+        station: Number(station[1]),
+      };
+    }
+    if (
+      a.shape === 'modal' &&
+      a.choice &&
+      !/—$/.test(a.choice.normalized) &&
+      !base.abilities.some((b) => b.parent === i)
+    ) {
+      const { choice, ...rest } = a;
+      return {
+        ...rest,
+        shape: a.chapters ? 'chapter' : spell ? 'spell' : 'static',
+        sentences: [choice, ...a.sentences],
+      };
+    }
+    if (a.shape === 'mode' && a.parent === undefined) {
+      for (let j = i - 1; j >= 0; j--) {
+        const b = base.abilities[j]!;
+        if (b.face !== a.face) break;
+        if (b.shape === 'mode') continue;
+        if (/\bchoose\b/i.test(b.body.normalized)) return { ...a, parent: j };
+        break;
+      }
+    }
+    if ((a.shape === 'spell' || a.shape === 'static') && (a.shape === 'spell') !== spell)
+      return { ...a, shape: spell ? 'spell' : 'static' };
+    return a;
+  });
+  out = { text: base.text, abilities };
+  byConfig.set(config.cardNeeds, out);
   return out;
 }

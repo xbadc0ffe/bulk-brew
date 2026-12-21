@@ -1,0 +1,645 @@
+// The effect layer's grammar: the closed verb list, the object vocabulary, and
+// the templates, as data in config/labeller.json. This file types it, checks
+// it (`checkLabeller`), and compiles it once (`compileGrammar`). The subtype
+// words come from config/card-needs.json, so one list serves both readers.
+// Pure: no DOM, Node, or network. Format: config/README.md.
+
+import { pluralOf, type CardNeedsConfig } from '../card-needs.ts';
+import type { StructureConfig } from './structure.ts';
+import { escapeRe } from './text.ts';
+
+// ---------------------------------------------------------------- the format
+
+/** How an object is picked. */
+export type Select = 'target' | 'each' | 'chosen' | 'you' | 'self' | 'attached' | 'referenced';
+export type Whose = 'yours' | 'opponent' | 'any';
+/** What the words before a template's verb are: a player, the object acted on, or a damage source. */
+export type SubjectKind = 'player' | 'object' | 'source';
+
+/** A word or phrase of an object: an adjective before its noun, or a qualifier after it. */
+export interface WordEntry {
+  re: string;
+  /** The limit it adds; "{n}" stands for the number it read. */
+  limit?: string;
+  whose?: Whose;
+  /** The zone a card is in ("from your graveyard"). */
+  zone?: string;
+}
+
+export interface DeterminerEntry {
+  re: string;
+  select: Select;
+  upTo?: boolean;
+  limit?: string;
+}
+
+/** A whole object phrase with a fixed reading ("it", "enchanted creature", "any target"). */
+export interface ReferenceEntry {
+  re: string;
+  kind: string;
+  select: Select;
+  whose?: Whose;
+  limit?: string;
+}
+
+export interface PlayerEntry {
+  re: string;
+  who: string;
+  whose: Whose;
+  select: Select;
+}
+
+/** A noun that heads an object phrase and is not a card type ("permanent", "spell"). */
+export interface NounEntry {
+  re: string;
+  kind: string;
+  whose?: Whose;
+  limit?: string;
+}
+
+export interface LabellerVocabulary {
+  /** Color words and their letters. */
+  colors: Record<string, string>;
+  /** Card type words. */
+  cardTypes: string[];
+  supertypes: string[];
+  nouns: NounEntry[];
+  adjectives: WordEntry[];
+  determiners: DeterminerEntry[];
+  references: ReferenceEntry[];
+  players: PlayerEntry[];
+  /** Qualifiers after an object's noun: who controls it, its zone, its limits. */
+  qualifiers: WordEntry[];
+  /** Keyword abilities an effect can grant or name, as regular expressions. */
+  keywords: string[];
+  /** Amounts read as text ("that many", "twice that much"). */
+  amounts: string[];
+  /** Mana an effect adds beyond plain symbols ("one mana of any color"). */
+  mana: string[];
+}
+
+/** Fixed fields a template or rider gives its records. */
+export type TemplateSet = Record<string, unknown>;
+
+export interface EffectTemplate {
+  verb: string;
+  re: string;
+  /** The words before the verb, when present: a player (who), the object, or a source. */
+  subject?: SubjectKind;
+  set?: TemplateSet;
+  /** Only after "and" or a comma, sharing the clause before's subject ("and 2 damage to ..."). */
+  continuation?: boolean;
+  /** More records the same words make ("connive" is a draw and a discard). */
+  also?: { verb: string; set?: TemplateSet }[];
+  note?: string;
+}
+
+export interface RiderTemplate {
+  /** A regular expression around {rest}, the clauses the rider applies to. */
+  re: string;
+  /** A rider kind recorded on every record of {rest}. */
+  rider?: string;
+  /** What a {condition} capture is: "if", "unless", "as long as". */
+  condition?: string;
+  duration?: string;
+  optional?: boolean;
+  note?: string;
+}
+
+/** A sentence that is a note on its ability, not an effect ("Activate only as a sorcery."). */
+export interface NoteTemplate {
+  re: string;
+  note: string;
+  /** Joins the ability's previous effect record ("Spend this mana only ..."). */
+  attach?: boolean;
+}
+
+/** A rule that changes a record's verb by its fields, after pronouns are resolved. */
+export interface RefineRule {
+  verb: string;
+  /** Regular expressions every named field must match (a list field: every item). */
+  when: Record<string, string>;
+  then: string;
+  note?: string;
+}
+
+export interface LabellerConfig {
+  version: string;
+  /** The closed verb list: each verb and its one-line definition. */
+  verbs: Record<string, string>;
+  /** Verbs whose effect lasts a while, so a duration is read or given. */
+  continuous: string[];
+  vocabulary: LabellerVocabulary;
+  riders: { lead: RiderTemplate[]; trail: RiderTemplate[] };
+  notes: NoteTemplate[];
+  templates: EffectTemplate[];
+  refine: RefineRule[];
+}
+
+// ---------------------------------------------------------------- compiled
+
+/** A template as compiled: literal regular expressions and placeholders, in order. */
+export type Segment = { lit: RegExp; find: RegExp; src: string } | { ph: string };
+
+export interface CompiledTemplate {
+  t: EffectTemplate;
+  /** The variants tried in order: without a subject, then with one (and "may"). */
+  variants: { segs: Segment[]; subject: boolean; may: boolean }[];
+  /** A word the clause must hold for the template to have a chance. */
+  needs?: string;
+}
+
+export interface CompiledRider {
+  r: RiderTemplate;
+  segs: Segment[];
+}
+
+export interface CompiledNote {
+  n: NoteTemplate;
+  segs: Segment[];
+}
+
+export interface CompiledWord<T> {
+  e: T;
+  /** Sticky, case-insensitive, at the current position. */
+  re: RegExp;
+}
+
+export interface CompiledRefine {
+  r: RefineRule;
+  when: [string, RegExp][];
+}
+
+/** Record fields a refine rule may test. */
+export const REFINE_FIELDS = [
+  'who',
+  'objectKind',
+  'objectTypes',
+  'objectWhose',
+  'keywords',
+  'stats',
+  'to',
+  'from',
+  'counter',
+  'detail',
+];
+
+export interface Grammar {
+  cfg: LabellerConfig;
+  needs: CardNeedsConfig;
+  /** The config the structure reads (the card needs vocabulary). */
+  structure: StructureConfig;
+  verbs: Set<string>;
+  continuous: Set<string>;
+  templates: CompiledTemplate[];
+  lead: CompiledRider[];
+  trail: CompiledRider[];
+  notes: CompiledNote[];
+  refine: CompiledRefine[];
+  nouns: CompiledWord<NounEntry>[];
+  adjectives: CompiledWord<WordEntry>[];
+  determiners: CompiledWord<DeterminerEntry>[];
+  references: CompiledWord<ReferenceEntry>[];
+  players: CompiledWord<PlayerEntry>[];
+  qualifiers: CompiledWord<WordEntry>[];
+  /** Whole keyword phrases, anchored. */
+  keyword: RegExp;
+  amounts: RegExp;
+  mana: RegExp[];
+  colors: Map<string, string>;
+  /** Card type words, singular and plural, to the singular. */
+  cardTypes: Map<string, string>;
+  supertypes: Set<string>;
+  /** Subtype words, singular and plural, to the subtype and the card type it belongs to. */
+  subtypes: Map<string, { subtype: string; type: string }>;
+  /** Group words ("outlaw") to their creature types. */
+  groups: Map<string, string[]>;
+  /** Number words to numbers. */
+  numbers: Map<string, number>;
+  /** Every subtype word, for the unread shape. */
+  typeRe: RegExp;
+  numberSrc: string;
+}
+
+// ---------------------------------------------------------------- placeholders
+
+/** Template placeholders and what reads them. */
+export const PLACEHOLDERS = [
+  'object',
+  'object2',
+  'source',
+  'who',
+  'amount',
+  'quantity',
+  'count',
+  'stats',
+  'keywords',
+  'mana',
+  'token',
+  'counter',
+  'ability',
+  'condition',
+  'text',
+  'types',
+  'color',
+  'rest',
+  'subject',
+] as const;
+export type Placeholder = (typeof PLACEHOLDERS)[number];
+
+/** Fields a template's `set` may give. */
+const SET_KEYS = new Set([
+  'to',
+  'from',
+  'tapped',
+  'duration',
+  'who',
+  'counter',
+  'zone',
+  'token',
+  'amount',
+  'keywords',
+  'stats',
+  'mana',
+  'optional',
+  'object',
+  'rider',
+  'face',
+  'detail',
+  'colors',
+  'words',
+]);
+
+/** Placeholders a vocabulary phrase may hold; each becomes a group of the same name. */
+function vocabSource(
+  src: string,
+  g: { numberSrc: string; colorSrc: string; kwSrc: string; typeSrc: string },
+): string {
+  let n = 0;
+  let k = 0;
+  return src
+    .replace(/\{n\}/g, () => (n++ === 0 ? `(?<n>${g.numberSrc})` : `(?:${g.numberSrc})`))
+    .replace(/\{color\}/g, `(?<color>${g.colorSrc})`)
+    .replace(/\{kw\}/g, () => (k++ === 0 ? `(?<kw>${g.kwSrc})` : `(?:${g.kwSrc})`))
+    .replace(/\{type\}/g, `(?<type>${g.typeSrc})`)
+    .replace(/\{counter\}/g, `(?<counter>[+-]\\d+/[+-]\\d+|[a-z]+)`)
+    .replace(/\{mana\}/g, '(?:\\{[^}]+\\})+')
+    .replace(/\{name\}/g, '(?<name>[A-Z~][^,.;"]*)')
+    .replace(/\{text\}/g, '(?<text>.+)');
+}
+
+/** Whether a regular expression has a "|" outside every group. */
+function topLevelBar(src: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '\\') i++;
+    else if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    else if (ch === '|' && depth === 0) return true;
+  }
+  return false;
+}
+
+/** Split a template into literals and placeholders. */
+export function compileSegments(re: string, where: string, problems: string[]): Segment[] {
+  const out: Segment[] = [];
+  const parts = re.split(/\{([a-z][a-zA-Z0-9]*)\}/);
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i]!;
+    if (i % 2 === 1) {
+      if (!(PLACEHOLDERS as readonly string[]).includes(p)) {
+        problems.push(`${where}: unknown placeholder {${p}}`);
+        continue;
+      }
+      if (out.length && 'ph' in out[out.length - 1]!)
+        problems.push(`${where}: two placeholders need words between them`);
+      out.push({ ph: p });
+    } else if (p !== '') {
+      // An alternative outside a group would reach past the placeholder beside it.
+      if (parts.length > 1 && topLevelBar(p))
+        problems.push(`${where}: put "|" inside a group when the template has placeholders`);
+      try {
+        out.push({ lit: new RegExp(p, 'iy'), find: new RegExp(p, 'gi'), src: p });
+      } catch (err) {
+        problems.push(`${where}: bad regular expression: ${(err as Error).message}`);
+      }
+    }
+  }
+  return out;
+}
+
+function isObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+const SELECTS: readonly Select[] = [
+  'target',
+  'each',
+  'chosen',
+  'you',
+  'self',
+  'attached',
+  'referenced',
+];
+const WHOSE: readonly Whose[] = ['yours', 'opponent', 'any'];
+
+function words<T>(
+  list: unknown,
+  where: string,
+  problems: string[],
+  src: (s: string) => string,
+  check: (e: T, at: string) => void,
+): CompiledWord<T>[] {
+  if (!Array.isArray(list)) {
+    problems.push(`${where}: must be a list`);
+    return [];
+  }
+  const out: CompiledWord<T>[] = [];
+  list.forEach((raw: unknown, i) => {
+    const at = `${where}[${i}]`;
+    if (!isObject(raw) || typeof raw.re !== 'string' || raw.re === '') {
+      problems.push(`${at}: needs a non-empty "re"`);
+      return;
+    }
+    const e = raw as T;
+    check(e, at);
+    try {
+      out.push({ e, re: new RegExp(`(?:${src(raw.re)})(?![\\w'+/-])`, 'iy') });
+    } catch (err) {
+      problems.push(`${at}: bad regular expression: ${(err as Error).message}`);
+    }
+  });
+  return out;
+}
+
+function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]): Grammar {
+  const v = cfg.vocabulary;
+  const nv = needs.vocabulary;
+  const numbers = new Map<string, number>();
+  for (const [w, n] of Object.entries(nv.numbers ?? {})) numbers.set(w.toLowerCase(), n);
+  const numberSrc = `\\d+|x|${[...numbers.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRe)
+    .join('|')}`;
+  const colors = new Map<string, string>(Object.entries(v.colors ?? {}));
+  const colorSrc = [...colors.keys()].join('|');
+  const kwSrc = (v.keywords ?? []).map((k) => `(?:${k})`).join('|');
+  const cardTypes = new Map<string, string>();
+  for (const t of v.cardTypes ?? []) {
+    cardTypes.set(t, t);
+    cardTypes.set(pluralOf(t, {}), t);
+  }
+  const typeSrc = [...cardTypes.keys()].sort((a, b) => b.length - a.length).join('|');
+  const subtypes = new Map<string, { subtype: string; type: string }>();
+  const lists: [string[] | undefined, string][] = [
+    [nv.creatureTypes, 'creature'],
+    [nv.artifactTypes, 'artifact'],
+    [nv.enchantmentTypes, 'enchantment'],
+    [nv.landTypes, 'land'],
+    [nv.planeswalkerTypes, 'planeswalker'],
+    [nv.battleTypes, 'battle'],
+    [nv.spellTypes, 'spell'],
+  ];
+  for (const [list, type] of lists)
+    for (const s of list ?? []) {
+      if (!subtypes.has(s)) subtypes.set(s, { subtype: s, type });
+      const pl = pluralOf(s, nv.plurals ?? {});
+      if (!subtypes.has(pl)) subtypes.set(pl, { subtype: s, type });
+    }
+  const groups = new Map<string, string[]>(Object.entries(nv.groups ?? {}));
+  const allTypes = [...subtypes.keys()].sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+  const typeRe = new RegExp(`\\b([Nn]on-?)?(${allTypes.map(escapeRe).join('|')})(?![\\w'-])`, 'g');
+  const g = { numberSrc, colorSrc, kwSrc, typeSrc };
+  const src = (s: string) => vocabSource(s, g);
+  const checkSelect = (e: { select?: unknown }, at: string) => {
+    if (!SELECTS.includes(e.select as Select))
+      problems.push(`${at}: select must be one of ${SELECTS.join(', ')}`);
+  };
+  const checkWhose = (e: { whose?: unknown }, at: string) => {
+    if (e.whose !== undefined && !WHOSE.includes(e.whose as Whose))
+      problems.push(`${at}: whose must be one of ${WHOSE.join(', ')}`);
+  };
+  let keyword = /$^/;
+  try {
+    keyword = new RegExp(`^(?:${kwSrc || '$^'})$`, 'i');
+  } catch (err) {
+    problems.push(`vocabulary.keywords: bad regular expression: ${(err as Error).message}`);
+  }
+  let amounts = /$^/;
+  try {
+    amounts = new RegExp(`^(?:${(v.amounts ?? []).map(src).join('|') || '$^'})$`, 'i');
+  } catch (err) {
+    problems.push(`vocabulary.amounts: bad regular expression: ${(err as Error).message}`);
+  }
+  const mana: RegExp[] = [];
+  for (const [i, m] of (v.mana ?? []).entries()) {
+    try {
+      mana.push(new RegExp(`^(?:${src(m)})$`, 'i'));
+    } catch (err) {
+      problems.push(`vocabulary.mana[${i}]: bad regular expression: ${(err as Error).message}`);
+    }
+  }
+  const verbs = new Set(Object.keys(cfg.verbs ?? {}));
+  const templates: CompiledTemplate[] = [];
+  (cfg.templates ?? []).forEach((t, i) => {
+    const at = `templates[${i}]`;
+    if (!isObject(t) || typeof t.re !== 'string' || !t.re) {
+      problems.push(`${at}: needs a non-empty "re"`);
+      return;
+    }
+    for (const k of Object.keys(t))
+      if (!['verb', 're', 'subject', 'set', 'continuation', 'also', 'note'].includes(k))
+        problems.push(`${at}: unknown key "${k}"`);
+    if (!verbs.has(t.verb)) problems.push(`${at}: "${t.verb}" is not a verb in "verbs"`);
+    for (const a of t.also ?? [])
+      if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);
+    if (t.subject !== undefined && !['player', 'object', 'source'].includes(t.subject))
+      problems.push(`${at}: subject must be player, object, or source`);
+    for (const s of [t.set, ...(t.also ?? []).map((a) => a.set)])
+      for (const k of Object.keys(s ?? {}))
+        if (!SET_KEYS.has(k)) problems.push(`${at}: "set" has an unknown field "${k}"`);
+    const segs = compileSegments(t.re, at, problems);
+    if (segs.some((s) => 'ph' in s && (s.ph === 'rest' || s.ph === 'subject')))
+      problems.push(`${at}: {rest} and {subject} belong to riders and are added for a subject`);
+    if (segs.some((s) => 'ph' in s && s.ph === 'condition'))
+      problems.push(`${at}: a condition belongs to a rider`);
+    const variants: CompiledTemplate['variants'] = [{ segs, subject: false, may: false }];
+    const first = segs[0];
+    if (t.subject && first && 'lit' in first) {
+      for (const may of [false, true]) {
+        const s = ` ${may ? 'may ' : ''}${first.src}`;
+        variants.push({
+          segs: [
+            { ph: 'subject' },
+            { lit: new RegExp(s, 'iy'), find: new RegExp(s, 'gi'), src: s },
+            ...segs.slice(1),
+          ],
+          subject: true,
+          may,
+        });
+      }
+    } else if (t.subject && !t.continuation)
+      problems.push(`${at}: a template with a subject must start with words`);
+    // The longest plain word of the template, for a quick check before matching.
+    const plain = segs
+      .flatMap((s) => ('lit' in s ? s.src.split(/[^a-z']+/i) : []))
+      .filter((w) => w.length >= 3 && !/[^a-z']/i.test(w))
+      .sort((a, b) => b.length - a.length);
+    const literal = segs.filter((s) => 'lit' in s).map((s) => (s as { src: string }).src);
+    // Only a word outside every optional or alternative group is safe to require.
+    const safe = plain.find((w) =>
+      literal.some(
+        (l) => !/[()|?*[\]]/.test(l) && new RegExp(`(?:^|[^a-z])${w}(?:[^a-z]|$)`, 'i').test(l),
+      ),
+    );
+    templates.push({ t, variants, ...(safe ? { needs: safe.toLowerCase() } : {}) });
+  });
+  const riders = (list: RiderTemplate[] | undefined, where: string): CompiledRider[] =>
+    (list ?? []).flatMap((r, i) => {
+      const at = `${where}[${i}]`;
+      if (!isObject(r) || typeof r.re !== 'string') {
+        problems.push(`${at}: needs "re"`);
+        return [];
+      }
+      for (const k of Object.keys(r))
+        if (!['re', 'rider', 'condition', 'duration', 'optional', 'note'].includes(k))
+          problems.push(`${at}: unknown key "${k}"`);
+      const segs = compileSegments(r.re, at, problems);
+      if (segs.filter((s) => 'ph' in s && s.ph === 'rest').length !== 1)
+        problems.push(`${at}: needs one {rest}`);
+      if (segs.some((s) => 'ph' in s && s.ph === 'condition') && !r.condition)
+        problems.push(`${at}: a {condition} needs "condition" to say what it is`);
+      return [{ r, segs }];
+    });
+  const notes = (cfg.notes ?? []).flatMap((n, i) => {
+    const at = `notes[${i}]`;
+    if (!isObject(n) || typeof n.re !== 'string' || typeof n.note !== 'string' || !n.note) {
+      problems.push(`${at}: needs "re" and "note"`);
+      return [];
+    }
+    return [{ n, segs: compileSegments(n.re, at, problems) }];
+  });
+  const refine = (cfg.refine ?? []).flatMap((r, i): CompiledRefine[] => {
+    const at = `refine[${i}]`;
+    if (!isObject(r) || !verbs.has(r.verb) || !verbs.has(r.then) || !isObject(r.when)) {
+      problems.push(`${at}: needs "verb" and "then" from "verbs" and a "when" object`);
+      return [];
+    }
+    const when: [string, RegExp][] = [];
+    for (const [k, src] of Object.entries(r.when)) {
+      if (!REFINE_FIELDS.includes(k)) problems.push(`${at}.when: unknown field "${k}"`);
+      try {
+        when.push([k, new RegExp(src, 'i')]);
+      } catch (err) {
+        problems.push(`${at}.when.${k}: bad regular expression: ${(err as Error).message}`);
+      }
+    }
+    return [{ r, when }];
+  });
+  return {
+    cfg,
+    needs,
+    structure: { cardNeeds: needs },
+    refine,
+    verbs,
+    continuous: new Set(cfg.continuous ?? []),
+    templates,
+    lead: riders(cfg.riders?.lead, 'riders.lead'),
+    trail: riders(cfg.riders?.trail, 'riders.trail'),
+    notes,
+    nouns: words<NounEntry>(v.nouns, 'vocabulary.nouns', problems, src, (e, at) => {
+      if (typeof e.kind !== 'string') problems.push(`${at}: needs "kind"`);
+      checkWhose(e, at);
+    }),
+    adjectives: words<WordEntry>(v.adjectives, 'vocabulary.adjectives', problems, src, checkWhose),
+    determiners: words<DeterminerEntry>(
+      v.determiners,
+      'vocabulary.determiners',
+      problems,
+      src,
+      checkSelect,
+    ),
+    references: words<ReferenceEntry>(
+      v.references,
+      'vocabulary.references',
+      problems,
+      src,
+      (e, at) => {
+        checkSelect(e, at);
+        checkWhose(e, at);
+        if (typeof e.kind !== 'string') problems.push(`${at}: needs "kind"`);
+      },
+    ),
+    players: words<PlayerEntry>(v.players, 'vocabulary.players', problems, src, (e, at) => {
+      checkSelect(e, at);
+      checkWhose(e, at);
+      if (typeof e.who !== 'string') problems.push(`${at}: needs "who"`);
+    }),
+    qualifiers: words<WordEntry>(v.qualifiers, 'vocabulary.qualifiers', problems, src, checkWhose),
+    keyword,
+    amounts,
+    mana,
+    colors,
+    cardTypes,
+    supertypes: new Set(v.supertypes ?? []),
+    subtypes,
+    groups,
+    numbers,
+    typeRe,
+    numberSrc,
+  };
+}
+
+// ---------------------------------------------------------------- entry
+
+/** Every problem in a parsed labeller grammar file. */
+export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] {
+  const problems: string[] = [];
+  if (!isObject(data)) return ['must be an object'];
+  const cfg = data as unknown as LabellerConfig;
+  if (typeof cfg.version !== 'string' || cfg.version === '')
+    problems.push('"version" must be a non-empty string');
+  if (!isObject(cfg.verbs)) problems.push('"verbs" must be an object');
+  for (const [verb, def] of Object.entries(cfg.verbs ?? {})) {
+    if (!/^[a-z][a-z-]*$/.test(verb))
+      problems.push(`verbs: "${verb}" must be lower case words joined by "-"`);
+    if (typeof def !== 'string' || def.length < 8)
+      problems.push(`verbs.${verb}: needs a one-line definition`);
+  }
+  if (!Array.isArray(cfg.continuous)) problems.push('"continuous" must be a list of verbs');
+  for (const v of cfg.continuous ?? [])
+    if (!cfg.verbs?.[v]) problems.push(`continuous: "${v}" is not a verb in "verbs"`);
+  const v = cfg.vocabulary;
+  if (!isObject(v)) problems.push('"vocabulary" must be an object');
+  else {
+    if (!isObject(v.colors)) problems.push('vocabulary.colors: must be an object');
+    for (const k of ['cardTypes', 'supertypes', 'keywords', 'amounts', 'mana'] as const)
+      if (!Array.isArray(v[k]) || v[k].some((x) => typeof x !== 'string' || !x))
+        problems.push(`vocabulary.${k}: must be a list of strings`);
+  }
+  if (!isObject(cfg.riders) || !Array.isArray(cfg.riders.lead) || !Array.isArray(cfg.riders.trail))
+    problems.push('"riders" must hold "lead" and "trail" lists');
+  if (!Array.isArray(cfg.notes)) problems.push('"notes" must be a list');
+  if (!Array.isArray(cfg.templates)) problems.push('"templates" must be a list');
+  if (!Array.isArray(cfg.refine)) problems.push('"refine" must be a list');
+  // Templates compile once the shapes they are built from are there.
+  if (problems.length === 0 && needs) compile(cfg, needs, problems);
+  return problems;
+}
+
+const grammarCache = new WeakMap<LabellerConfig, WeakMap<CardNeedsConfig, Grammar>>();
+
+/** The grammar compiled once per pair of files; throws on a problem `checkLabeller` would report. */
+export function compileGrammar(cfg: LabellerConfig, needs: CardNeedsConfig): Grammar {
+  let byNeeds = grammarCache.get(cfg);
+  if (!byNeeds) grammarCache.set(cfg, (byNeeds = new WeakMap()));
+  let g = byNeeds.get(needs);
+  if (!g) {
+    const problems = checkLabeller(cfg);
+    if (!problems.length) g = compile(cfg, needs, problems);
+    if (problems.length || !g) throw new Error(`config/labeller.json: ${problems.join('; ')}`);
+    byNeeds.set(needs, g);
+  }
+  return g;
+}
