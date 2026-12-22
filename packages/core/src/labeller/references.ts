@@ -49,6 +49,9 @@
 //      objects or a player, whichever is nearer, and always objects for a
 //      verb that acts only on objects ("put them onto the battlefield",
 //      "separates them into two piles"); a tie leaves them unresolved.
+//      "Each of those Vampires" is plural, and a record that picks one for
+//      each of several ("choose a nonland card from it for each card
+//      discarded this way") fits a plural too.
 //   3b. cost: what the ability's cost (or a spell's additional cost)
 //      sacrificed, exiled, tapped, or discarded ("Sacrifice a creature: ...
 //      the sacrificed creature's power"), named under rule "cost".
@@ -368,7 +371,8 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (lim.has('this-way') && way) return { kind: 'set', way };
   if (lim.has('exiled-with-self')) return { kind: 'set', linked: 'exile' };
   if (o.select !== 'referenced') return undefined;
-  const pl = /^(?:those|these)\b/.test(t) || plural(o);
+  // "Each of those Vampires" is as plural as "those Vampires".
+  const pl = /^(?:(?:each|both|all) of )?(?:those|these)\b/.test(t) || plural(o);
   if (lim.has('exiled')) return { kind: 'demonstrative', plural: pl, linked: 'exile' };
   if (lim.has('chosen'))
     return { kind: 'demonstrative', plural: pl, loose: true, linked: 'choose' };
@@ -1478,8 +1482,12 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
 function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
   const g = ctx.g;
   const step: Step = { objects: [], players: [] };
-  // "Each opponent chooses a creature card": one each, so "those cards" fits.
-  const many = /^each-/.test(r.who ?? '') || !!r.riders?.some((x) => x.kind === 'for-each');
+  // "Each opponent chooses a creature card": one each, so "those cards" fits; so does "choose a
+  // nonland card from it for each card discarded this way".
+  const many =
+    /^each-/.test(r.who ?? '') ||
+    !!r.riders?.some((x) => x.kind === 'for-each') ||
+    (!!r.amount?.each && !!r.object && r.object.kind !== 'player');
   if (r.who && r.who !== 'you')
     step.players.push({
       at,

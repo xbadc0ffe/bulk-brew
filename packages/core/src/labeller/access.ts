@@ -169,10 +169,11 @@ const singular = (text: string): boolean =>
 
 /**
  * The object a reference stands for. The effect layer reads "those creatures"
- * and "that card" as referenced objects and does not always carry over how the
- * object it points at was chosen, so look back through the ability's earlier
- * objects for the last one it can mean, and read its selection, count, owner,
- * and limits from there.
+ * and "that card" as referenced objects and does not carry over how the object
+ * it points at was chosen, so read its selection, count, owner, and limits from
+ * the last of `earlier` it can mean. The label layer passes the objects of the
+ * record the reference step points at (`ref.at`), and looks back through the
+ * ability's earlier objects only for a reference with no such record.
  */
 export function resolvedObject(o: EffectObject, earlier: EffectObject[]): EffectObject {
   if (o.select !== 'referenced') return o;

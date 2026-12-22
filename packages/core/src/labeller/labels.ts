@@ -1687,6 +1687,22 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         o = { ...o, whose: 'yours' };
       if (rec && ownTokens(rec, o, makes, tokenTypes))
         o = { ...o, limits: [...objectLimits(o), 'made-here'] };
+      // The reference step names the record a reference points at: what that record acted on
+      // or made gives its count, owner, and limits.
+      const from = objectRef(o)?.at;
+      if (objectSelect(o) === 'referenced' && from && from.ability === undefined) {
+        const there = out.find(
+          (x) =>
+            x.path[prefix.length] === from.sentence && x.path[prefix.length + 1] === from.effect,
+        );
+        const objects = there
+          ? [there.object, there.other, tokenObject(there.rec)].filter(
+              (x): x is EffectObject => !!x && !isPlayerObject(x),
+            )
+          : [];
+        const found = resolvedObject(o, objects);
+        if (objectSelect(found) !== 'referenced') return found;
+      }
       // "Choose target creature you control and target creature an opponent controls. Put a
       // +1/+1 counter on the creature you control": a reference that says whose it is takes the
       // last object on that side, not the last one named.
@@ -3237,6 +3253,37 @@ const groupSize = (o: EffectObject, select = objectSelect(o)) =>
   select === 'each' && !o.count ? VARIABLE_COUNT : objectCount(o);
 
 /**
+ * "Reveal the top three cards. An opponent chooses one of them. Put that card into your
+ * graveyard and the rest into your hand": a group of a fixed size, less what the group's other
+ * parts took.
+ */
+function restSize(list: Info[], at: number, printed: EffectObject, group: EffectObject): number {
+  const whole = groupSize(group, objectSelect(printed));
+  const from = objectRef(printed)?.at;
+  if (!from || typeof amountValue(group.count) !== 'number') return whole;
+  let rest = whole;
+  for (const x of list.slice(0, at)) {
+    const p = objectOf(x.rec);
+    const r = p ? objectRef(p) : undefined;
+    // Only a part of a known size: "any number of permanent cards from among them" may be all.
+    const known =
+      r?.part === 'one' ||
+      typeof amountValue(p?.count) === 'number' ||
+      /^(?:an?|one)\b/i.test(p?.text ?? '');
+    if (
+      p &&
+      known &&
+      (r?.part === 'one' || r?.part === 'some') &&
+      r.at?.sentence === from.sentence &&
+      r.at.effect === from.effect &&
+      r.at.ability === from.ability
+    )
+      rest -= objectCount(p);
+  }
+  return Math.max(rest, 1);
+}
+
+/**
  * A gain that may not come: on a condition the caster does not choose ("if a card with the
  * chosen name was milled this way"), or on an "Otherwise" branch or another player's choice.
  */
@@ -3304,7 +3351,9 @@ function cardCounts(
             // cards revealed this way": a group of open size.
             part === 'one' || part === 'some'
               ? objectCount(printed)
-              : groupSize(o, objectSelect(printed)),
+              : part === 'rest'
+                ? restSize(list, at, printed, o)
+                : groupSize(o, objectSelect(printed)),
             list.slice(0, at).some((x) => verbOf(x.rec) === 'search') ? 'search' : 'look',
           );
         } else if (verb === 'return-from-graveyard' && toOf(info.rec) === 'hand' && o && !isSelf(o))

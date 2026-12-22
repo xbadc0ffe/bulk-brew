@@ -262,6 +262,40 @@ describe('the structure the effect layer reads', () => {
   });
 });
 
+describe('references the reference step resolved', () => {
+  it('takes what the record a reference points at acted on', () => {
+    // "You may search your library and/or graveyard for a card named Angrath, Minotaur Pirate":
+    // the card searched for, not the creature destroyed before it.
+    expectLabel("Angrath's Fury", {
+      label: 'card-advantage',
+      object: ['card-in-library'],
+      limits: ['named:Angrath'],
+    });
+    // "You may tap any number of untapped Vampire creatures you control. If you do, put a +1/+1
+    // counter on each of those Vampires."
+    expectLabel('Urge to Feed', {
+      label: 'counters',
+      scope: 'several',
+      limits: ['untapped', 'subtype:Vampire'],
+    });
+    // "... you choose a nonland card from it for each card discarded this way. That player
+    // discards those cards": the cards chosen, not the whole hand revealed.
+    expectLabel('Last Rites', { label: 'discard', limits: ['not-type:land'] });
+  });
+
+  it('counts the rest of a group as the group less a part of known size', () => {
+    // "Reveal the top three cards ... An opponent chooses one of them. Put that card into your
+    // graveyard and the rest into your hand."
+    expectLabel('Murmurs from Beyond', { label: 'card-advantage', cards: [2, 0] });
+    // "Reveal the top six cards ... An opponent exiles a nonland card from among them, then you
+    // put the rest into your hand."
+    expectLabel('Allure of the Unknown', { label: 'card-advantage', cards: [5, 0] });
+    // "Put any number of permanent cards from among them onto the battlefield and the rest into
+    // your hand": the part may be none, so the rest may be all five.
+    expectLabel('Genesis Ultimatum', { label: 'card-advantage', cards: [5, 0] });
+  });
+});
+
 describe('removal', () => {
   it('destroy, exile, burn, and shrink aimed at an opposing permanent', () => {
     expectLabel('Murder', {
