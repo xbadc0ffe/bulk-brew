@@ -1433,8 +1433,50 @@ describe('keywords from the table and the ways of milling', () => {
     // and all other cards revealed this way into your graveyard."
     expectLabel('Hermit Druid', { label: 'mill', side: 'yours', repeatable: true });
     // "Reveal the top four cards ... You may put ... into your hand. Put the rest into your
-    // graveyard.": cards chosen from stay a put into the graveyard.
-    expectNo('Vessel of Nascency', 'mill');
+    // graveyard.": cards chosen from fill your graveyard as kind dig, the rest of the top four.
+    expectLabel('Vessel of Nascency', {
+      label: 'mill',
+      kind: 'dig',
+      side: 'yours',
+      object: ['card-in-library'],
+      limits: ['top'],
+    });
+  });
+
+  it('reads the rest of cards looked at put into your graveyard as mill kind dig', () => {
+    // "look at the top three cards of your library, then put one of them into your hand and the
+    // rest into your graveyard."
+    expectLabel('Organ Hoarder', { label: 'mill', kind: 'dig', side: 'yours', scope: 'one' });
+    // A searched card put into the graveyard is a tutor, not this (Entomb).
+    expectNo('Entomb', 'mill');
+    // "You may put a land card from among them into your hand. Put the rest into your graveyard."
+    expectLabel('Satyr Wayfinder', { label: 'mill', kind: 'dig', object: ['card-in-library'] });
+    // "look at that many cards from the top of your library ... Put the rest on the bottom": the
+    // library is yours, so is the card gained.
+    expectLabel('Doomskar Warrior', { label: 'card-advantage', kind: 'look', side: 'yours' });
+  });
+
+  it('marks a player-verb label whose player is a target the caster picks', () => {
+    // "Target player mills X cards": aimed at the opponents, yours to pick for your own graveyard.
+    expectLabel('Font of Progress', {
+      label: 'mill',
+      side: 'opponents',
+      limits: ['target-player'],
+    });
+    expectLabel('Ancestral Recall', { label: 'card-advantage', limits: ['target-player'] });
+  });
+
+  it('reads dredge as self-mill and the card returning itself', () => {
+    // "Dredge 3 (If you would draw a card, you may mill three cards instead. If you do, return
+    // this card from your graveyard to your hand.)"
+    expectLabel('Shambling Shell', {
+      label: 'mill',
+      side: 'yours',
+      amount: 3,
+      keyword: 'dredge',
+      optional: true,
+    });
+    expectLabel('Shambling Shell', { label: 'recursion', keyword: 'dredge' });
   });
 
   it('reads the older wording of mill', () => {
@@ -2372,6 +2414,14 @@ describe('a cost that removes counters the card only enters with', () => {
     expectLabel('Icatian Javelineers', { label: 'removal', repeatable: false });
     // "A +1/+1 counter on it for each creature card in your graveyard" is no fixed count.
     expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
+    // "Remove a counter from this creature" after "enters with a -1/-1 counter on it": once.
+    expectLabel('Flitterwing Nuisance', { label: 'card-flow', kind: 'draw', repeatable: false });
+  });
+
+  it('repeats for +1/+1 counters, which the deck adds too', () => {
+    // "{1}, Remove a +1/+1 counter from this creature: ... gains hexproof until end of turn."
+    expectLabel('Barkhide Troll', { label: 'protection', repeatable: true });
+    expectLabel('Monoskelion', { label: 'removal', kind: 'burn', repeatable: true });
   });
 });
 
@@ -2397,5 +2447,242 @@ describe('a static ability that acts as the card enters', () => {
   it('repeats when the card turns itself face down to be turned up again', () => {
     // "As this creature enters or is turned face up, ... 'you may turn this creature face down'".
     expectLabel('Vesuvan Shapeshifter', { label: 'copy', repeatable: true });
+  });
+});
+
+describe("a token's facts", () => {
+  const tokenOf = (name: string) => labelsOf(name).find((l) => l.label === 'token-maker')?.token;
+  const amassOf = (name: string) =>
+    labelsOf(name).find((l) => l.label === 'counters' && l.kind === 'amass')?.token;
+
+  it('keeps the colors and keywords the text gives', () => {
+    // "Create a 1/1 white Soldier creature token with lifelink."
+    expect(tokenOf('Haazda Marshal')).toMatchObject({ colors: ['W'], keywords: ['lifelink'] });
+    expect(tokenOf('Maskwood Nexus')).toMatchObject({ colors: ['U'], keywords: ['changeling'] });
+  });
+
+  it("gives a copy the copied object's type, or the card's own for a copy of itself", () => {
+    // "a copy of target creature you control"; "a copy of target artifact you control".
+    expect(tokenOf('Cackling Counterpart')).toMatchObject({ types: ['creature'], copy: true });
+    expect(tokenOf('Cogwork Assembler')).toMatchObject({ types: ['artifact'], copy: true });
+    expect(tokenOf('Council of Reeds')).toMatchObject({
+      types: ['creature'],
+      subtypes: ['Human', 'Scientist', 'Hero'],
+    });
+  });
+
+  it('reads what the "except" says the copy is', () => {
+    // "except it's a 1/1 green Frog": its creature types are Frog alone.
+    expect(tokenOf('Croaking Counterpart')).toMatchObject({
+      types: ['creature'],
+      subtypes: ['Frog'],
+    });
+    // "except it's a Food artifact with ... and it loses all other card types".
+    expect(tokenOf('Shelob, Child of Ungoliant')).toMatchObject({
+      types: ['artifact'],
+      subtypes: ['Food'],
+    });
+  });
+
+  it('copies what receives a granted myriad, not the card that grants it', () => {
+    // Duke Ulder Ravengard is a Human Noble Soldier; the copies are of another creature.
+    expect(tokenOf('Duke Ulder Ravengard')).toMatchObject({ types: ['creature'], subtypes: [] });
+  });
+
+  it("gives amass its Army's creature type", () => {
+    // "amass Zombies 1": a 0/0 black Zombie Army.
+    expect(amassOf('Lazotep Reaver')).toMatchObject({
+      types: ['creature'],
+      subtypes: ['Zombie', 'Army'],
+      colors: ['B'],
+    });
+  });
+
+  it('reads a token maker whose trigger ends in a villainous choice', () => {
+    // "... create a 3/3 black Dalek artifact creature token with menace if an opponent lost 3
+    // or more life this turn. Then each opponent who lost 3 or more life this turn faces a
+    // villainous choice — You draw a card, or that player discards a card."
+    expectLabel('Davros, Dalek Creator', { label: 'token-maker', kind: 'creature', side: 'yours' });
+    expect(tokenOf('Davros, Dalek Creator')).toMatchObject({
+      types: ['artifact', 'creature'],
+      subtypes: ['Dalek'],
+      keywords: ['menace'],
+    });
+    expectLabel('Davros, Dalek Creator', { label: 'card-advantage', kind: 'draw', side: 'yours' });
+    expectLabel('Davros, Dalek Creator', { label: 'discard', side: 'opponents' });
+    // "Each opponent faces a villainous choice — You draw three cards, or that player discards
+    // three cards": "you" is the caster.
+    expectLabel("Great Intelligence's Plan", {
+      label: 'card-advantage',
+      side: 'yours',
+      cards: [3, 0],
+    });
+    // "That opponent discards all the cards in their hand, then draws that many cards minus one".
+    expectLabel('Sycorax Commander', { label: 'card-flow', kind: 'draw', side: 'opponents' });
+  });
+});
+
+describe('lifelink from tokens, counters, and a stolen creature', () => {
+  it('reads a token with lifelink as lifegain', () => {
+    expectLabel('Haazda Marshal', { label: 'lifegain', kind: 'lifelink', side: 'yours' });
+  });
+
+  it('reads a lifelink counter on your creature as lifegain', () => {
+    // "put a lifelink counter on up to one other target non-Human creature".
+    expectLabel('Duskfang Mentor', { label: 'lifegain', kind: 'lifelink', side: 'yours' });
+    expectLabel('Unbreakable Bond', { label: 'lifegain', kind: 'lifelink', side: 'yours' });
+  });
+
+  it('reads lifelink on a creature the same ability took for the turn as yours', () => {
+    // "gain control of target creature an opponent controls until end of turn. Untap it. It
+    // gains lifelink and haste until end of turn."
+    expectLabel('Zidane, Tantalus Thief', {
+      label: 'lifegain',
+      kind: 'lifelink',
+      side: 'yours',
+      duration: 'end-of-turn',
+    });
+  });
+
+  it('reads a draw replaced by a gain as lifegain, a gain made bigger as none', () => {
+    // "The next time you would draw a card this turn, you gain 5 life instead."
+    expectLabel('Words of Worship', { label: 'lifegain', side: 'yours', amount: 5 });
+    // "If you would gain life, you gain that much life plus 1 instead."
+    expectNo('Honor Troll', 'lifegain');
+  });
+});
+
+describe('every creature type', () => {
+  it('reads your creatures or the card being every creature type', () => {
+    expectLabel('Maskwood Nexus', {
+      label: 'creature-type',
+      kind: 'every',
+      scope: 'all',
+      side: 'yours',
+    });
+    expectLabel('Amorphous Axe', { label: 'creature-type', kind: 'every', duration: 'while' });
+    expectLabel('Mistform Ultimus', { label: 'creature-type', object: ['self'] });
+  });
+
+  it('reads a grant of all creature types', () => {
+    expectLabel('Amoeboid Changeling', {
+      label: 'creature-type',
+      ability: 1,
+      duration: 'end-of-turn',
+    });
+  });
+});
+
+describe('-1/-1 counters on your own creatures', () => {
+  it('reads blight, in a cost or an effect', () => {
+    // "{1}{R}, {T}, Blight 1: This creature deals 2 damage to each opponent."
+    expectLabel('Sting-Slinger', {
+      label: 'minus-counters',
+      kind: 'blight',
+      side: 'yours',
+      amount: 1,
+      repeatable: true,
+    });
+    // "When this creature enters, you may blight 1. If you do, each opponent discards a card."
+    expectLabel('Dream Seizer', { label: 'minus-counters', kind: 'blight', optional: true });
+  });
+
+  it('reads a -1/-1 counter put on a creature you control as a cost', () => {
+    // "Put a -1/-1 counter on this creature: Untap this creature."
+    expectLabel('Devoted Druid', {
+      label: 'minus-counters',
+      kind: 'cost',
+      object: ['self'],
+      repeatable: true,
+    });
+    // Given to enchanted creature, which may be an opponent's: theirs to pay.
+    expectNo('Sinking Feeling', 'minus-counters');
+  });
+
+  it('reads entering with them, counters on your own, and persist', () => {
+    expectLabel('Flitterwing Nuisance', { label: 'minus-counters', kind: 'enters' });
+    // "put three -1/-1 counters on target creature you control".
+    expectLabel('Exemplar of Strength', { label: 'minus-counters', side: 'yours', amount: 3 });
+    expectLabel('Aerie Ouphes', { label: 'minus-counters', keyword: 'persist', object: ['self'] });
+  });
+
+  it('keeps them off the +1/+1 counters label', () => {
+    for (const name of ['Sting-Slinger', 'Flitterwing Nuisance', 'Exemplar of Strength'])
+      expect(
+        labelsOf(name).filter((l) => l.label === 'counters'),
+        name,
+      ).toEqual([]);
+  });
+});
+
+describe('+1/+1 counters from megamorph and tribute', () => {
+  it('reads megamorph as a +1/+1 counter as the card is turned face up', () => {
+    expectLabel('Ainok Survivalist', {
+      label: 'counters',
+      keyword: 'megamorph',
+      object: ['self'],
+      amount: 1,
+      repeatable: false,
+    });
+  });
+
+  it('reads tribute as counters on the card, if the opponent pays it', () => {
+    expectLabel('Ornitharch', {
+      label: 'counters',
+      keyword: 'tribute',
+      side: 'yours',
+      amount: 2,
+      condition: /pays tribute/,
+    });
+  });
+});
+
+describe('a granted activated ability that harms its holder', () => {
+  it("is the activator's own harm, no answer", () => {
+    // "All Sliver creatures have '{T}: This creature deals 2 damage to any target and 3 damage
+    // to itself.'"
+    expectNo('Psionic Sliver', 'sweeper');
+    expectLabel('Psionic Sliver', { label: 'removal', kind: 'burn', amount: 2 });
+    // "All Slivers have 'Pay 2 life: Return this permanent to its owner's hand.'"
+    expectNo('Hibernation Sliver', 'tempo');
+    // "... That creature deals damage equal to its power to this creature.": a fight.
+    expectNo('Predatory Urge', 'removal');
+    expectLabel('Predatory Urge', { label: 'fight' });
+  });
+});
+
+describe("a reference to another ability's object", () => {
+  it('takes the object it points at', () => {
+    // "Creatures you control gain indestructible ... Addendum — ... put a +1/+1 counter on each
+    // of those creatures": all of them.
+    expectLabel('Unbreakable Formation', { label: 'counters', ability: 1, scope: 'all' });
+    // "Twinstrike deals 2 damage to each of two target creatures. Hellbent — Destroy those
+    // creatures instead if you have no cards in hand": several.
+    expectLabel('Twinstrike', { label: 'removal', kind: 'destroy', scope: 'several' });
+  });
+
+  it('keeps a granted fight whose fighter is the holder', () => {
+    // "... gain '{T}: This creature fights another target creature.'"
+    expectLabel('Setessan Tactics', { label: 'fight', side: 'opponents', granted: true });
+  });
+});
+
+describe('sides a combat foe or a redirect gives', () => {
+  it("reads a blocker's controller as an opponent", () => {
+    // "Whenever this creature becomes blocked by a creature, that creature's controller draws a
+    // card."
+    expectLabel('Nessian Boar', { label: 'card-advantage', side: 'opponents' });
+    expectNo('Nessian Boar', 'tempo');
+  });
+
+  it('reads damage to any creature dealt to you instead as protection for every creature', () => {
+    // "Until end of turn, if damage would be dealt to any creature, you may have that damage
+    // dealt to you instead."
+    expectLabel('Blood of the Martyr', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'both',
+      scope: 'all',
+    });
   });
 });

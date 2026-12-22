@@ -8,6 +8,7 @@ import {
 import { ruleText } from '../src/theme-rules.ts';
 import type { CardRecord } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
+import { LABEL_CARD } from './label-cards.ts';
 import { needsCard } from './needs-cards.ts';
 import { structureCard } from './structure-cards.ts';
 
@@ -182,6 +183,15 @@ describe('the card structure', () => {
     expect(a!.trigger!.normalized).toBe('a land you control enters');
     // The reminder text is gone.
     expect(normalized(a!.sentences)).toEqual(['proliferate.']);
+  });
+
+  it('keeps a trigger that ends in a villainous choice whole', () => {
+    // "At the beginning of your end step, ... Then each opponent who lost 3 or more life this
+    // turn faces a villainous choice — You draw a card, or that player discards a card."
+    const st = read(LABEL_CARD['Davros, Dalek Creator']!);
+    const a = st.abilities.find((x) => /villainous/.test(x.text))!;
+    expect(a.abilityWord).toBeUndefined();
+    expect(a.shape).toBe('triggered');
   });
 
   it('is cached per card and config', () => {

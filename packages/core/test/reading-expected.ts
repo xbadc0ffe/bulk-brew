@@ -47,6 +47,8 @@ export function expectedLabel(l: CardLabel): ReadLabel {
       },
       ...(t.power !== undefined ? { power: t.power } : {}),
       ...(t.toughness !== undefined ? { toughness: t.toughness } : {}),
+      ...(t.colors?.length ? { colors: t.colors } : {}),
+      ...(t.keywords?.length ? { keywords: t.keywords } : {}),
     };
   }
   return out;

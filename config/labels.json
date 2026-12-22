@@ -99,7 +99,8 @@
         "shield",
         "absorb.*"
       ],
-      "lifelink": ["lifelink"]
+      "lifelink": ["lifelink"],
+      "everyType": ["all creature types"]
     },
     "onceAbilityWords": ["Power-up", "Exhaust"],
     "helpVerbs": [
@@ -1378,6 +1379,20 @@
           "note": "\"Look at the top card of target player's library. You may put that card into that player's graveyard\" (Lurking Informant): another player's library, as a target player's is."
         },
         {
+          "verbs": ["put-into-graveyard"],
+          "object": {
+            "kinds": ["card-in-library"],
+            "whose": ["yours"],
+            "limits": ["^top$"]
+          },
+          "set": {
+            "kind": "dig",
+            "side": "yours",
+            "scope": "one"
+          },
+          "note": "\"Look at the top three cards of your library, then put one of them into your hand and the rest into your graveyard\" (Organ Hoarder): cards chosen from, the rest filling your graveyard."
+        },
+        {
           "verbs": ["put-counters"],
           "counter": ["rad"],
           "noObject": true,
@@ -1393,12 +1408,12 @@
     },
     {
       "label": "lifegain",
-      "definition": "A player gains life, or your creatures have or gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
+      "definition": "A player gains life, or your creatures have or gain lifelink, a lifelink counter, or come as tokens with lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
       "aim": "help",
       "rules": [
         {
           "verbs": ["gain-life"],
-          "test": ["notReplacement"]
+          "test": ["notGainReplacement"]
         },
         {
           "verbs": ["grant-keyword", "has-keyword"],
@@ -1407,6 +1422,34 @@
           "set": {
             "kind": "lifelink"
           }
+        },
+        {
+          "verbs": ["grant-keyword"],
+          "keywordSet": "lifelink",
+          "test": ["stolen"],
+          "set": {
+            "kind": "lifelink",
+            "side": "yours"
+          },
+          "note": "A creature the same ability took for the turn gains you the life (Zidane, Tantalus Thief)."
+        },
+        {
+          "verbs": ["create-token"],
+          "tokenKeywordSet": "lifelink",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "lifelink"
+          },
+          "note": "Tokens with lifelink (Haazda Marshal, Call to the Feast)."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counterSet": "lifelink",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "lifelink"
+          },
+          "note": "A lifelink counter on your creature (Duskfang Mentor, Unbreakable Bond)."
         }
       ],
       "tags": {
@@ -1623,6 +1666,43 @@
       }
     },
     {
+      "label": "minus-counters",
+      "definition": "Puts -1/-1 counters on your own creatures, the card itself included: blight, entering with them, persist's return, an upkeep counter, or a cost. -1/-1 counters on opposing creatures are removal.",
+      "aim": "harm",
+      "reader": "costMinusCounters",
+      "rules": [
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "detail": ["blight"],
+          "set": {
+            "kind": "blight",
+            "side": "yours"
+          },
+          "note": "\"You may blight 1\" (Dream Seizer): a -1/-1 counter on a creature you control."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "detail": ["as-enters"],
+          "side": ["yours"],
+          "set": {
+            "kind": "enters"
+          },
+          "note": "\"This creature enters with a -1/-1 counter on it\" (Flitterwing Nuisance)."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "side": ["yours"],
+          "note": "\"Put three -1/-1 counters on target creature you control\" (Exemplar of Strength), persist's return."
+        }
+      ],
+      "tags": {
+        "anyTags": ["gains-m1-m1-counters"]
+      }
+    },
+    {
       "label": "protection",
       "definition": "Keeps your own permanents safe: hexproof, shroud, indestructible, protection, ward, shield counters, phasing out, regeneration, or damage prevented (a fog keeps every creature safe, side both). Protecting you, the player, is not this.",
       "aim": "help",
@@ -1712,6 +1792,17 @@
             "kind": "prevent"
           },
           "note": "\"The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead\"."
+        },
+        {
+          "verbs": ["redirect"],
+          "noObject": true,
+          "test": ["damageToAnyCreature"],
+          "set": {
+            "kind": "prevent",
+            "side": "both",
+            "scope": "all"
+          },
+          "note": "\"If damage would be dealt to any creature, you may have that damage dealt to you instead\" (Blood of the Martyr)."
         },
         {
           "verbs": ["prevent-damage"],
@@ -1889,6 +1980,34 @@
           "notSelf": true
         },
         "related": ["pump"]
+      }
+    },
+    {
+      "label": "creature-type",
+      "definition": "Your creatures, or the card itself, are every creature type: each tribe's cards count them. Changeling tokens show on the token-maker label's token keywords instead.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["become-type"],
+          "detail": ["all-creature-types"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "every"
+          },
+          "note": "\"Creatures you control are every creature type\" (Maskwood Nexus), \"Equipped creature ... is every creature type\" (Amorphous Axe)."
+        },
+        {
+          "verbs": ["grant-keyword", "become-type"],
+          "keywordSet": "everyType",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "every"
+          },
+          "note": "\"Target creature gains all creature types until end of turn\" (Amoeboid Changeling)."
+        }
+      ],
+      "tags": {
+        "anyTags": ["gives-changeling", "becomes-changeling", "gains-changeling"]
       }
     },
     {

@@ -119,6 +119,14 @@ describe('the table form', () => {
         ls.some((l) => l[field] !== undefined),
         field,
       ).toBe(true);
+    // A token keeps its colors and keywords: Haazda Marshal's 1/1 white Soldier with lifelink.
+    const marshal = pack.cards.find((c) => c.name === 'Haazda Marshal')!;
+    expect(cardLabelsOf(marshal).find((l) => l.label === 'token-maker')?.token).toMatchObject({
+      colors: ['W'],
+      keywords: ['lifelink'],
+    });
+    const entry = pack.labelTable!.find((e) => e.l === 'token-maker' && e.t?.w?.[0] === 'lifelink');
+    expect(entry?.t).toMatchObject({ c: 'W', w: ['lifelink'] });
   });
 
   it('gives one entry to equal readings only, whatever ability holds them', () => {

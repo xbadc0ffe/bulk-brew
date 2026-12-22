@@ -1242,7 +1242,13 @@
         "zone": "graveyard"
       },
       {
-        "re": "from the top of (?:your|their) library",
+        "re": "from the top of your library",
+        "zone": "library",
+        "limit": "top",
+        "whose": "yours"
+      },
+      {
+        "re": "from the top of their library",
         "zone": "library",
         "limit": "top"
       },
@@ -5950,6 +5956,18 @@
       "source": "Banshee of the Dread Choir"
     },
     {
+      "keyword": "dredge",
+      "param": "number",
+      "text": "If you would draw a card, you may mill {param} cards instead. If you do, return ~ from your graveyard to your hand.",
+      "source": "Shambling Shell"
+    },
+    {
+      "keyword": "tribute",
+      "param": "number",
+      "text": "~ enters with {param} +1/+1 counters on it if an opponent of your choice pays tribute.",
+      "source": "Fanatic of Xenagos"
+    },
+    {
       "keyword": "bloodthirst",
       "param": "number",
       "text": "If an opponent was dealt damage this turn, ~ enters with {param} +1/+1 counters on it.",
@@ -6085,7 +6103,7 @@
     {
       "keyword": "megamorph",
       "param": "cost",
-      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "text": "When ~ is turned face up, put a +1/+1 counter on it.",
       "source": "Acid-Spewer Dragon"
     },
     {
