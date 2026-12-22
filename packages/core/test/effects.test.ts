@@ -570,6 +570,16 @@ const EXPECTED: Record<string, string[]> = {
     'draw who=you n=1',
   ],
   Luminesce: ['prevent-damage src=source/each dur=end-of-turn d=all'],
+  // A search of another player's library, or of their graveyard, hand, and library.
+  'Ancient Vendetta': [
+    'choose who=you',
+    'search o=card-in-library/chosen/any/up-to/n=4 who=you + exile o=card-in-library/referenced/any',
+    'shuffle who=that-player',
+  ],
+  "Jester's Cap": [
+    'search o=card-in-library/chosen/any/n=3 who=you + exile o=card-in-library/referenced/any',
+    'shuffle who=that-player',
+  ],
   // "Your choice of" one keyword or counter kind: one record, with the rider `choice`.
   "Alchemist's Gift": [
     'pump o=creature/target/any stats=+1/+1 dur=end-of-turn + grant-keyword o=creature/target/any kw=deathtouch,lifelink dur=end-of-turn',
@@ -657,8 +667,12 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Decorated Griffin': ['prevent-damage o=player/you/yours n=1 dur=end-of-turn d=combat'],
   // "With the same name as that permanent": the limit same-name. A search of another player's
-  // graveyard, hand, and library stays unread (see config/README.md).
-  Splinter: ['exile o=artifact/target/any', 'UNREAD', 'shuffle who=that-player'],
+  // graveyard, hand, and library is one search (see config/README.md).
+  Splinter: [
+    'exile o=artifact/target/any',
+    'search o=card-in-library/each/any who=you + exile o=card-in-library/referenced/any',
+    'shuffle who=that-player',
+  ],
   'Echoing Truth': ['bounce o=permanent/target/any to=hand + bounce o=permanent/each/any to=hand'],
   // The last item's graveyard is also the first card's.
   'Echoing Return': [

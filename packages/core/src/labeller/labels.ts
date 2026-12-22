@@ -2362,7 +2362,7 @@ function sacrificesForMana(rec: EffectRecord): boolean {
 
 /** A search of a library another player owns: "search that player's library", "target opponent's". */
 const OTHER_LIBRARY =
-  /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) library\b/i;
+  /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) (?:graveyard, hand, and )?library\b/i;
 
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
   /**

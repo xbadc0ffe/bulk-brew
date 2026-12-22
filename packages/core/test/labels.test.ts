@@ -1909,6 +1909,21 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     // "search that player's library for an artifact card and exile it ... you may play that card."
     expectNo('Thada Adel, Acquisitor', 'tutor');
     expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
+    // "Search target player's library for three cards and exile them."
+    expectNo("Jester's Cap", 'tutor');
+    // "Search target opponent's library for a creature card and put that card onto the
+    // battlefield under your control."
+    expectNo('Bribery', 'tutor');
+    // "Search target player's library for up to three cards with flashback and put them into
+    // that player's graveyard."
+    expectNo('Quiet Speculation', 'tutor');
+    // Another player's graveyard, hand, and library: "Search that player's graveyard, hand, and
+    // library for all cards with the same name as the chosen card and exile them."
+    expectNo('Lobotomy', 'tutor');
+    expectNo('Crumble to Dust', 'tutor');
+    // Your own: "search your graveyard, hand, and library for a card named The Spear of
+    // Leonidas, put it onto the battlefield".
+    expectLabel('Kassandra, Eagle Bearer', { label: 'tutor', side: 'yours' });
   });
   it('reads "exile it instead" after a harm that kills as removal of kind exile too', () => {
     // "Target creature gets -13/-13 until end of turn. If that creature would die this turn,

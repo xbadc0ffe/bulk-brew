@@ -2260,7 +2260,7 @@
     {
       "verb": "search",
       "subject": "player",
-      "re": "search(?:es)? (?:your|their|his or her|its controller's|that player's) library for {object}",
+      "re": "search(?:es)? (?:your|their|his or her|its controller's|its owner's|that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's) library for {object}",
       "set": {
         "zone": "library"
       }
@@ -2276,7 +2276,7 @@
     {
       "verb": "search",
       "subject": "player",
-      "re": "search(?:es)? (?:your|their) graveyard, hand, and/or library for {object}",
+      "re": "search(?:es)? (?:your|their|its controller's|its owner's|that player's|target player's|target opponent's) graveyard, hand, and(?:/or)? library for {object}",
       "set": {
         "zone": "library"
       }
