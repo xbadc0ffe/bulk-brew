@@ -947,6 +947,15 @@ function cardNames(card: LabelCard): string[] {
     .filter((n, i, all) => n.length > 2 && all.indexOf(n) === i);
 }
 
+/** An instant's or a sorcery's speed, from its type line. */
+function spellSpeed(typeLine: string): LabelSpeed | undefined {
+  return /\bInstant\b/.test(typeLine)
+    ? 'instant'
+    : /\bSorcery\b/.test(typeLine)
+      ? 'sorcery'
+      : undefined;
+}
+
 const IN_GRAVEYARD = /^(?:this card|~|this creature) is in your graveyard\b/;
 const ONLY_IN_GRAVEYARD = /\bonly if (?:this card|~|this creature) is in your graveyard\b/i;
 
@@ -977,12 +986,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       return repeatableOf(shape, cost, word, trigger, own);
     };
     let speed: LabelSpeed | undefined;
-    if (shape === 'spell' || shape === 'additionalCost')
-      speed = /\bInstant\b/.test(typeLine)
-        ? 'instant'
-        : /\bSorcery\b/.test(typeLine)
-          ? 'sorcery'
-          : undefined;
+    if (shape === 'spell' || shape === 'additionalCost') speed = spellSpeed(typeLine);
     else if (shape === 'activated')
       speed =
         notes.includes('sorcery-speed') || (cost?.cost.parts ?? []).includes('loyalty')
@@ -1173,7 +1177,10 @@ function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
         ? card.keywords.includes('Flash')
           ? 'instant'
           : 'sorcery'
-        : undefined;
+        : // A keyword that adds to the spell as it resolves (awaken) has the spell's speed.
+          shape === 'spell' || shape === 'additionalCost'
+          ? spellSpeed(faceTypeLine(card, outer.face))
+          : undefined;
   return {
     ability: outer.ability,
     face: outer.face,
@@ -3106,7 +3113,18 @@ export function cardLabels(
           verb: verbOf(info.rec),
           ...(holder === 'both' ? { both: true } : {}),
         });
-        units.push([{ ctx: gctx, list: inner }]);
+        // A token that uses itself up (a Clue, a Blood token), made by an ability that discards
+        // for it, counts its cards with that ability: Resonance Technician's "you may discard a
+        // card. If you do, investigate twice" pays for the two Clues' draws.
+        const maker =
+          made &&
+          (readCost(costOf(g))?.cost.parts ?? []).includes('sacrifice-self') &&
+          ((ctx.cost?.discards ?? 0) > 0 ||
+            list.some((x) => verbOf(x.rec) === 'discard' && (whoOf(x.rec) ?? 'you') === 'you'))
+            ? units.find((u) => u.some((m) => m.ctx === ctx))
+            : undefined;
+        if (maker) maker.push({ ctx: gctx, list: inner });
+        else units.push([{ ctx: gctx, list: inner }]);
         visit(gctx, inner, depth + 1);
       });
     });

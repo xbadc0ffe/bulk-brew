@@ -1705,4 +1705,17 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     expectLabel('Parasitic Implant', { label: 'token-maker', repeatable: false });
     expectLabel('Parasitic Implant', { label: 'edict', repeatable: false });
   });
+  it("gives a keyword that adds to a spell the spell's speed", () => {
+    // "Awaken 4—{5}{U} (If you cast this spell for {5}{U}, also put four +1/+1 counters on
+    // target land you control ...)" on a sorcery.
+    expectLabel('Coastal Discovery', { label: 'counters', speed: 'sorcery', amount: 4 });
+  });
+
+  it('counts the draws of tokens an ability discards for with that discard', () => {
+    // "When this creature enters, you may discard a card. If you do, investigate twice."
+    expectLabel('Resonance Technician', { label: 'card-flow', cards: [2, 1] });
+    expectNo('Resonance Technician', 'card-advantage');
+    // "Draw a card. Investigate.": no discard, so the Clue counts alone, as before.
+    expectNo('Deduce', 'card-advantage');
+  });
 });
