@@ -18,15 +18,23 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path';
 import {
   cardEffects,
+  cardLabels,
+  cardWants,
+  checkLabels,
+  compileLabels,
   effectStructure,
   parsePack,
   selfNounPattern,
   type Amount,
+  type CardLabel,
   type CardRecord,
+  type CardWant,
+  type CompiledLabelRules,
   type EffectObject,
   type EffectRecord,
   type Grammar,
   type LabellerConfig,
+  type LabelsConfig,
   type SentenceEffects,
 } from '@bulk-brew/core';
 import { PACK_FILE } from './build.ts';
@@ -61,6 +69,8 @@ export interface GoldSet {
    * keyword the keyword table reads as an ability (`text`, as cycling or prowess).
    */
   keywordLines?: true;
+  /** Its gold also gives each card's labels and wants, which are scored too. */
+  labelsAndWants?: true;
 }
 
 export const GOLD_SETS: GoldSet[] = [
@@ -94,6 +104,7 @@ export const GOLD_SETS: GoldSet[] = [
     heldOut: true,
     take: { common: 60, uncommon: 50, rare: 40 },
     keywordLines: true,
+    labelsAndWants: true,
   },
 ];
 
@@ -277,10 +288,68 @@ export interface GoldAbility {
   sentences: GoldSentence[];
 }
 
+/**
+ * An expected label (docs/guides/labels.md): the label, the ability it sits on
+ * (its index in `cardEffects(card).abilities`), and only the attributes the
+ * writer is sure of.
+ */
+export interface GoldLabel {
+  label: string;
+  ability: number;
+  repeatable?: boolean;
+  scope?: string;
+  side?: string;
+  kind?: string;
+  note?: string;
+  corrected?: string;
+}
+
+/** A label the card must not carry: on that ability, or anywhere when `ability` is left out. */
+export interface GoldNotLabel {
+  label: string;
+  ability?: number;
+  why: string;
+  corrected?: string;
+}
+
+/** An expected want's object: only its kind, card types and subtypes. */
+export interface GoldWantObject {
+  kind?: string;
+  types?: string[];
+  subtypes?: string[];
+}
+
+/**
+ * An expected want (docs/guides/wants.md): ability, place, event or state and
+ * strength, which a reader want must share, and only the other fields the
+ * writer is sure of.
+ */
+export interface GoldWant {
+  ability: number;
+  from: string;
+  event?: string;
+  state?: string;
+  strength: string;
+  who?: string;
+  self?: true;
+  opponents?: true;
+  object?: GoldWantObject;
+  note?: string;
+  corrected?: string;
+}
+
 export interface GoldCard {
   name: string;
   oracleId: string;
   abilities: GoldAbility[];
+  /** Expected labels and wants: only sets that measure them (`GoldSet.labelsAndWants`) have them. */
+  labels?: GoldLabel[];
+  notLabels?: GoldNotLabel[];
+  wants?: GoldWant[];
+  /** The card wants nothing from the rest of the deck: a reader want it does not meet itself is false. */
+  noWants?: true;
+  /** Cases the guidelines did not settle, left out of the expectations. */
+  notes?: string[];
 }
 
 // ---------------------------------------------------------------- comparing
@@ -402,6 +471,198 @@ export function compareSentence(
   return fields.size
     ? { outcome: 'wrong', fields: [...fields].sort() }
     : { outcome: 'match', fields: [] };
+}
+
+// ---------------------------------------------------------------- labels and wants
+
+/** The reader's label fields a gold label may state. */
+export type ReaderLabel = Pick<
+  CardLabel,
+  'label' | 'ability' | 'repeatable' | 'scope' | 'side' | 'kind'
+>;
+
+const LABEL_ATTRIBUTES = ['repeatable', 'scope', 'side', 'kind'] as const;
+
+/** The attributes a gold label states that the reader's label differs on. */
+export function labelDiffs(want: GoldLabel, got: ReaderLabel): string[] {
+  return LABEL_ATTRIBUTES.filter((a) => want[a] !== undefined && want[a] !== got[a]);
+}
+
+export interface LabelResult {
+  /** Expected labels, each found, missing, or found with a stated attribute wrong (`fields`). */
+  expected: {
+    want: GoldLabel;
+    outcome: 'found' | 'missing' | 'attribute';
+    fields: string[];
+    got?: ReaderLabel;
+  }[];
+  /** `notLabels` the reader gave. */
+  falseLabels: { want: GoldNotLabel; got: ReaderLabel }[];
+  /** Reader labels no expected label took and no `notLabels` entry names: not errors. */
+  extra: ReaderLabel[];
+}
+
+/**
+ * One card's expected labels against the reader's. A gold label takes a reader
+ * label of the same name on the same ability, each reader label once: first
+ * those whose stated attributes all agree (found), then any left (an attribute
+ * wrong); none left is missing. Labels the gold does not list are extra, not
+ * errors, unless a `notLabels` entry names them.
+ */
+export function compareLabels(
+  wants: GoldLabel[],
+  notLabels: GoldNotLabel[],
+  got: ReaderLabel[],
+): LabelResult {
+  const used = new Set<number>();
+  const slot = new Map<number, number>();
+  const take = (i: number, exact: boolean) => {
+    const w = wants[i]!;
+    const j = got.findIndex(
+      (g, k) =>
+        !used.has(k) &&
+        g.label === w.label &&
+        g.ability === w.ability &&
+        (!exact || labelDiffs(w, g).length === 0),
+    );
+    if (j >= 0) {
+      used.add(j);
+      slot.set(i, j);
+    }
+  };
+  wants.forEach((_, i) => take(i, true));
+  wants.forEach((_, i) => slot.has(i) || take(i, false));
+  const expected = wants.map((want, i) => {
+    const j = slot.get(i);
+    if (j === undefined) return { want, outcome: 'missing' as const, fields: [] };
+    const g = got[j]!;
+    const fields = labelDiffs(want, g);
+    return {
+      want,
+      outcome: fields.length ? ('attribute' as const) : ('found' as const),
+      fields,
+      got: g,
+    };
+  });
+  const falseLabels = notLabels.flatMap((want) =>
+    got
+      .filter(
+        (g) => g.label === want.label && (want.ability === undefined || g.ability === want.ability),
+      )
+      .map((g) => ({ want, got: g })),
+  );
+  const named = new Set(falseLabels.map((f) => f.got));
+  const extra = got.filter((g, k) => !used.has(k) && !named.has(g));
+  return { expected, falseLabels, extra };
+}
+
+/** The reader's want fields a gold want may state. */
+export type ReaderWant = Pick<
+  CardWant,
+  | 'ability'
+  | 'from'
+  | 'event'
+  | 'state'
+  | 'strength'
+  | 'who'
+  | 'self'
+  | 'opponents'
+  | 'object'
+  | 'unread'
+>;
+
+/** The subtypes an object names, from its `subtype:` limits and its alternatives'. */
+export function subtypesOf(o: EffectObject | undefined): string[] {
+  if (!o) return [];
+  const limits = [...o.limits, ...(o.alts ?? []).flatMap((a) => a.limits)];
+  return [
+    ...new Set(
+      limits
+        .filter((l) => l.startsWith('subtype:'))
+        .flatMap((l) => l.slice('subtype:'.length).split('|')),
+    ),
+  ];
+}
+
+const sameWantKey = (w: GoldWant, g: ReaderWant) =>
+  g.unread === undefined &&
+  g.ability === w.ability &&
+  g.from === w.from &&
+  g.event === w.event &&
+  g.state === w.state &&
+  g.strength === w.strength;
+
+/** The fields a gold want states beyond its key that the reader's want differs on. */
+export function wantDiffs(want: GoldWant, got: ReaderWant): string[] {
+  const out: string[] = [];
+  if (want.who !== undefined && want.who !== got.who) out.push('who');
+  if (want.self !== undefined && got.self !== true) out.push('self');
+  if (want.opponents !== undefined && got.opponents !== true) out.push('opponents');
+  const o = want.object;
+  if (o) {
+    if (o.kind !== undefined && o.kind !== got.object?.kind) out.push('object.kind');
+    if (o.types !== undefined && !sameSet(o.types, got.object?.types)) out.push('object.types');
+    if (o.subtypes !== undefined && !sameSet(o.subtypes, subtypesOf(got.object)))
+      out.push('object.subtypes');
+  }
+  return out;
+}
+
+export interface WantResult {
+  expected: {
+    want: GoldWant;
+    outcome: 'found' | 'missing' | 'field';
+    fields: string[];
+    got?: ReaderWant;
+  }[];
+  /** On a `noWants` card: reader wants the card does not meet by itself. */
+  falseWants: ReaderWant[];
+  /** Read reader wants no expected want took (not errors), and pieces the reader left unread. */
+  extra: ReaderWant[];
+  unread: ReaderWant[];
+}
+
+/**
+ * One card's expected wants against the reader's. A gold want takes a read
+ * reader want with the same ability, place, event or state, and strength,
+ * each reader want once: first those whose stated fields all agree (found),
+ * then any left (a field wrong); none left is missing. On a `noWants` card
+ * every read reader want that is not `self` is a false want.
+ */
+export function compareWants(wants: GoldWant[], noWants: boolean, got: ReaderWant[]): WantResult {
+  const used = new Set<number>();
+  const slot = new Map<number, number>();
+  const take = (i: number, exact: boolean) => {
+    const w = wants[i]!;
+    const j = got.findIndex(
+      (g, k) => !used.has(k) && sameWantKey(w, g) && (!exact || wantDiffs(w, g).length === 0),
+    );
+    if (j >= 0) {
+      used.add(j);
+      slot.set(i, j);
+    }
+  };
+  wants.forEach((_, i) => take(i, true));
+  wants.forEach((_, i) => slot.has(i) || take(i, false));
+  const expected = wants.map((want, i) => {
+    const j = slot.get(i);
+    if (j === undefined) return { want, outcome: 'missing' as const, fields: [] };
+    const g = got[j]!;
+    const fields = wantDiffs(want, g);
+    return {
+      want,
+      outcome: fields.length ? ('field' as const) : ('found' as const),
+      fields,
+      got: g,
+    };
+  });
+  const falseWants = noWants ? got.filter((g) => g.unread === undefined && g.self !== true) : [];
+  return {
+    expected,
+    falseWants,
+    extra: got.filter((g, k) => g.unread === undefined && !used.has(k) && !falseWants.includes(g)),
+    unread: got.filter((g) => g.unread !== undefined),
+  };
 }
 
 // ---------------------------------------------------------------- aligning
@@ -635,7 +896,7 @@ const shown = (p: string) => path.relative(ROOT, p).split(path.sep).join('/');
  * so the committed file does not show which of its cards miss.
  */
 export function setSummary(
-  set: Pick<GoldSet, 'title' | 'heldOut' | 'misses'>,
+  set: Pick<GoldSet, 'title' | 'heldOut' | 'misses' | 'labelsAndWants'>,
   rows: Scored[],
 ): string[] {
   const lines: string[] = [`## ${set.title}`, ''];
@@ -648,7 +909,7 @@ export function setSummary(
   lines.push('');
   lines.push(
     set.heldOut
-      ? `Held out: counts only, no card names. Its misses are in \`${shown(set.misses)}\` (not committed), which is not read while the reader or its grammar is being changed.`
+      ? `Held out: counts only, no card names. Its misses are in \`${shown(set.misses)}\` (not committed), which is not read while the reader or its grammar${set.labelsAndWants ? ', the label rules, the wants grammar or the guidelines are' : ' is'} being changed.`
       : `Every miss, with expected and got, is in \`${shown(set.misses)}\` (not committed).`,
   );
   lines.push('');
@@ -721,8 +982,232 @@ export function setSummary(
   return lines;
 }
 
+/** One card's labels and wants against its gold. */
+export interface CardLW {
+  card: GoldCard;
+  labels: LabelResult;
+  wants: WantResult;
+  /** Reader labels and wants, for the miss list. */
+  gotLabels: ReaderLabel[];
+  gotWants: ReaderWant[];
+}
+
+const count = <T>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length;
+
+/** Whether a card's every expected label is found and no `notLabels` label is present. */
+const labelsAgree = (c: CardLW) =>
+  c.labels.expected.every((e) => e.outcome === 'found') && c.labels.falseLabels.length === 0;
+/** Whether a card's every expected want is found and it has no false want. */
+const wantsAgree = (c: CardLW) =>
+  c.wants.expected.every((e) => e.outcome === 'found') && c.wants.falseWants.length === 0;
+
+/** Rows of counts by a key of the expected item, the `top` largest by expected count. */
+function byKey<T extends { outcome: string }>(
+  items: T[],
+  key: (x: T) => string,
+  top: number,
+): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const x of items) groups.set(key(x), [...(groups.get(key(x)) ?? []), x]);
+  return [...groups.entries()]
+    .sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1))
+    .slice(0, top);
+}
+
+/**
+ * The labels and wants part of a set's summary: counts only, never a card name
+ * (the set that has them is held out).
+ */
+export function labelsWantsSummary(cards: CardLW[]): string[] {
+  const lines: string[] = [];
+  if (!cards.length) return lines;
+  const exp = cards.flatMap((c) => c.labels.expected);
+  const found = count(exp, (e) => e.outcome === 'found');
+  const falseLabels = cards.flatMap((c) => c.labels.falseLabels);
+  // Agreement is counted over the cards that state something to check.
+  const labelled = cards.filter((c) => c.labels.expected.length || c.card.notLabels?.length);
+  const labelAgree = count(labelled, labelsAgree);
+  lines.push('### Labels', '');
+  lines.push(
+    `Expected labels ${exp.length}: found ${found}, missing ${count(exp, (e) => e.outcome === 'missing')}, a stated attribute wrong ${count(exp, (e) => e.outcome === 'attribute')}. Recall ${pct(found, exp.length)}. False labels (a \`notLabels\` label the reader gave): ${falseLabels.length}, on ${count(cards, (c) => c.labels.falseLabels.length > 0)} cards. Cards with every expected label found and no false label: ${labelAgree} of the ${labelled.length} cards that expect a label or rule one out (${pct(labelAgree, labelled.length)}). Reader labels the gold does not list (not errors): ${cards.reduce((n, c) => n + c.labels.extra.length, 0)}.`,
+    '',
+    'All labels, then the ten labels the gold expects most:',
+    '',
+  );
+  const labelRow = (name: string, part: typeof exp, falses: number) => {
+    const f = count(part, (e) => e.outcome === 'found');
+    return [
+      name,
+      part.length,
+      f,
+      count(part, (e) => e.outcome === 'missing'),
+      count(part, (e) => e.outcome === 'attribute'),
+      falses,
+      pct(f, part.length),
+    ];
+  };
+  lines.push(
+    table(
+      ['Label', 'Expected', 'Found', 'Missing', 'Attribute wrong', 'False labels', 'Recall'],
+      [
+        labelRow('All', exp, falseLabels.length),
+        ...byKey(exp, (e) => e.want.label, 10).map(([label, part]) =>
+          labelRow(
+            label,
+            part,
+            count(falseLabels, (f) => f.want.label === label),
+          ),
+        ),
+      ],
+    ),
+  );
+  lines.push('');
+  lines.push(
+    'Labels with a stated attribute wrong, by attribute (a label counts once under each attribute that differed):',
+    '',
+  );
+  const attrs = byKey(
+    exp
+      .filter((e) => e.outcome === 'attribute')
+      .flatMap((e) => e.fields.map((f) => ({ f, outcome: '' }))),
+    (x) => x.f,
+    20,
+  );
+  lines.push(
+    table(
+      ['Attribute', 'Labels'],
+      attrs.map(([a, part]) => [a, part.length]),
+    ),
+  );
+  lines.push('');
+
+  const wexp = cards.flatMap((c) => c.wants.expected);
+  const wfound = count(wexp, (e) => e.outcome === 'found');
+  const noWantCards = cards.filter((c) => c.card.noWants);
+  const falseWants = cards.reduce((n, c) => n + c.wants.falseWants.length, 0);
+  const wanting = cards.filter((c) => c.wants.expected.length || c.card.noWants);
+  const wantAgree = count(wanting, wantsAgree);
+  lines.push('### Wants', '');
+  lines.push(
+    `Expected wants ${wexp.length}: found ${wfound}, missing ${count(wexp, (e) => e.outcome === 'missing')}, a stated field wrong ${count(wexp, (e) => e.outcome === 'field')}. Recall ${pct(wfound, wexp.length)}. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): ${falseWants}, on ${count(noWantCards, (c) => c.wants.falseWants.length > 0)} of ${noWantCards.length} such cards. Cards with every expected want found and no false want: ${wantAgree} of the ${wanting.length} cards that expect a want or want nothing (${pct(wantAgree, wanting.length)}). Read reader wants the gold does not list (not errors): ${cards.reduce((n, c) => n + c.wants.extra.length, 0)}; pieces the reader left unread: ${cards.reduce((n, c) => n + c.wants.unread.length, 0)}.`,
+    '',
+    'All wants, then by place, by strength, and the ten events and states the gold expects most:',
+    '',
+  );
+  const wantRow = (name: string, part: typeof wexp) => {
+    const f = count(part, (e) => e.outcome === 'found');
+    return [
+      name,
+      part.length,
+      f,
+      count(part, (e) => e.outcome === 'missing'),
+      count(part, (e) => e.outcome === 'field'),
+      pct(f, part.length),
+    ];
+  };
+  const head = ['Wants', 'Expected', 'Found', 'Missing', 'Field wrong', 'Recall'];
+  lines.push(
+    table(head, [
+      wantRow('All', wexp),
+      ...byKey(wexp, (e) => `from ${e.want.from}`, 4).map(([k, part]) => wantRow(k, part)),
+      ...byKey(wexp, (e) => `strength ${e.want.strength}`, 4).map(([k, part]) => wantRow(k, part)),
+      ...byKey(wexp, (e) => e.want.event ?? `state ${e.want.state}`, 10).map(([k, part]) =>
+        wantRow(k, part),
+      ),
+    ]),
+  );
+  lines.push('');
+  lines.push(
+    'Wants with a stated field wrong, by field (a want counts once under each field that differed):',
+    '',
+  );
+  const fields = byKey(
+    wexp
+      .filter((e) => e.outcome === 'field')
+      .flatMap((e) => e.fields.map((f) => ({ f, outcome: '' }))),
+    (x) => x.f,
+    20,
+  );
+  lines.push(
+    table(
+      ['Field', 'Wants'],
+      fields.map(([a, part]) => [a, part.length]),
+    ),
+  );
+  lines.push('');
+  return lines;
+}
+
+/** The labels and wants part of a set's miss list. */
+function labelsWantsMisses(cards: CardLW[]): string[] {
+  const lines: string[] = [];
+  if (!cards.length) return lines;
+  const sections: [string, string[]][] = [];
+  const at = (c: CardLW, ability: number) =>
+    `  - reader labels on ability ${ability}: ${JSON.stringify(c.gotLabels.filter((g) => g.ability === ability))}`;
+  const wantsAt = (c: CardLW, ability: number) =>
+    `  - reader wants on ability ${ability}: ${JSON.stringify(
+      c.gotWants
+        .filter((g) => g.ability === ability)
+        .map((g) => ({
+          ...g,
+          object: g.object && {
+            kind: g.object.kind,
+            types: g.object.types,
+            subtypes: subtypesOf(g.object),
+          },
+        })),
+    )}`;
+  for (const [outcome, title] of [
+    ['missing', 'Labels missing'],
+    ['attribute', 'Labels with a stated attribute wrong'],
+  ] as const) {
+    const out: string[] = [];
+    for (const c of cards)
+      for (const e of c.labels.expected.filter((x) => x.outcome === outcome)) {
+        out.push(
+          `- ${c.card.name}: expected ${JSON.stringify(e.want)}${e.fields.length ? `; differs: ${e.fields.join(', ')}` : ''}`,
+        );
+        out.push(at(c, e.want.ability));
+      }
+    sections.push([title, out]);
+  }
+  const fl: string[] = [];
+  for (const c of cards)
+    for (const f of c.labels.falseLabels)
+      fl.push(
+        `- ${c.card.name}: not expected ${JSON.stringify(f.want)}; got ${JSON.stringify(f.got)}`,
+      );
+  sections.push(['False labels', fl]);
+  for (const [outcome, title] of [
+    ['missing', 'Wants missing'],
+    ['field', 'Wants with a stated field wrong'],
+  ] as const) {
+    const out: string[] = [];
+    for (const c of cards)
+      for (const e of c.wants.expected.filter((x) => x.outcome === outcome)) {
+        out.push(
+          `- ${c.card.name}: expected ${JSON.stringify(e.want)}${e.fields.length ? `; differs: ${e.fields.join(', ')}` : ''}`,
+        );
+        out.push(wantsAt(c, e.want.ability));
+      }
+    sections.push([title, out]);
+  }
+  const fw: string[] = [];
+  for (const c of cards)
+    for (const w of c.wants.falseWants)
+      fw.push(
+        `- ${c.card.name}: the gold says it wants nothing; got ${JSON.stringify({ ...w, object: w.object && { kind: w.object.kind, types: w.object.types, subtypes: subtypesOf(w.object) } })}`,
+      );
+  sections.push(['False wants', fw]);
+  for (const [title, out] of sections) {
+    lines.push(`## ${title} (${out.filter((l) => l.startsWith('- ')).length})`, '', ...out, '');
+  }
+  return lines;
+}
+
 function writeSummary(
-  parts: { set: GoldSet; rows: Scored[] }[],
+  parts: { set: GoldSet; rows: Scored[]; lw: CardLW[] }[],
   packVersion: string,
   grammarVersion: string,
 ): string {
@@ -734,14 +1219,14 @@ function writeSummary(
   );
   lines.push('');
   lines.push(
-    'Precision is match / (match + wrong + over-read). The sets are scored apart and never added together: the first is used to fix the reader, so only the held-out set stays a blind measure.',
+    'Precision is match / (match + wrong + over-read). The sets are scored apart and never added together: the first is used to fix the reader, so only the held-out set and the final set stay blind measures. The final set also scores labels and wants, and is the acceptance measure before a consumer of labels moves.',
   );
   lines.push('');
-  for (const p of parts) lines.push(...setSummary(p.set, p.rows));
+  for (const p of parts) lines.push(...setSummary(p.set, p.rows), ...labelsWantsSummary(p.lw));
   return lines.join('\n');
 }
 
-function writeMisses(set: GoldSet, rows: Scored[]): string {
+function writeMisses(set: GoldSet, rows: Scored[], lw: CardLW[]): string {
   const lines: string[] = [`# Labeller gold set misses: ${set.title}`, ''];
   lines.push(
     'Every gold sentence the reader did not match, by outcome, in gold order. Written by `npm run labels:gold`.',
@@ -749,7 +1234,7 @@ function writeMisses(set: GoldSet, rows: Scored[]): string {
   if (set.heldOut)
     lines.push(
       '',
-      'Held out: do not read this while changing the reader or its grammar (eval/labels/README.md).',
+      `Held out: do not read this while changing the reader or its grammar${set.labelsAndWants ? ', the label rules, the wants grammar or the guidelines' : ''} (eval/labels/README.md).`,
     );
   lines.push('');
   for (const o of OUTCOMES.filter((x) => x !== 'match' && x !== 'agreed-unread')) {
@@ -767,7 +1252,22 @@ function writeMisses(set: GoldSet, rows: Scored[]): string {
       lines.push('');
     }
   }
+  lines.push(...labelsWantsMisses(lw));
   return lines.join('\n');
+}
+
+/** The label rules, checked against the grammar's verbs, as labels:compare loads them. */
+function loadLabelRules(): CompiledLabelRules {
+  const cfg = JSON.parse(
+    readFileSync(path.join(ROOT, 'config', 'labels.json'), 'utf8'),
+  ) as LabelsConfig;
+  const labeller = JSON.parse(
+    readFileSync(path.join(ROOT, 'config', 'labeller.json'), 'utf8'),
+  ) as LabellerConfig;
+  const problems = checkLabels(cfg, labeller);
+  if (problems.length)
+    throw new Error(`config/labels.json has ${problems.length} problem(s): ${problems.join('; ')}`);
+  return compileLabels(cfg, labeller);
 }
 
 function score(): number {
@@ -777,8 +1277,10 @@ function score(): number {
   ).version;
   const pack = parsePack(readFileSync(PACK_PATH, 'utf8'));
   const byId = new Map(pack.cards.map((c) => [c.id, c]));
+  const rules = loadLabelRules();
   const parts = GOLD_SETS.map((set) => {
     const rows: Scored[] = [];
+    const lw: CardLW[] = [];
     for (const gold of loadGold(set.dir)) {
       const card = byId.get(gold.oracleId);
       if (!card) {
@@ -786,14 +1288,33 @@ function score(): number {
         continue;
       }
       rows.push(...scoreCard(card, gold, grammar, bandOf(card) ?? 'none'));
+      if (set.labelsAndWants) {
+        const effects = cardEffects(card, grammar);
+        const gotLabels = cardLabels(effects, rules, card);
+        const gotWants = cardWants(card, effects, grammar);
+        lw.push({
+          card: gold,
+          labels: compareLabels(gold.labels ?? [], gold.notLabels ?? [], gotLabels),
+          wants: compareWants(gold.wants ?? [], gold.noWants === true, gotWants),
+          gotLabels,
+          gotWants,
+        });
+      }
     }
     mkdirSync(path.dirname(set.misses), { recursive: true });
-    writeFileSync(set.misses, writeMisses(set, rows));
+    writeFileSync(set.misses, writeMisses(set, rows, lw));
     const c = countsOf(rows);
     console.log(
       `${set.title}: ${rows.length} gold sentences: ${OUTCOMES.map((o) => `${c[o]} ${o}`).join(', ')}; precision ${precision(c)}`,
     );
-    return { set, rows };
+    if (set.labelsAndWants) {
+      const le = lw.flatMap((x) => x.labels.expected);
+      const we = lw.flatMap((x) => x.wants.expected);
+      console.log(
+        `  labels: ${count(le, (e) => e.outcome === 'found')} of ${le.length} found, ${lw.reduce((n, x) => n + x.labels.falseLabels.length, 0)} false; wants: ${count(we, (e) => e.outcome === 'found')} of ${we.length} found, ${lw.reduce((n, x) => n + x.wants.falseWants.length, 0)} false`,
+      );
+    }
+    return { set, rows, lw };
   });
   writeFileSync(SUMMARY, writeSummary(parts, pack.version, grammarVersion));
   console.log(`wrote ${shown(SUMMARY)}, ${GOLD_SETS.map((s) => shown(s.misses)).join(' and ')}`);
