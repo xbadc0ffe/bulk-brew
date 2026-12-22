@@ -59,6 +59,20 @@ function brief(w: CardWant): string {
 
 const briefs = (name: string) => wantsOf(name).map(brief).sort();
 
+describe('spells of two kinds', () => {
+  it('want either kind cast', () => {
+    const cast = (name: string) => wantsOf(name).find((w) => w.event === 'cast')!.object!.alts;
+    expect(cast('Gandalf the White')).toEqual([
+      { type: 'spell', limits: ['supertype:legendary'] },
+      { type: 'artifact', limits: [] },
+    ]);
+    expect(cast('Sokka, Bold Boomeranger')).toEqual([
+      { type: 'artifact', limits: [] },
+      { type: 'spell', limits: ['subtype:Lesson'] },
+    ]);
+  });
+});
+
 /** Each card's wants, written from its printed text. */
 const EXPECTED: Record<string, string[]> = {
   // Trigger events.
@@ -222,6 +236,17 @@ const EXPECTED: Record<string, string[]> = {
     'trigger enters needs you ~ self',
   ],
   'Exotic Disease': ['effect control scales you land each'],
+  // "For each basic land type among lands you control" counts what "the number of ..." counts.
+  'Drag Down': ['effect control scales you land each'],
+  'Emrakul, the Promised End': [
+    'effect graveyard scales you card-in-graveyard each',
+    'trigger cast needs you ~ self',
+  ],
+  // "Add {R} for each creature in your party": the party, each member adding.
+  'Ardent Electromancer': [
+    'effect party scales you creature[Cleric|Rogue|Warrior|Wizard] each',
+    'trigger enters needs you ~ self',
+  ],
   'Collective Unconscious': ['effect control scales you creature each'],
   // A creature: its counters land on itself too.
   'Archangel of Thune': [
@@ -299,6 +324,9 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Frenzied Fugue': ['trigger enters needs you ~ self'],
   Pacifism: [],
+  // "If you do, the first creature assigns no combat damage this turn": the price of the
+  // controller's own choice, so the Aura is not put on an opponent's creature.
+  'Laccolith Rig': ['trigger blocked needs any creature'],
   'Nettling Curse': [
     'trigger attack needs opponent creature opp',
     'trigger block needs opponent creature opp',
@@ -581,9 +609,23 @@ const EXPECTED: Record<string, string[]> = {
   'Shimmer Myr': ['effect cast scales you spell(artifact) each'],
   "Yeva, Nature's Herald": ['effect cast scales you spell(creature) each'],
   'Tidal Barracuda': [],
-  // Two kinds of spells read as one kind (legendary artifacts) are no want; two colors read as
-  // alternatives (color:G|U) are. Gandalf's extra-trigger line is read, and no want rule reads it.
-  'Gandalf the White': [],
+  // Two kinds of spells joined by "and" are either kind, as two colors are (color:G|U).
+  // Gandalf's extra-trigger line is read, and no want rule reads it.
+  'Gandalf the White': ['effect cast scales you spell each'],
+  // "Proliferate X times, where X is the number of planeswalker types among planeswalkers you
+  // control": each planeswalker of yours adds.
+  'Tam, the Possibility': [
+    'effect cast scales you spell(planeswalker) each',
+    'effect control scales you planeswalker each',
+    'effect counters needs you',
+  ],
+  "Liberator, Urza's Battlethopter": [
+    'condition unread',
+    'effect cast scales you spell each',
+    'trigger cast needs you spell',
+  ],
+  // "An artifact spell or Lesson spell": a Lesson is no artifact.
+  'Sokka, Bold Boomeranger': ['trigger cast needs you spell', 'trigger enters needs you ~ self'],
   'Sunscape Familiar': ['effect cast scales you spell each'],
   // Mana for spells or abilities of one kind does nothing without that kind: the spells are
   // needed, the sources' abilities a bonus; mana only for a kind's abilities needs its sources.

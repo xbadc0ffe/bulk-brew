@@ -1551,6 +1551,12 @@ function statCount(c: Amount): Draft | undefined {
 
 /** A count's words: "the number of artifacts you control", "your devotion to black". */
 function countOfText(text: string, g: Grammar, env: CountEnv | undefined): Draft | undefined {
+  // "For each basic land type among lands you control" counts what "the number of basic land
+  // types among ..." counts.
+  text = text.replace(
+    /^for each (basic land type|card type) among /i,
+    (_m, k: string) => `the number of ${k}s among `,
+  );
   const c = parseCountOf(text, g);
   if (c?.each) return countOver(c.each, env);
   const stat = c && statCount(c);
@@ -1576,14 +1582,18 @@ function countOfText(text: string, g: Grammar, env: CountEnv | undefined): Draft
         }
       : undefined;
   }
-  // "The number of card types among cards in your graveyard": the graveyard, by kinds.
+  // "The number of card types among cards in your graveyard": the graveyard, by kinds; "the
+  // number of creature types among creatures you control" counts the creatures.
   const among =
-    /^the number of (?:different )?(card types?|mana values) among (.+)$/i.exec(text) ??
-    /^the (?:greatest|highest) (?:power|toughness|mana value) among (.+)$/i.exec(text);
+    /^the number of (?:different )?(card types?|(?:creature|planeswalker) types|mana values) among (.+)$/i.exec(
+      text,
+    ) ?? /^the (?:greatest|highest) (?:power|toughness|mana value) among (.+)$/i.exec(text);
   if (among) {
     const words = among[2] ?? among[1]!;
     const o = parseObjects(words, g)?.[0];
-    if (!o || !ZONE_STATE[o.kind]) return undefined;
+    const permanents = !!among[2] && /^(?:creature|planeswalker) types$/i.test(among[1]!);
+    if (!o || !(ZONE_STATE[o.kind] || (permanents && PERMANENT_KINDS.has(o.kind))))
+      return undefined;
     const d = countOver({ ...o, select: 'each' }, env);
     const q = among[2] ? AMONG[among[1]!.toLowerCase()] : undefined;
     return d && q ? { ...d, qualifiers: [q] } : d;
@@ -1626,6 +1636,18 @@ function eventCount(text: string | undefined, cc: CardCtx): Draft[] {
     .flatMap((h) => draftsOf(h, read!.qualifiers, cc.g))
     .filter((d) => d.event && !isSelf(d.object))
     .map((d) => ({ ...d, threshold: 'each' as const }));
+}
+
+/** "For each creature in your party": the party, each member adding. */
+function partyCount(text: string | undefined, cc: CardCtx): Draft | undefined {
+  if (
+    !text ||
+    !/^(?:\w+ plus )?(?:for each creature|the number of creatures) in your party$/i.test(text)
+  )
+    return undefined;
+  const read = readCondition('you have a full party', cc);
+  const d = (read?.hits ?? []).flatMap((h) => draftsOf(h, read!.qualifiers, cc.g))[0];
+  return d && { ...d, threshold: 'each' };
 }
 
 /** "Draw a card for each artifact you control": the count. */
@@ -1769,7 +1791,10 @@ function auraSide(card: CardRecord, e: CardEffects, w: WantsGrammar): 'help' | '
     recs.some((r) => r.verb === 'add-mana' && r.who === 'controller')
   )
     return 'help';
-  if (on.length && on.every((r) => r.verb === 'restrict')) return 'harm';
+  // "If you do, the first creature assigns no combat damage": a price of the controller's own
+  // choice, not a restriction the Aura puts on an opponent's creature (Laccolith Rig).
+  const bound = on.filter((r) => !r.riders?.some((x) => x.kind === 'if-you-do'));
+  if (bound.length && bound.every((r) => r.verb === 'restrict')) return 'harm';
   return undefined;
 }
 
@@ -1897,20 +1922,6 @@ const A_CARD: EffectObject = {
   limits: [],
   text: 'a card',
 };
-
-/**
- * "Legendary spells and artifact spells", "blue spells and red spells": two kinds of spells read
- * as one (legendary artifacts, spells both blue and red) where the object keeps no alternatives.
- * Such an object is no want: it would name a narrower kind than the card does.
- */
-function joinedKinds(o: EffectObject): boolean {
-  return (
-    /\bspells,? (?:and|or) (?:\S+ )+?spells\b/i.test(o.text) &&
-    !o.alts?.length &&
-    (o.types?.length ?? 0) < 2 &&
-    !o.limits.some((l) => l.includes('|'))
-  );
-}
 
 /** The spells a "spend this mana only to cast ..." names, as yours; undefined for anything else. */
 function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
@@ -2043,7 +2054,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       .slice(k + 1)
       .some((x) => x.riders?.some((y) => y.kind === 'if-you-dont') && harmsOwner(x, cc.w));
   recs.forEach((r, k) => {
-    const count = countDraft(r, cc.g, env);
+    const count = countDraft(r, cc.g, env) ?? partyCount(countWords(r), cc);
     if (count) push(r, count, 'scales');
     else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".
@@ -2230,8 +2241,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       r.detail === 'less' &&
       o.kind === 'spell' &&
       o.whose === 'yours' &&
-      (o.types?.length || o.limits.length) &&
-      !joinedKinds(o)
+      (o.types?.length || o.limits.length || o.alts?.length)
     ) {
       push(r, { event: 'cast', object: o, who: 'you', threshold: 'each' }, 'scales');
       return;
@@ -2244,8 +2254,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       o.kind === 'spell' &&
       o.select === 'each' &&
       o.whose !== 'opponent' &&
-      (o.types?.length || o.limits.length) &&
-      !joinedKinds(o)
+      (o.types?.length || o.limits.length || o.alts?.length)
     ) {
       push(
         r,
@@ -2426,11 +2435,15 @@ function fits(want: EffectObject, thing: Thing): boolean {
           ? !want.types?.length || want.types.some((t) => types.includes(t))
           : types.includes(want.kind);
   if (!kindOk) return false;
-  // "A creature or Vehicle": one of the alternatives, with its own limits.
+  // "A creature or Vehicle": one of the alternatives, with its own limits. One named by the noun
+  // alone ("legendary spells and artifact spells") is any type.
+  const anyType = (t: string) => t === want.kind || t === 'card' || t === 'permanent';
   if (
     want.alts?.length &&
     !want.alts.some(
-      (a) => thing.types.includes(a.type) && a.limits.every((l) => limitHolds(l, thing)),
+      (a) =>
+        (anyType(a.type) || thing.types.includes(a.type)) &&
+        a.limits.every((l) => limitHolds(l, thing)),
     )
   )
     return false;

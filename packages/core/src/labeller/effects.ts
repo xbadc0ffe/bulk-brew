@@ -699,6 +699,11 @@ function readClauses(
   });
 }
 
+/** No amount, or one: an act a "twice" can repeat. */
+function once(a: Amount | undefined): boolean {
+  return !a || (a.value === 1 && Object.keys(a).length === 1);
+}
+
 /** A clause with its riders; `many` lets a rider's {rest} hold several clauses. */
 const ORDER_RIDERS = new Set(['any-order', 'random-order']);
 
@@ -798,13 +803,26 @@ function readRidered(
         // "Return it to the battlefield with a +1/+1 counter on it": the counters go on what the last clause moved.
         const counted =
           r.r.rider === 'with-counters' ? read.recs.filter(applies).at(-1) : undefined;
+        // "Proliferate twice", "copy it three times": the last clause's act, that many times. An
+        // act with an amount of its own ("incubate 2 twice") would need two, so is left unread.
+        const repeated = r.r.rider === 'times' ? read.recs.at(-1) : undefined;
+        const times =
+          (caps.find((x) => x.ph === 'amount')?.value as Amount | undefined) ??
+          (r.r.amount ? { value: r.r.amount } : undefined);
+        if (repeated && (!times || !once(repeated.amount))) continue;
         return {
           recs: read.recs.flatMap((d) =>
             counted
               ? d === counted
                 ? withCounters(c, d, r.r, caps, span)
                 : [d]
-              : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
+              : repeated
+                ? [
+                    d === repeated
+                      ? { ...applyRider(c, d, r.r, caps, span, trail), amount: times! }
+                      : d,
+                  ]
+                : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
           ),
           subject: read.subject,
         };
@@ -1028,7 +1046,10 @@ function build(
     else if (t.subject === 'source') base.source = (sub.value as EffectObject[])[0]!;
   } else if (t.subject === 'player') {
     // "Its controller may search ..., put it ..., then shuffle": after "may", a base-form verb keeps the subject.
-    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may || !!inh.plural);
+    // "Each opponent exiles a card ... and may play that card": "may" fits any subject.
+    const modal = /^may\b/i.test(c.s.slice(from, to));
+    const keep =
+      !!inh?.who && (thirdPerson(c.s.slice(from, to)) || modal || !!inh.may || !!inh.plural);
     base.who = keep ? inh!.who! : 'you';
     if (keep && inh!.whoOf) base.whoOf = inh!.whoOf;
     if (keep) whoCond = inh!.whoCond;
@@ -1043,6 +1064,9 @@ function build(
   if (v.may) base.optional = true;
   // "Its activated abilities can't be activated": the possessive names the object.
   if (t.object && !objects) objects = parseObjects(t.object, c.g);
+  // "Put its counters on target creature": the possessive names the second object.
+  const other = t.other ? parseObjects(t.other, c.g)?.[0] : undefined;
+  if (other) base.other = other;
   for (const cap of caps) {
     const val = cap.value;
     switch (cap.ph) {
@@ -1198,6 +1222,9 @@ function build(
       if (amount) d.amount = amount;
       else if (o) d.object = o;
       for (const r of recs) delete r.other;
+    } else if (a.object === 'source') {
+      // "Dealt to and dealt by that creature": what the damage is dealt by is the same object.
+      if (objs[0]) d.source = objs[0];
     } else if (objs[0]) d.object = objs[0];
     if (base.optional) d.optional = true;
     // "Enters with a +1/+1 counter on it and with haste": the keywords are the granted ones.
@@ -1543,6 +1570,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
       a.shape === 'spell' ? paragraph : undefined,
     );
     paragraph = a.shape === 'spell' ? { ability: ai, sentences } : undefined;
+    copySameGranted(sentences, g);
     attachNotes(sentences, g);
     // "If damage would be dealt to ~, prevent that damage. Remove a +1/+1 counter
     // from ~.": in a static ability, a one-shot sentence after a replacement is
@@ -1654,6 +1682,8 @@ function giveTokenAbility(r: EffectRecord, g: Grammar, names: RegExp[], selfNoun
   r.granted = [{ ...given, token: e.token }];
 }
 
+const OWN_SUBJECT = /^((?:an?|each|target) (?:opponent|player)) (\w+?)s\b/;
+
 /**
  * The words a table keyword stands for with its parameter filled in, or undefined when the
  * parameter does not fit them.
@@ -1673,16 +1703,24 @@ function keywordWords(
   if (e.param === 'number-cost' && !numberCost) return undefined;
   // "Recover—Pay half your life, rounded up": a cost written as an act is that act, not
   // something to pay.
-  const act =
-    e.param === 'cost' && /^[A-Z]/.test(parameter)
+  const said =
+    e.param === 'cost' && /^[a-z]/i.test(parameter)
       ? parameter.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())
       : undefined;
+  // "An opponent gains 1 life" is still your price: "you have an opponent gain 1 life".
+  const act = said?.replace(OWN_SUBJECT, (_m, who: string, verb: string) => `have ${who} ${verb}`);
+  // "Each creature card in your graveyard has scavenge. The scavenge cost is equal to its mana
+  // cost.": a granted keyword with no cost of its own is the rest of its cost; a cost rule says the
+  // mana.
+  const bare = e.param === 'cost' && parameter === '';
   const fill = (t: string): string =>
     e.param === 'number-cost'
       ? t.replace(/\{param\}/g, numberCost![1]!).replace(/\{cost\}/g, numberCost![2]!)
       : (act ? t.replace(/\bpay \{param\}/g, act) : t).replace(/\{param\}/g, number ?? parameter);
   const words = (!creature && e.noncreature) || e.text!;
-  return (typeof words === 'string' ? [words] : words).map(fill);
+  return (typeof words === 'string' ? [words] : words)
+    .map((t) => (bare ? t.replace(/^\{param\}, /, '') : t))
+    .map(fill);
 }
 
 /**
@@ -1699,10 +1737,13 @@ function giveKeywordAbilities(
   if (r.verb !== 'grant-keyword' || !r.keywords?.length) return;
   for (const kw of r.keywords) {
     const e = g.keywordAbilities.find(
-      (k) => k.text !== undefined && (kw === k.keyword || kw.startsWith(`${k.keyword} `)),
+      (k) =>
+        k.text !== undefined &&
+        (kw === k.keyword || kw.startsWith(`${k.keyword} `) || kw.startsWith(`${k.keyword}—`)),
     );
     if (!e) continue;
-    const texts = keywordWords(e, kw.slice(e.keyword.length).trim(), true);
+    // "Cumulative upkeep—pay 1 life": the parameter after the dash.
+    const texts = keywordWords(e, kw.slice(e.keyword.length).replace(/^[\s—]+/, ''), true);
     for (const t of texts ?? []) {
       const words = `"${normalizeText(t, names, selfNoun).text}"`;
       const gd = readQuote({ g, s: words, memo: new Map(), depth: 1 }, 0, words.length);
@@ -1814,6 +1855,16 @@ function keywordAbilities(
     }
   }
   return out.length ? { keywordAbilities: out } : {};
+}
+
+/** A granted ability's "it deals 2 damage instead" refers back inside it (Sorcerer's Wand). */
+function copySameGranted(sentences: SentenceEffects[], g: Grammar): void {
+  for (const s of sentences)
+    for (const r of s.effects)
+      for (const q of r.granted ?? []) {
+        q.sentences = copySame(q.sentences, g);
+        copySameGranted(q.sentences, g);
+      }
 }
 
 /**

@@ -81,6 +81,21 @@ export const verbOf = (r: EffectRecord): string => r.verb;
 export const objectOf = (r: EffectRecord): EffectObject | undefined => r.object;
 export const sourceOf = (r: EffectRecord): EffectObject | undefined => r.source;
 export const otherOf = (r: EffectRecord): EffectObject | undefined => r.other;
+/**
+ * The "dealt by" half of "prevent all combat damage that would be dealt to and dealt by that
+ * creature": `recs` holds the "dealt to" half, the same words with the source as its object.
+ */
+export const mutualPrevention = (r: EffectRecord, recs: EffectRecord[]): boolean =>
+  r.verb === 'prevent-damage' &&
+  !r.object &&
+  !!r.source &&
+  recs.some(
+    (x) =>
+      x !== r &&
+      x.verb === 'prevent-damage' &&
+      x.text === r.text &&
+      x.object?.text === r.source!.text,
+  );
 export const whoOf = (r: EffectRecord): string | undefined => r.who;
 export const amountOf = (r: EffectRecord): Amount | undefined => r.amount;
 export const durationOf = (r: EffectRecord): string | undefined => r.duration?.kind;
@@ -200,8 +215,12 @@ export function resolvedObject(o: EffectObject, earlier: EffectObject[]): Effect
       (a.types ?? []).some((t) => objectTypes(o).includes(t));
     if (!fits) continue;
     const { count: _c, upTo: _u, ...one } = a;
+    // "You may cast it. If that spell would be put into a graveyard, exile it instead": the card
+    // cast is a spell now, wherever it was cast from (Dire Fleet Daredevil).
+    const cast = o.kind === 'spell' && /^card-in-/.test(a.kind) ? { kind: 'spell' } : {};
     return {
       ...(singular(o.text) ? one : a),
+      ...cast,
       ...(a.whose === 'any' && o.whose !== 'any' ? { whose: o.whose } : {}),
       limits: [...new Set([...a.limits, ...o.limits])],
       text: o.text,

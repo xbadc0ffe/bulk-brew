@@ -1007,10 +1007,11 @@
             "whose": ["any", "opponent"],
             "select": ["target", "attached"]
           },
+          "test": ["oneWay"],
           "set": {
             "kind": "prevent"
           },
-          "note": "\"Prevent all damage that would be dealt by enchanted creature\".",
+          "note": "\"Prevent all damage that would be dealt by enchanted creature\"; not when the damage dealt to it is prevented too (Gaseous Form keeps it safe).",
           "noObject": true
         }
       ],
@@ -1873,7 +1874,10 @@
             "side": "both",
             "scope": "all"
           },
-          "note": "A fog (\"prevent all combat damage\") keeps every creature safe.",
+          "notSource": {
+            "select": ["target", "chosen", "attached", "self"]
+          },
+          "note": "A fog (\"prevent all combat damage\") keeps every creature safe; one creature's damage prevented (\"that target creature would deal\") is no fog.",
           "detail": ["combat"]
         },
         {

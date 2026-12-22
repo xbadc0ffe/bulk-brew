@@ -583,6 +583,20 @@ describe('the stack, hands, and libraries', () => {
     expectLabel('Red Elemental Blast', { label: 'counterspell', ability: 1, limits: ['color:U'] });
   });
 
+  // "Creature or legendary spell", "triggered ability or colorless spell": the last noun's words
+  // are its own, so neither is a legendary creature or a colorless ability.
+  it('what a counter of two kinds can counter', () => {
+    const one = (name: string) => labelsOf(name).find((l) => l.label === 'counterspell')!;
+    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([['spell'], []]);
+    expect([one('Consign to Memory').object, one('Consign to Memory').limits]).toEqual([
+      ['ability', 'spell'],
+      [],
+    ]);
+    // "A Swamp, Mountain, black permanent, or red permanent" is no black and red Mountain.
+    const tap = labelsOf('Royal Decree').find((l) => l.label === 'tempo')!;
+    expect([tap.object, tap.limits]).toEqual([['permanent'], []]);
+  });
+
   it("discard of an opponent's hand", () => {
     expectLabel('Mind Rot', { label: 'discard', side: 'opponents', amount: 2 });
     expectLabel('Thoughtseize', { label: 'discard', side: 'opponents' });
@@ -652,6 +666,8 @@ describe('creatures and combat', () => {
       speed: 'sorcery',
     });
     expectLabel('Big Score', { label: 'token-maker', kind: 'noncreature' });
+    // The first tokens each turn become copies of a creature: copy tokens, on that condition.
+    expectLabel('Esix, Fractal Bloom', { label: 'token-maker', kind: 'copy', ability: 1 });
   });
 
   it('pump: temporary or lasting, one or the team', () => {
@@ -1904,6 +1920,17 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
     // Damage to and by it: a shield on your own creature.
     expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectNo('Gaseous Form', 'lockdown');
+  });
+
+  it("reads damage prevented to and by an attacker as tempo, and one creature's as no fog", () => {
+    // "Untap target attacking creature. Prevent all combat damage that would be dealt to and
+    // dealt by that creature this turn."
+    expectLabel('Maze of Ith', { label: 'tempo', kind: 'prevent', side: 'opponents' });
+    // "Prevent all combat damage target creature would deal this turn": not every creature safe.
+    expect(
+      labelsOf('Azorius Ploy').some((l) => l.label === 'protection' && l.scope === 'all'),
+    ).toBe(false);
   });
 
   it('reads a Saga chapter that prevents the damage of a creature while the Saga stays as tempo', () => {
@@ -3074,6 +3101,39 @@ describe('the label misreads still open', () => {
       keyword: 'cumulative upkeep',
       condition: /unless/,
     });
+  });
+
+  it('reads a granted cumulative upkeep paid in another way as theirs too', () => {
+    // "Enchanted creature has 'Cumulative upkeep—Pay 1 life.'"
+    expectLabel('Decomposition', {
+      label: 'edict',
+      side: 'opponents',
+      keyword: 'cumulative upkeep',
+      condition: /unless you pay 1 life/,
+    });
+    // "Cumulative upkeep—Sacrifice a land.": the land is the price that keeps it, an outlet as
+    // Bog Elemental's.
+    expectLabel('Polar Kraken', { label: 'sacrifice-outlet', object: ['land'] });
+  });
+
+  it('reads an Aura that destroys what blocks its creature as a help', () => {
+    // "Enchanted creature gets +1/-1. Sacrifice this Aura: Destroy all non-Wall creatures
+    // blocking enchanted creature.": the Aura fights for its creature.
+    expectLabel('Coils of the Medusa', { label: 'pump', kind: 'stats' });
+    expectNo('Coils of the Medusa', 'removal');
+    // '"{1}: This creature deals 1 damage to target creature that's blocking it."'
+    expectLabel('Arc Spitter', { label: 'removal', kind: 'burn', limits: ['in-combat-with-self'] });
+    // "defending player sacrifices a creature of their choice that's blocking it."
+    expectLabel('Labyrinth Raptor', { label: 'edict' });
+  });
+
+  it('reads a spell cast from a graveyard and exiled instead as no graveyard hate', () => {
+    // "exile target instant or sorcery card from an opponent's graveyard. You may cast it this
+    // turn, ... If that spell would be put into a graveyard, exile it instead.": the exile from
+    // the graveyard is hate; the spell exiled instead of going to a graveyard is not.
+    const hate = labelsOf('Dire Fleet Daredevil').filter((l) => l.label === 'graveyard-hate');
+    expect(hate.length).toBe(1);
+    expect(hate[0]!.condition).toBeUndefined();
   });
 
   it('reads an exile from your own graveyard as no graveyard hate', () => {

@@ -45,6 +45,7 @@ import {
   objectCount,
   objectKind,
   objectLimits,
+  mutualPrevention,
   objectOf,
   objectRef,
   objectSelect,
@@ -1688,6 +1689,8 @@ const COLOR_CONDITION =
 
 /** Verbs whose object is an opponent's even after a help: a steal, a goad. */
 const AIMED_AT_THEIRS = new Set(['gain-control', 'goad']);
+/** What an Aura does to the creatures its creature fights: it fights for that creature. */
+const COMBAT_REMOVAL = new Set(['destroy', 'exile', 'damage', 'bounce', 'tuck']);
 
 /** Two objects a reference could join: the same kind, or one says no kind ("it", "that permanent"). */
 const GENERIC_KINDS = new Set(['object', 'card', 'permanent']);
@@ -2715,6 +2718,12 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * shield for a player ("would deal damage to you") is none.
    */
   fogLike: (i) => !i.object && !conditionEvents(i.rec).some((e) => e.object),
+  /** Not the "dealt by" half of damage prevented both to and by one object (Gaseous Form). */
+  oneWay: (i, _c, env) =>
+    !mutualPrevention(
+      i.rec,
+      env.list.map((x) => x.rec),
+    ),
   /**
    * Not the damage a replacement changes: in "the next time a source would deal damage to you,
    * instead that source deals that much damage to you" the source's damage is the event's own
@@ -3629,6 +3638,15 @@ function attachedWhose(
         // whatever it gives besides (Temporal Isolation's shadow).
         if (aura && preventsItsDamage(r, a)) return 'theirs';
         const o = objectOf(r);
+        // "Destroy all non-Wall creatures blocking enchanted creature": the Aura fights for it.
+        if (
+          aura &&
+          o &&
+          COMBAT_REMOVAL.has(v) &&
+          objectLimits(o).includes('in-combat-with-self') &&
+          objectSelect(o) !== 'attached'
+        )
+          help = true;
         if (!o || objectSelect(o) !== 'attached') continue;
         if (v === 'gain-control') return 'stolen';
         if (AIMED_AT_THEIRS.has(v)) return 'theirs';
@@ -3718,6 +3736,8 @@ function takesAway(r: EffectRecord, a: AbilityEffects): boolean {
  */
 function preventsItsDamage(r: EffectRecord, a: AbilityEffects): boolean {
   const src = sourceOf(r);
+  // "Dealt to and dealt by enchanted creature" keeps it safe too: a shield (Gaseous Form).
+  if (sentencesOf(a).some((s) => mutualPrevention(r, recordsIn(s)))) return false;
   return (
     verbOf(r) === 'prevent-damage' &&
     shapeOf(a) === 'static' &&

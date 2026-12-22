@@ -384,8 +384,8 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
   }
   const o = quantified(t, g, zone) ?? either(t, g, zone);
-  // "A Hero or noncreature spell": a subtype and a negated type joined by "or" read as one
-  // creature that is no creature; such words are left unread.
+  // An object of a type that its own limits rule out (a creature that is no creature) is a
+  // misread joining of alternatives; such words are left unread.
   if (o && !o.alts && o.types?.some((x) => o.limits.includes(`not-type:${x}`))) return undefined;
   return o && attachedOne(o, g) ? attached(o) : o;
 }
@@ -706,15 +706,25 @@ function assemble(t: string, ws: Word[], o: Framing, g: Grammar): EffectObject |
   else if (lastHead.cls === 'noun' && heads.length === 1 && lastHead.kind !== 'player')
     category = heads.pop();
   // "A basic land card or Gate card": the category said again in an earlier alternative.
-  const repeated = category
-    ? heads.filter((h) => h.cls === 'noun' && h.value === category.value)
-    : [];
+  // "Legendary spells and artifact spells": a repeated noun with no other head beside it is an
+  // alternative of its own, any spell that is legendary.
+  // With no other head at all ("red spells and white spells"), the colors say it alone.
+  const alone = (h: Word) => !heads.some((x) => x !== h && segOf.get(x) === segOf.get(h));
+  const again = (h: Word) => h.cls === 'noun' && h.value === category?.value;
+  const typed = heads.some((h) => !again(h));
+  const repeated = category ? heads.filter((h) => again(h) && (!typed || !alone(h))) : [];
   if (repeated.length) heads = heads.filter((h) => !repeated.includes(h));
   const alts: Word[][] = [];
   for (const h of heads) {
     const prev = alts[alts.length - 1];
     if (!prev || segOf.get(h) !== segOf.get(prev[0]!)) alts.push([h]);
     else prev.push(h);
+  }
+  // "Artifact spells and colorless spells", "Spider spells and noncreature spells": the trailing
+  // noun alone after a separator, past other heads, closes an alternative of its own.
+  if (category && heads.length && alone(category)) {
+    const last = heads[heads.length - 1]!;
+    if (segOf.get(category)! > segOf.get(last)!) alts.push([category]);
   }
   if (alts.length > 1) {
     const own = alternatives(ws, alts, segOf, [category, ...repeated], g);
@@ -792,13 +802,25 @@ function alternatives(
   const firstHead = ws.indexOf(alts[0]![0]!);
   const bare = alts.slice(1).every((a, i) => groups[i + 1]!.length === a.length && a.length === 1);
   const noCategory = !skip.slice(1).some(Boolean);
-  const prefix = bare && noCategory ? groups[0]!.filter((w) => ws.indexOf(w) < firstHead) : [];
+  // "Legendary spells and artifact spells": the first alternative has its own noun, so the words
+  // before it are its own.
+  const head0 = alts[0]![alts[0]!.length - 1]!;
+  const closed = head0.cls === 'noun' && head0.value === skip[0]?.value;
+  const prefix =
+    bare && noCategory && !closed ? groups[0]!.filter((w) => ws.indexOf(w) < firstHead) : [];
   const shared = wordLimits(prefix, undefined, g);
   const own = alts.map((a, i) => {
     const words = groups[i]!.filter((w) => !prefix.includes(w));
     return wordLimits(words, a[a.length - 1]!, g);
   });
-  const common = own[0]!.limits.filter((l) => own.every((x) => x.limits.includes(l)));
+  // "Target spell or nonland permanent": a spell is never a land, so "nonland" holds of both.
+  const meets = (l: string, i: number) =>
+    own[i]!.limits.includes(l) ||
+    (l === 'not-type:land' &&
+      ['spell', 'instant', 'sorcery'].includes(typeOf(alts[i]!.at(-1)!, g)));
+  const common = [...new Set(own.flatMap((x) => x.limits))].filter((l) =>
+    own.every((_, i) => meets(l, i)),
+  );
   // "Target opponent or planeswalker": the side is the opponent's alone, not the planeswalker's.
   const side = (x: { whose?: Whose }) => x.whose ?? 'any';
   const split = !shared.whose && own.some((x) => side(x) !== side(own[0]!));
@@ -866,6 +888,9 @@ function finish(
       kind = cardTypes.length === 1 ? cardTypes[0]! : 'permanent';
     } else kind = ck;
     if (cardTypes.length && !(ck === 'token' && cardTypes.length === 1)) typeList = cardTypes;
+    // An alternative that is the noun itself ("legendary spells and artifact spells") is any type.
+    if (alts.length > 1 && types.includes(ck))
+      typeList = types.some((x) => x !== ck && !g.cardTypes.has(x)) ? types : undefined;
     // "Target spell or nonland permanent": a spell too, as "target spell or permanent" says.
     if (ck === 'permanent' && types.includes('spell'))
       typeList = ['spell', ...(cardTypes.length ? cardTypes : ['permanent'])];
@@ -955,9 +980,8 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   // shares the first's, and its controller qualifier is the whole list's.
   const last = parts[parts.length - 1]!;
   const shared = DETERMINED.test(last) ? undefined : CONTROLLED.exec(last)?.[0];
-  // "Target creature card and all other cards with the same name from your graveyard", "Spider
-  // spells and noncreature spells from the top of your library": the last item's zone is also
-  // that of an earlier card or spell with none of its own.
+  // "Target creature card and all other cards with the same name from your graveyard": the last
+  // item's zone is also that of an earlier card or spell with none of its own.
   const where = ZONED.exec(last)?.[0];
   const out: EffectObject[] = [];
   for (const [i, p] of parts.entries()) {
@@ -1306,11 +1330,17 @@ export function parseTokens(
 }
 
 /** What something becomes: "a 3/3 Elemental creature with haste", "an artifact creature", "a Zombie". */
+const CHOSEN_TYPE =
+  /^(?:the (?:creature |basic land )?type of (?:your|their|its controller's) choice|the chosen (?:creature |basic land )?type|that (?:creature |basic land )?type)$/i;
+
 export function parseBecome(
   t: string,
   g: Grammar,
   quote: (from: number, to: number) => boolean,
 ): Omit<TokenSpec, 'count'> | undefined {
+  // "The creature type of your choice", "the chosen type", "that type": one subtype, chosen as it
+  // resolves, as "the color of your choice" is the color `chosen`.
+  if (CHOSEN_TYPE.test(t)) return { types: [], subtypes: ['chosen'], text: t };
   const am = /^(?:an? )/.exec(t);
   const body = am ? t.slice(am[0].length) : t;
   const w = tokenWords(body, g, 'type');
@@ -1331,10 +1361,10 @@ export function parseBecome(
   return spec;
 }
 
-/** A color phrase: "blue", "black and red", "colorless", "the color of your choice". */
+/** A color phrase: "blue", "black and red", "colorless", "the color of your choice", "the chosen color". */
 export function parseColors(t: string, g: Grammar): string[] | undefined {
   if (
-    /^(?:the color|the color or colors|a color|one or more colors|all colors) of (?:your|their|its controller's) choice$/i.test(
+    /^(?:the color|the color or colors|a color|one or more colors|all colors) of (?:your|their|its controller's) choice$|^the chosen color$/i.test(
       t,
     )
   )

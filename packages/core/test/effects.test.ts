@@ -546,7 +546,7 @@ const EXPECTED: Record<string, string[]> = {
   // damage, "this combat", "during your turn", and damage that can't be prevented.
   'Wall of Vapor': ['prevent-damage o=self/self/yours src=creature/each dur=while'],
   'Goblin Snowman': [
-    'prevent-damage o=self/self/yours dur=end-of-turn d=combat',
+    'prevent-damage o=self/self/yours dur=end-of-turn d=combat + prevent-damage src=self/self dur=end-of-turn d=combat',
     'damage o=creature/target/any src=self/self n=1',
   ],
   'Prismatic Strands': ['prevent-damage src=source/each dur=end-of-turn d=all'],
@@ -634,8 +634,38 @@ const EXPECTED: Record<string, string[]> = {
   // A list's last zone ("from the top of your library") is also the earlier spells'.
   'Madame Web, Clairvoyant': [
     'look o=card-in-library/each/yours who=you opt',
-    'play-from-zone o=spell/each/yours who=you + play-from-zone o=spell/each/yours who=you',
+    'play-from-zone o=spell/each/yours who=you',
     'mill who=you n=1 opt',
+  ],
+  // "Twice", "X times": the act that many times, as its amount.
+  'Full Flowering': ['create-token who=you n=X tok=1x d=populate'],
+  'Contagion Engine': [
+    'put-counters o=creature/each/any who=you n=1 c=-1/-1',
+    'proliferate who=you n=2',
+  ],
+  'Jadelight Spelunker': ['explore o=self/self/yours n=X'],
+  'Increasing Vengeance': [
+    'copy o=spell/target/yours',
+    'copy o=spell/referenced/yours n=2',
+    'note:new-targets',
+  ],
+  'Echo Mage': [
+    'copy o=spell/target/any',
+    'note:new-targets',
+    'copy o=spell/target/any n=2',
+    'note:new-targets',
+  ],
+  // A replacement the first time an event happens each turn.
+  'Esix, Fractal Bloom': [
+    'choose o=creature/chosen/any who=you opt + create-token who=you n=text tok=textx opt',
+  ],
+  'Mirrormind Crown': ['create-token who=you n=text tok=textx opt'],
+  // An act with an amount of its own done twice would need two amounts: unread.
+  'Glissa, Herald of Predation': [
+    'note:choose-modes',
+    'UNREAD',
+    'transform o=artifact/each/yours',
+    'grant-keyword o=creature/each/yours kw=first strike,deathtouch dur=end-of-turn',
   ],
   // A triggered ability that triggers an additional time: double, detail triggers.
   Panharmonicon: ['double o=permanent/chosen/yours d=triggers'],
@@ -755,7 +785,9 @@ const EXPECTED: Record<string, string[]> = {
     'tap o=creature/referenced/yours',
     'freeze o=creature/referenced/yours dur=next-untap',
   ],
-  'Heart of Light': ['prevent-damage o=creature/attached/any dur=while d=all'],
+  'Heart of Light': [
+    'prevent-damage o=creature/attached/any dur=while d=all + prevent-damage src=creature/attached dur=while d=all',
+  ],
   'Healing Grace': [
     'prevent-damage o=any/target/any src=source/chosen n=3 dur=end-of-turn',
     'gain-life who=you n=3',
@@ -1037,6 +1069,51 @@ const PHRASES: Record<
   },
   'each of up to two other target creatures': { kind: 'creature', limits: ['another'] },
   'a spell from among cards exiled with ~': { kind: 'spell', limits: ['exiled-with-self'] },
+  // Each noun said again is an alternative of its own (Gandalf the White, Liberator): an
+  // alternative that is the noun alone is any type of it.
+  'legendary spells and artifact spells': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'spell', limits: ['supertype:legendary'] },
+      { type: 'artifact', limits: [] },
+    ],
+  },
+  'artifact spells and colorless spells': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'artifact', limits: [] },
+      { type: 'spell', limits: ['color:C'] },
+    ],
+  },
+  // Colors alone, each with its noun, are either color (the Familiars).
+  'blue spells and red spells': { kind: 'spell', limits: ['color:U|R'] },
+  // The last noun's own words are its own (Icy Reception, Royal Decree).
+  'target creature or legendary spell': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'creature', limits: [] },
+      { type: 'spell', limits: ['supertype:legendary'] },
+    ],
+  },
+  'a Swamp, Mountain, black permanent, or red permanent': {
+    kind: 'permanent',
+    limits: [],
+    alts: [
+      { type: 'land', limits: ['subtype:Swamp'] },
+      { type: 'land', limits: ['subtype:Mountain'] },
+      { type: 'permanent', limits: ['color:B'] },
+      { type: 'permanent', limits: ['color:R'] },
+    ],
+  },
+  // A spell is never a land, so "nonland" is said of both.
+  'target spell or nonland permanent': {
+    kind: 'permanent',
+    types: ['spell', 'permanent'],
+    limits: ['not-type:land'],
+  },
   // A name runs over a comma to a capitalized word.
   'a card named Ajani, Valiant Protector': {
     kind: 'card',
@@ -1068,9 +1145,12 @@ describe('object phrases', () => {
         ...want,
       });
     });
-  // Read as one object, these would be a creature that is no creature.
-  it('leaves "a Hero or noncreature spell" unread', () => {
-    expect(parseObject('a Hero or noncreature spell', GRAMMAR)).toBeUndefined();
+  // Not one creature that is no creature: a Hero spell, or a spell that is no creature.
+  it('reads "a Hero or noncreature spell" as two alternatives', () => {
+    expect(parseObject('a Hero or noncreature spell', GRAMMAR)?.alts).toEqual([
+      { type: 'creature', limits: ['subtype:Hero'] },
+      { type: 'spell', limits: ['not-type:creature'] },
+    ]);
   });
 });
 
@@ -1209,6 +1289,23 @@ describe('prevention and combat words', () => {
     expect(cardEffects(card, GRAMMAR).abilities[0]!.sentences[1]!.effects).toEqual([]);
   });
 
+  // "The first time you would create one or more tokens each turn, ... instead": a replacement
+  // on that event, once a turn.
+  it('reads "the first time ... would" as a replacement once a turn', () => {
+    const esix = records('Esix, Fractal Bloom');
+    expect(esix.map((r) => r.verb)).toEqual(['choose', 'create-token']);
+    expect(esix[1]!.riders?.map((r) => r.kind)).toEqual(['instead', 'first-time']);
+    expect(esix[1]!.conditions?.map((c) => [c.kind, c.event?.event])).toEqual([
+      ['if', 'create-token'],
+    ]);
+    // The "as long as" no longer runs over the replacement's own words.
+    const crown = records('Mirrormind Crown')[0]!;
+    expect(crown.conditions?.map((c) => [c.kind, c.text])).toEqual([
+      ['if', 'you would create one or more tokens each turn'],
+      ['as-long-as', 'this Equipment is attached to a creature'],
+    ]);
+  });
+
   it('reads "this combat" as a duration and a trailing "during your turn" as a condition', () => {
     expect(records('Flummoxed Cyclops')[0]!.duration).toEqual({ kind: 'combat' });
     const [cost] = records('Mental Modulation');
@@ -1253,12 +1350,20 @@ describe("a clone's exception", () => {
   });
 });
 
-describe('a zone at the end of a list', () => {
-  it('is also the zone of the spells before it', () => {
+describe('a zone at the end of spells joined by "and"', () => {
+  it('is the zone of each alternative', () => {
     const plays = read('Madame Web, Clairvoyant')
       .abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects))
       .filter((r) => r.verb === 'play-from-zone');
-    expect(plays.map((r) => r.object!.limits.includes('top'))).toEqual([true, true]);
+    expect(plays.map((r) => [r.object!.limits, r.object!.alts])).toEqual([
+      [
+        ['top'],
+        [
+          { type: 'creature', limits: ['subtype:Spider'] },
+          { type: 'spell', limits: ['not-type:creature'] },
+        ],
+      ],
+    ]);
   });
 });
 
@@ -1643,7 +1748,7 @@ describe('keyword lines', () => {
       .keywordAbilities!;
     expect(dies!.trigger!.text).toBe('~ dies');
     expect(dies!.sentences.map(sentence)).toEqual([
-      'move-counters o=creature/target/any who=you c=+1/+1 opt',
+      'move-counters o=creature/target/any other=self/self/yours who=you c=+1/+1 opt',
     ]);
   });
 
@@ -1824,9 +1929,13 @@ describe('labeller grammar', () => {
     broken.templates.push({ verb: 'draw', re: 'draw {amount}|draws {amount} cards' });
     broken.templates.push({ verb: 'draw', re: '{object}{amount}' });
     broken.templates.push({ verb: 'tap', re: 'tap {object}', object: 'it' });
+    broken.templates.push({ verb: 'move-counters', re: 'move {object2} to {object}', other: 'it' });
+    broken.riders.trail.push({ re: '{rest} thrice', rider: 'times', amount: 0.5 });
     const problems = checkLabeller(broken, NEEDS);
+    expect(problems.some((p) => p.includes('"amount" must be a whole number'))).toBe(true);
     expect(problems.some((p) => p.includes('no-such-verb'))).toBe(true);
     expect(problems.some((p) => p.includes('"object" is a phrase'))).toBe(true);
+    expect(problems.some((p) => p.includes('"other" is a phrase'))).toBe(true);
     expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
     expect(problems.some((p) => p.includes('need words between'))).toBe(true);
     expect(checkLabeller({ version: 1 })).not.toEqual([]);
@@ -1931,5 +2040,160 @@ describe('keywords from the table and the ways of milling: records', () => {
   it('reads rad counters as counters a player gets', () => {
     // "When this creature dies, each opponent gets a number of rad counters equal to its power."
     expect(lines('Feral Ghoul').at(-1)).toBe('put-counters who=each-opponent n=text c=rad');
+  });
+});
+
+describe('reader gaps: back references, possessives, and keyword actions', () => {
+  const all = (name: string) => {
+    const e = cardEffects(LABEL_CARD[name]!, GRAMMAR);
+    return e.abilities.flatMap((a) => [
+      ...a.sentences,
+      ...(a.keywordAbilities ?? []).flatMap((k) => k.sentences),
+    ]);
+  };
+  const recs = (name: string) => all(name).flatMap((s) => s.effects);
+
+  it('reads "the first creature" as what the trigger named first', () => {
+    // "Whenever enchanted creature blocks or becomes blocked by a creature with toughness 3 or
+    // less, ... put a +1/+1 counter on the first creature."
+    const put = recs('Infinite Authority').find((r) => r.verb === 'put-counters')!;
+    expect(put.object).toMatchObject({ kind: 'creature', select: 'referenced', limits: [] });
+    expect(put.object!.ref?.rule).toBe('trigger');
+    // "If you do, the first creature assigns no combat damage this turn.": enchanted creature.
+    const no = recs('Laccolith Rig').find((r) => r.verb === 'restrict')!;
+    expect(no.object!.ref?.rule).toBe('trigger');
+  });
+
+  it('names where moved counters come from by the possessive, as it last existed', () => {
+    // Modular: "When it dies, you may put its +1/+1 counters on target artifact creature."
+    const mod = recs('Arcbound Worker').find((r) => r.verb === 'move-counters')!;
+    expect(mod.other).toMatchObject({ kind: 'self', select: 'self' });
+    expect(mod.object).toMatchObject({ kind: 'creature', select: 'target' });
+    // "When this creature leaves the battlefield, put its counters on target creature you control."
+    expect(recs('Broodguard Elite').find((r) => r.verb === 'move-counters')!.other).toMatchObject({
+      kind: 'self',
+    });
+    // "Whenever another creature you control dies, if it had counters on it, put its counters on
+    // this creature.": the creature that died, onto the card.
+    const wasp = recs('Buzzard-Wasp Colony').find((r) => r.verb === 'move-counters')!;
+    expect(wasp.other).toMatchObject({ kind: 'creature', select: 'referenced', whose: 'yours' });
+    expect(wasp.object).toMatchObject({ kind: 'self' });
+  });
+
+  it('reads a type or color of your choice as what the permanent becomes', () => {
+    // "{1}: This creature becomes the creature type of your choice until end of turn."
+    const mist = recs('Mistform Dreamer').find((r) => r.verb === 'become-type')!;
+    expect(mist.becomes).toMatchObject({ types: [], subtypes: ['chosen'] });
+    // "{T}: Target land becomes the basic land type of your choice until end of turn."
+    expect(recs('Dream Thrush').find((r) => r.verb === 'become-type')!.becomes).toMatchObject({
+      types: [],
+      subtypes: ['chosen'],
+    });
+    // "This creature is the chosen type in addition to its other types."
+    const mimic = recs('Metallic Mimic').find((r) => r.verb === 'become-type')!;
+    expect(mimic.becomes?.subtypes).toEqual(['chosen']);
+    expect(mimic.detail).toBe('add-types');
+    // "This creature is the chosen color.": the color chosen, as "the color of your choice".
+    expect(recs('Alloy Golem').find((r) => r.verb === 'become-type')!.colors).toEqual(['chosen']);
+  });
+
+  it("reads echo's and cumulative upkeep's price as the act that keeps the card", () => {
+    const unless = (name: string) =>
+      recs(name).find((r) => r.verb === 'sacrifice' && r.keyword)!.conditions![0]!;
+    // "Echo {1}{G}": sacrifice it unless you pay {1}{G}.
+    expect(unless('Acridian').action).toMatchObject({ verb: 'pay', who: 'you' });
+    expect(unless('Acridian').action!.mana?.symbols).toEqual(['{1}{G}']);
+    // "Cumulative upkeep—Put a -1/-1 counter on this creature."
+    expect(unless('Aboroth').action).toMatchObject({ verb: 'put-counters', who: 'you' });
+    // "Cumulative upkeep—Sacrifice a land."
+    expect(unless('Polar Kraken').action).toMatchObject({ verb: 'sacrifice', who: 'you' });
+    // "Cumulative upkeep—An opponent gains 1 life.": still your price.
+    expect(unless('Wall of Shards').text).toBe(
+      'you have an opponent gain 1 life for each age counter on it',
+    );
+  });
+
+  it('reads restricted mana and a spell paid for only one way', () => {
+    // "{T}: Add {U}. Spend this mana only to cast an enchantment spell, unlock a door, or turn a
+    // permanent face up.": the restriction rides on the mana.
+    const peeper = all('Creeping Peeper');
+    expect(peeper.every((s) => s.unread === undefined)).toBe(true);
+    expect(recs('Creeping Peeper')[0]!.riders?.map((x) => x.kind)).toEqual(['spend-only']);
+    // "Spend only mana produced by basic lands to cast this spell.": a rule of its cost.
+    expect(all('Imperiosaur').map((s) => s.notes?.map((n) => n.kind))).toEqual([['cost-rule']]);
+    // "Spend only colored mana on X. No more than one mana of each color may be spent this way."
+    expect(all('Emblazoned Golem').flatMap((s) => s.notes?.map((n) => n.kind) ?? [])).toEqual([
+      'cost-rule',
+      'cost-rule',
+    ]);
+    // "You may cast it this turn, and mana of any type can be spent to cast that spell."
+    const daredevil = recs('Dire Fleet Daredevil');
+    expect(daredevil.find((r) => r.detail === 'any-mana')).toMatchObject({ verb: 'restrict' });
+    // "Mana of any type can be spent to cast a spell this way."
+    expect(recs('Gonti, Night Minister').some((r) => r.detail === 'any-mana')).toBe(true);
+  });
+
+  it('follows a card you cast to your side, and a card not cast stays where it was', () => {
+    // "Exile ... from target opponent's library. You may cast that card ... If you cast a
+    // creature spell this way, it gains haste": the spell is yours.
+    const haste = recs('Strago and Relm').find((r) => r.verb === 'grant-keyword');
+    expect(haste?.object).toMatchObject({ select: 'referenced', whose: 'yours' });
+    // "if you haven't cast the card, return it to its owner's hand": the card still in exile.
+    const back = recs('Psychic Theft').find((r) => r.verb === 'put-into-hand');
+    expect(back?.object?.whose).toBe('any');
+    // "If you don't cast it this way, you may cast it this turn": the opponent's card.
+    const later = recs('Rashmi and Ragavan').find((r) => r.verb === 'play-from-zone');
+    expect(later?.object?.whose).toBe('opponent');
+    // "each opponent exiles a card from their hand and may play that card": "may" keeps the subject.
+    const play = recs('Lightstall Inquisitor').find((r) => r.verb === 'play-from-zone');
+    expect(play?.who).toBe('each-opponent');
+  });
+
+  it('reads "the same" and a bare granted keyword inside a granted ability', () => {
+    // 'Equipped creature has "{T}: This creature deals 1 damage to target player or
+    // planeswalker. If this creature is a Wizard, it deals 2 damage instead."'
+    const wand = recs("Sorcerer's Wand")[0]!.granted![0]!.sentences.flatMap((s) => s.effects);
+    expect(wand.map((r) => `${r.verb} ${r.amount?.value}`)).toEqual(['damage 1', 'damage 2']);
+    // "Each creature card in your graveyard has scavenge. The scavenge cost is equal to its mana
+    // cost.": the ability is the keyword's, its mana said by the cost rule.
+    const scavenge = recs('Varolz, the Scar-Striped')[0]!.granted?.[0];
+    expect(scavenge?.shape).toBe('activated');
+    expect(scavenge?.cost?.text).toBe('Exile ~ from your graveyard');
+    expect(scavenge?.sentences[0]!.effects[0]).toMatchObject({
+      verb: 'put-counters',
+      counter: '+1/+1',
+    });
+  });
+
+  it('reads a delayed trigger for this combat and "either of" one of a group', () => {
+    // "Whenever that creature deals combat damage to a player this combat, this creature
+    // becomes prepared."
+    const prepared = recs('Stensian Sanguinist // Exsanguinate').find((r) => r.verb === 'prepare');
+    expect(prepared?.riders?.map((x) => x.kind)).toEqual(['delayed']);
+    // "Whenever either of those creatures deals combat damage to a player this combat, put a
+    // +1/+1 counter on it.": "it" is the one that dealt it, not the card drawn before.
+    const love = recs('Love on the Battlefield').find((r) => r.verb === 'put-counters');
+    expect(love?.object).toMatchObject({ kind: 'creature', select: 'referenced' });
+    // "Tap up to two target creatures. Put a stun counter on either of them."
+    const stun = recs('Wicked Slumber').filter((r) => r.verb === 'put-counters');
+    expect(stun.map((r) => r.object?.kind)).toEqual(['creature', 'creature']);
+  });
+
+  it("reads an Aura's enchant line as a keyword line, however it names what it enchants", () => {
+    // "Enchant Giant you control", "Enchant creature, land, or planeswalker", "Enchant opponent".
+    for (const name of ["Giant's Grasp", 'Imprisoned in the Moon', 'Overencumbered']) {
+      const first = cardEffects(LABEL_CARD[name]!, GRAMMAR).abilities[0]!;
+      expect(first.shape).toBe('keyword');
+      expect(first.sentences).toEqual([]);
+    }
+  });
+
+  it('reads damage prevented to and by one object as two records', () => {
+    // "Prevent all combat damage that would be dealt to and dealt by that creature this turn."
+    const maze = recs('Maze of Ith').filter((r) => r.verb === 'prevent-damage');
+    expect(maze.map((r) => [r.object?.text, r.source?.text])).toEqual([
+      ['that creature', undefined],
+      [undefined, 'that creature'],
+    ]);
   });
 });

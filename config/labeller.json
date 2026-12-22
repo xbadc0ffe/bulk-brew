@@ -485,7 +485,7 @@
         "select": "referenced"
       },
       {
-        "re": "each of (?:those|the)",
+        "re": "(?:each|either) of (?:those|the)",
         "select": "referenced"
       },
       {
@@ -505,7 +505,7 @@
         "whose": "yours"
       },
       {
-        "re": "it|them|him|her|each of them|both of them|one of them",
+        "re": "it|them|him|her|each of them|both of them|one of them|either of them",
         "kind": "object",
         "select": "referenced"
       },
@@ -513,6 +513,12 @@
         "re": "any target",
         "kind": "any",
         "select": "target"
+      },
+      {
+        "re": "the first creature",
+        "kind": "creature",
+        "select": "referenced",
+        "limit": "first"
       },
       {
         "re": "any other target",
@@ -1107,7 +1113,7 @@
         "limit": "attacking-you"
       },
       {
-        "re": "blocking (?:it|~)|blocking or blocked by (?:it|~)|blocked by (?:it|~)|(?:that's|that is|that are) blocking (?:it|~)|(?:it's|it is|~ is) blocking",
+        "re": "blocking (?:it|~|enchanted creature|equipped creature)|blocking or blocked by (?:it|~)|blocked by (?:it|~)|(?:that's|that is|that are) blocking (?:it|~|enchanted creature|equipped creature)|(?:it's|it is|~ is) blocking",
         "limit": "in-combat-with-self"
       },
       {
@@ -1651,8 +1657,18 @@
         "rider": "delayed"
       },
       {
+        "re": "whenever {text} this combat, {rest}",
+        "rider": "delayed"
+      },
+      {
         "re": "the next time {text}, {rest}",
         "rider": "delayed"
+      },
+      {
+        "re": "the first time {condition}, {rest}",
+        "condition": "if",
+        "rider": "first-time",
+        "note": "\"The first time you would create one or more tokens each turn, ... instead\": a replacement once a turn"
       },
       {
         "re": "in addition, {rest}",
@@ -1797,6 +1813,16 @@
         "re": "{rest} until (?!end of turn|your next turn|end of combat){condition}",
         "condition": "until",
         "duration": "while"
+      },
+      {
+        "re": "{rest} {amount} times",
+        "rider": "times",
+        "note": "\"Proliferate X times\": the last clause's act, that many times, as its amount"
+      },
+      {
+        "re": "{rest} twice",
+        "rider": "times",
+        "amount": 2
       }
     ]
   },
@@ -2020,6 +2046,27 @@
     {
       "re": "spend only (?:white|blue|black|red|green) mana on x",
       "note": "spend-only"
+    },
+    {
+      "re": "spend only (?:colored|(?:white|blue|black|red|green) and/or (?:white|blue|black|red|green)) mana on x",
+      "note": "cost-rule"
+    },
+    {
+      "re": "no more than one mana of each color may be spent this way",
+      "note": "cost-rule"
+    },
+    {
+      "re": "spend only mana produced by {text} to cast (?:this spell|~|it this way)",
+      "note": "cost-rule"
+    },
+    {
+      "re": "spend only mana of the chosen color to activate this ability",
+      "note": "cost-rule"
+    },
+    {
+      "re": "spend this mana only to (?:[^,.]+, )+or [^,.]+",
+      "note": "spend-only",
+      "attach": true
     },
     {
       "re": "the new target must be a player",
@@ -2453,21 +2500,6 @@
           "text": "Clue"
         },
         "amount": 1
-      }
-    },
-    {
-      "verb": "create-token",
-      "subject": "player",
-      "re": "investigates? {amount} times",
-      "set": {
-        "token": {
-          "count": {
-            "value": 1
-          },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
-          "text": "Clue"
-        }
       }
     },
     {
@@ -3286,7 +3318,8 @@
     {
       "verb": "prevent-damage",
       "re": "prevent all damage that would be dealt to and dealt by {object}",
-      "set": { "detail": "all" }
+      "set": { "detail": "all" },
+      "also": [{ "verb": "prevent-damage", "object": "source", "set": { "detail": "all" } }]
     },
     {
       "verb": "prevent-damage",
@@ -4331,21 +4364,6 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) the chosen (?:type|color)"
-    },
-    {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? the (?:creature|basic land) type of your choice"
-    },
-    {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? that type"
-    },
-    {
-      "verb": "become-type",
-      "subject": "object",
       "re": "becomes? the second chosen type"
     },
     {
@@ -4547,6 +4565,20 @@
       }
     },
     {
+      "verb": "restrict",
+      "re": "mana of any type can be spent to cast {object}",
+      "set": {
+        "detail": "any-mana"
+      }
+    },
+    {
+      "verb": "restrict",
+      "re": "mana of any type can be spent to cast (?:spells|a spell) this way",
+      "set": {
+        "detail": "any-mana"
+      }
+    },
+    {
       "verb": "put-into-graveyard",
       "subject": "player",
       "re": "(?:may )?puts? {object} into (?:their|that player's|its owner's|their owners') graveyards?",
@@ -4725,12 +4757,44 @@
     {
       "verb": "move-counters",
       "subject": "player",
-      "re": "puts? (?:its|their|~'s) counters on {object}"
+      "re": "puts? its counters on {object}",
+      "other": "it"
     },
     {
       "verb": "move-counters",
       "subject": "player",
-      "re": "(?:may )?puts? (?:its|their|~'s) \\+1/\\+1 counters on {object}",
+      "re": "puts? their counters on {object}",
+      "other": "them"
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "puts? ~'s counters on {object}",
+      "other": "~"
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? its \\+1/\\+1 counters on {object}",
+      "other": "it",
+      "set": {
+        "counter": "+1/+1"
+      }
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? their \\+1/\\+1 counters on {object}",
+      "other": "them",
+      "set": {
+        "counter": "+1/+1"
+      }
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? ~'s \\+1/\\+1 counters on {object}",
+      "other": "~",
       "set": {
         "counter": "+1/+1"
       }
@@ -4941,7 +5005,8 @@
       "re": "prevent all combat damage that would be dealt to and dealt by {object}",
       "set": {
         "detail": "combat"
-      }
+      },
+      "also": [{ "verb": "prevent-damage", "object": "source", "set": { "detail": "combat" } }]
     },
     {
       "verb": "prevent-damage",
@@ -5047,22 +5112,6 @@
       "set": {
         "detail": "block-extra",
         "duration": "end-of-turn"
-      }
-    },
-    {
-      "verb": "create-token",
-      "subject": "player",
-      "re": "investigates? twice",
-      "set": {
-        "token": {
-          "count": {
-            "value": 1
-          },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
-          "text": "Clue"
-        },
-        "amount": 2
       }
     },
     {
@@ -6198,13 +6247,13 @@
     {
       "keyword": "cumulative upkeep",
       "param": "cost",
-      "text": "At the beginning of your upkeep, put an age counter on ~, then sacrifice ~ unless you pay its upkeep cost for each age counter on it.",
+      "text": "At the beginning of your upkeep, put an age counter on ~, then sacrifice ~ unless you pay {param} for each age counter on it.",
       "source": "Aboroth"
     },
     {
       "keyword": "echo",
       "param": "cost",
-      "text": "At the beginning of your upkeep, if ~ came under your control since the beginning of your last upkeep, sacrifice ~ unless you pay its echo cost.",
+      "text": "At the beginning of your upkeep, if ~ came under your control since the beginning of your last upkeep, sacrifice ~ unless you pay {param}.",
       "source": "Acridian"
     },
     {
