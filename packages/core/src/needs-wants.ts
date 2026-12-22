@@ -76,6 +76,15 @@ export interface WantsPairing {
   /** Tried in order; a want takes the first pair it meets. A want no pair meets needs nothing. */
   pairs: WantPair[];
   supply: LabelSupply[];
+  /**
+   * Ordinary play: events every deck of their kind gives without help (a
+   * creature dies, you draw your card for the turn). A want that only waits
+   * for one (a trigger on it, or a condition asking whether it happened this
+   * turn) and meets one of these clauses is a bonus or a scale, not a need: it
+   * keeps only the entries naming its object ("another Zombie you control
+   * dies" still needs Zombies), never the event's own resource. Self wants count too.
+   */
+  ordinary?: WantClause[];
 }
 
 // ---------------------------------------------------------------- validation
@@ -93,7 +102,7 @@ export function checkWantsPairing(
   if (!p || typeof p !== 'object' || Array.isArray(p)) return ['wants: must be an object'];
   const w = p as WantsPairing;
   for (const k of Object.keys(w))
-    if (!['strengths', 'families', 'pairs', 'supply', 'note'].includes(k))
+    if (!['strengths', 'families', 'pairs', 'supply', 'ordinary', 'note'].includes(k))
       problems.push(`wants: unknown key "${k}"`);
   if (
     !Array.isArray(w.strengths) ||
@@ -145,6 +154,19 @@ export function checkWantsPairing(
         if (typeof r !== 'string' || !RESOURCE_TEMPLATE.test(r) || r.includes('{token}'))
           problems.push(`${at}: "${String(r)}" is not a resource id or template`);
     });
+  if (w.ordinary !== undefined) {
+    if (!Array.isArray(w.ordinary) || w.ordinary.length === 0)
+      problems.push('wants.ordinary: must be a non-empty list');
+    else
+      w.ordinary.forEach((x, i) => {
+        checkWant(`wants.ordinary[${i}]`, x, problems);
+        if (
+          !Array.isArray(x?.from) ||
+          x.from.some((f: string) => f !== 'trigger' && f !== 'condition')
+        )
+          problems.push(`wants.ordinary[${i}].from: must list only "trigger" and "condition"`);
+      });
+  }
   if (!Array.isArray(w.supply)) problems.push('wants.supply: must be a list');
   else
     w.supply.forEach((s, i) => {
@@ -373,24 +395,50 @@ export function wantText(w: ReadWant): string {
 /** Events that take the card away: met by itself, they are met once. */
 const LEAVING = new Set(['dies', 'sacrifice', 'put-into-graveyard', 'leaves']);
 
+/** A want that grows with what it counts, or asks for several: the card's own one does not meet it. */
+function counts(w: ReadWant): boolean {
+  return w.strength === 'scales' || w.threshold === 'each' || (w.threshold ?? 0) > 1;
+}
+
 /**
  * Whether a want the card meets by itself still asks the deck for more: one
- * that another of its abilities makes (`madeBy`), where the deck must hold
- * the cards it moves ("a creature card in your graveyard" after its own
- * loot), where the payoff repeats or grows while its own supply is one Food
- * or one Clue, or where it asks for several and the card makes one at a time.
+ * that grows with what it counts or asks for several ("Sliver creatures get
+ * +1/+1" on a Sliver, a lord counts the others), or one that another of its
+ * abilities makes (`madeBy`) where the deck must hold the cards it moves ("a
+ * creature card in your graveyard" after its own loot). A trigger on tokens it
+ * makes itself ("whenever you sacrifice a Food" beside its own Food) is met by
+ * the card.
  */
 function selfButDeck(w: ReadWant): boolean {
   if (!w.self || w.object?.kind === 'self') return false;
+  if (counts(w)) return true;
   // "Whenever a creature you control dies" on a creature: its own death meets it once, as it goes.
   if (!w.madeBy?.length) return w.from === 'trigger' && LEAVING.has(w.event ?? '');
-  return (
-    w.object?.kind.startsWith('card-in-') === true ||
-    w.from === 'trigger' ||
-    w.strength === 'scales' ||
-    w.threshold === 'each' ||
-    (w.threshold ?? 0) > 1
+  return w.object?.kind.startsWith('card-in-') === true;
+}
+
+/**
+ * Whether the card makes a want's sacrifice itself: a sacrifice trigger or
+ * condition on a card with a sacrifice outlet of its own (exploit's "you may
+ * sacrifice a creature", "Sacrifice another creature: ..."). The card gives
+ * the event; what it sacrifices still comes from the deck.
+ */
+function ownSacrifice(w: ReadWant, wants: readonly ReadWant[]): boolean {
+  if (w.event !== 'sacrifice' || (w.from !== 'trigger' && w.from !== 'condition')) return false;
+  return wants.some(
+    (x) =>
+      x !== w &&
+      x.spends === 'sacrifice' &&
+      x.object?.kind !== 'self' &&
+      !x.granted &&
+      !x.opponents &&
+      (x.from === 'cost' || x.from === 'effect'),
   );
+}
+
+/** Whether a want is a trigger on ordinary play (`wants.ordinary`). */
+export function wantIsOrdinary(w: ReadWant, config: BulkBrewConfig): boolean {
+  return (config.cardNeeds.wants?.ordinary ?? []).some((c) => wantClauseMatches(w, withSelf(c)));
 }
 
 /** The pair a want takes: the first whose clause it meets, if it is a need at all. */
@@ -430,10 +478,14 @@ export function wantNeeds(card: CardRecord, config: BulkBrewConfig): WantNeed[] 
   if (out) return out;
   out = [];
   const triggers = new Map<string, WantNeed>();
-  for (const w of cardWantsOf(card)) {
+  const wants = cardWantsOf(card);
+  for (const w of wants) {
     const pair = wantPair(w, config);
     if (!pair) continue;
+    // Ordinary play or the card itself gives the event; only the objects it names are asked of the deck.
+    const eventGiven = wantIsOrdinary(w, config) || ownSacrifice(w, wants);
     pair.needs.forEach((t, slot) => {
+      if (eventGiven && !t.includes('{object}')) return;
       const res = entryResources(w, t, pair.any, c);
       if (!res?.length) return;
       const ref: NeedRef = {
@@ -444,7 +496,8 @@ export function wantNeeds(card: CardRecord, config: BulkBrewConfig): WantNeed[] 
         text: wantText(w),
       };
       if (typeof w.threshold === 'number' && w.threshold > 1) ref.count = w.threshold;
-      if (w.object?.limits.includes('another')) ref.other = true;
+      // "Another", or a count the card is one of: its own copy does not meet it.
+      if (w.object?.limits.includes('another') || (w.self && counts(w))) ref.other = true;
       if (w.granted) ref.granted = true;
       const need = { ability: w.ability, family: needFamilyOf(res[0]!, config) ?? '', ref };
       if (w.from !== 'trigger') {

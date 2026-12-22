@@ -165,6 +165,11 @@ function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegE
   if (c.who && (w.who === undefined || !c.who.includes(w.who))) return false;
   if (c.from && !c.from.includes(w.from)) return false;
   if (c.spends && (w.spends === undefined || !c.spends.includes(w.spends))) return false;
+  if (
+    c.maxThreshold !== undefined &&
+    (w.threshold === 'each' || (w.threshold ?? 1) > c.maxThreshold)
+  )
+    return false;
   return true;
 }
 

@@ -71,6 +71,11 @@ const NAMES = [
   'Thought Scour',
   'Tireless Tracker',
   'Tormenting Voice',
+  'Zulaport Cutthroat',
+  'Pitiless Plunderer',
+  'Gemhide Sliver',
+  'Pack Rat',
+  'Mayhem Devil',
 ];
 const CARDS = readCards(NAMES);
 const card = (n: string) => CARDS.get(n)!;
@@ -96,14 +101,45 @@ const resources = (n: ReturnType<typeof cardNeeds>) =>
 
 describe('needs from wants', () => {
   it('pair each want at a need strength with the resource it needs', () => {
-    expect(needs(card('Nadir Kraken'))).toEqual(['draw:draw']);
-    expect(needs(card('Blood Artist'))).toEqual(['death:death']);
     expect(needs(card('Goblin King'))).toEqual(['tribe:tribe:Goblin']);
     expect(needs(card('Gravedigger'))).toEqual(['graveyard:graveyard:creature']);
     expect(needs(card('Young Pyromancer'))).toEqual(['spells:spells']);
     // A pump spell needs a creature; an outlet's cost needs one to sacrifice.
     expect(needs(card('Giant Growth'))).toEqual(['creatures:type:creature']);
     expect(needs(card('Viscera Seer'))).toEqual(['creatures:type:creature']);
+  });
+
+  it('leave out the event of a want on ordinary play, and keep what it names', () => {
+    // "Whenever you draw a card", "whenever this or another creature dies": every deck gives these.
+    expect(needs(card('Nadir Kraken'))).toEqual([]);
+    expect(needs(card('Blood Artist'))).toEqual([]);
+    // "Whenever another creature you control dies" still asks for creatures, never for deaths.
+    expect(needs(card('Pitiless Plunderer'))).toEqual(['creatures:type:creature']);
+    expect(needs(card('Zulaport Cutthroat'))).toEqual(['creatures:type:creature']);
+    // Without the rule the same wants are needs.
+    const plain = clone(CONFIG);
+    delete plain.cardNeeds.wants!.ordinary;
+    expect(wantNeeds(card('Blood Artist'), plain).map((n) => n.ref.anyOf.join('|'))).toEqual([
+      'death',
+    ]);
+    expect(wantNeeds(card('Nadir Kraken'), plain).map((n) => n.ref.anyOf.join('|'))).toEqual([
+      'draw',
+    ]);
+    // A sacrifice is made on purpose, not by ordinary play.
+    expect(needs(card('Mayhem Devil'))).toContain('death:sacrifice');
+  });
+
+  it("count a lord's own kind as others it wants, never as met by itself", () => {
+    // "All Slivers have ..." on a Sliver, and Pack Rat counting Rats: one of the kind is not the count.
+    const gem = wantNeeds(card('Gemhide Sliver'), CONFIG);
+    expect(gem.map((n) => `${n.family}:${n.ref.anyOf.join('|')}`)).toEqual(['tribe:tribe:Sliver']);
+    expect(gem[0]!.ref.other).toBe(true);
+    const tribe = moving('tribe');
+    const sliverRefs = builderNeeds(card('Gemhide Sliver'), tribe).abilities.flatMap((a) =>
+      a.refs.filter((r) => r.anyOf.includes('tribe:Sliver')),
+    );
+    expect(sliverRefs.map((r) => [r.kind, r.self])).toEqual([['need', false]]);
+    expect(needs(card('Pack Rat'))).toContain('tribe:tribe:Rat');
   });
 
   it('keep "another" and leave out wants the card meets itself', () => {
@@ -116,7 +152,9 @@ describe('needs from wants', () => {
   it('read only the families the config moves, and leave cardNeeds the text reader', () => {
     const kraken = card('Nadir Kraken');
     expect(builderNeeds(kraken, moving())).toEqual(cardNeeds(kraken, CONFIG));
+    // Its draw trigger is ordinary play; without that rule it is the need that moves.
     const draw = moving('draw');
+    delete draw.cardNeeds.wants!.ordinary;
     expect(resources(builderNeeds(kraken, draw))).toContain('draw');
     expect(resources(cardNeeds(kraken, draw))).not.toContain('draw');
   });
@@ -144,11 +182,9 @@ describe('needs from wants', () => {
     expect(resources(read)).toContain('graveyard:creature');
   });
 
-  it('count a want the card makes itself where the deck must give more of it', () => {
-    // "Whenever you sacrifice a Clue": it investigates on landfall, and every Clue the deck adds pays.
-    expect(needs(card('Tireless Tracker'))).toEqual(
-      expect.arrayContaining(['death:sacrifice', 'permanents:subtype:Clue']),
-    );
+  it('meet a trigger on tokens the card makes itself', () => {
+    // "Whenever you sacrifice a Clue": it investigates on landfall, so its own Clues feed it.
+    expect(needs(card('Tireless Tracker'))).toEqual(['lands:type:land']);
   });
 
   it('give a card without the reading the text reader alone', () => {
@@ -232,12 +268,15 @@ describe('pairing validation', () => {
         w.pairs[1]!.want = { events: 'draw' as never };
         w.supply[0]!.labels = [{ kinds: ['draw'] }];
         w.supply[1]!.labels[0]!.minSpent = 'one' as never;
+        w.ordinary = [{ events: ['dies'], from: ['effect'], maxThreshold: 0 }];
       }),
     ).toEqual([
       'cardNeeds: wants.families[0].needs: must be "wants" or "text"',
       `cardNeeds: wants.families[${CONFIG.cardNeeds.wants!.families.length}].id: "graveyard" is given twice`,
       'cardNeeds: wants.pairs[0]: "not a resource" is not a resource id or template',
       'cardNeeds: wants.pairs[1].want.events: must be a non-empty list of strings',
+      'cardNeeds: wants.ordinary[0].maxThreshold: must be a whole number of at least 1',
+      'cardNeeds: wants.ordinary[0].from: must list only "trigger" and "condition"',
       'cardNeeds: wants.supply[0].labels[0]: label fields need "anyLabels"',
       'cardNeeds: wants.supply[0].labels[0]: empty clause would match every card',
       'cardNeeds: wants.supply[0].labels[0]: a supply clause needs "anyLabels" or "want"',

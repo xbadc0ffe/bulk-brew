@@ -246,7 +246,8 @@ export class LabelCheck {
         bad++;
         console.error(`${id}: on labels in ${file}, but its sample fails`);
       }
-      if (iv) notes.push(`- **${name(id)}** (${at}): ${iv.why}`);
+      // An item judged with no reason yet ends at its colon: the formatter strips a trailing space.
+      if (iv) notes.push(`- **${name(id)}** (${at}):${iv.why ? ` ${iv.why}` : ''}`);
       const old = [...s.tags, ...s.labels]
         .map((c) => ({ c, j: iv?.cards[c.id] }))
         .filter(

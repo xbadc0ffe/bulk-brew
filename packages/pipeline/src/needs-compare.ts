@@ -25,6 +25,7 @@ import path from 'node:path';
 import {
   CardIndex,
   cardIsRead,
+  castOf,
   cardNeeds,
   needFamilyOf,
   needsOnWants,
@@ -160,11 +161,13 @@ const SUPPLY_WORDS: Record<string, string> = {
 const or = (rs: string[], supply = false) =>
   [...new Set(rs.map((r) => (supply && SUPPLY_WORDS[r]) || resourceWords(r)))].join(' or ');
 
-/** A resource as a deck counts it: "spells" and "type:instant-sorcery" are the one need. */
+/**
+ * A resource as a deck counts it (castOf): "spells" and "type:instant-sorcery"
+ * are the one need, and so are "cast:tribe:Elf" (Elf spells) and "tribe:Elf".
+ */
 function norm(r: string): string {
   if (r === 'creatures') return 'type:creature';
-  if (r === 'spells') return 'type:instant-sorcery';
-  return r;
+  return castOf(r);
 }
 
 /** What a card needs of a family from the rest of the deck, by one reading: its open need refs' resources. */
@@ -387,6 +390,8 @@ function header(side: 'need' | 'supply'): string[] {
           '# Does each card depend on the thing named, from the rest of the deck?',
           '',
           'Each card below comes with one question naming one thing (a kind of card, or something happening in the game). Answer "yes" when one of the card\'s abilities does nothing without that thing coming from other cards in the deck, or does clearly more the more of it the deck provides (a lord, a "for each" count, a trigger on it, a cost paid with it). Answer "no" when the card does its job without it: when only a small extra or rider uses it, when the card provides the thing to itself, or when only the opponents\' cards provide it. Answer "arguable" when reasonable players would split.',
+          '',
+          'Ordinary play gives every deck some things without help from its other cards: creatures die in combat and to removal, you draw a card each turn and play a land, and you cast creature spells and attack with them. A card that only waits for such an event (a trigger on it, or a check whether it happened this turn) works in any deck of its kind, so answer "no" for it, unless it asks for more than ordinary play gives: several at once ("three or more creatures died this turn", "your second card each turn"), or the event made on purpose (a sacrifice). A card provides a thing to itself only when one of it is enough: a lord or a count of its own kind ("Slivers you control get +1/+1" on a Sliver) still wants others of that kind.',
         ]
       : [
           '# Does each card supply the thing named to the rest of the deck?',

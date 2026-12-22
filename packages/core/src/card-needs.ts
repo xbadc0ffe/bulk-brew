@@ -2666,7 +2666,8 @@ const TYPE_WORDS = new Set([
 ]);
 
 /** The resource a spell cast is counted by: cast:artifact by the deck's artifacts. */
-function castOf(resource: string): string {
+/** The resource a deck counts for a need: "cast:tribe:Elf" is counted by its Elves, "spells" by instants and sorceries. */
+export function castOf(resource: string): string {
   if (resource === 'spells') return 'type:instant-sorcery';
   if (!resource.startsWith('cast:')) return resource;
   const inner = resource.slice(5);
