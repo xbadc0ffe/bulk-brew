@@ -554,6 +554,21 @@ const EXPECTED: Record<string, string[]> = {
     'trigger enters needs you ~ self',
   ],
   'Gutwrencher Oni': ['condition control needs you creature[Ogre]'],
+  // A count of what happened this turn wants each happening; the card's sweeper on its own death
+  // comes too late for its enters ability.
+  'Nevinyrral, Urborg Tyrant': [
+    'effect dies scales any creature each',
+    'trigger dies needs you ~ self',
+    'trigger enters needs you ~ self',
+  ],
+  'Duelist of the Mind': ['effect draw scales you each self(2)', 'trigger crime needs you'],
+  'Pyre-Sledge Arsonist': ['effect sacrifice scales you permanent each'],
+  'Fresh Meat': ['effect leaves scales you creature each'],
+  'Storm Entity': ['effect cast scales any spell each'],
+  'Galvanizing Tenor': [
+    'effect attack scales you creature each',
+    'trigger attack needs you ~ self',
+  ],
 };
 
 describe('cardWants', () => {

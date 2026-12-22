@@ -7879,6 +7879,12 @@
         "qualifier": "this-turn"
       },
       {
+        "re": "{who}(?:'ve| have| has)? (?:drawn|drew) (?:a |one or more )?cards? this turn",
+        "event": "draw",
+        "qualifier": "this-turn",
+        "note": "Also a count: \"for each card you've drawn this turn\"."
+      },
+      {
         "re": "{who} attacked(?: with (?:a creature|one or more creatures))? this turn",
         "event": "attack",
         "object": "a creature you control",
@@ -7920,7 +7926,13 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "{object} (?:left the battlefield|was put into a graveyard from the battlefield) this turn",
+        "re": "{object} (?:was |were )?put into your graveyard from the battlefield this turn",
+        "event": "leaves",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} (?:left the battlefield|(?:was |were )?put into (?:a graveyard|graveyards) from the battlefield) this turn",
         "event": "leaves",
         "qualifier": "this-turn"
       },
@@ -7965,6 +7977,13 @@
         "re": "{who}(?:'ve| have| has)? cast {object} this turn",
         "event": "cast",
         "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} (?:was |were )?cast this turn",
+        "event": "cast",
+        "who": "any",
+        "qualifier": "this-turn",
+        "note": "A count: \"for each other spell cast this turn\"."
       },
       {
         "re": "you(?:'ve| have)? cast {n} or more spells this turn",
@@ -8025,7 +8044,7 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "you discarded {object} this turn",
+        "re": "you(?:'ve| have)? discarded {object} this turn",
         "event": "discard",
         "who": "you",
         "zone": "hand",
@@ -8042,6 +8061,13 @@
         "event": "create-token",
         "who": "you",
         "qualifier": "this-turn"
+      },
+      {
+        "re": "you(?:'ve| have)? created {object} this turn",
+        "event": "create-token",
+        "who": "you",
+        "qualifier": "this-turn",
+        "note": "Also a count: \"the number of tokens you created this turn\"."
       },
       {
         "re": "(?:a player cast|a player has cast) (?:two|\\w+) or more spells last turn|no spells were cast last turn",

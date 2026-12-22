@@ -1539,11 +1539,47 @@ function countOfText(text: string, g: Grammar, env: CountEnv | undefined): Draft
   return undefined;
 }
 
+/** A count's words: the amount's, or the rider's when the amount is X ("where X is ..."). */
+const countWords = (r: EffectRecord) =>
+  r.amount?.text ?? r.riders?.find((x) => x.kind === 'where-x')?.text;
+
+/**
+ * "For each creature that died this turn", "the number of spells you've cast this turn": a count
+ * of happenings, read as the condition that one happened ("a creature died this turn"), each one
+ * adding. The words are put in a condition's order: "spells you've cast" is "you've cast spells".
+ */
+function eventCount(text: string | undefined, cc: CardCtx): Draft[] {
+  const m =
+    text &&
+    /^(?:(?:\d+|\w+) plus )?(?:for each|the number of) (.+?) this turn(?: minus one| other than the first)?$/i.exec(
+      text,
+    );
+  // "Card types among spells you've cast" counts kinds, not happenings.
+  if (!m || / among /i.test(m[1]!)) return [];
+  const words = m[1]!;
+  // "Creatures you had enter the battlefield under your control": "you had creatures enter ...".
+  const done = /^(.+?) ((?:you|they|your opponents)(?:'ve| have| has)? \w+)(?: (.+))?$/i.exec(
+    words,
+  );
+  // "Opponents you attacked": your attack.
+  const sentence = /^(?:opponents?|players?) you attacked$/i.test(words)
+    ? 'you attacked'
+    : done
+      ? [done[2], done[1], done[3]].filter(Boolean).join(' ')
+      : words
+          .replace(/^(.+?) (?:that|who) /i, '$1 ')
+          .replace(/^(opponent|player)\b/i, (p) => (p === 'opponent' ? 'an opponent' : 'a player'));
+  const read = readCondition(`${sentence} this turn`, cc);
+  return (read?.hits ?? [])
+    .flatMap((h) => draftsOf(h, read!.qualifiers, cc.g))
+    .filter((d) => d.event && !isSelf(d.object))
+    .map((d) => ({ ...d, threshold: 'each' as const }));
+}
+
 /** "Draw a card for each artifact you control": the count. */
 function countDraft(r: EffectRecord, g: Grammar, env?: CountEnv): Draft | undefined {
   const a = r.amount;
-  // "Where X is ...": the count is in the rider when the amount is X.
-  const text = (a?.text ?? r.riders?.find((x) => x.kind === 'where-x')?.text)
+  const text = countWords(r)
     ?.replace(/^(?:1|one) plus |^(?:half|twice) /i, '')
     .replace(/, rounded (?:up|down)$/i, '')
     .trim();
@@ -1835,6 +1871,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   recs.forEach((r, k) => {
     const count = countDraft(r, cc.g, env);
     if (count) push(r, count, 'scales');
+    else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".
     if (r.object && /\bthe number of\b/i.test(r.object.text))
       for (const d of innerCounts(r.object.text, cc.g, env)) push(r, d, 'scales');
@@ -2538,6 +2575,9 @@ function markSelf(cc: CardCtx): void {
       if (j === want.ability || apart(cc, own, a)) return;
       // A spell's effects come after its costs are paid.
       if (want.from === 'cost' && a.shape === 'spell') return;
+      // What the card makes once it has died comes too late for an ability it has while out
+      // (Nevinyrral's sweeper does not feed its own count of creatures that died).
+      if (gone(a) && !gone(own) && !offField(own)) return;
       // An ability that needs the wanted thing to make it cannot start alone ("whenever equipped
       // creature attacks, create a creature token" for "equipped creature").
       if (circular(cc, want, j)) return;
