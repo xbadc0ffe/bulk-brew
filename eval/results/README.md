@@ -48,5 +48,6 @@ Read down the table with care:
 | 2026-12-22 | Base-setting weaken Auras are removal, a card's own kind meets its count, deaths counted this turn are ordinary, and anthem reads tags | 64 | 21.42 | 1.2 | 0.42 | 0.31 | 8.34 | 5.71 | | 0 |
 | 2026-12-22 | The land count's cheap mana sources read labels | 64 | 21.52 | 1.33 | 0.42 | 0.31 | 8.27 | 5.71 | | 0 |
 | 2026-12-22 | Theme jobs that passed the card check and the panel read the labeller's reading | 64 | 21.53 | 1.25 | 0.42 | 0.31 | 8.28 | 5.71 | | 0 |
+| 2026-12-22 | A creature dying needs deaths again, a death that only scales is met by many creatures too, and a maker that only adds to others' tokens does not meet its count | 64 | 21.56 | 1.22 | 0.42 | 0.31 | 8.14 | 5.72 | | 0 |
 
-The last row is the current baseline, `2026-12-22-43745e2.json`.
+The last row is the current baseline, `2026-12-22-cee21dd.json`.
