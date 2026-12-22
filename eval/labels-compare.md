@@ -8,7 +8,7 @@ Written by `npm run labels:compare` from `config/labels.json` version 1. Our lab
 
 | Label            | Whole pack | Of them partial | Bulk  | Of them partial |
 | ---------------- | ---------- | --------------- | ----- | --------------- |
-| removal          | 3929       | 128             | 2732  | 47              |
+| removal          | 3929       | 127             | 2732  | 47              |
 | sweeper          | 764        | 28              | 292   | 3               |
 | tempo            | 1306       | 39              | 979   | 24              |
 | lockdown         | 179        | 3               | 166   | 3               |
@@ -23,9 +23,9 @@ Written by `npm run labels:compare` from `config/labels.json` version 1. Our lab
 | mill             | 565        | 28              | 308   | 5               |
 | lifegain         | 2521       | 47              | 1570  | 13              |
 | drain            | 375        | 4               | 241   | 1               |
-| player-damage    | 2928       | 88              | 1644  | 28              |
+| player-damage    | 2928       | 87              | 1644  | 28              |
 | token-maker      | 3759       | 121             | 1634  | 24              |
-| pump             | 5785       | 62              | 3978  | 18              |
+| pump             | 5784       | 62              | 3978  | 18              |
 | counters         | 2978       | 83              | 1628  | 17              |
 | protection       | 1363       | 38              | 810   | 13              |
 | evasion-grant    | 1516       | 14              | 1037  | 0               |
@@ -36,7 +36,7 @@ Written by `npm run labels:compare` from `config/labels.json` version 1. Our lab
 | edict            | 284        | 18              | 132   | 6               |
 | steal            | 276        | 22              | 115   | 5               |
 | copy             | 719        | 64              | 141   | 3               |
-| blink            | 216        | 9               | 85    | 0               |
+| blink            | 215        | 9               | 84    | 0               |
 | land-destruction | 302        | 17              | 177   | 4               |
 | stax             | 322        | 4               | 133   | 1               |
 | cost-reducer     | 281        | 6               | 121   | 0               |
@@ -45,7 +45,7 @@ Written by `npm run labels:compare` from `config/labels.json` version 1. Our lab
 | extra-combat     | 39         | 4               | 0     | 0               |
 | goad             | 72         | 4               | 18    | 0               |
 | graveyard-hate   | 337        | 14              | 177   | 2               |
-| Any label        | 27434      |                 | 16964 |                 |
+| Any label        | 27432      |                 | 16963 |                 |
 | Cards            | 34239      |                 | 20744 |                 |
 
 ## Agreement
@@ -73,7 +73,7 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | drain            | 367  | 8         | 50          | 86%       | 13     | 31      | 0    |
 | player-damage    | 2426 | 35        | 311         | 88%       | 209    | 0       | 0    |
 | token-maker      | 1733 | 133       | 208         | 84%       | 122    | 1       | 0    |
-| pump             | 2964 | 994       | 1420        | 55%       | 340    | 682     | 0    |
+| pump             | 2963 | 994       | 1421        | 55%       | 340    | 682     | 0    |
 | counters         | 2924 | 54        | 520         | 84%       | 240    | 0       | 0    |
 | protection       | 788  | 114       | 432         | 59%       | 158    | 53      | 94   |
 | evasion-grant    | 847  | 9         | 301         | 73%       | 128    | 29      | 0    |
@@ -84,7 +84,7 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | edict            | 277  | 7         | 156         | 63%       | 89     | 8       | 0    |
 | steal            | 271  | 5         | 170         | 61%       | 96     | 0       | 0    |
 | copy             | 486  | 233       | 226         | 51%       | 188    | 0       | 0    |
-| blink            | 159  | 57        | 42          | 62%       | 25     | 0       | 0    |
+| blink            | 159  | 56        | 42          | 62%       | 25     | 0       | 0    |
 | land-destruction | 280  | 22        | 237         | 52%       | 76     | 0       | 0    |
 | stax             | 147  | 175       | 177         | 29%       | 105    | 35      | 0    |
 | cost-reducer     | 228  | 53        | 107         | 59%       | 93     | 0       | 0    |
@@ -125,7 +125,7 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | edict            | 127  | 5         | 50          | 70%       | 19     | 4       | 0    |
 | steal            | 112  | 3         | 28          | 78%       | 9      | 0       | 0    |
 | copy             | 57   | 84        | 30          | 33%       | 19     | 0       | 0    |
-| blink            | 67   | 18        | 9           | 71%       | 2      | 0       | 0    |
+| blink            | 67   | 17        | 9           | 72%       | 2      | 0       | 0    |
 | land-destruction | 171  | 6         | 86          | 65%       | 10     | 0       | 0    |
 | stax             | 47   | 86        | 67          | 24%       | 17     | 34      | 0    |
 | cost-reducer     | 93   | 28        | 17          | 67%       | 17     | 0       | 0    |

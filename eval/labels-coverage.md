@@ -8,8 +8,8 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55746 | 89.57% | 34239 | 29044      | 84.83% |
-| Without Un-sets                        | 58948     | 53934 | 91.49% | 32913 | 28634      | 87.00% |
+| Whole pack                             | 62239     | 55747 | 89.57% | 34239 | 29045      | 84.83% |
+| Without Un-sets                        | 58948     | 53935 | 91.50% | 32913 | 28635      | 87.00% |
 | Commons and uncommons, without Un-sets | 31673     | 30290 | 95.63% | 20744 | 19498      | 93.99% |
 
 Keyword lines: 12687 keywords on 10131 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
@@ -18,7 +18,7 @@ Keyword lines: 12687 keywords on 10131 cards stand for records from the keyword 
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 91.15%     | 92.63%          | 96.25%                |
+| triggered      | 20854     | 91.16%     | 92.64%          | 96.25%                |
 | activated      | 14604     | 92.97%     | 94.17%          | 96.97%                |
 | spell          | 12768     | 89.51%     | 90.99%          | 95.18%                |
 | static         | 10706     | 81.50%     | 85.52%          | 93.03%                |
@@ -36,7 +36,7 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 | --------------------- | ---------- | --------------------- |
 | has-keyword           | 10031      | 5305                  |
 | pump                  | 4860       | 3439                  |
-| put-counters          | 4638       | 2350                  |
+| put-counters          | 4639       | 2350                  |
 | draw                  | 4252       | 2340                  |
 | create-token          | 4026       | 1704                  |
 | grant-keyword         | 3651       | 2250                  |
@@ -68,7 +68,7 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 | look                  | 628        | 317                   |
 | cost-change           | 617        | 330                   |
 | grant-ability         | 598        | 350                   |
-| pay                   | 578        | 264                   |
+| pay                   | 579        | 264                   |
 | mill                  | 575        | 311                   |
 | counter               | 524        | 368                   |
 | tuck                  | 500        | 283                   |
@@ -171,4 +171,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 236 ms per 1,000 cards (8.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `d877fad440a76d17`.
+Reading: 239 ms per 1,000 cards (8.2 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `3c7a59c7a5603961`.

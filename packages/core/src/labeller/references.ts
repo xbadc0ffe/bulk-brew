@@ -252,6 +252,9 @@ function plural(o: EffectObject): boolean {
 
 /** An object in a zone: a card there, or a permanent when it is the battlefield. */
 function inZone(o: EffectObject, zone: string, yours: boolean): EffectObject {
+  // "The top two cards of your library" are not on top of anything once they leave it.
+  if (zone !== 'library' && o.limits.some((l) => l === 'top' || l === 'bottom'))
+    o = { ...o, limits: o.limits.filter((l) => l !== 'top' && l !== 'bottom') };
   if (zone === 'battlefield') {
     const side = yours ? { whose: 'yours' as Whose } : {};
     if (o.select === 'self' || o.kind === 'self') return { ...o, kind: 'self', ...side };

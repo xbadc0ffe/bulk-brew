@@ -990,6 +990,8 @@ function build(
     base.who = keep ? inh!.who! : 'you';
     if (keep && inh!.whoOf) base.whoOf = inh!.whoOf;
     if (keep && inh!.may) subject.may = true;
+    // ... and the "may" with it, as "you may search ..., reveal it" already reads.
+    if (keep && inh!.may && !thirdPerson(c.s.slice(from, to))) base.optional = true;
   } else if (t.subject === 'object') {
     if (!inh?.object) return undefined;
     objects = [inh.object];
@@ -1098,6 +1100,15 @@ function build(
     base.counter = kind;
     base.amount = { value: syms.length };
     delete base.mana;
+  }
+  // "Pay {E}{E}": energy is counters, not mana.
+  if (base.verb === 'pay' && base.mana?.symbols) {
+    const syms = base.mana.symbols.join('').match(/\{[^}]+\}/g) ?? [];
+    if (syms.length && syms.every((x) => x === '{E}')) {
+      base.detail = 'energy';
+      base.amount = { value: syms.length };
+      delete base.mana;
+    }
   }
   subject.who = base.who;
   subject.whoOf = base.whoOf;
@@ -1502,6 +1513,12 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
       ...(a.keywords ? keywordAbilities(a.keywords, g, names, selfNoun, ai) : {}),
     };
   });
+  // A permission is not a choice the effect offers: "You may cast this card from your graveyard"
+  // lets you, and casting is up to you anyway.
+  for (const a of abilities) {
+    dropPermissionMay(a.sentences, a.shape);
+    for (const k of a.keywordAbilities ?? []) dropPermissionMay(k.sentences, k.shape);
+  }
   // A predefined token ("create a Treasure token") has the ability its reminder text gives it.
   for (const a of abilities)
     for (const s of a.sentences) for (const r of s.effects) giveTokenAbility(r, g, names, selfNoun);
@@ -1516,6 +1533,23 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   out = { text: st.text, abilities };
   byGrammar.set(g, out);
   return out;
+}
+
+/**
+ * Permission verbs carry no `optional`: an alternative cost anywhere, a play from a zone in a static
+ * ability. After "When you do" a static ability's sentences are a trigger's (Anep), so they keep it.
+ */
+function dropPermissionMay(sentences: SentenceEffects[], shape: AbilityShape): void {
+  let reflexive = false;
+  for (const s of sentences)
+    for (const r of s.effects) {
+      if (r.riders?.some((x) => x.kind === 'when-you-do')) reflexive = true;
+      if (
+        r.verb === 'alternative-cost' ||
+        (r.verb === 'play-from-zone' && shape === 'static' && !reflexive)
+      )
+        delete r.optional;
+    }
 }
 
 /**

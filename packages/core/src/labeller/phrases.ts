@@ -908,9 +908,11 @@ function tokenWords(t: string, g: Grammar, needNoun: 'token' | 'type'): TokenRea
   const gr = m.groups!;
   let rest = t.slice(m[0].length);
   let subtypes = (gr.subs ?? '').trim().split(' ').filter(Boolean);
-  // "A Wicked Role token": words before the first known subtype are the token's name.
+  // "A Wicked Role token": words before the first known subtype are the token's name; a Role's
+  // name may hold a creature type ("a Young Hero Role token"), so it runs up to "Role".
   let name: string | undefined;
-  const firstKnown = subtypes.findIndex((x) => g.subtypes.has(x));
+  const role = subtypes.indexOf('Role');
+  const firstKnown = role > 0 ? role : subtypes.findIndex((x) => g.subtypes.has(x));
   if (firstKnown > 0 && needNoun === 'token') {
     name = subtypes.slice(0, firstKnown).join(' ');
     subtypes = subtypes.slice(firstKnown);

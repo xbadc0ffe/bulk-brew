@@ -64,7 +64,7 @@
     "become-type": "An object's types, subtypes, colors, or stats change: it becomes a creature, a color, a type.",
     "choose": "A player chooses something: a color, a type, a name, an object, a mode.",
     "vote": "Players vote.",
-    "pay": "A player pays mana or life as part of an effect.",
+    "pay": "A player pays mana, life, or energy as part of an effect.",
     "explore": "A creature explores.",
     "venture": "A player ventures into the dungeon or takes the initiative.",
     "monarch": "A player becomes the monarch.",
@@ -2212,7 +2212,15 @@
     {
       "verb": "reveal",
       "subject": "player",
-      "re": "reveals? cards from the top of (?:your|their) library until (?:you|they) reveal {object}"
+      "re": "reveals? cards from the top of (?:your library until you|their library until they) reveal {object}",
+      "set": {
+        "zone": "library"
+      }
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
+      "re": "reveals? cards from the top of their library until you reveal {object}"
     },
     {
       "verb": "look",
@@ -2460,6 +2468,14 @@
       "re": "loses? half (?:their|your|his or her) life, rounded (?:up|down)",
       "set": {
         "amount": "half their life"
+      }
+    },
+    {
+      "verb": "pay",
+      "subject": "player",
+      "re": "pays? {amount} \\{E\\}",
+      "set": {
+        "detail": "energy"
       }
     },
     {
@@ -4091,7 +4107,7 @@
     },
     {
       "verb": "freeze",
-      "re": "{object} (?:don't|doesn't) untap during {text}",
+      "re": "{object} (?:don't|doesn't) untap during (?!.* if ){text}",
       "set": {
         "detail": "untap"
       }
@@ -4705,7 +4721,16 @@
     {
       "verb": "exile",
       "subject": "player",
-      "re": "exiles? cards from the top of (?:your|their) library until (?:you|they) exile {object}",
+      "re": "exiles? cards from the top of (?:your library until you|their library until they) exile {object}",
+      "set": {
+        "detail": "until",
+        "zone": "library"
+      }
+    },
+    {
+      "verb": "exile",
+      "subject": "player",
+      "re": "exiles? cards from the top of their library until you exile {object}",
       "set": {
         "detail": "until"
       }

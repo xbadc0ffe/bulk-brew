@@ -204,7 +204,7 @@ const EXPECTED: Record<string, string[]> = {
     'protect o=creature/attached/any kw=indestructible dur=while',
   ],
   'Fierce Guardianship': ['cast-free o=self/self/yours who=you opt', 'counter o=spell/target/any'],
-  'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you opt'],
+  'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you'],
   'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while'],
   'Patchwork Banner': [
     'choose who=you',
@@ -239,7 +239,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Red Room Recruit': ['connive o=self/self/yours'],
   'Snuff Out': [
-    'alternative-cost opt',
+    'alternative-cost',
     'destroy o=creature/target/any',
     'restrict o=creature/referenced/any dur=lasting d=be-regenerated',
   ],
@@ -380,7 +380,7 @@ const EXPECTED: Record<string, string[]> = {
   Groffskithur: ['return-from-graveyard o=card-in-graveyard/target/yours to=hand opt'],
   Traumatize: ['mill who=target-player n=text'],
   'House Cartographer': [
-    'reveal o=card/chosen/any who=you',
+    'reveal o=card-in-library/chosen/yours who=you',
     'put-into-hand o=card-in-library/referenced/yours who=you to=hand + arrange o=card-in-library/referenced/yours to=library-bottom',
   ],
   // ", and creatures you control gain flying": a clause of its own, not part of the condition.
@@ -1054,6 +1054,81 @@ describe('token table', () => {
     };
     const [rec] = cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects;
     expect(rec!.granted).toBeUndefined();
+  });
+});
+
+// Rules the seed 9003 precision sample found, each on a made-up card.
+describe('precision sample rules', () => {
+  const lines = (text: string, base = 'Lightning Bolt') =>
+    cardEffects({ ...effectsCard(base), name: 'Rule Test', text, keywords: [] }, GRAMMAR)
+      .abilities.flatMap((a) => a.sentences)
+      .map(sentence);
+  const records = (text: string, base = 'Lightning Bolt') =>
+    cardEffects({ ...effectsCard(base), name: 'Rule Test', text, keywords: [] }, GRAMMAR)
+      .abilities.flatMap((a) => a.sentences)
+      .flatMap((s) => s.effects);
+
+  it('pays energy as energy, not mana', () => {
+    expect(lines('You may pay {E}{E}. If you do, draw a card.')[0]).toBe(
+      'pay who=you n=2 opt d=energy',
+    );
+  });
+
+  it("reads a Role's whole name, a creature type in it too", () => {
+    const [r] = records('Create a Young Hero Role token attached to target creature you control.');
+    expect(r!.token).toMatchObject({
+      types: ['enchantment'],
+      subtypes: ['Role'],
+      name: 'Young Hero',
+    });
+  });
+
+  it('carries "may" to the later verbs a named player does', () => {
+    const rs = records(
+      'Target player may search their library for a basic land card, reveal it, put it into their hand, then shuffle.',
+    );
+    expect(rs.map((r) => `${r.verb}${r.optional ? ' opt' : ''}`)).toEqual([
+      'search opt',
+      'reveal opt',
+      'put-into-hand opt',
+      'shuffle opt',
+    ]);
+  });
+
+  it('gives a static permission no "may", and a library position no life after the library', () => {
+    expect(lines('You may cast this card from your graveyard.', 'Arcbound Bruiser')).toEqual([
+      'play-from-zone o=card-in-graveyard/self/yours who=you',
+    ]);
+    const [, play] = records(
+      'Exile the top two cards of your library. You may play those cards this turn.',
+    );
+    expect(play!.optional).toBe(true);
+    expect(play!.object!.kind).toBe('card-in-exile');
+    expect(play!.object!.limits).not.toContain('top');
+  });
+
+  it('keeps a trailing "if" out of what does not untap', () => {
+    const [r] = records(
+      "This creature doesn't untap during your untap step if it has a +1/+1 counter on it.",
+      'Arcbound Bruiser',
+    );
+    expect(r!.verb).toBe('freeze');
+    expect(r!.conditions?.map((c) => c.kind)).toEqual(['if']);
+  });
+
+  it('reveals or exiles until in the library of the player who does it', () => {
+    const [mine] = records(
+      'Reveal cards from the top of your library until you reveal a land card.',
+    );
+    expect(obj(mine!.object!)).toBe('card-in-library/chosen/yours');
+    const [theirs] = records(
+      'Target opponent exiles cards from the top of their library until they exile a nonland card.',
+    );
+    expect(obj(theirs!.object!)).toBe('card-in-library/chosen/opponent');
+    const [other] = records(
+      'For each opponent, exile cards from the top of their library until you exile a nonland card.',
+    );
+    expect(other!.object!.whose).not.toBe('yours');
   });
 });
 

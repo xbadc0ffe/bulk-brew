@@ -315,13 +315,13 @@ const EXPECTED: Record<string, string[]> = {
   // An "until" names the card found and the cards revealed; "the rest" is the cards less the part taken.
   'Ajani, Valiant Protector': [
     'put-counters o=creature/target/any/up-to who=you',
-    'reveal o=card/chosen/any who=you',
+    'reveal o=card-in-library/chosen/yours who=you',
     'put-into-hand o=card-in-library/referenced/yours ref=previous@0.0 who=you to=hand + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
     'put-counters o=creature/target/any who=you',
     'grant-keyword o=creature/referenced/any ref=previous@0.0',
   ],
   'Old Stickfingers': [
-    'reveal o=card/chosen/any/n=X who=you',
+    'reveal o=card-in-library/chosen/yours/n=X who=you',
     'put-into-graveyard o=card-in-library/each/yours ref=previous@0.0 who=you to=graveyard + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
     'set-stats o=self/self/yours',
   ],
