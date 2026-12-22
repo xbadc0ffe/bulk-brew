@@ -14645,6 +14645,33 @@ const RECORDS: CardRecord[] = [
     rank: 12611,
     rarity: 'mythic',
   },
+  {
+    id: '3952c288-5633-4e40-abe6-18940d079644',
+    name: 'Thran Power Suit',
+    layout: 'normal',
+    mv: 2,
+    typeLine: 'Artifact — Equipment',
+    text: 'Equipped creature gets +1/+1 for each Aura and Equipment attached to it and has ward {2}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {2}.)\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)',
+    colors: [],
+    identity: [],
+    keywords: ['Equip'],
+    types: ['artifact'],
+    tags: [
+      'activated-ability',
+      'armament-ability',
+      'gives-ward',
+      'protection',
+      'protects-creature',
+      'synergy-aura',
+      'synergy-equipment',
+      'triggered-ability',
+      'uril-ability',
+    ],
+    img: '17bfb8c5-9105-41e4-a58f-9c9eee32b18a',
+    manaCost: '{2}',
+    rank: 1710,
+    rarity: 'uncommon',
+  },
 ];
 
 export const LABEL_CARD: Record<string, CardRecord> = Object.fromEntries(

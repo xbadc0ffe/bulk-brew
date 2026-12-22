@@ -480,6 +480,8 @@ function readPlaceholder(
       case 'quantity':
         return parseStat(t, g) ?? parseCountOf(t, g) ?? (freeText(t, g) ? { text: t } : undefined);
       case 'count': {
+        // "For each Aura attached to it and has ward {2}": the grant is a clause of its own.
+        if (/ and (?:has|have|gains?) /.test(t)) return undefined;
         // "For each +1/+1 counter on it": the counters on it, as a stat of it.
         const counters = parseCountOf(
           `the number of ${t.replace(/\bcounter on\b/, 'counters on')}`,

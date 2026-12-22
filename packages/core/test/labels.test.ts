@@ -2308,3 +2308,10 @@ describe('card gains the repeatable card advantage check found wrong, second rou
     expectLabel('Jace, the Living Guildpact', { label: 'card-advantage', repeatable: false });
   });
 });
+
+describe('a "for each" count followed by a grant', () => {
+  it('leaves the grant a clause of its own', () => {
+    // "Equipped creature gets +1/+1 for each Aura and Equipment attached to it and has ward {2}."
+    expectLabel('Thran Power Suit', { label: 'protection', side: 'yours' });
+  });
+});
