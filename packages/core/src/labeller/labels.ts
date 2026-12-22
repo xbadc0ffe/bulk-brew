@@ -2740,6 +2740,9 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
       const back = returnOf(list, at);
       // Returned transformed, the card flips to its other face: no blink (Boseiju Reaches Skyward).
       if (back === undefined || detailOf(list[back]!.rec) === 'transformed') return;
+      // A double-faced card comes back front face up, so its back face exiling and returning
+      // itself flips it too (Sheoldred's Saga: "Exile this Saga, then return it").
+      if (isSelf(o) && ctx.face > 0) return;
       out.push(
         draftOf(def, ctx, [info, list[back]!], objectSide(o, 'help'), objectScope(o), {
           ...(isSelf(o) ? { kind: 'self' } : {}),

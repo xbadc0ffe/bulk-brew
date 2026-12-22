@@ -2240,3 +2240,10 @@ describe('what an ability does to the creature it returns', () => {
     expectNo('Solemn Doomguide', 'sweeper');
   });
 });
+
+describe('a back face that exiles and returns itself', () => {
+  it('flips the card, no blink', () => {
+    // III: "Exile this Saga, then return it to the battlefield (front face up)."
+    expectNo('Sheoldred // The True Scriptures', 'blink');
+  });
+});
