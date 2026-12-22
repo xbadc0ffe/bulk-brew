@@ -587,6 +587,27 @@ const EXPECTED: Record<string, string[]> = {
   // "Each of up to two other target creatures", "each of one or two target creatures".
   'Angelic Quartermaster': ['put-counters o=creature/target/any/up-to/n=2 who=you n=1 c=+1/+1'],
   'Predictive Preparations': ['put-counters o=creature/target/any/up-to/n=2 who=you n=1 c=+1/+1'],
+  // "Any number of target players each ...": the player word; a later verb whose form marks no
+  // person is still theirs ("each lose 2 life and sacrifice", "can't ... and can't ...").
+  "Hunters' Feast": ['gain-life who=target-player n=6'],
+  'Priest of Forgotten Gods': [
+    'lose-life who=target-player n=2 + force-sacrifice o=creature/chosen/any who=target-player',
+    'add-mana who=you m={B}{B} + draw who=you n=1',
+  ],
+  'Thraben Charm': [
+    'damage o=creature/target/any src=self/self n=2',
+    'destroy o=enchantment/target/any',
+    'exile o=card-in-graveyard/each/any',
+  ],
+  Moonhold: [
+    'restrict who=target-player dur=end-of-turn d=play-lands + restrict o=spell/each/any who=target-player dur=end-of-turn d=cast',
+  ],
+  // As an object, "any number of target players" keeps its count.
+  'Officious Interrogation': [
+    'cost-change o=self/self/yours n=text m={W}{U} dur=while d=more',
+    'choose o=player/target/any/up-to who=you',
+    'create-token who=you n=X tok=1xClue granted=1',
+  ],
   // Two targets joined by "and", the second a list of kinds: two objects, not five.
   'Thwart the Grave': [
     'cost-change o=self/self/yours n=text m={1} dur=while d=less',
@@ -1137,6 +1158,26 @@ describe('prevention and combat words', () => {
     expect(cost!.conditions?.map((c) => [c.kind, c.text])).toEqual([
       ['during', 'during your turn'],
     ]);
+  });
+});
+
+describe('a player subject whose verb marks no person', () => {
+  const records = (text: string) =>
+    cardEffects({ ...effectsCard('Lightning Bolt'), name: 'Rule Test', text }, GRAMMAR)
+      .abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects))
+      .map((r) => `${r.verb} ${r.who ?? ''}`.trim());
+
+  it('keeps the subject for a later verb in the same form', () => {
+    expect(records('Your opponents each mill a card and lose 1 life.')).toEqual([
+      'mill each-opponent',
+      'lose-life each-opponent',
+    ]);
+  });
+
+  it('gives "you may" its own subject', () => {
+    const text =
+      "Until end of turn, target player can't cast spells, you may look at the top card of your library any time, and you may play the top card of your library.";
+    expect(records(text)).toEqual(['restrict target-player', 'look you', 'play-from-zone you']);
   });
 });
 

@@ -322,6 +322,8 @@ interface Subject {
   whoCond?: Qualifier | undefined;
   /** Named before "may": a later verb in its base form ("may search ..., put ...") is still its. */
   may?: boolean | undefined;
+  /** Its verb does not mark the person ("target players each mill", "that player can't"): a later verb of its need not either. */
+  plural?: boolean | undefined;
   object?: EffectObject | undefined;
   source?: EffectObject | undefined;
 }
@@ -350,7 +352,7 @@ function memo<T>(c: Ctx, key: string, f: () => T | undefined): T | undefined {
 
 const subjectKey = (s: Subject | undefined) =>
   s
-    ? `${s.who ?? ''}|${s.whoOf?.text ?? ''}|${s.may ? 1 : 0}|${s.object?.text ?? ''}|${s.source?.text ?? ''}|${s.whoCond ? `${s.whoCond.from}-${s.whoCond.to}` : ''}`
+    ? `${s.who ?? ''}|${s.whoOf?.text ?? ''}|${s.may ? 1 : 0}${s.plural ? 'p' : ''}|${s.object?.text ?? ''}|${s.source?.text ?? ''}|${s.whoCond ? `${s.whoCond.from}-${s.whoCond.to}` : ''}`
     : '';
 
 // ---------------------------------------------------------------- placeholders
@@ -720,7 +722,11 @@ function readRidered(
         let rest: Read | undefined;
         const caps = matchSegments(r.segs, c.s, from, to, (ph, a, b) => {
           if (ph === 'rest') {
-            rest = many ? readClauses(c, a, b, inh, cont) : readRidered(c, a, b, inh, cont, false);
+            // "That player can't cast spells, you may look at ...": the rider names its own
+            // subject, so nothing carries over from the clause before.
+            const own = list === c.g.lead && a > from && /^you may\b/i.test(text(c, from, a));
+            const sub = own ? undefined : inh;
+            rest = many ? readClauses(c, a, b, sub, cont) : readRidered(c, a, b, sub, cont, false);
             return rest;
           }
           return readPlaceholder(c, ph, a, b);
@@ -1011,15 +1017,22 @@ function build(
       if (p.of) base.whoOf = p.of;
       whoCond = p.qualifier;
       if (v.may) subject.may = true;
+      // "Your opponents each mill a card and lose 1 life": "lose" is theirs, not an order to you.
+      else if (
+        p.who !== 'you' &&
+        !thirdPerson(c.s.slice(sub.to, to).replace(/^\s*(?:also\s+)?(?:each\s+)?/i, ''))
+      )
+        subject.plural = true;
     } else if (t.subject === 'object') objects = sub.value as EffectObject[];
     else if (t.subject === 'source') base.source = (sub.value as EffectObject[])[0]!;
   } else if (t.subject === 'player') {
     // "Its controller may search ..., put it ..., then shuffle": after "may", a base-form verb keeps the subject.
-    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may);
+    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may || !!inh.plural);
     base.who = keep ? inh!.who! : 'you';
     if (keep && inh!.whoOf) base.whoOf = inh!.whoOf;
     if (keep) whoCond = inh!.whoCond;
     if (keep && inh!.may) subject.may = true;
+    if (keep && inh!.plural) subject.plural = true;
     // ... and the "may" with it, as "you may search ..., reveal it" already reads.
     if (keep && inh!.may && !thirdPerson(c.s.slice(from, to))) base.optional = true;
   } else if (t.subject === 'object') {

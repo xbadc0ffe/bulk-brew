@@ -377,8 +377,12 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
   const and = / and /.exec(t);
   if (and && reference(t.slice(0, and.index), g)) return undefined;
   const p = parsePlayer(t, g);
-  if (p)
+  if (p) {
+    // "Choose two target players": as an object the count is kept, which the player word drops.
+    const q = quantified(t, g, zone);
+    if (q?.kind === 'player' && (q.count || q.upTo)) return q;
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
+  }
   const o = quantified(t, g, zone) ?? either(t, g, zone);
   return o && attachedOne(o, g) ? attached(o) : o;
 }

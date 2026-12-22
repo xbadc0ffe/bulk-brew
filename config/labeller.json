@@ -592,7 +592,7 @@
         "whose": "yours"
       },
       {
-        "re": "(?:their|that player's|target player's|each player's|its owner's|all) graveyards?",
+        "re": "(?:their|that player's|target player's|each player's|its owner's|all|any number of target players') graveyards?",
         "kind": "card-in-graveyard",
         "select": "each"
       },
@@ -674,6 +674,18 @@
       },
       {
         "re": "target opponent",
+        "who": "target-opponent",
+        "whose": "opponent",
+        "select": "target"
+      },
+      {
+        "re": "(?:any number of|up to (?:one|two|three|four|five)|one or two|two|three) target players",
+        "who": "target-player",
+        "whose": "any",
+        "select": "target"
+      },
+      {
+        "re": "(?:any number of|up to (?:one|two|three|four|five)|one or two|two|three) target opponents",
         "who": "target-opponent",
         "whose": "opponent",
         "select": "target"
