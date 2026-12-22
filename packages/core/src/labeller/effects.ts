@@ -975,13 +975,15 @@ function applyRider(
     }
     if (cap.ph === 'text' && r.rider) {
       out.keptRider = true;
-      if (r.rider === 'where-x' && d.amount?.value === 'X') {
+      // "Gets +X/+X until end of turn, where X is ...": the stats' X, as an amount of X.
+      const xStats = !d.amount && /(?:^|\/)[+-]?X$|^[+-]?X\//.test(d.stats ?? '');
+      if (r.rider === 'where-x' && (d.amount?.value === 'X' || xStats)) {
         // "Where X is the exiled card's mana value": a stat of an object the reference step resolves.
         const t = text(c, cap.from, cap.to);
         // "Where X is the number of cards in your hand": X counts them.
         const stat = parseStat(t, c.g) ?? parseCountOf(t, c.g);
         out.amount = {
-          ...d.amount,
+          ...(d.amount ?? { value: 'X' as const }),
           text: t,
           ...(stat?.stat ? { stat: stat.stat } : {}),
           ...(stat?.of ? { of: stat.of } : {}),

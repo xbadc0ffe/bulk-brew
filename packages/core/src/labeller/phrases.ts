@@ -232,6 +232,24 @@ export function parseStat(t: string, g: Grammar): Amount | undefined {
  * object, the counters of that kind on it.
  */
 export function parseCountOf(t: string, g: Grammar): Amount | undefined {
+  // "3 plus the number of artifacts you control": the count, its base kept in the words.
+  const plus = /^(?:\d+|one|two|three|four|five) plus (the number of .+)$/i.exec(t);
+  if (plus) {
+    const c = parseCountOf(plus[1]!, g);
+    return c && c.value === undefined ? { ...c, text: t } : undefined;
+  }
+  // "The number of creatures you control plus the number of Foods you control": either one,
+  // as alternatives of one object ("creatures and Foods you control").
+  const sum = /^the number of (.+?) plus the number of (.+)$/i.exec(t);
+  if (sum) {
+    const [a, b] = [sum[1]!, sum[2]!];
+    const side = / (?:you control|on the battlefield)$/;
+    const qa = side.exec(a);
+    const qb = side.exec(b);
+    const both = qa && qb && qa[0] === qb[0] ? `${a.slice(0, qa.index)} and ${b}` : `${a} and ${b}`;
+    const each = parseObject(both, g);
+    return each && each.select !== 'referenced' ? { text: t, each } : undefined;
+  }
   const m = /^(?:(?<n>twice|\w+ times) )?the number of (?<what>.+)$/i.exec(t);
   if (!m) return undefined;
   const n = m.groups!.n;

@@ -220,3 +220,40 @@ describe('named tokens and token lists', () => {
     expect(made.map((r) => r.token?.subtypes)).toEqual([['Clue'], ['Food'], ['Treasure']]);
   });
 });
+
+describe('counts read into amounts', () => {
+  const amountOf = (name: string, verb: string) =>
+    records(name).find((r) => r.verb === verb)?.amount;
+
+  it('reads a count of two kinds as one object of either', () => {
+    // "Where X is the number of creatures you control plus the number of Foods you control".
+    const sting = amountOf("Hobbit's Sting", 'damage')!;
+    expect(sting.each?.whose).toBe('yours');
+    expect(sting.each?.alts?.map((a) => a.type)).toEqual(['creature', 'artifact']);
+    expect(sting.each?.alts?.[1]?.limits).toEqual(['subtype:Food']);
+    // "Equal to the number of creatures you control plus the number of Equipment you control".
+    expect(amountOf('Slash of Light', 'damage')?.each?.types).toEqual(['creature', 'artifact']);
+  });
+
+  it('reads the count after a base number, the base kept in the words', () => {
+    // "Where X is 3 plus the number of artifacts you control".
+    const sparks = amountOf('Welding Sparks', 'damage')!;
+    expect(sparks.each?.kind).toBe('artifact');
+    expect(sparks.text).toBe('3 plus the number of artifacts you control');
+  });
+
+  it("reads cards in your opponents' graveyards", () => {
+    const wight = amountOf('Wight of Precinct Six', 'pump')!;
+    expect(wight.each?.kind).toBe('card-in-graveyard');
+    expect(wight.each?.whose).toBe('opponent');
+    expect(records("Kaya's Guile").some((r) => r.verb === 'exile')).toBe(true);
+  });
+
+  it('reads the X of a stat change from its "where X is"', () => {
+    // "It gets +X/+X until end of turn, where X is the number of creatures you control".
+    const pump = amountOf('Angelic Exaltation', 'pump')!;
+    expect(pump.value).toBe('X');
+    expect(pump.each?.kind).toBe('creature');
+    expect(pump.each?.whose).toBe('yours');
+  });
+});

@@ -628,7 +628,7 @@
         "select": "each"
       },
       {
-        "re": "(?:target opponent's|each opponent's|an opponent's) graveyard",
+        "re": "(?:target opponent's|each opponent's|an opponent's) graveyard|all opponents' graveyards|your opponents' graveyards",
         "kind": "card-in-graveyard",
         "select": "each",
         "whose": "opponent"
@@ -955,7 +955,7 @@
         "zone": "graveyard"
       },
       {
-        "re": "(?:in|from) (?:an opponent's|target opponent's|each opponent's) graveyard",
+        "re": "(?:in|from) (?:an opponent's|target opponent's|each opponent's) graveyard|(?:in|from) your opponents' graveyards|(?:in|from) opponents' graveyards",
         "zone": "graveyard",
         "whose": "opponent"
       },
