@@ -2260,3 +2260,20 @@ describe('token counts and opening-hand abilities', () => {
     expectLabel('Chancellor of the Forge', { label: 'token-maker', ability: 0, repeatable: false });
   });
 });
+
+describe('counters the +1/+1 counters check found wrong', () => {
+  it('leaves a counter a condition names to the condition', () => {
+    // "This spell costs {1} less to cast if you control a creature with a +1/+1 counter on it."
+    expectNo('Prehistoric Turtlesaurus', 'counters');
+  });
+
+  it('reads "escapes with" counters as the card entering, once', () => {
+    // "This creature escapes with three +1/+1 counters on it."
+    expectLabel('Chainweb Aracnir', { label: 'counters', repeatable: false });
+  });
+
+  it('reads the attackers on your own attack as yours', () => {
+    // "Whenever this creature attacks, put a +1/+1 counter on each attacking creature."
+    expectLabel('Fangren Firstborn', { label: 'counters', side: 'yours', scope: 'all' });
+  });
+});

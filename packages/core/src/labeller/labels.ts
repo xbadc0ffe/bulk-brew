@@ -837,7 +837,7 @@ const ONCE_DETAILS = new Set(['monstrosity', 'adapt']);
 
 /** A sentence that acts only as the card enters: "~ enters with two +1/+1 counters on it". */
 const AS_IT_ENTERS =
-  /^(?:if [^,]+, )?(?:~|it|this \w+) enters(?: the battlefield)?(?: tapped)?(?: with\b| as\b|[,.]|$)|^as (?:~|it|this \w+) enters\b/i;
+  /^(?:if [^,]+, )?(?:~|it|this \w+) (?:enters|escapes)(?: the battlefield)?(?: tapped)?(?: with\b| as\b|[,.]|$)|^as (?:~|it|this \w+) enters\b/i;
 
 /** Every sentence of a static ability acts only as the card enters: it works once. */
 function onlyAsItEnters(sentences: SentenceEffects[]): boolean {
@@ -1969,6 +1969,10 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
   return aimSide(env.aim);
 }
 
+/** A trigger on your own attack: "this creature attacks", "you attack", "~ and at least two other creatures attack". */
+const OWN_ATTACK =
+  /^(?:~|this (?:creature|vehicle)|you|(?:a|one or more|another) (?:other )?creatures? you control) (?!.*\bopponents?\b).*\battacks?\b/i;
+
 function sideOf(info: Info, env: SideEnv): LabelSide {
   if (info.side) return info.side;
   const verb = verbOf(info.rec);
@@ -1987,6 +1991,14 @@ function sideOf(info: Info, env: SideEnv): LabelSide {
     // "Each player exiles a creature they control": each acts on their own.
     if (who && who !== 'you' && objectWhose(o) === 'any' && objectSelect(o) === 'chosen')
       return playerSide(who, env);
+    // "Whenever this creature attacks, put a +1/+1 counter on each attacking creature": on
+    // your own attack the attackers are yours.
+    if (
+      objectWhose(o) === 'any' &&
+      objectLimits(o).includes('attacking') &&
+      OWN_ATTACK.test(env.ctx.trigger?.normalized ?? '')
+    )
+      return 'yours';
     return objectSide(o, env.aim);
   }
   // "Enchanted artifact's controller", once the card says whose that artifact is.

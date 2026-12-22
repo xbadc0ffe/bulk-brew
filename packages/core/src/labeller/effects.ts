@@ -829,6 +829,8 @@ function withCounters(
   span: [number, number],
 ): Draft[] {
   if (d.verb === 'put-counters' || d.counter) return [applyRider(c, d, r, caps, span, true)];
+  // "If you control a creature with a +1/+1 counter on it": the counter is the condition's.
+  if (d.conditions?.some((x) => x.to === span[0])) return [d];
   const cv = caps.find((x) => x.ph === 'counter')!.value as { kind: string; amount: Amount };
   const pronoun = /\b(?:each of them|it|them)$/i.exec(text(c, span[0], span[1]))?.[0] ?? 'it';
   const object = parseObject(pronoun, c.g);
