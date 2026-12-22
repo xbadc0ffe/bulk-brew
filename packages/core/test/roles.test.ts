@@ -16,7 +16,7 @@ import { cardMatches } from '../src/matchers.ts';
 import { CardIndex } from '../src/pack.ts';
 import { encodeReading } from '../src/reading.ts';
 import { cardHasRole, cardIsRead, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
-import type { CardRecord, DataPack } from '../src/types.ts';
+import type { CardRecord, DataPack, PackLabel } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { LABEL_CARD } from './label-cards.ts';
 
@@ -162,6 +162,21 @@ describe('label clauses', () => {
     expect(labelClauseMatches(looter!, { anyLabels: ['card-flow'], speeds: ['sorcery'] })).toBe(
       false,
     );
+  });
+
+  it('read the cost mana, needs, condition, and face of a label', () => {
+    const at = (l: Partial<PackLabel>): CardRecord =>
+      ({ ...wrath!, labels: [{ l: 'tempo', k: 'tap', f: 'ro', ...l }] }) as CardRecord;
+    const tap = { anyLabels: ['tempo'] };
+    // "{4}, {T}: Tap target creature" is no cheap tap; "{2}, {T}" is.
+    expect(labelClauseMatches(at({ p: 'mt', c: 4 }), { ...tap, maxCostMana: 2 })).toBe(false);
+    expect(labelClauseMatches(at({ p: 'mt', c: 2 }), { ...tap, maxCostMana: 2 })).toBe(true);
+    expect(labelClauseMatches(at({}), { ...tap, maxCostMana: 0 })).toBe(true);
+    expect(labelClauseMatches(at({ d: ['combat'] }), { ...tap, notNeeds: ['combat'] })).toBe(false);
+    expect(labelClauseMatches(at({ f: 'roc' }), { ...tap, condition: false })).toBe(false);
+    expect(labelClauseMatches(at({ f: 'ro' }), { ...tap, condition: false })).toBe(true);
+    expect(labelClauseMatches(at({ e: 1 }), { ...tap, faces: [0] })).toBe(false);
+    expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
   });
 
   it('read another label of the same ability with sameAbility and notSameAbility', () => {

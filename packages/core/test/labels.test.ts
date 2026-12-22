@@ -324,7 +324,8 @@ describe('card advantage and card flow', () => {
 
   it('a cantrip, looting, rummaging, and scry are card flow', () => {
     expectLabel('Opt', { label: 'card-flow' });
-    expectLabel('Faithless Looting', { label: 'card-flow', cards: [2, 2] });
+    // Draw two, discard two, and again with flashback: counted per card.
+    expectLabel('Faithless Looting', { label: 'card-flow', cards: [4, 4] });
     expectLabel('Merfolk Looter', { label: 'card-flow', repeatable: true, cost: ['tap'] });
     expectLabel('Elvish Visionary', { label: 'card-flow', ability: 0 });
     expectLabel('Brainstorm', { label: 'card-flow' });
@@ -638,9 +639,20 @@ describe('keyword lines', () => {
 });
 
 describe('control, copies, and blinks', () => {
-  it('steal keeps how long', () => {
-    expectLabel('Control Magic', { label: 'steal', duration: 'while' });
-    expectLabel('Act of Treason', { label: 'steal', duration: 'end-of-turn' });
+  it('steal keeps how long in its kind; a steal for a turn is tempo', () => {
+    // "You control enchanted creature": while the Aura stays.
+    expectLabel('Control Magic', { label: 'steal', kind: 'while', duration: 'while' });
+    // "For as long as this creature remains on the battlefield" is the same, and no condition.
+    const sower = labelsOf('Sower of Temptation').find((l) => l.label === 'steal');
+    expect(sower).toMatchObject({ kind: 'while', side: 'opponents' });
+    expect(sower!.condition).toBeUndefined();
+    // "Gain control of target permanent": for good.
+    expectLabel('Agent of Treachery', { label: 'steal', kind: 'lasting' });
+    // "Gain control of target creature until end of turn": a threaten.
+    expectLabel('Act of Treason', { label: 'tempo', kind: 'threaten', duration: 'end-of-turn' });
+    expectNo('Act of Treason', 'steal');
+    // Won on a clash and lost the same way: the condition stays on the label.
+    expectLabel('Captivating Glance', { label: 'steal', condition: /you win/ });
   });
 
   it('copy', () => {
@@ -766,6 +778,196 @@ describe('rules from the tag comparison', () => {
   it('a colored permanent is no land', () => {
     expectLabel('Celestial Purge', { label: 'removal', kind: 'exile' });
     expectNo('Celestial Purge', 'land-destruction');
+  });
+});
+
+describe('rules from the role check (eval/roles-on-labels.md)', () => {
+  it('an answer on a creature fighting yours needs combat', () => {
+    // "Whenever this creature deals combat damage to a creature, destroy that creature."
+    expectLabel('Serpentine Basilisk', {
+      label: 'removal',
+      kind: 'destroy',
+      side: 'opponents',
+      needs: ['combat'],
+    });
+    // "Whenever enchanted creature deals damage to a creature, destroy the other creature."
+    expectLabel('Venomous Fangs', { label: 'removal', ability: 1, needs: ['combat'] });
+    // The same, in a quoted ability given until end of turn.
+    expectLabel('Simic Basilisk', { label: 'removal', granted: true, needs: ['combat'] });
+    // Flanking: "the blocking creature gets -1/-1".
+    expectLabel('Benalish Cavalry', { label: 'removal', kind: 'shrink', needs: ['combat'] });
+    expect(labelsOf('Murder')[0]!.needs).toBeUndefined();
+    // "Whenever equipped creature blocks or becomes blocked by a Vampire, destroy that creature."
+    expectLabel('Wooden Stake', { label: 'removal', side: 'opponents', needs: ['combat'] });
+    // "When enchanted creature blocks, destroy it": "it" is the enchanted creature itself.
+    const dwindle = labelsOf('Dwindle').find((l) => l.label === 'removal');
+    expect(dwindle).toMatchObject({ side: 'opponents' });
+    expect(dwindle!.needs).toBeUndefined();
+  });
+
+  it('a steal or a goad after a help is still aimed at an opponent', () => {
+    // "Untap target nonlegendary creature and gain control of it until end of turn."
+    expectLabel('Blind with Anger', { label: 'tempo', kind: 'threaten', side: 'opponents' });
+    // "Equipped creature gets +2/+0 and is goaded. {1}: Attach this Equipment to target creature an opponent controls."
+    expectLabel('Bloodthirsty Blade', { label: 'goad', side: 'opponents' });
+    // "Return enchanted creature card to the battlefield under your control ... Enchanted creature gets -1/-0."
+    expectNo('Animate Dead', 'lockdown');
+  });
+
+  it('what an ability lent you, put onto the battlefield, or equipped is yours', () => {
+    // "Return the top creature card of your graveyard to the battlefield. That creature
+    // gains haste until end of turn. Exile it at the beginning of the next end step."
+    expectNo('Shallow Grave', 'removal');
+    expectNo('Corpse Dance', 'removal');
+    // "When the creature put onto the battlefield with this enchantment dies, exile it."
+    expectNo('Diabolic Servitude', 'removal');
+    // "Target creature gains islandwalk ... destroy that creature."
+    expectNo('War Barge', 'removal');
+    expectLabel('War Barge', { label: 'evasion-grant', side: 'yours' });
+    // Equipment is only ever on your own creature.
+    expectNo('Hot Soup', 'removal');
+    expectNo("Captain's Hook", 'removal', 'land-destruction');
+    expectLabel("Captain's Hook", { label: 'pump', side: 'yours' });
+  });
+
+  it('an Aura that helps its creature is meant for yours; its enchant line says what it may enchant', () => {
+    // "Enchanted creature gets +3/+3. At the beginning of the upkeep ..., put a -1/-1 counter on that creature."
+    expectNo('Unstable Mutation', 'removal');
+    expectLabel('Unstable Mutation', { label: 'pump', side: 'yours' });
+    // "Enchanted creature has flying. Enchanted creature can block only creatures with flying."
+    expectNo('Air Bladder', 'lockdown');
+    // "Enchant creature you control"
+    expectNo('Cocoon', 'tempo', 'lockdown');
+    // "+2/+2 as long as it's a Vampire. Otherwise, it gets -2/-2": the help has a condition.
+    expectLabel('Gift of Fangs', { label: 'removal', kind: 'shrink', side: 'opponents' });
+    // "Enchant artifact or enchantment ... Destroy enchanted permanent."
+    expectLabel('Quiet Disrepair', { label: 'removal', object: ['artifact', 'enchantment'] });
+    expect(labelsOf('Quiet Disrepair').find((l) => l.label === 'removal')!.object).not.toContain(
+      'permanent',
+    );
+    expectNo('Quiet Disrepair', 'land-destruction');
+    // "Enchant red or green creature ... You control enchanted creature."
+    expectLabel('Mind Harness', { label: 'steal', limits: ['color:R|G'] });
+  });
+
+  it('a freeze for one untap step is tempo; a conditional one keeps its condition', () => {
+    // "Tap that creature. It doesn't untap during its controller's next untap step."
+    expectLabel('Scion of Stygia', { label: 'tempo', ability: 3, kind: 'freeze' });
+    expectNo('Scion of Stygia', 'lockdown');
+    // "... doesn't untap during its controller's untap step if it attacked during its controller's last turn."
+    expectLabel('Tangle Kelp', { label: 'lockdown', kind: 'freeze', condition: /attacked/ });
+    // "... doesn't untap during its controller's untap step for as long as you control this creature."
+    expectLabel('Dungeon Geists', { label: 'lockdown', kind: 'freeze', side: 'opponents' });
+    expect(
+      labelsOf('Dungeon Geists').find((l) => l.label === 'lockdown')!.condition,
+    ).toBeUndefined();
+  });
+
+  it('a lockdown or a restriction for a turn keeps what it stops in its kind', () => {
+    expectLabel('Pacifism', { label: 'lockdown', kind: 'attack-block' });
+    expectLabel('Arrest', { label: 'lockdown', kind: 'attack-block' });
+    expectLabel('Forced Worship', { label: 'lockdown', kind: 'attack' });
+    expectLabel('Demotion', { label: 'lockdown', kind: 'block' });
+    expectLabel('Stupefying Touch', { label: 'lockdown', kind: 'activate' });
+    expectLabel('Panic', { label: 'tempo', kind: 'block', duration: 'end-of-turn' });
+  });
+
+  it('-N/-0 weakens a creature that stays', () => {
+    // "Target creature gets -4/-0 until end of turn."
+    expectLabel('Stream of Unconsciousness', {
+      label: 'tempo',
+      kind: 'weaken',
+      side: 'opponents',
+      speed: 'instant',
+    });
+    expectNo('Stream of Unconsciousness', 'removal');
+    // "Enchanted creature gets -4/-0."
+    expectLabel('Aether Meltdown', { label: 'lockdown', kind: 'weaken', ability: 3 });
+    // "Enchanted creature gets -2/-0 and loses all abilities."
+    expectLabel('Mystic Subdual', { label: 'lockdown', kind: 'weaken' });
+  });
+
+  it('a vote picks one; each player marking one is several, not all', () => {
+    // "Each player votes for a nonland permanent you don't control. Exile each permanent with the most votes."
+    expectLabel("Council's Judgment", {
+      label: 'removal',
+      kind: 'exile',
+      scope: 'one',
+      side: 'opponents',
+    });
+    expectNo("Council's Judgment", 'sweeper', 'land-destruction');
+    expectLabel("Vault 11: Voter's Dilemma", { label: 'removal', kind: 'destroy', scope: 'one' });
+    expectNo("Vault 11: Voter's Dilemma", 'sweeper');
+    // "Each player chooses a nonland permanent and puts a doom counter on it. ... Destroy each permanent with a doom counter on it."
+    expectLabel('Eye of Doom', { label: 'removal', scope: 'several', side: 'both' });
+    expectNo('Eye of Doom', 'sweeper', 'land-destruction');
+    // "Each player chooses a creature they control. Destroy the rest.": a sweeper that spares one each.
+    expectLabel('Divine Reckoning', { label: 'sweeper', limits: ['not-chosen'] });
+  });
+
+  it('overload reads both ways to cast the spell', () => {
+    expectLabel('Electrickery', {
+      label: 'removal',
+      kind: 'burn',
+      scope: 'one',
+      side: 'opponents',
+    });
+    expectLabel('Electrickery', {
+      label: 'sweeper',
+      kind: 'burn',
+      scope: 'all',
+      side: 'opponents',
+      condition: /overload/,
+    });
+    expect(labelsOf('Electrickery').find((l) => l.label === 'sweeper')!.cost?.mana).toBe(2);
+    expectLabel('Cyclonic Rift', { label: 'tempo', kind: 'bounce', scope: 'one' });
+    expectLabel('Cyclonic Rift', {
+      label: 'tempo',
+      kind: 'bounce',
+      scope: 'all',
+      condition: /overload/,
+    });
+  });
+
+  it('carries the mana of an activation and the face of the ability', () => {
+    // "{4}, {T}: Tap target creature."
+    const machine = labelsOf("Tyrant's Machine").find((l) => l.label === 'tempo')!;
+    expect(machine.cost).toMatchObject({ parts: ['mana', 'tap'], mana: 4 });
+    expect(labelsOf('Trip Noose').find((l) => l.label === 'tempo')!.cost?.mana).toBe(2);
+    // The tap lives on the crafted back face.
+    expectLabel('Inverted Iceberg // Iceberg Titan', { label: 'tempo' });
+    expect(
+      labelsOf('Inverted Iceberg // Iceberg Titan').find((l) => l.label === 'tempo')!.face,
+    ).toBe(1);
+    expect(labelsOf('Murder')[0]!.face).toBeUndefined();
+  });
+
+  it('untapping a land you control each turn is ramp', () => {
+    // "{T}: Untap target Forest."
+    expectLabel('Arbor Elf', { label: 'ramp', kind: 'mana', repeatable: true, side: 'yours' });
+    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'mana', repeatable: true });
+    // "Draw three cards, then discard three cards. Untap up to three lands." Once: a ritual.
+    expectLabel('Frantic Search', { label: 'ritual', side: 'yours' });
+    expectNo('Frantic Search', 'ramp');
+  });
+
+  it('evasion says whether it is full, partial, or a keyword', () => {
+    expectLabel("Rogue's Passage", { label: 'evasion-grant', kind: 'unblockable' });
+    expectLabel('Apocalypse Runner', { label: 'evasion-grant', kind: 'unblockable' });
+    // "Can't be blocked by creatures with power 2 or greater"
+    expectLabel('Arctic Foxes', { label: 'evasion-grant', kind: 'partial' });
+    expectLabel('Jump', { label: 'evasion-grant', kind: 'keyword', keywords: ['flying'] });
+  });
+
+  it('counts cards per card where a keyword gives an ability a second time', () => {
+    // "Draw a card." with flashback: two cards from one.
+    expectLabel('Think Twice', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
+    // An enters draw with unearth: it enters twice.
+    expectLabel('Scrapwork Rager', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
+    // Sacrificing it draws, and so does its going to the graveyard.
+    expectLabel('Implement of Examination', { label: 'card-advantage', cards: [2, 0] });
+    // "Investigate twice": two Clues, each a draw, by the count in the guideline.
+    expectLabel('Wavesifter', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
   });
 });
 

@@ -36,6 +36,10 @@ const LABEL_FIELDS = new Set([
   'objects',
   'notLimits',
   'notCost',
+  'maxCostMana',
+  'notNeeds',
+  'condition',
+  'faces',
   'sameAbility',
   'notSameAbility',
 ]);
@@ -72,6 +76,10 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.repeatable !== undefined && l.repeatable !== c.repeatable) return false;
   if (c.objects && !(l.object ?? []).some((o) => c.objects!.includes(o))) return false;
   if (c.notCost && l.cost?.some((p) => c.notCost!.includes(p))) return false;
+  if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
+  if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
+  if (c.condition !== undefined && l.condition !== c.condition) return false;
+  if (c.faces && !c.faces.includes(l.face ?? 0)) return false;
   if (c.notLimits) {
     const res = compile(c).notLimits;
     if (l.limits.some((x) => res.some((re) => re.test(x)))) return false;
