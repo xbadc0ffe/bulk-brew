@@ -569,6 +569,16 @@ const EXPECTED: Record<string, string[]> = {
     'effect attack scales you creature each',
     'trigger attack needs you ~ self',
   ],
+  // The second target of an attach is wanted too.
+  'Brass Squire': [
+    'effect control needs you artifact[Equipment]',
+    'effect control needs you creature self',
+  ],
+  'Barbed Bloodletter': [
+    'effect control needs you creature',
+    'effect control needs you creature',
+    'trigger enters needs you ~ self',
+  ],
 };
 
 describe('cardWants', () => {

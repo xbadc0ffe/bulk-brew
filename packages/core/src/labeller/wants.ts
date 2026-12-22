@@ -1988,6 +1988,26 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       push(r, spent({ event: 'discard', object: card, who: 'you' }), 'needs');
       return;
     }
+    // "Attach target Equipment you control to target creature you control": the second target is
+    // needed too, unless the ability already wants that kind of yours (an Equipment's creature).
+    const two = r.other;
+    if (
+      two &&
+      two.whose === 'yours' &&
+      (two.select === 'target' || two.select === 'chosen') &&
+      PERMANENT_KINDS.has(two.kind) &&
+      !cc.wants.some((x) => x.ability === i && x.state === 'control' && x.object?.kind === two.kind)
+    )
+      push(
+        r,
+        { state: 'control', object: two, who: 'you' },
+        // A target must be chosen; "up to one" only where the rest works without it.
+        two.select !== 'target'
+          ? mainStrength(r, k)
+          : two.upTo && recs.some((x) => x !== r && standsAlone(x, r))
+            ? 'bonus'
+            : 'needs',
+      );
     if (!o || isSelf(o) || o.select === 'referenced' || o.kind === 'player') return;
     const boost = helps(r, cc.w);
     // "Target creature gets +2/+2": what helps a creature is meant for one of yours, as the label
