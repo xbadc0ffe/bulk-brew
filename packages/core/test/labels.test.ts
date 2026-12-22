@@ -985,10 +985,10 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
 
   it('untapping a land you control each turn is ramp', () => {
     // "{T}: Untap target Forest."
-    expectLabel('Arbor Elf', { label: 'ramp', kind: 'mana', repeatable: true, side: 'yours' });
-    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Arbor Elf', { label: 'ramp', kind: 'untap', repeatable: true, side: 'yours' });
+    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'untap', repeatable: true });
     // "Draw three cards, then discard three cards. Untap up to three lands." Once: a ritual.
-    expectLabel('Frantic Search', { label: 'ritual', side: 'yours' });
+    expectLabel('Frantic Search', { label: 'ritual', kind: 'untap', side: 'yours' });
     expectNo('Frantic Search', 'ramp');
   });
 
@@ -1170,7 +1170,7 @@ describe('rules from the second role check', () => {
 
   it("reads untapping a permanent each turn as ramp, but not on an opponent's turn", () => {
     // "{T}: Untap another target permanent." A land among them: its mana again.
-    expectLabel('Vizier of Tumbling Sands', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Vizier of Tumbling Sands', { label: 'ramp', kind: 'untap', repeatable: true });
     // "Untap target basic land. Activate only during an opponent's upkeep."
     expectNo('Trade Caravan', 'ramp');
   });
@@ -1630,5 +1630,26 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
       keywords: ['ward {1}'],
       granted: true,
     });
+  });
+
+  it('reads an untap of your lands as ramp only when it nets mana for your main phase', () => {
+    // Activated: "{T}: Untap all Forests and all green creatures. Activate only once each turn."
+    expectLabel('Patron of the Orochi', { label: 'ramp', kind: 'untap', repeatable: true });
+    expectLabel('Garruk Wildspeaker', { label: 'ramp', kind: 'untap', cost: ['loyalty'] });
+    // A trigger you control at a useful time: "Whenever you attack, untap each land you control".
+    expectLabel('Shriekwood Devourer', { label: 'ramp', kind: 'untap', side: 'yours' });
+    expectLabel('Tiller Engine', { label: 'ramp', kind: 'untap' });
+    // At your end step, on combat damage, or later the same turn: mana for that moment only.
+    for (const name of [
+      'Wilderness Reclamation',
+      "Nature's Will",
+      'Innocuous Researcher',
+      'Teferi, Hero of Dominaria',
+    ]) {
+      expectLabel(name, { label: 'ritual', kind: 'untap', side: 'yours' });
+      expectNo(name, 'ramp');
+    }
+    // Once: "When this creature enters, untap up to five lands".
+    expectLabel('Peregrine Drake', { label: 'ritual', kind: 'untap', repeatable: false });
   });
 });

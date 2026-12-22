@@ -377,7 +377,7 @@
       "labels": [
         {
           "anyLabels": ["ramp"],
-          "kinds": ["mana", "land"],
+          "kinds": ["mana", "land", "untap"],
           "sides": ["yours"],
           "notLimits": [
             "^spend-only: (?!Spend this mana only to cast (a creature spell|creature spells)$)"

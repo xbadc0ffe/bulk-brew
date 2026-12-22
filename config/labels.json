@@ -900,19 +900,19 @@
           "verbs": ["untap"],
           "object": { "kinds": ["land"] },
           "repeatable": true,
-          "test": ["nonlandSource", "netUntap", "notTheirTurn"],
+          "test": ["nonlandSource", "netUntap", "notTheirTurn", "reliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "mana" },
-          "note": "\"{T}: Untap target Forest\": the land makes its mana again each turn."
+          "set": { "kind": "untap" },
+          "note": "\"{T}: Untap target Forest\": the land makes its mana again each turn, in your main phase."
         },
         {
           "verbs": ["untap"],
           "object": { "types": ["permanent"], "notLimits": ["^not-type:land$", "^holder$"] },
           "shapes": ["activated"],
           "repeatable": true,
-          "test": ["nonlandSource", "netUntap", "notTheirTurn"],
+          "test": ["nonlandSource", "netUntap", "notTheirTurn", "reliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "mana" },
+          "set": { "kind": "untap" },
           "note": "\"{T}: Untap another target permanent\": a land among them makes its mana again each turn."
         }
       ],
@@ -946,10 +946,10 @@
         {
           "verbs": ["untap"],
           "object": { "kinds": ["land"] },
-          "repeatable": false,
-          "test": ["nonlandSource", "netUntap"],
+          "test": ["nonlandSource", "netUntap", "notTheirTurn", "notReliableUntap"],
           "side": ["yours", "both"],
-          "note": "\"Untap up to three lands\" once."
+          "set": { "kind": "untap" },
+          "note": "\"Untap up to three lands\" once, or at a moment you do not choose (\"At the beginning of your end step, untap all lands you control\")."
         }
       ],
       "tags": {

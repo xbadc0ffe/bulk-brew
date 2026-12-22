@@ -1066,6 +1066,33 @@ const SHIELD_VERBS = new Set(['prevent-damage', 'redirect']);
 /** An Aura's or Equipment's trigger on the death of what it is on. */
 const DIES_ATTACHED = /^(?:enchanted|equipped) creature dies\b/;
 const MOVE_BACK = new Set(['return-from-graveyard', 'put-onto-battlefield']);
+/**
+ * Triggers you control that come at a time when untapped lands still make mana for a main phase:
+ * your own cast, your land entering, your attack, the start of your combat or main phase.
+ */
+const USEFUL_UNTAP_TRIGGER = new RegExp(
+  [
+    '\\byou cast\\b',
+    '\\blands? you control enters?\\b',
+    '^(?:~|this creature|equipped creature|enchanted creature) attacks\\b',
+    '^you attack\\b',
+    '\\bthe beginning of (?:combat on your turn|your (?:precombat |first )?main phase)\\b',
+  ].join('|'),
+);
+
+/**
+ * A repeatable untap that reliably nets mana you can use in your main phase: an activated ability
+ * with no delayed part (Arbor Elf, Garruk Wildspeaker's +1), or a trigger you control at a useful
+ * time (Bear Umbra's attack). One at your end step, on combat damage, at an upkeep, on a
+ * condition, or once is not (Wilderness Reclamation, Nature's Will, Frantic Search).
+ */
+function reliableUntap(i: Info, ctx: Ctx): boolean {
+  if (!labelRepeats(ctx, [i.rec]) || ctx.theirTurn) return false;
+  if (hasRider(i.rec, 'delayed') || conditionTexts(i.rec).length || ctx.condition) return false;
+  const trigger = ctx.trigger?.normalized;
+  return trigger ? USEFUL_UNTAP_TRIGGER.test(trigger) : !!ctx.cost;
+}
+
 /** A trigger on a permanent becoming a target: what a ward-like counter keeps safe. */
 const WARD_TRIGGER = /^(.+?) becomes? the target of (?:a|an) (?:spell|ability)\b/;
 const WARD_KINDS = 'creature|permanent|artifact|enchantment|land|planeswalker';
@@ -1809,6 +1836,10 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     costMana(ctx) + (ctx.receiver && objectTypes(ctx.receiver).includes('land') ? 1 : 0),
   /** Untaps more lands than the mana its cost spends: each land makes its mana again. */
   netUntap: (i, ctx) => (i.object ? groupSize(i.object) : 1) > costMana(ctx),
+  /** An untap that nets mana for your main phase each turn (see reliableUntap). */
+  reliableUntap: (i, ctx) => reliableUntap(i, ctx),
+  /** An untap at a moment you do not choose, or once: mana for that moment. */
+  notReliableUntap: (i, ctx) => !reliableUntap(i, ctx),
   keepsToughness: (i) => keepsToughness(statsOf(i.rec)),
   /**
    * Not a replacement ("If a card would be put into a graveyard, exile it instead"): it
