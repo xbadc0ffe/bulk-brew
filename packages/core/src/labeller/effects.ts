@@ -1563,14 +1563,16 @@ function dropPermissionMay(sentences: SentenceEffects[], shape: AbilityShape): v
 }
 
 /**
- * A token the text names but does not describe ("a Treasure token", "a Food token"): its
+ * A token the text names but does not describe ("a Treasure token", "a Royal Role token"): its
  * ability from the `tokenAbilities` table, read like a quoted ability. Not for a creature token,
  * a copy, or one whose text gives abilities of its own.
  */
 function giveTokenAbility(r: EffectRecord, g: Grammar, names: RegExp[], selfNoun: RegExp): void {
   const t = r.verb === 'create-token' ? r.token : undefined;
   if (!t || t.copyOf || r.granted?.length || t.types.includes('creature')) return;
-  const entries = t.subtypes.flatMap((x) => g.tokenAbilities.get(x) ?? []);
+  // A Role is known by its name ("a Royal Role token"); other tokens by their subtype.
+  const keys = t.subtypes.includes('Role') && t.name ? [`${t.name} Role`] : t.subtypes;
+  const entries = keys.flatMap((x) => g.tokenAbilities.get(x) ?? []);
   if (entries.length !== 1) return;
   const e = entries[0]!;
   const words = `"${normalizeText(e.text, names, selfNoun).text}"`;

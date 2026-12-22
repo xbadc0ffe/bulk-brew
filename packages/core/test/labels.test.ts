@@ -1595,4 +1595,40 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     // A creature the Aura took returns to its owner: no shield for you.
     expectNo('Abduction', 'protection');
   });
+
+  it('reads a counter of what targets your permanent as protection, not a counterspell', () => {
+    // "Whenever this creature becomes the target of a spell an opponent controls, counter that
+    // spell unless its controller discards a card".
+    for (const name of ['Reality Smasher', 'Frost Titan']) {
+      expectLabel(name, { label: 'protection', kind: 'protect', side: 'yours', object: ['self'] });
+      expectNo(name, 'counterspell');
+    }
+    expectLabel('Diffusion Sliver', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      scope: 'all',
+      limits: ['subtype:Sliver'],
+    });
+    // Given to "Creatures you control" in quotes.
+    expectLabel('Kira, Great Glass-Spinner', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      granted: true,
+    });
+    expectNo('Kira, Great Glass-Spinner', 'counterspell');
+    // "Whenever you become the target": the player, not a permanent.
+    expectNo('Amulet of Safekeeping', 'protection', 'counterspell');
+  });
+
+  it('reads the ward a Royal Role gives as protection on the creature it is on', () => {
+    expectLabel('Besotted Knight // Betroth the Beast', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      keywords: ['ward {1}'],
+      granted: true,
+    });
+  });
 });

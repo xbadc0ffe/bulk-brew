@@ -1066,6 +1066,30 @@ const SHIELD_VERBS = new Set(['prevent-damage', 'redirect']);
 /** An Aura's or Equipment's trigger on the death of what it is on. */
 const DIES_ATTACHED = /^(?:enchanted|equipped) creature dies\b/;
 const MOVE_BACK = new Set(['return-from-graveyard', 'put-onto-battlefield']);
+/** A trigger on a permanent becoming a target: what a ward-like counter keeps safe. */
+const WARD_TRIGGER = /^(.+?) becomes? the target of (?:a|an) (?:spell|ability)\b/;
+const WARD_KINDS = 'creature|permanent|artifact|enchantment|land|planeswalker';
+
+/**
+ * The permanent a ward-like trigger names, as an object: "this creature", "enchanted creature",
+ * "a Sliver creature you control", "you or another permanent you control". None for "you" alone
+ * (Amulet of Safekeeping), which keeps the player safe.
+ */
+function wardSubject(trigger: string): EffectObject | undefined {
+  const who = WARD_TRIGGER.exec(trigger)?.[1];
+  if (!who) return undefined;
+  if (new RegExp(`^(?:~|this (?:${WARD_KINDS}))$`).test(who))
+    return { kind: 'self', whose: 'yours', select: 'self', limits: [], text: who };
+  const on = new RegExp(`^(?:enchanted|equipped) (${WARD_KINDS})$`).exec(who);
+  if (on) return { kind: on[1]!, whose: 'any', select: 'attached', limits: [], text: who };
+  const m = new RegExp(
+    `^(?:you or )?(another|an?) (?:([A-Z][a-z]+) )?(${WARD_KINDS}) you control$`,
+  ).exec(who);
+  if (!m) return undefined;
+  const limits = [...(m[1] === 'another' ? ['another'] : []), ...(m[2] ? [`subtype:${m[2]}`] : [])];
+  return { kind: m[3]!, whose: 'yours', select: 'each', limits, text: who };
+}
+
 /** A condition naming damage about to be dealt: "a source of your choice would deal damage to you". */
 const REPLACED_DAMAGE = /\bwould deal\b.*\bdamage\b|\bdamage would be dealt\b/;
 
@@ -1314,6 +1338,13 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         MOVE_BACK.has(verbOf(rec))
       )
         info.object = { ...info.object, limits: [...objectLimits(info.object), 'holder'] };
+      // "Whenever this creature becomes the target of a spell an opponent controls, counter that
+      // spell": ward in other words, acting on the permanent it keeps safe.
+      const kept =
+        verbOf(rec) === 'counter' && o && objectRef(o)?.rule === 'trigger'
+          ? wardSubject(trigger)
+          : undefined;
+      if (kept) info.object = resolve(kept, rec);
       // "Tap target permanent. If it's an artifact, destroy it": the destroy acts on an artifact.
       const narrow = conditionTexts(rec)
         .map((c) =>
@@ -1881,6 +1912,11 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
       hasRider(i.rec, 'instead') &&
       conditionTexts(i.rec).some((t) => REPLACED_DAMAGE.test(t))
     );
+  },
+  /** A counter of the spell or ability that targets a permanent the trigger names: ward in other words. */
+  wardTrigger: (i, ctx) => {
+    const o = objectOf(i.rec);
+    return !!o && objectRef(o)?.rule === 'trigger' && !!wardSubject(ctx.trigger?.normalized ?? '');
   },
   /**
    * A quoted "When this creature dies, return it to the battlefield", or an Aura's "When enchanted

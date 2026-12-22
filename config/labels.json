@@ -1170,6 +1170,14 @@
           "object": { "notLimits": ["^made-here$"] }
         },
         {
+          "verbs": ["counter"],
+          "test": ["wardTrigger"],
+          "object": { "notKinds": ["player"] },
+          "side": ["yours", "both"],
+          "set": { "kind": "protect" },
+          "note": "Ward in other words: \"Whenever this creature becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}\"."
+        },
+        {
           "verbs": ["regenerate"],
           "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
           "side": ["yours", "both"],

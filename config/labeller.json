@@ -6201,6 +6201,11 @@
       "token": "Shard",
       "text": "{2}, Sacrifice this token: Scry 1, then draw a card.",
       "source": "Niko Aris"
+    },
+    {
+      "token": "Royal Role",
+      "text": "Enchanted creature gets +1/+1 and has ward {1}.",
+      "source": "Royal Treatment"
     }
   ],
   "wants": {

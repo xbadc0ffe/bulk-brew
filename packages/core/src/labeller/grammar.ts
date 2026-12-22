@@ -846,7 +846,11 @@ function checkTokenAbilities(list: unknown): string[] {
   const seen = new Set<string>();
   for (const [i, t] of list.entries()) {
     const at = `tokenAbilities[${i}]`;
-    if (!isObject(t) || typeof t.token !== 'string' || !/^[A-Z][a-z]+$/.test(t.token)) {
+    if (
+      !isObject(t) ||
+      typeof t.token !== 'string' ||
+      !/^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/.test(t.token)
+    ) {
       problems.push(`${at}: "token" must be the token's name, capitalized`);
       continue;
     }
