@@ -9,7 +9,7 @@
 // Usage: npm run wants:report
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   cardEffects,
@@ -74,10 +74,33 @@ function handChecks(): string[] {
     );
   return out;
 }
+/** Every gold set's oracle ids, kept out of the precision sample so it is a fresh draw. */
+function goldIds(): Set<string> {
+  const ids = new Set<string>();
+  const collect = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v))
+        if (k === 'oracleId' && typeof x === 'string') ids.add(x);
+        else collect(x);
+  };
+  const walk = (dir: string): void => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+      a.name < b.name ? -1 : 1,
+    )) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/^gold-.*\.json$/.test(e.name)) collect(JSON.parse(readFileSync(p, 'utf8')));
+    }
+  };
+  walk(path.join(ROOT, 'eval/labels'));
+  return ids;
+}
 /** Seed for the comparison samples, so a rerun lists the same cards. */
 const SEED = 'wants-5150';
-/** The precision sample: cards without Un-sets with at least one read want. */
-const PRECISION_SEED = 'wants-precision-5150';
+/** The precision sample: cards without Un-sets, in no gold set, with at least one read want. */
+const PRECISION_SEED = 'wants-precision-6160';
 const PRECISION = 150;
 const SAMPLE = 40;
 const TOP = 40;
@@ -192,6 +215,7 @@ export function wantLine(w: CardWant): string {
     w.qualifiers?.join(', ') ?? '',
     w.self ? `self${w.madeBy ? ` (ability ${w.madeBy.join(', ')})` : ''}` : '',
     w.opponents ? 'opponents' : '',
+    w.granted ? 'granted' : '',
   ].filter(Boolean);
   return `${bits.join(' · ')}: "${w.text}"`;
 }
@@ -442,8 +466,11 @@ export function wantsReport(): { summary: string; workList: string } {
   for (const r of sample(oldOnly)) work.push(...describe(r));
   work.push(`## Wants only (${SAMPLE} of ${newOnly.length})`, '');
   for (const r of sample(newOnly)) work.push(...describe(r));
-  const withWants = reads.filter((r) => !r.card.unset && r.wants.some((w) => !w.unread));
-  work.push(`## Precision sample (${PRECISION} of ${withWants.length})`, '');
+  const gold = goldIds();
+  const withWants = reads.filter(
+    (r) => !r.card.unset && !gold.has(r.card.id) && r.wants.some((w) => !w.unread),
+  );
+  work.push(`## Precision sample (${PRECISION} of ${withWants.length}, no gold set card)`, '');
   for (const r of [...withWants]
     .sort((a, b) =>
       hash(`${PRECISION_SEED}:${a.card.id}`) < hash(`${PRECISION_SEED}:${b.card.id}`) ? -1 : 1,
