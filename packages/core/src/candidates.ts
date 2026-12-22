@@ -18,6 +18,7 @@ import {
   type ManaSourceKind,
 } from './matchers.ts';
 import type { CardIndex } from './pack.ts';
+import { cardRoleIds } from './roles.ts';
 import {
   identityWithin,
   isCommanderSize,
@@ -88,8 +89,7 @@ export function computeFacts(card: CardRecord, config: BulkBrewConfig): CardFact
   const land = isLand(card);
   const mdfcLand = isMdfcLand(card);
   const creature = card.types.includes('creature');
-  const roles: string[] = [];
-  for (const r of config.roles.roles) if (cardMatches(card, r.match)) roles.push(r.id);
+  const roles = cardRoleIds(card, config);
   const enablerOf: string[] = [];
   const payoffOf: string[] = [];
   for (const a of config.archetypes.archetypes) {
