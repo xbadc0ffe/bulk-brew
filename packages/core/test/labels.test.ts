@@ -1585,4 +1585,14 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     expectNo('Forethought Amulet', 'player-damage');
     expectNo('Divine Presence', 'player-damage');
   });
+
+  it('reads an Aura that returns its creature when it dies as protection, not reanimation', () => {
+    // "When enchanted creature dies, return that card to the battlefield under your control".
+    for (const name of ['False Demise', 'Unholy Indenture', 'Necrogen Communion']) {
+      expectLabel(name, { label: 'protection', kind: 'return', side: 'yours', limits: ['holder'] });
+      expectNo(name, 'reanimation');
+    }
+    // A creature the Aura took returns to its owner: no shield for you.
+    expectNo('Abduction', 'protection');
+  });
 });

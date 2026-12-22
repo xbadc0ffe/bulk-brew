@@ -1233,7 +1233,7 @@
           "test": ["diesReturn"],
           "side": ["yours", "both"],
           "set": { "kind": "return" },
-          "note": "\"Target creature gains 'When this creature dies, return it to the battlefield'\".",
+          "note": "\"Target creature gains 'When this creature dies, return it to the battlefield'\"; an Aura's \"When enchanted creature dies, return that card to the battlefield\".",
           "notWho": ["that-player", "target-opponent", "each-opponent", "opponent"]
         }
       ],

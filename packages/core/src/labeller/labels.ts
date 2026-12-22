@@ -1063,6 +1063,9 @@ const UNTIL_LEAVES = /^until (?:~|this \w+) leaves the battlefield$/;
 const MOVE_VERBS = new Set(['put-into-hand', 'put-onto-battlefield', 'land-to-battlefield']);
 /** Verbs that keep damage from what it would be dealt to: prevented, reduced, or sent elsewhere. */
 const SHIELD_VERBS = new Set(['prevent-damage', 'redirect']);
+/** An Aura's or Equipment's trigger on the death of what it is on. */
+const DIES_ATTACHED = /^(?:enchanted|equipped) creature dies\b/;
+const MOVE_BACK = new Set(['return-from-graveyard', 'put-onto-battlefield']);
 /** A condition naming damage about to be dealt: "a source of your choice would deal damage to you". */
 const REPLACED_DAMAGE = /\bwould deal\b.*\bdamage\b|\bdamage would be dealt\b/;
 
@@ -1299,6 +1302,18 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       const oth = otherOf(rec);
       const info: Info = { rec, path: [...prefix, si, ri] };
       if (o) info.object = resolve(o, rec);
+      // "When enchanted creature dies, return that card to the battlefield": the creature the
+      // Aura or Equipment was on comes back, as a quoted "When this creature dies" would.
+      if (
+        info.object &&
+        attached &&
+        !attached.stolen &&
+        DIES_ATTACHED.test(trigger) &&
+        objectRef(o!)?.rule === 'trigger' &&
+        (toOf(rec) ?? 'battlefield') === 'battlefield' &&
+        MOVE_BACK.has(verbOf(rec))
+      )
+        info.object = { ...info.object, limits: [...objectLimits(info.object), 'holder'] };
       // "Tap target permanent. If it's an artifact, destroy it": the destroy acts on an artifact.
       const narrow = conditionTexts(rec)
         .map((c) =>
@@ -1867,10 +1882,13 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
       conditionTexts(i.rec).some((t) => REPLACED_DAMAGE.test(t))
     );
   },
-  /** A quoted "When this creature dies, return it to the battlefield": the creature comes back. */
+  /**
+   * A quoted "When this creature dies, return it to the battlefield", or an Aura's "When enchanted
+   * creature dies, return that card to the battlefield": the creature comes back.
+   */
   diesReturn: (i, ctx) =>
-    ctx.granted &&
-    /^(?:~|this creature) dies\b/.test(ctx.trigger?.normalized ?? '') &&
+    ((ctx.granted && /^(?:~|this creature) dies\b/.test(ctx.trigger?.normalized ?? '')) ||
+      DIES_ATTACHED.test(ctx.trigger?.normalized ?? '')) &&
     (toOf(i.rec) ?? 'battlefield') === 'battlefield',
 };
 
