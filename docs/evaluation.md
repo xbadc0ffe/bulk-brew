@@ -346,15 +346,25 @@ The same method as `roles:compare`, for card needs on the labeller's reading (`c
 
 ```sh
 npm run score:compare                 # eval/score-compare.md from the committed evidence
-npm run score:compare -- --design     # the design half only, on the console, with the pairs the new score gets wrong
-npm run score:compare -- --fit        # the fit on the design half, on the console
+npm run score:compare -- --design     # every round's design half, on the console, with the pairs the new score gets wrong
+npm run score:compare -- --fit        # the fit on the design halves, on the console
+npm run score:compare -- --unread     # the mean worth of a read ability by kind and rarity, for unread.values
 npm run score:compare -- --winrates   # eval/score-winrates.json from the 17Lands game data (corpus:fetch -- --drafts <sets>)
-npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <batch>   # build the judged pairs (main, second, sanity)
+npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <batch> [--round <n>]   # build the judged pairs (main, second, weak spots, sanity)
 ```
 
-Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design half.
+Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. A role is scored in the role view, a creature slot in the body view. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design halves.
 
-The evidence: `eval/score-pairs.json`, seeded pairs of commons and uncommons judged blind by fresh agents from the cards' text with names hidden and no score shown ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"), a fifth answered again by a second judge who sees each pair the other way round; and `eval/score-winrates.json`, each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half. The page shows agreement (pairs ordered as the evidence orders them) per group and mana value on both halves, the held-out head to head with a sign test, the sanity panel (new held-out pairs where the two scores disagree, judged blind after the score was frozen), the 40 largest rank changes within a group with each score's largest parts, and the held-out pairs a judge called clear that the new score gets wrong. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one number at a time by a few multiples, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value. Nothing here reaches the builder, so `npm run eval` shows no deltas.
+The evidence comes in rounds (`ROUNDS` in `score-compare.ts`; `--round <n>` builds and collects one), each a fresh sample judged once:
+
+- **Round 1** (`eval/score-pairs.json`): 400 seeded pairs of commons and uncommons, plus a sanity panel of held-out pairs where the first version and strength disagreed.
+- **Round 2** (`eval/score-pairs-2.json`): 400 more pairs with no card round 1 judged, plus 120 weak-spot pairs (`WEAK_SPOTS` in `score-evidence.ts`): a creature against a spell of its role, an X spell against a fixed-cost spell of its role, and two removal cards of one mana value that differ in terms.
+
+Judges are fresh agents, 20 pairs to a packet, who see the cards' text with names hidden and no score ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"); a fifth of each round is answered again by a second judge who sees each pair the other way round. `eval/score-winrates.json` holds each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half.
+
+The page leads with the newest round's held-out half, the clean test: agreement (pairs ordered as the evidence orders them) per group for the new score, today's strength, and today's without popularity, with sign tests head to head, then the weak spots and the split by mana value. Earlier rounds' held-out halves follow, marked as seen, then the design halves, the sanity panel, the 40 largest rank changes within a group with each score's largest parts, and the clean held-out pairs a judge called clear that the new score gets wrong. A held-out half is measured once, after the score is final; the next change needs a new round. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one of 14 numbers at a time by a few multiples, on judges and win rates of the design halves weighted equally, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value.
+
+The builder reads the score only with `builder.withinSlot` on (off). To measure the switch: `npm run eval` with it off must show no deltas, and `review:build -- --compare shipped` against the commit before must show every deck the same on the labelled pack and on one without the reading. With it on in a scratch run, `npm run eval` gives the per-size deltas, and a panel pairs head (on) against shipped (the same commit, off) on fresh pools, as above.
 
 ## lands:compare
 

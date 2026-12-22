@@ -6,8 +6,7 @@
 // cards fall in a design half (fitting) and a held-out half (proof) by their
 // oracle id (score-evidence.ts). The pairs and answers live in
 // eval/score-pairs.json and eval/score-pairs-2.json (one file a round), the
-// win rates in eval/score-winrates.json, and the
-// page in eval/score-compare.md.
+// win rates in eval/score-winrates.json, and the page in eval/score-compare.md.
 //
 // Usage: npm run score:compare                 the page, from the committed evidence
 //        npm run score:compare -- --design     design-half numbers only, every round, on the console
