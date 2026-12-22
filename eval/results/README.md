@@ -45,4 +45,4 @@ Read down the table with care:
 | 2026-12-22 | Card needs of the families that passed the card check read wants and labels | 64 | 21.45 | 1.27 | 0.42 | 0.32 | 8.28 | 5.72 | | 0 |
 | 2026-12-22 | Read more wants, token facts, and sentence shapes in the labeller | 64 | 21.48 | 1.27 | 0.42 | 0.32 | 8.31 | 5.72 | | 0 |
 
-The last row is the current baseline, `2026-12-22-5b373db.json`.
+The last row is the current baseline, `PENDING`.

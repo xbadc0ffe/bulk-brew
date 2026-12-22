@@ -141,6 +141,9 @@ export function roleLabelProblems(
   config.cardNeeds.wants?.pairs.forEach((p, i) =>
     check(`card-needs.wants.pairs[${i}]`, { want: p.want }),
   );
+  config.cardNeeds.wants?.ordinary?.forEach((want, i) =>
+    check(`card-needs.wants.ordinary[${i}]`, { want }),
+  );
   return [...new Set(problems)];
 }
 

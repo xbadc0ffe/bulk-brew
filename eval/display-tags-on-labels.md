@@ -6,7 +6,7 @@ Written by `npm run display-tags:compare` from `config/display-tags.json` versio
 
 | Tag            | Both | Of them by a role or style | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | -------------- | ---- | -------------------------- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| Removal        | 5252 | 4350                       | 22                  | 917       | 44          | 3227      | 678            | 27               |
+| Removal        | 5252 | 4349                       | 22                  | 917       | 44          | 3227      | 678            | 27               |
 | Burn           | 2699 | 0                          | 153                 | 267       | 22          | 1709      | 176            | 12               |
 | Card advantage | 2735 | 0                          | 300                 | 910       | 866         | 929       | 587            | 500              |
 | Card flow      | 1273 | 0                          | 34                  | 128       | 656         | 988       | 69             | 459              |

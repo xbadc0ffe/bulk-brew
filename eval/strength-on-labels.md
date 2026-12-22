@@ -6,7 +6,7 @@ Written by `npm run strength:compare` from `config/card-strength.json` version 5
 
 | Effect                                             | Value | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | -------------------------------------------------- | ----- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal                                            | 2     | 3588 | 292                 | 1084      | 137         | 2351      | 856            | 43               |
+| removal                                            | 2     | 3587 | 292                 | 1085      | 137         | 2350      | 857            | 43               |
 | sweeper                                            | 2     | 715  | 121                 | 122       | 13          | 211       | 40             | 8                |
 | exile removal                                      | 0.4   | 443  | 36                  | 54        | 2           | 225       | 31             | 1                |
 | removal that hits any nonland permanent            | 0.5   | 294  | 73                  | 252       | 0           | 95        | 144            | 0                |
@@ -119,10 +119,10 @@ Effects on labels: removal, sweeper, exile removal, removal that hits any nonlan
 | Change           | Cards | Commons and uncommons |
 | ---------------- | ----- | --------------------- |
 | down more than 2 | 266   | 178                   |
-| down 1 to 2      | 930   | 727                   |
+| down 1 to 2      | 931   | 728                   |
 | down 0.5 to 1    | 1178  | 849                   |
 | down up to 0.5   | 564   | 277                   |
-| unchanged        | 26344 | 16769                 |
+| unchanged        | 26343 | 16768                 |
 | up up to 0.5     | 1874  | 1060                  |
 | up 0.5 to 1      | 459   | 220                   |
 | up 1 to 2        | 127   | 43                    |
@@ -220,6 +220,7 @@ Each set of effects lost and gained, with its cards, the mean change, and three 
 | - removal; + drawback; + aura or equipment that only adds stats or keywords                    | 2     | 2    | -3.20       | Aggression; Leaden Fists                                                                                      |
 | - removal; + recursion                                                                         | 2     | 2    | -1.30       | Colossal Skyturtle; Scout the City                                                                            |
 | - removal; - artifact or enchantment removal                                                   | 2     | 0    | -3.00       | Maarika, Brutal Gladiator; Primal Command                                                                     |
+| - removal; - removal that hits any nonland permanent; + mana source                            | 2     | 1    | -1.56       | Idol of False Gods; Emrakul, the Exigent Doom                                                                 |
 | - removal; - removal that hits any nonland permanent; + recursion                              | 2     | 1    | -1.80       | Aether Helix; Tergrid, God of Fright // Tergrid's Lantern                                                     |
 | - removal; - removal that hits any nonland permanent; - card draw; + cantrip or looting        | 2     | 2    | -2.75       | Gone Missing; Braids's Frightful Return                                                                       |
 | - sweeper; - exile removal; - removal that hits any nonland permanent                          | 2     | 0    | -2.90       | Ravnica at War; Sudden Disappearance                                                                          |
@@ -263,7 +264,6 @@ Each set of effects lost and gained, with its cards, the mean change, and three 
 | - recursion; - protection                                                                      | 1     | 1    | -1.00       | Necromancer's Magemark                                                                                        |
 | - removal only for attackers or blockers; + cantrip or looting; + drawback                     | 1     | 0    | 0.10        | Mila, Crafty Companion // Lukka, Wayward Bonder                                                               |
 | - removal that hits any nonland permanent; + drawback                                          | 1     | 1    | -0.90       | Reality Acid                                                                                                  |
-| - removal that hits any nonland permanent; + mana source                                       | 1     | 1    | 0.00        | Idol of False Gods                                                                                            |
 | - removal that hits any nonland permanent; + recursion                                         | 1     | 0    | 0.20        | It That Betrays                                                                                               |
 | - removal that hits any nonland permanent; - card draw; + cantrip or looting                   | 1     | 0    | -1.10       | Doom Foretold                                                                                                 |
 | - removal that hits any nonland permanent; - drawback                                          | 1     | 0    | -0.10       | Descent into Madness                                                                                          |
@@ -277,7 +277,6 @@ Each set of effects lost and gained, with its cards, the mean change, and three 
 | - removal; - protection                                                                        | 1     | 1    | -2.30       | Mistmeadow Witch                                                                                              |
 | - removal; - removal that hits any nonland permanent; + cantrip or looting                     | 1     | 0    | -2.10       | Wail of the Forgotten                                                                                         |
 | - removal; - removal that hits any nonland permanent; + drawback                               | 1     | 0    | -2.90       | Nature's Wrath                                                                                                |
-| - removal; - removal that hits any nonland permanent; + mana source                            | 1     | 0    | -1.83       | Emrakul, the Exigent Doom                                                                                     |
 | - removal; - removal that hits any nonland permanent; - drawback                               | 1     | 1    | -2.10       | Metamorphose                                                                                                  |
 | - removal; - removal that hits any nonland permanent; - removal only for attackers or blockers | 1     | 1    | -1.70       | Desculpting Blast                                                                                             |
 | - sweeper; - card draw                                                                         | 1     | 1    | -3.00       | Claws of Wirewood                                                                                             |

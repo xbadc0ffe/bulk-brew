@@ -16,7 +16,7 @@ import { readWants } from '../src/labeller/wants.ts';
 import { cardMatches } from '../src/matchers.ts';
 import { CardIndex } from '../src/pack.ts';
 import { cardIsRead, encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
-import { cardHasRole, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
+import { cardHasRole, cardRoleIds, labelClauseMatches, labelsMeeting } from '../src/roles.ts';
 import { cardHasEffect, cardStrength } from '../src/strength.ts';
 import type { CardRecord, DataPack, PackLabel } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
@@ -247,6 +247,22 @@ describe('label clauses', () => {
     expect(labelClauseMatches(at({ f: 'ro' }), { ...tap, condition: false })).toBe(true);
     expect(labelClauseMatches(at({ e: 1 }), { ...tap, faces: [0] })).toBe(false);
     expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
+  });
+
+  it('count a label as conditional where its ability gives the card a keyword under a condition', () => {
+    // Idol of False Gods: "As long as it has eight or more +1/+1 counters, it has
+    // annihilator 2". The annihilator's edict carries no condition of its own.
+    const idol = (grant: string): CardRecord =>
+      withLabels(wrath!, [
+        { l: 'pump', k: 'keyword', o: ['self'], f: grant, u: 'while', w: ['annihilator 2'], a: 2 },
+        { l: 'edict', o: ['permanent'], f: 'ro', a: 2 },
+      ]);
+    const edict = { anyLabels: ['edict'], condition: false };
+    expect(labelClauseMatches(idol('rc'), edict)).toBe(false);
+    expect(labelsMeeting(idol('rc'), edict)).toEqual([]);
+    expect(labelClauseMatches(idol('rc'), { anyLabels: ['edict'] })).toBe(true);
+    // Granted with no condition ("it has annihilator 2"), the edict is unconditional.
+    expect(labelClauseMatches(idol('r'), edict)).toBe(true);
   });
 
   it('read the amount of a label with minAmount and maxAmount', () => {

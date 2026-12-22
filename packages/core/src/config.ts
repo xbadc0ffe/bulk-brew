@@ -137,7 +137,7 @@ export interface LabelClause extends Omit<
   varies?: boolean;
   /** It needs none of these of your own to work ("combat"). */
   notNeeds?: string[];
-  /** It has (true) or lacks (false) a condition. */
+  /** It has (true) or lacks (false) a condition; a keyword the card gives itself under a condition lends its labels that condition. */
   condition?: boolean;
   /** Its ability is printed on one of these faces (0 for the first). */
   faces?: number[];
@@ -187,6 +187,8 @@ export interface WantClause {
   from?: WantFrom[];
   /** It pays with its object in one of these ways (sacrifice, discard, exile, tuck). */
   spends?: string[];
+  /** It asks for at most this many ("your second card each turn" is 2); "each" never meets it. */
+  maxThreshold?: number;
   /** Also a want the card meets by itself (default: it does not count). */
   self?: boolean;
   /** Also a want of the opponents (default: it does not count). */
@@ -1050,8 +1052,16 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
   }
   const want = c as WantClause;
   for (const k of Object.keys(want))
-    if (!(WANT_LIST_KEYS as readonly string[]).includes(k) && k !== 'self' && k !== 'opponents')
+    if (
+      !(WANT_LIST_KEYS as readonly string[]).includes(k) &&
+      !['self', 'opponents', 'maxThreshold'].includes(k)
+    )
       problems.push(`${w}: unknown key "${k}"`);
+  if (
+    want.maxThreshold !== undefined &&
+    (!Number.isInteger(want.maxThreshold) || want.maxThreshold < 1)
+  )
+    problems.push(`${w}.maxThreshold: must be a whole number of at least 1`);
   for (const k of WANT_LIST_KEYS) {
     const v = want[k];
     if (v === undefined) continue;

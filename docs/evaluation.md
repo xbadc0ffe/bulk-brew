@@ -101,6 +101,12 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                           | held out, used     |
 | `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                           | held out, used     |
 | `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                           | calibration, used  |
+| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                           | calibration, used  |
+| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                           | held out, used     |
+| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                           | held out, used     |
+| `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -167,15 +173,15 @@ npm run review:calibrate -- --check cal-<p>
 
 Calibration shows the panel a ladder of decks whose order is known and checks that the judges find it. For each picked best-fit request (spread over pools and colors, 6 per size by default), it builds five rungs:
 
-| Rung | Version    | Deck                                                                                                                                          |
-| ---- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | `random`   | a random legal pile in the colors                                                                                                             |
-| 1    | `diluted`  | the builder's deck with a third of its spell copies swapped for random on-color pool cards it does not run                                    |
-| 2    | `weakened` | the builder's deck with 4 copies (3 at 40 and 20) of its strongest spells, by its own strength, swapped for the weakest unused on-color cards |
-| 3    | `head`     | the builder's deck                                                                                                                            |
-| 4    | `real`     | a real deck of the size, in the same colors where one exists                                                                                  |
+| Rung | Version    | Deck                                                                                                                                                                                         |
+| ---- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `random`   | a random legal pile in the colors                                                                                                                                                            |
+| 1    | `diluted`  | the weakened deck, then a third of the builder's spell copies left in it, drawn at random, swapped for random unused on-color cards that hold no removal, sweeper, or cheap interaction role |
+| 2    | `weakened` | the builder's deck with 4 copies (3 at 40 and 20) of its strongest spells, by its own strength, swapped for the weakest unused on-color cards                                                |
+| 3    | `head`     | the builder's deck                                                                                                                                                                           |
+| 4    | `real`     | a real deck of the size, in the same colors where one exists                                                                                                                                 |
 
-Both middle rungs keep the lands and the commander (`algos/ladder.ts`). Each adjacent pair of rungs becomes one pair packet: same request for rungs 0 to 3, same size for 3 and 4. A request where two rungs build one deck, or a rung declines, is skipped and noted.
+Both middle rungs keep the lands and the commander (`algos/ladder.ts`). The diluted deck is built on the weakened one: it makes every swap the weakened deck makes, then dilutes a third of the rest with random cards that answer nothing, so its order below the weakened rung does not hang on chance. A diluted rung of random pool cards on the builder's deck often brought in real removal and beat the weakened deck (weakened over diluted 10 of 18); one that swapped in the pool's weakest cards lost to random piles (diluted over random 8 of 18, on `kc1`). Each adjacent pair of rungs becomes one pair packet: same request for rungs 0 to 3, same size for 3 and 4. A request where two rungs build one deck, or a rung declines, is skipped and noted.
 
 `--check` collates the batch, writes `data/review/results/<batch>.md` and `.json` with the rule on top, and exits 1 unless every line holds:
 
@@ -186,7 +192,7 @@ Both middle rungs keep the lands and the commander (`algos/ladder.ts`). Each adj
 
 The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
 
-The current rubric and pair packets passed on `ix2` (batch `cal-ix2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 13 of 18, real decks 14 of 18; diluted over random 18 of 18, weakened over diluted 17 of 18, the builder's deck over weakened 16 of 18 (p 0.001), weakest at 40 (4 of 6). Second judges picked the same deck in 7 of 8 pairs, and judges picked A in 34 of 72. Real decks beat the builder's 5 of 6 at 100 and 6 of 6 at 60 and lost 6 of 6 at 40, where judges named the builder's deeper removal and bigger threats against the draft decks.
+The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder.
 
 ### Sampling a batch
 
@@ -256,7 +262,7 @@ A change ships at a size when, on held-out best-fit requests where its deck diff
 - **Requested themed styles:** the same pair rules on themed requests, plus decent of its style at least as often.
 - A size or request kind that fails stays on its present path; the sizes that pass ship.
 
-What a panel can show: whether judges reading the rubric prefer one build to another on the same requests, when the preference is large. At 24 pairs per size the sign test needs 18 to 6 (75%) for p below 0.05; at 60 pairs pooled, about 39 to 21 (65%). Calibration shows the judges order decks a fixed amount apart: a random pile, a deck with a third of its cards random, and the builder's deck with its 3 or 4 best spells gone.
+What a panel can show: whether judges reading the rubric prefer one build to another on the same requests, when the preference is large. At 24 pairs per size the sign test needs 18 to 6 (75%) for p below 0.05; at 60 pairs pooled, about 39 to 21 (65%). Calibration shows the judges order decks a fixed amount apart: a random pile, the builder's deck with its 3 or 4 best spells gone and a third of the rest random cards that answer nothing, and the builder's deck with only its 3 or 4 best spells gone.
 
 What it cannot show: a small difference (a true 55% preference needs about 800 pairs for an even chance of p below 0.05); how decks play, since no games are played and judges read printed text only; anything outside what calibration covered (best fit on plain pools at 100, 60, and 40; themed and tribe requests and 20-card decks are uncalibrated); and errors the judges share. Every judge is the same model with the same rubric, so two judges agreeing shows the answers are stable, not that they are right, and a blind spot of that model (a card it misreads, a plan it overrates) lands on every packet alike. A panel is evidence beside `npm run eval`, never a replacement for it.
 
@@ -330,7 +336,7 @@ npm run needs:compare                # counts and verdicts into eval/needs-on-wa
 npm run needs:compare -- --packets --items need-death,supply-discard --seed <new seed>   # judge items again on a fresh sample
 ```
 
-The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
+The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The need packets state the rule of what a need is (`docs/builder.md`, "What a need is"): ordinary play (creatures dying, a draw each turn, a land, casting creature spells, attacking) is no need unless the card asks for more of it, and a lord's own copy does not supply its kind. Two readings that name resources a deck counts alike ("cast:tribe:Elf" and "tribe:Elf") agree. The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
 
 `roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
@@ -374,4 +380,4 @@ data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`.

@@ -6,7 +6,7 @@ Written by `npm run roles:compare` from `config/roles.json` version 9 on data 20
 
 | Role             | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | ---------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal          | 3494 | 299                 | 1206      | 135         | 2275      | 949            | 43               |
+| removal          | 3493 | 299                 | 1207      | 135         | 2274      | 950            | 43               |
 | sweeper          | 719  | 121                 | 122       | 13          | 212       | 40             | 8                |
 | cardAdvantage    | 2963 | 410                 | 2019      | 748         | 1028      | 1508           | 448              |
 | cardFlow         | 1273 | 34                  | 128       | 656         | 988       | 69             | 459              |

@@ -1,5 +1,5 @@
 {
-  "version": "10",
+  "version": "11",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2170,7 +2170,7 @@
         "resources": "^(?:cast:|graveyard:)?tribe:",
         "needs": "wants",
         "supply": "text",
-        "why": "Needs read wants: new right 19 to 9 on the old-only cards and 21 to 6 on the new-only ones. Supply stays on text after three rounds (old-only 12 to 14 in round three): the labels carry no changeling on tokens and no \"every creature type\" grant."
+        "why": "Needs read wants: new right 19 to 9 on the old-only cards and 21 to 6 on the new-only ones (`needs-on-wants-1`). With a lord's own kind counted as others it wants, the new-only cards went 23 to 3 and 23 to 6 on two fresh seeds, but the old-only cards 14 to 13 and 12 to 10: the reading has no want for mana spent only on a creature type (Smokebraider), an Aura that enchants only one (Giant's Grasp), or flash for a type's spells (Quick Sliver). It stays on wants, where the text reader is wrong on far more cards, until the reading has those. Supply stays on text after three rounds (old-only 12 to 14 in round three): the labels carry no changeling on tokens and no \"every creature type\" grant."
       },
       {
         "id": "graveyard",
@@ -2210,7 +2210,7 @@
         "resources": "^(?:death|sacrifice)$",
         "needs": "wants",
         "supply": "labels",
-        "why": "Needs read wants after two rounds: new right 10 to 5 on the old-only cards and 20 to 7 on the new-only ones. Supply reads labels: 27 to 3 and 20 to 5."
+        "why": "Needs read wants, a creature dying being ordinary play, a sacrifice made on purpose: after three rounds, new right 27 to 2 on the old-only cards and 16 to 5 on the new-only ones (`needs-on-wants-6`). Round one failed 13 to 13 on the new-only cards (exploit's own sacrifice), round two 17 to 9 (sacrifice triggers on tokens the card makes itself). Supply reads labels: 27 to 3 and 20 to 5."
       },
       {
         "id": "counters",
@@ -2226,7 +2226,7 @@
         "resources": "^draw$",
         "needs": "wants",
         "supply": "labels",
-        "why": "The text reader has no draw resource, so every one-sided card is new. Needs read wants: 22 to 4. Supply reads labels: 25 to 0."
+        "why": "The text reader has no draw resource, so every one-sided card is new. Needs read wants, a draw each turn being ordinary play: 24 to 4 (`needs-on-wants-4`). Supply reads labels: 25 to 0."
       },
       {
         "id": "discard",
@@ -2450,6 +2450,39 @@
           "who": ["you"]
         },
         "needs": ["commander"]
+      }
+    ],
+    "ordinary": [
+      {
+        "events": ["dies"],
+        "from": ["trigger", "condition"],
+        "maxThreshold": 1
+      },
+      {
+        "events": ["draw"],
+        "from": ["trigger", "condition"],
+        "who": ["you"],
+        "maxThreshold": 1
+      },
+      {
+        "events": ["cast"],
+        "from": ["trigger", "condition"],
+        "who": ["you"],
+        "types": ["creature"],
+        "maxThreshold": 1
+      },
+      {
+        "events": ["attack"],
+        "from": ["trigger", "condition"],
+        "who": ["you"],
+        "maxThreshold": 1
+      },
+      {
+        "events": ["enters"],
+        "from": ["trigger", "condition"],
+        "who": ["you"],
+        "types": ["creature", "land"],
+        "maxThreshold": 1
       }
     ],
     "supply": [

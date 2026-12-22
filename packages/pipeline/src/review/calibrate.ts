@@ -293,7 +293,7 @@ async function make(batch: string, jobsDir: string, opts: LadderOptions, seed: n
   }
   const rubric = readFileSync(RUBRIC_FILE, 'utf8');
   const decks = Object.values(byVersion).flat();
-  const twoJudges = Number(arg('two-judges') ?? 0.25);
+  const twoJudges = Number(arg('two-judges') ?? 0.125);
   if (!(twoJudges >= 0 && twoJudges <= 1)) throw new Error('--two-judges is a share from 0 to 1');
   const b = makeBatch({
     batch,
@@ -354,7 +354,7 @@ function check(batch: string): number {
 }
 
 const USAGE = `Usage: npm run review:calibrate -- --batch <name> [--jobs data/review/jobs] [--prefix <pool prefix>]
-  [--sizes 100,60,40] [--per-size ${DEFAULT_PER_SIZE}] [--seed 1] [--two-judges 0.25] [--force] [--rebuild]
+  [--sizes 100,60,40] [--per-size ${DEFAULT_PER_SIZE}] [--seed 1] [--two-judges 0.125] [--force] [--rebuild]
 then, once every packet is answered: npm run review:calibrate -- --check <name>`;
 
 async function main(): Promise<number> {
