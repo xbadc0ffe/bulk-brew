@@ -184,7 +184,7 @@
         "kind": "object"
       },
       {
-        "re": "commanders?",
+        "re": "commanders?(?! creatures?\\b)",
         "kind": "permanent",
         "limit": "commander"
       },
@@ -290,6 +290,10 @@
       {
         "re": "goaded",
         "limit": "goaded"
+      },
+      {
+        "re": "commander",
+        "limit": "commander"
       },
       {
         "re": "(?<text>\\d+/\\d+)",

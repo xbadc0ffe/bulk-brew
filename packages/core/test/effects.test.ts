@@ -582,6 +582,11 @@ const EXPECTED: Record<string, string[]> = {
     'damage o=any/target/any src=self/self n=3',
     'damage o=any/target/any src=self/self n=5',
   ],
+  // "Commander creatures you own": creatures with the limit commander.
+  'Candlekeep Sage': ['grant-ability o=creature/each/yours dur=while granted=1'],
+  'Raised by Giants': [
+    'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while',
+  ],
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
@@ -1048,6 +1053,7 @@ describe('counts', () => {
     expect(
       parseObject('a permanent that shares a card type with the chosen card', GRAMMAR)?.limits,
     ).toEqual(['shares-card-type']);
+    expect(parseObject('Commander creatures you own', GRAMMAR)?.limits).toEqual(['commander']);
     // An amount no reader reads leaves the object unread.
     expect(
       parseObject('target creature with power less than or equal to the moon', GRAMMAR),

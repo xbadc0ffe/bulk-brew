@@ -1059,6 +1059,8 @@ function tokenWords(t: string, g: Grammar, needNoun: 'token' | 'type'): TokenRea
   } else if (!types.length && !subtypes.length) return undefined;
   // Subtypes are the card's printed words: each must be a known subtype or a token's own name.
   for (const s of subtypes) if (!g.subtypes.has(s) && needNoun === 'type') return undefined;
+  // "Are Giants": a plural names the subtype itself.
+  if (needNoun === 'type') subtypes = subtypes.map((s) => g.subtypes.get(s)!.subtype);
   const implied = subtypes
     .map((s) => g.subtypes.get(s)?.type)
     .filter((x): x is string => !!x && x !== 'spell');
