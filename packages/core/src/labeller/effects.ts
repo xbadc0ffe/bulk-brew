@@ -767,7 +767,12 @@ function readRidered(
         // hand and the rest on the bottom in a random order" it is the rest's, not the hand's.
         const ordered = ORDER_RIDERS.has(r.r.rider ?? '')
           ? read.recs.filter(intoLibrary).at(-1)
-          : undefined;
+          : r.r.rider === 'unpreventable'
+            ? read.recs.filter((d) => d.verb === 'damage').at(-1)
+            : undefined;
+        // "This spell can't be countered and the damage can't be prevented": the damage is
+        // another sentence's, which this one cannot point at.
+        if (r.r.rider === 'unpreventable' && !ordered) continue;
         const applies = (d: Draft) =>
           ordered
             ? d === ordered
@@ -928,11 +933,12 @@ function applyRider(
   }
   if (r.rider && !caps.some((x) => x.ph === 'text'))
     out.riders = [...(out.riders ?? []), { kind: r.rider, from: span[0], to: span[1] }];
-  // "During your turn, ...": a condition written out in the rider's own words.
+  // "During your turn, ...", "... during your turn": a condition written out in the rider's own words.
   if (r.condition && !caps.some((x) => x.ph === 'condition')) {
-    let end = span[1];
-    while (end > span[0] && /[\s,]/.test(c.s[end - 1]!)) end--;
-    out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: span[0], to: end }];
+    let [start, end] = span;
+    while (end > start && /[\s,]/.test(c.s[end - 1]!)) end--;
+    while (start < end && /\s/.test(c.s[start]!)) start++;
+    out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: start, to: end }];
   }
   if (r.duration && (!d.duration || d.durationSet) && (!trail || lasts(c, d.verb))) {
     out.duration = { kind: r.duration };

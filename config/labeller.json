@@ -1065,7 +1065,7 @@
         "limit": "attacking-you"
       },
       {
-        "re": "blocking (?:it|~)|blocking or blocked by (?:it|~)|blocked by (?:it|~)",
+        "re": "blocking (?:it|~)|blocking or blocked by (?:it|~)|blocked by (?:it|~)|(?:that's|that is|that are) blocking (?:it|~)|(?:it's|it is|~ is) blocking",
         "limit": "in-combat-with-self"
       },
       {
@@ -1089,7 +1089,7 @@
         "limit": "chosen-type"
       },
       {
-        "re": "of the chosen color",
+        "re": "of the (?:last )?chosen color|of the color of your choice",
         "limit": "chosen-color"
       },
       {
@@ -1691,6 +1691,18 @@
       {
         "re": "{rest} this turn",
         "duration": "end-of-turn"
+      },
+      {
+        "re": "{rest} this combat",
+        "duration": "combat"
+      },
+      {
+        "re": "{rest} and the damage can't be prevented",
+        "rider": "unpreventable"
+      },
+      {
+        "re": "{rest} during your turn",
+        "condition": "during"
       },
       {
         "re": "{rest} until your next turn",
@@ -3190,7 +3202,10 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all damage {source} would deal"
+      "re": "prevent all damage (?:that )?{source} would deal",
+      "set": {
+        "detail": "all"
+      }
     },
     {
       "verb": "prevent-damage",
@@ -4900,6 +4915,20 @@
     {
       "verb": "prevent-damage",
       "re": "prevent {amount} of that damage"
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all but {amount} of that damage",
+      "set": {
+        "detail": "all-but"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent half that damage(?:, rounded (?:up|down))?",
+      "set": {
+        "detail": "half"
+      }
     },
     {
       "verb": "damage",

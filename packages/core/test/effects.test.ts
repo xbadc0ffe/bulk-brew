@@ -544,6 +544,32 @@ const EXPECTED: Record<string, string[]> = {
     'grant-keyword o=creature/referenced/opponent kw=haste dur=end-of-turn',
   ],
   Pyromancy: ['damage o=any/target/any src=self/self n=text'],
+  // Prevention: a creature it's blocking, a chosen color's sources, all but some or half of the
+  // damage, "this combat", "during your turn", and damage that can't be prevented.
+  'Wall of Vapor': ['prevent-damage o=self/self/yours src=creature/each dur=while'],
+  'Goblin Snowman': [
+    'prevent-damage o=self/self/yours dur=end-of-turn d=combat',
+    'damage o=creature/target/any src=self/self n=1',
+  ],
+  'Prismatic Strands': ['prevent-damage src=source/each dur=end-of-turn d=all'],
+  "Urza's Rage": [
+    'restrict o=self/self/yours dur=while d=be-countered',
+    'damage o=any/target/any src=self/self n=3',
+    'damage o=any/referenced/any src=self/self n=10',
+  ],
+  'Temple Altisaur': ['prevent-damage n=1 dur=while d=all-but'],
+  'Dark Sphere': ['prevent-damage dur=end-of-turn d=half'],
+  'Flummoxed Cyclops': ['restrict o=self/self/yours dur=combat d=block'],
+  'Nightscape Familiar': [
+    'cost-change o=spell/each/yours m={1} dur=while d=less',
+    'regenerate o=self/self/yours',
+  ],
+  'Mental Modulation': [
+    'cost-change o=self/self/yours m={1} dur=while d=less',
+    'tap o=permanent/target/any',
+    'draw who=you n=1',
+  ],
+  Luminesce: ['prevent-damage src=source/each dur=end-of-turn d=all'],
   // "Your choice of" one keyword or counter kind: one record, with the rider `choice`.
   "Alchemist's Gift": [
     'pump o=creature/target/any stats=+1/+1 dur=end-of-turn + grant-keyword o=creature/target/any kw=deathtouch,lifelink dur=end-of-turn',
@@ -1023,6 +1049,48 @@ const DURATIONS: Record<string, string[]> = {
   'Awe Strike': ['prevent-damage:end-of-turn', 'gain-life'],
   'Marsh Flitter': ['create-token', 'set-stats:end-of-turn'],
 };
+
+describe('prevention and combat words', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+
+  it('reads what a creature is blocking, and the sources of a chosen color', () => {
+    const [wall] = records('Wall of Vapor');
+    expect(wall!.source?.limits).toEqual(['in-combat-with-self']);
+    const snowball = records('Goblin Snowman').find((r) => r.verb === 'damage');
+    expect(snowball!.object?.limits).toEqual(['in-combat-with-self']);
+    // "Damage that sources of ... would deal": "that" is not the sources' determiner.
+    const [strands] = records('Prismatic Strands');
+    expect(strands!.source).toMatchObject({ select: 'each', limits: ['chosen-color'] });
+  });
+
+  it('joins colors with "and" only when one color word follows another', () => {
+    // "Black sources and red sources": either; "black and red creatures": both.
+    expect(records('Luminesce')[0]!.source?.limits).toEqual(['color:B|R']);
+    expect(records('Nightscape Familiar')[0]!.object?.limits).toEqual(['color:U|R']);
+    expect(parseObject('black and red creatures', GRAMMAR)?.limits).toEqual(['color:B&R']);
+  });
+
+  it('puts "the damage can\'t be prevented" on the damage before it, and on nothing else', () => {
+    const kicked = records("Urza's Rage").at(-1)!;
+    expect(kicked.riders?.map((r) => r.kind)).toEqual(['unpreventable', 'instead']);
+    const card = {
+      ...effectsCard('Lightning Bolt'),
+      name: 'Rule Test',
+      keywords: [],
+      text: "Rule Test deals X damage to any target. If X is 5 or more, this spell can't be countered and the damage can't be prevented.",
+    };
+    expect(cardEffects(card, GRAMMAR).abilities[0]!.sentences[1]!.effects).toEqual([]);
+  });
+
+  it('reads "this combat" as a duration and a trailing "during your turn" as a condition', () => {
+    expect(records('Flummoxed Cyclops')[0]!.duration).toEqual({ kind: 'combat' });
+    const [cost] = records('Mental Modulation');
+    expect(cost!.conditions?.map((c) => [c.kind, c.text])).toEqual([
+      ['during', 'during your turn'],
+    ]);
+  });
+});
 
 describe('durations', () => {
   const records = (name: string) =>

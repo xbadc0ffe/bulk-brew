@@ -643,6 +643,17 @@ function quantified(t: string, g: Grammar, zone: string | undefined): EffectObje
   );
 }
 
+/**
+ * "Black and red creatures" are both colors; "blue spells and red spells" are either, as each
+ * color has its noun: "and" joins colors only when it joins one color word to the next.
+ */
+function colorLimit(ws: Word[], colors: Word[]): string {
+  const both = colors
+    .slice(1)
+    .some((w) => w.sep === 'and' && ws[ws.indexOf(w) - 1]?.cls === 'color');
+  return `color:${[...new Set(colors.map((w) => w.value))].join(both ? '&' : '|')}`;
+}
+
 /** What the determiner and the qualifiers say of an object, beside its words. */
 interface Framing {
   select: Select;
@@ -659,10 +670,7 @@ function assemble(t: string, ws: Word[], o: Framing, g: Grammar): EffectObject |
   const whose = o.whose;
   // Colors: joined by "or" any of them, by "and" all of them.
   const colors = ws.filter((w) => w.cls === 'color' && !w.neg);
-  if (colors.length) {
-    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
-    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
-  }
+  if (colors.length) limits.push(colorLimit(ws, colors));
   // Each separator starts an alternative: "red creature or red planeswalker" is two.
   const segOf = new Map<Word, number>();
   ws.forEach((w, i) =>
@@ -726,10 +734,7 @@ function wordLimits(
   const limits: string[] = [];
   let whose: Whose | undefined;
   const colors = words.filter((w) => w.cls === 'color' && !w.neg);
-  if (colors.length) {
-    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
-    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
-  }
+  if (colors.length) limits.push(colorLimit(words, colors));
   const subs: string[] = [];
   for (const w of words) {
     if (w.neg) {
