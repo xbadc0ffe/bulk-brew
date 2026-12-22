@@ -1,5 +1,5 @@
 {
-  "version": "2",
+  "version": "3",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -31,6 +31,7 @@
     "extra-land-drop": "A player may play additional lands.",
     "put-counters": "Puts counters on an object or player.",
     "remove-counters": "Removes counters from an object or player.",
+    "move-counters": "Moves counters from one object (`other`) onto another (`object`).",
     "proliferate": "Adds one more of each kind of counter already there to chosen objects and players.",
     "return-from-graveyard": "Returns a card from a graveyard to a hand or the battlefield (`to`).",
     "tap": "Taps a permanent.",
@@ -68,6 +69,7 @@
     "venture": "A player ventures into the dungeon or takes the initiative.",
     "monarch": "A player becomes the monarch.",
     "ring-tempts": "The Ring tempts a player.",
+    "suspect": "A creature becomes suspected: it has menace and can't block while it stays suspected.",
     "manifest": "Puts cards onto the battlefield face down as 2/2 creatures (manifest, cloak).",
     "learn": "A player learns.",
     "random": "A player flips a coin or rolls a die.",
@@ -1145,6 +1147,10 @@
         "limit": "controllers"
       },
       {
+        "re": "with the same controller",
+        "limit": "controllers"
+      },
+      {
         "re": "that share (?:a|no) (?:card|creature) types?",
         "limit": "share-type"
       },
@@ -1532,7 +1538,7 @@
         "rider": "secret-vote"
       },
       {
-        "re": "{rest} with {counter} on (?:it|them)",
+        "re": "{rest} with {counter} on (?:it|them|each of them)",
         "rider": "with-counters"
       },
       {
@@ -2137,6 +2143,7 @@
       "subject": "player",
       "re": "shuffles? {object} into (?:its owner's|their owner's|their owners'|your|their|his or her) librar(?:y|ies)",
       "set": {
+        "to": "library",
         "detail": "shuffle"
       }
     },
@@ -2177,7 +2184,18 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|the other cards|the remaining cards) (?:back )?on top of (?:your|their) library and the rest on the bottom"
+      "re": "put (?:the rest|them|the other cards|the remaining cards) (?:back )?on top of (?:your|their) library and the rest on the bottom",
+      "set": {
+        "to": "library-top"
+      },
+      "also": [
+        {
+          "verb": "arrange",
+          "set": {
+            "to": "library-bottom"
+          }
+        }
+      ]
     },
     {
       "verb": "reveal",
@@ -2283,10 +2301,6 @@
       "re": "exiles {object}"
     },
     {
-      "verb": "exile",
-      "re": "exile {object} with {counter} on (?:it|them|each of them)"
-    },
-    {
       "verb": "damage",
       "subject": "source",
       "re": "deals? {amount} damage to {object}"
@@ -2380,7 +2394,7 @@
       "set": {
         "to": "battlefield",
         "tapped": true,
-        "detail": "attacking"
+        "attacking": true
       }
     },
     {
@@ -2698,11 +2712,11 @@
       }
     },
     {
-      "verb": "restrict",
+      "verb": "change-rule",
       "subject": "object",
       "re": "can attack as though (?:it|they) didn't have defender",
       "set": {
-        "detail": "attack"
+        "detail": "ignore-defender"
       }
     },
     {
@@ -2924,7 +2938,14 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt (?:to|by) {object}",
+      "re": "prevent all (?:combat )?damage that would be dealt to {object}",
+      "set": {
+        "detail": "all"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt by {source}",
       "set": {
         "detail": "all"
       }
@@ -2942,7 +2963,7 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all damage {object} would deal"
+      "re": "prevent all damage {source} would deal"
     },
     {
       "verb": "regenerate",
@@ -3083,7 +3104,10 @@
     },
     {
       "verb": "ring-tempts",
-      "re": "the Ring tempts you"
+      "re": "the Ring tempts you",
+      "set": {
+        "who": "you"
+      }
     },
     {
       "verb": "manifest",
@@ -3169,7 +3193,7 @@
     {
       "verb": "put-counters",
       "subject": "object",
-      "re": "enters?(?: the battlefield)? with a number of {text} counters on it equal to {quantity}",
+      "re": "enters?(?: the battlefield)? with {counter} on it equal to {quantity}",
       "set": {
         "detail": "as-enters"
       }
@@ -3192,17 +3216,12 @@
     {
       "verb": "put-counters",
       "subject": "player",
-      "re": "puts? a number of {text} counters on {object} equal to {quantity}"
+      "re": "puts? {counter} on {object} equal to {quantity}"
     },
     {
       "verb": "remove-counters",
       "subject": "player",
       "re": "removes? {counter} from {object}"
-    },
-    {
-      "verb": "remove-counters",
-      "subject": "player",
-      "re": "removes? all {text} counters from {object}"
     },
     {
       "verb": "double",
@@ -3469,22 +3488,34 @@
       "re": "loses? this ability"
     },
     {
-      "verb": "restrict",
+      "verb": "change-rule",
       "subject": "object",
-      "re": "can attack(?: this turn)? as though (?:it|they) didn't have defender",
+      "re": "can attack this turn as though (?:it|they) didn't have defender",
       "set": {
-        "detail": "attack"
+        "detail": "ignore-defender",
+        "duration": "end-of-turn"
       }
     },
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "puts? {object} (?:back )?in any order"
+      "re": "puts? {object} back in any order",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "puts? (?:them|those cards) back"
+      "re": "puts? {object} in any order"
+    },
+    {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "puts? (?:them|those cards) back",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "prevent-damage",
@@ -3518,7 +3549,15 @@
       "re": "tap or untap {object}",
       "set": {
         "detail": "tap-or-untap"
-      }
+      },
+      "also": [
+        {
+          "verb": "untap",
+          "set": {
+            "detail": "tap-or-untap"
+          }
+        }
+      ]
     },
     {
       "verb": "set-stats",
@@ -3532,6 +3571,7 @@
       "subject": "player",
       "re": "shuffles? (?:their|your|his or her) hand and graveyard into (?:their|your|his or her) library",
       "set": {
+        "to": "library",
         "detail": "shuffle"
       }
     },
@@ -3540,6 +3580,7 @@
       "subject": "player",
       "re": "shuffles? (?:their|your|his or her) hand into (?:their|your|his or her) library",
       "set": {
+        "to": "library",
         "detail": "shuffle"
       }
     },
@@ -4208,6 +4249,9 @@
       "verb": "arrange",
       "re": "shuffle and put {object} on top(?: of (?:your|their) library)?",
       "continuation": true,
+      "set": {
+        "to": "library-top"
+      },
       "also": [
         {
           "verb": "shuffle",
@@ -4221,6 +4265,9 @@
       "verb": "arrange",
       "re": "shuffle and put {object} on top(?: of (?:your|their) library)? in any order",
       "continuation": true,
+      "set": {
+        "to": "library-top"
+      },
       "also": [
         {
           "verb": "shuffle",
@@ -4245,20 +4292,14 @@
       }
     },
     {
-      "verb": "put-counters",
+      "verb": "move-counters",
       "subject": "player",
-      "re": "puts? (?:its|their|~'s) counters on {object}",
-      "set": {
-        "detail": "move"
-      }
+      "re": "puts? (?:its|their|~'s) counters on {object}"
     },
     {
-      "verb": "put-counters",
+      "verb": "move-counters",
       "subject": "player",
-      "re": "moves? {counter} from {object2} onto {object}",
-      "set": {
-        "detail": "move"
-      }
+      "re": "moves? {counter} from {object2} onto {object}"
     },
     {
       "verb": "put-counters",
@@ -4381,7 +4422,10 @@
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "(?:may )?puts? {object} back on top of (?:your|their) library"
+      "re": "(?:may )?puts? {object} back on top of (?:your|their) library",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "arrange",
@@ -4422,25 +4466,32 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all combat damage {object} would deal",
+      "re": "prevent all combat damage {source} would deal",
       "set": {
         "detail": "combat"
       }
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt to {object} by {object2}"
+      "re": "prevent all (?:combat )?damage that would be dealt to {object} by {source}"
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt to {object} this turn by {object2}",
+      "re": "prevent all (?:combat )?damage that would be dealt to {object} this turn by {source}",
       "set": {
         "duration": "end-of-turn"
       }
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt this turn (?:to|by) {object}",
+      "re": "prevent all (?:combat )?damage that would be dealt this turn to {object}",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt this turn by {source}",
       "set": {
         "duration": "end-of-turn"
       }
@@ -4492,12 +4543,9 @@
       }
     },
     {
-      "verb": "restrict",
+      "verb": "suspect",
       "subject": "player",
-      "re": "suspects? {object}",
-      "set": {
-        "detail": "suspect"
-      }
+      "re": "suspects? {object}"
     },
     {
       "verb": "restrict",
@@ -5135,8 +5183,9 @@
     {
       "verb": "grant-keyword",
       "when": {
-        "keywords": "^(?:hexproof|shroud|indestructible|protection from .+|hexproof from .+|ward.*)$"
+        "keywords": "^(?:hexproof|shroud|indestructible|protection|protection from .+|hexproof from .+|ward.*)$"
       },
+      "split": true,
       "then": "protect"
     },
     {

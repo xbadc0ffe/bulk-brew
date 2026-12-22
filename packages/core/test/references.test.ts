@@ -95,7 +95,7 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=creature/target/yours + put-onto-battlefield o=card-in-exile/referenced/yours ref=previous@0.0 to=battlefield',
   ],
   'Vampiric Tutor': [
-    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0 + shuffle',
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0 to=library-top + shuffle',
     'lose-life who=you',
   ],
   Reanimate: [
@@ -104,8 +104,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Admiral Brass, Unsinkable': [
     'mill who=you',
-    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield',
-    'set-stats o=creature/referenced/yours ref=previous@0.0',
+    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield + put-counters o=creature/referenced/yours ref=previous@0.0',
+    'set-stats o=creature/referenced/yours ref=previous@0.1',
     'grant-keyword o=creature/referenced/yours ref=previous@1.0',
   ],
   "Can't Stay Away": [
@@ -240,11 +240,11 @@ const EXPECTED: Record<string, string[]> = {
   // "Its owner shuffles it": "it" is the subject's possessor, which is itself the previous object.
   'Living Library': [
     'choose o=permanent/target/opponent who=you',
-    'tuck o=permanent/referenced/opponent ref=clause who=owner/opponent ref=previous@0.0',
+    'tuck o=permanent/referenced/opponent ref=clause who=owner/opponent ref=previous@0.0 to=library',
   ],
   Deglamer: [
     'choose o=permanent/target/any who=you',
-    'tuck o=permanent/referenced/any ref=clause who=owner/any ref=previous@0.0',
+    'tuck o=permanent/referenced/any ref=clause who=owner/any ref=previous@0.0 to=library',
   ],
   // trigger: what the trigger event names, its subject first; zones the event moved.
   Rancor: [
@@ -377,8 +377,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // Last known information: a stat or a source after the permanent left is the permanent as it was.
   'Rhovanion Rampager': [
-    'sacrifice o=creature/chosen/any who=you',
-    'put-counters o=self/self/yours who=you n=power(of creature/referenced/any ref=previous@0.0)',
+    'sacrifice o=creature/chosen/yours who=you',
+    'put-counters o=self/self/yours who=you n=power(of creature/referenced/yours ref=previous@0.0)',
     'amass who=you n=power(of self/self/yours)',
   ],
   'Goblin Arsonist': ['damage o=any/target/any src=self/self/yours ref=trigger'],

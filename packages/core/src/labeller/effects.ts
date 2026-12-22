@@ -120,6 +120,8 @@ export interface EffectRecord extends Span {
   to?: string;
   from?: string;
   tapped?: true;
+  /** A permanent or token put onto the battlefield attacking. */
+  attacking?: true;
   /** A fixed detail the template gives: what a restriction stops, which way a cost changes. */
   detail?: string;
   /** Words kept as text: a card name, a chosen thing. */
@@ -216,6 +218,7 @@ interface Draft {
   to_?: string;
   from_?: string;
   tapped?: true;
+  attacking?: true;
   detail?: string;
   words?: string;
   granted?: GrantedDraft[];
@@ -714,13 +717,52 @@ function readRidered(
                 r.r.rider === 'where-x' ||
                 (durationOnly && c.g.continuous.has(d.verb));
         if (durationOnly && trail && !read.recs.some(applies)) continue;
+        // "Return it to the battlefield with a +1/+1 counter on it": the counters go on what the last clause moved.
+        const counted =
+          r.r.rider === 'with-counters' ? read.recs.filter(applies).at(-1) : undefined;
         return {
-          recs: read.recs.map((d) => (applies(d) ? applyRider(c, d, r.r, caps, span, trail) : d)),
+          recs: read.recs.flatMap((d) =>
+            counted
+              ? d === counted
+                ? withCounters(c, d, r.r, caps, span)
+                : [d]
+              : [applies(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
+          ),
           subject: read.subject,
         };
       }
     return undefined;
   });
+}
+
+/**
+ * "With a +1/+1 counter on it": a put-counters record of its own after the record it follows,
+ * on "it" as the reference step resolves it (the card where that record put it). A clause that
+ * puts counters itself keeps them.
+ */
+function withCounters(
+  c: Ctx,
+  d: Draft,
+  r: { rider?: string },
+  caps: Capture[],
+  span: [number, number],
+): Draft[] {
+  if (d.verb === 'put-counters' || d.counter) return [applyRider(c, d, r, caps, span, true)];
+  const cv = caps.find((x) => x.ph === 'counter')!.value as { kind: string; amount: Amount };
+  const pronoun = /\b(?:each of them|it|them)$/i.exec(text(c, span[0], span[1]))?.[0] ?? 'it';
+  const object = parseObject(pronoun, c.g);
+  if (!object) return [d];
+  const put: Draft = {
+    verb: 'put-counters',
+    from: span[0],
+    to: span[1],
+    object,
+    counter: cv.kind,
+    amount: cv.amount,
+    riders: [{ kind: r.rider!, from: span[0], to: span[1] }],
+    ...(d.optional ? { optional: true as const } : {}),
+  };
+  return [d, put];
 }
 
 function applyRider(
@@ -996,7 +1038,27 @@ function build(
     if (d.object === null) delete d.object;
     recs.push(d);
   }
-  return { recs, subject };
+  return { recs: recs.flatMap((d) => splitByRefine(d, c.g)), subject };
+}
+
+/**
+ * "Equipped creature has haste and shroud": a `split` refine rule's matching list items become a
+ * record of their own, which the rule then refines. The part named first comes first.
+ */
+function splitByRefine(d: Draft, g: Grammar): Draft[] {
+  for (const rule of g.refine) {
+    if (!rule.r.split || rule.r.verb !== d.verb) continue;
+    for (const [k, re] of rule.when) {
+      const list = (d as unknown as Record<string, unknown>)[k];
+      if (!Array.isArray(list)) continue;
+      const hit = (list as string[]).filter((x) => re.test(x));
+      if (!hit.length || hit.length === list.length) continue;
+      const a: Draft = { ...d, [k]: (list as string[]).filter((x) => !re.test(x)) };
+      const b: Draft = { ...d, [k]: hit };
+      return re.test(list[0] as string) ? [b, a] : [a, b];
+    }
+  }
+  return [d];
 }
 
 function applySet(d: Draft, set: Record<string, unknown> | undefined): void {

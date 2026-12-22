@@ -179,7 +179,8 @@ export function resolvedObject(o: EffectObject, earlier: EffectObject[]): Effect
 /** A plain number, X, a variable amount ("that many", "for each ..."), or undefined for none. */
 export function amountValue(a: Amount | undefined): number | 'X' | 'variable' | undefined {
   if (!a) return undefined;
-  if (a.each) return 'variable';
+  // "A card for each -1/-1 counter on it": `value` is per thing counted.
+  if (a.each || a.stat !== undefined || /^for each\b/i.test(a.text ?? '')) return 'variable';
   if (typeof a.value === 'number' || a.value === 'X') return a.value;
   if (a.text !== undefined) return /^an? (?:additional|extra)$/i.test(a.text) ? 1 : 'variable';
   return undefined;

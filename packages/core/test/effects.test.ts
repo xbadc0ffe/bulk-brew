@@ -33,7 +33,9 @@ function summary(r: EffectRecord): string {
   if (r.source) out.push(`src=${r.source.kind}/${r.source.select}`);
   if (r.who) out.push(`who=${r.who}`);
   if (r.amount)
-    out.push(`n=${r.amount.value ?? (r.amount.each ? 'each' : r.amount.text ? 'text' : '?')}`);
+    out.push(
+      `n=${r.amount.value ?? (r.amount.each ? 'each' : r.amount.text ? 'text' : '?')}${r.amount.value !== undefined && r.amount.stat ? `x${r.amount.stat}` : ''}`,
+    );
   if (r.stats) out.push(`stats=${r.stats}`);
   if (r.keywords) out.push(`kw=${r.keywords.join(',')}`);
   if (r.counter) out.push(`c=${r.counter}`);
@@ -49,6 +51,7 @@ function summary(r: EffectRecord): string {
   if (r.optional) out.push('opt');
   if (r.detail) out.push(`d=${r.detail}`);
   if (r.tapped) out.push('tapped');
+  if (r.attacking) out.push('attacking');
   if (r.granted) out.push(`granted=${r.granted.length}`);
   return out.join(' ');
 }
@@ -92,12 +95,12 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/yours/up-to/n=2 who=you + reveal o=card-in-library/referenced/yours who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + put-into-hand o=card-in-library/referenced/yours to=hand + shuffle who=you',
   ],
   Ponder: [
-    'look o=card-in-library/each/yours/n=3 who=you + arrange who=you',
+    'look o=card-in-library/each/yours/n=3 who=you + arrange who=you to=library-top',
     'shuffle who=you opt',
     'draw who=you n=1',
   ],
   'Vampiric Tutor': [
-    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours + shuffle',
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours to=library-top + shuffle',
     'lose-life who=you n=2',
   ],
   'Return of the Wildspeaker': [
@@ -112,7 +115,9 @@ const EXPECTED: Record<string, string[]> = {
     'set-stats o=self/self/yours n=each dur=while',
     'lose-life who=each-opponent n=1',
   ],
-  'Lightning Greaves': ['grant-keyword o=creature/attached/any kw=haste,shroud dur=while'],
+  'Lightning Greaves': [
+    'grant-keyword o=creature/attached/any kw=haste dur=while + protect o=creature/attached/any kw=shroud dur=while',
+  ],
   'Cryptolith Rite': ['grant-ability o=creature/each/yours dur=while granted=1'],
   'Archetype of Imagination': [
     'grant-keyword o=creature/each/yours kw=flying dur=while',
@@ -155,7 +160,7 @@ const EXPECTED: Record<string, string[]> = {
   'Jeering Homunculus': ['goad o=creature/target/any opt'],
   'Fleshbag Marauder': ['force-sacrifice o=creature/chosen/any who=each-player'],
   'Springbloom Druid': [
-    'sacrifice o=land/chosen/any who=you opt',
+    'sacrifice o=land/chosen/yours who=you opt',
     'search o=card-in-library/chosen/yours/up-to/n=2 who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + shuffle who=you',
   ],
   'Humble Defector': [
@@ -240,7 +245,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Jin-Gitaxias, Core Augur': ['draw who=you n=7', 'change-rule n=7 d=hand-size'],
   'Magister Sphinx': ['set-life n=10'],
-  'Claim the Precious': ['destroy o=creature/target/any', 'ring-tempts'],
+  'Claim the Precious': ['destroy o=creature/target/any', 'ring-tempts who=you'],
   'Ob Nixilis Reignited': [
     'draw who=you n=1 + lose-life who=you n=1',
     'destroy o=creature/target/any',
@@ -254,7 +259,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Elite Interceptor // Rejoinder': [
     'prepare o=self/self/yours',
-    'tap o=creature/target/any opt d=tap-or-untap',
+    'tap o=creature/target/any opt d=tap-or-untap + untap o=creature/target/any opt d=tap-or-untap',
     'draw who=you n=1',
   ],
   'Bonecrusher Giant // Stomp': [
@@ -401,6 +406,67 @@ const EXPECTED: Record<string, string[]> = {
     'restrict o=self/self/yours who=that-player dur=combat d=must-attack',
     'damage o=player/target/opponent src=self/self n=4',
   ],
+  // Protective keywords are `protect`, the others `grant-keyword`: one record each.
+  'Ollenbock Escort': [
+    'grant-keyword o=creature/target/yours kw=lifelink dur=end-of-turn + protect o=creature/target/yours kw=indestructible dur=end-of-turn',
+  ],
+  "Gollum's Bite": [
+    'shrink o=creature/target/any stats=-2/-2 dur=end-of-turn',
+    'ring-tempts who=you',
+    'note:sorcery-speed',
+  ],
+  // A sacrificed permanent is the sacrificing player's own.
+  'Serendib Djinn': [
+    'sacrifice o=land/chosen/yours who=you',
+    'damage o=player/you/yours src=self/self n=3',
+    'sacrifice o=self/self/yours who=you',
+  ],
+  'Agrus Kos, Spirit of Justice': [
+    'choose o=creature/target/any/up-to who=you',
+    'exile o=creature/referenced/any',
+    'suspect o=creature/referenced/any who=you',
+  ],
+  'Preeminent Captain': [
+    'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt tapped attacking',
+  ],
+  "Thassa's Ire": [
+    'tap o=creature/target/any opt d=tap-or-untap + untap o=creature/target/any opt d=tap-or-untap',
+  ],
+  // The counters an exiled card gets are a record of their own, on the card in exile.
+  'Inspiring Refrain': [
+    'draw who=you n=2',
+    'exile o=self/self/yours + put-counters o=card-in-exile/self/yours n=3 c=time',
+  ],
+  'Marath, Will of the Wild': [
+    'put-counters o=self/self/yours n=text c=+1/+1 d=as-enters',
+    'note:choose-modes',
+    'put-counters o=creature/target/any who=you n=X c=+1/+1',
+    'note:x-not-zero',
+    'damage o=any/target/any src=self/self n=X',
+    'note:x-not-zero',
+    'create-token who=you n=1 tok=1xX/X Elemental',
+    'note:x-not-zero',
+  ],
+  'Nekusar, the Mindrazer': [
+    'draw who=that-player n=1',
+    'damage o=player/referenced/opponent src=self/self n=1',
+  ],
+  Anthroplasm: [
+    'put-counters o=self/self/yours n=2 c=+1/+1 d=as-enters',
+    'remove-counters o=self/self/yours who=you n=text c=+1/+1 + put-counters o=self/self/yours who=you n=X c=+1/+1',
+  ],
+  'Dusk Urchins': [
+    'put-counters o=self/self/yours who=you n=1 c=-1/-1',
+    'draw who=you n=1x-1/-1 counters',
+  ],
+  // The prevented damage's source is the source, not the object.
+  Defang: ['prevent-damage src=creature/attached dur=while d=all'],
+  // "The rest" after choosing some creatures: every other creature.
+  Duneblast: ['choose o=creature/chosen/any/up-to who=you', 'destroy o=creature/each/any'],
+  Bioshift: [
+    'move-counters o=creature/target/any other=creature/target/any who=you n=text c=+1/+1',
+  ],
+  'Cold Snap': ['damage o=player/referenced/any src=self/self n=each'],
 };
 
 // The ability shapes of a few cards, every shape at least once.

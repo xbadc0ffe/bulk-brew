@@ -414,6 +414,7 @@ function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (f.kind === 'part') {
     // "The rest" is the rest of a whole group; "one of them" may take from a part ("exile two of them; choose one of them").
     if (f.part === 'rest' && (m.part === 'one' || m.part === 'some')) return false;
+    if (f.part === 'rest' && restOfChoice(m)) return true;
     if (m.part === 'one' || !(plural(m.named) || m.many)) return false;
     return f.way ? wayFits(f.way, m) : true;
   }
@@ -447,6 +448,10 @@ const WAY_VERBS: Record<string, string[]> = {
   ],
 };
 const wayFits = (way: string, m: Mention) => !!m.verb && (WAY_VERBS[way] ?? []).includes(m.verb);
+
+/** "Choose up to one creature. Destroy the rest.": a choice among permanents leaves every other one. */
+const restOfChoice = (m: Mention) =>
+  m.verb === 'choose' && !m.part && !isCardish(m.named) && m.named.kind !== 'player';
 
 // ---------------------------------------------------------------- binding
 
@@ -1143,6 +1148,17 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   // 3. previous ("cards exiled with ~" is another ability's set, never an earlier record's)
   const near = f.linked && f.kind === 'set' ? undefined : nearestObject(f, o, ctx);
   if (near && !near.hit) return unresolved(o);
+  if (near?.hit && f.kind === 'part' && f.part === 'rest' && restOfChoice(near.hit)) {
+    const { count: _c, upTo: _u, ref: _r, ...rest } = near.hit.named;
+    const limits = [...rest.limits.filter((l) => l !== 'another'), 'not-chosen'];
+    return {
+      ...rest,
+      select: 'each',
+      limits,
+      text: o.text,
+      ref: refFor(near.hit, 'previous', f, ctx),
+    };
+  }
   if (near?.hit) return stated(near.hit, alt, refFor(near.hit, 'previous', f, ctx));
   // 3b. cost: "Sacrifice a creature: ... the sacrificed creature's power"
   const paid = pick(ctx.cost.objects.filter((x) => fits(f, o, x)));
@@ -1381,12 +1397,37 @@ function resolveRecord(
   // A card in the acting player's zone takes that player's side ("Its controller searches their library").
   if (r.whoRef && r.whoRef.whose !== 'any' && r.object && ACTOR_ZONED.has(r.object))
     r.object = { ...r.object, whose: r.whoRef.whose };
+  if (r.object) r.object = ownedBy(r.object, r, ctx, true);
+  if (r.other) r.other = ownedBy(r.other, r, ctx, false);
+  if (r.amount?.each) r.amount = { ...r.amount, each: ownedBy(r.amount.each, r, ctx, false) };
   ctx.steps.push(mentions(r, at, ctx));
   // The card itself moves with what this ability does to it.
   if (r.object?.select === 'self') {
     const zone = zoneAfter(r);
     if (zone && zone !== 'dies') ctx.self = inZone(ctx.self, zone, false);
   }
+}
+
+/** "Creatures they control", "lands that player controls": the qualifier that names a player. */
+const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
+
+/**
+ * Whose an object is when the clause says so by a player: "sacrifice a land" is the sacrificing
+ * player's own; "a creature they control" is the subject's, unless the subject is you, when
+ * "they", like "that player", is a player named before.
+ */
+function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): EffectObject {
+  if (o.whose !== 'any' || o.select === 'referenced' || o.select === 'self') return o;
+  const actor = sideOfWho(r);
+  if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
+    return actor === 'any' ? o : { ...o, whose: actor };
+  const m = THEY_CONTROL.exec(o.text);
+  if (!m) return o;
+  const whose =
+    m[1]!.toLowerCase() === 'they' && r.who && r.who !== 'you'
+      ? actor
+      : resolveWho('that-player', undefined, r, ctx).whose;
+  return whose === 'any' ? o : { ...o, whose };
 }
 
 function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {

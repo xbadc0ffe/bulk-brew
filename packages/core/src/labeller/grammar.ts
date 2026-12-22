@@ -128,6 +128,11 @@ export interface RefineRule {
   /** Regular expressions every named field must match (a list field: every item). */
   when: Record<string, string>;
   then: string;
+  /**
+   * A record whose list field only partly matches is split as it is read: the matching items
+   * become a record of their own, which this rule then refines ("haste and shroud").
+   */
+  split?: boolean;
   note?: string;
 }
 
@@ -212,6 +217,9 @@ export const REFINE_FIELDS = [
   'detail',
 ];
 
+/** Refine fields that hold a list, which a `split` rule may divide. */
+export const LIST_FIELDS = new Set(['keywords']);
+
 export interface Grammar {
   cfg: LabellerConfig;
   needs: CardNeedsConfig;
@@ -284,6 +292,7 @@ const SET_KEYS = new Set([
   'to',
   'from',
   'tapped',
+  'attacking',
   'duration',
   'who',
   'counter',
@@ -652,6 +661,13 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       return [];
     }
     const when: [string, RegExp][] = [];
+    if (
+      r.split !== undefined &&
+      (typeof r.split !== 'boolean' || Object.keys(r.when).some((k) => !LIST_FIELDS.has(k)))
+    )
+      problems.push(
+        `${at}: "split" is true or false, and tests only list fields (${[...LIST_FIELDS].join(', ')})`,
+      );
     for (const [k, src] of Object.entries(r.when)) {
       if (!REFINE_FIELDS.includes(k)) problems.push(`${at}.when: unknown field "${k}"`);
       try {

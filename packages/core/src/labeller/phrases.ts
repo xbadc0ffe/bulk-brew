@@ -182,6 +182,8 @@ function fill(limit: string, m: RegExpExecArray, g: Grammar): string {
 export function parseAmount(t: string, g: Grammar): Amount | undefined {
   const n = numberOf(t, g);
   if (n !== undefined) return { value: n };
+  // "Draws an additional card": one more.
+  if (/^an additional$/i.test(t)) return { value: 1 };
   if (g.amounts.test(t)) return { text: t };
   return undefined;
 }
@@ -798,14 +800,25 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
     return splitTop(q, ' and ').flatMap((x) => splitTop(x, ' and/or '));
   });
   if (parts.length < 2) return undefined;
+  // "Each creature and planeswalker they control": a last noun with no determiner of its own
+  // shares the first's, and its controller qualifier is the whole list's.
+  const last = parts[parts.length - 1]!;
+  const shared = DETERMINED.test(last) ? undefined : CONTROLLED.exec(last)?.[0];
   const out: EffectObject[] = [];
-  for (const p of parts) {
-    const o = parseObject(p, g, zone);
+  for (const [i, p] of parts.entries()) {
+    const own = shared && i < parts.length - 1 && !/\bcontrols?\b/.test(p);
+    const with_ = own ? parseObject(p + shared, g, zone) : undefined;
+    const o = (with_?.kind === 'player' ? undefined : with_) ?? parseObject(p, g, zone);
     if (!o) return undefined;
     out.push(o);
   }
   return out;
 }
+
+const DETERMINED =
+  /^(?:an?|each|all|target|another|up to|any|one|two|three|four|five|x|\d+|the|that|those|these|this|your|their|its)\b/i;
+const CONTROLLED =
+  / (?:you|they|an opponent|your opponents|that player|target player|target opponent|defending player) (?:controls?)$| you don't control$/i;
 
 // ---------------------------------------------------------------- keywords
 
@@ -845,7 +858,7 @@ export function parseMana(t: string, g: Grammar): ManaSpec | undefined {
 
 export function parseCounter(t: string, g: Grammar): { kind: string; amount: Amount } | undefined {
   const m = new RegExp(
-    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
+    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
     'i',
   ).exec(t);
   if (!m) return undefined;
