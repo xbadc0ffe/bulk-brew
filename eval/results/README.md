@@ -44,5 +44,6 @@ Read down the table with care:
 | 2026-12-22 | Label fixes, and more strength effects read labels | 64 | 21.45 | 1.3 | 0.42 | 0.32 | 8.27 | 5.72 | | 0 |
 | 2026-12-22 | Card needs of the families that passed the card check read wants and labels | 64 | 21.45 | 1.27 | 0.42 | 0.32 | 8.28 | 5.72 | | 0 |
 | 2026-12-22 | Read more wants, token facts, and sentence shapes in the labeller | 64 | 21.48 | 1.27 | 0.42 | 0.32 | 8.31 | 5.72 | | 0 |
+| 2026-12-22 | Ordinary play is no card need, a lord counts its own kind, and a label under a granted condition earns no role | 64 | 21.44 | 1.25 | 0.42 | 0.32 | 8.38 | 5.7 | | 0 |
 
-The last row is the current baseline, `PENDING`.
+The last row is the current baseline, `2026-12-22-47f5525.json`.
