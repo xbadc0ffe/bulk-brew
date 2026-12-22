@@ -9,13 +9,48 @@ import { splitTop } from './text.ts';
 
 // ---------------------------------------------------------------- the model
 
-/** How much: a number, X, a count of objects, or words kept as text. */
+/** How much: a number, X, a count of objects, a stat of an object, or words kept as text. */
 export interface Amount {
   value?: number | 'X';
   /** "For each artifact you control": what is counted. */
   each?: EffectObject;
   /** A quantity kept as text ("that many", "equal to its power", what X is). */
   text?: string;
+  /** "Its power": the stat ("power", "toughness", "mana value") and the object it is read from. */
+  stat?: string;
+  of?: EffectObject;
+}
+
+/**
+ * How the reference step (labeller/references.ts) resolved a reference, in
+ * its priority order; "unresolved" when no rule applied with confidence.
+ */
+export type RefRule =
+  'condition' | 'clause' | 'previous' | 'cost' | 'trigger' | 'linked' | 'self' | 'unresolved';
+
+/** A record a reference points at: its sentence and effect index, and its ability when another one. */
+export interface RefAt {
+  ability?: number;
+  sentence: number;
+  effect: number;
+}
+
+/** A reference's resolution: the rule, the record it points at, and the part of a group it takes. */
+export interface ObjectRef {
+  rule: RefRule;
+  at?: RefAt;
+  /** "One of them" (one), "a card from among them" (some), "the rest" or "the other" (rest). */
+  part?: 'one' | 'some' | 'rest';
+}
+
+/** A player named by reference ("that player", "its controller"): who it turned out to be. */
+export interface PlayerRef {
+  rule: RefRule;
+  at?: RefAt;
+  /** The player's side as far as the text tells: you, an opponent, or any player. */
+  whose: Whose;
+  /** For a controller or owner: the object controlled or owned. */
+  of?: EffectObject;
 }
 
 /** What an effect acts on. */
@@ -36,10 +71,26 @@ export interface EffectObject {
   /** "Two target creatures": how many. */
   count?: Amount;
   upTo?: true;
-  /** Color, type, stat, state, and keyword limits ("color:R", "power<=2", "attacking", "another"). */
+  /** Color, type, stat, state, and keyword limits ("color:R", "power<=2", "attacking", "another"); with `alts`, those all alternatives share. */
   limits: string[];
+  /**
+   * Alternatives with limits of their own ("creature or Vehicle", "basic land card or Gate card"):
+   * the object is any one of them, and must also meet `limits`. Absent when the alternatives
+   * differ only in type ("artifact, creature, or enchantment with mana value 3 or less"), which `types` says.
+   */
+  alts?: Alternative[];
   /** The words read, normalized. */
   text: string;
+  /** A reference ("it", "that card", "the rest"): how the reference step resolved it. */
+  ref?: ObjectRef;
+}
+
+/** One alternative of an object: its type and the limits only it has ("subtype:Vehicle"). */
+export interface Alternative {
+  type: string;
+  limits: string[];
+  /** This alternative's own side, when the alternatives differ in it. */
+  whose?: Whose;
 }
 
 export interface TokenSpec {
@@ -135,6 +186,53 @@ export function parseAmount(t: string, g: Grammar): Amount | undefined {
   return undefined;
 }
 
+const STATS = 'power|toughness|mana value|loyalty';
+
+/** The object a possessive names: "its" is "it", "their" is "them", "that creature's" is "that creature". */
+export function possessor(t: string, g: Grammar): EffectObject | undefined {
+  const w = t.toLowerCase();
+  if (w === 'its' || w === 'his or her') return parseObject('it', g);
+  if (w === 'their') return parseObject('them', g);
+  const m = /^(.+?)(?:'s|s')$/.exec(t);
+  return m ? parseObject(m[1]!, g) : undefined;
+}
+
+/** A stat of an object: "its power", "that card's mana value", "the power of target creature". */
+export function parseStat(t: string, g: Grammar): Amount | undefined {
+  const m =
+    new RegExp(`^(?<of>.+?) (?<stat>${STATS})$`).exec(t) ??
+    new RegExp(`^the (?<stat>${STATS}) of (?<obj>.+)$`).exec(t);
+  if (!m) return undefined;
+  const of = m.groups!.obj ? parseObject(m.groups!.obj, g) : possessor(m.groups!.of!, g);
+  if (!of || of.kind === 'player') return undefined;
+  return { text: t, stat: m.groups!.stat!, of };
+}
+
+/**
+ * A count: "the number of creatures you control" counts each of them (`each`); "twice the
+ * number of ..." counts two for each; "the number of +1/+1 counters on it" is a stat of the
+ * object, the counters of that kind on it.
+ */
+export function parseCountOf(t: string, g: Grammar): Amount | undefined {
+  const m = /^(?:(?<n>twice|\w+ times) )?the number of (?<what>.+)$/i.exec(t);
+  if (!m) return undefined;
+  const n = m.groups!.n;
+  const times =
+    n === undefined ? undefined : n.toLowerCase() === 'twice' ? 2 : numberOf(n.split(' ')[0]!, g);
+  if (n !== undefined && times === undefined) return undefined;
+  const what = m.groups!.what!;
+  const counters = /^(?:(?<kind>[+-]\d+\/[+-]\d+|[a-z]+) )?counters on (?<of>.+)$/.exec(what);
+  if (counters) {
+    const of = parseObject(counters.groups!.of!, g);
+    if (!of || of.kind === 'player' || times !== undefined) return undefined;
+    const kind = counters.groups!.kind;
+    return { text: t, stat: kind ? `${kind} counters` : 'counters', of };
+  }
+  const each = parseObject(what, g);
+  if (!each || each.select === 'referenced') return undefined;
+  return { text: t, each, ...(times !== undefined ? { value: times } : {}) };
+}
+
 export function parseStats(t: string): string | undefined {
   return /^[+-](?:\d+|X|\*)\/[+-](?:\d+|X|\*)$/.test(t) ? t : undefined;
 }
@@ -145,11 +243,20 @@ export interface PlayerReading {
   who: string;
   whose: Whose;
   select: Select;
+  /** For a controller or owner: the object it controls or owns ("its" is "it"). */
+  of?: EffectObject;
 }
 
 export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
   const p = whole(g.players, t);
-  if (p) return { who: p.e.who, whose: p.e.whose, select: p.e.select };
+  if (p) {
+    const out: PlayerReading = { who: p.e.who, whose: p.e.whose, select: p.e.select };
+    // "Its controller", "that creature's owner": the object is read for the reference step.
+    const m = /^(.+?) (?:owner|controller)s?$/i.exec(t);
+    const of = (p.e.who === 'controller' || p.e.who === 'owner') && m && possessor(m[1]!, g);
+    if (of && of.kind !== 'player') out.of = of;
+    return out;
+  }
   // "Target creature's owner", "the controller of target spell".
   const m =
     /^(?<of>.+?)(?:'s|s') (?<who>owner|controller)s?$/.exec(t) ??
@@ -157,7 +264,7 @@ export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
   if (!m) return undefined;
   const o = parseObject(m.groups!.of!, g);
   if (!o || o.kind === 'player') return undefined;
-  return { who: m.groups!.who!, whose: 'any', select: o.select };
+  return { who: m.groups!.who!, whose: 'any', select: o.select, of: o };
 }
 
 // ---------------------------------------------------------------- objects
@@ -247,7 +354,68 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
   const p = parsePlayer(t, g);
   if (p)
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
-  return quantified(t, g, zone);
+  return quantified(t, g, zone) ?? either(t, g, zone);
+}
+
+const PERMANENT_KINDS = new Set([
+  'creature',
+  'artifact',
+  'enchantment',
+  'land',
+  'planeswalker',
+  'battle',
+  'permanent',
+]);
+
+/**
+ * "An opponent or a permanent an opponent controls", "you, a planeswalker you control, or a
+ * creature you control": whole noun phrases joined by "or", one object with an alternative each.
+ */
+function either(t: string, g: Grammar, zone: string | undefined): EffectObject | undefined {
+  if (!/ or /.test(t) || / and /.test(t)) return undefined;
+  const parts = splitTop(t, ', ').flatMap((x, i, all) =>
+    splitTop(i === all.length - 1 && all.length > 1 ? x.replace(/^or /, '') : x, ' or '),
+  );
+  if (parts.length < 2) return undefined;
+  const objs: EffectObject[] = [];
+  for (const x of parts) {
+    const o = parseObject(x, g, zone);
+    if (!o || o.alts || o.count || (o.types?.length ?? 0) > 1) return undefined;
+    objs.push(o);
+  }
+  const first = objs[0]!;
+  const same = <K extends keyof EffectObject>(k: K) => objs.every((o) => o[k] === first[k]);
+  // "Destroy all lands or all creatures", "exile ~ or up to one target creature": a choice
+  // between two things to do, not one object.
+  if (
+    objs.some((o) => o.select === 'each') ||
+    (!same('select') && objs.some((o) => o.select === 'target' || o.select === 'self'))
+  )
+    return undefined;
+  // "A red creature card or an artifact creature card from your hand": the zone may be either's.
+  if (!same('kind') && objs.some((o) => o.kind === 'card' || o.kind.startsWith('card-in-')))
+    return undefined;
+  const whose = same('whose') ? first.whose : 'any';
+  const typeOf = (o: EffectObject) => o.types?.[0] ?? o.kind;
+  // "A Plains or a white permanent": permanents of either type; "a basic land card or a Desert card": any card.
+  const permanents = objs.every((o) => PERMANENT_KINDS.has(o.kind));
+  const kind = same('kind') ? first.kind : permanents ? 'permanent' : 'any';
+  const open = objs.some((o) => o.kind === kind && !o.types?.length);
+  const types = open ? [] : [...new Set(objs.map(typeOf))];
+  const alts = objs.map((o) => ({
+    type: typeOf(o),
+    limits: o.limits,
+    ...(whose === 'any' && o.whose !== 'any' ? { whose: o.whose } : {}),
+  }));
+  return {
+    kind,
+    ...(types.length ? { types } : {}),
+    whose,
+    select: same('select') ? first.select : 'chosen',
+    limits: [],
+    ...(alts.some((x) => x.limits.length || x.whose) ? { alts } : {}),
+    text: t,
+  };
 }
 
 /** The qualifiers from `pos` to the end, or undefined when one is not known. */
@@ -348,7 +516,14 @@ function quantified(t: string, g: Grammar, zone: string | undefined): EffectObje
   const q = qualifiers(t, pos, g);
   if (!q) return undefined;
   limits.push(...q.limits);
-  return assemble(t, ws, { select, upTo, count, limits, whose: q.whose, zone: q.zone ?? zone }, g);
+  // "The exiled card" is a card in exile, whatever exiled it.
+  const exiled = ws.some((w) => w.cls === 'adj' && w.limit === 'exiled') ? 'exile' : undefined;
+  return assemble(
+    t,
+    ws,
+    { select, upTo, count, limits, whose: q.whose, zone: q.zone ?? zone ?? exiled },
+    g,
+  );
 }
 
 function assemble(
@@ -365,7 +540,7 @@ function assemble(
   g: Grammar,
 ): EffectObject | undefined {
   const limits = [...o.limits];
-  let whose = o.whose;
+  const whose = o.whose;
   // Colors: joined by "or" any of them, by "and" all of them.
   const colors = ws.filter((w) => w.cls === 'color' && !w.neg);
   if (colors.length) {
@@ -392,30 +567,161 @@ function assemble(
     else if (w.cls === 'adj' && w.limit) limits.push(w.limit);
   }
   // The noun phrase: alternatives split by separators; a trailing noun is the category of all.
-  const heads = ws.filter((w) => HEADS.has(w.cls) && !w.neg);
+  let heads = ws.filter((w) => HEADS.has(w.cls) && !w.neg);
   if (!heads.length) return undefined;
   let category: Word | undefined;
   const lastHead = heads[heads.length - 1]!;
   if (lastHead.cls === 'noun' && heads.length > 1 && lastHead.sep === '') category = heads.pop();
   else if (lastHead.cls === 'noun' && heads.length === 1 && lastHead.kind !== 'player')
     category = heads.pop();
+  // "A basic land card or Gate card": the category said again in an earlier alternative.
+  const repeated = category
+    ? heads.filter((h) => h.cls === 'noun' && h.value === category.value)
+    : [];
+  if (repeated.length) heads = heads.filter((h) => !repeated.includes(h));
   const alts: Word[][] = [];
   for (const h of heads) {
     const prev = alts[alts.length - 1];
     if (!prev || segOf.get(h) !== segOf.get(prev[0]!)) alts.push([h]);
     else prev.push(h);
   }
-  const typeOf = (w: Word): string => {
-    if (w.cls === 'type') return w.value;
-    if (w.cls === 'sub') return g.subtypes.get(w.value)!.type;
-    if (w.cls === 'group') return 'creature';
-    return w.kind ?? 'permanent';
+  if (alts.length > 1) {
+    const own = alternatives(ws, alts, segOf, [category, ...repeated], g);
+    limits.splice(o.limits.length);
+    limits.push(...own.shared);
+    return finish(t, alts, category, o, limits, own.whose ?? whose, g, own.alts);
+  }
+  return finish(t, alts, category, o, limits, whose, g);
+}
+
+function typeOf(w: Word, g: Grammar): string {
+  if (w.cls === 'type') return w.value;
+  if (w.cls === 'sub') return g.subtypes.get(w.value)!.type;
+  if (w.cls === 'group') return 'creature';
+  return w.kind ?? 'permanent';
+}
+
+/** The limits a run of words before a noun sets: colors, negations, supertypes, adjectives, subtypes, and types besides the head. */
+function wordLimits(
+  words: Word[],
+  head: Word | undefined,
+  g: Grammar,
+): { limits: string[]; whose?: Whose } {
+  const limits: string[] = [];
+  let whose: Whose | undefined;
+  const colors = words.filter((w) => w.cls === 'color' && !w.neg);
+  if (colors.length) {
+    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
+    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
+  }
+  const subs: string[] = [];
+  for (const w of words) {
+    if (w.neg) {
+      const k =
+        w.cls === 'color'
+          ? 'color'
+          : w.cls === 'super'
+            ? 'supertype'
+            : w.cls === 'type'
+              ? 'type'
+              : 'subtype';
+      limits.push(`not-${k}:${w.value}`);
+    } else if (w.cls === 'super') limits.push(`supertype:${w.value}`);
+    else if (w.cls === 'adj' && w.limit) limits.push(w.limit);
+    else if (w.cls === 'sub') subs.push(w.value);
+    else if (w.cls === 'group') subs.push(...(g.groups.get(w.value) ?? []));
+    else if (w.cls === 'type' && w !== head) limits.push(`type:${w.value}`);
+    if (w.cls === 'noun' && w.limit) limits.push(w.limit);
+    if (w.whose) whose = w.whose;
+  }
+  if (subs.length) limits.push(`subtype:${[...new Set(subs)].join('|')}`);
+  return { limits: [...new Set(limits)], ...(whose ? { whose } : {}) };
+}
+
+/**
+ * Each alternative's own limits, when the words give them: "red creature or white planeswalker",
+ * "creature or Vehicle". Words before the first noun that no later alternative repeats are shared
+ * ("untapped artifact or creature"), as are limits every alternative has. Undefined when nothing
+ * differs between the alternatives but their types.
+ */
+function alternatives(
+  ws: Word[],
+  alts: Word[][],
+  segOf: Map<Word, number>,
+  skip: (Word | undefined)[],
+  g: Grammar,
+): { shared: string[]; alts?: Alternative[]; whose?: Whose } {
+  const segs = alts.map((a) => segOf.get(a[0]!)!);
+  const groups: Word[][] = alts.map(() => []);
+  for (const w of ws) {
+    if (skip.includes(w)) continue;
+    const s = segOf.get(w)!;
+    // A word in a run with no noun of its own goes with the next noun ("black or red creature or Vehicle").
+    let i = segs.findIndex((x) => x >= s);
+    if (i < 0) i = alts.length - 1;
+    groups[i]!.push(w);
+  }
+  const firstHead = ws.indexOf(alts[0]![0]!);
+  const bare = alts.slice(1).every((a, i) => groups[i + 1]!.length === a.length && a.length === 1);
+  const noCategory = !skip.slice(1).some(Boolean);
+  const prefix = bare && noCategory ? groups[0]!.filter((w) => ws.indexOf(w) < firstHead) : [];
+  const shared = wordLimits(prefix, undefined, g);
+  const own = alts.map((a, i) => {
+    const words = groups[i]!.filter((w) => !prefix.includes(w));
+    return wordLimits(words, a[a.length - 1]!, g);
+  });
+  const common = own[0]!.limits.filter((l) => own.every((x) => x.limits.includes(l)));
+  // "Target opponent or planeswalker": the side is the opponent's alone, not the planeswalker's.
+  const side = (x: { whose?: Whose }) => x.whose ?? 'any';
+  const split = !shared.whose && own.some((x) => side(x) !== side(own[0]!));
+  const whose = shared.whose ?? (split ? undefined : own.find((x) => x.whose)?.whose);
+  const sharedLimits = [...shared.limits, ...common];
+  const rest = own.map((x) => x.limits.filter((l) => !common.includes(l)));
+  if (!split && rest.every((x) => !x.length))
+    return { shared: sharedLimits, ...(whose ? { whose } : {}) };
+  // "A Mountain or Plains card", "Goblins and Orcs": a subtype names its type, so one limit says it.
+  if (!split && rest.every((x) => x.length === 1 && x[0]!.startsWith('subtype:'))) {
+    const subs = rest.flatMap((x) => x[0]!.slice('subtype:'.length).split('|'));
+    return {
+      shared: [...sharedLimits, `subtype:${[...new Set(subs)].join('|')}`],
+      ...(whose ? { whose } : {}),
+    };
+  }
+  return {
+    shared: sharedLimits,
+    alts: alts.map((a, i) => ({
+      type: typeOf(a[a.length - 1]!, g),
+      limits: rest[i]!,
+      ...(split && own[i]!.whose && own[i]!.whose !== 'any' ? { whose: own[i]!.whose } : {}),
+    })),
+    ...(whose ? { whose } : {}),
   };
+}
+
+function finish(
+  t: string,
+  alts: Word[][],
+  category: Word | undefined,
+  o: {
+    select: Select;
+    upTo: boolean;
+    count?: Amount | undefined;
+    limits: string[];
+    whose?: Whose | undefined;
+    zone?: string | undefined;
+  },
+  limits: string[],
+  whose: Whose | undefined,
+  g: Grammar,
+  own?: Alternative[],
+): EffectObject {
   const subs: string[] = [];
   const altTypes: string[] = [];
   for (const alt of alts) {
     const head = alt[alt.length - 1]!;
-    altTypes.push(typeOf(head));
+    altTypes.push(typeOf(head, g));
+    // With alternatives read one by one, their words are already in their limits.
+    if (alts.length > 1) continue;
     for (const w of alt) {
       if (w.cls === 'sub') subs.push(w.value);
       if (w.cls === 'group') subs.push(...(g.groups.get(w.value) ?? []));
@@ -478,6 +784,7 @@ function assemble(
     ...(o.count ? { count: o.count } : {}),
     ...(o.upTo ? { upTo: true as const } : {}),
     limits: [...new Set(limits)],
+    ...(own ? { alts: own } : {}),
     text: t,
   };
 }
@@ -648,7 +955,8 @@ export function parseToken(
   quote: (from: number, to: number) => boolean,
   objects: (text: string) => EffectObject | undefined,
 ): TokenSpec | undefined {
-  const cm = new RegExp(`^(?<n>${g.numberSrc}|that many|a number of|twice that many) `, 'i').exec(
+  // Longer counts first: "a number of" also begins with the number "a".
+  const cm = new RegExp(`^(?<n>a number of|that many|twice that many|${g.numberSrc}) `, 'i').exec(
     t,
   );
   if (!cm) return undefined;

@@ -4,13 +4,14 @@ import labeller from '../../../config/labeller.json';
 import type { CardNeedsConfig } from '../src/card-needs.ts';
 import {
   cardEffects,
+  freeText,
   fullyRead,
   type CardEffects,
   type EffectRecord,
   type SentenceEffects,
 } from '../src/labeller/effects.ts';
 import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
-import type { EffectObject } from '../src/labeller/phrases.ts';
+import { parseObject, type EffectObject } from '../src/labeller/phrases.ts';
 import { ruleText } from '../src/theme-rules.ts';
 import { EFFECTS_CARD, effectsCard } from './effects-cards.ts';
 
@@ -108,7 +109,7 @@ const EXPECTED: Record<string, string[]> = {
     'lose-life who=that-player n=2',
   ],
   'Psychosis Crawler': [
-    'set-stats o=self/self/yours n=text dur=while',
+    'set-stats o=self/self/yours n=each dur=while',
     'lose-life who=each-opponent n=1',
   ],
   'Lightning Greaves': ['grant-keyword o=creature/attached/any kw=haste,shroud dur=while'],
@@ -122,7 +123,7 @@ const EXPECTED: Record<string, string[]> = {
   'Sol Ring': ['add-mana who=you m={C}{C}'],
   'Command Tower': ['add-mana who=you n=1 m=any'],
   "Conjurer's Closet": [
-    'exile o=creature/target/yours opt + put-onto-battlefield o=creature/referenced/yours to=battlefield opt',
+    'exile o=creature/target/yours opt + put-onto-battlefield o=card-in-exile/referenced/yours to=battlefield opt',
   ],
   Entomb: [
     'search o=card-in-library/chosen/yours who=you + put-into-graveyard o=card-in-library/referenced/yours who=you to=graveyard + shuffle who=you',
@@ -271,19 +272,134 @@ const EXPECTED: Record<string, string[]> = {
   'Altar of Mogis': ['UNREAD', 'UNREAD', 'UNREAD'],
   'Pithing Needle': ['choose who=you', 'UNREAD'],
   'Sleight of Mind': ['UNREAD'],
-  'Arcane Adaptation': ['choose who=you', 'become-type o=creature/each/yours dur=while', 'UNREAD'],
+  'Arcane Adaptation': [
+    'choose who=you',
+    'become-type o=creature/each/yours dur=while',
+    'become-type o=spell/each/yours dur=while + become-type o=card/each/yours dur=while',
+  ],
   'Swan Song': ['counter o=spell/target/any', 'create-token who=controller n=1 tok=1x2/2 Bird'],
   'Raise the Alarm': ['create-token who=you n=2 tok=2x1/1 Soldier'],
   Ultima: ['destroy o=permanent/each/any', 'end-turn who=you'],
   'Fact or Fiction': [
     'reveal o=card-in-library/each/yours/n=5 who=you',
     'choose o=card-in-library/referenced/yours who=opponent d=piles',
-    'put-into-hand o=card/chosen/any who=you to=hand + put-into-graveyard to=graveyard',
+    'put-into-hand o=card-in-library/chosen/yours who=you to=hand + put-into-graveyard o=card-in-library/referenced/yours to=graveyard',
   ],
   'Prize Wall': [
     'put-counters who=you n=1 c=ticket',
     'sticker o=permanent/chosen/yours who=you opt',
     'note:sorcery-speed',
+  ],
+  // Durations: "this turn" after a count belongs to the count; a modal after "and" is its own effect.
+  'Knollspine Dragon': ['discard o=card-in-hand/each/yours who=you opt + draw who=you n=text opt'],
+  'Blind with Anger': [
+    'untap o=creature/target/any + gain-control o=creature/referenced/any who=you dur=end-of-turn',
+    'grant-keyword o=creature/referenced/any kw=haste dur=end-of-turn',
+  ],
+  'Seafloor Stalker': [
+    'pump o=self/self/yours stats=+1/+0 dur=end-of-turn + restrict o=self/self/yours dur=end-of-turn d=be-blocked',
+    'cost-change o=ability/referenced/any n=text m={1} dur=while d=less',
+  ],
+  'Awe Strike': ['prevent-damage dur=end-of-turn', 'gain-life who=you n=text'],
+  'Pouncing Wurm': [
+    'put-counters o=self/self/yours n=3 c=+1/+1 + grant-keyword o=self/self/yours kw=haste dur=while',
+  ],
+  'Marsh Flitter': [
+    'create-token who=you n=2 tok=2x1/1 Goblin Rogue',
+    'set-stats o=self/self/yours dur=end-of-turn',
+  ],
+  Thumbscrews: ['damage o=any/target/any src=self/self n=1'],
+  'Furnace of Rath': ['double src=source/referenced n=2 d=damage'],
+  'Doubling Season': ['double n=2 d=tokens', 'double o=permanent/referenced/yours n=2 d=counters'],
+  'Burn from Within': [
+    'damage o=any/target/any src=self/self n=X',
+    'lose-abilities o=creature/referenced/any kw=indestructible dur=end-of-turn',
+    'exile o=creature/referenced/any',
+  ],
+  "Gerrard's Hourglass Pendant": ['skip who=that-player', 'UNREAD'],
+  'Soul-Scar Mage': ['put-counters o=creature/referenced/opponent who=you n=text c=-1/-1'],
+  'Aegis of Honor': ['redirect other=player/referenced/any src=spell/referenced'],
+  'Ali from Cairo': ['prevent-damage dur=while d=life-floor'],
+  'Efreet Flamepainter': [
+    'cast-free o=card-in-graveyard/target/yours who=you opt',
+    'exile o=spell/referenced/yours',
+  ],
+  'Torbran, Thane of Red Fell': ['damage src=source/referenced n=2 d=plus'],
+  'Concerted Effort': [
+    'grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
+    'grant-keyword o=creature/each/yours kw=fear,first strike,double strike,landwalk,protection,trample,vigilance dur=end-of-turn',
+  ],
+  'Curse of Opulence': [
+    'create-token who=you n=1 tok=1xGold',
+    'create-token who=each-attacking-opponent n=1 tok=1xGold',
+  ],
+  Conspiracy: [
+    'choose who=you',
+    'become-type o=creature/each/yours dur=while',
+    'become-type o=spell/each/yours dur=while + become-type o=card/each/yours dur=while',
+  ],
+  'Primal Surge': [
+    'exile o=card-in-library/each/yours',
+    'put-onto-battlefield o=card-in-exile/referenced/yours who=you to=battlefield opt',
+    'repeat who=you',
+  ],
+  'Another Round': [
+    'exile o=creature/chosen/yours/up-to + put-onto-battlefield o=card-in-exile/referenced/yours to=battlefield',
+    'repeat who=you n=X',
+  ],
+  // The sentence it refers back to is unread, so it is too.
+  'Ward of Bones': ['UNREAD', 'UNREAD', 'UNREAD'],
+  "Council's Judgment": [
+    'vote o=permanent/chosen/opponent who=each-player',
+    'exile o=permanent/each/any',
+  ],
+  "Fortune's Favor": [
+    'look o=card-in-library/each/yours/n=4 who=target-opponent + choose o=card-in-library/referenced/yours who=target-opponent d=piles',
+    'put-into-hand o=card-in-library/chosen/yours who=you to=hand + put-into-graveyard o=card-in-library/referenced/yours to=graveyard',
+  ],
+  'Liliana of the Veil': [
+    'discard who=each-player n=1',
+    'force-sacrifice o=creature/chosen/any who=target-player',
+    'choose o=permanent/each/any who=you d=piles',
+    'force-sacrifice o=permanent/each/any who=that-player',
+  ],
+  'Chittering Witch': [
+    'create-token who=you n=text tok=textx1/1 Rat',
+    'shrink o=creature/target/any stats=-2/-2 dur=end-of-turn',
+  ],
+  'Battle Squadron': ['set-stats o=self/self/yours n=each dur=while'],
+  'Ribtruss Roaster': [
+    'create-token who=you n=text tok=textx1/1 Pest',
+    'grant-ability o=creature/referenced/yours dur=lasting granted=1',
+  ],
+  Groffskithur: ['return-from-graveyard o=card-in-graveyard/target/yours to=hand opt'],
+  Traumatize: ['mill who=target-player n=text'],
+  'House Cartographer': [
+    'reveal o=card/chosen/any who=you',
+    'put-into-hand o=card-in-library/referenced/yours who=you to=hand + arrange o=card-in-library/referenced/yours to=library-bottom',
+  ],
+  // ", and creatures you control gain flying": a clause of its own, not part of the condition.
+  'Invert the Skies': [
+    'lose-abilities o=creature/each/opponent kw=flying dur=end-of-turn + grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
+  ],
+  // "If it's a land card, put it onto the battlefield": it is a land card.
+  'Fecund Greenshell': [
+    'pump o=creature/each/yours stats=+2/+2 dur=while',
+    'look o=card-in-library/each/yours who=you',
+    'land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield opt tapped',
+    'put-into-hand o=card-in-library/referenced/yours who=you to=hand',
+  ],
+  // A permanent phased out phases in during its controller's next untap step.
+  'Brokers Confluence': [
+    'note:choose-modes',
+    'proliferate who=you',
+    'protect o=creature/target/any dur=next-untap d=phasing',
+    'counter o=ability/target/any',
+  ],
+  'Knight Rampager': [
+    'choose o=player/chosen/opponent who=you',
+    'restrict o=self/self/yours who=that-player dur=combat d=must-attack',
+    'damage o=player/target/opponent src=self/self n=4',
   ],
 };
 
@@ -394,6 +510,322 @@ describe('effects layer', () => {
       expect(JSON.stringify(cardEffects({ ...card }, fresh))).toBe(
         JSON.stringify(cardEffects(card, GRAMMAR)),
       );
+  });
+});
+
+// Object phrases with alternatives, written from the words: limits shared by
+// every alternative stay on the object; an alternative's own limits stay with it.
+const PHRASES: Record<
+  string,
+  { kind: string; types?: string[]; limits: string[]; alts?: unknown }
+> = {
+  'target creature': { kind: 'creature', limits: [] },
+  'target artifact creature': { kind: 'creature', limits: ['type:artifact'] },
+  'target red or white creature': { kind: 'creature', limits: ['color:R|W'] },
+  'target creature or Vehicle': {
+    kind: 'permanent',
+    types: ['creature', 'artifact'],
+    limits: [],
+    alts: [
+      { type: 'creature', limits: [] },
+      { type: 'artifact', limits: ['subtype:Vehicle'] },
+    ],
+  },
+  'target red creature or red planeswalker': {
+    kind: 'permanent',
+    types: ['creature', 'planeswalker'],
+    limits: ['color:R'],
+  },
+  'target red creature or white planeswalker': {
+    kind: 'permanent',
+    types: ['creature', 'planeswalker'],
+    limits: [],
+    alts: [
+      { type: 'creature', limits: ['color:R'] },
+      { type: 'planeswalker', limits: ['color:W'] },
+    ],
+  },
+  'target artifact, creature, or enchantment with mana value 3 or less': {
+    kind: 'permanent',
+    types: ['artifact', 'creature', 'enchantment'],
+    limits: ['mv<=3'],
+  },
+  'an untapped artifact or creature you control': {
+    kind: 'permanent',
+    types: ['artifact', 'creature'],
+    limits: ['untapped'],
+  },
+  'a Mountain or Plains card': {
+    kind: 'card',
+    types: ['land'],
+    limits: ['subtype:Mountain|Plains'],
+  },
+  'a basic land card or Gate card': {
+    kind: 'card',
+    types: ['land'],
+    limits: [],
+    alts: [
+      { type: 'land', limits: ['supertype:basic'] },
+      { type: 'land', limits: ['subtype:Gate'] },
+    ],
+  },
+  'another nontoken artifact creature or Vehicle': {
+    kind: 'permanent',
+    types: ['creature', 'artifact'],
+    limits: ['another', 'nontoken'],
+    alts: [
+      { type: 'creature', limits: ['type:artifact'] },
+      { type: 'artifact', limits: ['subtype:Vehicle'] },
+    ],
+  },
+  'target land or nonblack creature': {
+    kind: 'permanent',
+    types: ['land', 'creature'],
+    limits: [],
+    alts: [
+      { type: 'land', limits: [] },
+      { type: 'creature', limits: ['not-color:B'] },
+    ],
+  },
+  'a creature card or land card': { kind: 'card', types: ['creature', 'land'], limits: [] },
+  // The side belongs to the opponent alone: any planeswalker may be the target.
+  'target opponent or planeswalker': {
+    kind: 'any',
+    types: ['player', 'planeswalker'],
+    limits: [],
+    alts: [
+      { type: 'player', limits: [], whose: 'opponent' },
+      { type: 'planeswalker', limits: [] },
+    ],
+  },
+  'target player or planeswalker': { kind: 'any', types: ['player', 'planeswalker'], limits: [] },
+  // Whole noun phrases joined by "or", each with its own words.
+  'an opponent or a permanent an opponent controls': {
+    kind: 'any',
+    types: ['player', 'permanent'],
+    limits: [],
+  },
+  'you, a planeswalker you control, or a creature you control': {
+    kind: 'any',
+    types: ['player', 'planeswalker', 'creature'],
+    limits: [],
+  },
+  'an opponent or a red creature': {
+    kind: 'any',
+    types: ['player', 'creature'],
+    limits: [],
+    alts: [
+      { type: 'player', limits: [], whose: 'opponent' },
+      { type: 'creature', limits: ['color:R'] },
+    ],
+  },
+};
+
+describe('object phrases', () => {
+  for (const [t, want] of Object.entries(PHRASES))
+    it(`reads "${t}"`, () => {
+      const o = parseObject(t, GRAMMAR);
+      expect(o && { kind: o.kind, types: o.types, limits: o.limits, alts: o.alts }).toEqual({
+        types: undefined,
+        alts: undefined,
+        ...want,
+      });
+    });
+});
+
+// Words kept as text hold one clause at most, written from the words.
+const KEPT: [string, boolean][] = [
+  ['the number of creatures you control', true],
+  ["it's your turn and you control a Wizard", true],
+  ['they sacrifice a nonland permanent of their choice or discard a card', true],
+  ['to cast creature spells or activate abilities of creatures', true],
+  ["pay {1} and return a basic land you control to its owner's hand", true],
+  ['you control a God, a Demigod, or a legendary enchantment', true],
+  ['Stand and Fight', true],
+  ['you do, search your library for a card', false],
+  ['end of turn and attacks this combat', false],
+  ['its mana value and it becomes plotted', false],
+  [
+    'it remains exiled, and you may spend colorless mana as though it were mana of any color',
+    false,
+  ],
+  ['you pay {R}, whenever this creature blocks', false],
+  ['there are three or more soul counters on it, remove those counters', false],
+  ["to cast a creature spell, and that spell can't be countered", false],
+  ['you control an artifact; draw a card', false],
+  ["able and can't attack its owner", false],
+  ["its controller's untap step and can't be beamed up", false],
+  ["you don't or can't make an exchange", true],
+  ['3/3 until end of turn', false],
+];
+
+describe('free text', () => {
+  for (const [t, keep] of KEPT)
+    it(`${keep ? 'keeps' : 'does not keep'} "${t}"`, () => {
+      expect(freeText(t, GRAMMAR) !== undefined).toBe(keep);
+    });
+
+  it('flags what a record keeps as text', () => {
+    // "Equal to its power" is read as a stat; "the greatest number of cards ..." is kept.
+    const stat = read('Swords to Plowshares').abilities[0]!.sentences[1]!.effects[0]!;
+    expect(stat.kept).toBeUndefined();
+    const draw = read('Windfall').abilities[0]!.sentences[0]!.effects[1]!;
+    expect(draw.kept).toEqual(['amount']);
+  });
+});
+
+// Durations, written from the card text: only what can last takes one, and "this turn"
+// at the end of a count belongs to the count.
+const DURATIONS: Record<string, string[]> = {
+  'Knollspine Dragon': ['discard', 'draw'],
+  'Blind with Anger': ['untap', 'gain-control:end-of-turn', 'grant-keyword:end-of-turn'],
+  'Seafloor Stalker': ['pump:end-of-turn', 'restrict:end-of-turn', 'cost-change:while'],
+  'Awe Strike': ['prevent-damage:end-of-turn', 'gain-life'],
+  'Marsh Flitter': ['create-token', 'set-stats:end-of-turn'],
+};
+
+describe('durations', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+  for (const [name, want] of Object.entries(DURATIONS))
+    it(`reads ${name}`, () => {
+      expect(
+        records(name).map((r) => (r.duration ? `${r.verb}:${r.duration.kind}` : r.verb)),
+      ).toEqual(want);
+    });
+
+  it('keeps the words each field holds', () => {
+    expect(records('Knollspine Dragon')[1]!.amount?.text).toBe(
+      'the damage dealt to target opponent this turn',
+    );
+    expect(records('Marsh Flitter')[1]!.words).toBe('3/3');
+    // "Enters with three +1/+1 counters on it and with haste": the haste is granted.
+    const [counters, haste] = records('Pouncing Wurm');
+    expect(counters!.keywords).toBeUndefined();
+    expect(haste!.keywords).toEqual(['haste']);
+  });
+});
+
+// Replacement effects, written from the card text: the event each one watches for.
+describe('counts', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+
+  it('reads "the number of" what it counts', () => {
+    const [squadron] = records('Battle Squadron');
+    expect(squadron!.amount?.each).toMatchObject({
+      kind: 'creature',
+      whose: 'yours',
+      select: 'each',
+    });
+    expect(squadron!.kept).toBeUndefined();
+    // Counters on an object are a stat of it.
+    const [roaster] = records('Ribtruss Roaster');
+    expect(roaster!.amount).toMatchObject({ stat: '+1/+1 counters', of: { kind: 'self' } });
+    // "Opponents you have" is not an object phrase: kept as text.
+    const [witch] = records('Chittering Witch');
+    expect(witch!.amount?.text).toBe('the number of opponents you have');
+    expect(witch!.kept).toEqual(['amount']);
+  });
+
+  it('orders only the cards put into a library', () => {
+    const [, hand, rest] = records('House Cartographer');
+    expect(hand!.riders).toBeUndefined();
+    expect(rest!.riders?.map((x) => x.kind)).toEqual(['random-order']);
+  });
+
+  it('ends a card name before the zone after it', () => {
+    const [groff] = records('Groffskithur');
+    expect(groff!.object?.limits).toEqual(['named:~']);
+  });
+});
+
+describe('replacements', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+  const event = (r: EffectRecord | undefined) => r?.conditions?.find((c) => c.event)?.event;
+  const side = (o: EffectObject | undefined) =>
+    o && `${o.kind}/${o.select}/${o.whose}${o.types ? `[${o.types.join(',')}]` : ''}`;
+
+  it('reads the event, who would do it, and what it would happen to', () => {
+    const [furnace] = records('Furnace of Rath');
+    expect(furnace!.replacement).toBe(true);
+    expect(event(furnace)?.event).toBe('damage');
+    expect(side(event(furnace)?.by)).toBe('source/chosen/any');
+    expect(side(event(furnace)?.object)).toBe('any/chosen/any[permanent,player]');
+    // "It deals double that damage": the source the condition names.
+    expect(furnace!.source?.ref?.rule).toBe('condition');
+
+    const [torbran] = records('Torbran, Thane of Red Fell');
+    expect(side(event(torbran)?.by)).toBe('source/chosen/yours');
+    expect(event(torbran)?.by?.limits).toEqual(['color:R']);
+    expect(side(event(torbran)?.object)).toBe('any/chosen/opponent[player,permanent]');
+    expect(torbran!.kept).toBeUndefined();
+
+    const [pendant] = records("Gerrard's Hourglass Pendant");
+    expect(event(pendant)).toMatchObject({ event: 'begin', words: 'an extra turn' });
+    expect(pendant!.whoRef?.rule).toBe('condition');
+    expect(pendant!.kept).toEqual(['event']);
+  });
+
+  it('keeps what the event creates or puts as words', () => {
+    const [tokens, counters] = records('Doubling Season');
+    expect(event(tokens)).toEqual({
+      event: 'create-token',
+      words: 'one or more tokens under your control',
+    });
+    expect(event(counters)?.event).toBe('put-counters');
+    expect(event(counters)?.words).toBe('one or more counters');
+    expect(side(event(counters)?.object)).toBe('permanent/chosen/yours');
+    // "On that permanent": the one the event names.
+    expect(counters!.object?.ref?.rule).toBe('condition');
+  });
+
+  it('resolves a referenced event like any other reference', () => {
+    // "If that creature would die this turn, exile it": the creature dealt damage two sentences back.
+    const exile = records('Burn from Within')[2]!;
+    expect(event(exile)?.event).toBe('dies');
+    expect(event(exile)?.object?.ref).toEqual({
+      rule: 'previous',
+      at: { sentence: 1, effect: 0 },
+    });
+    expect(exile.object?.ref).toEqual(event(exile)?.object?.ref);
+    // "If that spell would be put into your graveyard": the card cast is the spell.
+    const flame = records('Efreet Flamepainter')[1]!;
+    expect(event(flame)?.event).toBe('put-into-graveyard');
+    expect(flame.object?.kind).toBe('spell');
+    expect(flame.object?.ref?.rule).toBe('previous');
+  });
+
+  it('reads a shield by its "the next time" event', () => {
+    const [aegis] = records('Aegis of Honor');
+    const cond = aegis!.conditions?.find((c) => c.event);
+    expect(cond?.kind).toBe('next-time');
+    expect(side(cond?.event?.by)).toBe('spell/chosen/any[instant,sorcery]');
+    expect(side(cond?.event?.object)).toBe('player/you/yours');
+    expect(aegis!.kept).toBeUndefined();
+  });
+
+  it('marks a copy with the record it repeats', () => {
+    const copies = read('Conspiracy').abilities[1]!.sentences[1]!.effects;
+    expect(copies.map((r) => r.copyOf)).toEqual([
+      { sentence: 0, effect: 0 },
+      { sentence: 0, effect: 0 },
+    ]);
+    expect(copies.map((r) => r.text)).toEqual([
+      "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
+      "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
+    ]);
+    // The copy keeps the condition of the record it repeats, as written.
+    const [, effort] = records('Concerted Effort');
+    expect(effort!.conditions?.map((c) => c.text)).toEqual(['a creature you control has flying']);
+    expect(effort!.copyOf).toEqual({ sentence: 0, effect: 0 });
+  });
+
+  it('marks a replacement without a condition', () => {
+    const [ali] = records('Ali from Cairo');
+    expect(ali!.replacement).toBe(true);
+    expect(ali!.conditions).toBeUndefined();
   });
 });
 

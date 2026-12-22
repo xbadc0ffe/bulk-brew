@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -83,7 +83,9 @@
     "sticker": "Puts a sticker on a permanent (an Unfinity mechanic).",
     "end-turn": "Ends the turn: spells and abilities on the stack are exiled and the game moves to the cleanup step.",
     "set-life": "A player's life total becomes a given number.",
-    "emblem": "A player gets an emblem, a permanent ability in the command zone."
+    "emblem": "A player gets an emblem, a permanent ability in the command zone.",
+    "same": "Does what an earlier record of the ability does, for other keywords, objects, or players (\"The same is true for first strike\"); the reader replaces it with copies of that record, so no record keeps this verb.",
+    "repeat": "Does the ability's earlier effects again: once, a number of times, any number of times, or until a condition."
   },
   "continuous": [
     "pump",
@@ -99,6 +101,20 @@
     "become-type",
     "gain-control",
     "prevent-damage"
+  ],
+  "timed": [
+    "play-from-zone",
+    "cast-free",
+    "exile",
+    "freeze",
+    "copy",
+    "double",
+    "redirect",
+    "change-rule",
+    "enters-tapped",
+    "goad",
+    "look",
+    "skip"
   ],
   "vocabulary": {
     "colors": {
@@ -506,7 +522,7 @@
         "select": "attached"
       },
       {
-        "re": "the rest",
+        "re": "the rest|the remaining cards?",
         "kind": "card",
         "select": "referenced"
       },
@@ -635,6 +651,24 @@
         "re": "each player",
         "who": "each-player",
         "whose": "any",
+        "select": "each"
+      },
+      {
+        "re": "an opponent chosen at random",
+        "who": "random-opponent",
+        "whose": "opponent",
+        "select": "chosen"
+      },
+      {
+        "re": "target opponent chosen at random(?: from among your opponents)?",
+        "who": "random-opponent",
+        "whose": "opponent",
+        "select": "target"
+      },
+      {
+        "re": "each opponent attacking (?:that|enchanted) player",
+        "who": "each-attacking-opponent",
+        "whose": "opponent",
         "select": "each"
       },
       {
@@ -782,6 +816,11 @@
         "whose": "any"
       },
       {
+        "re": "you own that aren't on the battlefield",
+        "whose": "yours",
+        "limit": "not-on-battlefield"
+      },
+      {
         "re": "you own",
         "whose": "yours"
       },
@@ -845,7 +884,7 @@
         "whose": "yours"
       },
       {
-        "re": "exiled with ~",
+        "re": "exiled with (?:~|it)",
         "zone": "exile",
         "limit": "exiled-with-self"
       },
@@ -854,11 +893,11 @@
         "limit": "on-battlefield"
       },
       {
-        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents",
+        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents|from among (?:the )?cards (?:milled|exiled|revealed|discarded|put into (?:a|your) graveyard) this way|from among the (?:milled|exiled|discarded) cards",
         "limit": "among"
       },
       {
-        "re": "(?:revealed|exiled|milled|discarded|sacrificed|destroyed|drawn|returned|put into (?:a|your) graveyard) this way",
+        "re": "(?:revealed|exiled|milled|discarded|sacrificed|destroyed|drawn|returned|cast|dealt damage|put into (?:a|your) graveyard) this way",
         "limit": "this-way"
       },
       {
@@ -1026,6 +1065,10 @@
         "limit": "attached-to"
       },
       {
+        "re": "chosen at random",
+        "limit": "random"
+      },
+      {
         "re": "at random",
         "limit": "random"
       },
@@ -1134,7 +1177,7 @@
         "zone": "graveyard"
       },
       {
-        "re": "in graveyards|in all graveyards",
+        "re": "in graveyards|in all graveyards|in each graveyard",
         "zone": "graveyard"
       },
       {
@@ -1173,6 +1216,14 @@
       {
         "re": "from anywhere other than your hand",
         "limit": "not-from-hand"
+      },
+      {
+        "re": "with the most votes or tied for most votes",
+        "limit": "most-votes"
+      },
+      {
+        "re": "in the piles? of (?:their|your|that player's|his or her) choice|(?:in|from) (?:the|their) chosen piles?",
+        "limit": "pile"
       }
     ],
     "keywords": [
@@ -1240,7 +1291,7 @@
       "ward (?:\\{[^}]+\\})+",
       "ward—.+",
       "(?:plains|island|swamp|mountain|forest|desert|nonbasic land|legendary land|snow land|land)walk",
-      "protection from (?:the color of your choice|each color|everything|all colors|multicolored|monocolored|colorless|creatures|artifacts|enchantments|instants|sorceries|planeswalkers|(?:white|blue|black|red|green)(?: and from (?:white|blue|black|red|green))*|(?:non-?)?[A-Z][\\w'-]+s?|the chosen (?:color|player|type)|mana value \\d+ or (?:less|greater)|creatures of the chosen type|each of your opponents|the colors of (?:your|their) choice)",
+      "protection from (?:the color of your choice|each color|any color|everything|all colors|multicolored|monocolored|colorless|creatures|artifacts|enchantments|instants|sorceries|planeswalkers|(?:white|blue|black|red|green)(?: and from (?:white|blue|black|red|green))*|(?:non-?)?[A-Z][\\w'-]+s?|the chosen (?:color|player|type)|mana value \\d+ or (?:less|greater)|creatures of the chosen type|each of your opponents|the colors of (?:your|their) choice)",
       "enchant (?:creature|permanent|land|artifact|enchantment|planeswalker|player|opponent)",
       "suspend",
       "equip(?: [\\w-]+)? (?:\\{[^}]+\\})+",
@@ -1257,6 +1308,7 @@
       "scavenge(?: (?:\\{[^}]+\\})+)?",
       "bands with other [\\w ]+",
       "landwalk of the chosen type",
+      "protection",
       "all creature types",
       "kicker (?:\\{[^}]+\\})+(?: and/or (?:\\{[^}]+\\})+)?",
       "sticker kicker (?:\\{[^}]+\\})+",
@@ -1318,6 +1370,10 @@
       {
         "re": "instead {rest}",
         "rider": "instead"
+      },
+      {
+        "re": "starting with (?:you|the next opponent in turn order)(?: and proceeding in the chosen direction)?, {rest}",
+        "rider": "turn-order"
       },
       {
         "re": "as (?:it|~|that creature|that permanent) enters(?: or is turned face up)?, {rest}",
@@ -1406,7 +1462,8 @@
         "condition": "unless"
       },
       {
-        "re": "for each {count}, {rest}"
+        "re": "for each {count}, {rest}",
+        "rider": "for-each"
       },
       {
         "re": "as ~ enters, {rest}",
@@ -1470,6 +1527,10 @@
       }
     ],
     "trail": [
+      {
+        "re": "{rest}, then those votes are revealed",
+        "rider": "secret-vote"
+      },
       {
         "re": "{rest} with {counter} on (?:it|them)",
         "rider": "with-counters"
@@ -1560,7 +1621,7 @@
         "duration": "game"
       },
       {
-        "re": "{rest} until {condition}",
+        "re": "{rest} until (?!end of turn|your next turn|end of combat){condition}",
         "condition": "until",
         "duration": "while"
       }
@@ -1823,6 +1884,144 @@
       "note": "x-is"
     }
   ],
+  "events": [
+    {
+      "re": "{source} would deal (?:combat |noncombat )?damage to {object}",
+      "event": "damage"
+    },
+    {
+      "re": "{source} would deal (?:combat |noncombat )?damage",
+      "event": "damage"
+    },
+    {
+      "re": "(?:combat |noncombat )?damage would be dealt to {object} by {source}",
+      "event": "damage"
+    },
+    {
+      "re": "(?:combat |noncombat )?damage would be dealt to {object}",
+      "event": "damage"
+    },
+    {
+      "re": "{object} would be dealt (?:combat |noncombat )?damage by {source}",
+      "event": "damage"
+    },
+    {
+      "re": "{object} would be dealt (?:combat |noncombat )?damage",
+      "event": "damage"
+    },
+    {
+      "re": "{object} would die",
+      "event": "dies"
+    },
+    {
+      "re": "{object} would be destroyed",
+      "event": "destroy"
+    },
+    {
+      "re": "{object} would be exiled",
+      "event": "exile"
+    },
+    {
+      "re": "{object} would be countered",
+      "event": "counter"
+    },
+    {
+      "re": "{object} would be put into (?:a|your|an opponent's|its owner's|their owner's|a player's|that player's) graveyard(?: from (?:anywhere|the battlefield|your library|your hand|a library))?",
+      "event": "put-into-graveyard"
+    },
+    {
+      "re": "{object} would leave the battlefield",
+      "event": "leaves"
+    },
+    {
+      "re": "{object} would enter(?: the battlefield)? under {text}",
+      "event": "enters"
+    },
+    {
+      "re": "{object} would enter(?: the battlefield)?",
+      "event": "enters"
+    },
+    {
+      "re": "{source} would draw (?:a card|one or more cards|two or more cards|cards)",
+      "event": "draw"
+    },
+    {
+      "re": "{source} would gain life",
+      "event": "gain-life"
+    },
+    {
+      "re": "{source} would lose life",
+      "event": "lose-life"
+    },
+    {
+      "re": "{source} would lose the game",
+      "event": "lose-game"
+    },
+    {
+      "re": "{source} would win the game",
+      "event": "win-game"
+    },
+    {
+      "re": "an effect would create {text}",
+      "event": "create-token"
+    },
+    {
+      "re": "{source} would create {text}",
+      "event": "create-token"
+    },
+    {
+      "re": "{object} would be created under {text}",
+      "event": "create-token"
+    },
+    {
+      "re": "{object} would be created",
+      "event": "create-token"
+    },
+    {
+      "re": "an effect would put {text} on {object}",
+      "event": "put-counters"
+    },
+    {
+      "re": "{source} would put {text} on {object}",
+      "event": "put-counters"
+    },
+    {
+      "re": "{text} would be put on {object}",
+      "event": "put-counters"
+    },
+    {
+      "re": "{source} would search {text}",
+      "event": "search"
+    },
+    {
+      "re": "{source} would mill {text}",
+      "event": "mill"
+    },
+    {
+      "re": "{source} would scry {text}",
+      "event": "scry"
+    },
+    {
+      "re": "{source} would (?:roll|flip) {text}",
+      "event": "random"
+    },
+    {
+      "re": "{source} would proliferate",
+      "event": "proliferate"
+    },
+    {
+      "re": "{source} would discard {text}",
+      "event": "discard"
+    },
+    {
+      "re": "{source} would begin {text}",
+      "event": "begin"
+    },
+    {
+      "re": "{source} would lose unspent mana",
+      "event": "lose-mana"
+    }
+  ],
   "templates": [
     {
       "verb": "draw",
@@ -1877,6 +2076,14 @@
       "verb": "mill",
       "subject": "player",
       "re": "mills? cards equal to {quantity}"
+    },
+    {
+      "verb": "mill",
+      "subject": "player",
+      "re": "mills? half (?:their|your|his or her) library, rounded (?:up|down)",
+      "set": {
+        "amount": "half their library"
+      }
     },
     {
       "verb": "mill",
@@ -1956,7 +2163,17 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|those cards|the other cards|the remaining cards) (?:back )?on (?:the bottom|top) of (?:your|their|that player's) library"
+      "re": "put {object} (?:back )?on the bottom of (?:your|their|that player's) library",
+      "set": {
+        "to": "library-bottom"
+      }
+    },
+    {
+      "verb": "arrange",
+      "re": "put {object} (?:back )?on top of (?:your|their|that player's) library",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "arrange",
@@ -2556,8 +2773,10 @@
       "subject": "object",
       "re": "phases? out",
       "set": {
-        "detail": "phasing"
-      }
+        "detail": "phasing",
+        "duration": "next-untap"
+      },
+      "note": "It phases back in during its controller's next untap step"
     },
     {
       "verb": "freeze",
@@ -2834,7 +3053,13 @@
     {
       "verb": "vote",
       "subject": "player",
-      "re": "votes? for {text}"
+      "re": "(?:secretly )?votes? for {object}"
+    },
+    {
+      "verb": "vote",
+      "subject": "player",
+      "re": "(?:secretly )?votes? for (?!planeswalk\\b){text}",
+      "note": "Planechase votes stay unread"
     },
     {
       "verb": "explore",
@@ -2892,6 +3117,14 @@
       "re": "flips? a coin",
       "set": {
         "detail": "coin"
+      }
+    },
+    {
+      "verb": "random",
+      "subject": "player",
+      "re": "rolls? two d\\d+ and chooses? one result",
+      "set": {
+        "detail": "die"
       }
     },
     {
@@ -3108,12 +3341,23 @@
     },
     {
       "verb": "arrange",
-      "re": "the rest on (?:the bottom|top) of (?:your|their) library",
-      "continuation": true
+      "re": "{object} on the bottom(?: of (?:your|their|that player's) library)?",
+      "continuation": true,
+      "set": {
+        "to": "library-bottom"
+      }
+    },
+    {
+      "verb": "arrange",
+      "re": "{object} on top of (?:your|their|that player's) library",
+      "continuation": true,
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "put-into-graveyard",
-      "re": "the (?:rest|other|others) into (?:your|their) graveyard",
+      "re": "{object} into (?:your|their) graveyard",
       "continuation": true,
       "set": {
         "to": "graveyard"
@@ -3235,7 +3479,7 @@
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "puts? (?:them|those cards|the rest|those cards back|them back) (?:back )?in any order"
+      "re": "puts? {object} (?:back )?in any order"
     },
     {
       "verb": "arrange",
@@ -3930,6 +4174,24 @@
       }
     },
     {
+      "verb": "copy",
+      "subject": "object",
+      "re": "becomes? a copy of {object2} until end of turn, except {text}",
+      "set": {
+        "detail": "clone",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "becomes? a copy of {object2} until your next turn, except {text}",
+      "set": {
+        "detail": "clone",
+        "duration": "next-turn"
+      }
+    },
+    {
       "verb": "sacrifice",
       "subject": "player",
       "re": "sacrifices? {object} or discards? {object2}",
@@ -4060,7 +4322,8 @@
       "verb": "redirect",
       "re": "the next {amount} damage that would be dealt to {object} this turn is dealt to {object2} instead",
       "set": {
-        "duration": "end-of-turn"
+        "duration": "end-of-turn",
+        "replacement": true
       }
     },
     {
@@ -4068,7 +4331,8 @@
       "re": "if you would gain life, you gain that much life plus {amount} instead",
       "set": {
         "detail": "replacement",
-        "who": "you"
+        "who": "you",
+        "replacement": true
       }
     },
     {
@@ -4327,7 +4591,15 @@
     {
       "verb": "choose",
       "subject": "player",
-      "re": "chooses? {object} of those piles",
+      "re": "separates? {object} into (?:a face-down pile and a face-up pile|two face-down piles)",
+      "set": {
+        "detail": "piles"
+      }
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? {object} of (?:those|the|their) piles",
       "set": {
         "detail": "piles"
       }
@@ -4341,21 +4613,8 @@
       }
     },
     {
-      "verb": "arrange",
-      "re": "the other on (?:the bottom|top) of (?:your|their) library",
-      "continuation": true
-    },
-    {
-      "verb": "put-into-graveyard",
-      "re": "the other into (?:your|their) graveyard",
-      "continuation": true,
-      "set": {
-        "to": "graveyard"
-      }
-    },
-    {
       "verb": "put-into-hand",
-      "re": "the other into (?:your|their) hand",
+      "re": "{object} into (?:your|their) hand",
       "continuation": true,
       "set": {
         "to": "hand"
@@ -4427,15 +4686,230 @@
       "verb": "double",
       "re": "if one or more tokens would be created under your control, twice that many of those tokens are created instead",
       "set": {
-        "detail": "tokens"
+        "detail": "tokens",
+        "replacement": true
       }
     },
     {
       "verb": "put-counters",
       "re": "if one or more {text} counters would be put on {object}, (?:that many plus one|twice that many) {text} counters are put on (?:it|that permanent|that creature) instead",
       "set": {
-        "detail": "replacement"
+        "detail": "replacement",
+        "replacement": true
       }
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? double that damage to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "damage",
+        "amount": 2
+      },
+      "note": "After a \"would deal damage\" condition: the replaced damage, multiplied"
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? double that damage",
+      "set": {
+        "detail": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? triple that damage to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "damage",
+        "amount": 3
+      },
+      "note": "After a \"would deal damage\" condition: the replaced damage, multiplied"
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? triple that damage",
+      "set": {
+        "detail": "damage",
+        "amount": 3
+      }
+    },
+    {
+      "verb": "damage",
+      "subject": "source",
+      "re": "deals? that much damage plus {amount} to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "plus"
+      },
+      "note": "The replaced damage plus more: the amount is the extra"
+    },
+    {
+      "verb": "damage",
+      "subject": "source",
+      "re": "deals? that much damage plus {amount}",
+      "set": {
+        "detail": "plus"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "subject": "source",
+      "re": "deals? that much damage minus {amount} to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "minus"
+      },
+      "note": "The replaced damage less some: that much is prevented"
+    },
+    {
+      "verb": "prevent-damage",
+      "subject": "source",
+      "re": "deals? that much damage minus {amount}",
+      "set": {
+        "detail": "minus"
+      }
+    },
+    {
+      "verb": "redirect",
+      "subject": "source",
+      "re": "deals? that damage to {object2}",
+      "note": "After a \"would deal damage\" condition: the damage goes elsewhere"
+    },
+    {
+      "verb": "redirect",
+      "re": "that damage is dealt to {object2}"
+    },
+    {
+      "verb": "redirect",
+      "subject": "player",
+      "re": "have that damage dealt to {object2}"
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} is dealt to {object2} instead",
+      "set": {
+        "replacement": true
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} this turn is dealt to {object2} instead",
+      "set": {
+        "replacement": true,
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} by {source} is dealt to {object2} instead",
+      "set": {
+        "replacement": true
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} this turn by {source} is dealt to {object2} instead",
+      "set": {
+        "replacement": true,
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt this turn to {object} by {source} is dealt to {object2} instead",
+      "set": {
+        "replacement": true,
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "damage that would reduce your life total to less than (\\d+) reduces it to \\1 instead",
+      "set": {
+        "detail": "life-floor",
+        "replacement": true
+      },
+      "note": "A life total that cannot drop below a number"
+    },
+    {
+      "verb": "double",
+      "re": "(?:it )?creates? twice that many of those tokens",
+      "set": {
+        "detail": "tokens",
+        "amount": 2
+      },
+      "note": "After a \"would create tokens\" condition"
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
+      "re": "creates? those tokens plus {token}",
+      "set": {
+        "detail": "plus"
+      },
+      "note": "The replaced tokens and these too: the record is the extra tokens"
+    },
+    {
+      "verb": "create-token",
+      "re": "those tokens plus {token} are created",
+      "set": {
+        "detail": "plus"
+      }
+    },
+    {
+      "verb": "create-token",
+      "re": "{token} are created",
+      "note": "The replaced tokens become these"
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "puts? that many plus one of each of those kinds of counters on {object}",
+      "set": {
+        "detail": "plus",
+        "amount": 1
+      },
+      "note": "After a \"would put counters\" condition: the extra counter"
+    },
+    {
+      "verb": "put-counters",
+      "re": "that many plus one of each of those kinds of counters are put on {object}",
+      "set": {
+        "detail": "plus",
+        "amount": 1
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "puts? twice that many of each of those kinds of counters on {object}",
+      "set": {
+        "detail": "counters",
+        "amount": 2
+      }
+    },
+    {
+      "verb": "double",
+      "re": "(?:it )?puts? twice that many of those counters on {object}",
+      "set": {
+        "detail": "counters",
+        "amount": 2
+      }
+    },
+    {
+      "verb": "skip",
+      "subject": "player",
+      "re": "skips? that (?:turn|step|draw step|combat phase|draw)",
+      "note": "After a \"would begin\" condition"
+    },
+    {
+      "verb": "change-rule",
+      "re": "that mana becomes colorless",
+      "set": {
+        "detail": "keep-mana"
+      },
+      "note": "After a \"would lose unspent mana\" condition: the mana stays"
     },
     {
       "verb": "become-type",
@@ -4513,7 +4987,8 @@
       "subject": "object",
       "re": "attacks? {who} this combat if able",
       "set": {
-        "detail": "must-attack"
+        "detail": "must-attack",
+        "duration": "combat"
       }
     },
     {
@@ -4535,7 +5010,10 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|the other cards|the remaining cards) on the bottom(?: of (?:your|their) library)? in (?:a random|any) order"
+      "re": "put {object} on the bottom(?: of (?:your|their) library)? in (?:a random|any) order",
+      "set": {
+        "to": "library-bottom"
+      }
     },
     {
       "verb": "vote",
@@ -4543,6 +5021,64 @@
       "re": "(?:may )?votes? an additional time",
       "set": {
         "detail": "additional"
+      }
+    },
+    {
+      "verb": "same",
+      "re": "the same is true for {keywords}",
+      "note": "Refers back: copies of the earlier record with these keywords"
+    },
+    {
+      "verb": "same",
+      "re": "the same is true for {object}"
+    },
+    {
+      "verb": "same",
+      "re": "(?:then )?do the same for {keywords}"
+    },
+    {
+      "verb": "same",
+      "re": "(?:then )?do the same for {object}"
+    },
+    {
+      "verb": "same",
+      "re": "repeat this process for {keywords}"
+    },
+    {
+      "verb": "same",
+      "subject": "player",
+      "re": "does the same"
+    },
+    {
+      "verb": "same",
+      "re": "(?:then )?does the same for {object}",
+      "continuation": true
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process",
+      "note": "The ability's earlier effects again"
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process once",
+      "set": {
+        "amount": 1
+      }
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process {amount} more times?"
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process (?:any number of times|as many times as (?:you|they) choose)",
+      "set": {
+        "detail": "any-number"
       }
     }
   ],
@@ -4609,6 +5145,13 @@
         "objectKind": "^card-in-library$"
       },
       "then": "arrange"
+    },
+    {
+      "verb": "arrange",
+      "when": {
+        "objectKind": "^(?:card-in-(?:graveyard|hand|exile)|self|creature|permanent|artifact|enchantment|land|planeswalker|battle)$"
+      },
+      "then": "tuck"
     }
   ]
 }

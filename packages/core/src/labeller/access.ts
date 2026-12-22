@@ -156,6 +156,8 @@ export function resolvedObject(o: EffectObject, earlier: EffectObject[]): Effect
     if (a.select === 'referenced' || a.kind === 'player') continue;
     const fits =
       a.kind === o.kind ||
+      // A referenced card has moved: "those cards" in exile are the cards exiled from a library.
+      (/^card/.test(a.kind) && /^card/.test(o.kind)) ||
       o.kind === 'object' ||
       o.kind === 'card' ||
       o.kind === 'permanent' ||

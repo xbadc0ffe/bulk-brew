@@ -114,6 +114,14 @@ export interface NoteTemplate {
   attach?: boolean;
 }
 
+/** What a "would" condition watches for ("a source you control would deal damage to {object}"). */
+export interface EventTemplate {
+  re: string;
+  /** The event: a verb from "verbs", or dies, enters, leaves, begin, lose-mana. */
+  event: string;
+  note?: string;
+}
+
 /** A rule that changes a record's verb by its fields, after pronouns are resolved. */
 export interface RefineRule {
   verb: string;
@@ -129,9 +137,12 @@ export interface LabellerConfig {
   verbs: Record<string, string>;
   /** Verbs whose effect lasts a while, so a duration is read or given. */
   continuous: string[];
+  /** Other verbs a duration may still qualify: a permission, an exile that ends, becoming a copy. */
+  timed: string[];
   vocabulary: LabellerVocabulary;
   riders: { lead: RiderTemplate[]; trail: RiderTemplate[] };
   notes: NoteTemplate[];
+  events: EventTemplate[];
   templates: EffectTemplate[];
   refine: RefineRule[];
 }
@@ -139,7 +150,19 @@ export interface LabellerConfig {
 // ---------------------------------------------------------------- compiled
 
 /** A template as compiled: literal regular expressions and placeholders, in order. */
-export type Segment = { lit: RegExp; find: RegExp; src: string } | { ph: string };
+/**
+ * A template piece: literal words (`lit` sticky at a position, `end` the same reaching the end
+ * of the text, so an alternative that is a prefix of another cannot stop it short), or a
+ * placeholder.
+ */
+export type Segment = { lit: RegExp; end: RegExp; find: RegExp; src: string } | { ph: string };
+
+const literalSegment = (src: string): Segment => ({
+  lit: new RegExp(src, 'iy'),
+  end: new RegExp(`(?:${src})$`, 'iy'),
+  find: new RegExp(src, 'gi'),
+  src,
+});
 
 export interface CompiledTemplate {
   t: EffectTemplate;
@@ -156,6 +179,11 @@ export interface CompiledRider {
 
 export interface CompiledNote {
   n: NoteTemplate;
+  segs: Segment[];
+}
+
+export interface CompiledEvent {
+  e: EventTemplate;
   segs: Segment[];
 }
 
@@ -191,10 +219,12 @@ export interface Grammar {
   structure: StructureConfig;
   verbs: Set<string>;
   continuous: Set<string>;
+  timed: Set<string>;
   templates: CompiledTemplate[];
   lead: CompiledRider[];
   trail: CompiledRider[];
   notes: CompiledNote[];
+  events: CompiledEvent[];
   refine: CompiledRefine[];
   nouns: CompiledWord<NounEntry>[];
   adjectives: CompiledWord<WordEntry>[];
@@ -219,6 +249,8 @@ export interface Grammar {
   /** Every subtype word, for the unread shape. */
   typeRe: RegExp;
   numberSrc: string;
+  /** Finite forms of the verbs the effect templates begin with ("draw", "draws", "deals"): a clause starts with one. */
+  clauseVerbs: Set<string>;
 }
 
 // ---------------------------------------------------------------- placeholders
@@ -268,6 +300,7 @@ const SET_KEYS = new Set([
   'detail',
   'colors',
   'words',
+  'replacement',
 ]);
 
 /** Placeholders a vocabulary phrase may hold; each becomes a group of the same name. */
@@ -286,9 +319,14 @@ function vocabSource(
     .replace(/\{type\}/g, () => (t++ === 0 ? `(?<type>${g.typeSrc})` : `(?:${g.typeSrc})`))
     .replace(/\{counter\}/g, `(?<counter>[+-]\\d+/[+-]\\d+|[a-z]+)`)
     .replace(/\{mana\}/g, '(?:\\{[^}]+\\})+')
-    .replace(/\{name\}/g, '(?<name>[A-Z~][^,.;"]*)')
+    .replace(/\{name\}/g, NAME_SRC)
     .replace(/\{text\}/g, '(?<text>.+)');
 }
+
+// A card name ends on a capitalised word, so "named ~ in your graveyard" leaves the zone; the
+// case test holds in case-blind patterns too.
+const NAME_SRC =
+  '(?<name>(?-i:[A-Z~])[^\\s,.;"]*(?: (?:(?-i:[a-z])[^\\s,.;"]* )*(?-i:[A-Z~])[^\\s,.;"]*)*)';
 
 /** Whether a regular expression has a "|" outside every group. */
 function topLevelBar(src: string): boolean {
@@ -322,7 +360,7 @@ export function compileSegments(re: string, where: string, problems: string[]): 
       if (parts.length > 1 && topLevelBar(p))
         problems.push(`${where}: put "|" inside a group when the template has placeholders`);
       try {
-        out.push({ lit: new RegExp(p, 'iy'), find: new RegExp(p, 'gi'), src: p });
+        out.push(literalSegment(p));
       } catch (err) {
         problems.push(`${where}: bad regular expression: ${(err as Error).message}`);
       }
@@ -372,6 +410,72 @@ function words<T>(
       problems.push(`${at}: bad regular expression: ${(err as Error).message}`);
     }
   });
+  return out;
+}
+
+/** Words that begin templates but say how a clause goes rather than what it does. */
+const NOT_CLAUSE_VERBS = new Set(
+  "may can can't must don't doesn't is are has have the all if into on onto you your each their its it there after time excess control controls own owns that target damage monstrosity".split(
+    ' ',
+  ),
+);
+
+/** The verbs the effect templates begin with, after a leading subject, in every finite form. */
+function clauseVerbs(templates: EffectTemplate[]): Set<string> {
+  const out = new Set<string>();
+  for (const t of templates) {
+    if (!isObject(t) || typeof t.re !== 'string') continue;
+    const s = t.re
+      .replace(/^\{(?:object|object2|source|who)\} /, '')
+      .replace(/^\(\?:may \)\?/, '')
+      .replace(/^(?:may|also) /, '');
+    let alts = [s];
+    if (s.startsWith('(?:')) {
+      let depth = 0;
+      let end = 0;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '(') depth++;
+        else if (s[i] === ')' && --depth === 0) {
+          end = i;
+          break;
+        }
+      }
+      const inner = s.slice(3, end);
+      alts = [];
+      let d = 0;
+      let from = 0;
+      for (let i = 0; i <= inner.length; i++) {
+        const ch = inner[i];
+        if (ch === '(') d++;
+        else if (ch === ')') d--;
+        else if ((ch === '|' && d === 0) || i === inner.length) {
+          alts.push(inner.slice(from, i));
+          from = i + 1;
+        }
+      }
+    }
+    for (const a of alts) {
+      // "draw", "puts?", "scr(?:y|ies)": a word, a word with an optional last letter, or a stem with endings.
+      const m = /^([a-z']+)(?:\(\?:([a-z|]+)\))?(\?)?(?![a-z'])/i.exec(a);
+      if (!m) continue;
+      const stem = m[1]!.toLowerCase();
+      const words = m[2] ? m[2].split('|').map((x) => stem + x) : [stem];
+      for (const w of words) {
+        const base = !m[3] ? w : /(?:ss|sh|ch|x|z)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1);
+        if (base.length < 3 || /[^a-z]/.test(base) || NOT_CLAUSE_VERBS.has(base)) continue;
+        out.add(w);
+        out.add(base);
+        if (/[^s]s$/.test(base) && !m[3]) continue;
+        out.add(
+          /(?:s|sh|ch|x|z)$/.test(base)
+            ? `${base}es`
+            : /[^aeiou]y$/.test(base)
+              ? `${base.slice(0, -1)}ies`
+              : `${base}s`,
+        );
+      }
+    }
+  }
   return out;
 }
 
@@ -481,11 +585,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
         const gap = /^(?:\(\?:'s|')/.test(first.src) && !may ? '' : ' (?:also )?(?:each )?';
         const s = `${gap}${may ? 'may ' : ''}(?:${first.src})`;
         variants.push({
-          segs: [
-            { ph: 'subject' },
-            { lit: new RegExp(s, 'iy'), find: new RegExp(s, 'gi'), src: s },
-            ...segs.slice(1),
-          ],
+          segs: [{ ph: 'subject' }, literalSegment(s), ...segs.slice(1)],
           subject: true,
           may,
         });
@@ -531,6 +631,20 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     }
     return [{ n, segs: compileSegments(n.re, at, problems) }];
   });
+  const events = (cfg.events ?? []).flatMap((e, i): CompiledEvent[] => {
+    const at = `events[${i}]`;
+    if (!isObject(e) || typeof e.re !== 'string' || typeof e.event !== 'string') {
+      problems.push(`${at}: needs "re" and "event"`);
+      return [];
+    }
+    if (!/^[a-z][a-z-]*$/.test(e.event))
+      problems.push(`${at}: "event" must be lower case words joined by "-"`);
+    const segs = compileSegments(e.re, at, problems);
+    for (const sg of segs)
+      if ('ph' in sg && !['source', 'object', 'text'].includes(sg.ph))
+        problems.push(`${at}: only {source}, {object}, and {text} can be read in an event`);
+    return [{ e, segs }];
+  });
   const refine = (cfg.refine ?? []).flatMap((r, i): CompiledRefine[] => {
     const at = `refine[${i}]`;
     if (!isObject(r) || !verbs.has(r.verb) || !verbs.has(r.then) || !isObject(r.when)) {
@@ -555,10 +669,12 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     refine,
     verbs,
     continuous: new Set(cfg.continuous ?? []),
+    timed: new Set(cfg.timed ?? []),
     templates,
     lead: riders(cfg.riders?.lead, 'riders.lead'),
     trail: riders(cfg.riders?.trail, 'riders.trail'),
     notes,
+    events,
     nouns: words<NounEntry>(v.nouns, 'vocabulary.nouns', problems, src, (e, at) => {
       if (typeof e.kind !== 'string') problems.push(`${at}: needs "kind"`);
       checkWhose(e, at);
@@ -599,6 +715,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     numbers,
     typeRe,
     numberSrc,
+    clauseVerbs: clauseVerbs(cfg.templates ?? []),
   };
 }
 
@@ -621,6 +738,11 @@ export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] 
   if (!Array.isArray(cfg.continuous)) problems.push('"continuous" must be a list of verbs');
   for (const v of cfg.continuous ?? [])
     if (!cfg.verbs?.[v]) problems.push(`continuous: "${v}" is not a verb in "verbs"`);
+  if (!Array.isArray(cfg.timed)) problems.push('"timed" must be a list of verbs');
+  for (const v of cfg.timed ?? []) {
+    if (!cfg.verbs?.[v]) problems.push(`timed: "${v}" is not a verb in "verbs"`);
+    if (cfg.continuous?.includes(v)) problems.push(`timed: "${v}" is already continuous`);
+  }
   const v = cfg.vocabulary;
   if (!isObject(v)) problems.push('"vocabulary" must be an object');
   else {
@@ -632,6 +754,7 @@ export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] 
   if (!isObject(cfg.riders) || !Array.isArray(cfg.riders.lead) || !Array.isArray(cfg.riders.trail))
     problems.push('"riders" must hold "lead" and "trail" lists');
   if (!Array.isArray(cfg.notes)) problems.push('"notes" must be a list');
+  if (!Array.isArray(cfg.events)) problems.push('"events" must be a list');
   if (!Array.isArray(cfg.templates)) problems.push('"templates" must be a list');
   if (!Array.isArray(cfg.refine)) problems.push('"refine" must be a list');
   // Templates compile once the shapes they are built from are there.

@@ -1,6 +1,6 @@
 # Labeller coverage
 
-Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 1. The full unread work list is in `data/review/labels/unread.md` (not committed).
+Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 2. The full unread work list is in `data/review/labels/unread.md` (not committed).
 
 A sentence is read when every clause in it is accounted for by the grammar; otherwise it is left unread whole. A card is fully read when every effect sentence on it is read (keyword lines and costs are not sentences).
 
@@ -8,20 +8,20 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55182 | 88.66% | 34239 | 28581      | 83.47% |
-| Without Un-sets                        | 58948     | 53393 | 90.58% | 32913 | 28185      | 85.63% |
-| Commons and uncommons, without Un-sets | 31673     | 30132 | 95.13% | 20744 | 19355      | 93.30% |
+| Whole pack                             | 62239     | 55602 | 89.34% | 34239 | 28928      | 84.49% |
+| Without Un-sets                        | 58948     | 53797 | 91.26% | 32913 | 28520      | 86.65% |
+| Commons and uncommons, without Un-sets | 31673     | 30242 | 95.48% | 20744 | 19454      | 93.78% |
 
 ## By ability shape
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 90.12%     | 91.60%          | 95.66%                |
-| activated      | 14604     | 92.48%     | 93.70%          | 96.69%                |
-| spell          | 12768     | 88.53%     | 90.01%          | 94.60%                |
-| static         | 10706     | 80.34%     | 84.28%          | 92.58%                |
-| mode           | 2405      | 90.35%     | 93.02%          | 95.81%                |
-| chapter        | 847       | 88.78%     | 89.32%          | 94.60%                |
+| triggered      | 20854     | 90.83%     | 92.30%          | 96.09%                |
+| activated      | 14604     | 92.76%     | 93.98%          | 96.86%                |
+| spell          | 12768     | 89.36%     | 90.84%          | 94.99%                |
+| static         | 10706     | 81.39%     | 85.41%          | 92.97%                |
+| mode           | 2405      | 90.52%     | 93.20%          | 95.89%                |
+| chapter        | 847       | 89.96%     | 90.53%          | 95.68%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
 | additionalCost | 0         | -          | -               | -                     |
 | keyword        | 0         | -          | -               | -                     |
@@ -32,89 +32,90 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
-| pump                  | 4696       | 3327                  |
-| put-counters          | 4131       | 2107                  |
-| create-token          | 3829       | 1644                  |
-| draw                  | 3727       | 1980                  |
-| grant-keyword         | 3502       | 2179                  |
-| damage                | 3280       | 2020                  |
-| add-mana              | 2652       | 1479                  |
-| exile                 | 2388       | 901                   |
-| restrict              | 2147       | 1359                  |
-| gain-life             | 1810       | 1215                  |
-| destroy               | 1803       | 1142                  |
-| return-from-graveyard | 1362       | 723                   |
-| reveal                | 1172       | 594                   |
-| discard               | 1168       | 725                   |
-| lose-life             | 1128       | 600                   |
-| shuffle               | 1014       | 494                   |
-| choose                | 1012       | 390                   |
-| sacrifice             | 916        | 409                   |
-| put-into-hand         | 886        | 441                   |
-| search                | 860        | 464                   |
-| bounce                | 837        | 556                   |
-| put-onto-battlefield  | 832        | 227                   |
-| enters-tapped         | 828        | 475                   |
-| tap                   | 780        | 573                   |
-| protect               | 772        | 381                   |
-| untap                 | 717        | 403                   |
-| shrink                | 693        | 541                   |
-| become-type           | 666        | 343                   |
-| look                  | 622        | 316                   |
-| cost-change           | 612        | 328                   |
+| pump                  | 4701       | 3329                  |
+| put-counters          | 4142       | 2112                  |
+| create-token          | 3903       | 1663                  |
+| draw                  | 3734       | 1983                  |
+| grant-keyword         | 3544       | 2196                  |
+| damage                | 3321       | 2034                  |
+| add-mana              | 2651       | 1479                  |
+| exile                 | 2392       | 899                   |
+| restrict              | 2218       | 1411                  |
+| gain-life             | 1822       | 1223                  |
+| destroy               | 1809       | 1142                  |
+| return-from-graveyard | 1457       | 762                   |
+| reveal                | 1183       | 602                   |
+| discard               | 1173       | 727                   |
+| lose-life             | 1130       | 600                   |
+| choose                | 1031       | 394                   |
+| shuffle               | 1014       | 499                   |
+| sacrifice             | 924        | 412                   |
+| put-into-hand         | 890        | 444                   |
+| search                | 868        | 472                   |
+| enters-tapped         | 830        | 475                   |
+| bounce                | 802        | 543                   |
+| tap                   | 781        | 573                   |
+| protect               | 774        | 381                   |
+| put-onto-battlefield  | 772        | 196                   |
+| untap                 | 721        | 406                   |
+| shrink                | 695        | 541                   |
+| become-type           | 685        | 345                   |
+| look                  | 628        | 317                   |
+| cost-change           | 617        | 330                   |
 | grant-ability         | 595        | 350                   |
-| pay                   | 571        | 263                   |
-| mill                  | 564        | 311                   |
-| counter               | 525        | 368                   |
-| arrange               | 506        | 258                   |
+| pay                   | 578        | 264                   |
+| mill                  | 575        | 311                   |
+| counter               | 524        | 368                   |
 | play-from-zone        | 492        | 124                   |
-| prevent-damage        | 476        | 318                   |
+| arrange               | 486        | 248                   |
+| prevent-damage        | 486        | 320                   |
+| land-to-battlefield   | 461        | 267                   |
+| tuck                  | 457        | 259                   |
 | scry                  | 441        | 307                   |
-| set-stats             | 432        | 175                   |
-| tuck                  | 425        | 240                   |
-| land-to-battlefield   | 417        | 241                   |
-| freeze                | 384        | 266                   |
-| gain-control          | 375        | 139                   |
-| transform             | 360        | 163                   |
-| force-sacrifice       | 322        | 155                   |
-| copy                  | 318        | 52                    |
-| cast-free             | 292        | 43                    |
+| set-stats             | 426        | 172                   |
+| freeze                | 385        | 267                   |
+| gain-control          | 374        | 139                   |
+| transform             | 359        | 163                   |
+| force-sacrifice       | 327        | 155                   |
+| copy                  | 320        | 53                    |
+| cast-free             | 304        | 43                    |
 | regenerate            | 271        | 215                   |
 | surveil               | 250        | 170                   |
+| put-into-graveyard    | 227        | 109                   |
 | attach                | 226        | 139                   |
-| put-into-graveyard    | 219        | 108                   |
+| random                | 191        | 70                    |
 | remove-counters       | 185        | 82                    |
-| random                | 184        | 69                    |
-| fight                 | 145        | 76                    |
-| lose-abilities        | 137        | 94                    |
+| fight                 | 147        | 78                    |
+| lose-abilities        | 139        | 94                    |
 | alternative-cost      | 118        | 59                    |
-| change-rule           | 95         | 48                    |
+| double                | 116        | 25                    |
+| change-rule           | 98         | 48                    |
 | proliferate           | 87         | 52                    |
 | prepare               | 76         | 43                    |
-| double                | 75         | 19                    |
 | amass                 | 74         | 51                    |
 | goad                  | 72         | 18                    |
-| emblem                | 69         | 0                     |
+| redirect              | 72         | 31                    |
+| emblem                | 70         | 0                     |
 | manifest              | 63         | 35                    |
 | monarch               | 62         | 14                    |
 | venture               | 61         | 38                    |
 | extra-turn            | 54         | 1                     |
+| skip                  | 52         | 11                    |
 | sticker               | 51         | 32                    |
 | win-game              | 51         | 3                     |
 | ring-tempts           | 48         | 32                    |
-| lose-game             | 45         | 0                     |
 | connive               | 44         | 28                    |
+| lose-game             | 44         | 0                     |
 | extra-combat          | 39         | 0                     |
 | extra-land-drop       | 39         | 12                    |
-| skip                  | 38         | 9                     |
 | explore               | 37         | 23                    |
-| redirect              | 34         | 19                    |
+| repeat                | 34         | 5                     |
+| vote                  | 33         | 10                    |
 | learn                 | 21         | 16                    |
 | set-life              | 21         | 1                     |
 | tax                   | 15         | 8                     |
 | end-turn              | 7          | 0                     |
 | become-day-night      | 5          | 2                     |
-| vote                  | 4          | 1                     |
 
 ## Top unread shapes
 
@@ -123,7 +124,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | Shape                                                                                                                                                                                    | Cards | Commons and uncommons | Examples                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------- | -------------------------------------------------------------------------------------- |
 | Ready to run                                                                                                                                                                             | 8     | 0                     | The Bear Force Pilot Runner; The Bus Runner; The Caffeinated Runner                    |
-| The same is true for creature spells you control and creature cards you own that aren't on the battlefield.                                                                              | 7     | 1                     | Arcane Adaptation; Biotransference; Conspiracy                                         |
 | Poison Tolerance +N                                                                                                                                                                      | 6     | 0                     | Burn the Phyresis; Drake with Set's Mechanic; Long-Term Phyresis Study                 |
 | it assembles a TYPE.                                                                                                                                                                     | 6     | 0                     | Garbage Elemental; Joyride Rigger; Overt Operative                                     |
 | The Horde casts that card.                                                                                                                                                               | 5     | 5                     | Altar of Mogis; Massacre Totem; Plundered Statue                                       |
@@ -137,7 +137,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | ~ becomes a TYPE TYPE with base power and toughness N/N.                                                                                                                                 | 5     | 0                     | Ascendant Spirit; Evolved Sleeper; Figure of Destiny                                   |
 | ~ costs {M} less to cast this way, where X is the greatest mana value of a commander you own on the battlefield or in the command zone.                                                  | 5     | 0                     | Visions of Dominance; Visions of Dread; Visions of Duplicity                           |
 | ~ gets +N/+N or +N/+N until end of turn.                                                                                                                                                 | 5     | 0                     | Brightling; Endling; Greater Morphling                                                 |
-| Each opponent attacking that player does the same.                                                                                                                                       | 4     | 4                     | Curse of Disturbance; Curse of Opulence; Curse of Verbosity                            |
 | Reveal ~ as you draft it and note how many cards you've drafted this draft round, including ~.                                                                                           | 4     | 4                     | Custodi Peacekeeper; Garbage Fire; Lurking Automaton                                   |
 | You choose a nonland card from that player's graveyard or hand and exile it.                                                                                                             | 4     | 3                     | Covetous Urge; Memory Leak; Never Happened                                             |
 | Lands you control enter untapped.                                                                                                                                                        | 4     | 2                     | Horizon Explorer; Spelunking; The Wandering Minstrel                                   |
@@ -153,7 +152,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | As ~ enters, choose an artist.                                                                                                                                                           | 4     | 0                     | Circle of Protection: Art; Drawn Together; Ineffable Blessing                          |
 | If she is, a TYPE card can also be your commander.                                                                                                                                       | 4     | 0                     | Chandra, Pride of Avishkar; Huatli, Inventor's Inspiration; Nissa, Pride of Zendikar   |
 | If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.                                                                                            | 4     | 0                     | Bolas's Citadel; Gwenom, Remorseless; Inside Information                               |
-| Starting with you, each player may pay any amount of mana.                                                                                                                               | 4     | 0                     | Alliance of Arms; Collective Voyage; Minds Aglow                                       |
 | ~ enters under the control of an opponent of your choice.                                                                                                                                | 4     | 0                     | Abby, Merciless Soldier; Captive Audience; Pendant of Prosperity                       |
 | Choose target non-TYPE creature the active player has controlled continuously since the beginning of the turn.                                                                           | 3     | 3                     | Arcum's Whistle; Nettling Imp; Norritt                                                 |
 | Enchanted artifact is a creature with base power and toughness N/N in addition to its other types.                                                                                       | 3     | 3                     | Ensoul Artifact; Mightstone's Animation; Tezzeret's Touch                              |
@@ -162,7 +160,10 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | When ~ leaves the battlefield, that creature's controller sacrifices it.                                                                                                                 | 3     | 3                     | Animate Dead; Dance of the Dead; Necromancy                                            |
 | While an opponent is choosing targets as part of casting a spell they control or activating an ability they control, that player must choose at least N TYPE on the battlefield if able. | 3     | 3                     | Coalition Flag; Coalition Honor Guard; Standard Bearer                                 |
 | Any player may have ~ deal N damage to them.                                                                                                                                             | 3     | 2                     | Book Burning; Breaking Point; Browbeat                                                 |
+| Exile any number of target players' graveyards.                                                                                                                                          | 3     | 2                     | Stonespeaker Crystal; The Death of Gwen Stacy; Thraben Charm                           |
+| If you do, return ~ from your graveyard to the battlefield tapped and attacking.                                                                                                         | 3     | 2                     | Interceptor, Shadow's Hound; Persistent Marshstalker; Warcry Phoenix                   |
+| If you do, that land becomes a N/N TYPE creature with haste that's still a land.                                                                                                         | 3     | 2                     | Cyclone Sire; Noyan Dar, Roil Shaper; Wall of Resurgence                               |
 
 ## Speed and determinism
 
-Reading: 186 ms per 1,000 cards (6.4 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `4d84e8d0efcadae7`.
+Reading: 219 ms per 1,000 cards (7.5 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `002d9660e3a36167`.

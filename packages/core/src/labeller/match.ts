@@ -30,8 +30,9 @@ export function matchSegments(
     if (i === segs.length) return pos === sub.length;
     const seg = segs[i]!;
     if ('lit' in seg) {
-      seg.lit.lastIndex = pos;
-      const m = seg.lit.exec(sub);
+      const re = i === segs.length - 1 ? seg.end : seg.lit;
+      re.lastIndex = pos;
+      const m = re.exec(sub);
       return !!m && go(i + 1, pos + m[0].length);
     }
     const next = segs[i + 1];
