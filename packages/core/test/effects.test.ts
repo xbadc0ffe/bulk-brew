@@ -11,7 +11,7 @@ import {
   type SentenceEffects,
 } from '../src/labeller/effects.ts';
 import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
-import { parseObject, type EffectObject } from '../src/labeller/phrases.ts';
+import { parseObject, parseObjects, type EffectObject } from '../src/labeller/phrases.ts';
 import { ruleText } from '../src/theme-rules.ts';
 import { EFFECTS_CARD, effectsCard } from './effects-cards.ts';
 
@@ -722,7 +722,27 @@ const PHRASES: Record<
       { type: 'creature', limits: ['color:R'] },
     ],
   },
+  // "Target" covers every alternative after it (All Will Be One), not "each creature".
+  'target opponent, creature an opponent controls, or planeswalker an opponent controls': {
+    kind: 'any',
+    types: ['player', 'creature', 'planeswalker'],
+    limits: [],
+  },
 };
+
+describe('a target shared by a list of alternatives', () => {
+  it('targets each alternative', () => {
+    const o = parseObject('target Spirit, creature with disturb, or enchantment', GRAMMAR);
+    expect(o?.select).toBe('target');
+    expect(o?.types).toEqual(['creature', 'enchantment']);
+  });
+  it('leaves a list that belongs to an inner noun unread', () => {
+    // Bounty Agent: the list qualifies the legendary permanent.
+    const t = "target legendary permanent that's an artifact, creature, or enchantment";
+    expect(parseObject(t, GRAMMAR)).toBeUndefined();
+    expect(parseObjects(t, GRAMMAR)).toBeUndefined();
+  });
+});
 
 describe('object phrases', () => {
   for (const [t, want] of Object.entries(PHRASES))
