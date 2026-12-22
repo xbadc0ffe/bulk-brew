@@ -79,6 +79,11 @@
 // it" returns a card in exile; "When ~ dies, return it" returns a card in a
 // graveyard. A destroyed or sacrificed permanent is a card in a graveyard only
 // to "that card"; "it" still names the permanent ("It can't be regenerated").
+// A stat, a source, a count, or a possessor reads a permanent that left as it
+// last existed ("When ~ dies, it deals damage equal to its power"); what acts
+// on it next reads it where it is ("its owner may cast it": the exiled card).
+// An Aura goes to the graveyard with its creature ("When enchanted creature
+// dies, return this card"). In a spell, "defending player" may be the caster.
 // A record that replaces another ("instead", "otherwise", "if you don't")
 // sees the referent as it was before the record it replaces. A player's side
 // follows its referent: an opponent's creature's controller is an opponent.
@@ -493,9 +498,17 @@ function refFor(m: Mention, rule: RefRule, f: Form, ctx: Ctx): ObjectRef {
   return { rule, ...(at ? { at } : {}), ...(f.part ? { part: f.part } : {}) };
 }
 
+/** Roles that read a permanent as it last existed after it left: its power, its controller, the damage it deals. */
+const LAST_KNOWN = new Set<Role>(['amount', 'each', 'source', 'possessor']);
+/** A referent read as it last existed, to the same referent where it is now (for what acts on it next). */
+const CURRENT = new WeakMap<EffectObject, EffectObject>();
+
 /** The referent as this record sees it: before a move it replaces, or as a card in a graveyard after it died. */
-function stateOf(o: EffectObject, m: Mention, alt: boolean): EffectObject {
+function stateOf(o: EffectObject, m: Mention, alt: boolean, role: Role): EffectObject {
   if (alt) return m.named;
+  // "When ~ dies, it deals damage equal to its power": the creature as it last was, not the card.
+  if (LAST_KNOWN.has(role) && !isCardish(o) && !isCardish(m.named) && isCardish(m.now))
+    return m.named;
   if (isCardish(o) && m.dies && !isCardish(m.now)) return inZone(m.now, 'graveyard', false);
   return m.now;
 }
@@ -704,6 +717,9 @@ function readTrigger(
     self = now;
     add(SELF, now, true);
   } else {
+    // "When enchanted creature dies, return this card": the Aura goes to the graveyard with it.
+    if (zone === 'graveyard' && /^enchanted (?!player)/.test(subj))
+      self = inZone(SELF, zone, false);
     const objs = objectsIn(subj.replace(/^one or more /, ''), g, 'any');
     for (const o of objs) {
       // Several subjects ("creatures you control and/or creature cards in your graveyard") are one group.
@@ -1016,12 +1032,26 @@ function resolveObject(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): 
 function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): EffectObject {
   const loose = role === 'amount' || role === 'possessor';
   const f = formOf(o, loose);
+  const lastKnown = LAST_KNOWN.has(role);
   if (!f) {
-    // The card itself, where this ability has moved it.
-    if (o.select === 'self' && o.kind === 'self' && ctx.self.kind !== 'self')
-      return { ...o, kind: ctx.self.kind };
+    // The card itself, where this ability has moved it; as it last was for a stat or a source.
+    if (o.select === 'self' && o.kind === 'self' && ctx.self.kind !== 'self') {
+      const now = { ...o, kind: ctx.self.kind };
+      if (!lastKnown) return now;
+      const out = { ...o };
+      CURRENT.set(out, now);
+      return out;
+    }
     return o;
   }
+  const at = (state: EffectObject, now: EffectObject, ref: ObjectRef): EffectObject => {
+    const out = bind(o, f, state, ref);
+    if (state !== now) CURRENT.set(out, bind(o, f, now, ref));
+    return out;
+  };
+  const stated = (m: Mention, alt: boolean, ref: ObjectRef) =>
+    at(stateOf(o, m, alt, role), stateOf(o, m, alt, 'object'), ref);
+  const self = lastKnown ? SELF : ctx.self;
   const alt = replaces(r);
   // 1. condition
   if (f.kind !== 'part' && f.kind !== 'set') {
@@ -1056,29 +1086,30 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     const { count: _c, ...one } = r.amount.each;
     cands.push({ c: { ...one, select: 'chosen' }, many: true });
   }
-  for (const { c, many } of cands) {
-    const m: Mention = { rule: 'clause', named: c, now: c, ...(many ? { many } : {}) };
+  for (const cand of cands) {
+    // "Its controller may cast it": the possessor read as it last was, the object where it is now.
+    const c = lastKnown ? cand.c : (CURRENT.get(cand.c) ?? cand.c);
+    const m: Mention = { rule: 'clause', named: c, now: c, ...(cand.many ? { many: true } : {}) };
     if (fits(f, o, m))
       return c.ref?.rule === 'unresolved' ? unresolved(o) : bind(o, f, c, { rule: 'clause' });
   }
   // 3. previous ("cards exiled with ~" is another ability's set, never an earlier record's)
   const near = f.linked && f.kind === 'set' ? undefined : nearestObject(f, o, ctx);
   if (near && !near.hit) return unresolved(o);
-  if (near?.hit) return bind(o, f, stateOf(o, near.hit, alt), refFor(near.hit, 'previous', f, ctx));
+  if (near?.hit) return stated(near.hit, alt, refFor(near.hit, 'previous', f, ctx));
   // 3b. cost: "Sacrifice a creature: ... the sacrificed creature's power"
   const paid = pick(ctx.cost.objects.filter((x) => fits(f, o, x)));
-  if (paid) return bind(o, f, stateOf(o, paid, alt), { rule: 'cost' });
+  if (paid) return stated(paid, alt, { rule: 'cost' });
   // 4. trigger, then the intervening "if"
   for (const st of [ctx.trigger, ctx.iff]) {
     const m = pick(st.objects.filter((x) => fits(f, o, x)));
-    if (m)
-      return bind(o, f, stateOf(o, m, alt), { rule: m.rule, ...(f.part ? { part: f.part } : {}) });
+    if (m) return stated(m, alt, { rule: m.rule, ...(f.part ? { part: f.part } : {}) });
   }
   // A bare "it" where the trigger, the intervening "if", or the record's own condition names the card:
   // Oracle text calls the card "it" after naming it once.
   const named = ctx.selfNamed ?? (selfIn(r, ctx.norm) ? 'condition' : undefined);
   if (named && f.kind === 'pronoun' && !f.plural && /^(?:it|itself|he|she|him|her)$/i.test(o.text))
-    return bind(o, f, ctx.self, { rule: named });
+    return at(self, ctx.self, { rule: named });
   // 5. linked
   if (f.linked && ctx.ability >= 0) {
     const m = linked(ctx, f.linked, false);
@@ -1096,7 +1127,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     /^(?:it|itself|he|she|him|her)$/i.test(o.text) &&
     ['activated', 'static', 'level'].includes(ctx.shape)
   )
-    return bind(o, f, ctx.self, { rule: 'self' });
+    return at(self, ctx.self, { rule: 'self' });
   return unresolved(o);
 }
 
@@ -1266,7 +1297,12 @@ function resolveRecord(
   const once = (o: EffectObject, role: Role) => {
     const seen = ctx.seen.get(o);
     if (seen) return seen;
-    const out = resolveObject(o, r, ctx, role);
+    // In a spell the defending player may be the caster: Blaze of Glory is cast on a blocker.
+    const sided =
+      ctx.shape === 'spell' && o.whose === 'opponent' && /\bdefending player\b/i.test(o.text)
+        ? { ...o, whose: 'any' as const }
+        : o;
+    const out = resolveObject(sided, r, ctx, role);
     ctx.seen.set(o, out);
     return out;
   };
@@ -1341,7 +1377,7 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
       ...(many && !plural(o) ? { many: true } : {}),
       ...extra,
     });
-  if (r.source && r.source.kind !== 'player') add(r.source, false);
+  if (r.source && r.source.kind !== 'player') add(CURRENT.get(r.source) ?? r.source, false);
   // "Manifest the top card of your library": the card becomes a face-down creature.
   const manifest = /^(?:manifest|cloak)/.test(r.verb);
   const faceDown: EffectObject = {

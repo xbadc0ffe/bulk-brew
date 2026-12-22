@@ -70,9 +70,10 @@ function read(name: string): string[] {
 // (sentence and effect index), "@a:s.e" one in another ability.
 const EXPECTED: Record<string, string[]> = {
   // previous: the nearest earlier object in the ability, a zone move kept.
+  // "Its power" is the creature's as it last existed (last known information), not the exiled card's.
   'Swords to Plowshares': [
     'exile o=creature/target/any',
-    'gain-life who=controller/any ref=previous@0.0 n=power(of card-in-exile/referenced/any ref=clause)',
+    'gain-life who=controller/any ref=previous@0.0 n=power(of creature/referenced/any ref=clause)',
   ],
   'Beast Within': [
     'destroy o=permanent/target/any',
@@ -373,6 +374,33 @@ const EXPECTED: Record<string, string[]> = {
     'lose-life who=target-player',
     'gain-life who=that-player/any ref=linked@0:0.0',
     'regenerate o=self/self/yours',
+  ],
+  // Last known information: a stat or a source after the permanent left is the permanent as it was.
+  'Rhovanion Rampager': [
+    'sacrifice o=creature/chosen/any who=you',
+    'put-counters o=self/self/yours who=you n=power(of creature/referenced/any ref=previous@0.0)',
+    'amass who=you n=power(of self/self/yours)',
+  ],
+  'Goblin Arsonist': ['damage o=any/target/any src=self/self/yours ref=trigger'],
+  'Creature Bond': [
+    'damage o=player/referenced/any ref=trigger n=toughness(of creature/referenced/any ref=trigger)',
+  ],
+  // The Aura goes to the graveyard with its creature: "this card" is there.
+  'Angelic Destiny': [
+    'pump o=creature/attached/any + grant-keyword o=creature/attached/any + become-type o=creature/attached/any',
+    'return-from-graveyard o=card-in-graveyard/self/yours to=hand',
+  ],
+  // The owner of the card read as it was; what the owner casts is the card in exile.
+  'Aerial Extortionist': [
+    'exile o=permanent/target/any/up-to',
+    'play-from-zone o=card-in-exile/referenced/any ref=clause who=owner/any ref=previous@0.0',
+    'draw who=you',
+  ],
+  // In a spell, the defending player may be the caster.
+  'Blaze of Glory': [
+    'note:cast-only',
+    'restrict o=creature/target/any',
+    'restrict o=creature/referenced/any ref=previous@0.0 other=creature/each/any',
   ],
   // unresolved: no rule applies with confidence.
   'Archivist of Gondor': ['monarch who=you', 'draw who=that-player/any ref=unresolved'],

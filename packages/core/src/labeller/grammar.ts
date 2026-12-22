@@ -129,6 +129,8 @@ export interface LabellerConfig {
   verbs: Record<string, string>;
   /** Verbs whose effect lasts a while, so a duration is read or given. */
   continuous: string[];
+  /** Other verbs a duration may still qualify: a permission, an exile that ends, becoming a copy. */
+  timed: string[];
   vocabulary: LabellerVocabulary;
   riders: { lead: RiderTemplate[]; trail: RiderTemplate[] };
   notes: NoteTemplate[];
@@ -191,6 +193,7 @@ export interface Grammar {
   structure: StructureConfig;
   verbs: Set<string>;
   continuous: Set<string>;
+  timed: Set<string>;
   templates: CompiledTemplate[];
   lead: CompiledRider[];
   trail: CompiledRider[];
@@ -623,6 +626,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     refine,
     verbs,
     continuous: new Set(cfg.continuous ?? []),
+    timed: new Set(cfg.timed ?? []),
     templates,
     lead: riders(cfg.riders?.lead, 'riders.lead'),
     trail: riders(cfg.riders?.trail, 'riders.trail'),
@@ -690,6 +694,11 @@ export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] 
   if (!Array.isArray(cfg.continuous)) problems.push('"continuous" must be a list of verbs');
   for (const v of cfg.continuous ?? [])
     if (!cfg.verbs?.[v]) problems.push(`continuous: "${v}" is not a verb in "verbs"`);
+  if (!Array.isArray(cfg.timed)) problems.push('"timed" must be a list of verbs');
+  for (const v of cfg.timed ?? []) {
+    if (!cfg.verbs?.[v]) problems.push(`timed: "${v}" is not a verb in "verbs"`);
+    if (cfg.continuous?.includes(v)) problems.push(`timed: "${v}" is already continuous`);
+  }
   const v = cfg.vocabulary;
   if (!isObject(v)) problems.push('"vocabulary" must be an object');
   else {

@@ -320,7 +320,8 @@ const NOUN_AFTER = /^(?:strike|step|phase|of|on)$/;
 export function freeText(t: string, g: Grammar): string | undefined {
   if (!t || t !== t.trim() || /^[,;]|[,;]$/.test(t)) return undefined;
   const plain = stripQuotes(t);
-  if (/; | — /.test(plain)) return undefined;
+  // A duration is a rider's to read: "3/3 until end of turn" keeps only "3/3".
+  if (/; | — |\buntil (?:end of turn|your next turn|the end of)\b/i.test(plain)) return undefined;
   const raw = plain.replace(/,/g, ' , ').split(/\s+/).filter(Boolean);
   const words = raw.map((w) => w.toLowerCase());
   const verb = (i: number) =>
@@ -357,6 +358,11 @@ export function freeText(t: string, g: Grammar): string | undefined {
     // "If you do or if you control a Dragon": one condition with two parts.
     if (SUBORDINATORS.has(words[i]!) && !bare && !/^[A-Z]/.test(raw[i]!)) return undefined;
     if (verb(i) && !(host && bare)) return undefined;
+    // "If able and can't attack", "untap step and can't be beamed up": a modal starts its own
+    // predicate, unless helpers are joined ("you don't or can't make an exchange").
+    const helper = (w: string) => MODALS.has(w) || DO.has(w) || STATE.has(w);
+    if (MODALS.has(words[i]!) && !(host && bare) && !(bare && helper(words[i - 2] ?? '')))
+      return undefined;
     const k = clauseAt(i);
     if (k !== undefined && !STATE.has(words[k]!)) return undefined;
   }
@@ -524,6 +530,11 @@ function connectors(s: string, from: number, to: number): { a: number; b: number
 }
 
 /** A clause's verb is third person ("draws"), so a missing subject is the clause before's. */
+/** Whether a duration can qualify the verb's effect. */
+function lasts(c: Ctx, verb: string): boolean {
+  return c.g.continuous.has(verb) || c.g.timed.has(verb);
+}
+
 function thirdPerson(t: string): boolean {
   const w = /^[a-z']+/i.exec(t)?.[0].toLowerCase() ?? '';
   return /[^s]s$|sses$|ches$|shes$/.test(w) || w === 'has';
@@ -583,6 +594,13 @@ function readRidered(
         if (!caps) continue;
         const restCap = caps.find((x) => x.ph === 'rest')!;
         const read = restCap.value as Read;
+        // "Where X is" runs to the end of the sentence: a later "this turn" is part of what X counts.
+        if (
+          list === c.g.trail &&
+          r.r.rider !== 'where-x' &&
+          /, where X is\b/i.test(text(c, restCap.from, restCap.to))
+        )
+          continue;
         // The rider's own words: the match before or after its rest.
         const span: [number, number] =
           restCap.from > from ? [from, restCap.from] : [restCap.to, to];
@@ -599,10 +617,19 @@ function readRidered(
             )
               cut = d.from;
         const durationOnly = !!r.r.duration && !r.r.rider && !r.r.condition && caps.length === 1;
+        // A trailing duration qualifies only what can last: "this turn" in "draw a card for
+        // each creature that died this turn" belongs to the count, so that reading is not taken.
+        // A leading one ("Until your next turn, ...") can belong to nothing else.
+        const trail = list === c.g.trail;
         const applies = (d: Draft) =>
-          d.from >= cut || r.r.rider === 'where-x' || (durationOnly && c.g.continuous.has(d.verb));
+          durationOnly && trail
+            ? lasts(c, d.verb) && (d.from >= cut || c.g.continuous.has(d.verb))
+            : d.from >= cut ||
+              r.r.rider === 'where-x' ||
+              (durationOnly && c.g.continuous.has(d.verb));
+        if (durationOnly && trail && !read.recs.some(applies)) continue;
         return {
-          recs: read.recs.map((d) => (applies(d) ? applyRider(c, d, r.r, caps, span) : d)),
+          recs: read.recs.map((d) => (applies(d) ? applyRider(c, d, r.r, caps, span, trail) : d)),
           subject: read.subject,
         };
       }
@@ -616,6 +643,7 @@ function applyRider(
   r: { rider?: string; condition?: string; duration?: string; optional?: boolean },
   caps: Capture[],
   span: [number, number],
+  trail: boolean,
 ): Draft {
   const out: Draft = { ...d };
   for (const cap of caps) {
@@ -656,7 +684,8 @@ function applyRider(
     while (end > span[0] && /[\s,]/.test(c.s[end - 1]!)) end--;
     out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: span[0], to: end }];
   }
-  if (r.duration && !d.duration) out.duration = { kind: r.duration };
+  if (r.duration && !d.duration && (!trail || lasts(c, d.verb)))
+    out.duration = { kind: r.duration };
   if (r.optional) out.optional = true;
   return out;
 }
@@ -850,6 +879,11 @@ function build(
     if (base.whoOf) d.whoOf = base.whoOf;
     if (objs[0]) d.object = objs[0];
     if (base.optional) d.optional = true;
+    // "Enters with a +1/+1 counter on it and with haste": the keywords are the granted ones.
+    if (a.verb === 'grant-keyword' && base.keywords) {
+      d.keywords = base.keywords;
+      for (const r of recs) if (r.verb !== 'grant-keyword') delete r.keywords;
+    }
     applySet(d, a.set);
     // "set": { "object": null }: the record acts on nothing ("then shuffle").
     if (d.object === null) delete d.object;
@@ -916,13 +950,30 @@ function readSentence(
   const r = readClauses(c, from, end, undefined, false);
   if (!r) return undefined;
   const lasting = shape === 'static' || shape === 'level';
-  // A spell's ability about itself ("This spell costs {1} less") works while it is a spell.
-  const whileSelf = (d: Draft) => shape === 'spell' && d.object?.select === 'self';
-  const effects = r.recs.map((d) =>
-    c.g.continuous.has(d.verb) && !d.duration
-      ? { ...d, duration: { kind: lasting || whileSelf(d) ? 'while' : 'lasting' } }
-      : d,
-  );
+  // A spell's ability about itself ("This spell costs {1} less") works while it is a spell;
+  // "This ability costs {1} less to activate" works for as long as the ability exists.
+  const whileSelf = (d: Draft) =>
+    (shape === 'spell' && d.object?.select === 'self') ||
+    (d.object?.kind === 'ability' && /^this ability$/i.test(d.object.text));
+  // "The next time ... this turn, prevent that damage": a shield that ends with the turn or
+  // the combat, or once it is used.
+  const shield = (d: Draft) =>
+    d.riders
+      ?.filter((x) => x.kind === 'delayed' && /\bthe next time $/i.test(c.s.slice(0, x.from)))
+      .map((x) => text(c, x.from, x.to))[0];
+  const effects = r.recs.map((d) => {
+    if (!c.g.continuous.has(d.verb) || d.duration) return d;
+    const once = shield(d);
+    if (once !== undefined) {
+      const kind = /\bthis turn\b/i.test(once)
+        ? 'end-of-turn'
+        : /\bthis combat\b/i.test(once)
+          ? 'combat'
+          : undefined;
+      return kind ? { ...d, duration: { kind } } : d;
+    }
+    return { ...d, duration: { kind: lasting || whileSelf(d) ? 'while' : 'lasting' } };
+  });
   return { from, to, effects, notes: [] };
 }
 

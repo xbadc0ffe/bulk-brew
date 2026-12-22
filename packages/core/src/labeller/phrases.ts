@@ -89,6 +89,8 @@ export interface EffectObject {
 export interface Alternative {
   type: string;
   limits: string[];
+  /** This alternative's own side, when the alternatives differ in it. */
+  whose?: Whose;
 }
 
 export interface TokenSpec {
@@ -583,12 +585,16 @@ function alternatives(
     return wordLimits(words, a[a.length - 1]!, g);
   });
   const common = own[0]!.limits.filter((l) => own.every((x) => x.limits.includes(l)));
-  const whose = shared.whose ?? own.find((x) => x.whose)?.whose;
+  // "Target opponent or planeswalker": the side is the opponent's alone, not the planeswalker's.
+  const side = (x: { whose?: Whose }) => x.whose ?? 'any';
+  const split = !shared.whose && own.some((x) => side(x) !== side(own[0]!));
+  const whose = shared.whose ?? (split ? undefined : own.find((x) => x.whose)?.whose);
   const sharedLimits = [...shared.limits, ...common];
   const rest = own.map((x) => x.limits.filter((l) => !common.includes(l)));
-  if (rest.every((x) => !x.length)) return { shared: sharedLimits, ...(whose ? { whose } : {}) };
+  if (!split && rest.every((x) => !x.length))
+    return { shared: sharedLimits, ...(whose ? { whose } : {}) };
   // "A Mountain or Plains card", "Goblins and Orcs": a subtype names its type, so one limit says it.
-  if (rest.every((x) => x.length === 1 && x[0]!.startsWith('subtype:'))) {
+  if (!split && rest.every((x) => x.length === 1 && x[0]!.startsWith('subtype:'))) {
     const subs = rest.flatMap((x) => x[0]!.slice('subtype:'.length).split('|'));
     return {
       shared: [...sharedLimits, `subtype:${[...new Set(subs)].join('|')}`],
@@ -597,7 +603,11 @@ function alternatives(
   }
   return {
     shared: sharedLimits,
-    alts: alts.map((a, i) => ({ type: typeOf(a[a.length - 1]!, g), limits: rest[i]! })),
+    alts: alts.map((a, i) => ({
+      type: typeOf(a[a.length - 1]!, g),
+      limits: rest[i]!,
+      ...(split && own[i]!.whose && own[i]!.whose !== 'any' ? { whose: own[i]!.whose } : {}),
+    })),
     ...(whose ? { whose } : {}),
   };
 }

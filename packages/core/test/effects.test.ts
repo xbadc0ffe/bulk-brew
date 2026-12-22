@@ -286,6 +286,25 @@ const EXPECTED: Record<string, string[]> = {
     'sticker o=permanent/chosen/yours who=you opt',
     'note:sorcery-speed',
   ],
+  // Durations: "this turn" after a count belongs to the count; a modal after "and" is its own effect.
+  'Knollspine Dragon': ['discard o=card-in-hand/each/yours who=you opt + draw who=you n=text opt'],
+  'Blind with Anger': [
+    'untap o=creature/target/any + gain-control o=creature/referenced/any who=you dur=end-of-turn',
+    'grant-keyword o=creature/referenced/any kw=haste dur=end-of-turn',
+  ],
+  'Seafloor Stalker': [
+    'pump o=self/self/yours stats=+1/+0 dur=end-of-turn + restrict o=self/self/yours dur=end-of-turn d=be-blocked',
+    'cost-change o=ability/referenced/any n=text m={1} dur=while d=less',
+  ],
+  'Awe Strike': ['prevent-damage dur=end-of-turn', 'gain-life who=you n=text'],
+  'Pouncing Wurm': [
+    'put-counters o=self/self/yours n=3 c=+1/+1 + grant-keyword o=self/self/yours kw=haste dur=while',
+  ],
+  'Marsh Flitter': [
+    'create-token who=you n=2 tok=2x1/1 Goblin Rogue',
+    'set-stats o=self/self/yours dur=end-of-turn',
+  ],
+  Thumbscrews: ['damage o=any/target/any src=self/self n=1'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -473,6 +492,17 @@ const PHRASES: Record<
     ],
   },
   'a creature card or land card': { kind: 'card', types: ['creature', 'land'], limits: [] },
+  // The side belongs to the opponent alone: any planeswalker may be the target.
+  'target opponent or planeswalker': {
+    kind: 'any',
+    types: ['player', 'planeswalker'],
+    limits: [],
+    alts: [
+      { type: 'player', limits: [], whose: 'opponent' },
+      { type: 'planeswalker', limits: [] },
+    ],
+  },
+  'target player or planeswalker': { kind: 'any', types: ['player', 'planeswalker'], limits: [] },
 };
 
 describe('object phrases', () => {
@@ -507,6 +537,10 @@ const KEPT: [string, boolean][] = [
   ['there are three or more soul counters on it, remove those counters', false],
   ["to cast a creature spell, and that spell can't be countered", false],
   ['you control an artifact; draw a card', false],
+  ["able and can't attack its owner", false],
+  ["its controller's untap step and can't be beamed up", false],
+  ["you don't or can't make an exchange", true],
+  ['3/3 until end of turn', false],
 ];
 
 describe('free text', () => {
@@ -521,6 +555,38 @@ describe('free text', () => {
     expect(stat.kept).toBeUndefined();
     const draw = read('Windfall').abilities[0]!.sentences[0]!.effects[1]!;
     expect(draw.kept).toEqual(['amount']);
+  });
+});
+
+// Durations, written from the card text: only what can last takes one, and "this turn"
+// at the end of a count belongs to the count.
+const DURATIONS: Record<string, string[]> = {
+  'Knollspine Dragon': ['discard', 'draw'],
+  'Blind with Anger': ['untap', 'gain-control:end-of-turn', 'grant-keyword:end-of-turn'],
+  'Seafloor Stalker': ['pump:end-of-turn', 'restrict:end-of-turn', 'cost-change:while'],
+  'Awe Strike': ['prevent-damage:end-of-turn', 'gain-life'],
+  'Marsh Flitter': ['create-token', 'set-stats:end-of-turn'],
+};
+
+describe('durations', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+  for (const [name, want] of Object.entries(DURATIONS))
+    it(`reads ${name}`, () => {
+      expect(
+        records(name).map((r) => (r.duration ? `${r.verb}:${r.duration.kind}` : r.verb)),
+      ).toEqual(want);
+    });
+
+  it('keeps the words each field holds', () => {
+    expect(records('Knollspine Dragon')[1]!.amount?.text).toBe(
+      'the damage dealt to target opponent this turn',
+    );
+    expect(records('Marsh Flitter')[1]!.words).toBe('3/3');
+    // "Enters with three +1/+1 counters on it and with haste": the haste is granted.
+    const [counters, haste] = records('Pouncing Wurm');
+    expect(counters!.keywords).toBeUndefined();
+    expect(haste!.keywords).toEqual(['haste']);
   });
 });
 

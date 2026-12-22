@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -99,6 +99,20 @@
     "become-type",
     "gain-control",
     "prevent-damage"
+  ],
+  "timed": [
+    "play-from-zone",
+    "cast-free",
+    "exile",
+    "freeze",
+    "copy",
+    "double",
+    "redirect",
+    "change-rule",
+    "enters-tapped",
+    "goad",
+    "look",
+    "skip"
   ],
   "vocabulary": {
     "colors": {
@@ -1561,7 +1575,7 @@
         "duration": "game"
       },
       {
-        "re": "{rest} until {condition}",
+        "re": "{rest} until (?!end of turn|your next turn|end of combat){condition}",
         "condition": "until",
         "duration": "while"
       }
@@ -3949,6 +3963,24 @@
       "re": "becomes? a copy of {object2}, except {text}",
       "set": {
         "detail": "clone"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "becomes? a copy of {object2} until end of turn, except {text}",
+      "set": {
+        "detail": "clone",
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "becomes? a copy of {object2} until your next turn, except {text}",
+      "set": {
+        "detail": "clone",
+        "duration": "next-turn"
       }
     },
     {
