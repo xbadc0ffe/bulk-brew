@@ -639,8 +639,11 @@ const SELF_WORDS =
   /^(?:~|(?:this (?:card|creature|artifact|enchantment|land|permanent|token|aura|equipment|vehicle|planeswalker|spell)|it)\b)/;
 
 /** An ability's cost split at its commas into parts from the closed list. */
-function readCost(p: PartText | undefined): CostRead | undefined {
+function readCost(p: PartText | undefined, names: string[] = []): CostRead | undefined {
   if (!p || !p.text.trim()) return undefined;
+  // In a quoted ability the card names itself: Ninja's Kunai's "Sacrifice Ninja's Kunai".
+  const isSelf = (what: string) =>
+    SELF_WORDS.test(what) || names.some((n) => what === n.toLowerCase());
   const parts: string[] = [];
   const sacrifices: string[] = [];
   let discards = 0;
@@ -663,14 +666,14 @@ function readCost(p: PartText | undefined): CostRead | undefined {
     } else if (/^[+−-]?\s?(?:\d+|x)$/i.test(t)) add('loyalty');
     else if (/^sacrifice /i.test(t)) {
       const what = lower.slice('sacrifice '.length);
-      if (SELF_WORDS.test(what)) add('sacrifice-self');
+      if (isSelf(what)) add('sacrifice-self');
       else {
         add('sacrifice');
         sacrifices.push(what);
       }
     } else if (/^discard /i.test(t)) {
       const what = lower.slice('discard '.length);
-      if (SELF_WORDS.test(what)) add('discard-self');
+      if (isSelf(what)) add('discard-self');
       else {
         add('discard');
         const n = /^(\w+)/.exec(what)?.[1] ?? '';
@@ -894,7 +897,7 @@ interface GrantedFrom {
 function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   const { theirs, receiver } = from;
   const shape = grantedShape(g);
-  const cost = readCost(costOf(g));
+  const cost = readCost(costOf(g), outer.names);
   const trigger = triggerOf(g);
   const cond = conditionOf(g);
   const notes = sentencesOf(g).flatMap(noteKinds);
@@ -937,6 +940,15 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     ...(made && TOKEN_DEATH.test(trigger?.normalized ?? '') ? { tokenDeath: true } : {}),
     ...(THEIR_TURN.test(sentencesOf(g).map(sentenceText).join(' ')) ? { theirTurn: true } : {}),
   };
+}
+
+const UNTIL_LEAVES = /^until (?:~|this \w+) leaves the battlefield$/;
+const MOVE_VERBS = new Set(['put-into-hand', 'put-onto-battlefield', 'land-to-battlefield']);
+
+/** An amount read from the card's own power or toughness. */
+function selfStat(rec: EffectRecord): boolean {
+  const a = amountOf(rec);
+  return /^(?:power|toughness)$/.test(a?.stat ?? '') && !!a?.of && objectSelect(a.of) === 'self';
 }
 
 /** A token's own trigger on dying or leaving: "When this token dies, it deals 1 damage to any target." */
@@ -1029,6 +1041,39 @@ interface InfoOptions {
   /** Overload: "target" in the text reads "each". */
   overload?: boolean;
   rules?: CompiledLabelRules;
+  /** The subtypes of the tokens the card makes, lower case. */
+  tokenTypes?: Set<string>;
+}
+
+/** The subtypes of every token the card's own records make. */
+function madeTokenTypes(e: CardEffects): Set<string> {
+  const out = new Set<string>();
+  for (const a of abilitiesOf(e))
+    for (const s of sentencesOf(a))
+      for (const r of recordsIn(s))
+        for (const t of tokenOf(r)?.subtypes ?? []) out.add(t.toLowerCase());
+  return out;
+}
+
+/**
+ * Tokens the card itself makes: "exile those tokens" after "create a token that's a copy"
+ * (Mirror Match), or "exile all Serf tokens" on a card that makes Serfs (Sengir Autocrat).
+ * Taking them away again is no answer.
+ */
+function ownTokens(
+  rec: EffectRecord,
+  o: EffectObject,
+  makes: boolean,
+  types: Set<string>,
+): boolean {
+  const lim = objectLimits(o);
+  if (!TAKE_AWAY.has(verbOf(rec)) && verbOf(rec) !== 'bounce') return false;
+  if (!lim.includes('token') || lim.includes('made-here') || objectWhose(o) === 'opponent')
+    return false;
+  if (objectSelect(o) !== 'each' && objectSelect(o) !== 'referenced') return false;
+  if (makes && objectSelect(o) === 'referenced' && objectRef(o)?.rule === 'unresolved') return true;
+  const subs = lim.filter((l) => l.startsWith('subtype:')).flatMap((l) => l.slice(8).split('|'));
+  return subs.length > 0 && subs.every((t) => types.has(t.toLowerCase()));
 }
 
 const ATTACHED_WORDS =
@@ -1082,6 +1127,8 @@ function helps(rec: EffectRecord, rules: CompiledLabelRules): boolean {
  */
 function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
   const { prefix = [], receiver, names = [], trigger = '', attached, marks, rules } = opts;
+  const tokenTypes = opts.tokenTypes ?? new Set<string>();
+  const makes = sentences.some((s) => /\bcreates?\b/i.test(sentenceText(s)));
   const out: Info[] = [];
   const earlier: EffectObject[] = [];
   const attachedTrigger = attached !== undefined && triggerIsAttached(trigger);
@@ -1119,6 +1166,8 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         o = withView(o, attached);
       else if (ownTrigger && ref === 'trigger' && objectWhose(o) === 'any')
         o = { ...o, whose: 'yours' };
+      if (rec && ownTokens(rec, o, makes, tokenTypes))
+        o = { ...o, limits: [...objectLimits(o), 'made-here'] };
       return resolvedObject(o, earlier);
     };
     recordsIn(s).forEach((rec, ri) => {
@@ -1478,8 +1527,10 @@ interface TestEnv {
   rules: CompiledLabelRules;
 }
 
+const FIND_VERBS = new Set(['reveal', 'search', 'look']);
+
 /** The record that returns what `list[at]` exiled to the battlefield in the same ability. */
-function returnOf(list: Info[], at: number): number | undefined {
+function returnOf(list: Info[], at: number, fresh = false): number | undefined {
   for (let i = at + 1; i < list.length; i++) {
     const x = list[i]!;
     const o = objectOf(x.rec);
@@ -1487,7 +1538,12 @@ function returnOf(list: Info[], at: number): number | undefined {
       verbOf(x.rec) === 'put-onto-battlefield' &&
       o &&
       (objectSelect(o) === 'referenced' || /^(?:it|them|that card|those cards)$/i.test(o.text)) &&
-      !objectKind(o).startsWith('card-in-graveyard')
+      !objectKind(o).startsWith('card-in-graveyard') &&
+      // A card revealed from a library in its place is another card (Chaotic Transformation):
+      // with `fresh` it counts as a return, since its controller gets a permanent back.
+      (fresh ||
+        !/^card-in-(?:library|hand)/.test(objectKind(o)) ||
+        !list.slice(at + 1, i).some((y) => FIND_VERBS.has(verbOf(y.rec))))
     )
       // "If the gift wasn't promised, return that creature", "If you don't, return that card":
       // a return on a branch the exile is not on may not come, so the exile stands.
@@ -1561,7 +1617,8 @@ function sacrificesForMana(rec: EffectRecord): boolean {
 
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
   /** The exiled object does not come back in the same ability (that is a blink). */
-  notReturned: (i, _c, env) => returnOf(env.list, env.at) === undefined && i.duration !== 'saga',
+  notReturned: (i, _c, env) =>
+    returnOf(env.list, env.at, true) === undefined && i.duration !== 'saga',
   lowersToughness: (i) => lowersToughness(statsOf(i.rec)),
   /** Not the land card's own printed ability: every land makes mana. */
   nonlandSource: (_i, ctx) => !ctx.landSource,
@@ -1633,6 +1690,27 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    */
   notTheirOption: (i) =>
     !isOptional(i.rec) || hasRider(i.rec, 'have') || /^you may\b/i.test(recordText(i.rec)),
+  /** Damage equal to the card's own power or toughness: "deals damage equal to its power". */
+  selfStat: (i) => selfStat(i.rec),
+  notSelfStat: (i) => !selfStat(i.rec),
+  /** Lasts until the card leaves the battlefield: "phases out until this enchantment leaves". */
+  untilLeaves: (i) => conditionTexts(i.rec).some((t) => UNTIL_LEAVES.test(t)),
+  notUntilLeaves: (i) => !conditionTexts(i.rec).some((t) => UNTIL_LEAVES.test(t)),
+  /** Not a card the card exiled coming back ("return the exiled card ... under its owner's control"). */
+  notExiledReturn: (i) =>
+    !(
+      i.object &&
+      objectKind(i.object) === 'card-in-exile' &&
+      objectSelect(i.object) === 'referenced'
+    ),
+  /** What it finds goes to an opponent: Head Games's "The player puts those cards into their hand". */
+  notForOpponent: (_i, ctx, env) =>
+    !env.list.some(
+      (x, k) =>
+        k > env.at &&
+        MOVE_VERBS.has(verbOf(x.rec)) &&
+        sideOf(x, { aim: 'help', ctx, list: env.list, at: k, rules: env.rules }) === 'opponents',
+    ),
   /** Not a token's own trigger on dying ("When this token dies, it deals 1 damage"). */
   notTokenDeath: (_i, ctx) => !ctx.tokenDeath,
   /** Not an ability that works only on an opponent's turn: no more mana on yours. */
@@ -1664,6 +1742,8 @@ function toughnessLost(stats: string | undefined): Amount | undefined {
   return { value: m[1] === 'X' ? 'X' : Number(m[1]) };
 }
 
+const PLAY_VERBS = new Set(['play-from-zone', 'cast-free']);
+
 /** Named ways a rule's `set.kindOf` reads the kind from the record. */
 const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number }> = {
   tokenKind: (env) => {
@@ -1685,7 +1765,11 @@ const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number 
       if ((v === 'tuck' && to === 'library-top') || v === 'arrange')
         return { kind: 'library-top', extra: i };
       if (v === 'put-into-graveyard') return { kind: 'graveyard', extra: i };
-      if (v === 'exile') return { kind: 'exile', extra: i };
+      // "Exile it face down. You may cast it this turn": the card is still yours to play.
+      if (v === 'exile') {
+        const play = env.list.slice(i + 1).some((x) => PLAY_VERBS.has(verbOf(x.rec)));
+        return { kind: play ? 'play' : 'exile', extra: i };
+      }
     }
     return {};
   },
@@ -1992,8 +2076,13 @@ function avoidableDiscard(conditions: string[], n: number): number {
   const price = new RegExp(
     `^unless ${who} (?:pays?|sacrifices?|returns?|exiles?|taps?|removes?|puts?|reveals?|waterbends?|discards?)\\b`,
   );
-  return conditions.some((c) => price.test(c)) ? 0 : n;
+  // A price that needs what the game may not give ("{E}{E}", "a historic card from your
+  // graveyard") is no sure way out.
+  const scarce = (c: string) => /\{E\}|\bfrom (?:your|their|a) graveyard\b/.test(c);
+  return conditions.some((c) => price.test(c) && !scarce(c)) ? 0 : n;
 }
+
+const DISCARDED_THIS_TURN = /^for each card you've discarded this turn$/;
 
 /** Records that move cards without gaining any. */
 const FLOW_KINDS = new Set(['scry', 'surveil', 'arrange', 'explore', 'clash']);
@@ -2029,7 +2118,11 @@ function cardCounts(
           t.found.push({ member: mi, at, kind, gain: true });
           t.sides.add(side);
         };
-        if (verb === 'draw') gain(countValue(amountOf(info.rec)), 'draw');
+        // "Discard a card. Then draw a card for each card you've discarded this turn": as many
+        // as the ability discards, the card promises no more.
+        if (verb === 'draw' && DISCARDED_THIS_TURN.test(amountOf(info.rec)?.text ?? ''))
+          gain(Math.max(1, t.spent), 'draw');
+        else if (verb === 'draw') gain(countValue(amountOf(info.rec)), 'draw');
         else if (verb === 'put-into-hand' && o && /^card/.test(objectKind(o)))
           gain(
             // "All Elf cards revealed this way": a group of open size.
@@ -2080,6 +2173,7 @@ function cardCounts(
           // random order orders nothing.
           (verb === 'arrange' &&
             !hasRider(info.rec, 'random-order') &&
+            detailOf(info.rec) !== 'shuffle' &&
             !list.slice(0, at).some((x) => verbOf(x.rec) === 'search'))
         ) {
           t.found.push({ member: mi, at, kind: verb, gain: false });
@@ -2437,6 +2531,7 @@ export function cardLabels(
   const abs = abilitiesOf(effects);
   const views = attachedViews(effects, card, rules);
   const marks = counterMarks(effects);
+  const tokenTypes = madeTokenTypes(effects);
   const optsFor = (ctx: Ctx): InfoOptions => {
     const attached = views.get(ctx.face);
     return {
@@ -2444,6 +2539,7 @@ export function cardLabels(
       ...(attached ? { attached } : {}),
       marks,
       rules,
+      tokenTypes,
     };
   };
   const lists = abs.map((a, i) => infosOf(sentencesOf(a), optsFor(ctxs[i]!)));

@@ -1239,6 +1239,90 @@ describe('rules from the second role check: their edges', () => {
   });
 });
 
+describe('rules from the display tags check', () => {
+  it('tells damage to a player from life loss', () => {
+    expectLabel('Lightning Bolt', { label: 'player-damage', kind: 'damage', amount: 3 });
+    // "Target player draws two cards and loses 2 life."
+    expectLabel('Sign in Blood', { label: 'player-damage', kind: 'life-loss', amount: 2 });
+  });
+
+  it("reads damage equal to the card's own power or toughness as a bite", () => {
+    // "you may have it deal damage equal to its power to target creature defending player controls"
+    expectLabel('Cyclops Gladiator', { label: 'fight', kind: 'bite', needs: ['self'] });
+    expectNo('Cyclops Gladiator', 'removal');
+    // "{R}, {T}: This creature deals damage equal to its power to target creature."
+    expectLabel('Vein Drinker', { label: 'fight', kind: 'bite', needs: ['self'] });
+    // Given: "{T}: This creature deals damage equal to its power to target creature."
+    expectLabel('Gruesome Slaughter', {
+      label: 'fight',
+      kind: 'bite',
+      needs: ['creature-you-control'],
+      granted: true,
+    });
+    // "deals X damage to any target, where X is the number of fuse counters": burn.
+    expectLabel('Incendiary', { label: 'removal', kind: 'burn' });
+  });
+
+  it('reads the card naming itself in a quoted cost as the card', () => {
+    // Equipped creature has "{1}, {T}, Sacrifice Ninja's Kunai: Ninja's Kunai deals 3 damage".
+    expectNo("Ninja's Kunai", 'sacrifice-outlet');
+    expectLabel("Ninja's Kunai", { label: 'removal', kind: 'burn', repeatable: false });
+    // "you may sacrifice a Blood token": an outlet for Blood tokens still.
+    expectLabel('Bloodcrazed Socialite', { label: 'sacrifice-outlet' });
+  });
+
+  it('does not read a card from the library in its place as a blink', () => {
+    // "its controller reveals cards ... puts that card onto the battlefield"
+    expectNo('Chaotic Transformation', 'blink', 'removal');
+    expectNo('Identity Echo', 'blink');
+    // "shuffles the rest into their library" orders nothing.
+    expectNo('Polymorph', 'card-flow');
+    // The same card comes back by way of the library: "Then they put it onto the battlefield".
+    expectLabel('The Grand Tour', { label: 'blink' });
+  });
+
+  it("reads the card's own tokens, exiled lands, and an opponent's search on the right side", () => {
+    // "create a token that's a copy ... Exile those tokens at end of combat."
+    expectNo('Mirror Match', 'removal');
+    // "create three 0/1 black Serf creature tokens ... exile all Serf tokens"
+    expectNo('Sengir Autocrat', 'sweeper');
+    // "return the exiled card to the battlefield under its owner's control"
+    expectNo('Petravark', 'ramp');
+    expectLabel('Petravark', { label: 'land-destruction', side: 'opponents' });
+    // "Search that player's library ... The player puts those cards into their hand"
+    expectNo('Head Games', 'tutor');
+  });
+
+  it('reads a phase-out until the card leaves as removal, or a sweeper for all', () => {
+    expectLabel('Oubliette', { label: 'removal', kind: 'phase-out', side: 'opponents' });
+    expectNo('Oubliette', 'protection');
+    expectLabel('Out of Time', { label: 'sweeper', kind: 'phase-out', side: 'both' });
+    expectNo('Out of Time', 'removal', 'protection');
+  });
+
+  it('tells an exile you may play from an exile for good', () => {
+    // "exile it face down ... you may cast that card"
+    expectLabel('Beseech the Mirror', { label: 'tutor', kind: 'play' });
+    // "Search your library for up to three cards, exile them"
+    expectLabel('Foresight', { label: 'tutor', kind: 'exile' });
+  });
+
+  it('gives -1/-1 counters their own kind', () => {
+    expectLabel('Grim Affliction', { label: 'removal', kind: 'minus-counters', amount: 1 });
+  });
+
+  it('counts draws for each card discarded this turn and scarce prices', () => {
+    // "discard a card. Then draw a card for each card you've discarded this turn"
+    expectLabel('Green Goblin, Revenant', { label: 'card-flow', cards: [1, 1] });
+    // "Then discard a card unless you exile a historic card from your graveyard"
+    expectLabel("Urza's Tome", { label: 'card-flow', cards: [1, 1], repeatable: true });
+    // "Then discard a card at random unless you pay {E}{E}"
+    expectLabel('Rush of Inspiration // Crackling Falls', { label: 'card-flow', cards: [2, 1] });
+    // "Then discard a card unless you return a land you control to its owner's hand"
+    expectLabel('Tragic Lesson', { label: 'card-advantage', cards: [2, 0] });
+  });
+});
+
 describe('determinism', () => {
   it('the same card gives the same labels', () => {
     for (const n of ['Charming Prince', 'Pestilence', "Elspeth, Sun's Champion"])

@@ -103,7 +103,7 @@
   "labels": [
     {
       "label": "removal",
-      "definition": "Takes an opposing nonland permanent off the battlefield for good: destroys or exiles it, shuffles it into or puts it under its library, deals damage to it, or lowers its toughness. One object or several; all of them at once is a sweeper.",
+      "definition": "Takes an opposing nonland permanent off the battlefield for good: destroys or exiles it, shuffles it into or puts it under its library, deals damage to it, lowers its toughness (kind shrink, or minus-counters for -1/-1 counters), or phases it out until the card leaves. One object or several; all of them at once is a sweeper.",
       "aim": "harm",
       "rules": [
         {
@@ -200,6 +200,19 @@
           "test": ["notReplacement", "notTokenDeath"]
         },
         {
+          "verbs": ["protect"],
+          "detail": ["phasing"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["untilLeaves"],
+          "set": { "kind": "phase-out" },
+          "note": "\"Target creature phases out until this enchantment leaves the battlefield\": gone as an exile until then."
+        },
+        {
           "verbs": ["damage"],
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
@@ -214,7 +227,7 @@
             "notLimits": ["^holder$"]
           },
           "set": { "kind": "burn" },
-          "test": ["notReplacement", "notTokenDeath"]
+          "test": ["notReplacement", "notTokenDeath", "notSelfStat"]
         },
         {
           "verbs": ["shrink"],
@@ -260,7 +273,7 @@
             "notSelect": ["each", "self"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "shrink" },
+          "set": { "kind": "minus-counters" },
           "test": ["notReplacement", "notTokenDeath"]
         }
       ],
@@ -405,8 +418,20 @@
             "select": ["each"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "shrink" },
+          "set": { "kind": "minus-counters" },
           "test": ["notReplacement"],
+          "side": ["opponents", "both"]
+        },
+        {
+          "verbs": ["protect"],
+          "detail": ["phasing"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["untilLeaves"],
+          "set": { "kind": "phase-out" },
           "side": ["opponents", "both"]
         }
       ],
@@ -774,6 +799,30 @@
           "set": { "kind": "bite", "needs": ["creature-you-control"] }
         },
         {
+          "verbs": ["damage"],
+          "source": { "select": ["self"] },
+          "object": {
+            "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "test": ["selfStat"],
+          "set": { "kind": "bite", "needs": ["self"] },
+          "note": "\"This creature deals damage equal to its power to target creature\": a bite by the card itself."
+        },
+        {
+          "verbs": ["damage"],
+          "source": { "limits": ["^holder$"] },
+          "object": {
+            "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "test": ["selfStat"],
+          "set": { "kind": "bite", "needs": ["creature-you-control"] },
+          "note": "A creature given \"{T}: This creature deals damage equal to its power to target creature\"."
+        },
+        {
           "verbs": ["fight"],
           "object": {
             "kinds": ["creature"],
@@ -837,7 +886,7 @@
         },
         {
           "verbs": ["land-to-battlefield"],
-          "test": ["nonlandSource", "notTheirTurn"],
+          "test": ["nonlandSource", "notTheirTurn", "notExiledReturn"],
           "side": ["yours", "both"],
           "set": { "kind": "land" }
         },
@@ -974,11 +1023,15 @@
     },
     {
       "label": "player-damage",
-      "definition": "A player loses life or is dealt damage, including any target that may be a player. Its side says who: a cost in your own life is side yours.",
+      "definition": "A player loses life or is dealt damage, including any target that may be a player. Its kind says which: damage, or life-loss. Its side says who: a cost in your own life is side yours.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["damage"], "object": { "kinds": ["player", "any"] } },
-        { "verbs": ["lose-life"] }
+        {
+          "verbs": ["damage"],
+          "object": { "kinds": ["player", "any"] },
+          "set": { "kind": "damage" }
+        },
+        { "verbs": ["lose-life"], "set": { "kind": "life-loss" } }
       ],
       "tags": {
         "anyTags": ["burn-player", "opponent-loses-life", "burn-player-each"],
@@ -1090,7 +1143,8 @@
           "verbs": ["protect"],
           "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
           "side": ["yours", "both"],
-          "set": { "kind": "protect" }
+          "set": { "kind": "protect" },
+          "test": ["notUntilLeaves"]
         },
         {
           "verbs": ["grant-keyword"],
@@ -1268,13 +1322,13 @@
     },
     {
       "label": "tutor",
-      "definition": "Searches your library for a card that is not only a land; kind says where it goes (hand, battlefield, the top of the library, the graveyard). A search for a land alone is ramp or card advantage.",
+      "definition": "Searches your library for a card that is not only a land; kind says where it goes (hand, battlefield, the top of the library, the graveyard, exile, or exile you may play it from). A search for a land alone is ramp or card advantage.",
       "aim": "help",
       "rules": [
         {
           "verbs": ["search"],
           "object": { "kinds": ["card-in-library", "card"] },
-          "test": ["notOnlyLand"],
+          "test": ["notOnlyLand", "notForOpponent"],
           "side": ["yours", "both"],
           "set": { "kindOf": "destination" }
         }
