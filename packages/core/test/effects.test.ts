@@ -1,0 +1,416 @@
+import { describe, expect, it } from 'vitest';
+import cardNeeds from '../../../config/card-needs.json';
+import labeller from '../../../config/labeller.json';
+import type { CardNeedsConfig } from '../src/card-needs.ts';
+import {
+  cardEffects,
+  fullyRead,
+  type CardEffects,
+  type EffectRecord,
+  type SentenceEffects,
+} from '../src/labeller/effects.ts';
+import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
+import type { EffectObject } from '../src/labeller/phrases.ts';
+import { ruleText } from '../src/theme-rules.ts';
+import { EFFECTS_CARD, effectsCard } from './effects-cards.ts';
+
+const NEEDS = cardNeeds as unknown as CardNeedsConfig;
+const GRAMMAR = compileGrammar(labeller as unknown as LabellerConfig, NEEDS);
+
+function obj(o: EffectObject): string {
+  let s = `${o.kind}/${o.select}/${o.whose}`;
+  if (o.upTo) s += '/up-to';
+  if (o.count) s += `/n=${o.count.value ?? 'text'}`;
+  return s;
+}
+
+/** One record in a line: the fields a reader of the card would check first. */
+function summary(r: EffectRecord): string {
+  const out = [r.verb];
+  if (r.object) out.push(`o=${obj(r.object)}`);
+  if (r.other) out.push(`other=${obj(r.other)}`);
+  if (r.source) out.push(`src=${r.source.kind}/${r.source.select}`);
+  if (r.who) out.push(`who=${r.who}`);
+  if (r.amount)
+    out.push(`n=${r.amount.value ?? (r.amount.each ? 'each' : r.amount.text ? 'text' : '?')}`);
+  if (r.stats) out.push(`stats=${r.stats}`);
+  if (r.keywords) out.push(`kw=${r.keywords.join(',')}`);
+  if (r.counter) out.push(`c=${r.counter}`);
+  if (r.token) {
+    const t = r.token;
+    const pt = t.power !== undefined ? `${t.power}/${t.toughness} ` : '';
+    out.push(`tok=${t.count.value ?? 'text'}x${pt}${t.subtypes.join(' ')}`);
+  }
+  if (r.mana) out.push(`m=${r.mana.any ? 'any' : (r.mana.symbols ?? []).join('')}`);
+  if (r.to) out.push(`to=${r.to}`);
+  if (r.from) out.push(`from=${r.from}`);
+  if (r.duration) out.push(`dur=${r.duration.kind}`);
+  if (r.optional) out.push('opt');
+  if (r.detail) out.push(`d=${r.detail}`);
+  if (r.tapped) out.push('tapped');
+  if (r.granted) out.push(`granted=${r.granted.length}`);
+  return out.join(' ');
+}
+
+function sentence(s: SentenceEffects): string {
+  if (s.unread !== undefined) return 'UNREAD';
+  return [...s.effects.map(summary), ...(s.notes ?? []).map((n) => `note:${n.kind}`)].join(' + ');
+}
+
+function read(name: string): CardEffects {
+  return cardEffects(effectsCard(name), GRAMMAR);
+}
+
+function sentences(name: string): string[] {
+  return read(name).abilities.flatMap((a) => a.sentences.map(sentence));
+}
+
+// Written from each card's text before the reader was run on it. A line per
+// effect sentence, in order; records in a sentence joined by " + ".
+const EXPECTED: Record<string, string[]> = {
+  'Lightning Bolt': ['damage o=any/target/any src=self/self n=3'],
+  'Beast Within': [
+    'destroy o=permanent/target/any',
+    'create-token who=controller n=1 tok=1x3/3 Beast',
+  ],
+  'Swords to Plowshares': ['exile o=creature/target/any', 'gain-life who=controller n=text'],
+  'Blasphemous Act': [
+    'cost-change o=self/self/yours n=each m={1} dur=while d=less',
+    'damage o=creature/each/any src=self/self n=13',
+  ],
+  Snap: ['bounce o=creature/target/any to=hand', 'untap o=land/chosen/any/up-to/n=2'],
+  Brainstorm: ['draw who=you n=3 + tuck o=card-in-hand/chosen/yours/n=2 to=library-top'],
+  Counterspell: ['counter o=spell/target/any'],
+  'Phyrexian Arena': ['draw who=you n=1 + lose-life who=you n=1'],
+  'Faithless Looting': ['draw who=you n=2 + discard who=you n=2'],
+  "Stitcher's Supplier": ['mill who=you n=3'],
+  'Evolving Wilds': [
+    'search o=card-in-library/chosen/yours who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + shuffle who=you',
+  ],
+  Cultivate: [
+    'search o=card-in-library/chosen/yours/up-to/n=2 who=you + reveal o=card-in-library/referenced/yours who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + put-into-hand o=card-in-library/referenced/yours to=hand + shuffle who=you',
+  ],
+  Ponder: [
+    'look o=card-in-library/each/yours/n=3 who=you + arrange who=you',
+    'shuffle who=you opt',
+    'draw who=you n=1',
+  ],
+  'Vampiric Tutor': [
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours + shuffle',
+    'lose-life who=you n=2',
+  ],
+  'Return of the Wildspeaker': [
+    'draw who=you n=text',
+    'pump o=creature/each/yours stats=+3/+3 dur=end-of-turn',
+  ],
+  'Massacre Wurm': [
+    'shrink o=creature/each/opponent stats=-2/-2 dur=end-of-turn',
+    'lose-life who=that-player n=2',
+  ],
+  'Psychosis Crawler': [
+    'set-stats o=self/self/yours n=text dur=while',
+    'lose-life who=each-opponent n=1',
+  ],
+  'Lightning Greaves': ['grant-keyword o=creature/attached/any kw=haste,shroud dur=while'],
+  'Cryptolith Rite': ['grant-ability o=creature/each/yours dur=while granted=1'],
+  'Archetype of Imagination': [
+    'grant-keyword o=creature/each/yours kw=flying dur=while',
+    'lose-abilities o=creature/each/opponent kw=flying dur=while',
+  ],
+  'Zulaport Cutthroat': ['lose-life who=each-opponent n=1 + gain-life who=you n=1'],
+  'Feed the Swarm': ['destroy o=permanent/target/opponent', 'lose-life who=you n=text'],
+  'Sol Ring': ['add-mana who=you m={C}{C}'],
+  'Command Tower': ['add-mana who=you n=1 m=any'],
+  "Conjurer's Closet": [
+    'exile o=creature/target/yours opt + put-onto-battlefield o=creature/referenced/yours to=battlefield opt',
+  ],
+  Entomb: [
+    'search o=card-in-library/chosen/yours who=you + put-into-graveyard o=card-in-library/referenced/yours who=you to=graveyard + shuffle who=you',
+  ],
+  Explore: ['extra-land-drop who=you n=1 opt', 'draw who=you n=1'],
+  'Walking Ballista': [
+    'put-counters o=self/self/yours n=X c=+1/+1 d=as-enters',
+    'put-counters o=self/self/yours who=you n=1 c=+1/+1',
+    'damage o=any/target/any src=self/self n=1',
+  ],
+  'Heartless Act': [
+    'destroy o=creature/target/any',
+    'remove-counters o=creature/target/any who=you n=3 c=any',
+  ],
+  'Evolution Sage': ['proliferate who=you'],
+  'Eternal Witness': ['return-from-graveyard o=card-in-graveyard/target/yours to=hand opt'],
+  Reanimate: [
+    'return-from-graveyard o=card-in-graveyard/target/any who=you to=battlefield',
+    'lose-life who=you n=text',
+  ],
+  Dispatch: ['tap o=creature/target/any', 'exile o=creature/referenced/any'],
+  'Seedborn Muse': ['untap o=permanent/each/yours d=each-untap-step'],
+  'Basalt Monolith': [
+    'freeze o=self/self/yours',
+    'add-mana who=you m={C}{C}{C}',
+    'untap o=self/self/yours',
+  ],
+  'Watery Grave': ['pay who=you n=2 opt d=life', 'enters-tapped o=self/self/yours'],
+  'Jeering Homunculus': ['goad o=creature/target/any opt'],
+  'Fleshbag Marauder': ['force-sacrifice o=creature/chosen/any who=each-player'],
+  'Springbloom Druid': [
+    'sacrifice o=land/chosen/any who=you opt',
+    'search o=card-in-library/chosen/yours/up-to/n=2 who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + shuffle who=you',
+  ],
+  'Humble Defector': [
+    'draw who=you n=2',
+    'gain-control o=self/self/yours who=target-opponent dur=lasting',
+    'note:your-turn',
+  ],
+  'Dualcaster Mage': ['copy o=spell/target/any', 'note:new-targets'],
+  'Ulvenwald Tracker': ['fight o=creature/target/yours other=creature/target/any'],
+  Preordain: ['scry who=you n=2 + draw who=you n=1'],
+  Consider: ['surveil who=you n=1', 'draw who=you n=1'],
+  "Rogue's Passage": [
+    'add-mana who=you m={C}',
+    'restrict o=creature/target/any dur=end-of-turn d=be-blocked',
+  ],
+  'Foundry Inspector': ['cost-change o=spell/each/yours m={1} dur=while d=less'],
+  'Ghostly Prison': ['tax o=creature/each/any dur=while d=attack'],
+  Fog: ['prevent-damage dur=end-of-turn d=combat'],
+  'Heroic Intervention': [
+    'protect o=permanent/each/yours kw=hexproof,indestructible dur=end-of-turn',
+  ],
+  'Golgari Charm': [
+    'shrink o=creature/each/any stats=-1/-1 dur=end-of-turn',
+    'destroy o=enchantment/target/any',
+    'regenerate o=creature/each/yours',
+  ],
+  'Time Warp': ['extra-turn who=target-player'],
+  'Relentless Assault': ['untap o=creature/each/any', 'extra-combat'],
+  'Laboratory Maniac': ['win-game who=you'],
+  'Pact of Negation': [
+    'counter o=spell/target/any',
+    'pay who=you m={3}{U}{U} d=mana',
+    'lose-game who=you',
+  ],
+  'Ulvenwald Oddity // Ulvenwald Behemoth': [
+    'transform o=self/self/yours',
+    'pump o=creature/each/yours stats=+1/+1 dur=while + grant-keyword o=creature/each/yours kw=trample,haste dur=while',
+  ],
+  'Mithril Coat': [
+    'attach o=self/self/yours other=creature/target/yours',
+    'protect o=creature/attached/any kw=indestructible dur=while',
+  ],
+  'Fierce Guardianship': ['cast-free o=self/self/yours who=you opt', 'counter o=spell/target/any'],
+  'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you opt'],
+  'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while'],
+  'Patchwork Banner': [
+    'choose who=you',
+    'pump o=creature/each/yours stats=+1/+1 dur=while',
+    'add-mana who=you n=1 m=any',
+  ],
+  'Ballot Broker': ['vote who=you opt d=additional'],
+  "Ixalli's Diviner": ['explore o=self/self/yours'],
+  'Dungeon Map': ['add-mana who=you m={C}', 'venture who=you', 'note:sorcery-speed'],
+  'Palace Jailer': ['monarch who=you', 'exile o=creature/target/opponent dur=while'],
+  'Soul Summons': ['manifest o=card-in-library/each/yours who=you'],
+  Eyetwitch: ['learn who=you'],
+  'The Gold Saucer': [
+    'add-mana who=you m={C}',
+    'random who=you d=coin',
+    'create-token who=you n=1 tok=1xTreasure',
+    'draw who=you n=1',
+  ],
+  'Stonehorn Dignitary': ['skip who=target-opponent'],
+  'Relentless Advance': ['amass who=you n=3'],
+  'Kalonian Hydra': [
+    'put-counters o=self/self/yours n=4 c=+1/+1 d=as-enters',
+    'double o=creature/each/yours',
+  ],
+  'Bolt Bend': [
+    'cost-change o=self/self/yours m={3} dur=while d=less',
+    'redirect o=object/target/any who=you d=change-target',
+  ],
+  'Into the Night': [
+    'become-day-night',
+    'discard o=card-in-hand/chosen/yours/up-to who=you + draw who=you d=plus-one',
+  ],
+  'Red Room Recruit': ['connive o=self/self/yours'],
+  'Snuff Out': [
+    'alternative-cost opt',
+    'destroy o=creature/target/any',
+    'restrict o=creature/referenced/any dur=lasting d=be-regenerated',
+  ],
+  'Jin-Gitaxias, Core Augur': ['draw who=you n=7', 'change-rule n=7 d=hand-size'],
+  'Magister Sphinx': ['set-life n=10'],
+  'Claim the Precious': ['destroy o=creature/target/any', 'ring-tempts'],
+  'Ob Nixilis Reignited': [
+    'draw who=you n=1 + lose-life who=you n=1',
+    'destroy o=creature/target/any',
+    'emblem who=target-opponent granted=1',
+  ],
+  'Toxic Deluge': ['shrink o=creature/each/any stats=-X/-X dur=end-of-turn'],
+  'Khalni Ambush // Khalni Territory': [
+    'fight o=creature/target/yours other=creature/target/opponent',
+    'enters-tapped o=self/self/yours',
+    'add-mana who=you m={G}',
+  ],
+  'Elite Interceptor // Rejoinder': [
+    'prepare o=self/self/yours',
+    'tap o=creature/target/any opt d=tap-or-untap',
+    'draw who=you n=1',
+  ],
+  'Bonecrusher Giant // Stomp': [
+    'damage o=player/referenced/any src=self/self n=2',
+    'restrict dur=end-of-turn d=prevent',
+    'damage o=any/target/any src=self/self n=2',
+  ],
+  'Summon: G.F. Ifrit': ['discard who=you n=1 opt', 'draw who=you n=1', 'add-mana who=you m={R}'],
+  'Null Champion': ['regenerate o=self/self/yours'],
+  'Pinnacle Kill-Ship': [
+    'damage o=creature/target/any/up-to src=self/self n=10',
+    'grant-keyword o=self/self/yours kw=flying dur=while',
+  ],
+  Windfall: ['discard o=card-in-hand/each/any who=each-player + draw who=each-player n=text'],
+  'Altar of Mogis': ['UNREAD', 'UNREAD', 'UNREAD'],
+  'Pithing Needle': ['choose who=you', 'UNREAD'],
+  'Sleight of Mind': ['UNREAD'],
+  'Arcane Adaptation': ['choose who=you', 'become-type o=creature/each/yours dur=while', 'UNREAD'],
+  'Swan Song': ['counter o=spell/target/any', 'create-token who=controller n=1 tok=1x2/2 Bird'],
+  'Raise the Alarm': ['create-token who=you n=2 tok=2x1/1 Soldier'],
+  Ultima: ['destroy o=permanent/each/any', 'end-turn who=you'],
+  'Fact or Fiction': [
+    'reveal o=card-in-library/each/yours/n=5 who=you',
+    'choose o=card-in-library/referenced/yours who=opponent d=piles',
+    'put-into-hand o=card/chosen/any who=you to=hand + put-into-graveyard to=graveyard',
+  ],
+  'Prize Wall': [
+    'put-counters who=you n=1 c=ticket',
+    'sticker o=permanent/chosen/yours who=you opt',
+    'note:sorcery-speed',
+  ],
+};
+
+// The ability shapes of a few cards, every shape at least once.
+const SHAPES: Record<string, string[]> = {
+  'Lightning Greaves': ['static', 'keyword'],
+  'Sol Ring': ['activated'],
+  'Phyrexian Arena': ['triggered'],
+  Counterspell: ['spell'],
+  'Golgari Charm': ['modal', 'mode', 'mode', 'mode'],
+  'Summon: G.F. Ifrit': ['chapter', 'chapter'],
+  'Toxic Deluge': ['additionalCost', 'spell'],
+  'Khalni Ambush // Khalni Territory': ['spell', 'static', 'activated'],
+};
+
+describe('effects layer', () => {
+  it('has a fixture for every expectation and an expectation for every fixture', () => {
+    expect(Object.keys(EXPECTED).sort()).toEqual(Object.keys(EFFECTS_CARD).sort());
+    expect(Object.keys(EXPECTED).length).toBeGreaterThanOrEqual(80);
+  });
+
+  for (const [name, want] of Object.entries(EXPECTED))
+    it(`reads ${name}`, () => {
+      expect(sentences(name)).toEqual(want);
+    });
+
+  it('reads the ability shapes', () => {
+    for (const [name, want] of Object.entries(SHAPES))
+      expect(
+        read(name).abilities.map((a) => a.shape),
+        name,
+      ).toEqual(want);
+    const levels = read('Null Champion').abilities.filter((a) => a.level !== undefined);
+    expect(levels.length).toBeGreaterThan(0);
+    const station = read('Pinnacle Kill-Ship').abilities.find((a) => a.station !== undefined);
+    expect(station?.station).toBe(7);
+    expect(station?.sentences.map(sentence)).toEqual([
+      'grant-keyword o=self/self/yours kw=flying dur=while',
+    ]);
+  });
+
+  it('reads both faces of two-faced cards', () => {
+    const faces = read('Khalni Ambush // Khalni Territory').abilities.map((a) => a.face);
+    expect(faces).toEqual([0, 1, 1]);
+    const back = read('Ulvenwald Oddity // Ulvenwald Behemoth').abilities.filter(
+      (a) => a.face === 1,
+    );
+    expect(back.some((a) => a.sentences.length > 0)).toBe(true);
+  });
+
+  it('reads a granted quote as an ability of its own', () => {
+    const r = read('Cryptolith Rite').abilities[0]!.sentences[0]!.effects[0]!;
+    const ga = r.granted![0]!;
+    expect(ga.shape).toBe('activated');
+    expect(ga.cost?.text).toBe('{T}');
+    expect(ga.sentences.map(sentence)).toEqual(['add-mana who=you n=1 m=any']);
+    const emblem = read('Ob Nixilis Reignited').abilities[2]!.sentences[0]!.effects[0]!;
+    expect(emblem.granted![0]!.shape).toBe('triggered');
+    expect(emblem.granted![0]!.sentences.map(sentence)).toEqual(['lose-life who=you n=2']);
+  });
+
+  it('points every record, sentence, and ability at its printed text', () => {
+    for (const card of Object.values(EFFECTS_CARD)) {
+      const text = ruleText(card);
+      const e = cardEffects(card, GRAMMAR);
+      expect(e.text).toBe(text);
+      const check = (s: { text: string; start: number; end: number }) =>
+        expect(text.slice(s.start, s.end), card.name).toBe(s.text);
+      for (const a of e.abilities) {
+        check(a);
+        for (const s of a.sentences) {
+          check(s);
+          for (const r of s.effects) {
+            check(r);
+            expect(r.start).toBeGreaterThanOrEqual(s.start);
+            expect(r.end).toBeLessThanOrEqual(s.end);
+            for (const x of [...(r.conditions ?? []), ...(r.riders ?? [])]) check(x);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps rider and condition words out of the effect they qualify', () => {
+    const s = read('Palace Jailer').abilities[1]!.sentences[0]!;
+    const r = s.effects[0]!;
+    expect(r.conditions?.map((x) => x.text)).toEqual(['an opponent becomes the monarch']);
+    const l = read('Laboratory Maniac').abilities[0]!.sentences[0]!.effects[0]!;
+    expect(l.conditions?.[0]?.text).toBe(
+      'you would draw a card while your library has no cards in it',
+    );
+  });
+
+  it('marks a card fully read only when every sentence is read', () => {
+    expect(fullyRead(read('Lightning Bolt'))).toBe(true);
+    expect(fullyRead(read('Pithing Needle'))).toBe(false);
+    expect(read('Sleight of Mind').abilities[0]!.sentences[0]!.unread).toBe(
+      'Change the text of target spell or permanent by replacing all instances of N color word with another.',
+    );
+  });
+
+  it('is deterministic', () => {
+    const fresh = compileGrammar(
+      JSON.parse(JSON.stringify(labeller)) as LabellerConfig,
+      JSON.parse(JSON.stringify(cardNeeds)) as CardNeedsConfig,
+    );
+    for (const card of Object.values(EFFECTS_CARD))
+      expect(JSON.stringify(cardEffects({ ...card }, fresh))).toBe(
+        JSON.stringify(cardEffects(card, GRAMMAR)),
+      );
+  });
+});
+
+describe('labeller grammar', () => {
+  it('validates config/labeller.json', () => {
+    expect(checkLabeller(labeller, NEEDS)).toEqual([]);
+  });
+
+  it('reports a broken grammar', () => {
+    const broken = JSON.parse(JSON.stringify(labeller)) as LabellerConfig;
+    broken.templates.push({ verb: 'no-such-verb', re: 'frobnicate {object}' });
+    broken.templates.push({ verb: 'draw', re: 'draw {amount}|draws {amount} cards' });
+    broken.templates.push({ verb: 'draw', re: '{object}{amount}' });
+    const problems = checkLabeller(broken, NEEDS);
+    expect(problems.some((p) => p.includes('no-such-verb'))).toBe(true);
+    expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
+    expect(problems.some((p) => p.includes('need words between'))).toBe(true);
+    expect(checkLabeller({ version: 1 })).not.toEqual([]);
+  });
+});

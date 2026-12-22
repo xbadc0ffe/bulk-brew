@@ -29,6 +29,16 @@ export * from './learned.ts';
 export * from './plan.ts';
 export * from './theme-rules.ts';
 export * from './labeller/structure.ts';
+export {
+  checkLabeller,
+  compileGrammar,
+  type Grammar,
+  type LabellerConfig,
+  type Select,
+  type Whose,
+} from './labeller/grammar.ts';
+export type { Amount, EffectObject, ManaSpec, TokenSpec } from './labeller/phrases.ts';
+export * from './labeller/effects.ts';
 export * from './card-needs.ts';
 export * from './deck-credits.ts';
 export * from './deck-themes.ts';

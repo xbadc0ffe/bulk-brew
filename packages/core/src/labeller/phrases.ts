@@ -1,0 +1,785 @@
+// The phrases inside an effect: the objects it acts on, players, amounts,
+// tokens, mana, keywords, and counters. Each reader takes the whole phrase and
+// either reads every word of it or returns undefined: nothing is skipped. The
+// words come from the grammar (config/labeller.json and the card needs
+// subtypes). Pure: no DOM, Node, or network.
+
+import type { CompiledWord, DeterminerEntry, Grammar, Select, Whose } from './grammar.ts';
+import { splitTop } from './text.ts';
+
+// ---------------------------------------------------------------- the model
+
+/** How much: a number, X, a count of objects, or words kept as text. */
+export interface Amount {
+  value?: number | 'X';
+  /** "For each artifact you control": what is counted. */
+  each?: EffectObject;
+  /** A quantity kept as text ("that many", "equal to its power", what X is). */
+  text?: string;
+}
+
+/** What an effect acts on. */
+export interface EffectObject {
+  /**
+   * creature, artifact, enchantment, land, planeswalker, battle, permanent
+   * (several types or none), player, spell, ability, source, any (any target),
+   * card-in-graveyard, card-in-hand, card-in-library, card-in-exile, card
+   * (zone not said), self (the card itself), or object (a pronoun: "it").
+   */
+  kind: string;
+  /** The card types it may be, when the phrase names several or heads a card, spell, or permanent. */
+  types?: string[];
+  whose: Whose;
+  select: Select;
+  /** For a player: who it is ("each-opponent", "controller"). */
+  who?: string;
+  /** "Two target creatures": how many. */
+  count?: Amount;
+  upTo?: true;
+  /** Color, type, stat, state, and keyword limits ("color:R", "power<=2", "attacking", "another"). */
+  limits: string[];
+  /** The words read, normalized. */
+  text: string;
+}
+
+export interface TokenSpec {
+  count: Amount;
+  power?: string;
+  toughness?: string;
+  /** Color letters; "C" for colorless. */
+  colors?: string[];
+  types: string[];
+  subtypes: string[];
+  supertypes?: string[];
+  keywords?: string[];
+  name?: string;
+  tapped?: true;
+  attacking?: true;
+  copyOf?: EffectObject;
+  /** "Except it's ...": how a copy differs, as text. */
+  except?: string;
+  text: string;
+}
+
+export interface ManaSpec {
+  /** Plain symbols, or the alternatives of a choice ("{R} or {G}" is two). */
+  symbols?: string[];
+  /** Any color, or any combination. */
+  any?: true;
+  text: string;
+}
+
+// ---------------------------------------------------------------- helpers
+
+/** The longest entry matching at `pos`. */
+function longest<T>(
+  list: CompiledWord<T>[],
+  s: string,
+  pos: number,
+): { e: T; m: RegExpExecArray } | undefined {
+  let best: { e: T; m: RegExpExecArray } | undefined;
+  for (const w of list) {
+    w.re.lastIndex = pos;
+    const m = w.re.exec(s);
+    if (m && (!best || m[0].length > best.m[0].length)) best = { e: w.e, m };
+  }
+  return best;
+}
+
+/** The first entry matching the whole text. */
+function whole<T>(list: CompiledWord<T>[], s: string): { e: T; m: RegExpExecArray } | undefined {
+  for (const w of list) {
+    w.re.lastIndex = 0;
+    const m = w.re.exec(s);
+    if (m && m[0].length === s.length) return { e: w.e, m };
+  }
+  return undefined;
+}
+
+export function numberOf(word: string, g: Grammar): number | 'X' | undefined {
+  const w = word.toLowerCase();
+  if (/^\d+$/.test(w)) return Number(w);
+  if (w === 'x') return 'X';
+  return g.numbers.get(w);
+}
+
+/** A limit with "{n}", "{kw}", "{color}", "{type}", "{counter}", "{name}" filled from the match. */
+function fill(limit: string, m: RegExpExecArray, g: Grammar): string {
+  const gr = m.groups ?? {};
+  return (
+    limit
+      .replace('{n}', () => String(gr.n !== undefined ? (numberOf(gr.n, g) ?? gr.n) : ''))
+      .replace('{kw}', (gr.kw ?? '').toLowerCase())
+      .replace('{color}', g.colors.get((gr.color ?? '').toLowerCase()) ?? gr.color ?? '')
+      .replace('{type}', (gr.type ?? '').toLowerCase())
+      .replace('{counter}', gr.counter ?? '')
+      .replace('{name}', gr.name ?? '')
+      .replace('{text}', gr.text ?? '')
+      // "with flying or reach": each keyword, as alternatives.
+      .replace(
+        '{kws}',
+        (gr.text ?? '')
+          .toLowerCase()
+          .split(/ or | and |, /)
+          .join('|'),
+      )
+  );
+}
+
+// ---------------------------------------------------------------- amounts
+
+export function parseAmount(t: string, g: Grammar): Amount | undefined {
+  const n = numberOf(t, g);
+  if (n !== undefined) return { value: n };
+  if (g.amounts.test(t)) return { text: t };
+  return undefined;
+}
+
+export function parseStats(t: string): string | undefined {
+  return /^[+-](?:\d+|X|\*)\/[+-](?:\d+|X|\*)$/.test(t) ? t : undefined;
+}
+
+// ---------------------------------------------------------------- players
+
+export interface PlayerReading {
+  who: string;
+  whose: Whose;
+  select: Select;
+}
+
+export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
+  const p = whole(g.players, t);
+  if (p) return { who: p.e.who, whose: p.e.whose, select: p.e.select };
+  // "Target creature's owner", "the controller of target spell".
+  const m =
+    /^(?<of>.+?)(?:'s|s') (?<who>owner|controller)s?$/.exec(t) ??
+    /^the (?<who>owner|controller)s? of (?<of>.+)$/i.exec(t);
+  if (!m) return undefined;
+  const o = parseObject(m.groups!.of!, g);
+  if (!o || o.kind === 'player') return undefined;
+  return { who: m.groups!.who!, whose: 'any', select: o.select };
+}
+
+// ---------------------------------------------------------------- objects
+
+interface Word {
+  cls: 'color' | 'type' | 'super' | 'sub' | 'group' | 'noun' | 'adj';
+  value: string;
+  neg: boolean;
+  len: number;
+  /** The separator before it: "or", "and", ",", or "" for none. */
+  sep: string;
+  limit?: string;
+  kind?: string;
+  whose?: Whose;
+}
+
+const subtypeReCache = new WeakMap<Grammar, RegExp>();
+function subtypeRe(g: Grammar): RegExp {
+  let re = subtypeReCache.get(g);
+  if (!re) {
+    const words = [...g.subtypes.keys()].sort((a, b) => b.length - a.length);
+    re = new RegExp(
+      `(?:${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w'-])`,
+      'y',
+    );
+    subtypeReCache.set(g, re);
+  }
+  return re;
+}
+
+/** One word before an object's noun, at `pos`. */
+function wordAt(s: string, pos: number, g: Grammar): Omit<Word, 'sep'> | undefined {
+  const rest = s.slice(pos);
+  const neg = /^non-?/i.exec(rest);
+  const at = neg ? pos + neg[0].length : pos;
+  const w = /^[a-z]+/i.exec(s.slice(at))?.[0] ?? '';
+  const lower = w.toLowerCase();
+  const end = (n: number) => at + n - pos;
+  if (w) {
+    if (g.colors.has(lower) || lower === 'colorless')
+      return { cls: 'color', value: g.colors.get(lower) ?? 'C', neg: !!neg, len: end(w.length) };
+    if (g.cardTypes.has(lower))
+      return { cls: 'type', value: g.cardTypes.get(lower)!, neg: !!neg, len: end(w.length) };
+    if (g.supertypes.has(lower))
+      return { cls: 'super', value: lower, neg: !!neg, len: end(w.length) };
+    const grp = /^(\w+?)s?$/.exec(lower)?.[1];
+    if (grp && g.groups.has(grp))
+      return { cls: 'group', value: grp, neg: !!neg, len: end(w.length) };
+  }
+  const sub = subtypeRe(g);
+  sub.lastIndex = at;
+  const m = sub.exec(s);
+  if (m)
+    return { cls: 'sub', value: g.subtypes.get(m[0])!.subtype, neg: !!neg, len: end(m[0].length) };
+  // "nontoken" and the like: a whole word, not "non-" before a type.
+  const noun = longest(g.nouns, s, pos);
+  if (noun)
+    return {
+      cls: 'noun',
+      value: noun.m[0].toLowerCase(),
+      kind: noun.e.kind,
+      neg: false,
+      len: noun.m[0].length,
+      ...(noun.e.whose ? { whose: noun.e.whose } : {}),
+      ...(noun.e.limit ? { limit: noun.e.limit } : {}),
+    };
+  const adj = longest(g.adjectives, s, pos);
+  if (adj)
+    return {
+      cls: 'adj',
+      value: adj.m[0],
+      neg: false,
+      len: adj.m[0].length,
+      ...(adj.e.limit ? { limit: fill(adj.e.limit, adj.m, g) } : {}),
+    };
+  return undefined;
+}
+
+const SEP = /^(?:, or |, and\/or |, and | and\/or | or | and |, )/;
+const HEADS = new Set(['type', 'sub', 'group', 'noun']);
+
+/** One object phrase: a reference, a player, or determiner, words, noun, and qualifiers. */
+export function parseObject(t: string, g: Grammar, zone?: string): EffectObject | undefined {
+  if (!t || t !== t.trim()) return undefined;
+  const ref = reference(t, g);
+  if (ref) return ref;
+  const p = parsePlayer(t, g);
+  if (p)
+    return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
+  return quantified(t, g, zone);
+}
+
+/** The qualifiers from `pos` to the end, or undefined when one is not known. */
+function qualifiers(
+  t: string,
+  pos: number,
+  g: Grammar,
+): { limits: string[]; whose?: Whose; zone?: string } | undefined {
+  const out: { limits: string[]; whose?: Whose; zone?: string } = { limits: [] };
+  while (pos < t.length) {
+    if (t[pos] !== ' ') return undefined;
+    const q = longest(g.qualifiers, t, pos + 1);
+    if (!q) return undefined;
+    if (q.e.limit) out.limits.push(fill(q.e.limit, q.m, g));
+    if (q.e.whose) out.whose = q.e.whose;
+    if (q.e.zone) out.zone = q.e.zone;
+    pos += 1 + q.m[0].length;
+  }
+  return out;
+}
+
+/** A reference ("it", "~", "enchanted creature") and any qualifiers after it ("~ from your graveyard"). */
+function reference(t: string, g: Grammar): EffectObject | undefined {
+  for (const w of g.references) {
+    w.re.lastIndex = 0;
+    const m = w.re.exec(t);
+    if (!m) continue;
+    const q = qualifiers(t, m[0].length, g);
+    if (!q) continue;
+    const e = w.e;
+    const n = m.groups?.n !== undefined ? numberOf(m.groups.n, g) : undefined;
+    // A card named by itself or a pronoun, in a zone, is a card in that zone.
+    const kind =
+      q.zone && (e.kind === 'self' || e.kind === 'object' || e.kind === 'card')
+        ? `card-in-${q.zone}`
+        : e.kind;
+    const limits = [...(e.limit ? [fill(e.limit, m, g)] : []), ...q.limits];
+    return {
+      kind,
+      whose: q.whose ?? e.whose ?? 'any',
+      select: e.select,
+      ...(n !== undefined && n !== 1 ? { count: { value: n } } : {}),
+      limits: [...new Set(limits)],
+      text: t,
+    };
+  }
+  return undefined;
+}
+
+function quantified(t: string, g: Grammar, zone: string | undefined): EffectObject | undefined {
+  let pos = 0;
+  const limits: string[] = [];
+  let select: Select = 'each';
+  let upTo = false;
+  let count: Amount | undefined;
+  const det: { e: DeterminerEntry; m: RegExpExecArray } | undefined = longest(g.determiners, t, 0);
+  if (det && t[det.m[0].length] === ' ') {
+    select = det.e.select;
+    if (det.e.upTo) upTo = true;
+    if (det.e.limit) limits.push(det.e.limit);
+    const n = det.m.groups?.n;
+    if (n !== undefined) {
+      const v = numberOf(n, g);
+      if (v !== undefined && v !== 1) count = { value: v };
+    }
+    pos = det.m[0].length + 1;
+  }
+  // The words before the qualifiers; a card type or noun ends them unless a type or noun follows.
+  const ws: Word[] = [];
+  let sep = '';
+  for (;;) {
+    const w = wordAt(t, pos, g);
+    if (!w) break;
+    const prev = ws[ws.length - 1];
+    if (prev && HEADS.has(prev.cls) && !HEADS.has(w.cls) && sep === '') break;
+    if (prev?.cls === 'noun' && sep === '') break;
+    ws.push({ ...w, sep });
+    pos += w.len;
+    const sm = SEP.exec(t.slice(pos));
+    if (sm && wordAt(t, pos + sm[0].length, g)) {
+      sep = sm[0].includes('or') ? 'or' : sm[0].includes('and') ? 'and' : ',';
+      pos += sm[0].length;
+      continue;
+    }
+    if (t[pos] === ' ') {
+      const next = wordAt(t, pos + 1, g);
+      const last = ws[ws.length - 1]!;
+      if (next && (!HEADS.has(last.cls) || HEADS.has(next.cls)) && last.cls !== 'noun') {
+        sep = '';
+        pos += 1;
+        continue;
+      }
+    }
+    break;
+  }
+  if (!ws.length) return undefined;
+  // The qualifiers after the noun.
+  const q = qualifiers(t, pos, g);
+  if (!q) return undefined;
+  limits.push(...q.limits);
+  return assemble(t, ws, { select, upTo, count, limits, whose: q.whose, zone: q.zone ?? zone }, g);
+}
+
+function assemble(
+  t: string,
+  ws: Word[],
+  o: {
+    select: Select;
+    upTo: boolean;
+    count?: Amount | undefined;
+    limits: string[];
+    whose?: Whose | undefined;
+    zone?: string | undefined;
+  },
+  g: Grammar,
+): EffectObject | undefined {
+  const limits = [...o.limits];
+  let whose = o.whose;
+  // Colors: joined by "or" any of them, by "and" all of them.
+  const colors = ws.filter((w) => w.cls === 'color' && !w.neg);
+  if (colors.length) {
+    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
+    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
+  }
+  // Each separator starts an alternative: "red creature or red planeswalker" is two.
+  const segOf = new Map<Word, number>();
+  ws.forEach((w, i) =>
+    segOf.set(w, (i ? segOf.get(ws[i - 1]!)! : 0) + (i && w.sep !== '' ? 1 : 0)),
+  );
+  for (const w of ws) {
+    if (w.neg) {
+      const k =
+        w.cls === 'color'
+          ? 'color'
+          : w.cls === 'super'
+            ? 'supertype'
+            : w.cls === 'type'
+              ? 'type'
+              : 'subtype';
+      limits.push(`not-${k}:${w.value}`);
+    } else if (w.cls === 'super') limits.push(`supertype:${w.value}`);
+    else if (w.cls === 'adj' && w.limit) limits.push(w.limit);
+  }
+  // The noun phrase: alternatives split by separators; a trailing noun is the category of all.
+  const heads = ws.filter((w) => HEADS.has(w.cls) && !w.neg);
+  if (!heads.length) return undefined;
+  let category: Word | undefined;
+  const lastHead = heads[heads.length - 1]!;
+  if (lastHead.cls === 'noun' && heads.length > 1 && lastHead.sep === '') category = heads.pop();
+  else if (lastHead.cls === 'noun' && heads.length === 1 && lastHead.kind !== 'player')
+    category = heads.pop();
+  const alts: Word[][] = [];
+  for (const h of heads) {
+    const prev = alts[alts.length - 1];
+    if (!prev || segOf.get(h) !== segOf.get(prev[0]!)) alts.push([h]);
+    else prev.push(h);
+  }
+  const typeOf = (w: Word): string => {
+    if (w.cls === 'type') return w.value;
+    if (w.cls === 'sub') return g.subtypes.get(w.value)!.type;
+    if (w.cls === 'group') return 'creature';
+    return w.kind ?? 'permanent';
+  };
+  const subs: string[] = [];
+  const altTypes: string[] = [];
+  for (const alt of alts) {
+    const head = alt[alt.length - 1]!;
+    altTypes.push(typeOf(head));
+    for (const w of alt) {
+      if (w.cls === 'sub') subs.push(w.value);
+      if (w.cls === 'group') subs.push(...(g.groups.get(w.value) ?? []));
+      if (w !== head && w.cls === 'type' && alts.length === 1) limits.push(`type:${w.value}`);
+      if (w.whose) whose = w.whose;
+      if (w.cls === 'noun' && w.limit) limits.push(w.limit);
+    }
+  }
+  if (subs.length) limits.push(`subtype:${[...new Set(subs)].join('|')}`);
+  const types = [...new Set(altTypes)];
+  let kind: string;
+  let typeList: string[] | undefined;
+  if (category) {
+    if (category.whose) whose = category.whose;
+    if (category.limit) limits.push(category.limit);
+    const ck = category.kind ?? 'permanent';
+    const cardTypes = types.filter((x) => x !== 'spell');
+    if (ck === 'card') kind = o.zone ? `card-in-${o.zone}` : 'card';
+    else if (ck === 'token') {
+      limits.push('token');
+      kind = cardTypes.length === 1 ? cardTypes[0]! : 'permanent';
+    } else kind = ck;
+    if (cardTypes.length && !(ck === 'token' && cardTypes.length === 1)) typeList = cardTypes;
+  } else {
+    const spells = types.every((x) => x === 'instant' || x === 'sorcery');
+    const stack = types.every((x) => ['spell', 'ability', 'instant', 'sorcery'].includes(x));
+    if (types.length === 1 && !spells) kind = types[0]!;
+    else if (spells) {
+      kind = 'spell';
+      typeList = types;
+    } else if (stack) {
+      // "target spell or ability": an object on the stack.
+      kind = types.includes('ability') ? 'object' : 'spell';
+      typeList = types;
+    } else if (types.includes('player')) {
+      kind = 'any';
+      typeList = types;
+    } else {
+      kind = 'permanent';
+      typeList = types;
+    }
+  }
+  if (kind === 'spell' && typeList?.length === 0) typeList = undefined;
+  // "lands from your graveyard": a permanent type in a zone is a card there.
+  if (
+    o.zone &&
+    !kind.startsWith('card') &&
+    g.cardTypes.has(kind) &&
+    kind !== 'instant' &&
+    kind !== 'sorcery'
+  ) {
+    typeList = [kind];
+    kind = `card-in-${o.zone}`;
+  }
+  return {
+    kind,
+    ...(typeList && typeList.length ? { types: typeList } : {}),
+    whose: whose ?? 'any',
+    select: o.select,
+    ...(o.count ? { count: o.count } : {}),
+    ...(o.upTo ? { upTo: true as const } : {}),
+    limits: [...new Set(limits)],
+    text: t,
+  };
+}
+
+/** One or more objects joined by "and" or commas ("target creature and each player"). */
+export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject[] | undefined {
+  const one = parseObject(t, g, zone);
+  if (one) return [one];
+  const parts = splitTop(t, ', ').flatMap((p, i, all) => {
+    const q = i === all.length - 1 ? p.replace(/^(?:and|or|and\/or) /, '') : p;
+    return splitTop(q, ' and ').flatMap((x) => splitTop(x, ' and/or '));
+  });
+  if (parts.length < 2) return undefined;
+  const out: EffectObject[] = [];
+  for (const p of parts) {
+    const o = parseObject(p, g, zone);
+    if (!o) return undefined;
+    out.push(o);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- keywords
+
+/** A list of keywords ("flying, first strike, and trample"); each must be a known keyword. */
+export function parseKeywords(t: string, g: Grammar): string[] | undefined {
+  if (g.keyword.test(t)) return [t.toLowerCase()];
+  for (const sep of [', and ', ', or ', ' and ', ' or ', ', ']) {
+    let i = t.indexOf(sep);
+    while (i > 0) {
+      const head = t.slice(0, i);
+      if (g.keyword.test(head)) {
+        const rest = parseKeywords(t.slice(i + sep.length), g);
+        if (rest) return [head.toLowerCase(), ...rest];
+      }
+      i = t.indexOf(sep, i + 1);
+    }
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------- mana
+
+export function parseMana(t: string, g: Grammar): ManaSpec | undefined {
+  if (/^(?:\{[^}]+\})+$/.test(t)) return { symbols: [t], text: t };
+  const alts = t.split(/, or |, | or /);
+  if (alts.length > 1 && alts.every((a) => /^(?:\{[^}]+\})+$/.test(a)))
+    return { symbols: alts, text: t };
+  if (g.mana.some((re) => re.test(t)))
+    return {
+      ...(/\bany (?:one )?(?:color|combination|type)\b/i.test(t) ? { any: true as const } : {}),
+      text: t,
+    };
+  return undefined;
+}
+
+// ---------------------------------------------------------------- counters
+
+export function parseCounter(t: string, g: Grammar): { kind: string; amount: Amount } | undefined {
+  const m = new RegExp(
+    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
+    'i',
+  ).exec(t);
+  if (!m) return undefined;
+  const n = m.groups!.n!;
+  const upTo = /^up to /i.test(n);
+  const v = numberOf(n.replace(/^an additional$/i, 'an').replace(/^up to /i, ''), g);
+  const amount: Amount = v !== undefined ? { value: v } : { text: n };
+  return { kind: m.groups!.kind ?? 'any', amount: upTo ? { ...amount, text: n } : amount };
+}
+
+// ---------------------------------------------------------------- tokens and types
+
+const TOKEN_WORDS =
+  /^(?:(?<tapped>tapped) )?(?:(?<legendary>legendary) )?(?:(?<snow>snow) )?(?:(?<pt>(?:\d+|X|\*)\/(?:\d+|X|\*)) )?(?:(?<colors>colorless|(?:white|blue|black|red|green)(?:(?:, | and |, and )(?:white|blue|black|red|green))*) )?(?<subs>(?:[A-Z][\w'-]*(?: |$))*)(?<types>(?:(?:artifact|enchantment|land|creature|kindred|tribal)s?(?: |$))*)/;
+
+export interface TokenRead {
+  spec: Omit<TokenSpec, 'count' | 'text'>;
+  /** Where the words "with ..." start, after the types, or -1. */
+  rest: string;
+}
+
+/** The words of a token or a type change: "1/1 white Soldier creature", "Treasure", "3/3 Elemental creature with haste". */
+function tokenWords(t: string, g: Grammar, needNoun: 'token' | 'type'): TokenRead | undefined {
+  const m = TOKEN_WORDS.exec(t);
+  if (!m) return undefined;
+  const gr = m.groups!;
+  let rest = t.slice(m[0].length);
+  let subtypes = (gr.subs ?? '').trim().split(' ').filter(Boolean);
+  // "A Wicked Role token": words before the first known subtype are the token's name.
+  let name: string | undefined;
+  const firstKnown = subtypes.findIndex((x) => g.subtypes.has(x));
+  if (firstKnown > 0 && needNoun === 'token') {
+    name = subtypes.slice(0, firstKnown).join(' ');
+    subtypes = subtypes.slice(firstKnown);
+  }
+  // "become artifact creatures": a plural type word names the same type.
+  const types = (gr.types ?? '')
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .map((x) => x.replace(/s$/, ''));
+  if (needNoun === 'token') {
+    const tok = /^tokens?/.exec(rest);
+    if (!tok) return undefined;
+    rest = rest.slice(tok[0].length);
+  } else if (!types.length && !subtypes.length) return undefined;
+  // Subtypes are the card's printed words: each must be a known subtype or a token's own name.
+  for (const s of subtypes) if (!g.subtypes.has(s) && needNoun === 'type') return undefined;
+  const implied = subtypes
+    .map((s) => g.subtypes.get(s)?.type)
+    .filter((x): x is string => !!x && x !== 'spell');
+  const allTypes = [...new Set(types.length ? types : implied)];
+  const [power, toughness] = gr.pt ? gr.pt.split('/') : [];
+  const colors = gr.colors
+    ? gr.colors === 'colorless'
+      ? ['C']
+      : gr.colors.split(/, and |, | and /).map((c) => g.colors.get(c) ?? c)
+    : undefined;
+  const supertypes = [gr.legendary, gr.snow].filter((x): x is string => !!x);
+  return {
+    spec: {
+      ...(power !== undefined ? { power, toughness: toughness! } : {}),
+      ...(colors ? { colors } : {}),
+      types: allTypes,
+      subtypes,
+      ...(supertypes.length ? { supertypes } : {}),
+      ...(gr.tapped ? { tapped: true as const } : {}),
+      ...(name ? { name } : {}),
+    },
+    rest,
+  };
+}
+
+/** Quoted abilities and keywords after "with": each piece is a keyword or a quote. */
+export function withList(
+  t: string,
+  g: Grammar,
+  quote: (text: string) => boolean,
+): { keywords: string[] } | undefined {
+  const keywords: string[] = [];
+  const pieces = splitTop(t, ', ')
+    .flatMap((p) => splitTop(p, ' and '))
+    .map((p) => p.replace(/^and /, ''));
+  // A keyword list with its own commas reads whole first.
+  const kws = parseKeywords(t, g);
+  if (kws) return { keywords: kws };
+  for (const p of pieces) {
+    if (p.startsWith('"') && p.endsWith('"') && p.length > 2) {
+      if (!quote(p)) return undefined;
+    } else {
+      const k = parseKeywords(p, g);
+      if (!k) return undefined;
+      keywords.push(...k);
+    }
+  }
+  return { keywords };
+}
+
+/**
+ * One token description: count, words, and what follows ("with flying",
+ * "named X", "that's tapped and attacking", "that's a copy of ..."). `quote`
+ * reads a quoted ability at an offset into `t`.
+ */
+export function parseToken(
+  t: string,
+  g: Grammar,
+  quote: (from: number, to: number) => boolean,
+  objects: (text: string) => EffectObject | undefined,
+): TokenSpec | undefined {
+  const cm = new RegExp(`^(?<n>${g.numberSrc}|that many|a number of|twice that many) `, 'i').exec(
+    t,
+  );
+  if (!cm) return undefined;
+  const n = cm.groups!.n!;
+  const nv = numberOf(n, g);
+  const count: Amount = nv !== undefined ? { value: nv } : { text: n };
+  const body = t.slice(cm[0].length);
+  const base = cm[0].length;
+  // A copy: "a token that's a copy of target creature".
+  const copy = /^tokens? (?:that's a copy|that are copies) of (.+?)(?:, except (.+))?$/.exec(body);
+  if (copy) {
+    const of = objects(copy[1]!);
+    if (!of) return undefined;
+    return {
+      count,
+      types: [],
+      subtypes: [],
+      copyOf: of,
+      ...(copy[2] ? { except: copy[2] } : {}),
+      text: t,
+    };
+  }
+  const w = tokenWords(body, g, 'token');
+  if (!w) return undefined;
+  const spec: TokenSpec = { count, ...w.spec, text: t };
+  let rest = w.rest;
+  let at = base + body.length - rest.length;
+  // What follows, in its printed order.
+  const tail: [RegExp, (m: RegExpExecArray) => boolean][] = [
+    [/^ named ([A-Z~][^,"]*?)(?= with| that|,|$)/, (m) => ((spec.name = m[1]!), true)],
+    [
+      /^,? (?:that's|that are) tapped and attacking/,
+      () => ((spec.tapped = true), (spec.attacking = true), true),
+    ],
+    [/^ tapped and attacking/, () => ((spec.tapped = true), (spec.attacking = true), true)],
+    [/^,? (?:that's|that are) attacking/, () => ((spec.attacking = true), true)],
+    [/^ attached to (.+)$/, (m) => !!objects(m[1]!)],
+  ];
+  while (rest) {
+    const wm = /^ with (.+?)(?=(?: named | attached to |, (?:that's|that are) |$))/.exec(rest);
+    if (wm) {
+      const from = at + 6;
+      const list = withList(wm[1]!, g, (q) => {
+        const i = t.indexOf(q, from);
+        return i >= 0 && quote(i, i + q.length);
+      });
+      if (!list) return undefined;
+      if (list.keywords.length) spec.keywords = [...(spec.keywords ?? []), ...list.keywords];
+      rest = rest.slice(wm[0].length);
+      at += wm[0].length;
+      continue;
+    }
+    let hit = false;
+    for (const [re, apply] of tail) {
+      const m = re.exec(rest);
+      if (m && apply(m)) {
+        rest = rest.slice(m[0].length);
+        at += m[0].length;
+        hit = true;
+        break;
+      }
+    }
+    if (!hit) return undefined;
+  }
+  return spec;
+}
+
+/** Tokens joined by "and" ("a 1/1 Soldier token and a Treasure token"). */
+export function parseTokens(
+  t: string,
+  g: Grammar,
+  quote: (from: number, to: number) => boolean,
+  objects: (text: string) => EffectObject | undefined,
+): TokenSpec[] | undefined {
+  const one = parseToken(t, g, quote, objects);
+  if (one) return [one];
+  let i = t.indexOf(' and ');
+  while (i > 0) {
+    const a = parseToken(t.slice(0, i), g, quote, objects);
+    if (a) {
+      const off = i + 5;
+      const rest = parseTokens(t.slice(off), g, (f, e) => quote(f + off, e + off), objects);
+      if (rest) return [a, ...rest];
+    }
+    i = t.indexOf(' and ', i + 1);
+  }
+  return undefined;
+}
+
+/** What something becomes: "a 3/3 Elemental creature with haste", "an artifact creature", "a Zombie". */
+export function parseBecome(
+  t: string,
+  g: Grammar,
+  quote: (from: number, to: number) => boolean,
+): Omit<TokenSpec, 'count'> | undefined {
+  const am = /^(?:an? )/.exec(t);
+  const body = am ? t.slice(am[0].length) : t;
+  const base = am ? am[0].length : 0;
+  const w = tokenWords(body, g, 'type');
+  if (!w) return undefined;
+  const spec: Omit<TokenSpec, 'count'> = { ...w.spec, text: t };
+  const rest = w.rest;
+  if (!rest) return spec;
+  const wm = /^ with (.+)$/.exec(rest);
+  if (!wm) return undefined;
+  const from = base + body.length - rest.length + 6;
+  const list = withList(wm[1]!, g, (q) => {
+    const i = t.indexOf(q, from);
+    return i >= 0 && quote(i, i + q.length);
+  });
+  if (!list) return undefined;
+  if (list.keywords.length) spec.keywords = list.keywords;
+  return spec;
+}
+
+/** A color phrase: "blue", "black and red", "colorless", "the color of your choice". */
+export function parseColors(t: string, g: Grammar): string[] | undefined {
+  if (
+    /^(?:the color|the color or colors|a color|one or more colors|all colors) of (?:your|their|its controller's) choice$/i.test(
+      t,
+    )
+  )
+    return ['chosen'];
+  if (/^(?:colorless)$/i.test(t)) return ['C'];
+  if (/^all colors$/i.test(t)) return ['W', 'U', 'B', 'R', 'G'];
+  const parts = t.split(/, and |, or |, | and | or /);
+  const out: string[] = [];
+  for (const p of parts) {
+    const c = g.colors.get(p.toLowerCase());
+    if (!c) return undefined;
+    out.push(c);
+  }
+  return out;
+}
