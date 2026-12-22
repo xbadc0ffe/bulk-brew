@@ -1,0 +1,704 @@
+{
+  "batch": 4,
+  "cards": [
+    {
+      "name": "Thallid Omnivore",
+      "oracleId": "b9bb1b0e-38ce-40f1-882b-85f6c95610ff",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +2/+2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If a Saproling was sacrificed this way, you gain 2 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "EPF Point Squad",
+      "oracleId": "2dea1935-c227-46d5-9d98-e7d2cd612f98",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thundering Ceratok",
+      "oracleId": "b7a3a8a9-96ca-48f7-8354-345d9ccfcb77",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "other creatures you control gain trample until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["trample"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pest Mascot",
+      "oracleId": "b8ecddf7-ba89-40dd-9f63-5bad27dd850d",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Machinate",
+      "oracleId": "545399a0-f1f5-40bc-bd40-038946df8ad7",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Look at the top X cards of your library, where X is the number of artifacts you control.",
+              "corrected": "Was amount X. The cards looked at are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "look", "who": "you", "object": { "count": "X" } }]
+            },
+            {
+              "text": "Put one of those cards into your hand and the rest on the bottom of your library in any order.",
+              "effects": [
+                { "verb": "put-into-hand" },
+                { "verb": "arrange", "to": "library-bottom" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tribal Unity",
+      "oracleId": "6b4ee935-4474-4757-9fab-978a2e1e72a0",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Creatures of the creature type of your choice get +X/+X until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "any" },
+                  "stats": "+X/+X",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dissipate",
+      "oracleId": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Counter target spell.",
+              "effects": [
+                {
+                  "verb": "counter",
+                  "object": { "kind": "spell", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "If that spell is countered this way, exile it instead of putting it into its owner's graveyard.",
+              "effects": [{ "verb": "exile", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plaxmanta",
+      "oracleId": "36780340-824d-420b-b41b-182f88d944de",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "creatures you control gain shroud until end of turn.",
+              "effects": [
+                {
+                  "verb": "protect",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice it unless {G} was spent to cast it.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "sacrifice" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haunted Crossroads",
+      "oracleId": "e9aac98a-6fad-463e-89fa-3ad3a7c7f53a",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put target creature card from your graveyard on top of your library.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "to": "library-top",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Path to the World Tree",
+      "oracleId": "a933f443-dd53-4805-8446-72693a27cb56",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+              "effects": [
+                { "verb": "search", "who": "you", "object": { "types": ["land"] } },
+                { "verb": "reveal", "who": "you", "object": { "select": "referenced" } },
+                { "verb": "put-into-hand", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "You gain 2 life and draw two cards.",
+              "effects": [
+                { "verb": "gain-life", "who": "you", "amount": 2 },
+                { "verb": "draw", "who": "you", "amount": 2 }
+              ]
+            },
+            {
+              "text": "Target opponent loses 2 life.",
+              "effects": [{ "verb": "lose-life", "who": "target-opponent", "amount": 2 }]
+            },
+            {
+              "text": "This enchantment deals 2 damage to up to one target creature.",
+              "corrected": "Was count 1. The README's own convention states count only above one; \"up to one\" is upTo with the singular default.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 2,
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "upTo": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "You create a 2/2 green Bear creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "2/2" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pair o' Dice Lost",
+      "oracleId": "6562ab6b-6f18-42fd-9365-f058a71465cc",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Roll two six-sided dice.",
+              "effects": [{ "verb": "random", "who": "you" }]
+            },
+            {
+              "text": "Return any number of cards with total mana value X or less from your graveyard to your hand, where X is the total of those results.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": { "kind": "card-in-graveyard", "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "Exile Pair o' Dice Lost.",
+              "effects": [{ "verb": "exile", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siren Song Lyre",
+      "oracleId": "400da7e6-43f8-4539-8959-ec60a3cc431b",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature has \"{2}, {T}: Tap target creature.\"",
+              "effects": [
+                {
+                  "verb": "grant-ability",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Krovikan Rot",
+      "oracleId": "f9a272c5-6ebc-4d29-a47c-a2d570184196",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Destroy target creature with power 2 or less.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sudden Setback",
+      "oracleId": "565ba85c-bad8-4cbd-a2ff-b4384b886308",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "The owner of target spell or nonland permanent puts it on their choice of the top or bottom of their library.",
+              "note": "Top or bottom is the owner's choice, so `to` is left out.",
+              "corrected": "Was select target. The thing put is \"it\", and the README's own convention reads a pronoun for anything but the card as referenced.",
+              "effects": [{ "verb": "tuck", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Overwhelming Intellect",
+      "oracleId": "8038337b-aff9-49aa-800c-0e12d2688765",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Counter target creature spell.",
+              "effects": [
+                {
+                  "verb": "counter",
+                  "object": {
+                    "kind": "spell",
+                    "types": ["creature"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Draw cards equal to that spell's mana value.",
+              "effects": [{ "verb": "draw", "who": "you" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Viv Vision, Teen Synthezoid",
+      "oracleId": "f67a599c-200a-4831-9e73-126c7435a396",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "draw a card if her power is 4 or greater.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put two +1/+1 counters on Viv Vision.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 2,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "White Shield Crusader",
+      "oracleId": "96ef0bd9-4abb-49af-8744-0b2ad595a393",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gains flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enlistment Officer",
+      "oracleId": "e9517fc3-d1bc-42f7-b052-9f629b302735",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "reveal the top four cards of your library.",
+              "corrected": "Was amount 4. The revealed cards are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "reveal", "who": "you", "object": { "count": 4 } }]
+            },
+            {
+              "text": "Put all Soldier cards revealed this way into your hand and the rest on the bottom of your library in any order.",
+              "effects": [
+                { "verb": "put-into-hand" },
+                { "verb": "arrange", "to": "library-bottom" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scion of Glaciers",
+      "oracleId": "9d49cef5-8f9c-46cd-aa5e-7861fc1dcaa4",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fangblade Brigand // Fangblade Eviscerator",
+      "oracleId": "dbd22a65-4ccb-4435-ae27-03a47a86d630",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+0 and gains first strike until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["first strike"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+0 and gains first strike until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["first strike"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Creatures you control get +2/+0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+2/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haywire Mite",
+      "oracleId": "749d2994-44e7-40d3-8630-7bebed239e9e",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you gain 2 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Exile target noncreature artifact or noncreature enchantment.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["artifact", "enchantment"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deafening Silence",
+      "oracleId": "6284ef01-d17d-4584-aecb-1b841ae638e5",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Each player can't cast more than one noncreature spell each turn.",
+              "effects": [{ "verb": "restrict", "duration": "while" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blustersquall",
+      "oracleId": "2dfad8c3-1973-4fc8-971d-f66cacd88070",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Tap target creature you don't control.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rith's Charm",
+      "oracleId": "9dbccdc5-61f7-4a7d-bbbc-5cab393e24f7",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Destroy target nonbasic land.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "land", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Create three 1/1 green Saproling creature tokens.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 3, "stats": "1/1" }]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Prevent all damage a source of your choice would deal this turn.",
+              "effects": [{ "verb": "prevent-damage", "duration": "end-of-turn" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mindwhip Sliver",
+      "oracleId": "e9e43839-7cc1-40ff-a8ec-a47316de6440",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "All Slivers have \"{2}, Sacrifice this permanent: Target player discards a card at random. Activate only as a sorcery.\"",
+              "effects": [
+                {
+                  "verb": "grant-ability",
+                  "object": { "select": "each", "whose": "any" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

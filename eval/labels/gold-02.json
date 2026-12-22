@@ -1,0 +1,678 @@
+{
+  "batch": 2,
+  "cards": [
+    {
+      "name": "Duelist of Deep Faith",
+      "oracleId": "30d69e88-2bf6-43b8-8678-2cf37f6a5cf5",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "During your turn, this creature has first strike.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["first strike"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Free Borg Revolutionaries",
+      "oracleId": "28914782-92f4-407f-beb6-5e290a49000c",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "creatures you control get +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shadowfeed",
+      "oracleId": "7681ea90-be9d-4a43-845e-ba051b438429",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile target card from a graveyard.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "You gain 3 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 3 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gelid Shackles",
+      "oracleId": "45ca8431-befd-4542-9dd7-503bf1afaac5",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature can't block, and its activated abilities can't be activated.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "duration": "while"
+                },
+                { "verb": "restrict", "duration": "while" }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Enchanted creature gains defender until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "keywords": ["defender"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flurry of Horns",
+      "oracleId": "0c8ab7bf-7b6a-4a34-b988-9f3f4d84a9ea",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create two 2/3 red Minotaur creature tokens with haste.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 2,
+                  "stats": "2/3",
+                  "keywords": ["haste"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steel Sabotage",
+      "oracleId": "0e71fc56-0332-4e5e-8658-9257cc0d8a1d",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Counter target artifact spell.",
+              "effects": [
+                {
+                  "verb": "counter",
+                  "object": {
+                    "kind": "spell",
+                    "types": ["artifact"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Return target artifact to its owner's hand.",
+              "effects": [
+                {
+                  "verb": "bounce",
+                  "object": { "kind": "artifact", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drown in Shapelessness",
+      "oracleId": "a3874282-9887-4b53-b80e-564ac99cca23",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Return target creature to its owner's hand.",
+              "effects": [
+                {
+                  "verb": "bounce",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Elite Infantry",
+      "oracleId": "a6a8861c-b6fe-45a6-86e4-9160c36362ff",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it gets -1/-1 until end of turn.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "shrink", "stats": "-1/-1", "duration": "end-of-turn" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hermetic Study",
+      "oracleId": "792d7818-ee5c-4254-b969-7b50f475c629",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature has \"{T}: This creature deals 1 damage to any target.\"",
+              "effects": [
+                {
+                  "verb": "grant-ability",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bold Defense",
+      "oracleId": "d21994f2-75e1-456c-a25a-729c3269df1a",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Creatures you control get +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If this spell was kicked, instead creatures you control get +2/+2 and gain first strike until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["first strike"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kav Landseeker",
+      "oracleId": "528fe479-dab9-4cf8-bda0-1d226a644366",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a Lander token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            },
+            {
+              "text": "At the beginning of the end step on your next turn, sacrifice that token.",
+              "effects": [{ "verb": "sacrifice", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Insatiable Skittermaw",
+      "oracleId": "69a68dec-4b01-4528-81fc-a3c5f5097f72",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boot Nipper",
+      "oracleId": "e6337404-2978-47a8-a5ae-4a70add2df69",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature enters with your choice of a deathtouch counter or a lifelink counter on it.",
+              "note": "The counter kind is a choice of two, so it is left out.",
+              "effects": [{ "verb": "put-counters", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Commencement of Festivities",
+      "oracleId": "56ea8f6b-a765-44e7-bf0e-4d4a2405684b",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Prevent all combat damage that would be dealt to players this turn.",
+              "effects": [{ "verb": "prevent-damage", "duration": "end-of-turn" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eddytrail Hawk",
+      "oracleId": "748729bf-bfa0-4cbf-b643-ed5d7d007081",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you get {E}{E}.",
+              "effects": [{ "verb": "put-counters", "counter": "energy", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {E}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, another target attacking creature gains flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glamermite",
+      "oracleId": "a7b0d897-38c0-4f90-81e8-3c5b8d31a607",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Tap target creature.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Untap target creature.",
+              "effects": [
+                {
+                  "verb": "untap",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drafna's Restoration",
+      "oracleId": "24a78116-d5e0-4e30-b192-d8bffe347a0c",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Put any number of target artifact cards from target player's graveyard on top of their library in any order.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "to": "library-top",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["artifact"],
+                    "select": "target"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reality Hemorrhage",
+      "oracleId": "21465dcd-c93a-4a2c-ae10-e22ebd5cae2f",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Reality Hemorrhage deals 2 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 2,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leap of Faith",
+      "oracleId": "ecf0b5ad-5989-4b99-9552-c5a24504f983",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gains flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "Prevent all damage that would be dealt to that creature this turn.",
+              "effects": [
+                {
+                  "verb": "prevent-damage",
+                  "object": { "kind": "creature", "select": "referenced" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kozilek's Sentinel",
+      "oracleId": "86ae05d6-f1ba-456d-bbc0-f35cd0d0537d",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature gets +1/+0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Buccaneer's Bravado",
+      "oracleId": "e85421f3-37f6-49ee-9fc4-4424fd4f5236",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Target creature gets +1/+1 and gains first strike until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "keywords": ["first strike"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Target Pirate gets +1/+1 and gains double strike until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "select": "target", "whose": "any" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "target", "whose": "any" },
+                  "keywords": ["double strike"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Smite the Monstrous",
+      "oracleId": "649512ed-4908-450a-9652-b2c80df5e24d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Destroy target creature with power 4 or greater.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plasma Cascade",
+      "oracleId": "46ce40e9-b7fb-4f40-a7ab-f8a2234d1d63",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Plasma Cascade deals 3 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 3,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            },
+            {
+              "text": "You may discard a card.",
+              "effects": [{ "verb": "discard", "who": "you", "amount": 1, "optional": true }]
+            },
+            {
+              "text": "If you do, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kyoshi Battle Fan",
+      "oracleId": "849e54f9-7662-4186-859c-e4f52afbccac",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 1/1 white Ally creature token, then attach this Equipment to it.",
+              "effects": [
+                { "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" },
+                {
+                  "verb": "attach",
+                  "object": { "kind": "self", "select": "self" },
+                  "other": { "select": "referenced" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature gets +1/+0.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+1/+0",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shieldmage Advocate",
+      "oracleId": "57188b3d-567c-4dff-8b93-7cc7a47894be",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Return target card from an opponent's graveyard to their hand.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "select": "target",
+                    "whose": "opponent"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Prevent all damage that would be dealt to any target this turn by a source of your choice.",
+              "effects": [{ "verb": "prevent-damage", "duration": "end-of-turn" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "batch": 1,
+  "cards": [
+    {
+      "name": "Respite",
+      "oracleId": "46137f00-f7f5-430a-857c-ff2dbf2d2579",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Prevent all combat damage that would be dealt this turn.",
+              "effects": [{ "verb": "prevent-damage", "duration": "end-of-turn" }]
+            },
+            {
+              "text": "You gain 1 life for each attacking creature.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cloudreader Sphinx",
+      "oracleId": "b5a4bf91-4d31-4557-9ec4-a96ff4d9be6b",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "scry 2.", "effects": [{ "verb": "scry", "who": "you", "amount": 2 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vitality Charm",
+      "oracleId": "74f5b4a9-8358-40b1-b38a-e034e2b916ac",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Create a 1/1 green Insect creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Target creature gets +1/+1 and gains trample until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "keywords": ["trample"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Regenerate target Beast.",
+              "effects": [
+                { "verb": "regenerate", "object": { "select": "target", "whose": "any" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Summon: G.F. Ifrit",
+      "oracleId": "96d1bfc1-b80f-466f-b07d-df1ab361e8e0",
+      "abilities": [
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "You may discard a card.",
+              "effects": [{ "verb": "discard", "who": "you", "amount": 1, "optional": true }]
+            },
+            {
+              "text": "If you do, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [{ "text": "Add {R}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Cleansing Screech",
+      "oracleId": "4523c22b-363b-4bc6-ba23-b428054abc5d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Cleansing Screech deals 4 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 4,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phantasmal Form",
+      "oracleId": "d21facb6-27c2-49cb-9f13-7d6079096eda",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Until end of turn, up to two target creatures each have base power and toughness 3/3, gain flying, and become blue Illusions in addition to their other colors and types.",
+              "effects": [
+                {
+                  "verb": "set-stats",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": 2,
+                    "upTo": true
+                  },
+                  "stats": "3/3",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": 2,
+                    "upTo": true
+                  },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "become-type",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": 2,
+                    "upTo": true
+                  },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Meteor Shower",
+      "oracleId": "d2110083-b30f-43f1-9352-7536f5e19d3c",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Meteor Shower deals X plus 1 damage divided as you choose among any number of targets.",
+              "note": "X plus 1 is not X, so the amount is left out.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mad Dog",
+      "oracleId": "097bce84-22b1-4d7b-b566-e7c23eb626b9",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice it.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "sacrifice" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Broken Fall",
+      "oracleId": "79791c7f-dd33-406a-8c2e-6b722abd5161",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Regenerate target creature.",
+              "effects": [
+                {
+                  "verb": "regenerate",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loxodon Restorer",
+      "oracleId": "77eb2374-44a0-4383-b229-edc116c7d835",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you gain 4 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 4 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mardu Banner",
+      "oracleId": "9805b7b3-086a-4c91-810f-52c8f8f95f6a",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {R}, {W}, or {B}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragoon's Wyvern",
+      "oracleId": "f328012f-4696-47bb-ab43-247bdcb13f03",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 1/1 colorless Hero creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Concentrated Fire",
+      "oracleId": "2fcb2342-202d-4baa-82ad-66d782142264",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Concentrated Fire deals 5 damage to target creature.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 5,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fervent Cathar",
+      "oracleId": "94bcae2f-86a6-4d38-b8e1-5ebf69dc7cbc",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target creature can't block this turn.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Practiced Tactics",
+      "oracleId": "612c9079-adae-4fe5-9a72-8efc09ddfe5c",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Choose target attacking or blocking creature.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "Practiced Tactics deals damage to that creature equal to twice the number of creatures in your party.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "object": { "kind": "creature", "select": "referenced" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scar",
+      "oracleId": "4eafe158-abff-43e9-aeae-596430c5ce21",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Put a -1/-1 counter on target creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "-1/-1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sultai Devotee",
+      "oracleId": "ee7b3fc0-6128-4bf6-b3e7-7371e6f93c4b",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {B}, {G}, or {U}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Tremble",
+      "oracleId": "0fa0f562-e66f-4630-890a-9a4ae24fd6c0",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player sacrifices a land of their choice.",
+              "effects": [
+                {
+                  "verb": "force-sacrifice",
+                  "who": "each-player",
+                  "object": { "kind": "land", "select": "chosen" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neonate's Rush",
+      "oracleId": "721aeedc-1de5-40d0-a04c-a2ebc056d06a",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "This spell costs {1} less to cast if you control a Vampire.",
+              "effects": [{ "verb": "cost-change", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Neonate's Rush deals 1 damage to target creature and 1 damage to its controller.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                },
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "text": "Draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flowstone Giant",
+      "oracleId": "f9558fa5-2513-47e0-9af9-85db5cae4146",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +2/-2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+2/-2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pardic Firecat",
+      "oracleId": "c6498ec5-fbbc-472a-9b40-5481e49efe79",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If this card is in a graveyard, effects from spells named Flame Burst count it as a card named Flame Burst.",
+              "effects": null,
+              "why": "Another card's effects count this card as that card: a name equivalence, which no verb covers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ghostly Visit",
+      "oracleId": "73b6694a-47d4-417a-af9b-470da14b5b0e",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Destroy target nonblack creature.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Poultice Sliver",
+      "oracleId": "6be3cf35-f774-4afb-8c1f-5c9b616a2b3f",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "All Slivers have \"{2}, {T}: Regenerate target Sliver.\"",
+              "effects": [
+                {
+                  "verb": "grant-ability",
+                  "object": { "select": "each", "whose": "any" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skirk Commando",
+      "oracleId": "c92f1d40-0441-4ede-9363-78821ff15f88",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may have it deal 2 damage to target creature that player controls.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "optional": true,
+                  "amount": 2,
+                  "object": { "kind": "creature", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moonbow Illusionist",
+      "oracleId": "411137a5-7054-42bc-a731-88a15e5e6b9d",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target land becomes the basic land type of your choice until end of turn.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "land", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

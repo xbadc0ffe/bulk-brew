@@ -1,0 +1,650 @@
+{
+  "batch": 6,
+  "cards": [
+    {
+      "name": "Electrostatic Infantry",
+      "oracleId": "ba8883fc-db24-4c3d-ae36-05085089c9cc",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skyshaper",
+      "oracleId": "b5642460-883c-4e38-8552-9bea4e50d8e8",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Creatures you control gain flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ollenbock Escort",
+      "oracleId": "7a8fa68b-8c87-4ecd-ac29-50fd90c62159",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature you control with a +1/+1 counter on it gains lifelink and indestructible until end of turn.",
+              "note": "Lifelink is a keyword (grant-keyword); indestructible is named by the protect verb.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "keywords": ["lifelink"],
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "protect",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Love Song of Night and Day",
+      "oracleId": "9b87b4cd-4fb9-4bb3-b4c0-de1fcc6f44a2",
+      "abilities": [
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "You and target opponent each draw two cards.",
+              "effects": [{ "verb": "draw", "who": "you-and-target-opponent", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Create a 1/1 white Bird creature token with flying.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "1/1",
+                  "keywords": ["flying"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on each of up to two target creatures.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": 2,
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Servant of the Conduit",
+      "oracleId": "df1a8846-b4da-4e9b-8cf3-ee687e4c606b",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you get {E}{E}.",
+              "effects": [{ "verb": "put-counters", "counter": "energy", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Add one mana of any color.", "effects": [{ "verb": "add-mana" }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arrogant Bloodlord",
+      "oracleId": "a35e1882-b878-49cf-a06c-be12a06d4977",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "destroy this creature at end of combat.",
+              "effects": [{ "verb": "destroy", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dragon Tempest",
+      "oracleId": "b9bacb46-fd1d-459b-81c2-d7d08fe73848",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it gains haste until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "referenced" },
+                  "keywords": ["haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals X damage to any target, where X is the number of Dragons you control.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "select": "referenced" },
+                  "amount": "X",
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fathom Fleet Swordjack",
+      "oracleId": "77828ebf-58d2-4aca-ae6f-0efa50d5d640",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals damage to the player or planeswalker it's attacking equal to the number of artifacts you control.",
+              "effects": [{ "verb": "damage" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Animate Artifact",
+      "oracleId": "2dd7a4dc-902a-4e85-8a3b-c96a898fba86",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "As long as enchanted artifact isn't a creature, it's an artifact creature with power and toughness each equal to its mana value.",
+              "effects": [{ "verb": "become-type", "duration": "while" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Last Ronin's Technique",
+      "oracleId": "6a51bb21-0c01-4ad8-99d7-17685db90b69",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create three 1/1 white Ninja Turtle Spirit creature tokens.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 3, "stats": "1/1" }]
+            },
+            {
+              "text": "If this spell's sneak cost was paid, they enter tapped and attacking.",
+              "effects": null,
+              "why": "Entering attacking has no verb; enters-tapped would cover only half the clause."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goldnight Commander",
+      "oracleId": "3dc51dfc-7a60-41bf-b944-6afad6b06c22",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "creatures you control get +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Space Marine Scout",
+      "oracleId": "6b7fb630-79eb-4337-a698-626e585a495f",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may search your library for a Plains card, put it onto the battlefield tapped, then shuffle.",
+              "effects": [
+                { "verb": "search", "who": "you", "optional": true },
+                {
+                  "verb": "land-to-battlefield",
+                  "tapped": true,
+                  "object": { "select": "referenced" }
+                },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thundering Djinn",
+      "oracleId": "da0042a7-89a1-4500-b689-b0ea7cab5ed8",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals damage to any target equal to the number of cards you've drawn this turn.",
+              "effects": [{ "verb": "damage", "object": { "kind": "any", "select": "target" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sheltering Light",
+      "oracleId": "551ac58e-3a27-4ee3-ac91-16873562c0bc",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gains indestructible until end of turn.",
+              "effects": [
+                {
+                  "verb": "protect",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            { "text": "Scry 1.", "effects": [{ "verb": "scry", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dromar's Cavern",
+      "oracleId": "d8b57707-796d-4488-8f91-65bb75bc6281",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice it unless you return a non-Lair land you control to its owner's hand.",
+              "note": "The return is the unless condition, not an effect of its own; \"it\" is the card itself.",
+              "effects": [{ "verb": "sacrifice" }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {W}, {U}, or {B}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Hollow Marauder",
+      "oracleId": "1a4075f3-6c18-4cbe-99e0-f403dd78a7b0",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This spell costs {1} less to cast for each creature card in your graveyard.",
+              "effects": [
+                {
+                  "verb": "cost-change",
+                  "object": { "kind": "self", "select": "self" },
+                  "amount": "for-each"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "any number of target opponents each discard a card.",
+              "effects": [{ "verb": "discard", "amount": 1 }]
+            },
+            {
+              "text": "For each of those opponents who didn't discard a card with mana value 4 or greater, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Necrogenesis",
+      "oracleId": "ad08952a-bcae-41d6-8093-c18535dad7d5",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Exile target creature card from a graveyard.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Create a 1/1 green Saproling creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Locust Spray",
+      "oracleId": "f9dce026-2653-4793-b949-357b08a936ea",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sun-Blessed Guardian // Furnace-Blessed Conqueror",
+      "oracleId": "0b34581e-66df-4e2f-91fb-dddba632d203",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Transform this creature.",
+              "effects": [{ "verb": "transform", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a tapped and attacking token that's a copy of it.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "tapped": true }]
+            },
+            {
+              "text": "Put a +1/+1 counter on that token for each +1/+1 counter on this creature.",
+              "note": "What is counted is counters, not an object, so the amount is left out.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "object": { "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "Sacrifice that token at the beginning of the next end step.",
+              "effects": [{ "verb": "sacrifice", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arrow Volley Trap",
+      "oracleId": "131dc114-cd48-43d9-93b3-88df85640e09",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "If four or more creatures are attacking, you may pay {1}{W} rather than pay this spell's mana cost.",
+              "effects": [{ "verb": "alternative-cost" }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Arrow Volley Trap deals 5 damage divided as you choose among any number of target attacking creatures.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 5,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Havengul Vampire",
+      "oracleId": "616b3ee0-4678-4562-a21a-5f2d31b9964c",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on it.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Igneous Golem",
+      "oracleId": "7c4408eb-b3e2-407f-9018-197787edeae7",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gains trample until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["trample"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Farmstead Gleaner",
+      "oracleId": "e26f7255-8b18-47d6-aafa-22ca22c35d2e",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature doesn't untap during your untap step.",
+              "effects": [{ "verb": "freeze", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Library",
+      "oracleId": "33a7d29a-ebc0-4606-91b6-7381e2a16016",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {U} or {R}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Investigate.",
+              "note": "Investigating creates a Clue token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ceaseless Searblades",
+      "oracleId": "bbed284c-987a-4765-b3a8-4f18a228ad0e",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature gets +1/+0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

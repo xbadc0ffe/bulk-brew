@@ -1,0 +1,581 @@
+{
+  "batch": 3,
+  "cards": [
+    {
+      "name": "Slime Against Humanity",
+      "oracleId": "b53597f4-1a0f-4fa8-9c17-29178cdc4d2b",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create a 0/0 green Ooze creature token with trample.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "0/0",
+                  "keywords": ["trample"]
+                }
+              ]
+            },
+            {
+              "text": "Put X +1/+1 counters on it, where X is two plus the total number of cards you own in exile and in your graveyard that are Oozes or are named Slime Against Humanity.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": "X",
+                  "object": { "select": "referenced" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "A deck can have any number of cards named Slime Against Humanity.",
+              "note": "Lifts the deck construction limit on copies: a deck-building rule, not an effect in the game.",
+              "corrected": "Was change-rule. Its definition and examples are rules of play (combat damage, the legend rule); a deck-building permission is no effect in the game, so it is a note.",
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wolf's Quarry",
+      "oracleId": "c6fead73-0473-4b57-899a-9f8c5b4f896d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create three 1/1 green Boar creature tokens with \"When this token dies, create a Food token.\"",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 3, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Venomous Vines",
+      "oracleId": "6a3052a1-7a0b-4364-883d-cd2abca39c06",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Destroy target enchanted permanent.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "permanent", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arms of Hadar",
+      "oracleId": "c15e5cb8-b94c-4157-9327-410e66606b82",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Creatures target player controls get -2/-2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "each" },
+                  "stats": "-2/-2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mire's Grasp",
+      "oracleId": "1009d2a2-a145-46e1-ba14-7a42735062fc",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature gets -3/-3.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "-3/-3",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thief of Hope",
+      "oracleId": "d3fa1320-9e95-437a-aa36-102a2722fc42",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target opponent loses 1 life and you gain 1 life.",
+              "effects": [
+                { "verb": "lose-life", "who": "target-opponent", "amount": 1 },
+                { "verb": "gain-life", "who": "you", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steelclad Serpent",
+      "oracleId": "6410e2bb-5ae6-4190-8b4a-6b2d5c9dff8d",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature can't attack unless you control another artifact.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mockingbird, Bobbi Morse",
+      "oracleId": "d34affa9-3629-49e1-b1e4-4742aff6eafc",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on her.",
+              "note": "\"her\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Masked Vandal",
+      "oracleId": "210940f1-3c11-4877-bbfc-2429c03f98ee",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may exile a creature card from your graveyard.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "optional": true,
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "chosen",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "If you do, exile target artifact or enchantment an opponent controls.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["artifact", "enchantment"],
+                    "select": "target",
+                    "whose": "opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bioshift",
+      "oracleId": "3da604fc-68e9-4749-98f9-6fbcebcab9b6",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Move any number of +1/+1 counters from target creature onto another target creature with the same controller.",
+              "note": "No verb moves counters; a move removes them from one object and puts them on the other.",
+              "effects": [
+                {
+                  "verb": "remove-counters",
+                  "counter": "+1/+1",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                },
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Case the Joint",
+      "oracleId": "575d067a-83a0-49e7-8a74-e3e46a946c8c",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw two cards, then look at the top card of each player's library.",
+              "effects": [
+                { "verb": "draw", "who": "you", "amount": 2 },
+                { "verb": "look", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urborg Panther",
+      "oracleId": "0678beaf-564c-4e98-b45f-a544925683a1",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Destroy target creature blocking it.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for a card named Spirit of the Night, put that card onto the battlefield, then shuffle.",
+              "effects": [
+                { "verb": "search", "who": "you" },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "River Herald Scout",
+      "oracleId": "021428b1-005c-40ed-9d47-fb5aa970598b",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it explores.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "explore" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thirsting Shade",
+      "oracleId": "cba60174-a4de-41e1-a4d9-8f7bb1387e0e",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stensia Banquet",
+      "oracleId": "089e7086-3f8e-4b10-a660-fcf4fc99604e",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Stensia Banquet deals damage to target opponent or planeswalker equal to the number of Vampires you control.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "object": { "select": "target" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emberwilde Augur",
+      "oracleId": "39bf60b2-eeee-48f3-b7b0-6cc2e038afb1",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "It deals 3 damage to target player or planeswalker.",
+              "note": "\"It\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "damage", "amount": 3, "object": { "select": "target" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vessel of Nascency",
+      "oracleId": "e33dec01-c114-436a-befc-dab4e806c10b",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Reveal the top four cards of your library.",
+              "corrected": "Was amount 4. The revealed cards are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "reveal", "who": "you", "object": { "count": 4 } }]
+            },
+            {
+              "text": "You may put an artifact, creature, enchantment, land, or planeswalker card from among them into your hand.",
+              "effects": [
+                {
+                  "verb": "put-into-hand",
+                  "optional": true,
+                  "object": {
+                    "types": ["artifact", "creature", "enchantment", "land", "planeswalker"]
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Put the rest into your graveyard.",
+              "effects": [{ "verb": "put-into-graveyard" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Royal Trooper",
+      "oracleId": "e31510d5-b74e-4a8d-94e8-8bd098cac3c7",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it gets +2/+2 until end of turn.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "pump", "stats": "+2/+2", "duration": "end-of-turn" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temporal Spring",
+      "oracleId": "1d7a4e9c-b3c9-421e-b5f4-82d51d7d5125",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Put target permanent on top of its owner's library.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "to": "library-top",
+                  "object": { "kind": "permanent", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trinket Mage",
+      "oracleId": "ffc95093-24a2-4616-a44a-24788e8df9c8",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may search your library for an artifact card with mana value 1 or less, reveal that card, put it into your hand, then shuffle.",
+              "effects": [
+                {
+                  "verb": "search",
+                  "who": "you",
+                  "optional": true,
+                  "object": { "types": ["artifact"] }
+                },
+                { "verb": "reveal", "who": "you", "object": { "select": "referenced" } },
+                { "verb": "put-into-hand", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zombie Scavengers",
+      "oracleId": "8c5298da-6759-444e-8870-6c96d226c940",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Regenerate this creature.",
+              "effects": [{ "verb": "regenerate", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rush of Knowledge",
+      "oracleId": "34282c99-68ef-4855-b683-7bb205fa6374",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw cards equal to the greatest mana value among permanents you control.",
+              "effects": [{ "verb": "draw", "who": "you" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shimmering Mirage",
+      "oracleId": "d1720ddc-d6ad-4d78-8dd7-29539bbb73da",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target land becomes the basic land type of your choice until end of turn.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "land", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Toxic Scorpion",
+      "oracleId": "612ea70d-f4f2-4909-a025-218161ae1059",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "another target creature you control gains deathtouch until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "keywords": ["deathtouch"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steady Progress",
+      "oracleId": "d2145ad3-fe7e-459b-b155-1b3ed089e936",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [{ "text": "Proliferate.", "effects": [{ "verb": "proliferate" }] }]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

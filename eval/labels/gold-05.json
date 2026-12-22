@@ -1,0 +1,707 @@
+{
+  "batch": 5,
+  "cards": [
+    {
+      "name": "Gimli, Counter of Kills",
+      "oracleId": "96ebcd8b-ae3c-47b0-b895-bfc9848713e5",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "Gimli deals 1 damage to that creature's controller.",
+              "note": "Damage to a player: whether the player is the object or `who` is not settled by the types, so it is left out.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coastal Tower",
+      "oracleId": "f0367926-4380-4d22-8cb8-46c2076f102a",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {W} or {U}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Gravelighter",
+      "oracleId": "45ef5ea9-70a6-4999-8778-6a11cb97d28e",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "draw a card if a creature died this turn.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            },
+            {
+              "text": "Otherwise, each player sacrifices a creature of their choice.",
+              "effects": [
+                {
+                  "verb": "force-sacrifice",
+                  "who": "each-player",
+                  "object": { "kind": "creature", "select": "chosen" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Malakir Soothsayer",
+      "oracleId": "6ebfce76-82a2-4168-bd64-99cf16882dee",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "You draw a card and you lose 1 life.",
+              "effects": [
+                { "verb": "draw", "who": "you", "amount": 1 },
+                { "verb": "lose-life", "who": "you", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Turnabout",
+      "oracleId": "715d0777-4d36-463b-9102-6bb6bb00b7e9",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Choose artifact, creature, or land.",
+              "effects": [{ "verb": "choose", "who": "you" }]
+            },
+            {
+              "text": "Tap all untapped permanents of the chosen type target player controls, or untap all tapped permanents of that type that player controls.",
+              "effects": [
+                { "verb": "tap", "object": { "kind": "permanent", "select": "each" } },
+                { "verb": "untap", "object": { "kind": "permanent", "select": "each" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gollum's Bite",
+      "oracleId": "cf0492de-cec5-4455-839f-212246b7e9ea",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets -2/-2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "-2/-2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "The Ring tempts you.",
+              "effects": [{ "verb": "ring-tempts", "who": "you" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Genju of the Fields",
+      "oracleId": "5cd35d18-115b-4d7c-8d05-3d4c8303f46e",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Until end of turn, enchanted Plains becomes a 2/5 white Spirit creature with \"Whenever this creature deals damage, its controller gains that much life.\" It's still a land.",
+              "note": "One sentence by the structure layer: the period that ends the first part is inside the quotes.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "select": "attached" },
+                  "stats": "2/5",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may return this card from your graveyard to your hand.",
+              "corrected": "Was kind self. The card itself in a graveyard is both self and card-in-graveyard by the EffectObject kinds, which do not settle which wins; select self stays.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "optional": true,
+                  "to": "hand",
+                  "object": { "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tooth Collector",
+      "oracleId": "b7c165a4-53a2-4117-a452-b9a8fe309c09",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target creature an opponent controls gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target creature that player controls gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Drastic Revelation",
+      "oracleId": "cc519689-031c-48ba-9c79-3f5a435a0848",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            { "text": "Discard your hand.", "effects": [{ "verb": "discard", "who": "you" }] },
+            {
+              "text": "Draw seven cards, then discard three cards at random.",
+              "effects": [
+                { "verb": "draw", "who": "you", "amount": 7 },
+                { "verb": "discard", "who": "you", "amount": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chancellor of Tales",
+      "oracleId": "529f259a-df66-4283-bc28-de3933c42e67",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may copy it.",
+              "effects": [
+                { "verb": "copy", "optional": true, "object": { "select": "referenced" } }
+              ]
+            },
+            {
+              "text": "You may choose new targets for the copy.",
+              "note": "A permission that belongs to the copy, not an effect of its own.",
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cobra Trap",
+      "oracleId": "f3953f48-01c0-4647-9e4a-d70708d01e33",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "If a noncreature permanent under your control was destroyed this turn by a spell or ability an opponent controlled, you may pay {G} rather than pay this spell's mana cost.",
+              "effects": [{ "verb": "alternative-cost" }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create four 1/1 green Snake creature tokens.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 4, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kavu Chameleon",
+      "oracleId": "82c583ab-8158-4074-a3ff-b7a05ecc8ab1",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This spell can't be countered.",
+              "effects": [{ "verb": "restrict", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature becomes the color of your choice until end of turn.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goblin Bombardment",
+      "oracleId": "edad60c6-80de-4033-af1b-a703ac332983",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This enchantment deals 1 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Go-Shintai of Shared Purpose",
+      "oracleId": "4cab6ea8-4a80-4b34-b758-7f2aa4d540e4",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {1}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, create a 1/1 colorless Spirit creature token for each Shrine you control.",
+              "effects": [
+                { "verb": "create-token", "who": "you", "amount": "for-each", "stats": "1/1" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skittering Invasion",
+      "oracleId": "cf890abd-b282-4dbb-ac86-9e7caec1c1b8",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create five 0/1 colorless Eldrazi Spawn creature tokens.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 5, "stats": "0/1" }]
+            },
+            {
+              "text": "They have \"Sacrifice this token: Add {C}.\"",
+              "effects": [{ "verb": "grant-ability", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Justice Strike",
+      "oracleId": "bc63e7ca-e62a-4026-803d-eecdbbedf3c6",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature deals damage to itself equal to its power.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thassa's Ire",
+      "oracleId": "fb3b365b-eb8c-4695-bfd6-88060ad20741",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "You may tap or untap target creature.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "optional": true,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                },
+                {
+                  "verb": "untap",
+                  "optional": true,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Miasma Demon",
+      "oracleId": "b1df6475-e1e8-4ef3-a7b2-919d5f121c57",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may discard any number of cards.",
+              "effects": [{ "verb": "discard", "who": "you", "optional": true }]
+            },
+            {
+              "text": "When you do, up to that many target creatures each get -2/-2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "upTo": true
+                  },
+                  "stats": "-2/-2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Isochron Scepter",
+      "oracleId": "ddd649f4-dbaf-48ec-8ff7-95581257772d",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may exile an instant card with mana value 2 or less from your hand.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "optional": true,
+                  "object": {
+                    "kind": "card-in-hand",
+                    "types": ["instant"],
+                    "select": "chosen",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "You may copy the exiled card.",
+              "effects": [
+                { "verb": "copy", "optional": true, "object": { "select": "referenced" } }
+              ]
+            },
+            {
+              "text": "If you do, you may cast the copy without paying its mana cost.",
+              "effects": [{ "verb": "cast-free", "optional": true }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Veil of Summer",
+      "oracleId": "002965be-a36f-4a09-9ce0-c6535bca1703",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw a card if an opponent has cast a blue or black spell this turn.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            },
+            {
+              "text": "Spells you control can't be countered this turn.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "spell", "select": "each", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "You and permanents you control gain hexproof from blue and from black until end of turn.",
+              "note": "Two things gain it, you and your permanents: one record each.",
+              "effects": [
+                { "verb": "protect", "duration": "end-of-turn" },
+                {
+                  "verb": "protect",
+                  "object": { "kind": "permanent", "select": "each", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yoshimaru, Scrappy Stray",
+      "oracleId": "c87da757-3daa-4874-a1e4-be0aa2adcb28",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "another target creature you control fights up to one target creature an opponent controls.",
+              "corrected": "Was count 1. The README's own convention states count only above one; \"up to one\" is upTo with the singular default.",
+              "effects": [
+                {
+                  "verb": "fight",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "other": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "opponent",
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on target nonlegendary creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blizzard Brawl",
+      "oracleId": "25a0fe3b-59c8-496a-a8d6-fca966ca6602",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Choose target creature you control and target creature you don't control.",
+              "note": "Two objects chosen: one record each.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" }
+                },
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            },
+            {
+              "text": "If you control three or more snow permanents, the creature you control gets +1/+0 and gains indestructible until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "referenced" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "protect",
+                  "object": { "kind": "creature", "select": "referenced" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "Then those creatures fight each other.",
+              "effects": [
+                { "verb": "fight", "object": { "kind": "creature", "select": "referenced" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Triskaidekaphobia",
+      "oracleId": "d5b131c7-29d4-4745-95e3-70bdf9bf54b3",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Each player with exactly 13 life loses the game, then each player gains 1 life.",
+              "effects": [
+                { "verb": "lose-game", "who": "each-player" },
+                { "verb": "gain-life", "who": "each-player", "amount": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Each player with exactly 13 life loses the game, then each player loses 1 life.",
+              "effects": [
+                { "verb": "lose-game", "who": "each-player" },
+                { "verb": "lose-life", "who": "each-player", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wilderness Reclamation",
+      "oracleId": "6f856f99-4cb4-479d-958d-964220965ed6",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "untap all lands you control.",
+              "effects": [
+                {
+                  "verb": "untap",
+                  "object": { "kind": "land", "select": "each", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Black Panther, Vanguard",
+      "oracleId": "b0bf1964-c543-4c53-9f09-0dd7c608d5c5",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Create a 1/1 white Soldier creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Creatures you control get +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,714 @@
+{
+  "batch": 7,
+  "cards": [
+    {
+      "name": "The Tale of Tamiyo",
+      "oracleId": "98a13f7b-ebe7-4a90-a0b9-95dccfff7fa6",
+      "abilities": [
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Mill two cards.",
+              "effects": [{ "verb": "mill", "who": "you", "amount": 2 }]
+            },
+            {
+              "text": "If two cards that share a card type were milled this way, draw a card and repeat this process.",
+              "note": "\"Repeat this process\" loops the chapter; it adds no effect of its own.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Exile any number of target instant, sorcery, and/or Tamiyo planeswalker cards from your graveyard.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["instant", "sorcery", "planeswalker"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Copy them.",
+              "effects": [{ "verb": "copy", "object": { "select": "referenced" } }]
+            },
+            {
+              "text": "You may cast any number of the copies.",
+              "note": "The copies are cast from exile, paying their costs: casting from outside the hand.",
+              "effects": [{ "verb": "play-from-zone", "who": "you", "optional": true }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moat",
+      "oracleId": "42208fea-8c24-451f-861d-6d70c0a7a502",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Creatures without flying can't attack.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "each", "whose": "any" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teleport",
+      "oracleId": "9efcf3d1-a0be-4a34-90c6-85a46b48fb83",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature can't be blocked this turn.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Faeburrow Elder",
+      "oracleId": "70a6f08e-854d-4e2f-9d8c-c45ec3231157",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+1 for each color among permanents you control.",
+              "note": "What is counted is colors, not an object, so the amount is left out.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "For each color among permanents you control, add one mana of that color.",
+              "effects": [{ "verb": "add-mana" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rally the Galadhrim",
+      "oracleId": "84b2d0f6-ad98-4a71-a3d5-645b0f2db6c6",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create a token that's a copy of target creature you control.",
+              "note": "A token copy is a token (its spec has copyOf), so one create-token record.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ayula, Queen Among Bears",
+      "oracleId": "a79d2fc8-467f-464d-9e73-2dae4b059628",
+      "abilities": [
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Put two +1/+1 counters on target Bear.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 2,
+                  "object": { "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Target Bear you control fights target creature you don't control.",
+              "effects": [
+                {
+                  "verb": "fight",
+                  "object": { "select": "target", "whose": "yours" },
+                  "other": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Militia's Pride",
+      "oracleId": "d311154b-4742-49e5-9b65-4de2d3e0d50b",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {W}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, create a 1/1 white Kithkin Soldier creature token that's tapped and attacking.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "1/1",
+                  "tapped": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Temple of Triumph",
+      "oracleId": "6f0d94d9-64bb-4175-83bc-301e8f79f54f",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "scry 1.", "effects": [{ "verb": "scry", "who": "you", "amount": 1 }] }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {R} or {W}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Deceiver of Form",
+      "oracleId": "18c58328-518f-4228-bb1b-2433f3fb21f2",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "reveal the top card of your library.",
+              "corrected": "Was amount 1. The revealed card is the object, and a single object states no count.",
+              "effects": [{ "verb": "reveal", "who": "you" }]
+            },
+            {
+              "text": "If a creature card is revealed this way, you may have creatures you control other than this creature become copies of that card until end of turn.",
+              "effects": [
+                {
+                  "verb": "copy",
+                  "optional": true,
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "You may put that card on the bottom of your library.",
+              "note": "The revealed card is already in the library: it is put back at the bottom.",
+              "effects": [{ "verb": "arrange", "optional": true, "to": "library-bottom" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ulvenwald Oddity // Ulvenwald Behemoth",
+      "oracleId": "90379825-1894-4b79-bf72-445175e97ffb",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Transform this creature.",
+              "effects": [{ "verb": "transform", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Other creatures you control get +1/+1 and have trample and haste.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["trample", "haste"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prodigious Growth",
+      "oracleId": "15d63e5d-dc4d-4e5f-8043-78039a49732b",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature gets +7/+7 and has trample.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+7/+7",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "keywords": ["trample"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Meng Huo, Barbarian King",
+      "oracleId": "ea7fdff3-9d45-4a4a-b7fe-84b334f04291",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Other green creatures you control get +1/+1.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Widespread Thieving",
+      "oracleId": "2c2e4b19-ac88-426a-9f1b-ac305cd512e8",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a Treasure token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            },
+            {
+              "text": "Then you may pay {W}{U}{B}{R}{G}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, you may play the exiled card without paying its mana cost.",
+              "effects": [{ "verb": "cast-free", "optional": true }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Feral Appetite",
+      "oracleId": "adf731a1-fc4d-4260-bb85-535edb1d82e9",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Attacking Pests you control get +1/+0 and have deathtouch.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "select": "each", "whose": "yours" },
+                  "stats": "+1/+0",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "each", "whose": "yours" },
+                  "keywords": ["deathtouch"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Exile target card from a graveyard.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "If a creature card is exiled this way, create a 1/1 black and green Pest creature token with \"When this token dies, you gain 1 life.\"",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fearless Swashbuckler",
+      "oracleId": "6a6cdb3e-c850-4b3c-bf4b-c53dd4eaf56e",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Vehicles you control have haste.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "each", "whose": "yours" },
+                  "keywords": ["haste"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "draw three cards, then discard two cards.",
+              "effects": [
+                { "verb": "draw", "who": "you", "amount": 3 },
+                { "verb": "discard", "who": "you", "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Magma Giant",
+      "oracleId": "f71d8073-d265-4387-8d08-0b9815fd2242",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals 2 damage to each creature and each player.",
+              "note": "Two recipients, creatures and players: one record each. \"it\" is the card itself.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "amount": 2,
+                  "object": { "kind": "creature", "select": "each", "whose": "any" }
+                },
+                { "verb": "damage", "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glimmer Lens",
+      "oracleId": "bb7cebb7-a979-4879-b834-deab13f2a22c",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nekusar, the Mindrazer",
+      "oracleId": "8a5e3c8e-8e22-49b9-8ee5-4a36361f0da6",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "that player draws an additional card.",
+              "effects": [{ "verb": "draw", "who": "that-player", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "Nekusar deals 1 damage to that player.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jadar, Ghoulcaller of Nephalia",
+      "oracleId": "fb3defc0-c93a-4423-9ff9-c399f8a8ef1f",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 2/2 black Zombie creature token with decayed.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "2/2",
+                  "keywords": ["decayed"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light from Within",
+      "oracleId": "4d6ad734-b8b5-4d91-9b7b-1fa0c55bfa4f",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Each creature you control gets +1/+1 for each white mana symbol in its mana cost.",
+              "note": "What is counted is mana symbols, not an object, so the amount is left out.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tomorrow, Azami's Familiar",
+      "oracleId": "51d517c9-2812-44ce-ab4d-e5422b5ecf6c",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If you would draw a card, look at the top three cards of your library instead.",
+              "note": "A replacement: the draw does not happen, the look does.",
+              "corrected": "Was amount 3. The cards looked at are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "look", "who": "you", "object": { "count": 3 } }]
+            },
+            {
+              "text": "Put one of those cards into your hand and the rest on the bottom of your library in any order.",
+              "effects": [
+                { "verb": "put-into-hand" },
+                { "verb": "arrange", "to": "library-bottom" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "U.S.S. Enterprise-C, Time-Tossed",
+      "oracleId": "f2768bab-a6a4-490a-a676-fbfbfefdd8b8",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may discard your hand.",
+              "effects": [{ "verb": "discard", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, draw a card for each card discarded this way.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Marath, Will of the Wild",
+      "oracleId": "fae87115-8749-4d25-a594-7139dd01a034",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Marath enters with a number of +1/+1 counters on it equal to the amount of mana spent to cast it.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1" }]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Put X +1/+1 counters on target creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": "X",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Marath deals X damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": "X",
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "mode",
+          "sentences": [
+            {
+              "text": "Create an X/X green Elemental creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "X/X" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beast Walkers",
+      "oracleId": "68dfc626-66d5-4a40-9410-2b15676ebcec",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gains banding until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["banding"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inspiring Refrain",
+      "oracleId": "1773c4e8-dc08-482a-9f26-30ef96c5b200",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Draw two cards.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 2 }]
+            },
+            {
+              "text": "Exile Inspiring Refrain with three time counters on it.",
+              "note": "The card is exiled and gets three time counters: two effects.",
+              "effects": [
+                { "verb": "exile", "object": { "kind": "self", "select": "self" } },
+                { "verb": "put-counters", "counter": "time", "amount": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
