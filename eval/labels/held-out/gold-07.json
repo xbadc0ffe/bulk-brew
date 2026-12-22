@@ -1,0 +1,836 @@
+{
+  "batch": 7,
+  "cards": [
+    {
+      "name": "Helmut Zemo, Mastermind",
+      "oracleId": "657c5473-f153-4dd2-94a0-d477cbc2451d",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may cast target instant or sorcery card with mana value less than or equal to his power from your graveyard.",
+              "note": "Casting a card from the graveyard is play-from-zone; the object's kind carries the zone, so `from` is left out. A one-shot \"you may\", not a static permission, so it is optional.",
+              "effects": [
+                {
+                  "verb": "play-from-zone",
+                  "who": "you",
+                  "optional": true,
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["instant", "sorcery"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "If that spell would be put into your graveyard, exile it instead.",
+              "effects": [{ "verb": "exile", "object": { "select": "referenced" } }]
+            },
+            {
+              "text": "If you cast a spell this way, put a +1/+1 counter on Helmut Zemo.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Power Fist",
+      "oracleId": "bdfcf7df-8c06-4abe-af41-eccabb9fc2c8",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature has trample and \"Whenever this creature deals combat damage to a player, put that many +1/+1 counters on it.\"",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "keywords": ["trample"],
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-ability",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scroll of the Masters",
+      "oracleId": "f2c7adde-492b-4585-8385-42d7e0d6e914",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a lore counter on this artifact.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "lore",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature you control gets +1/+1 until end of turn for each lore counter on this artifact.",
+              "note": "What is counted is counters, not an object, so the amount is left out.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sentry Bot",
+      "oracleId": "d0c78ee6-babb-410d-9d3a-0c1395596e56",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This spell costs {1} less to cast for each creature attacking you.",
+              "effects": [
+                {
+                  "verb": "cost-change",
+                  "object": { "kind": "self", "select": "self" },
+                  "amount": "for-each"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you get {E} for each creature attacking you.",
+              "effects": [{ "verb": "put-counters", "counter": "energy", "amount": "for-each" }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {E}{E}{E}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, put a +1/+1 counter on each creature you control.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eon Frolicker",
+      "oracleId": "c0a18a53-d520-4795-9b3b-0f93bcf35848",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target opponent takes an extra turn after this one.",
+              "effects": [{ "verb": "extra-turn", "who": "target-opponent" }]
+            },
+            {
+              "text": "Until your next turn, you and planeswalkers you control gain protection from that player.",
+              "note": "Two things gain it, you and your planeswalkers: one record each.",
+              "effects": [
+                { "verb": "protect", "duration": "next-turn" },
+                {
+                  "verb": "protect",
+                  "object": { "kind": "planeswalker", "select": "each", "whose": "yours" },
+                  "duration": "next-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Naktamun Lorespinner // Wheel of Fortune",
+      "oracleId": "c78783e5-868d-4a8b-a4f8-95a92853cf0a",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature becomes prepared.",
+              "effects": [{ "verb": "prepare", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player discards their hand, then draws seven cards.",
+              "effects": [
+                { "verb": "discard", "who": "each-player" },
+                { "verb": "draw", "who": "each-player", "amount": 7 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ruins of Oran-Rief",
+      "oracleId": "7140f396-1bfa-4b28-ba28-fa15eba74652",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {C}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on target colorless creature that entered this turn.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elite Inquisitor",
+      "oracleId": "4f7e865b-6ab0-4361-b864-63c38cdb2fed",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Protection from Vampires, from Werewolves, and from Zombies",
+              "note": "The card's own protection keyword, which the structure reads as a static sentence: the card has protection while it is on the battlefield.",
+              "effects": [
+                {
+                  "verb": "protect",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Barrin's Codex",
+      "oracleId": "f7c237e6-17a4-4e72-8cc3-456aec738394",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put a page counter on this artifact.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "optional": true,
+                  "counter": "page",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Draw X cards, where X is the number of page counters on this artifact.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": "X" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Airbender Ascension",
+      "oracleId": "c4d2fdf9-637d-4e97-ae33-45f2d27bf8cd",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "airbend up to one target creature.",
+              "note": "Airbending exiles the permanent; the owner's later permission to cast it for {2} belongs to the keyword action and is left out.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "creature", "select": "target", "whose": "any", "upTo": true }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a quest counter on this enchantment.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "quest",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "exile up to one target creature you control, then return it to the battlefield under its owner's control.",
+              "note": "The return is from exile to the battlefield: put-onto-battlefield.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "yours",
+                    "upTo": true
+                  }
+                },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Instrument of the Bards",
+      "oracleId": "d79755c4-3c61-4fc8-8eb7-fbdc23951748",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put a harmony counter on Instrument of the Bards.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "optional": true,
+                  "counter": "harmony",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for a creature card with mana value equal to the number of harmony counters on Instrument of the Bards, reveal it, and put it into your hand.",
+              "effects": [
+                { "verb": "search", "who": "you", "object": { "types": ["creature"] } },
+                { "verb": "reveal", "who": "you", "object": { "select": "referenced" } },
+                { "verb": "put-into-hand", "object": { "select": "referenced" } }
+              ]
+            },
+            {
+              "text": "If that card is legendary, create a Treasure token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            },
+            { "text": "Then shuffle.", "effects": [{ "verb": "shuffle", "who": "you" }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vision Quest",
+      "oracleId": "240410a0-3288-4336-b1ad-34936e64ccf2",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Search your library and/or graveyard for an artifact creature card with mana value X or less and put it onto the battlefield with X additional +1/+1 counters on it.",
+              "note": "The card may come from the library or the graveyard, so the zone is open: put-onto-battlefield. It enters with the counters: a put-counters record on the found card.",
+              "effects": [
+                { "verb": "search", "who": "you", "object": { "types": ["artifact", "creature"] } },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } },
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": "X",
+                  "object": { "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "If X is 4 or greater, it gains haste until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "referenced" },
+                  "keywords": ["haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If you search your library this way, shuffle.",
+              "effects": [{ "verb": "shuffle", "who": "you" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sloppity Bilepiper",
+      "oracleId": "6bd38092-7788-4bb6-9447-16c56e11e603",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "The next creature spell you cast this turn has cascade.",
+              "note": "\"The next\" spell is neither target, each nor a chosen \"a\", so select is left out.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "spell", "types": ["creature"], "whose": "yours" },
+                  "keywords": ["cascade"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forbidden Crypt",
+      "oracleId": "8b34b211-985b-4934-bb3b-8e6672685ac2",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If you would draw a card, return a card from your graveyard to your hand instead.",
+              "note": "A replacement: the draw does not happen, the return does.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": { "kind": "card-in-graveyard", "select": "chosen", "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "If you can't, you lose the game.",
+              "effects": [{ "verb": "lose-game", "who": "you" }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If a card would be put into your graveyard from anywhere, exile that card instead.",
+              "note": "\"that card\" is on its way from any zone, so which card kind it is is open: only select is stated.",
+              "effects": [{ "verb": "exile", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Morningtide's Light",
+      "oracleId": "a25bcf65-4417-45e9-a4b1-94e0ea78af63",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile any number of target creatures.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "At the beginning of the next end step, return those cards to the battlefield tapped under their owners' control.",
+              "note": "From exile to the battlefield: put-onto-battlefield. \"those cards\" are in exile; the card kind is left open, select referenced.",
+              "effects": [
+                {
+                  "verb": "put-onto-battlefield",
+                  "tapped": true,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Until your next turn, prevent all damage that would be dealt to you.",
+              "effects": [{ "verb": "prevent-damage", "duration": "next-turn" }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile Morningtide's Light.",
+              "effects": [{ "verb": "exile", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "All Suns' Dawn",
+      "oracleId": "a97d9a72-2e47-491b-b1db-9829a9abbbd7",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "For each color, return up to one target card of that color from your graveyard to your hand.",
+              "note": "Up to one card per color, up to five in all: upTo, and the total is not a printed count, so count is left out.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "select": "target",
+                    "whose": "yours",
+                    "upTo": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Exile All Suns' Dawn.",
+              "effects": [{ "verb": "exile", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lothlórien Blade",
+      "oracleId": "a2a39123-8b70-4678-8675-ba79f37a5db8",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals damage equal to its power to target creature defending player controls.",
+              "note": "\"it\" is the equipped creature, not the card: source referenced. The defending player is an opponent (the defending-player entry of the player vocabulary), so whose is opponent.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "select": "referenced" },
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shining Shoal",
+      "oracleId": "9937dae8-e639-46ad-849b-7e7be93bbbad",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "You may exile a white card with mana value X from your hand rather than pay this spell's mana cost.",
+              "note": "The exile is the alternative cost, not an effect of its own.",
+              "effects": [{ "verb": "alternative-cost" }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "The next X damage that a source of your choice would deal to you and/or creatures you control this turn is dealt to any target instead.",
+              "note": "Which of the two objects is the object and which the other is not settled, so both are left out.",
+              "effects": [{ "verb": "redirect", "amount": "X", "duration": "end-of-turn" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chamber Sentry",
+      "oracleId": "65f8e726-be50-49ee-96fc-d3a2080d7b8c",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature enters with a +1/+1 counter on it for each color of mana spent to cast it.",
+              "note": "What is counted is colors, not an object, so the amount is left out; \"on it\" is the card itself.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1" }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "It deals X damage to any target.",
+              "note": "\"It\" is the card itself: the source is left out.",
+              "effects": [
+                { "verb": "damage", "amount": "X", "object": { "kind": "any", "select": "target" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Return this card from your graveyard to your hand.",
+              "effects": [
+                { "verb": "return-from-graveyard", "to": "hand", "object": { "select": "self" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ian Chesterton",
+      "oracleId": "32c9ce8c-a19d-49e4-bc6d-c7182fa00b51",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Each Saga spell you cast has replicate.",
+              "note": "Replicate is not in the keyword vocabulary, so keywords is left out. Saga is a subtype, so no types. The next sentence only sets the granted keyword's cost and is left out.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "spell", "select": "each", "whose": "yours" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riptide Director",
+      "oracleId": "f7ae67c7-9005-4806-8130-5895dcd9879a",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Draw a card for each Wizard you control.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Elvish Mariner",
+      "oracleId": "2c595ccb-6703-4670-a1e5-0e74d4b8d3c8",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "scry 1.", "effects": [{ "verb": "scry", "who": "you", "amount": 1 }] }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "tap up to X target nonland permanents, where X is the number of cards looked at while scrying this way.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "object": {
+                    "kind": "permanent",
+                    "select": "target",
+                    "whose": "any",
+                    "count": "X",
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crown of Gondor",
+      "oracleId": "f95021cf-14c4-4792-8746-432bf9e7c1a9",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature gets +1/+1 for each creature you control.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+1/+1",
+                  "amount": "for-each",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "you become the monarch.", "effects": [{ "verb": "monarch", "who": "you" }] }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This ability costs {3} less to activate if you're the monarch.",
+              "note": "\"This ability\" is the equip ability, not the card, so the object is left out; whether a cost change on the ability itself has a duration is open, so it is left out too. \"Equip {4}.\" is a keyword and is left out.",
+              "effects": [{ "verb": "cost-change" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kitsune's Technique",
+      "oracleId": "3e0f8ab3-75a6-49a2-a228-fa720cbde3d8",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target opponent mills half their library, rounded up.",
+              "effects": [{ "verb": "mill", "who": "target-opponent" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silas Renn, Seeker Adept",
+      "oracleId": "0dc78b1e-581e-4f28-bf35-e2082553d6a9",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "choose target artifact card in your graveyard.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["artifact"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "You may cast that card this turn.",
+              "note": "A one-shot permission for this turn, not a static one, so it is optional; the zone is not written in this sentence, so `from` is left out.",
+              "effects": [
+                {
+                  "verb": "play-from-zone",
+                  "who": "you",
+                  "optional": true,
+                  "object": { "select": "referenced" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

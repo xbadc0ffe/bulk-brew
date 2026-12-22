@@ -5,7 +5,10 @@ import {
   alignText,
   compareSentence,
   recordDiffs,
+  setSummary,
+  type GoldCard,
   type GoldRecord,
+  type Scored,
 } from '../src/labels-gold.ts';
 
 /** A hand-made reader record. */
@@ -82,6 +85,27 @@ describe('recordDiffs', () => {
     ).toEqual(['amount']);
   });
 
+  it('reads an attacking flag from the token or from the record', () => {
+    const token = { count: { value: 1 as const }, types: ['creature'], subtypes: [], text: '' };
+    expect(
+      recordDiffs(
+        { verb: 'create-token', attacking: true },
+        rec({ verb: 'create-token', token: { ...token, attacking: true } }),
+      ),
+    ).toEqual([]);
+    expect(
+      recordDiffs({ verb: 'create-token', attacking: true }, rec({ verb: 'create-token', token })),
+    ).toEqual(['attacking']);
+    const put = { ...rec({ verb: 'put-onto-battlefield' }), attacking: true as const };
+    expect(recordDiffs({ verb: 'put-onto-battlefield', attacking: true }, put)).toEqual([]);
+    expect(
+      recordDiffs(
+        { verb: 'put-onto-battlefield', attacking: true },
+        rec({ verb: 'put-onto-battlefield' }),
+      ),
+    ).toEqual(['attacking']);
+  });
+
   it('reads "for-each" as an amount that counts something', () => {
     const each = obj({ kind: 'permanent', select: 'each' });
     expect(
@@ -151,5 +175,41 @@ describe('aligning sentences', () => {
         reader,
       ),
     ).toEqual([[0], [1], [2], [3, 4], undefined]);
+  });
+});
+
+describe('the summary of a set', () => {
+  const card = (name: string): GoldCard => ({ name, oracleId: name, abilities: [] });
+  const scored = (name: string, outcome: Scored['result']['outcome'], fields: string[] = []) => ({
+    card: card(name),
+    band: 'common',
+    ability: 0,
+    shape: 'spell',
+    readerShape: 'static',
+    sentence: { text: 'Draw a card.', effects: [{ verb: 'draw' }] },
+    result: { outcome, fields },
+  });
+  const rows: Scored[] = [
+    scored('Alpha Card', 'match'),
+    scored('Beta Card', 'wrong', ['amount', 'who']),
+    scored('Gamma Card', 'wrong', ['amount']),
+    scored('Delta Card', 'unread'),
+  ];
+  const set = { title: 'A set', misses: 'misses.md' };
+
+  it('counts outcomes, precision and fields', () => {
+    const text = setSummary({ ...set, heldOut: false }, rows).join('\n');
+    expect(text).toContain('Precision 33.3%. Cards whose every gold sentence agrees');
+    expect(text).toContain('1 of 4 (25.0%)');
+    expect(text).toMatch(/\| amount +\| 2 +\| Beta Card; Gamma Card \|/);
+    expect(text).toContain('Alpha Card: spell vs static');
+  });
+
+  it('names no card for a held-out set', () => {
+    const text = setSummary({ ...set, heldOut: true }, rows).join('\n');
+    expect(text).toContain('Precision 33.3%.');
+    expect(text).toMatch(/\| amount +\| 2 +\|/);
+    expect(text).toContain("differs from the gold's (not part of the counts above): 4.");
+    for (const r of rows) expect(text).not.toContain(r.card.name);
   });
 });

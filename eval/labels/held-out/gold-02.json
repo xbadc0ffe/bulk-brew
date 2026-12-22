@@ -1,0 +1,582 @@
+{
+  "batch": 2,
+  "cards": [
+    {
+      "name": "Mindseeker Oculus",
+      "oracleId": "aa9547b3-e4e4-4557-9dd1-3aa9a7cb9937",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "empower Jace 4.",
+              "note": "Empower puts loyalty counters on a Jace token you control, creating one first if needed (as amass does for an Army). The verb list has no empower; its effect is the counters. The token it lands on is named only in reminder text, so the object is left out.",
+              "effects": [{ "verb": "put-counters", "counter": "loyalty", "amount": 4 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boulderfall",
+      "oracleId": "2160aed4-5a7a-4eca-96b5-707204fa73bb",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Boulderfall deals 5 damage divided as you choose among any number of targets.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 5,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thousand Moons Crackshot",
+      "oracleId": "b1ce2971-fffa-40b3-9bfd-29afdb929e74",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {2}{W}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "When you do, tap target creature.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Demon Bolt",
+      "oracleId": "6e786f0b-e2cb-40ee-96bc-81945a0b35a3",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Demon Bolt deals 4 damage to target creature or planeswalker.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 4,
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["creature", "planeswalker"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kavu Primarch",
+      "oracleId": "09537e9f-6c8e-4849-9d35-d4f3950a64d7",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If this creature was kicked, it enters with four +1/+1 counters on it.",
+              "note": "\"it\" is the card itself: the object is left out.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": 4 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sigiled Skink",
+      "oracleId": "4c17f6c3-48d3-4bd0-b0dd-76229d9c5b09",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "scry 1.", "effects": [{ "verb": "scry", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stonewood Invoker",
+      "oracleId": "9d277206-9156-4dc9-bdd2-9d9219787735",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +5/+5 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+5/+5",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desperate Lunge",
+      "oracleId": "87644a09-241a-44e5-99f2-16fc9a7d8b93",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets +2/+2 and gains flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "You gain 2 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shire Terrace",
+      "oracleId": "619173f4-0403-49cd-9659-2fedd5028a90",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {C}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+              "effects": [
+                { "verb": "search", "who": "you", "object": { "types": ["land"] } },
+                {
+                  "verb": "land-to-battlefield",
+                  "tapped": true,
+                  "object": { "select": "referenced" }
+                },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Circuits Act",
+      "oracleId": "14421f6a-2cd6-4438-9ac9-dc06d2c7befb",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Roll three six-sided dice.",
+              "effects": [{ "verb": "random", "who": "you" }]
+            },
+            {
+              "text": "For each different result, create a 1/1 white Clown Robot artifact creature token.",
+              "note": "What is counted is die results, not an object, so the amount is left out.",
+              "effects": [{ "verb": "create-token", "who": "you", "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lat-Nam's Legacy",
+      "oracleId": "f885ee54-3b26-4d61-9783-3930b0e625aa",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Shuffle a card from your hand into your library.",
+              "note": "A card shuffled into a library is tuck (to library) by its definition; one record.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "to": "library",
+                  "object": { "kind": "card-in-hand", "select": "chosen", "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "If you do, draw two cards at the beginning of the next turn's upkeep.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shuttle Ace",
+      "oracleId": "4b5b0864-7ddd-497d-a7d6-a31c49bb9c7b",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "During your turn, this creature has flying.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["flying"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you gain 2 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scrapyard Steelbreaker",
+      "oracleId": "172e7250-94a4-466f-9438-159174925012",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +2/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+2/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entangling Vines",
+      "oracleId": "51e7405e-a714-4c76-8913-10d626d2361e",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature doesn't untap during its controller's untap step.",
+              "effects": [
+                { "verb": "freeze", "object": { "kind": "creature", "select": "attached" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Idyllic Grange",
+      "oracleId": "23d349a0-e441-40b8-b634-13e61440a7c8",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped unless you control three or more other Plains.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on target creature you control.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fling",
+      "oracleId": "24227761-b50e-4b9e-93a2-e82d053b3e3d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Fling deals damage equal to the sacrificed creature's power to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cursed Flesh",
+      "oracleId": "96e244ef-21b9-4795-a881-c3db23b60cc9",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature gets -1/-1 and has fear.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "-1/-1",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "keywords": ["fear"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boggart Birth Rite",
+      "oracleId": "030e9e3e-ce78-4c3b-bd83-969c07c70459",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Return target Goblin card from your graveyard to your hand.",
+              "note": "Goblin is a subtype, not a card type, so no types.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flowstone Crusher",
+      "oracleId": "cc18fcfc-bfe8-41d8-9037-5ff05b2a9c44",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Battlewise Aven",
+      "oracleId": "f165e482-5b87-4062-87ac-bbe8303f74c9",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "As long as there are seven or more cards in your graveyard, this creature gets +1/+1 and has first strike.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["first strike"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crack the Earth",
+      "oracleId": "eb107601-f4ff-4504-9e3f-3de63b0d9e6b",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player sacrifices a permanent of their choice.",
+              "effects": [
+                {
+                  "verb": "force-sacrifice",
+                  "who": "each-player",
+                  "object": { "kind": "permanent", "select": "chosen" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fear of Surveillance",
+      "oracleId": "52478437-bb6c-48bb-855d-54a8a4d42d18",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "surveil 1.", "effects": [{ "verb": "surveil", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dispersal Shield",
+      "oracleId": "aefb1463-76fb-419e-8cda-8c5bfb88a3d2",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Counter target spell if its mana value is less than or equal to the greatest mana value among permanents you control.",
+              "effects": [
+                {
+                  "verb": "counter",
+                  "object": { "kind": "spell", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kavaron Turbodrone",
+      "oracleId": "3ebb8542-5d1d-4f0b-92a9-5a98425860fd",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature you control gets +1/+1 and gains haste until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "keywords": ["haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sarkhan's Rage",
+      "oracleId": "3313aa8f-6441-4daa-b8fa-e6144f60bea8",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Sarkhan's Rage deals 5 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 5,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            },
+            {
+              "text": "If you control no Dragons, Sarkhan's Rage deals 2 damage to you.",
+              "effects": [
+                { "verb": "damage", "source": { "kind": "self", "select": "self" }, "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

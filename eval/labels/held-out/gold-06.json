@@ -1,0 +1,636 @@
+{
+  "batch": 6,
+  "cards": [
+    {
+      "name": "Walking Sponge",
+      "oracleId": "000e5d65-96c3-498b-bd01-72b1a1991850",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature loses your choice of flying, first strike, or trample until end of turn.",
+              "note": "Which keyword it loses is a choice of three, so `keywords` is left out.",
+              "effects": [
+                {
+                  "verb": "lose-abilities",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Neutralize the Guards",
+      "oracleId": "b793141d-581c-4cc7-b09f-1fe8bd5536c5",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Creatures target opponent controls get -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "each", "whose": "opponent" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            { "text": "Surveil 2.", "effects": [{ "verb": "surveil", "who": "you", "amount": 2 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eclipsed Realms",
+      "oracleId": "5715ed43-395c-4877-99a7-8e28e7bf9dce",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "As this land enters, choose Elemental, Elf, Faerie, Giant, Goblin, Kithkin, Merfolk, or Treefolk.",
+              "effects": [{ "verb": "choose", "who": "you" }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {C}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Add one mana of any color.", "effects": [{ "verb": "add-mana" }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Noxious Revival",
+      "oracleId": "97cabeda-9fe3-490d-99b4-4c8d87c17157",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Put target card from a graveyard on top of its owner's library.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "to": "library-top",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Infernal Grasp",
+      "oracleId": "94f0a572-e91c-4b56-a5d1-6cbbeabd210d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Destroy target creature.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "You lose 2 life.",
+              "effects": [{ "verb": "lose-life", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deepwood Tantiv",
+      "oracleId": "3b31a9a7-6c97-4e82-bf72-de83034f81a9",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you gain 2 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Odunos River Trawler",
+      "oracleId": "0282b5c0-e792-4099-a3fa-329eda11fb44",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "return target enchantment creature card from your graveyard to your hand.",
+              "note": "An enchantment creature card: both types named.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["enchantment", "creature"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Return target enchantment creature card from your graveyard to your hand.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["enchantment", "creature"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Civic Saber",
+      "oracleId": "79441673-6e43-41bc-936c-958dbb9d92da",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature gets +1/+0 for each of its colors.",
+              "note": "What is counted is colors, not an object, so the amount is left out.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+1/+0",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Genju of the Spires",
+      "oracleId": "c040882e-48ba-469e-9fc6-02e8b68dd58c",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Enchanted Mountain becomes a 6/1 red Spirit creature until end of turn.",
+              "note": "Mountain is a subtype only, so the kind is left out.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "select": "attached" },
+                  "stats": "6/1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may return this card from your graveyard to your hand.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "optional": true,
+                  "to": "hand",
+                  "object": { "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "March from the Black Gate",
+      "oracleId": "9259e918-ace5-4f13-9035-d8bc8c820d25",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [{ "text": "amass Orcs 1.", "effects": [{ "verb": "amass", "amount": 1 }] }]
+        }
+      ]
+    },
+    {
+      "name": "Exotic Pets",
+      "oracleId": "497cb281-e057-42fc-937d-512855b74159",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create two 1/1 blue Fish creature tokens with \"This token can't be blocked.\" Then for each kind of counter among creatures you control, put a counter of that kind on either of those tokens.",
+              "note": "One sentence by the structure layer (the first period is inside quotes). The counters are one of each kind among your creatures: kind and number are left out.",
+              "effects": [
+                { "verb": "create-token", "who": "you", "amount": 2, "stats": "1/1" },
+                { "verb": "put-counters", "object": { "select": "referenced" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blighted Woodland",
+      "oracleId": "02679a2e-303d-412f-87d8-0a37a8ca259c",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {C}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.",
+              "effects": [
+                {
+                  "verb": "search",
+                  "who": "you",
+                  "object": { "types": ["land"], "count": 2, "upTo": true }
+                },
+                {
+                  "verb": "land-to-battlefield",
+                  "tapped": true,
+                  "object": { "select": "referenced" }
+                },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rhox Pikemaster",
+      "oracleId": "8866d33e-8159-4e10-8b11-914c12a0918f",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Other Soldier creatures you control have first strike.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["first strike"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riveteers Requisitioner",
+      "oracleId": "469f25de-c180-47e9-9b1b-e23269139bbd",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a Treasure token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eerie Procession",
+      "oracleId": "58dde1b0-bb01-4f72-9408-21c0404c1cfd",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Search your library for an Arcane card, reveal that card, put it into your hand, then shuffle.",
+              "effects": [
+                { "verb": "search", "who": "you" },
+                { "verb": "reveal", "who": "you", "object": { "select": "referenced" } },
+                { "verb": "put-into-hand", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moritte of the Frost",
+      "oracleId": "78699161-fc14-4a44-8a15-0f7c08be0343",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "You may have Moritte enter as a copy of a permanent you control, except it's legendary and snow in addition to its other types and, if it's a creature, it enters with two additional +1/+1 counters on it and has changeling.",
+              "note": "The card becomes the copy (object self; the copied permanent is left out, since which field holds it is not settled). Legendary, snow and changeling are part of the copy exception; the two counters it enters with are an effect of their own, on the card itself.",
+              "effects": [
+                {
+                  "verb": "copy",
+                  "optional": true,
+                  "object": { "kind": "self", "select": "self" }
+                },
+                { "verb": "put-counters", "counter": "+1/+1", "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "No Rest for the Wicked",
+      "oracleId": "d03fd358-ff3f-45ab-9601-07dbb535cb51",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Return to your hand all creature cards in your graveyard that were put there from the battlefield this turn.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "each",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reborn Hope",
+      "oracleId": "683d8deb-2ab4-4c65-9a23-f4e733f06ba2",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Return target multicolored card from your graveyard to your hand.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flowstone Hellion",
+      "oracleId": "69ea4ef2-794d-4c76-904f-0435b0efd6a0",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unspeakable Symbol",
+      "oracleId": "a5690d5f-633c-4a1e-afba-5fd79dcbf20e",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on target creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warp Speed",
+      "oracleId": "5a824931-2b65-42b1-8653-d4313a6693d2",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Lands you control enter untapped.",
+              "effects": null,
+              "why": "Entering untapped (overriding effects that make lands enter tapped) has no verb; enters-tapped is the opposite."
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "search your library for a basic land card or Planet card, reveal it, put it into your hand, then shuffle.",
+              "note": "A basic land card or a Planet card: alternatives, only one of which names a card type, so the searched object is left out.",
+              "effects": [
+                { "verb": "search", "who": "you" },
+                { "verb": "reveal", "who": "you", "object": { "select": "referenced" } },
+                { "verb": "put-into-hand", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Draw two cards.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 2 }]
+            },
+            {
+              "text": "This ability costs {X} less to activate, where X is the number of differently named lands you control.",
+              "note": "A change to this ability's own cost: no duration, and no object kind fits an ability of the card.",
+              "effects": [{ "verb": "cost-change" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cracked Earth Technique",
+      "oracleId": "d5314006-afe0-4cdc-88f0-ff1f7d85fba9",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Earthbend 3, then earthbend 3.",
+              "note": "Earthbend is a keyword action no verb names; its reminder text gives the effects: target land you control becomes a 0/0 creature with haste (become-type) and gets three +1/+1 counters (put-counters), done twice. The return it sets up for when the land dies or is exiled is a delayed trigger, left out as airbend's cast permission is.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "land", "select": "target", "whose": "yours" },
+                  "stats": "0/0",
+                  "keywords": ["haste"]
+                },
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 3,
+                  "object": { "select": "referenced" }
+                },
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "land", "select": "target", "whose": "yours" },
+                  "stats": "0/0",
+                  "keywords": ["haste"]
+                },
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 3,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "You gain 3 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 3 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Latch Seeker",
+      "oracleId": "4c1f62a8-d905-48aa-aba1-4bcb522a7ef6",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature can't be blocked.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grizzly Ghoul",
+      "oracleId": "86783f8d-26c9-4b8c-a697-ab6facafeb67",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature enters with a +1/+1 counter on it for each creature that died this turn.",
+              "note": "\"on it\" is the card itself: the object is left out.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Festering Wound",
+      "oracleId": "32638d03-c101-42f0-8a4b-8c6290257a28",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put an infection counter on this Aura.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "optional": true,
+                  "counter": "infection",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this Aura deals X damage to that player, where X is the number of infection counters on this Aura.",
+              "effects": [
+                { "verb": "damage", "source": { "kind": "self", "select": "self" }, "amount": "X" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

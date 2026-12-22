@@ -1,15 +1,19 @@
-// A blind gold set for the labeller's effects layer (PLAN-labeller.md, layer 2):
-// 200 cards whose correct readings were written by hand from their rules text
-// and the verb definitions alone, before the reader was run on them
-// (eval/labels/README.md). The `--sample` mode picks the cards and prints only
-// what a writer may see; it never runs the reader. With no flag it scores the
-// reader against the gold files: the summary goes to eval/labels/results.md
-// (committed), every miss to data/review/labels/gold-misses.md (not committed).
+// Blind gold sets for the labeller's effects layer (PLAN-labeller.md, layer 2):
+// cards whose correct readings were written by hand from their rules text and
+// the verb definitions alone, before the reader was run on them
+// (eval/labels/README.md). There are two sets of 200: the first, used to fix
+// the reader, and a held-out set that stays a blind measure. The `--sample`
+// mode picks a set's cards and prints only what a writer may see; it never
+// runs the reader. With no flag it scores the reader against both sets: the
+// summary goes to eval/labels/results.md (committed; counts only for the
+// held-out set), every miss to data/review/labels/gold-misses.md and
+// gold-misses-held-out.md (not committed).
 //
 // Usage: npm run labels:gold                 (score the reader)
 //        npm run labels:gold -- --sample     (the cards, to write expectations for)
+//        npm run labels:gold -- --sample --set held-out   (the held-out set's cards)
 
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   cardEffects,
@@ -32,8 +36,51 @@ import { loadLabeller, table } from './labels-report.ts';
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const GOLD_DIR = path.join(ROOT, 'eval', 'labels');
 const SUMMARY = path.join(GOLD_DIR, 'results.md');
-const MISSES = path.join(ROOT, 'data', 'review', 'labels', 'gold-misses.md');
-const SEED = 771234;
+const REVIEW_DIR = path.join(ROOT, 'data', 'review', 'labels');
+
+/** A gold set: its files, the seed its cards were sampled with, and the sets it never repeats a card of. */
+export interface GoldSet {
+  /** The name `--set` takes. */
+  name: string;
+  title: string;
+  dir: string;
+  seed: number;
+  excludes: string[];
+  /** Its miss list (not committed). */
+  misses: string;
+  /**
+   * Held out: its committed summary gives counts only, no card names, so it does not
+   * show which cards miss (eval/labels/README.md).
+   */
+  heldOut: boolean;
+}
+
+export const GOLD_SETS: GoldSet[] = [
+  {
+    name: 'first',
+    title: 'First set (used to fix the reader)',
+    dir: GOLD_DIR,
+    seed: 771234,
+    excludes: [],
+    misses: path.join(REVIEW_DIR, 'gold-misses.md'),
+    heldOut: false,
+  },
+  {
+    name: 'held-out',
+    title: 'Held-out set',
+    dir: path.join(GOLD_DIR, 'held-out'),
+    seed: 882345,
+    excludes: ['first'],
+    misses: path.join(REVIEW_DIR, 'gold-misses-held-out.md'),
+    heldOut: true,
+  },
+];
+
+function goldSet(name: string): GoldSet {
+  const set = GOLD_SETS.find((s) => s.name === name);
+  if (!set) throw new Error(`no gold set "${name}" (${GOLD_SETS.map((s) => s.name).join(', ')})`);
+  return set;
+}
 /** How many cards of each rarity band the sample takes. */
 const BANDS: { name: string; rarities: string[]; take: number }[] = [
   { name: 'common', rarities: ['common'], take: 80 },
@@ -61,29 +108,34 @@ export function bandOf(card: CardRecord): string | undefined {
 }
 
 /**
- * The gold set's cards: not from Un-sets, with at least one effect sentence by
- * the structure layer, and spread over the rarity bands. Each band is shuffled
- * in oracle id order with one seeded generator, so the pick is deterministic.
- * The effects layer is never consulted.
+ * A gold set's cards: not from Un-sets, with at least one effect sentence by
+ * the structure layer, not in a set it excludes, and spread over the rarity
+ * bands. Each band is shuffled in oracle id order with one generator seeded by
+ * the set, so the pick is deterministic. The effects layer is never consulted.
  */
-export function sampleCards(cards: CardRecord[]): CardRecord[] {
+export function sampleCards(cards: CardRecord[], setName = 'first'): CardRecord[] {
   const config = loadConfigDir(path.join(ROOT, 'config'));
   const eligible = cards
     .filter(
       (c) => !c.unset && effectStructure(c, config).abilities.some((a) => a.sentences.length > 0),
     )
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const rand = prng(SEED);
-  const out: CardRecord[] = [];
-  for (const band of BANDS) {
-    const pool = eligible.filter((c) => bandOf(c) === band.name);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  const pick = (name: string): CardRecord[] => {
+    const set = goldSet(name);
+    const excluded = new Set(set.excludes.flatMap((n) => pick(n).map((c) => c.id)));
+    const rand = prng(set.seed);
+    const out: CardRecord[] = [];
+    for (const band of BANDS) {
+      const pool = eligible.filter((c) => bandOf(c) === band.name && !excluded.has(c.id));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+      }
+      out.push(...pool.slice(0, band.take));
     }
-    out.push(...pool.slice(0, band.take));
-  }
-  return out;
+    return out;
+  };
+  return pick(setName);
 }
 
 function printSample(cards: CardRecord[]): void {
@@ -125,6 +177,8 @@ export interface GoldRecord {
   to?: string;
   from?: string;
   tapped?: true;
+  /** A token created attacking, or a permanent put onto the battlefield attacking. */
+  attacking?: true;
   object?: GoldObject;
   other?: GoldObject;
   source?: GoldObject;
@@ -136,6 +190,8 @@ export interface GoldSentence {
   effects: GoldRecord[] | null;
   why?: string;
   note?: string;
+  /** What a triage correction changed, and why (eval/labels/README.md). */
+  corrected?: string;
 }
 
 export interface GoldAbility {
@@ -178,6 +234,7 @@ function made(r: EffectRecord) {
         : undefined,
     keywords: spec?.keywords,
     tapped: r.token?.tapped,
+    attacking: r.token?.attacking,
   };
 }
 
@@ -200,11 +257,15 @@ function objectDiffs(at: string, want: GoldObject, got: EffectObject | undefined
   return out;
 }
 
+/** An attacking flag on the record itself, for a permanent put onto the battlefield attacking. */
+const attackingOf = (r: EffectRecord): true | undefined =>
+  (r as EffectRecord & { attacking?: true }).attacking;
+
 /**
  * The fields a gold record states that the reader's record differs on; empty
  * when it matches. Fields the gold leaves out are not checked. A create-token
- * or become-type record may give its count, stats, keywords and tapped flag in
- * its token or `becomes`.
+ * or become-type record may give its count, stats, keywords, tapped and
+ * attacking flags in its token or `becomes`.
  */
 export function recordDiffs(want: GoldRecord, got: EffectRecord): string[] {
   const out: string[] = [];
@@ -224,6 +285,8 @@ export function recordDiffs(want: GoldRecord, got: EffectRecord): string[] {
   if (want.to !== undefined && want.to !== got.to) out.push('to');
   if (want.from !== undefined && want.from !== got.from) out.push('from');
   if (want.tapped !== undefined && (got.tapped ?? m.tapped) !== true) out.push('tapped');
+  if (want.attacking !== undefined && (attackingOf(got) ?? m.attacking) !== true)
+    out.push('attacking');
   if (want.object) out.push(...objectDiffs('object', want.object, got.object));
   if (want.other) out.push(...objectDiffs('other', want.other, got.other));
   if (want.source) out.push(...objectDiffs('source', want.source, got.source));
@@ -367,7 +430,7 @@ export function alignSentences(
 
 // ---------------------------------------------------------------- scoring
 
-interface Scored {
+export interface Scored {
   card: GoldCard;
   band: string;
   ability: number;
@@ -379,6 +442,7 @@ interface Scored {
 }
 
 function loadGold(dir: string): GoldCard[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => /^gold-\d+\.json$/.test(f))
     .sort()
@@ -476,6 +540,7 @@ function brief(r: EffectRecord): Record<string, unknown> {
     to: r.to,
     from: r.from,
     tapped: r.tapped ?? m.tapped,
+    attacking: attackingOf(r) ?? m.attacking,
     object: obj(r.object),
     other: obj(r.other),
     source: obj(r.source),
@@ -483,21 +548,33 @@ function brief(r: EffectRecord): Record<string, unknown> {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
 }
 
-function writeSummary(rows: Scored[], packVersion: string, grammarVersion: string): string {
-  const lines: string[] = [];
+/** A path under the repo as the summary writes it, the same on every machine. */
+const shown = (p: string) => path.relative(ROOT, p).split(path.sep).join('/');
+
+/**
+ * One set's part of the summary: counts, shares, precision, per rarity, and
+ * wrong sentences by field. A held-out set gets counts only, never a card name,
+ * so the committed file does not show which of its cards miss.
+ */
+export function setSummary(
+  set: Pick<GoldSet, 'title' | 'heldOut' | 'misses'>,
+  rows: Scored[],
+): string[] {
+  const lines: string[] = [`## ${set.title}`, ''];
+  if (!rows.length) return [...lines, 'No gold files.', ''];
   const all = countsOf(rows);
   const cards = cardsAgreeing(rows);
-  lines.push('# Labeller gold set results');
-  lines.push('');
   lines.push(
-    `Written by \`npm run labels:gold\` (packages/pipeline/src/labels-gold.ts) from the blind gold set in \`eval/labels/\` (how it was written and the matching rule: \`eval/labels/README.md\`). Pack ${packVersion}; grammar \`config/labeller.json\` version ${grammarVersion}. Every miss, with expected and got, is in \`data/review/labels/gold-misses.md\` (not committed).`,
+    `Precision ${precision(all)}. Cards whose every gold sentence agrees (match or agreed-unread): ${cards.agree} of ${cards.total} (${pct(cards.agree, cards.total)}).`,
   );
   lines.push('');
   lines.push(
-    `Precision is match / (match + wrong + over-read): ${precision(all)}. Cards whose every gold sentence agrees (match or agreed-unread): ${cards.agree} of ${cards.total} (${pct(cards.agree, cards.total)}).`,
+    set.heldOut
+      ? `Held out: counts only, no card names. Its misses are in \`${shown(set.misses)}\` (not committed), which is not read while the reader or its grammar is being changed.`
+      : `Every miss, with expected and got, is in \`${shown(set.misses)}\` (not committed).`,
   );
   lines.push('');
-  lines.push('## Sentences');
+  lines.push('### Sentences');
   lines.push('');
   const head = ['Population', 'Sentences', ...OUTCOMES, 'Precision', 'Cards agreeing'];
   const row = (name: string, part: Scored[]) => {
@@ -524,43 +601,78 @@ function writeSummary(rows: Scored[], packVersion: string, grammarVersion: strin
     ]),
   );
   lines.push('');
-  lines.push('## Wrong sentences by field');
+  lines.push('### Wrong sentences by field');
   lines.push('');
   lines.push(
-    'A wrong sentence counts once under each field that differed; `count` is the number of records. Examples are card names.',
+    `A wrong sentence counts once under each field that differed; \`count\` is the number of records.${set.heldOut ? '' : ' Examples are card names.'}`,
   );
   lines.push('');
   const byField = new Map<string, Scored[]>();
   for (const r of rows.filter((x) => x.result.outcome === 'wrong'))
     for (const f of r.result.fields) byField.set(f, [...(byField.get(f) ?? []), r]);
+  const fields = [...byField.entries()].sort(
+    (a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1),
+  );
   lines.push(
-    table(
-      ['Field', 'Sentences', 'Examples'],
-      [...byField.entries()]
-        .sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1))
-        .map(([f, rs]) => [
-          f,
-          rs.length,
-          [...new Set(rs.map((r) => r.card.name))].slice(0, 3).join('; '),
-        ]),
-    ),
+    set.heldOut
+      ? table(
+          ['Field', 'Sentences'],
+          fields.map(([f, rs]) => [f, rs.length]),
+        )
+      : table(
+          ['Field', 'Sentences', 'Examples'],
+          fields.map(([f, rs]) => [
+            f,
+            rs.length,
+            [...new Set(rs.map((r) => r.card.name))].slice(0, 3).join('; '),
+          ]),
+        ),
   );
   lines.push('');
   const shapeDiffs = rows.filter((r) => r.readerShape !== undefined && r.readerShape !== r.shape);
-  lines.push('## Ability shapes');
+  const shapeExamples =
+    shapeDiffs.length && !set.heldOut
+      ? ` (${[...new Set(shapeDiffs.map((r) => `${r.card.name}: ${r.shape} vs ${r.readerShape}`))].slice(0, 5).join('; ')})`
+      : '';
+  lines.push('### Ability shapes');
   lines.push('');
   lines.push(
-    `Aligned sentences whose ability shape differs from the gold's (not part of the counts above): ${shapeDiffs.length}${shapeDiffs.length ? ` (${[...new Set(shapeDiffs.map((r) => `${r.card.name}: ${r.shape} vs ${r.readerShape}`))].slice(0, 5).join('; ')})` : ''}.`,
+    `Aligned sentences whose ability shape differs from the gold's (not part of the counts above): ${shapeDiffs.length}${shapeExamples}.`,
   );
   lines.push('');
+  return lines;
+}
+
+function writeSummary(
+  parts: { set: GoldSet; rows: Scored[] }[],
+  packVersion: string,
+  grammarVersion: string,
+): string {
+  const lines: string[] = [];
+  lines.push('# Labeller gold set results');
+  lines.push('');
+  lines.push(
+    `Written by \`npm run labels:gold\` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in \`eval/labels/\` (how they were written, what held out means, and the matching rule: \`eval/labels/README.md\`). Pack ${packVersion}; grammar \`config/labeller.json\` version ${grammarVersion}.`,
+  );
+  lines.push('');
+  lines.push(
+    'Precision is match / (match + wrong + over-read). The sets are scored apart and never added together: the first is used to fix the reader, so only the held-out set stays a blind measure.',
+  );
+  lines.push('');
+  for (const p of parts) lines.push(...setSummary(p.set, p.rows));
   return lines.join('\n');
 }
 
-function writeMisses(rows: Scored[]): string {
-  const lines: string[] = ['# Labeller gold set misses', ''];
+function writeMisses(set: GoldSet, rows: Scored[]): string {
+  const lines: string[] = [`# Labeller gold set misses: ${set.title}`, ''];
   lines.push(
     'Every gold sentence the reader did not match, by outcome, in gold order. Written by `npm run labels:gold`.',
   );
+  if (set.heldOut)
+    lines.push(
+      '',
+      'Held out: do not read this while changing the reader or its grammar (eval/labels/README.md).',
+    );
   lines.push('');
   for (const o of OUTCOMES.filter((x) => x !== 'match' && x !== 'agreed-unread')) {
     const part = rows.filter((r) => r.result.outcome === o);
@@ -587,29 +699,36 @@ function score(): number {
   ).version;
   const pack = parsePack(readFileSync(PACK_PATH, 'utf8'));
   const byId = new Map(pack.cards.map((c) => [c.id, c]));
-  const rows: Scored[] = [];
-  for (const gold of loadGold(GOLD_DIR)) {
-    const card = byId.get(gold.oracleId);
-    if (!card) {
-      console.error(`${gold.name}: oracle id ${gold.oracleId} is not in the pack; skipped`);
-      continue;
+  const parts = GOLD_SETS.map((set) => {
+    const rows: Scored[] = [];
+    for (const gold of loadGold(set.dir)) {
+      const card = byId.get(gold.oracleId);
+      if (!card) {
+        console.error(`${gold.name}: oracle id ${gold.oracleId} is not in the pack; skipped`);
+        continue;
+      }
+      rows.push(...scoreCard(card, gold, grammar, bandOf(card) ?? 'none'));
     }
-    rows.push(...scoreCard(card, gold, grammar, bandOf(card) ?? 'none'));
-  }
-  writeFileSync(SUMMARY, writeSummary(rows, pack.version, grammarVersion));
-  mkdirSync(path.dirname(MISSES), { recursive: true });
-  writeFileSync(MISSES, writeMisses(rows));
-  const c = countsOf(rows);
-  console.log(
-    `${rows.length} gold sentences: ${OUTCOMES.map((o) => `${c[o]} ${o}`).join(', ')}; precision ${precision(c)}`,
-  );
-  console.log(`wrote ${path.relative(ROOT, SUMMARY)} and ${path.relative(ROOT, MISSES)}`);
+    mkdirSync(path.dirname(set.misses), { recursive: true });
+    writeFileSync(set.misses, writeMisses(set, rows));
+    const c = countsOf(rows);
+    console.log(
+      `${set.title}: ${rows.length} gold sentences: ${OUTCOMES.map((o) => `${c[o]} ${o}`).join(', ')}; precision ${precision(c)}`,
+    );
+    return { set, rows };
+  });
+  writeFileSync(SUMMARY, writeSummary(parts, pack.version, grammarVersion));
+  console.log(`wrote ${shown(SUMMARY)}, ${GOLD_SETS.map((s) => shown(s.misses)).join(' and ')}`);
   return 0;
 }
 
 function main(): number {
-  if (process.argv.includes('--sample')) {
-    printSample(sampleCards(parsePack(readFileSync(PACK_PATH, 'utf8')).cards));
+  const args = process.argv.slice(2);
+  if (args.includes('--sample')) {
+    const at = args.indexOf('--set');
+    const set = at >= 0 ? args[at + 1] : 'first';
+    if (!set) throw new Error('--set needs a name');
+    printSample(sampleCards(parsePack(readFileSync(PACK_PATH, 'utf8')).cards, set));
     return 0;
   }
   return score();

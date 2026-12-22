@@ -1,0 +1,666 @@
+{
+  "batch": 4,
+  "cards": [
+    {
+      "name": "Castaway's Despair",
+      "oracleId": "9dc4b172-da33-40c0-ab29-d68807dbe93f",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "tap enchanted creature.",
+              "effects": [{ "verb": "tap", "object": { "kind": "creature", "select": "attached" } }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature doesn't untap during its controller's untap step.",
+              "note": "Freeze is timed, not continuous: no duration unless the text writes one.",
+              "effects": [
+                { "verb": "freeze", "object": { "kind": "creature", "select": "attached" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flailing Soldier",
+      "oracleId": "2c1dd6f4-2db5-449d-9ed8-579d98cfcfb8",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haunting Misery",
+      "oracleId": "8db6651b-c368-46fd-b9c2-69a4d6562246",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Haunting Misery deals X damage to target player or planeswalker.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": "X",
+                  "object": { "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cower in Fear",
+      "oracleId": "f1519fe3-af13-4491-9020-4a8d8f474713",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Creatures your opponents control get -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "each", "whose": "opponent" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Foul Orchard",
+      "oracleId": "ad6a2776-801f-4743-8268-6d654122171e",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {B} or {G}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Quina, Qu Gourmet",
+      "oracleId": "2acb15bd-6c89-4ff3-ab32-beac67e9c88a",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If one or more tokens would be created under your control, those tokens plus a 1/1 green Frog creature token are created instead.",
+              "note": "A replacement: the tokens are created as they would have been, and a Frog token besides. The record is the Frog.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on Quina.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shantotto, Tactician Magician",
+      "oracleId": "381df197-5fb7-44ab-a31f-96c4993a0e53",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "Shantotto gets +X/+0 until end of turn, where X is the amount of mana spent to cast that spell.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+X/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If X is 4 or more, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cathartic Parting",
+      "oracleId": "0ea80bd9-ab7e-4a8f-85b0-167fe7fae43a",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "The owner of target artifact or enchantment an opponent controls shuffles it into their library.",
+              "note": "The thing shuffled in is \"it\": a pronoun for something other than the card, so referenced.",
+              "effects": [{ "verb": "tuck", "to": "library", "object": { "select": "referenced" } }]
+            },
+            {
+              "text": "You may shuffle up to four target cards from your graveyard into your library.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "optional": true,
+                  "to": "library",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "select": "target",
+                    "whose": "yours",
+                    "count": 4,
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pollywog Symbiote",
+      "oracleId": "0a766368-c982-4cba-9638-c7a56978c240",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Each creature spell you cast costs {1} less to cast if it has mutate.",
+              "effects": [
+                {
+                  "verb": "cost-change",
+                  "object": {
+                    "kind": "spell",
+                    "types": ["creature"],
+                    "select": "each",
+                    "whose": "yours"
+                  },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "draw a card, then discard a card.",
+              "effects": [
+                { "verb": "draw", "who": "you", "amount": 1 },
+                { "verb": "discard", "who": "you", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Botanical Brawler",
+      "oracleId": "d8d5d0a4-9a56-404c-b459-a37dc5ae6bc1",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature enters with two +1/+1 counters on it.",
+              "note": "\"it\" is the card itself: the object is left out.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Karametra's Acolyte",
+      "oracleId": "e8cf80a1-6908-4adb-88e7-2015672d4905",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Add an amount of {G} equal to your devotion to green.",
+              "effects": [{ "verb": "add-mana" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mistform Wakecaster",
+      "oracleId": "7108f2a2-1541-4bbf-aeb8-2a892a6dc337",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature becomes the creature type of your choice until end of turn.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Choose a creature type.", "effects": [{ "verb": "choose", "who": "you" }] },
+            {
+              "text": "Each creature you control becomes that type until end of turn.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Livaan, Cultist of Tiamat",
+      "oracleId": "ee565d5c-7a3a-481c-91aa-b982cf384220",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target creature gets +X/+0 until end of turn, where X is that spell's mana value.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+X/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roil Cartographer",
+      "oracleId": "3cd7ef87-4cb4-42ff-842f-e9a465dab165",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you get {E} .",
+              "effects": [{ "verb": "put-counters", "counter": "energy", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Draw three cards.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 3 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Halsin, Emerald Archdruid",
+      "oracleId": "01ab3603-6c2f-4d65-9bb2-da95efdbe622",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Until end of turn, target token you control becomes a green Bear creature with base power and toughness 4/4 in addition to its other colors and types.",
+              "note": "One become-type record: its stats are what the token becomes. The object's kind (token or permanent) is not settled, so it is left out.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "select": "target", "whose": "yours" },
+                  "stats": "4/4",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Intruding Soulrager",
+      "oracleId": "7673d0db-07d6-4b40-a32e-f2c98d7ea7c1",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature deals 2 damage to each opponent.",
+              "note": "Damage to players: the recipient is left out.",
+              "effects": [
+                { "verb": "damage", "source": { "kind": "self", "select": "self" }, "amount": 2 }
+              ]
+            },
+            { "text": "Draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bandit's Talent",
+      "oracleId": "bcbe879a-4609-4493-bd7d-47c26d27e83c",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "each opponent discards two cards unless they discard a nonland card.",
+              "note": "The nonland discard is the unless alternative, not an effect of its own.",
+              "effects": [{ "verb": "discard", "who": "each-opponent", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Level 2", "effects": null, "why": "Gaining a Class level has no verb." }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "they lose 2 life.",
+              "effects": [{ "verb": "lose-life", "who": "that-player", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Level 3", "effects": null, "why": "Gaining a Class level has no verb." }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "draw an additional card for each opponent who has one or fewer cards in hand.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leadership Vacuum",
+      "oracleId": "5f9dd005-1648-451e-b888-69ef81331c95",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target player returns each commander they control from the battlefield to the command zone.",
+              "effects": null,
+              "why": "Moving a permanent to the command zone has no verb: bounce is to a hand, tuck to a library."
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            { "text": "Draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "An-Havva Inn",
+      "oracleId": "3cd72848-7b99-4d46-96f5-53f297c9d2a0",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "You gain X plus 1 life, where X is the number of green creatures on the battlefield.",
+              "note": "X plus 1 is not X, so the amount is left out.",
+              "effects": [{ "verb": "gain-life", "who": "you" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pinecrest Ridge",
+      "oracleId": "d8ef7c7b-0201-4978-ac73-fd376a19830f",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {C}.", "effects": [{ "verb": "add-mana" }] }]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Add {R} or {G}.", "effects": [{ "verb": "add-mana" }] },
+            {
+              "text": "This land doesn't untap during your next untap step.",
+              "note": "The text writes the duration: only the next untap step.",
+              "effects": [
+                {
+                  "verb": "freeze",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "next-untap"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fires of Victory",
+      "oracleId": "d6afb1a9-c9ed-4a56-ba7d-700ab71f2e0d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "If this spell was kicked, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            },
+            {
+              "text": "Fires of Victory deals damage to target creature or planeswalker equal to the number of cards in your hand.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["creature", "planeswalker"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bred for the Hunt",
+      "oracleId": "fc7cda6f-7e5e-4a56-8d67-ffdea7edf269",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1, "optional": true }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Adelbert Steiner",
+      "oracleId": "657a4500-4b47-4c78-945b-a7791af7d10e",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Adelbert Steiner gets +1/+1 for each Equipment you control.",
+              "note": "What is counted is objects (Equipment), so the amount is for-each.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "amount": "for-each",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heat Wave",
+      "oracleId": "d8f08699-6210-41c3-bfa0-c4b3bcbbaf1c",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Blue creatures can't block creatures you control.",
+              "note": "Whether the restricted object is the blockers or the creatures they can't block is open, so the object is left out.",
+              "effects": [{ "verb": "restrict", "duration": "while" }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Nonblue creatures can't block creatures you control unless their controller pays 1 life for each blocking creature they control.",
+              "note": "A player must pay to block or the block doesn't happen: tax. The object is left out as in the sentence before.",
+              "effects": [{ "verb": "tax", "duration": "while" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blanchwood Armor",
+      "oracleId": "80ea56ad-e741-4a85-b4e8-ce62e7d593d5",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature gets +1/+1 for each Forest you control.",
+              "note": "What is counted is objects (Forests), so the amount is for-each.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+1/+1",
+                  "amount": "for-each",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
