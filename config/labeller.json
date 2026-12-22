@@ -6076,13 +6076,13 @@
     {
       "keyword": "cumulative upkeep",
       "param": "cost",
-      "text": "At the beginning of your upkeep, put an age counter on ~, then sacrifice ~ unless you pay its upkeep cost for each age counter on it.",
+      "text": "At the beginning of your upkeep, put an age counter on ~, then sacrifice ~ unless you pay {param} for each age counter on it.",
       "source": "Aboroth"
     },
     {
       "keyword": "echo",
       "param": "cost",
-      "text": "At the beginning of your upkeep, if ~ came under your control since the beginning of your last upkeep, sacrifice ~ unless you pay its echo cost.",
+      "text": "At the beginning of your upkeep, if ~ came under your control since the beginning of your last upkeep, sacrifice ~ unless you pay {param}.",
       "source": "Acridian"
     },
     {

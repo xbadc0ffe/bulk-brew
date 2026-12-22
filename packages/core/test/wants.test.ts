@@ -299,6 +299,9 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Frenzied Fugue': ['trigger enters needs you ~ self'],
   Pacifism: [],
+  // "If you do, the first creature assigns no combat damage this turn": the price of the
+  // controller's own choice, so the Aura is not put on an opponent's creature.
+  'Laccolith Rig': ['trigger blocked needs any creature'],
   'Nettling Curse': [
     'trigger attack needs opponent creature opp',
     'trigger block needs opponent creature opp',

@@ -3061,6 +3061,19 @@ describe('the label misreads still open', () => {
     });
   });
 
+  it('reads a granted cumulative upkeep paid in another way as theirs too', () => {
+    // "Enchanted creature has 'Cumulative upkeep—Pay 1 life.'"
+    expectLabel('Decomposition', {
+      label: 'edict',
+      side: 'opponents',
+      keyword: 'cumulative upkeep',
+      condition: /unless you pay 1 life/,
+    });
+    // "Cumulative upkeep—Sacrifice a land.": the land is the price that keeps it, an outlet as
+    // Bog Elemental's.
+    expectLabel('Polar Kraken', { label: 'sacrifice-outlet', object: ['land'] });
+  });
+
   it('reads an exile from your own graveyard as no graveyard hate', () => {
     // "Whenever you discard a card, exile that card from your graveyard."
     expectNo('Necropotence', 'graveyard-hate');

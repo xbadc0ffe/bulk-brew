@@ -1769,7 +1769,10 @@ function auraSide(card: CardRecord, e: CardEffects, w: WantsGrammar): 'help' | '
     recs.some((r) => r.verb === 'add-mana' && r.who === 'controller')
   )
     return 'help';
-  if (on.length && on.every((r) => r.verb === 'restrict')) return 'harm';
+  // "If you do, the first creature assigns no combat damage": a price of the controller's own
+  // choice, not a restriction the Aura puts on an opponent's creature (Laccolith Rig).
+  const bound = on.filter((r) => !r.riders?.some((x) => x.kind === 'if-you-do'));
+  if (bound.length && bound.every((r) => r.verb === 'restrict')) return 'harm';
   return undefined;
 }
 

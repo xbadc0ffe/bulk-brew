@@ -1638,6 +1638,8 @@ function giveTokenAbility(r: EffectRecord, g: Grammar, names: RegExp[], selfNoun
   r.granted = [{ ...given, token: e.token }];
 }
 
+const OWN_SUBJECT = /^((?:an?|each|target) (?:opponent|player)) (\w+?)s\b/;
+
 /**
  * The words a table keyword stands for with its parameter filled in, or undefined when the
  * parameter does not fit them.
@@ -1657,10 +1659,12 @@ function keywordWords(
   if (e.param === 'number-cost' && !numberCost) return undefined;
   // "Recover—Pay half your life, rounded up": a cost written as an act is that act, not
   // something to pay.
-  const act =
-    e.param === 'cost' && /^[A-Z]/.test(parameter)
+  const said =
+    e.param === 'cost' && /^[a-z]/i.test(parameter)
       ? parameter.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())
       : undefined;
+  // "An opponent gains 1 life" is still your price: "you have an opponent gain 1 life".
+  const act = said?.replace(OWN_SUBJECT, (_m, who: string, verb: string) => `have ${who} ${verb}`);
   const fill = (t: string): string =>
     e.param === 'number-cost'
       ? t.replace(/\{param\}/g, numberCost![1]!).replace(/\{cost\}/g, numberCost![2]!)
@@ -1683,10 +1687,13 @@ function giveKeywordAbilities(
   if (r.verb !== 'grant-keyword' || !r.keywords?.length) return;
   for (const kw of r.keywords) {
     const e = g.keywordAbilities.find(
-      (k) => k.text !== undefined && (kw === k.keyword || kw.startsWith(`${k.keyword} `)),
+      (k) =>
+        k.text !== undefined &&
+        (kw === k.keyword || kw.startsWith(`${k.keyword} `) || kw.startsWith(`${k.keyword}—`)),
     );
     if (!e) continue;
-    const texts = keywordWords(e, kw.slice(e.keyword.length).trim(), true);
+    // "Cumulative upkeep—pay 1 life": the parameter after the dash.
+    const texts = keywordWords(e, kw.slice(e.keyword.length).replace(/^[\s—]+/, ''), true);
     for (const t of texts ?? []) {
       const words = `"${normalizeText(t, names, selfNoun).text}"`;
       const gd = readQuote({ g, s: words, memo: new Map(), depth: 1 }, 0, words.length);

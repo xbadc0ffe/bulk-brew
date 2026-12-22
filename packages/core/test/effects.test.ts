@@ -1545,4 +1545,20 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
     // "This creature is the chosen color.": the color chosen, as "the color of your choice".
     expect(recs('Alloy Golem').find((r) => r.verb === 'become-type')!.colors).toEqual(['chosen']);
   });
+
+  it("reads echo's and cumulative upkeep's price as the act that keeps the card", () => {
+    const unless = (name: string) =>
+      recs(name).find((r) => r.verb === 'sacrifice' && r.keyword)!.conditions![0]!;
+    // "Echo {1}{G}": sacrifice it unless you pay {1}{G}.
+    expect(unless('Acridian').action).toMatchObject({ verb: 'pay', who: 'you' });
+    expect(unless('Acridian').action!.mana?.symbols).toEqual(['{1}{G}']);
+    // "Cumulative upkeep—Put a -1/-1 counter on this creature."
+    expect(unless('Aboroth').action).toMatchObject({ verb: 'put-counters', who: 'you' });
+    // "Cumulative upkeep—Sacrifice a land."
+    expect(unless('Polar Kraken').action).toMatchObject({ verb: 'sacrifice', who: 'you' });
+    // "Cumulative upkeep—An opponent gains 1 life.": still your price.
+    expect(unless('Wall of Shards').text).toBe(
+      'you have an opponent gain 1 life for each age counter on it',
+    );
+  });
 });
