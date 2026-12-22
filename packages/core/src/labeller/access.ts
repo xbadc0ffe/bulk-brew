@@ -13,7 +13,7 @@ import type {
   KeywordAbility,
   SentenceEffects,
 } from './effects.ts';
-import type { Amount, EffectObject, TokenSpec } from './phrases.ts';
+import type { Amount, EffectObject, ObjectRef, TokenSpec } from './phrases.ts';
 
 export type { Amount, EffectObject, TokenSpec };
 
@@ -33,6 +33,9 @@ export const sentenceText = (s: SentenceEffects): string => s.text;
 export const isUnread = (s: SentenceEffects): boolean => s.unread !== undefined;
 export const noteKinds = (s: SentenceEffects): string[] => (s.notes ?? []).map((n) => n.kind);
 export const chaptersOf = (a: AbilityEffects): number[] | undefined => a.chapters;
+/** The keywords of a keyword line, as read ("Overload {1}{R}", "Enchant creature you control"). */
+export const keywordLineTexts = (a: AbilityEffects): string[] =>
+  (a.keywords ?? []).map((k) => k.normalized);
 export const abilityWordOf = (a: AbilityEffects): string | undefined => a.abilityWord;
 
 /** A printed part of an ability (cost, trigger, condition): as printed, and as read ("~" for the card). */
@@ -82,6 +85,7 @@ export const keywordsOf = (r: EffectRecord): string[] => r.keywords ?? [];
 export const counterOf = (r: EffectRecord): string | undefined => r.counter;
 export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
 export const toOf = (r: EffectRecord): string | undefined => r.to;
+export const fromOf = (r: EffectRecord): string | undefined => r.from;
 export const detailOf = (r: EffectRecord): string | undefined => r.detail;
 export const isOptional = (r: EffectRecord): boolean => !!r.optional;
 export const grantedOf = (r: EffectRecord): GrantedAbility[] => r.granted ?? [];
@@ -131,6 +135,8 @@ export const objectLimits = (o: EffectObject): string[] => o.limits;
 export const objectWho = (o: EffectObject): string | undefined => o.who;
 export const isPlayerObject = (o: EffectObject): boolean => o.kind === 'player';
 export const isSelf = (o: EffectObject): boolean => o.select === 'self' || o.kind === 'self';
+/** How the reference step resolved a reference ("it", "that creature"); undefined for none. */
+export const objectRef = (o: EffectObject): ObjectRef | undefined => o.ref;
 
 /** How many objects: a number, or VARIABLE_COUNT for "up to X", "any number". */
 export function objectCount(o: EffectObject): number {

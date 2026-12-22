@@ -1,6 +1,6 @@
 # Labels against Scryfall tags
 
-Written by `npm run labels:compare` from `config/labels.json` version 1. Our labels come from the card text alone (`packages/core/src/labeller/labels.ts`); the tags are the pack's Scryfall tags with the local overlay. What each label means: `docs/guides/labels.md`. The cards on each side and the samples to check are in `data/review/labels/compare.md` (not committed).
+Written by `npm run labels:compare` from `config/labels.json` version 2. Our labels come from the card text alone (`packages/core/src/labeller/labels.ts`); the tags are the pack's Scryfall tags with the local overlay. What each label means: `docs/guides/labels.md`. The cards on each side and the samples to check are in `data/review/labels/compare.md` (not committed).
 
 "Bulk" is commons and uncommons outside the Un-sets. A partial label comes from an ability with a sentence the effect layer could not read.
 
@@ -8,15 +8,15 @@ Written by `npm run labels:compare` from `config/labels.json` version 1. Our lab
 
 | Label            | Whole pack | Of them partial | Bulk  | Of them partial |
 | ---------------- | ---------- | --------------- | ----- | --------------- |
-| removal          | 3929       | 127             | 2732  | 47              |
-| sweeper          | 764        | 28              | 292   | 3               |
-| tempo            | 1306       | 39              | 979   | 24              |
-| lockdown         | 179        | 3               | 166   | 3               |
-| fight            | 237        | 7               | 139   | 3               |
-| card-advantage   | 3828       | 179             | 1707  | 23              |
-| card-flow        | 2908       | 126             | 2093  | 37              |
-| ramp             | 1420       | 36              | 769   | 11              |
-| ritual           | 203        | 10              | 138   | 3               |
+| removal          | 3900       | 122             | 2711  | 45              |
+| sweeper          | 763        | 29              | 294   | 3               |
+| tempo            | 1500       | 50              | 1122  | 28              |
+| lockdown         | 213        | 4               | 189   | 4               |
+| fight            | 247        | 7               | 147   | 3               |
+| card-advantage   | 3920       | 183             | 1739  | 23              |
+| card-flow        | 2947       | 128             | 2116  | 39              |
+| ramp             | 1464       | 38              | 786   | 11              |
+| ritual           | 226        | 12              | 149   | 3               |
 | mana-token       | 382        | 14              | 171   | 4               |
 | counterspell     | 479        | 20              | 343   | 9               |
 | discard          | 526        | 29              | 354   | 10              |
@@ -33,19 +33,19 @@ Written by `npm run labels:compare` from `config/labels.json` version 1. Our lab
 | recursion        | 400        | 19              | 209   | 2               |
 | tutor            | 426        | 5               | 168   | 0               |
 | sacrifice-outlet | 1235       | 56              | 661   | 8               |
-| edict            | 284        | 18              | 132   | 6               |
-| steal            | 276        | 22              | 115   | 5               |
+| edict            | 293        | 19              | 138   | 7               |
+| steal            | 164        | 10              | 52    | 0               |
 | copy             | 719        | 64              | 141   | 3               |
 | blink            | 215        | 9               | 84    | 0               |
-| land-destruction | 302        | 17              | 177   | 4               |
-| stax             | 322        | 4               | 133   | 1               |
+| land-destruction | 296        | 17              | 175   | 4               |
+| stax             | 318        | 4               | 133   | 1               |
 | cost-reducer     | 281        | 6               | 121   | 0               |
 | wincon           | 63         | 4               | 3     | 1               |
 | extra-turn       | 54         | 6               | 1     | 0               |
 | extra-combat     | 39         | 4               | 0     | 0               |
 | goad             | 72         | 4               | 18    | 0               |
-| graveyard-hate   | 337        | 14              | 177   | 2               |
-| Any label        | 27432      |                 | 16963 |                 |
+| graveyard-hate   | 336        | 14              | 177   | 2               |
+| Any label        | 27575      |                 | 17076 |                 |
 | Cards            | 34239      |                 | 20744 |                 |
 
 ## Agreement
@@ -56,15 +56,15 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 
 | Label            | Both | Ours only | Theirs only | Agreement | Unread | Related | Near |
 | ---------------- | ---- | --------- | ----------- | --------- | ------ | ------- | ---- |
-| removal          | 3772 | 89        | 1571        | 69%       | 446    | 1015    | 0    |
-| sweeper          | 697  | 67        | 267         | 68%       | 166    | 93      | 0    |
-| tempo            | 1228 | 78        | 285         | 77%       | 136    | 134     | 0    |
-| lockdown         | 141  | 38        | 78          | 55%       | 18     | 57      | 0    |
-| fight            | 220  | 17        | 93          | 67%       | 21     | 50      | 0    |
-| card-advantage   | 3298 | 497       | 2312        | 54%       | 611    | 1495    | 0    |
-| card-flow        | 1844 | 1035      | 544         | 54%       | 120    | 237     | 0    |
-| ramp             | 1215 | 205       | 307         | 70%       | 116    | 21      | 178  |
-| ritual           | 121  | 82        | 36          | 51%       | 15     | 5       | 63   |
+| removal          | 3755 | 76        | 1588        | 69%       | 449    | 1019    | 0    |
+| sweeper          | 703  | 60        | 261         | 69%       | 165    | 88      | 0    |
+| tempo            | 1332 | 168       | 304         | 74%       | 144    | 137     | 0    |
+| lockdown         | 159  | 54        | 60          | 58%       | 18     | 36      | 0    |
+| fight            | 227  | 20        | 86          | 68%       | 21     | 49      | 0    |
+| card-advantage   | 3376 | 509       | 2234        | 55%       | 596    | 1539    | 0    |
+| card-flow        | 1899 | 1019      | 489         | 56%       | 111    | 240     | 0    |
+| ramp             | 1233 | 231       | 289         | 70%       | 116    | 21      | 194  |
+| ritual           | 137  | 89        | 20          | 56%       | 13     | 5       | 65   |
 | mana-token       | 201  | 21        | 14          | 85%       | 12     | 0       | 0    |
 | counterspell     | 475  | 4         | 80          | 85%       | 40     | 0       | 0    |
 | discard          | 498  | 28        | 211         | 68%       | 97     | 0       | 0    |
@@ -81,31 +81,31 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | recursion        | 309  | 91        | 200         | 52%       | 52     | 19      | 0    |
 | tutor            | 402  | 24        | 195         | 65%       | 179    | 19      | 0    |
 | sacrifice-outlet | 1212 | 23        | 278         | 80%       | 68     | 0       | 0    |
-| edict            | 277  | 7         | 156         | 63%       | 89     | 8       | 0    |
-| steal            | 271  | 5         | 170         | 61%       | 96     | 0       | 0    |
+| edict            | 278  | 15        | 155         | 62%       | 89     | 7       | 0    |
+| steal            | 158  | 6         | 206         | 43%       | 100    | 41      | 0    |
 | copy             | 486  | 233       | 226         | 51%       | 188    | 0       | 0    |
 | blink            | 159  | 56        | 42          | 62%       | 25     | 0       | 0    |
-| land-destruction | 280  | 22        | 237         | 52%       | 76     | 0       | 0    |
-| stax             | 147  | 175       | 177         | 29%       | 105    | 35      | 0    |
+| land-destruction | 280  | 16        | 237         | 53%       | 76     | 0       | 0    |
+| stax             | 147  | 171       | 177         | 30%       | 105    | 35      | 0    |
 | cost-reducer     | 228  | 53        | 107         | 59%       | 93     | 0       | 0    |
 | wincon           | 63   | 0         | 20          | 76%       | 18     | 0       | 0    |
 | extra-turn       | 54   | 0         | 6           | 90%       | 6      | 0       | 0    |
 | extra-combat     | 39   | 0         | 10          | 80%       | 10     | 0       | 0    |
-| graveyard-hate   | 303  | 34        | 127         | 65%       | 82     | 0       | 0    |
+| graveyard-hate   | 303  | 33        | 127         | 65%       | 82     | 0       | 0    |
 
 ### Bulk
 
 | Label            | Both | Ours only | Theirs only | Agreement | Unread | Related | Near |
 | ---------------- | ---- | --------- | ----------- | --------- | ------ | ------- | ---- |
-| removal          | 2655 | 55        | 941         | 73%       | 161    | 689     | 0    |
-| sweeper          | 250  | 42        | 40          | 75%       | 20     | 14      | 0    |
-| tempo            | 918  | 61        | 149         | 81%       | 42     | 89      | 0    |
-| lockdown         | 133  | 33        | 37          | 66%       | 10     | 26      | 0    |
-| fight            | 132  | 7         | 52          | 69%       | 5      | 28      | 0    |
-| card-advantage   | 1410 | 285       | 1234        | 48%       | 115    | 1020    | 0    |
-| card-flow        | 1373 | 710       | 307         | 57%       | 40     | 123     | 0    |
-| ramp             | 710  | 59        | 94          | 82%       | 15     | 10      | 54   |
-| ritual           | 85   | 53        | 16          | 55%       | 4      | 3       | 40   |
+| removal          | 2641 | 48        | 955         | 72%       | 161    | 693     | 0    |
+| sweeper          | 253  | 41        | 37          | 76%       | 20     | 11      | 0    |
+| tempo            | 977  | 145       | 153         | 77%       | 43     | 87      | 0    |
+| lockdown         | 141  | 48        | 29          | 65%       | 9      | 16      | 0    |
+| fight            | 138  | 9         | 46          | 72%       | 5      | 28      | 0    |
+| card-advantage   | 1433 | 294       | 1211        | 49%       | 113    | 1052    | 0    |
+| card-flow        | 1407 | 699       | 273         | 59%       | 37     | 130     | 0    |
+| ramp             | 724  | 62        | 80          | 84%       | 15     | 10      | 56   |
+| ritual           | 94   | 55        | 7           | 60%       | 4      | 3       | 40   |
 | mana-token       | 58   | 12        | 4           | 78%       | 4      | 0       | 0    |
 | counterspell     | 342  | 1         | 27          | 92%       | 13     | 0       | 0    |
 | discard          | 342  | 12        | 78          | 79%       | 22     | 0       | 0    |
@@ -122,11 +122,11 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | recursion        | 169  | 40        | 80          | 58%       | 12     | 4       | 0    |
 | tutor            | 162  | 6         | 39          | 78%       | 25     | 2       | 0    |
 | sacrifice-outlet | 652  | 9         | 136         | 82%       | 18     | 0       | 0    |
-| edict            | 127  | 5         | 50          | 70%       | 19     | 4       | 0    |
-| steal            | 112  | 3         | 28          | 78%       | 9      | 0       | 0    |
+| edict            | 128  | 10        | 49          | 68%       | 19     | 3       | 0    |
+| steal            | 48   | 4         | 38          | 53%       | 8      | 12      | 0    |
 | copy             | 57   | 84        | 30          | 33%       | 19     | 0       | 0    |
 | blink            | 67   | 17        | 9           | 72%       | 2      | 0       | 0    |
-| land-destruction | 171  | 6         | 86          | 65%       | 10     | 0       | 0    |
+| land-destruction | 171  | 4         | 86          | 66%       | 10     | 0       | 0    |
 | stax             | 47   | 86        | 67          | 24%       | 17     | 34      | 0    |
 | cost-reducer     | 93   | 28        | 17          | 67%       | 17     | 0       | 0    |
 | wincon           | 3    | 0         | 3           | 50%       | 2      | 0       | 0    |
@@ -142,7 +142,7 @@ A card is theirs when it has any of the tags and none of the "not with" ones. A 
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------- | ------------------------------ |
 | removal          | removal-creature, removal-planeswalker, removal-artifact, removal-enchantment, removal-battle, removal-nonland, removal-permanent, removal-token, removal-equipment, removal-aura, removal-vehicle, removal-spacecraft                                                                                                            | -                                  | sweeper        | all                            |
 | sweeper          | sweeper                                                                                                                                                                                                                                                                                                                           | -                                  | -              | all                            |
-| tempo            | removal-bounce, tapper, freeze, prevent-blocker                                                                                                                                                                                                                                                                                   | -                                  | -              | all                            |
+| tempo            | removal-bounce, tapper, freeze, prevent-blocker, threaten                                                                                                                                                                                                                                                                         | -                                  | -              | all                            |
 | lockdown         | lockdown, pacifism, lockdown-creature, lockdown-artifact, lockdown-land, lockdown-permanent, lockdown-planeswalker                                                                                                                                                                                                                | -                                  | -              | all                            |
 | fight            | removal-fight, one-sided-fight                                                                                                                                                                                                                                                                                                    | -                                  | -              | all                            |
 | card-advantage   | card-advantage                                                                                                                                                                                                                                                                                                                    | cantrip                            | -              | side yours or both             |
@@ -166,7 +166,7 @@ A card is theirs when it has any of the tags and none of the "not with" ones. A 
 | tutor            | tutor                                                                                                                                                                                                                                                                                                                             | tutor-land                         | -              | all                            |
 | sacrifice-outlet | sacrifice-outlet                                                                                                                                                                                                                                                                                                                  | -                                  | -              | all                            |
 | edict            | removal-sacrifice                                                                                                                                                                                                                                                                                                                 | -                                  | -              | all                            |
-| steal            | theft-creature, theft-permanent, theft-artifact, theft-mass, theft-land, theft-enchantment, theft-nonland, theft-planeswalker, threaten, exchange-control                                                                                                                                                                         | -                                  | -              | all                            |
+| steal            | theft-creature, theft-permanent, theft-artifact, theft-mass, theft-land, theft-enchantment, theft-nonland, theft-planeswalker, exchange-control                                                                                                                                                                                   | -                                  | -              | all                            |
 | copy             | copy-spell, copy-instant, copy-sorcery, copy-ability, copy-creature, copy-permanent, copy-artifact, copy-enchantment, copy-land, copy-planeswalker, copy-nonland, copy-token, copy-permanent-spell, clone                                                                                                                         | -                                  | -              | all                            |
 | blink            | flicker                                                                                                                                                                                                                                                                                                                           | -                                  | -              | all                            |
 | land-destruction | removal-land                                                                                                                                                                                                                                                                                                                      | -                                  | -              | all                            |
@@ -185,14 +185,14 @@ The 10 labels with the most disagreement in the whole pack each got a seeded sam
 
 | Label            | Side        | Checked | we are right | the tag is right | definition difference | Moved |
 | ---------------- | ----------- | ------- | ------------ | ---------------- | --------------------- | ----- |
-| removal          | ours only   | 20      | 3            | 9                | 8                     | 14    |
+| removal          | ours only   | 20      | 3            | 9                | 8                     | 15    |
 | removal          | theirs only | 20      | 0            | 1                | 19                    | 3     |
 | card-advantage   | ours only   | 20      | 1            | 2                | 17                    | 2     |
-| card-advantage   | theirs only | 20      | 0            | 2                | 18                    | 1     |
+| card-advantage   | theirs only | 20      | 0            | 2                | 18                    | 2     |
 | card-flow        | ours only   | 20      | 0            | 4                | 16                    | 4     |
 | card-flow        | theirs only | 20      | 0            | 5                | 15                    | 3     |
 | ramp             | ours only   | 20      | 1            | 3                | 16                    | 8     |
-| ramp             | theirs only | 20      | 0            | 8                | 12                    | 3     |
+| ramp             | theirs only | 20      | 0            | 8                | 12                    | 6     |
 | lifegain         | ours only   | 20      | 10           | 6                | 4                     | 9     |
 | lifegain         | theirs only | 20      | 0            | 17               | 3                     | 18    |
 | token-maker      | ours only   | 20      | 7            | 10               | 3                     | 9     |

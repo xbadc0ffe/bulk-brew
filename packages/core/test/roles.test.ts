@@ -16,7 +16,7 @@ import { cardMatches } from '../src/matchers.ts';
 import { CardIndex } from '../src/pack.ts';
 import { encodeReading } from '../src/reading.ts';
 import { cardHasRole, cardIsRead, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
-import type { CardRecord, DataPack } from '../src/types.ts';
+import type { CardRecord, DataPack, PackLabel } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { LABEL_CARD } from './label-cards.ts';
 
@@ -172,6 +172,63 @@ describe('label clauses', () => {
     expect(labelClauseMatches(looter!, { anyLabels: ['card-flow'], speeds: ['sorcery'] })).toBe(
       false,
     );
+  });
+
+  it('read the cost mana, needs, condition, and face of a label', () => {
+    const at = (l: Partial<PackLabel>): CardRecord =>
+      ({ ...wrath!, labels: [{ l: 'tempo', k: 'tap', f: 'ro', ...l }] }) as CardRecord;
+    const tap = { anyLabels: ['tempo'] };
+    // "{4}, {T}: Tap target creature" is no cheap tap; "{2}, {T}" is.
+    expect(labelClauseMatches(at({ p: 'mt', c: 4 }), { ...tap, maxCostMana: 2 })).toBe(false);
+    expect(labelClauseMatches(at({ p: 'mt', c: 2 }), { ...tap, maxCostMana: 2 })).toBe(true);
+    expect(labelClauseMatches(at({}), { ...tap, maxCostMana: 0 })).toBe(true);
+    expect(labelClauseMatches(at({ d: ['combat'] }), { ...tap, notNeeds: ['combat'] })).toBe(false);
+    expect(labelClauseMatches(at({ f: 'roc' }), { ...tap, condition: false })).toBe(false);
+    expect(labelClauseMatches(at({ f: 'ro' }), { ...tap, condition: false })).toBe(true);
+    expect(labelClauseMatches(at({ e: 1 }), { ...tap, faces: [0] })).toBe(false);
+    expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
+  });
+
+  it('read the amount of a label with minAmount', () => {
+    const at = (n?: number | string): CardRecord =>
+      ({
+        ...wrath!,
+        labels: [{ l: 'removal', k: 'burn', f: 'o', ...(n !== undefined ? { n } : {}) }],
+      }) as CardRecord;
+    const kill = { anyLabels: ['removal'], minAmount: 2 };
+    // "Deals 1 damage to any target" kills little; 2, X, or no number passes.
+    expect(labelClauseMatches(at(1), kill)).toBe(false);
+    expect(labelClauseMatches(at(2), kill)).toBe(true);
+    expect(labelClauseMatches(at('X'), kill)).toBe(true);
+    expect(labelClauseMatches(at(), kill)).toBe(true);
+  });
+
+  it('read the keywords a label grants with notKeywords', () => {
+    const at = (w: string[]): CardRecord =>
+      ({ ...wrath!, labels: [{ l: 'pump', k: 'keyword', f: 'I', w }] }) as CardRecord;
+    const trick = { anyLabels: ['pump'], notKeywords: ['haste'] };
+    // "Target creature gains haste until end of turn" is no combat trick; first strike is.
+    expect(labelClauseMatches(at(['haste']), trick)).toBe(false);
+    expect(labelClauseMatches(at(['first strike']), trick)).toBe(true);
+    expect(
+      labelClauseMatches({ ...wrath! }, { anyLabels: ['sweeper'], notKeywords: ['haste'] }),
+    ).toBe(true);
+  });
+
+  it('read every other label of the card with notSameCard', () => {
+    // An Equipment that pumps your creature and taps a blocker when it attacks.
+    const bat = {
+      ...wrath!,
+      labels: [
+        { l: 'pump', k: 'stats', o: ['creature'], f: 'r' },
+        { l: 'tempo', k: 'tap', o: ['creature'], f: 'ro', a: 1 },
+      ],
+    } as CardRecord;
+    const answer = { anyLabels: ['tempo'], sides: ['opponents' as const] };
+    const own = { anyLabels: ['pump'], sides: ['yours' as const], repeatable: true };
+    expect(labelClauseMatches(bat, answer)).toBe(true);
+    expect(labelClauseMatches(bat, { ...answer, notSameAbility: own })).toBe(true);
+    expect(labelClauseMatches(bat, { ...answer, notSameCard: own })).toBe(false);
   });
 
   it('read another label of the same ability with sameAbility and notSameAbility', () => {

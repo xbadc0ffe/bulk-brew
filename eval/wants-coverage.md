@@ -118,7 +118,7 @@ Counted over cards without Un-sets; wants on the card's own object ("when ~ ente
 | graveyard · you · card-in-graveyard(creature)        | 574                | 0                         | 18317            |      |
 | graveyard · you · card-in-graveyard                  | 519                | 1780                      | 32913            |      |
 | control · you · land                                 | 464                | 484                       | 1225             |      |
-| hand · you · card-in-hand                            | 446                | 6097                      | 32913            |      |
+| hand · you · card-in-hand                            | 446                | 6166                      | 32913            |      |
 | control · you · artifact                             | 389                | 1262                      | 3739             |      |
 | cast · you · spell                                   | 354                | 0                         | 31688            |      |
 | attack · you · creature                              | 274                | 43                        | 18317            |      |
@@ -126,17 +126,17 @@ Counted over cards without Un-sets; wants on the card's own object ("when ~ ente
 | enters · you · land                                  | 218                | 476                       | 1225             |      |
 | cast · you · spell(instant/sorcery)                  | 212                | 0                         | 7190             |      |
 | life · you                                           | 212                | 2434                      | 372              |      |
-| control · you · permanent                            | 207                | 6386                      | 32913            |      |
+| control · you · permanent                            | 207                | 6400                      | 32913            |      |
 | gain-life · you                                      | 167                | 2435                      | 372              |      |
-| dies · any · creature                                | 166                | 1377                      | 0                |      |
+| dies · any · creature                                | 166                | 1376                      | 0                |      |
 | damage · you · creature                              | 157                | 0                         | 18317            |      |
-| draw · you                                           | 157                | 6433                      | 0                |      |
+| draw · you                                           | 157                | 6557                      | 0                |      |
 | graveyard · you · card-in-graveyard(instant/sorcery) | 151                | 0                         | 7225             |      |
 | enters · you · creature [another]                    | 138                | 3140                      | 18317            |      |
 | library · you · card-in-library(creature)            | 127                | 0                         | 18317            |      |
 | attack · you                                         | 115                | 126                       | 18317            |      |
 | control · you · permanent(artifact/creature)         | 107                | 4163                      | 20764            |      |
-| dies · you · creature                                | 107                | 1236                      | 0                |      |
+| dies · you · creature                                | 107                | 1235                      | 0                |      |
 | library · you · card-in-library                      | 105                | 0                         | 32913            |      |
 | control · you · creature [subtype:Sliver]            | 93                 | 8                         | 172              |      |
 | enters · you · creature                              | 93                 | 3140                      | 18317            |      |

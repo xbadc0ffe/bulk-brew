@@ -158,6 +158,14 @@ export interface PackLabel {
   m?: string[];
   /** Cost parts beyond casting, one letter each (COST_CODES in reading.ts), in printed order. */
   p?: string;
+  /** Mana in that cost ({4}, {T} is 4); absent for none. */
+  c?: number;
+  /** What it needs of your own to work ("combat", "creature-you-control"). */
+  d?: string[];
+  /** The keywords it grants ("trample", "flying"). */
+  w?: string[];
+  /** Face index of a card with several faces; absent for the first. */
+  e?: number;
   /** Ability index; absent for 0. */
   a?: number;
 }

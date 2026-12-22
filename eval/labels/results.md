@@ -1,6 +1,6 @@
 # Labeller gold set results
 
-Written by `npm run labels:gold` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in `eval/labels/` (how they were written, what held out means, and the matching rule: `eval/labels/README.md`). Pack 2026-12-21; grammar `config/labeller.json` version 4.
+Written by `npm run labels:gold` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in `eval/labels/` (how they were written, what held out means, and the matching rule: `eval/labels/README.md`). Pack 2026-12-21; grammar `config/labeller.json` version 5.
 
 Precision is match / (match + wrong + over-read). The sets are scored apart and never added together: the first is used to fix the reader, so only the held-out set and the final set stay blind measures. The final set also scores labels and wants, and is the acceptance measure before a consumer of labels moves.
 
@@ -100,13 +100,13 @@ Aligned sentences whose ability shape differs from the gold's (not part of the c
 
 ### Labels
 
-Expected labels 196: found 179, missing 14, a stated attribute wrong 3. Recall 91.3%. False labels (a `notLabels` label the reader gave): 2, on 2 cards. Cards with every expected label found and no false label: 120 of the 134 cards that expect a label or rule one out (89.6%). Reader labels the gold does not list (not errors): 16.
+Expected labels 196: found 178, missing 15, a stated attribute wrong 3. Recall 90.8%. False labels (a `notLabels` label the reader gave): 2, on 2 cards. Cards with every expected label found and no false label: 119 of the 134 cards that expect a label or rule one out (88.8%). Reader labels the gold does not list (not errors): 19.
 
 All labels, then the ten labels the gold expects most:
 
 | Label            | Expected | Found | Missing | Attribute wrong | False labels | Recall |
 | ---------------- | -------- | ----- | ------- | --------------- | ------------ | ------ |
-| All              | 196      | 179   | 14      | 3               | 2            | 91.3%  |
+| All              | 196      | 178   | 15      | 3               | 2            | 90.8%  |
 | pump             | 30       | 30    | 0       | 0               | 0            | 100.0% |
 | counters         | 25       | 20    | 3       | 2               | 0            | 80.0%  |
 | removal          | 19       | 19    | 0       | 0               | 0            | 100.0% |

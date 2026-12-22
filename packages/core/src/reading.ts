@@ -92,6 +92,14 @@ export interface ReadLabel {
   limits: string[];
   /** The ability's cost parts beyond casting the card, in printed order (COST_CODES' keys). */
   cost?: string[];
+  /** The mana in that cost; absent for none. */
+  costMana?: number;
+  /** What it needs of your own to work ("combat", "creature-you-control"). */
+  needs?: string[];
+  /** The keywords it grants ("trample", "flying"). */
+  keywords?: string[];
+  /** The face its ability is printed on, for a card with several; absent for the first. */
+  face?: number;
   /** The ability or the record has a condition. */
   condition: boolean;
   /** The same ability holds a sentence the labeller could not read. */
@@ -152,6 +160,10 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (f) out.f = f;
   if (l.limits.length) out.m = [...l.limits];
   if (l.cost?.parts.length) out.p = l.cost.parts.map(costCode).join('');
+  if (l.cost?.mana) out.c = l.cost.mana;
+  if (l.needs?.length) out.d = [...l.needs];
+  if (l.keywords?.length) out.w = [...l.keywords];
+  if (l.face) out.e = l.face;
   if (l.ability) out.a = l.ability;
   return out;
 }
@@ -236,6 +248,10 @@ export function cardLabelsOf(card: Pick<CardRecord, 'labels'>): ReadLabel[] {
       if (f.includes(F.varies)) out.amount.varies = true;
     }
     if (p.p) out.cost = costParts(p.p);
+    if (p.c) out.costMana = p.c;
+    if (p.d) out.needs = [...p.d];
+    if (p.w) out.keywords = [...p.w];
+    if (p.e) out.face = p.e;
     return out;
   });
 }

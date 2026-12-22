@@ -72,6 +72,10 @@ function expectedLabel(l: CardLabel): ReadLabel {
       ...(varies ? { varies: true as const } : {}),
     };
   if (l.cost?.parts.length) out.cost = l.cost.parts;
+  if (l.cost?.mana) out.costMana = l.cost.mana;
+  if (l.needs?.length) out.needs = l.needs;
+  if (l.keywords?.length) out.keywords = l.keywords;
+  if (l.face) out.face = l.face;
   return out;
 }
 
@@ -186,7 +190,7 @@ describe('the compact reading', () => {
       records: [[0, 0]],
       repeatable: true,
       speed: 'sorcery',
-      cost: { text: '', parts: [...COST_PARTS] },
+      cost: { text: '', parts: [...COST_PARTS], mana: 4 },
       scope: 'several',
       side: 'both',
       object: ['creature', 'planeswalker'],
@@ -194,12 +198,23 @@ describe('the compact reading', () => {
       condition: 'if you control a Wizard',
       amount: { value: 'X', text: 'its power' },
       kind: 'burn',
+      needs: ['combat'],
+      keywords: ['trample', 'flying'],
+      face: 1,
       partial: true,
     };
     const all: CardLabel = { ...label, speed: 'instant', scope: 'all', side: 'opponents' };
     for (const l of [label, all])
       expect(cardLabelsOf({ labels: [encodeLabel(l)] })).toEqual([expectedLabel(l)]);
     expect(encodeLabel(label).f).toBe('rSmbvcp');
+    // Keys added later keep the old ones' meanings: an older reader ignores them.
+    expect(encodeLabel(label)).toMatchObject({
+      c: 4,
+      d: ['combat'],
+      w: ['trample', 'flying'],
+      e: 1,
+      a: 2,
+    });
 
     const object = {
       kind: 'permanent',

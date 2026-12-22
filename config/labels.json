@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "vocabulary": {
     "manaTokens": ["Treasure", "Gold"],
     "playerVerbs": [
@@ -86,7 +86,19 @@
       ],
       "lifelink": ["lifelink"]
     },
-    "onceAbilityWords": ["Power-up", "Exhaust"]
+    "onceAbilityWords": ["Power-up", "Exhaust"],
+    "helpVerbs": [
+      "pump",
+      "grant-keyword",
+      "grant-ability",
+      "untap",
+      "protect",
+      "put-counters",
+      "put-onto-battlefield",
+      "return-from-graveyard"
+    ],
+    "castAgain": { "flashback": 0, "jump-start": 1, "retrace": 1, "rebound": 0, "escape": 0 },
+    "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"]
   },
   "labels": [
     {
@@ -124,6 +136,14 @@
         },
         {
           "verbs": ["exile"],
+          "notWho": [
+            "each-player",
+            "each-opponent",
+            "target-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
           "object": {
             "kinds": [
               "creature",
@@ -359,7 +379,7 @@
     },
     {
       "label": "tempo",
-      "definition": "An answer that does not last: returns an opposing permanent to its owner's hand or to the top of its library, taps it, keeps it from untapping next turn, or stops it attacking or blocking for a turn.",
+      "definition": "An answer that does not last: returns an opposing permanent to its owner's hand or to the top of its library, taps it, keeps it from untapping next turn, steals it for a turn, lowers its power for a turn, or stops it attacking or blocking for a turn. Kind says which.",
       "aim": "harm",
       "rules": [
         {
@@ -419,30 +439,100 @@
         },
         {
           "verbs": ["freeze"],
+          "duration": ["next-untap"],
+          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
+          "set": { "kind": "freeze" },
+          "note": "\"It doesn't untap during its controller's next untap step\": one turn, whatever the shape."
+        },
+        {
+          "verbs": ["freeze"],
           "notShapes": ["static"],
+          "duration": ["none", "next-untap"],
           "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each", "attached"] },
           "set": { "kind": "freeze" }
         },
         {
           "verbs": ["restrict"],
-          "detail": ["attack", "block", "attack-block"],
+          "detail": ["attack"],
           "duration": ["end-of-turn", "combat", "next-turn"],
           "object": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "restrict" }
+          "set": { "kind": "attack" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["block"],
+          "duration": ["end-of-turn", "combat", "next-turn"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "block" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["attack-block"],
+          "duration": ["end-of-turn", "combat", "next-turn"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "attack-block" }
+        },
+        {
+          "verbs": ["gain-control"],
+          "duration": ["end-of-turn", "combat", "next-turn"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "notWho": [
+            "target-opponent",
+            "each-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "set": { "kind": "threaten" },
+          "note": "A steal for a turn (\"until end of turn\")."
+        },
+        {
+          "verbs": ["shrink"],
+          "duration": ["end-of-turn", "combat"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["keepsToughness"],
+          "set": { "kind": "weaken" },
+          "note": "\"-4/-0 until end of turn\": the creature stays, weaker for a turn."
         }
       ],
       "tags": {
-        "anyTags": ["removal-bounce", "tapper", "freeze", "prevent-blocker"],
-        "related": ["lockdown", "removal", "stax", "sweeper"]
+        "anyTags": ["removal-bounce", "tapper", "freeze", "prevent-blocker", "threaten"],
+        "related": ["lockdown", "removal", "stax", "sweeper", "steal"]
       }
     },
     {
       "label": "lockdown",
-      "definition": "A lasting answer that leaves an opposing permanent where it is but stops it: it can't attack or block, its activated abilities can't be activated, or it doesn't untap, for as long as the effect lasts (usually an Aura).",
+      "definition": "A lasting answer that leaves an opposing permanent where it is but stops it: it can't attack, block, or both, its activated abilities can't be activated, it doesn't untap, or its power is lowered, for as long as the effect lasts (usually an Aura). Kind says which.",
       "aim": "harm",
       "rules": [
         {
@@ -457,27 +547,74 @@
         },
         {
           "verbs": ["restrict"],
-          "detail": [
-            "attack",
-            "block",
-            "attack-block",
-            "attack-block-crew",
-            "attack-block-transform",
-            "activate"
-          ],
+          "detail": ["attack"],
           "duration": ["while", "lasting", "none"],
           "object": {
             "kinds": ["creature", "permanent", "artifact", "planeswalker"],
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
-          "set": { "kind": "restrict" }
+          "set": { "kind": "attack" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["block"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent", "artifact", "planeswalker"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": { "kind": "block" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["attack-block", "attack-block-crew", "attack-block-transform"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent", "artifact", "planeswalker"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": { "kind": "attack-block" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["activate"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent", "artifact", "planeswalker"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": { "kind": "activate" }
         },
         {
           "verbs": ["freeze"],
           "shapes": ["static"],
+          "duration": ["none", "while", "lasting"],
           "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
           "set": { "kind": "freeze" }
+        },
+        {
+          "verbs": ["freeze"],
+          "duration": ["while", "lasting"],
+          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
+          "set": { "kind": "freeze" },
+          "note": "\"Doesn't untap ... for as long as you control Dungeon Geists\": lasting, whatever the shape."
+        },
+        {
+          "verbs": ["shrink"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["keepsToughness"],
+          "set": { "kind": "weaken" },
+          "note": "\"Enchanted creature gets -4/-0\"."
         }
       ],
       "tags": {
@@ -559,7 +696,7 @@
     },
     {
       "label": "ramp",
-      "definition": "Mana that lasts beyond the turn, from a card that is not a land: a mana ability that makes more mana than it costs (a Powerstone token's too), a land put onto the battlefield (a Lander token's too), or an extra land drop. Restricted mana keeps its restriction as a limit.",
+      "definition": "Mana that lasts beyond the turn, from a card that is not a land: a mana ability that makes more mana than it costs (a Powerstone token's too), an ability that untaps more lands than it costs, a land put onto the battlefield (a Lander token's too), or an extra land drop. Restricted mana keeps its restriction as a limit.",
       "aim": "help",
       "rules": [
         {
@@ -580,6 +717,15 @@
           "test": ["nonlandSource"],
           "side": ["yours", "both"],
           "set": { "kind": "land-drop" }
+        },
+        {
+          "verbs": ["untap"],
+          "object": { "kinds": ["land"] },
+          "repeatable": true,
+          "test": ["nonlandSource", "netUntap"],
+          "side": ["yours", "both"],
+          "set": { "kind": "mana" },
+          "note": "\"{T}: Untap target Forest\": the land makes its mana again each turn."
         }
       ],
       "tags": {
@@ -608,6 +754,14 @@
           "repeatable": false,
           "test": ["nonlandSource", "notTokenMana"],
           "side": ["yours", "both"]
+        },
+        {
+          "verbs": ["untap"],
+          "object": { "kinds": ["land"] },
+          "repeatable": false,
+          "test": ["nonlandSource", "netUntap"],
+          "side": ["yours", "both"],
+          "note": "\"Untap up to three lands\" once."
         }
       ],
       "tags": {
@@ -860,20 +1014,38 @@
     },
     {
       "label": "evasion-grant",
-      "definition": "Makes your creatures hard to block: flying, menace, fear, intimidate, shadow, skulk, horsemanship, landwalk, or can't be blocked.",
+      "definition": "Makes your creatures hard to block: an evasion keyword (flying, menace, fear, intimidate, shadow, skulk, horsemanship, landwalk), can't be blocked at all, or can't be blocked by some creatures. Kind says which: keyword, unblockable, partial, or counter.",
       "aim": "help",
       "rules": [
         {
           "verbs": ["grant-keyword"],
           "keywordSet": "evasion",
           "side": ["yours", "both"],
-          "object": { "notLimits": ["^made-here$"] }
+          "object": { "notLimits": ["^made-here$"] },
+          "set": { "kind": "keyword" }
         },
         {
           "verbs": ["restrict"],
-          "detail": ["be-blocked", "blocked-only-by", "menace-like"],
+          "detail": ["be-blocked"],
+          "other": {},
           "side": ["yours", "both"],
-          "object": { "notLimits": ["^made-here$"] }
+          "object": { "notLimits": ["^made-here$"] },
+          "set": { "kind": "partial" },
+          "note": "\"Can't be blocked by creatures with power 2 or greater\"."
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["blocked-only-by", "menace-like"],
+          "side": ["yours", "both"],
+          "object": { "notLimits": ["^made-here$"] },
+          "set": { "kind": "partial" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["be-blocked"],
+          "side": ["yours", "both"],
+          "object": { "notLimits": ["^made-here$"] },
+          "set": { "kind": "unblockable" }
         },
         {
           "verbs": ["put-counters"],
@@ -982,14 +1154,42 @@
     },
     {
       "label": "edict",
-      "definition": "Makes an opponent, or every player, sacrifice permanents of their choice.",
+      "definition": "Makes an opponent, or every player, sacrifice or exile permanents of their choice (kind exile for an exile).",
       "aim": "harm",
-      "rules": [{ "verbs": ["force-sacrifice"], "side": ["opponents", "both"] }],
+      "rules": [
+        { "verbs": ["force-sacrifice"], "side": ["opponents", "both"] },
+        {
+          "verbs": ["exile"],
+          "who": [
+            "each-player",
+            "each-opponent",
+            "target-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "select": ["chosen"]
+          },
+          "side": ["opponents", "both"],
+          "set": { "kind": "exile" },
+          "note": "\"Target opponent exiles a creature they control\": their choice, as an edict."
+        }
+      ],
       "tags": { "anyTags": ["removal-sacrifice"], "related": ["removal", "sweeper"] }
     },
     {
       "label": "steal",
-      "definition": "You gain control of an opposing permanent, for good, while the card stays, or until end of turn (duration says which); an exchange of control counts.",
+      "definition": "You gain control of an opposing permanent for good (kind lasting) or while the card stays (kind while); an exchange of control counts. A steal for a turn is tempo.",
       "aim": "harm",
       "rules": [
         {
@@ -1014,7 +1214,35 @@
             "opponent",
             "defending-player",
             "each-other-player"
-          ]
+          ],
+          "duration": ["while"],
+          "set": { "kind": "while" }
+        },
+        {
+          "verbs": ["gain-control"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "notWho": [
+            "target-opponent",
+            "each-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "duration": ["lasting", "none"],
+          "set": { "kind": "lasting" }
         }
       ],
       "tags": {
@@ -1027,9 +1255,9 @@
           "theft-enchantment",
           "theft-nonland",
           "theft-planeswalker",
-          "threaten",
           "exchange-control"
-        ]
+        ],
+        "related": ["tempo"]
       }
     },
     {

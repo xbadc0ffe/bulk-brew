@@ -117,10 +117,24 @@ export interface LabelClause extends Omit<
   notLimits?: string[];
   /** Its ability's cost has none of these parts (reading.ts COST_CODES: "discard-self", "life"). */
   notCost?: string[];
+  /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
+  maxCostMana?: number;
+  /** Its amount, where it is a number, is at least this ("1 damage" fails 2; X passes). */
+  minAmount?: number;
+  /** It needs none of these of your own to work ("combat"). */
+  notNeeds?: string[];
+  /** It has (true) or lacks (false) a condition. */
+  condition?: boolean;
+  /** Its ability is printed on one of these faces (0 for the first). */
+  faces?: number[];
+  /** It grants none of these keywords; a label that grants none passes. */
+  notKeywords?: string[];
   /** Another label of the same ability meets this clause's label fields. */
   sameAbility?: LabelClause;
   /** No other label of the same ability meets this clause's label fields. */
   notSameAbility?: LabelClause;
+  /** No other label of the card meets this clause's label fields. */
+  notSameCard?: LabelClause;
 }
 
 export interface RoleDef {
@@ -878,7 +892,7 @@ const LABEL_SIDES = new Set<string>(['yours', 'opponents', 'both']);
 const LABEL_SCOPES = new Set<string>(['one', 'several', 'all']);
 const LABEL_SPEEDS = new Set<string>(['instant', 'sorcery']);
 
-/** The label fields of a label clause, apart from `sameAbility` and `notSameAbility`. */
+/** The label fields of a label clause, apart from the clauses over its other labels. */
 const LABEL_LIST_KEYS = [
   'anyLabels',
   'kinds',
@@ -889,7 +903,15 @@ const LABEL_LIST_KEYS = [
   'objects',
   'notLimits',
   'notCost',
+  'notNeeds',
+  'notKeywords',
 ] as const;
+
+/** The label clause fields that hold a clause over the card's other labels. */
+const BESIDE_KEYS = ['sameAbility', 'notSameAbility', 'notSameCard'] as const;
+
+/** The label fields that are not lists of strings. */
+const LABEL_OTHER_KEYS = ['repeatable', 'condition', 'maxCostMana', 'minAmount', 'faces'] as const;
 
 function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   for (const k of LABEL_LIST_KEYS) {
@@ -914,8 +936,16 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
       problems.push(`${w}.notLimits: bad regular expression "${re}"`);
     }
   }
-  if (c.repeatable !== undefined && typeof c.repeatable !== 'boolean')
-    problems.push(`${w}.repeatable: must be true or false`);
+  for (const k of ['repeatable', 'condition'] as const)
+    if (c[k] !== undefined && typeof c[k] !== 'boolean')
+      problems.push(`${w}.${k}: must be true or false`);
+  for (const k of ['maxCostMana', 'minAmount'] as const)
+    if (c[k] !== undefined && !isNum(c[k])) problems.push(`${w}.${k}: must be a number`);
+  if (
+    c.faces !== undefined &&
+    (!Array.isArray(c.faces) || c.faces.length === 0 || c.faces.some((x) => !isNum(x)))
+  )
+    problems.push(`${w}.faces: must be a non-empty list of numbers`);
 }
 
 /**
@@ -938,9 +968,8 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
     for (const [k, v] of Object.entries(c)) {
       if (
         (LABEL_LIST_KEYS as readonly string[]).includes(k) ||
-        k === 'repeatable' ||
-        k === 'sameAbility' ||
-        k === 'notSameAbility'
+        (LABEL_OTHER_KEYS as readonly string[]).includes(k) ||
+        (BESIDE_KEYS as readonly string[]).includes(k)
       )
         continue;
       if (['anyTags', 'allTags', 'excludeTags', 'derived'].includes(k))
@@ -950,7 +979,7 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
     const labelled = c.anyLabels !== undefined;
     if (!labelled && LABEL_LIST_KEYS.some((k) => c[k] !== undefined))
       problems.push(`${w}: label fields need "anyLabels"`);
-    for (const k of ['repeatable', 'sameAbility', 'notSameAbility'] as const)
+    for (const k of [...LABEL_OTHER_KEYS, ...BESIDE_KEYS] as const)
       if (!labelled && c[k] !== undefined) problems.push(`${w}: "${k}" needs "anyLabels"`);
     if (Object.keys(card).length) {
       const own: string[] = [];
@@ -963,14 +992,16 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
       );
     } else if (!labelled) problems.push(`${w}: empty clause would match every card`);
     checkLabelFields(w, c, problems);
-    for (const k of ['sameAbility', 'notSameAbility'] as const) {
+    for (const k of BESIDE_KEYS) {
       const s = c[k];
       if (s === undefined) continue;
       if (!s || typeof s !== 'object' || s.anyLabels === undefined)
         problems.push(`${w}.${k}: must be a clause with "anyLabels"`);
       else {
         const extra = Object.keys(s).filter(
-          (x) => !(LABEL_LIST_KEYS as readonly string[]).includes(x) && x !== 'repeatable',
+          (x) =>
+            !(LABEL_LIST_KEYS as readonly string[]).includes(x) &&
+            !(LABEL_OTHER_KEYS as readonly string[]).includes(x),
         );
         if (extra.length) problems.push(`${w}.${k}: only label fields, not ${extra.join(', ')}`);
         checkLabelFields(`${w}.${k}`, s, problems);

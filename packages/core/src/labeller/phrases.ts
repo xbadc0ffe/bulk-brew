@@ -399,9 +399,10 @@ function either(t: string, g: Grammar, zone: string | undefined): EffectObject |
   const parts = splitTop(t, ', ').flatMap((x, i, all) =>
     splitTop(i === all.length - 1 && all.length > 1 ? x.replace(/^or /, '') : x, ' or '),
   );
-  if (parts.length < 2) return undefined;
+  const shared = parts.length < 2 ? undefined : sharedTarget(parts);
+  if (!shared) return undefined;
   const objs: EffectObject[] = [];
-  for (const x of parts) {
+  for (const x of shared) {
     const o = parseObject(x, g, zone);
     if (!o || o.alts || o.count || (o.types?.length ?? 0) > 1) return undefined;
     objs.push(o);
@@ -812,15 +813,30 @@ function finish(
   };
 }
 
+/**
+ * "Target opponent, creature an opponent controls, or planeswalker an opponent controls": in a
+ * list of alternatives after "target", a noun with no determiner of its own is targeted too.
+ */
+function sharedTarget(parts: string[]): string[] | undefined {
+  const det = /^(?:up to \w+ )?(?:another )?target /i.exec(parts[0]!)?.[0];
+  if (!det || parts.slice(1).every((p) => DETERMINED.test(p))) return parts;
+  // "Target legendary permanent that's an artifact, creature, or enchantment": the list
+  // belongs to an inner noun, which this reader does not follow, so it is left unread.
+  if (/ (?:a|an|the) /i.test(parts[0]!)) return undefined;
+  return parts.map((p, i) => (i && !DETERMINED.test(p) ? det + p : p));
+}
+
 /** One or more objects joined by "and" or commas ("target creature and each player"). */
 export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject[] | undefined {
   const one = parseObject(t, g, zone);
   if (one) return [one];
-  const parts = splitTop(t, ', ').flatMap((p, i, all) => {
+  const split = splitTop(t, ', ').flatMap((p, i, all) => {
     const q = i === all.length - 1 ? p.replace(/^(?:and|or|and\/or) /, '') : p;
     return splitTop(q, ' and ').flatMap((x) => splitTop(x, ' and/or '));
   });
-  if (parts.length < 2) return undefined;
+  const alternatives = /(?:^|, | )or [^,]*$/.test(t) && !/ and /.test(t);
+  const parts = alternatives ? sharedTarget(split) : split;
+  if (!parts || parts.length < 2) return undefined;
   // "Each creature and planeswalker they control": a last noun with no determiner of its own
   // shares the first's, and its controller qualifier is the whole list's.
   const last = parts[parts.length - 1]!;
