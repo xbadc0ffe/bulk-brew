@@ -187,14 +187,6 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=card-in-graveyard/target/any',
     'create-token who=owner/any ref=previous@0.0',
   ],
-  'Living Library': [
-    'choose o=permanent/target/opponent who=you',
-    'tuck o=permanent/referenced/opponent ref=previous@0.0 who=owner/opponent ref=previous@0.0',
-  ],
-  Deglamer: [
-    'choose o=permanent/target/any who=you',
-    'tuck o=permanent/referenced/any ref=previous@0.0 who=owner/any ref=previous@0.0',
-  ],
   // previous, parts of a group: "one of them", "from among them", "the rest", "the other".
   Cultivate: [
     'search o=card-in-library/chosen/yours/up-to/n=2 who=you + reveal o=card-in-library/referenced/yours ref=previous@0.0 who=you + land-to-battlefield o=card-in-library/referenced/yours ref=previous@0.1:one who=you to=battlefield + put-into-hand o=card-in-library/referenced/yours ref=previous@0.1:rest to=hand + shuffle who=you',
@@ -220,7 +212,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Wild Magic Surge': [
     'destroy o=permanent/target/opponent',
-    'reveal o=card-in-library/chosen/opponent who=controller/opponent ref=previous@0.0',
+    'reveal o=card-in-library/each/opponent who=controller/opponent ref=previous@0.0',
     'put-onto-battlefield o=card-in-library/referenced/opponent ref=previous@1.0 who=that-player/opponent ref=previous@1.0 to=battlefield + arrange o=card-in-library/referenced/opponent ref=previous@1.0:rest to=library-bottom',
   ],
   // previous, across an ability's continuation: spell paragraphs, modes, die rows.
@@ -229,16 +221,9 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/yours who=you + reveal o=card-in-library/referenced/yours ref=previous@0.0 who=you + put-into-hand o=card-in-library/referenced/yours ref=previous@0.1 who=you to=hand + shuffle who=you',
     'land-to-battlefield o=card-in-library/referenced/yours ref=previous@0:0.2 who=you to=battlefield',
   ],
-  'Common Black Removal': [
-    'destroy o=creature/target/any',
-    'create-token who=you',
-    'create-token who=you',
-    'put-counters o=creature/chosen/yours who=you',
-    'mill who=controller/any ref=previous@0:0.0 n=power(of creature/referenced/any ref=clause)',
-  ],
   'Aberrant Mind Sorcerer': [
     'choose o=card-in-graveyard/target/yours who=you + random who=you',
-    'tuck o=card-in-graveyard/referenced/yours ref=previous@0:0.0 to=library-top',
+    'tuck o=card-in-graveyard/referenced/yours ref=previous@0:0.0 who=you to=library-top',
     'return-from-graveyard o=card-in-graveyard/referenced/yours ref=previous@0:0.0 to=hand',
   ],
   // condition: the record's own condition names the object or player.
@@ -251,6 +236,15 @@ const EXPECTED: Record<string, string[]> = {
     'create-token who=that-player/any ref=previous@0.0',
   ],
   'Cut the Tethers': ['bounce o=creature/referenced/any ref=clause to=hand'],
+  // "Its owner shuffles it": "it" is the subject's possessor, which is itself the previous object.
+  'Living Library': [
+    'choose o=permanent/target/opponent who=you',
+    'tuck o=permanent/referenced/opponent ref=clause who=owner/opponent ref=previous@0.0',
+  ],
+  Deglamer: [
+    'choose o=permanent/target/any who=you',
+    'tuck o=permanent/referenced/any ref=clause who=owner/any ref=previous@0.0',
+  ],
   // trigger: what the trigger event names, its subject first; zones the event moved.
   Rancor: [
     'pump o=creature/attached/any + grant-keyword o=creature/attached/any',
@@ -281,7 +275,9 @@ const EXPECTED: Record<string, string[]> = {
     'sacrifice o=self/self/yours who=you',
     'damage o=creature/referenced/any ref=trigger',
   ],
-  'Hypnotic Specter': ['discard who=that-player/opponent ref=trigger'],
+  'Hypnotic Specter': [
+    'discard o=card-in-hand/chosen/opponent who=that-player/opponent ref=trigger',
+  ],
   'Forced Fruition': ['draw who=that-player/opponent ref=trigger'],
   'Massacre Wurm': [
     'shrink o=creature/each/opponent',
@@ -302,8 +298,96 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // self: a bare "it" in an activated or static ability with nothing else to point at.
   'Barbarian Lunatic': ['damage o=creature/target/any src=self/self/yours ref=self'],
+  // cost: what the ability's cost sacrificed or exiled.
+  'Starlit Sanctum': [
+    'add-mana who=you',
+    'gain-life who=you n=toughness(of creature/referenced/yours ref=cost)',
+    'lose-life who=target-player n=power(of creature/referenced/yours ref=cost)',
+  ],
+  'Phyrexian Devourer': [
+    'sacrifice o=self/self/yours ref=trigger who=you',
+    'put-counters o=self/self/yours who=you n=mana value(of card-in-exile/referenced/yours ref=cost)',
+  ],
+  // An "until" names the card found and the cards revealed; "the rest" is the cards less the part taken.
+  'Ajani, Valiant Protector': [
+    'put-counters o=creature/target/any/up-to who=you',
+    'reveal o=card/chosen/any who=you',
+    'put-into-hand o=card-in-library/referenced/yours ref=previous@0.0 who=you to=hand + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
+    'put-counters o=creature/target/any who=you',
+    'grant-keyword o=creature/referenced/any ref=previous@0.0',
+  ],
+  'Old Stickfingers': [
+    'reveal o=card/chosen/any/n=X who=you',
+    'put-into-graveyard o=card-in-library/each/yours ref=previous@0.0 who=you to=graveyard + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
+    'set-stats o=self/self/yours',
+  ],
+  // "All land cards revealed this way" is a part of what was revealed, so "the rest" skips it.
+  'Clear the Land': [
+    'reveal o=card-in-library/each/any/n=5 who=each-player + land-to-battlefield o=card-in-library/each/any ref=previous@0.0 who=each-player to=battlefield + exile o=card-in-library/referenced/any ref=previous@0.0:rest who=each-player',
+  ],
+  // The first item of "a creature card and/or an enchantment card from among them" does not carry "from among them" yet.
+  'Benefaction of Rhonas': [
+    'reveal o=card-in-library/each/yours/n=5 who=you',
+    'put-into-hand o=card/chosen/any who=you to=hand + put-into-hand o=card-in-library/chosen/yours ref=previous@0.0:some who=you to=hand',
+    'put-into-graveyard o=card-in-library/referenced/yours ref=previous@0.0:rest who=you to=graveyard',
+  ],
+  // clause: "for each of them" is each one in turn; "itself" and "its controller" are the subject's.
+  Twinflame: [
+    'cost-change o=self/self/yours',
+    'choose o=creature/target/yours/up-to who=you',
+    'create-token who=you',
+    'exile o=creature/referenced/yours ref=previous@1.0',
+  ],
+  'Wave of Reckoning': [
+    'damage o=creature/referenced/any ref=clause n=power(of creature/referenced/any ref=clause)',
+  ],
+  'Rakdos Charm': [
+    'exile o=card-in-graveyard/each/any',
+    'destroy o=artifact/target/any',
+    'damage o=player/referenced/any ref=clause',
+  ],
+  'Kalitas, Traitor of Ghet': [
+    'exile o=creature/referenced/opponent ref=condition + create-token who=you',
+    'put-counters o=self/self/yours who=you',
+  ],
+  // condition: the soulbond pair.
+  'Thundering Mightmare': [
+    'grant-ability o=creature/referenced/yours ref=condition {put-counters o=self/self/yours who=you}',
+  ],
+  // trigger: a player the event names, or the enchanted player; a mode reads its header's trigger.
+  'Vengeful Tracker': ['damage o=player/referenced/opponent ref=trigger'],
+  "Trespasser's Curse": ['lose-life who=that-player/any ref=trigger + gain-life who=you'],
+  'Blizzard Specter': [
+    'note:choose-modes',
+    'bounce o=permanent/chosen/any who=that-player/any ref=trigger to=hand',
+    'discard who=that-player/any ref=trigger',
+  ],
+  // linked: another ability's token or target player.
+  'Dance of Many': [
+    'create-token who=you',
+    'exile o=creature/referenced/yours ref=linked@0:0.0',
+    'sacrifice o=self/self/yours who=you',
+    'sacrifice o=self/self/yours who=you',
+  ],
+  "Laquatus's Champion": [
+    'lose-life who=target-player',
+    'gain-life who=that-player/any ref=linked@0:0.0',
+    'regenerate o=self/self/yours',
+  ],
   // unresolved: no rule applies with confidence.
   'Archivist of Gondor': ['monarch who=you', 'draw who=that-player/any ref=unresolved'],
+  // "The rest" of a hand: the hand is not a group any record named.
+  Monomania: [
+    'choose o=card-in-hand/chosen/any who=target-player + discard o=card/referenced/any ref=unresolved who=target-player',
+  ],
+  // The header "Destroy target creature, then —" is unread: no reference crosses it.
+  'Common Black Removal': [
+    'UNREAD',
+    'create-token who=you',
+    'create-token who=you',
+    'put-counters o=creature/chosen/yours who=you',
+    'mill who=controller/any ref=unresolved n=power(of object/referenced/any ref=unresolved)',
+  ],
 };
 
 describe('reference step', () => {

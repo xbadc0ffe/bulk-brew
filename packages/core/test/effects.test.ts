@@ -122,7 +122,7 @@ const EXPECTED: Record<string, string[]> = {
   'Sol Ring': ['add-mana who=you m={C}{C}'],
   'Command Tower': ['add-mana who=you n=1 m=any'],
   "Conjurer's Closet": [
-    'exile o=creature/target/yours opt + put-onto-battlefield o=creature/referenced/yours to=battlefield opt',
+    'exile o=creature/target/yours opt + put-onto-battlefield o=card-in-exile/referenced/yours to=battlefield opt',
   ],
   Entomb: [
     'search o=card-in-library/chosen/yours who=you + put-into-graveyard o=card-in-library/referenced/yours who=you to=graveyard + shuffle who=you',
@@ -278,7 +278,7 @@ const EXPECTED: Record<string, string[]> = {
   'Fact or Fiction': [
     'reveal o=card-in-library/each/yours/n=5 who=you',
     'choose o=card-in-library/referenced/yours who=opponent d=piles',
-    'put-into-hand o=card/chosen/any who=you to=hand + put-into-graveyard to=graveyard',
+    'put-into-hand o=card-in-library/chosen/yours who=you to=hand + put-into-graveyard o=card-in-library/referenced/yours to=graveyard',
   ],
   'Prize Wall': [
     'put-counters who=you n=1 c=ticket',

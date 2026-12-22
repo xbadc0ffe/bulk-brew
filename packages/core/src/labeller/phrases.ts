@@ -9,13 +9,48 @@ import { splitTop } from './text.ts';
 
 // ---------------------------------------------------------------- the model
 
-/** How much: a number, X, a count of objects, or words kept as text. */
+/** How much: a number, X, a count of objects, a stat of an object, or words kept as text. */
 export interface Amount {
   value?: number | 'X';
   /** "For each artifact you control": what is counted. */
   each?: EffectObject;
   /** A quantity kept as text ("that many", "equal to its power", what X is). */
   text?: string;
+  /** "Its power": the stat ("power", "toughness", "mana value") and the object it is read from. */
+  stat?: string;
+  of?: EffectObject;
+}
+
+/**
+ * How the reference step (labeller/references.ts) resolved a reference, in
+ * its priority order; "unresolved" when no rule applied with confidence.
+ */
+export type RefRule =
+  'condition' | 'clause' | 'previous' | 'cost' | 'trigger' | 'linked' | 'self' | 'unresolved';
+
+/** A record a reference points at: its sentence and effect index, and its ability when another one. */
+export interface RefAt {
+  ability?: number;
+  sentence: number;
+  effect: number;
+}
+
+/** A reference's resolution: the rule, the record it points at, and the part of a group it takes. */
+export interface ObjectRef {
+  rule: RefRule;
+  at?: RefAt;
+  /** "One of them" (one), "a card from among them" (some), "the rest" or "the other" (rest). */
+  part?: 'one' | 'some' | 'rest';
+}
+
+/** A player named by reference ("that player", "its controller"): who it turned out to be. */
+export interface PlayerRef {
+  rule: RefRule;
+  at?: RefAt;
+  /** The player's side as far as the text tells: you, an opponent, or any player. */
+  whose: Whose;
+  /** For a controller or owner: the object controlled or owned. */
+  of?: EffectObject;
 }
 
 /** What an effect acts on. */
@@ -40,6 +75,8 @@ export interface EffectObject {
   limits: string[];
   /** The words read, normalized. */
   text: string;
+  /** A reference ("it", "that card", "the rest"): how the reference step resolved it. */
+  ref?: ObjectRef;
 }
 
 export interface TokenSpec {
@@ -135,6 +172,28 @@ export function parseAmount(t: string, g: Grammar): Amount | undefined {
   return undefined;
 }
 
+const STATS = 'power|toughness|mana value|loyalty';
+
+/** The object a possessive names: "its" is "it", "their" is "them", "that creature's" is "that creature". */
+export function possessor(t: string, g: Grammar): EffectObject | undefined {
+  const w = t.toLowerCase();
+  if (w === 'its' || w === 'his or her') return parseObject('it', g);
+  if (w === 'their') return parseObject('them', g);
+  const m = /^(.+?)(?:'s|s')$/.exec(t);
+  return m ? parseObject(m[1]!, g) : undefined;
+}
+
+/** A stat of an object: "its power", "that card's mana value", "the power of target creature". */
+export function parseStat(t: string, g: Grammar): Amount | undefined {
+  const m =
+    new RegExp(`^(?<of>.+?) (?<stat>${STATS})$`).exec(t) ??
+    new RegExp(`^the (?<stat>${STATS}) of (?<obj>.+)$`).exec(t);
+  if (!m) return undefined;
+  const of = m.groups!.obj ? parseObject(m.groups!.obj, g) : possessor(m.groups!.of!, g);
+  if (!of || of.kind === 'player') return undefined;
+  return { text: t, stat: m.groups!.stat!, of };
+}
+
 export function parseStats(t: string): string | undefined {
   return /^[+-](?:\d+|X|\*)\/[+-](?:\d+|X|\*)$/.test(t) ? t : undefined;
 }
@@ -145,11 +204,20 @@ export interface PlayerReading {
   who: string;
   whose: Whose;
   select: Select;
+  /** For a controller or owner: the object it controls or owns ("its" is "it"). */
+  of?: EffectObject;
 }
 
 export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
   const p = whole(g.players, t);
-  if (p) return { who: p.e.who, whose: p.e.whose, select: p.e.select };
+  if (p) {
+    const out: PlayerReading = { who: p.e.who, whose: p.e.whose, select: p.e.select };
+    // "Its controller", "that creature's owner": the object is read for the reference step.
+    const m = /^(.+?) (?:owner|controller)s?$/i.exec(t);
+    const of = (p.e.who === 'controller' || p.e.who === 'owner') && m && possessor(m[1]!, g);
+    if (of && of.kind !== 'player') out.of = of;
+    return out;
+  }
   // "Target creature's owner", "the controller of target spell".
   const m =
     /^(?<of>.+?)(?:'s|s') (?<who>owner|controller)s?$/.exec(t) ??
@@ -157,7 +225,7 @@ export function parsePlayer(t: string, g: Grammar): PlayerReading | undefined {
   if (!m) return undefined;
   const o = parseObject(m.groups!.of!, g);
   if (!o || o.kind === 'player') return undefined;
-  return { who: m.groups!.who!, whose: 'any', select: o.select };
+  return { who: m.groups!.who!, whose: 'any', select: o.select, of: o };
 }
 
 // ---------------------------------------------------------------- objects
@@ -348,7 +416,14 @@ function quantified(t: string, g: Grammar, zone: string | undefined): EffectObje
   const q = qualifiers(t, pos, g);
   if (!q) return undefined;
   limits.push(...q.limits);
-  return assemble(t, ws, { select, upTo, count, limits, whose: q.whose, zone: q.zone ?? zone }, g);
+  // "The exiled card" is a card in exile, whatever exiled it.
+  const exiled = ws.some((w) => w.cls === 'adj' && w.limit === 'exiled') ? 'exile' : undefined;
+  return assemble(
+    t,
+    ws,
+    { select, upTo, count, limits, whose: q.whose, zone: q.zone ?? zone ?? exiled },
+    g,
+  );
 }
 
 function assemble(

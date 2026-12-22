@@ -506,7 +506,7 @@
         "select": "attached"
       },
       {
-        "re": "the rest",
+        "re": "the rest|the remaining cards?",
         "kind": "card",
         "select": "referenced"
       },
@@ -845,7 +845,7 @@
         "whose": "yours"
       },
       {
-        "re": "exiled with ~",
+        "re": "exiled with (?:~|it)",
         "zone": "exile",
         "limit": "exiled-with-self"
       },
@@ -854,7 +854,7 @@
         "limit": "on-battlefield"
       },
       {
-        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents",
+        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents|from among (?:the )?cards (?:milled|exiled|revealed|discarded|put into (?:a|your) graveyard) this way|from among the (?:milled|exiled|discarded) cards",
         "limit": "among"
       },
       {
@@ -1406,7 +1406,8 @@
         "condition": "unless"
       },
       {
-        "re": "for each {count}, {rest}"
+        "re": "for each {count}, {rest}",
+        "rider": "for-each"
       },
       {
         "re": "as ~ enters, {rest}",
@@ -1956,7 +1957,17 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|those cards|the other cards|the remaining cards) (?:back )?on (?:the bottom|top) of (?:your|their|that player's) library"
+      "re": "put {object} (?:back )?on the bottom of (?:your|their|that player's) library",
+      "set": {
+        "to": "library-bottom"
+      }
+    },
+    {
+      "verb": "arrange",
+      "re": "put {object} (?:back )?on top of (?:your|their|that player's) library",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "arrange",
@@ -3108,12 +3119,23 @@
     },
     {
       "verb": "arrange",
-      "re": "the rest on (?:the bottom|top) of (?:your|their) library",
-      "continuation": true
+      "re": "{object} on the bottom(?: of (?:your|their|that player's) library)?",
+      "continuation": true,
+      "set": {
+        "to": "library-bottom"
+      }
+    },
+    {
+      "verb": "arrange",
+      "re": "{object} on top of (?:your|their|that player's) library",
+      "continuation": true,
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "put-into-graveyard",
-      "re": "the (?:rest|other|others) into (?:your|their) graveyard",
+      "re": "{object} into (?:your|their) graveyard",
       "continuation": true,
       "set": {
         "to": "graveyard"
@@ -3235,7 +3257,7 @@
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "puts? (?:them|those cards|the rest|those cards back|them back) (?:back )?in any order"
+      "re": "puts? {object} (?:back )?in any order"
     },
     {
       "verb": "arrange",
@@ -4341,21 +4363,8 @@
       }
     },
     {
-      "verb": "arrange",
-      "re": "the other on (?:the bottom|top) of (?:your|their) library",
-      "continuation": true
-    },
-    {
-      "verb": "put-into-graveyard",
-      "re": "the other into (?:your|their) graveyard",
-      "continuation": true,
-      "set": {
-        "to": "graveyard"
-      }
-    },
-    {
       "verb": "put-into-hand",
-      "re": "the other into (?:your|their) hand",
+      "re": "{object} into (?:your|their) hand",
       "continuation": true,
       "set": {
         "to": "hand"
@@ -4535,7 +4544,10 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|the other cards|the remaining cards) on the bottom(?: of (?:your|their) library)? in (?:a random|any) order"
+      "re": "put {object} on the bottom(?: of (?:your|their) library)? in (?:a random|any) order",
+      "set": {
+        "to": "library-bottom"
+      }
     },
     {
       "verb": "vote",
@@ -4609,6 +4621,13 @@
         "objectKind": "^card-in-library$"
       },
       "then": "arrange"
+    },
+    {
+      "verb": "arrange",
+      "when": {
+        "objectKind": "^(?:card-in-(?:graveyard|hand|exile)|self|creature|permanent|artifact|enchantment|land|planeswalker|battle)$"
+      },
+      "then": "tuck"
     }
   ]
 }

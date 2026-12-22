@@ -8,20 +8,20 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55182 | 88.66% | 34239 | 28581      | 83.47% |
-| Without Un-sets                        | 58948     | 53393 | 90.58% | 32913 | 28185      | 85.63% |
-| Commons and uncommons, without Un-sets | 31673     | 30132 | 95.13% | 20744 | 19355      | 93.30% |
+| Whole pack                             | 62239     | 55237 | 88.75% | 34239 | 28630      | 83.62% |
+| Without Un-sets                        | 58948     | 53447 | 90.67% | 32913 | 28233      | 85.78% |
+| Commons and uncommons, without Un-sets | 31673     | 30148 | 95.19% | 20744 | 19371      | 93.38% |
 
 ## By ability shape
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 90.12%     | 91.60%          | 95.66%                |
-| activated      | 14604     | 92.48%     | 93.70%          | 96.69%                |
-| spell          | 12768     | 88.53%     | 90.01%          | 94.60%                |
-| static         | 10706     | 80.34%     | 84.28%          | 92.58%                |
-| mode           | 2405      | 90.35%     | 93.02%          | 95.81%                |
-| chapter        | 847       | 88.78%     | 89.32%          | 94.60%                |
+| triggered      | 20854     | 90.29%     | 91.77%          | 95.75%                |
+| activated      | 14604     | 92.53%     | 93.75%          | 96.69%                |
+| spell          | 12768     | 88.61%     | 90.09%          | 94.68%                |
+| static         | 10706     | 80.35%     | 84.29%          | 92.58%                |
+| mode           | 2405      | 90.40%     | 93.06%          | 95.81%                |
+| chapter        | 847       | 88.90%     | 89.44%          | 94.60%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
 | additionalCost | 0         | -          | -               | -                     |
 | keyword        | 0         | -          | -               | -                     |
@@ -39,22 +39,22 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | grant-keyword         | 3502       | 2179                  |
 | damage                | 3280       | 2020                  |
 | add-mana              | 2652       | 1479                  |
-| exile                 | 2388       | 901                   |
+| exile                 | 2389       | 901                   |
 | restrict              | 2147       | 1359                  |
 | gain-life             | 1810       | 1215                  |
 | destroy               | 1803       | 1142                  |
-| return-from-graveyard | 1362       | 723                   |
-| reveal                | 1172       | 594                   |
+| return-from-graveyard | 1443       | 758                   |
+| reveal                | 1175       | 596                   |
 | discard               | 1168       | 725                   |
 | lose-life             | 1128       | 600                   |
 | shuffle               | 1014       | 494                   |
 | choose                | 1012       | 390                   |
-| sacrifice             | 916        | 409                   |
-| put-into-hand         | 886        | 441                   |
+| sacrifice             | 919        | 409                   |
+| put-into-hand         | 883        | 437                   |
 | search                | 860        | 464                   |
-| bounce                | 837        | 556                   |
-| put-onto-battlefield  | 832        | 227                   |
 | enters-tapped         | 828        | 475                   |
+| put-onto-battlefield  | 808        | 215                   |
+| bounce                | 807        | 545                   |
 | tap                   | 780        | 573                   |
 | protect               | 772        | 381                   |
 | untap                 | 717        | 403                   |
@@ -64,25 +64,25 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | cost-change           | 612        | 328                   |
 | grant-ability         | 595        | 350                   |
 | pay                   | 571        | 263                   |
-| mill                  | 564        | 311                   |
+| mill                  | 566        | 311                   |
 | counter               | 525        | 368                   |
-| arrange               | 506        | 258                   |
-| play-from-zone        | 492        | 124                   |
+| play-from-zone        | 494        | 124                   |
+| arrange               | 483        | 246                   |
 | prevent-damage        | 476        | 318                   |
+| tuck                  | 458        | 259                   |
 | scry                  | 441        | 307                   |
 | set-stats             | 432        | 175                   |
-| tuck                  | 425        | 240                   |
-| land-to-battlefield   | 417        | 241                   |
+| land-to-battlefield   | 426        | 247                   |
 | freeze                | 384        | 266                   |
 | gain-control          | 375        | 139                   |
 | transform             | 360        | 163                   |
 | force-sacrifice       | 322        | 155                   |
-| copy                  | 318        | 52                    |
-| cast-free             | 292        | 43                    |
+| copy                  | 321        | 52                    |
+| cast-free             | 303        | 43                    |
 | regenerate            | 271        | 215                   |
 | surveil               | 250        | 170                   |
 | attach                | 226        | 139                   |
-| put-into-graveyard    | 219        | 108                   |
+| put-into-graveyard    | 226        | 109                   |
 | remove-counters       | 185        | 82                    |
 | random                | 184        | 69                    |
 | fight                 | 145        | 76                    |
@@ -165,4 +165,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 186 ms per 1,000 cards (6.4 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `4d84e8d0efcadae7`.
+Reading: 191 ms per 1,000 cards (6.5 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `9cc0ee13f985717b`.
