@@ -160,9 +160,11 @@ export interface EffectRecord extends Span {
   /**
    * A copy of an earlier record of the ability that this one's sentence refers back to ("The
    * same is true for first strike"): where that record is. The copy has the keywords, object,
-   * or player its own sentence names, and that record's conditions as they are written.
+   * or player its own sentence names, and that record's conditions as they are written. `ability`
+   * is set when the record is in the spell's paragraph before ("Spell mastery — ... deals 3
+   * damage instead").
    */
-  copyOf?: { sentence: number; effect: number };
+  copyOf?: { ability?: number; sentence: number; effect: number };
   granted?: GrantedAbility[];
   conditions?: EffectCondition[];
   riders?: EffectRider[];
@@ -1509,13 +1511,17 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   const selfNoun = selfNounPattern(g.structure);
   // Sunburst gives a creature +1/+1 counters and anything else charge counters.
   const creature = /\bCreature\b/.test(card.typeLine);
+  // A spell's paragraph before this one, which a "deals 3 damage instead" may refer back to.
+  let paragraph: { ability: number; sentences: SentenceEffects[] } | undefined;
   const abilities = st.abilities.map((a, ai): AbilityEffects => {
     const sentences = copySame(
       a.sentences
         .flatMap((p) => splitAfterQuote(p, names, selfNoun))
         .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si)),
       g,
+      a.shape === 'spell' ? paragraph : undefined,
     );
+    paragraph = a.shape === 'spell' ? { ability: ai, sentences } : undefined;
     // "Spend this mana only ...": the note joins the ability's last record before it.
     let last: EffectRecord | undefined;
     for (const s of sentences) {
@@ -1802,7 +1808,11 @@ function keywordAbilities(
  * to (the records before it in its sentence, else the nearest earlier sentence's), with the
  * keywords, object, or player it names. A sentence with one that cannot be copied is unread.
  */
-function copySame(sentences: SentenceEffects[], g: Grammar): SentenceEffects[] {
+function copySame(
+  sentences: SentenceEffects[],
+  g: Grammar,
+  before?: { ability: number; sentences: SentenceEffects[] },
+): SentenceEffects[] {
   const out: SentenceEffects[] = [];
   for (const [si, s] of sentences.entries()) {
     if (!s.effects.some((r) => r.verb === 'same')) {
@@ -1826,12 +1836,22 @@ function copySame(sentences: SentenceEffects[], g: Grammar): SentenceEffects[] {
         at--;
         from = out[at]!.effects.map((x, ei): [EffectRecord, number] => [x, ei]);
       }
+      // A new amount refers back across a spell's paragraphs, to the last sentence before.
+      let ability: number | undefined;
+      const last = before?.sentences[before.sentences.length - 1];
+      if (!from.length && at === 0 && r.detail === 'amount' && last && last.unread === undefined) {
+        ability = before!.ability;
+        at = before!.sentences.length - 1;
+        from = last.effects.map((x, ei): [EffectRecord, number] => [x, ei]);
+      }
       const copies = from.flatMap(([x, ei]) => {
         const c = sameAs(r, x);
-        return c ? [{ ...c, copyOf: { sentence: at, effect: ei } }] : [];
+        const copyOf = { ...(ability !== undefined ? { ability } : {}), sentence: at, effect: ei };
+        return c ? [{ ...c, copyOf }] : [];
       });
-      // One object stands for one: "the same is true for spells" after two records is unclear.
-      if (!copies.length || (r.object && copies.length > 1)) ok = false;
+      // One object stands for one: "the same is true for spells" after two records is unclear,
+      // and so is a new amount after two damage records.
+      if (!copies.length || ((r.object || r.detail === 'amount') && copies.length > 1)) ok = false;
       effects.push(...copies);
     }
     out.push(ok ? { ...s, effects } : { ...s, effects: [], unread: unreadShape(s.normalized, g) });
@@ -1841,7 +1861,14 @@ function copySame(sentences: SentenceEffects[], g: Grammar): SentenceEffects[] {
 
 /** A copy of `x` with what the `same` record `r` names, or undefined when `x` has no such part. */
 function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
-  const own = { text: r.text, start: r.start, end: r.end };
+  // The copy stands where its own sentence is.
+  const own = {
+    text: r.text,
+    start: r.start,
+    end: r.end,
+    ability: r.ability,
+    sentence: r.sentence,
+  };
   const merged = {
     ...(r.optional || x.optional ? { optional: true as const } : {}),
     ...(r.conditions || x.conditions
@@ -1849,6 +1876,11 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
       : {}),
     ...(r.riders || x.riders ? { riders: [...(r.riders ?? []), ...(x.riders ?? [])] } : {}),
   };
+  // "It deals 4 damage instead": the damage before, with the new amount.
+  if (r.detail === 'amount')
+    return r.amount && x.verb === 'damage'
+      ? { ...x, ...own, ...merged, amount: r.amount }
+      : undefined;
   if (r.keywords) return x.keywords ? { ...x, ...own, ...merged, keywords: r.keywords } : undefined;
   if (r.object) {
     const o = x.object;

@@ -569,6 +569,19 @@ const EXPECTED: Record<string, string[]> = {
     'cost-change o=spell/each/yours m={1} dur=while d=less',
     'become-type o=self/self/yours dur=end-of-turn',
   ],
+  // "Deals 4 damage instead": a copy of the damage before with the new amount.
+  'Burst Lightning': [
+    'damage o=any/target/any src=self/self n=2',
+    'damage o=any/target/any src=self/self n=4',
+  ],
+  'Fiery Impulse': [
+    'damage o=creature/target/any src=self/self n=2',
+    'damage o=creature/target/any src=self/self n=3',
+  ],
+  'Brimstone Volley': [
+    'damage o=any/target/any src=self/self n=3',
+    'damage o=any/target/any src=self/self n=5',
+  ],
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
@@ -951,6 +964,16 @@ describe('counts', () => {
     // The counter kinds differ, so the record names none.
     expect(records('Boot Nipper')[0]!.counter).toBeUndefined();
     expect(kinds('Owen Grady, Raptor Trainer')[0]).toEqual(['put-counters', ['choice']]);
+  });
+
+  it("copies the damage before for a new amount, across a spell's paragraphs", () => {
+    const [, burst] = records('Burst Lightning');
+    expect(burst!.copyOf).toEqual({ sentence: 0, effect: 0 });
+    expect(burst!.riders?.map((x) => x.kind)).toEqual(['instead']);
+    expect(burst!.conditions?.map((x) => x.text)).toEqual(['this spell was kicked']);
+    const [, mastery] = records('Fiery Impulse');
+    expect(mastery!.copyOf).toEqual({ ability: 0, sentence: 0, effect: 0 });
+    expect([mastery!.ability, mastery!.sentence]).toEqual([1, 0]);
   });
 
   it('orders only the cards put into a library', () => {

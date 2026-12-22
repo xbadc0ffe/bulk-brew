@@ -5470,6 +5470,13 @@
       "continuation": true
     },
     {
+      "verb": "same",
+      "subject": "source",
+      "re": "deals? {amount} damage instead",
+      "set": { "detail": "amount", "rider": "instead" },
+      "note": "Refers back: a copy of the damage before, with this amount"
+    },
+    {
       "verb": "repeat",
       "subject": "player",
       "re": "repeats? this process",
