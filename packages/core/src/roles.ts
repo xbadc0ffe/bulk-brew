@@ -13,6 +13,7 @@ import type {
   Matcher,
   MatcherClause,
   RoleDef,
+  UnlessClause,
   WantClause,
 } from './config.ts';
 import { cardMatches, clauseMatches } from './matchers.ts';
@@ -48,6 +49,8 @@ const LABEL_FIELDS = new Set([
   'durations',
   'stats',
   'maxCostMana',
+  'maxCostLife',
+  'unless',
   'minAmount',
   'maxAmount',
   'minSpent',
@@ -56,6 +59,7 @@ const LABEL_FIELDS = new Set([
   'notNeeds',
   'condition',
   'faces',
+  'keywords',
   'notKeywords',
   'sameAbility',
   'notSameAbility',
@@ -97,6 +101,19 @@ function compile(c: LabelClause): CompiledClause {
   return out;
 }
 
+/**
+ * Whether a label's way out meets a clause's `unless`: none or one, or one whose generic mana
+ * is within the bounds. X is the caster's to raise, so it meets a lower bound and no upper one.
+ */
+function unlessMeets(have: ReadLabel['unless'], want: boolean | UnlessClause): boolean {
+  if (typeof want === 'boolean') return (have !== undefined) === want;
+  const mana = have?.mana;
+  if (mana === undefined) return false;
+  if (want.minMana !== undefined && mana !== 'X' && mana < want.minMana) return false;
+  if (want.maxMana !== undefined && (mana === 'X' || mana > want.maxMana)) return false;
+  return true;
+}
+
 /** Whether one label meets a clause's label fields. */
 function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.anyLabels && !c.anyLabels.includes(l.label)) return false;
@@ -121,6 +138,10 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.tokenKeywords && !l.token?.keywords?.some((k) => c.tokenKeywords!.includes(k)))
     return false;
   if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
+  // A life cost of X is the payer's to choose, so it passes.
+  if (c.maxCostLife !== undefined && typeof l.costLife === 'number' && l.costLife > c.maxCostLife)
+    return false;
+  if (c.unless !== undefined && !unlessMeets(l.unless, c.unless)) return false;
   const n = l.amount?.value;
   if (c.minAmount !== undefined && typeof n === 'number' && n < c.minAmount) return false;
   if (c.maxAmount !== undefined && (typeof n !== 'number' || n > c.maxAmount)) return false;
@@ -130,6 +151,7 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
   if (c.condition !== undefined && l.condition !== c.condition) return false;
   if (c.faces && !c.faces.includes(l.face ?? 0)) return false;
+  if (c.keywords && !l.keywords?.some((k) => c.keywords!.includes(k))) return false;
   if (c.notKeywords && l.keywords?.some((k) => c.notKeywords!.includes(k))) return false;
   if (c.limits) {
     const res = compile(c).limits;

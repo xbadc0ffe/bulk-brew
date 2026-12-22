@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -62,7 +62,8 @@
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
           },
-          "notKinds": ["burn", "shrink", "minus-counters"]
+          "notKinds": ["burn", "shrink", "minus-counters"],
+          "maxCostLife": 20
         },
         {
           "anyLabels": ["removal"],
@@ -82,7 +83,8 @@
             "sides": ["opponents", "both"]
           },
           "kinds": ["burn", "shrink", "minus-counters"],
-          "minAmount": 2
+          "minAmount": 2,
+          "maxCostLife": 20
         },
         {
           "anyLabels": ["removal"],
@@ -103,7 +105,8 @@
           },
           "kinds": ["burn", "shrink", "minus-counters"],
           "repeatable": true,
-          "speeds": ["instant", "sorcery"]
+          "speeds": ["instant", "sorcery"],
+          "maxCostLife": 20
         },
         {
           "anyLabels": ["fight"],
@@ -446,6 +449,54 @@
     {
       "label": "counterspell",
       "value": 1.2,
+      "labels": [
+        {
+          "anyLabels": ["counterspell"],
+          "sides": ["opponents", "both"],
+          "objects": [
+            "spell",
+            "creature",
+            "instant",
+            "sorcery",
+            "artifact",
+            "enchantment",
+            "planeswalker",
+            "battle"
+          ],
+          "condition": false,
+          "unless": false,
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^targets-yours$",
+            "^kicked$"
+          ]
+        },
+        {
+          "anyLabels": ["counterspell"],
+          "sides": ["opponents", "both"],
+          "objects": [
+            "spell",
+            "creature",
+            "instant",
+            "sorcery",
+            "artifact",
+            "enchantment",
+            "planeswalker",
+            "battle"
+          ],
+          "condition": false,
+          "unless": {
+            "minMana": 4
+          },
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^targets-yours$",
+            "^kicked$"
+          ]
+        }
+      ],
       "match": [
         {
           "anyTags": ["counterspell"]
@@ -455,6 +506,29 @@
     {
       "label": "repeatable card advantage",
       "value": 1.5,
+      "labels": [
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "repeatable": true,
+          "notCost": ["discard-self", "sacrifice-self"],
+          "notLimits": ["^named:"],
+          "excludeTypeLine": ["Saga"],
+          "notObjects": ["land"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "notCost": ["discard-self"],
+          "excludeTypeLine": ["Saga"],
+          "sameAbility": {
+            "anyLabels": ["token-maker"],
+            "sides": ["yours"],
+            "repeatable": true
+          },
+          "notObjects": ["land"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["draw-engine", "repeatable-card-advantage"]

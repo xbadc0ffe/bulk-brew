@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "basics": {
     "names": {
       "W": "Plains",
@@ -10,33 +10,33 @@
     }
   },
   "nonbasic": {
-    "producesDeckColor": 2.0,
-    "colorlessOnly": -1.0,
+    "producesDeckColor": 2,
+    "colorlessOnly": -1,
     "entersTapped": 0,
-    "utility": 1.0,
+    "utility": 1,
     "minScore": 0.5,
     "maxShare": 0.4,
     "maxColorlessOnly": {
-      "100": 6,
-      "60": 4,
+      "20": 1,
       "40": 2,
-      "20": 1
+      "60": 4,
+      "100": 6
     }
   },
   "mono": {
     "lifeToEnter": -0.5,
-    "lifePerTap": -1.0,
-    "drawback": -1.0,
+    "lifePerTap": -1,
+    "drawback": -1,
     "drawbackTags": ["drawback", "sacrifice-cost-land"],
-    "noDeckColor": -2.0,
+    "noDeckColor": -2,
     "colorlessOnly": -0.5,
     "maxColorlessOnly": {
-      "100": 4,
-      "60": 2,
+      "20": 0,
       "40": 1,
-      "20": 0
+      "60": 2,
+      "100": 4
     },
-    "planUtility": 2.0,
+    "planUtility": 2,
     "planTags": {
       "graveyard": ["mill-self"],
       "flyers": ["gives-evasion", "gives-unblockable"],
@@ -49,10 +49,10 @@
   "entering": {
     "readsUntapped": 0.2,
     "landsPlayed": {
-      "100": 7,
-      "60": 6,
+      "20": 4,
       "40": 6,
-      "20": 4
+      "60": 6,
+      "100": 7
     },
     "basicInPlay": 0.15,
     "revealFromHand": 0.3,
@@ -69,17 +69,17 @@
       "splash": 0.75
     },
     "sourceCover": {
-      "100": 0.65,
-      "60": 0.8,
+      "20": 1,
       "40": 0.55,
-      "20": 1
+      "60": 0.8,
+      "100": 0.65
     },
     "splashShare": 0.35,
     "minCardsPerColor": {
-      "100": 8,
-      "60": 4,
+      "20": 2,
       "40": 3,
-      "20": 2
+      "60": 4,
+      "100": 8
     },
     "nonbasicMaxShare": {
       "2": 0.6,
@@ -134,6 +134,12 @@
         {
           "anyLabels": ["card-flow"],
           "kinds": ["surveil", "explore"]
+        }
+      ],
+      "flyers": [
+        {
+          "anyLabels": ["evasion-grant"],
+          "notObjects": ["self"]
         }
       ]
     }
