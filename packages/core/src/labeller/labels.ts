@@ -844,11 +844,25 @@ const ONCE_DETAILS = new Set(['monstrosity', 'adapt']);
 const AS_IT_ENTERS =
   /^(?:if [^,]+, )?(?:~|it|this \w+) (?:enters|escapes)(?: the battlefield)?(?: tapped)?(?: with\b| as\b|[,.]|$)|^as (?:~|it|this \w+) enters\b/i;
 
-/** Every sentence of a static ability acts only as the card enters: it works once. */
+/** A sentence that follows from the one before it: "If you do, ...", "If you exiled a card ... this way, ...". */
+const FOLLOWS = /^if (?:you do\b|.*\bthis way,)/i;
+
+/**
+ * Every sentence of a static ability acts only as the card enters, or follows from one that
+ * does (Werewhat's "As ~ enters the battlefield, you may exile a creature card ... If you exiled
+ * a card from your hand this way, draw a card"): it works once.
+ */
 function onlyAsItEnters(sentences: SentenceEffects[]): boolean {
   return (
-    sentences.length > 0 &&
-    sentences.every((s) => AS_IT_ENTERS.test(s.normalized.trim()) && recordsIn(s).length > 0)
+    sentences.some((s) => recordsIn(s).length > 0) &&
+    // "As this creature enters or is turned face up ... 'you may turn this creature face down'":
+    // turned face down, it can be turned up again (Vesuvan Shapeshifter).
+    !sentences.some((s) => /\bturn (?:this creature|~|it) face down\b/i.test(s.normalized)) &&
+    sentences.every((s, i) => {
+      const t = s.normalized.trim();
+      // The first sentence may be unread: its text still says when the ability acts.
+      return (i > 0 && FOLLOWS.test(t)) || AS_IT_ENTERS.test(t);
+    })
   );
 }
 

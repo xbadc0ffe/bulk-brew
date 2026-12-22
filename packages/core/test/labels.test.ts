@@ -2386,3 +2386,16 @@ describe('"that player" after a condition that names a player', () => {
     expectLabel('Sonic Shrieker', { label: 'discard', side: 'opponents' });
   });
 });
+
+describe('a static ability that acts as the card enters', () => {
+  it('works once with the sentences that follow from it', () => {
+    // "As Werewhat enters the battlefield, you may exile a creature card ... If you exiled a
+    // card from your hand this way, draw a card."
+    expectLabel('Werewhat', { label: 'card-flow', kind: 'draw', repeatable: false });
+  });
+
+  it('repeats when the card turns itself face down to be turned up again', () => {
+    // "As this creature enters or is turned face up, ... 'you may turn this creature face down'".
+    expectLabel('Vesuvan Shapeshifter', { label: 'copy', repeatable: true });
+  });
+});

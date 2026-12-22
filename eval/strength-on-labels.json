@@ -1743,222 +1743,90 @@
       ]
     },
     "repeatable-card-advantage": {
-      "seed": "strength-on-labels-5",
+      "seed": "strength-on-labels-6",
       "decision": "tags",
-      "why": "Stays on tags. On a fresh sample (`strength-on-labels-2`), with abilities that sacrifice the card, Sagas, and searches for one name left out, the tags-only group passed 22 to 4 but the labels-only group failed 5 to 19: the reading marks as repeatable a draw that happens once (an ability that may be activated only once, a sacrifice that is part of the effect rather than its cost, a trigger as the card enters or dies, a card that transforms after one use). The tags-only group the reading misses: the monarch, which it reads as two cards once, and a permanent that keeps making Clues. On `strength-on-labels-1` it failed 19 to 4 and 7 to 17 for the same reasons.",
+      "why": "Stays on tags after three rounds. Round 1 (`strength-on-labels-4`): 22 to 2 on the tags-only group and 10 to 11 on the labels-only group. Round 2 (`strength-on-labels-5`), with lands left out: 21 to 6 and 14 to 8 (Wishclaw Talisman, handed to an opponent after one use; Magus of the Chains, a draw every player gets; Wall of Mourning and Azula, a pile exiled once; the first two now fixed, Azula's enters sentence unread). Round 3 (`strength-on-labels-6`), with a once-filled pile and a counter cost read as limits: 20 to 3 and 13 to 9. The misreads left: a draw an opponent gets (Nessian Boar), a search for cards with the same name the clause does not see (Remembrance), a counter cost the card gets two of more than once (Reconnaissance Partition), a card that transforms once it gains (Voltaic Visionary), a draw from a delayed trigger made once (Flitterwing Nuisance), cards that only hold your own (Gustha's Scepter, Pure Intentions), and a one-toughness creature that draws when dealt damage (Illusory Ambusher).",
       "cards": {
-        "81c70ae7-3c18-4c9b-8505-e4db9e0e6518": {
-          "name": "Wishclaw Talisman",
-          "group": "labels",
-          "answer": "no",
-          "why": "You use it once and then an opponent gains control of it, so in a typical game it is one search."
-        },
-        "8a09d4a2-4796-4a15-ab75-a3a0b717f62d": {
-          "name": "Ares, God of War",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each attacking creature of yours that dies goes back to your hand, again and again."
-        },
-        "64acb083-a0a3-46ec-9c93-b2ac36878703": {
-          "name": "Water Tribe Rallier",
-          "group": "labels",
-          "answer": "yes",
-          "why": "An activated ability you can use again and again puts a creature from the top four into your hand."
-        },
-        "5df80355-b12a-4989-94e5-1e0fa27350e8": {
-          "name": "Hypnotic Grifter",
+        "6badc583-fabb-4d63-b70c-e7380acafc23": {
+          "name": "Roiling Dragonstorm",
           "group": "tags",
-          "answer": "no",
-          "why": "Conniving is draw then discard, which is looting."
+          "answer": "arguable",
+          "why": "The draw is a loot, but each Dragon returns it to hand to be cast again, so a Dragon deck nets a card each loop."
         },
-        "8ffe9e3f-fd9f-4d8b-9467-4cd301e3c8b4": {
-          "name": "Voltaic Visionary // Volt-Charged Berserker",
+        "63c04040-e109-494e-baa6-c639a6c9a996": {
+          "name": "Bag of Holding",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The repeatable part is a loot and the payoff is a one-time sacrifice, but together they turn every loot into a real draw."
+        },
+        "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83": {
+          "name": "Sarinth Steelseeker",
           "group": "labels",
-          "answer": "no",
-          "why": "Once you play an exiled card it transforms into a creature without the ability, so it is a one time gain."
+          "answer": "yes",
+          "why": "Each artifact entering can put a land from the top into your hand, again and again."
         },
-        "1941f993-41d7-49e3-8891-41b3cecd5a9d": {
-          "name": "Captain of Umbar",
+        "83d8e98d-ab97-40b1-820a-2d193a5ed261": {
+          "name": "Hemmer, Fixing What Is Broken",
           "group": "tags",
           "answer": "no",
           "why": "Draw then discard is looting."
         },
-        "626e8acc-20da-496c-9a79-bfbf7529c01d": {
-          "name": "Chandra, Acolyte of Flame",
+        "1c248187-0be3-4a03-a817-14f68f638ae7": {
+          "name": "Mavinda, Students' Advocate",
           "group": "labels",
-          "answer": "yes",
-          "why": "The minus two can be used again and again, since the zero ability adds loyalty, to cast spells from your graveyard."
-        },
-        "6f143c8f-cb5c-4abc-a01b-b6813f5a524c": {
-          "name": "Norika Yamazaki, the Poet",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each time a Samurai or Warrior attacks alone, which Norika can do herself, you may recast an enchantment from your graveyard."
-        },
-        "76f1cc7a-084e-410d-92cb-b8f6ab8da4e9": {
-          "name": "Senate Guildmage",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only card ability is draw then discard, which is looting."
-        },
-        "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497": {
-          "name": "Perception Bobblehead",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable activation lets you cast a spell from the top of your library for free."
-        },
-        "e65769f4-50ae-482b-933b-ac5cf3843f2a": {
-          "name": "Soulfire Grand Master",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each turn you can pay to have an instant or sorcery return to your hand, reusing it again and again."
-        },
-        "bd940cab-d23a-44bf-ab96-8aa1dcd3f0ff": {
-          "name": "Scion of Darkness",
-          "group": "tags",
           "answer": "arguable",
-          "why": "It repeatedly steals creatures from an opponent's graveyard, which is reanimation more than gaining cards."
+          "why": "Recasts a spell from the graveyard each turn, but only spells that target your own creature are affordable."
         },
-        "9148f2cb-5594-463c-a21b-a67706ec46d1": {
-          "name": "Flitterwing Nuisance",
-          "group": "labels",
-          "answer": "no",
-          "why": "It has only one counter to remove, so the draw ability works for a single turn."
-        },
-        "fd36cc16-d3d9-4c9d-9d28-bbe7e5459d75": {
-          "name": "Wrexial, the Risen Deep",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each combat hit lets you cast an instant or sorcery from the opponent's graveyard for free, again and again."
-        },
-        "2e7a9ea9-f76c-4c12-950f-c613fa16cfa8": {
-          "name": "Captain Sisay",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can tap each turn to search your library for a legendary card."
-        },
-        "92116bbd-c7ad-4033-8d98-3ea09fea8ae7": {
-          "name": "Quandrix Apprentice",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Each instant or sorcery you cast can put a land from the top three into your hand."
-        },
-        "4b4c76e1-c480-4d10-93d4-483ef2debc4b": {
-          "name": "Akki Ronin",
+        "f02a4cbf-f0bb-4bc7-99c2-6afa1b41ebb8": {
+          "name": "Hazoret's Monument",
           "group": "tags",
           "answer": "no",
           "why": "Discard then draw is rummaging."
         },
-        "54d48e54-be4a-4a78-a778-b28e74ef7134": {
-          "name": "Containment Construct",
+        "5cf86603-cc47-4644-890a-0997c694817f": {
+          "name": "Sivitri, Dragon Master",
           "group": "labels",
           "answer": "arguable",
-          "why": "It only gives back cards you discard, so it gains cards only with a discard outlet."
+          "why": "The Dragon tutor is a loyalty minus; it can be used again after a few turns but usually only once."
         },
-        "9d52641e-b9ad-4781-a374-1d2868eb32a8": {
-          "name": "Night Dealings",
+        "60f3857d-2dcd-427e-aa0f-e2028bbc5acc": {
+          "name": "The Madcap Jester",
           "group": "labels",
           "answer": "yes",
-          "why": "Damage keeps adding counters that you spend to search your library again and again."
+          "why": "Every attack exiles opponents' top cards that you may play."
         },
-        "13575cf9-65c1-4861-b21e-eb2155e07766": {
-          "name": "Sensei's Divining Top",
-          "group": "tags",
-          "answer": "no",
-          "why": "The draw puts the Top itself back on your library, so it is card selection, not extra cards."
-        },
-        "67362406-b1ca-49e2-800d-9050bfe8742a": {
-          "name": "Merfolk Looter",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draw then discard is looting."
-        },
-        "4681facf-21ca-4118-a827-0e3d4233d8e6": {
-          "name": "Canyon Crab",
-          "group": "tags",
-          "answer": "no",
-          "why": "The end step draw then discard is looting."
-        },
-        "a7656948-4d7d-47f7-b8a1-fc9716155e37": {
-          "name": "Horde of Notions",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can replay cards from your graveyard again and again, but only Elementals, so it depends on the deck."
-        },
-        "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e": {
-          "name": "Moonstone, Harsh Mistress",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It only lets you play cards you discard, so it gains cards only with a discard outlet."
-        },
-        "7aa39b85-6646-4365-99c3-9de31ab0594f": {
-          "name": "Isperia the Inscrutable",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The repeated search only happens when you guess a card in the opponent's hand."
-        },
-        "91081181-aec6-47de-b8ef-241a2f4fe880": {
-          "name": "Mad Prophet",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging."
-        },
-        "401c5a8a-25f7-493a-b8d7-8679dd6949d6": {
-          "name": "Magus of the Chains",
+        "139a5f0b-6f76-4918-96e6-cdcf27253230": {
+          "name": "Nessian Boar",
           "group": "labels",
           "answer": "no",
-          "why": "It turns extra draws into rummaging for every player alike."
+          "why": "Only the opponent draws."
         },
-        "2ad9f28c-94a9-4884-9e3b-42341adfaa5d": {
-          "name": "Ecstatic Electromancer",
-          "group": "tags",
+        "120e9013-b07b-49d9-8b86-f6c26315581d": {
+          "name": "Gustha's Scepter",
+          "group": "labels",
           "answer": "no",
-          "why": "Discard then draw is rummaging."
+          "why": "Only stores and returns your own cards; no cards gained."
         },
-        "dfdcb451-a597-46fe-893c-49e6dbda5f71": {
-          "name": "Geyser Leaper",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draw then discard is looting."
-        },
-        "998daf11-c0ed-4801-b013-d8b3136f16d1": {
-          "name": "Acolyte Hybrid",
-          "group": "tags",
-          "answer": "no",
-          "why": "The draw goes to the artifact's controller, usually an opponent."
-        },
-        "d1b74fb9-8ef3-40be-bc79-45ffb4c597eb": {
-          "name": "Hangar Scrounger",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging."
-        },
-        "f3087daa-d2ff-4227-abff-3398da6297af": {
-          "name": "Way of the Necromancer",
+        "1e9b3c9e-07ae-4de5-8607-93773825f655": {
+          "name": "Raiders' Karve",
           "group": "tags",
           "answer": "arguable",
-          "why": "The Jace token can draw again only after enough of your creatures die to refill its loyalty."
+          "why": "Repeatedly puts a land from the top onto the battlefield on attack; extra land, not cards in hand."
         },
-        "fde06097-1cf1-4774-b6ca-7cf15dfe4837": {
-          "name": "Obsessive Astronomer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging."
-        },
-        "158db438-52ba-4c30-b7bf-d1c4f76da917": {
-          "name": "Sphinx's Tutelage",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only draw is draw then discard, which is looting."
-        },
-        "136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75": {
-          "name": "Razaketh, the Foulblooded",
+        "02d0b0fd-ff73-4e26-be44-d85c743d51e4": {
+          "name": "Remembrance",
           "group": "labels",
-          "answer": "yes",
-          "why": "Each creature you sacrifice lets you search your library for any card."
+          "answer": "no",
+          "why": "Searches only for cards with the same name."
         },
-        "89838d28-6026-417d-9ec3-0081911291fb": {
-          "name": "Grixis Battlemage",
+        "c52e4704-6edb-477f-b80c-ea8146d4385f": {
+          "name": "Reconnaissance Partition",
+          "group": "labels",
+          "answer": "no",
+          "why": "Two counters give at most two draws; a fixed amount, not ongoing."
+        },
+        "427bf4eb-3dfd-4747-be92-4a4a3d96a228": {
+          "name": "Marauding Looter",
           "group": "tags",
           "answer": "no",
           "why": "Draw then discard is looting."
@@ -1967,145 +1835,277 @@
           "name": "Illusory Ambusher",
           "group": "labels",
           "answer": "no",
-          "why": "With one toughness it nearly always dies the first time it is dealt damage, so it draws once."
+          "why": "With 1 toughness it usually draws once when it dies."
         },
-        "a0eb1d5b-2c54-44fa-b7ad-bdd4b1147929": {
-          "name": "Network Terminal",
+        "77ef82e6-16e3-44fa-9542-252060fa6c96": {
+          "name": "Pure Intentions",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only answers an opponent's discard; no cards gained on its own."
+        },
+        "67175889-02f9-4ad8-a9ab-11db44328b67": {
+          "name": "Green Goblin, Revenant",
           "group": "tags",
           "answer": "no",
-          "why": "Draw then discard is looting."
+          "why": "Discard then draw on attack is rummaging in a typical game."
+        },
+        "b22080d6-a9ed-4bdd-a604-058e0e3e9463": {
+          "name": "Mental Discipline",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard a card to draw a card is rummaging."
+        },
+        "eab71e4e-27c3-4c41-b95f-259c1d14b97a": {
+          "name": "Dragon Mage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Every player discards and draws seven alike."
+        },
+        "4734b73e-104c-4b25-ab52-0145f361c9d1": {
+          "name": "Urza's Tome",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "A loot unless you exile a historic card, so it is a true repeatable draw only in a historic deck."
         },
         "12c98c1e-7e02-473d-b494-ad8a0731fe82": {
           "name": "Lagomos, Hand of Hatred",
           "group": "labels",
           "answer": "arguable",
-          "why": "It can search every turn only if five creatures die that turn, which a typical deck rarely manages."
+          "why": "A repeatable tutor, but five creatures dying in one turn is rare outside a sacrifice deck."
         },
-        "535c0280-fdb5-4ff8-8608-c2f98b8a7ffc": {
-          "name": "Anthropological Mission",
-          "group": "tags",
-          "answer": "yes",
-          "why": "After three noncreature spells every further spell draws a card with no discard."
-        },
-        "5a682ec5-78e6-4238-b5c2-e94b7a8f8066": {
-          "name": "Gate to the Afterlife",
-          "group": "tags",
-          "answer": "no",
-          "why": "The death trigger is looting and the search finds only one named card."
-        },
-        "a4d67f2d-6b0f-4feb-bf7d-90ab4f2e46ab": {
-          "name": "Heiko Yamazaki, the General",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each time a Samurai or Warrior attacks alone, which Heiko can do himself, you may recast an artifact from your graveyard."
-        },
-        "036b7b89-e49a-4560-9de9-1d4d71f3f666": {
-          "name": "Sparring Dummy",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can tap each turn to put a milled land card into your hand."
-        },
-        "b6cebf8d-37e1-42de-b3f1-1c174ab17ac8": {
-          "name": "Jecht, Reluctant Guardian // Braska's Final Aeon",
-          "group": "labels",
-          "answer": "no",
-          "why": "The draws come from Saga chapters, which count as a one time gain."
-        },
-        "585c9671-7451-4506-8b21-0d64106c4cd7": {
-          "name": "Wall of Mourning",
-          "group": "labels",
-          "answer": "no",
-          "why": "It exiles a small fixed set of cards once and hands them back, one per opponent."
-        },
-        "83d8e98d-ab97-40b1-820a-2d193a5ed261": {
-          "name": "Hemmer, Fixing What Is Broken",
+        "412294bf-a25f-47c2-8043-12eb3e142b9e": {
+          "name": "Cephalid Looter",
           "group": "tags",
           "answer": "no",
           "why": "Draw then discard is looting."
         },
-        "ca945c1e-efa3-4bb2-bf5a-379b93409855": {
-          "name": "Endless Horizons",
+        "9148f2cb-5594-463c-a21b-a67706ec46d1": {
+          "name": "Flitterwing Nuisance",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only one counter, so the draw trigger is usually set up once."
+        },
+        "ed14be15-8f8d-4fe3-a147-f5da8ed873bf": {
+          "name": "Conduit of Worlds",
           "group": "labels",
           "answer": "yes",
-          "why": "It hands you a Plains every upkeep for many turns in a white deck."
+          "why": "Each turn it casts a permanent card from your graveyard and lets you play lands from it."
         },
-        "9fa75b3c-a512-4318-9c03-e2d958acb6ef": {
-          "name": "Mazzy, Truesword Paladin",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each Aura you lose from the battlefield can be cast again, over and over."
-        },
-        "ae91c16c-5267-4957-b36c-5aa787fa6b5e": {
-          "name": "Doc Ock's Henchmen",
+        "541f7525-a9a4-493d-b724-354ae6d37de5": {
+          "name": "Flying Drone",
           "group": "tags",
           "answer": "no",
-          "why": "Conniving is draw then discard, which is looting."
+          "why": "Draw then discard is looting."
         },
-        "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83": {
-          "name": "Sarinth Steelseeker",
+        "e65769f4-50ae-482b-933b-ac5cf3843f2a": {
+          "name": "Soulfire Grand Master",
           "group": "labels",
           "answer": "yes",
-          "why": "Each artifact you play can put a land from the top of your library into your hand."
+          "why": "Can return an instant or sorcery to hand every turn, reusing spells again and again."
         },
-        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
-          "name": "Bilbo, Luckwearer // Burglar's Plot",
+        "b43350a8-fc4d-41ed-becd-f0277512bb5f": {
+          "name": "Kang, Temporal Tyrant",
           "group": "tags",
           "answer": "no",
-          "why": "The combat damage draw is followed by a discard, which is looting."
+          "why": "Conniving is looting."
+        },
+        "2c02c8e3-943a-4c20-9dad-1408793a825e": {
+          "name": "Pharaoh Rama-Tut",
+          "group": "tags",
+          "answer": "no",
+          "why": "Conniving is looting."
+        },
+        "634475d9-a1d7-4146-9a37-645d3d162af1": {
+          "name": "Emet-Selch of the Third Seat",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Once each turn it casts an instant or sorcery from your graveyard when opponents lose life."
         },
         "bd43b485-e42e-4c20-adcb-799b0ce18a59": {
           "name": "Jorn, God of Winter // Kaldring, the Rimestaff",
           "group": "labels",
           "answer": "arguable",
-          "why": "The back face replays a card from your graveyard every turn but only snow permanents, so it depends on the deck."
+          "why": "The back face recasts snow permanents from the graveyard each turn, but few cards are snow and you choose one face."
         },
-        "25187c05-ed6a-4690-b92b-89c532fdb780": {
-          "name": "Tallowisp",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It searches again and again, but only off Spirit or Arcane spells, which a typical deck has few of."
-        },
-        "3d5c98ff-fcf1-42bd-9533-2648791a4f45": {
-          "name": "Power Pack",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each combat hit lets you cast an instant or sorcery from your graveyard for free."
-        },
-        "5b17d3c5-6085-416e-9afd-8ed0639ae7d2": {
-          "name": "Everdream",
+        "1f3fb367-60b5-4b36-9604-3064afdac0d9": {
+          "name": "Avenging Druid",
           "group": "tags",
           "answer": "arguable",
-          "why": "Splicing keeps it in hand so it can draw again with each instant or sorcery, but at a high mana cost."
+          "why": "Each time it damages an opponent it puts a land onto the battlefield; extra land, and a 1/3 rarely connects."
         },
-        "5bed3702-984d-436f-bb71-e16eaeffe902": {
-          "name": "Burning-Tree Vandal",
+        "e3b9c9e3-5a35-4dd2-ab17-d1b6a140b185": {
+          "name": "Riddlesmith",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "0eb11b2d-a397-48da-a0f3-9f0f83f42282": {
+          "name": "Tezzeret, Cruel Captain",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The artifact tutor is a loyalty minus that artifact entries can refill, so repeat use depends on the deck."
+        },
+        "7721e800-fba6-4ae7-855e-631b2ecc8d6b": {
+          "name": "Chandra, Flame's Catalyst",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The minus recasts a red spell from the graveyard and can be repeated every other turn, at the cost of loyalty."
+        },
+        "a4d67f2d-6b0f-4feb-bf7d-90ab4f2e46ab": {
+          "name": "Heiko Yamazaki, the General",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each solo attack lets you recast an artifact card from your graveyard."
+        },
+        "6202d1cf-5359-4783-846d-7f35460e42b4": {
+          "name": "Momir Vig, Simic Visionary",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each blue creature spell can put a creature from the top into hand, and green ones set that up with a tutor."
+        },
+        "00e6808c-1f9e-4b6a-807c-83f433b81a41": {
+          "name": "Krovikan Sorcerer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard to draw is rummaging and draw two discard one is looting."
+        },
+        "036b7b89-e49a-4560-9de9-1d4d71f3f666": {
+          "name": "Sparring Dummy",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each turn it can put a milled land into your hand."
+        },
+        "8613d71b-4ac9-490d-b883-aefe03bcebce": {
+          "name": "Hard Cover",
+          "group": "tags",
+          "answer": "no",
+          "why": "Grants a loot ability."
+        },
+        "5b090ba3-0ecb-4585-b5b7-9d6028c32487": {
+          "name": "Misty Knight, Hero for Hire",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard to draw is rummaging unless you discarded more this turn."
+        },
+        "67d55b4f-944e-4376-93ed-1a240bca1eae": {
+          "name": "Silversmote Ghoul",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Sacrifices to draw and returns in a lifegain deck, so it can draw each turn only with steady lifegain."
+        },
+        "6f143c8f-cb5c-4abc-a01b-b6813f5a524c": {
+          "name": "Norika Yamazaki, the Poet",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each solo attack lets you recast an enchantment card from your graveyard."
+        },
+        "e3444fcf-70ed-4d6e-aea9-030af15cad56": {
+          "name": "Throes of Chaos",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Retrace lets it cascade every turn, but each cast costs a land card from hand."
+        },
+        "efae637f-3232-46f2-9839-f3386e2f447d": {
+          "name": "Akoum Flameseeker",
           "group": "tags",
           "answer": "no",
           "why": "Discard then draw is rummaging."
         },
-        "7c9e351d-2e6c-4050-9c3d-b15bb9255a4d": {
-          "name": "Azula, Cunning Usurper",
+        "fa9a6083-75ab-41ae-b607-39d21d9a3d3a": {
+          "name": "Kaervek, the Punisher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Every crime lets you cast a copy of a black card from your graveyard."
+        },
+        "660ac55e-023e-4153-bfc1-42995cb9cd77": {
+          "name": "Werewhat",
           "group": "labels",
           "answer": "no",
-          "why": "It takes two cards once when it enters and never adds more."
+          "why": "Draws at most once when it enters."
         },
-        "095d9719-0db6-43de-8e4f-a0035a4c65ed": {
-          "name": "Melek, Izzet Paragon",
+        "8ffe9e3f-fd9f-4d8b-9467-4cd301e3c8b4": {
+          "name": "Voltaic Visionary // Volt-Charged Berserker",
+          "group": "labels",
+          "answer": "no",
+          "why": "Playing the exiled card transforms it, so it gains a card only once."
+        },
+        "c5a6d752-9975-4059-8552-55c6ffb3ab68": {
+          "name": "Rook Turret",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "25187c05-ed6a-4690-b92b-89c532fdb780": {
+          "name": "Tallowisp",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each Spirit or Arcane spell searches for an Aura, again and again."
+        },
+        "64acb083-a0a3-46ec-9c93-b2ac36878703": {
+          "name": "Water Tribe Rallier",
+          "group": "labels",
+          "answer": "yes",
+          "why": "An untapped activated ability that can pull a creature from the top four into hand repeatedly."
+        },
+        "ec6a09d2-d90a-4c3b-940b-659e471baf88": {
+          "name": "Soratami Cloudskater",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "63f05280-74de-4fe3-a507-07fb125685c0": {
+          "name": "Dakra Mystic",
+          "group": "tags",
+          "answer": "no",
+          "why": "Every player draws alike."
+        },
+        "0990e57f-279e-4348-a049-e06187cc38d4": {
+          "name": "Summon: Anima",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draws come from a Saga's chapters."
+        },
+        "eca32dcd-6845-433e-a631-ed1f0ee78f25": {
+          "name": "Imoti, Celebrant of Bounty",
           "group": "tags",
           "answer": "yes",
-          "why": "It keeps letting you cast instants and sorceries from the top of your library."
+          "why": "Every spell of mana value 6 or more cascades into a free card from the library."
         },
-        "6e27956e-ba2f-41a9-8e39-ec54424591b6": {
-          "name": "Monstrous Vortex",
+        "c17f0e65-e5a3-4113-b782-0b192ab52046": {
+          "name": "Killian's Confidence",
           "group": "tags",
           "answer": "yes",
-          "why": "Each big creature spell discovers another card for free."
+          "why": "A cantrip that keeps returning to hand after combat damage, netting a card each loop."
         },
-        "5cf86603-cc47-4644-890a-0997c694817f": {
-          "name": "Sivitri, Dragon Master",
+        "52bfcb09-007c-47d8-8038-692e7dd8f922": {
+          "name": "Scurrilous Sentry",
+          "group": "tags",
+          "answer": "no",
+          "why": "Conniving is looting."
+        },
+        "54d48e54-be4a-4a78-a778-b28e74ef7134": {
+          "name": "Containment Construct",
           "group": "labels",
           "answer": "arguable",
-          "why": "It can search for a Dragon again only after several turns of rebuilding loyalty, and only for Dragons."
+          "why": "Lets you play discarded cards, turning loots into draws, but gains nothing on its own."
+        },
+        "56ba8fe5-8693-4783-8406-9ced99de0b2a": {
+          "name": "Deluxe Dragster",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each hit lets you cast a free instant or sorcery from the opponent's graveyard."
+        },
+        "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e": {
+          "name": "Moonstone, Harsh Mistress",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Lets you play discarded cards, turning loots into draws, but gains nothing on its own."
+        },
+        "da3e7d3d-2ca0-40c3-9602-fca37c92f507": {
+          "name": "Emry, Lurker of the Loch",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each turn it casts an artifact card from your graveyard."
         }
       },
       "candidate": [
