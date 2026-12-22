@@ -3074,6 +3074,13 @@ describe('the label misreads still open', () => {
     expectLabel('Polar Kraken', { label: 'sacrifice-outlet', object: ['land'] });
   });
 
+  it('reads an Aura that destroys what blocks its creature as a help', () => {
+    // "Enchanted creature gets +1/-1. Sacrifice this Aura: Destroy all non-Wall creatures
+    // blocking enchanted creature.": the Aura fights for its creature.
+    expectLabel('Coils of the Medusa', { label: 'pump', kind: 'stats' });
+    expectNo('Coils of the Medusa', 'removal');
+  });
+
   it('reads a spell cast from a graveyard and exiled instead as no graveyard hate', () => {
     // "exile target instant or sorcery card from an opponent's graveyard. You may cast it this
     // turn, ... If that spell would be put into a graveyard, exile it instead.": the exile from

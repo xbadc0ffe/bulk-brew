@@ -1686,6 +1686,8 @@ const COLOR_CONDITION =
 
 /** Verbs whose object is an opponent's even after a help: a steal, a goad. */
 const AIMED_AT_THEIRS = new Set(['gain-control', 'goad']);
+/** What an Aura does to the creatures its creature fights: it fights for that creature. */
+const COMBAT_REMOVAL = new Set(['destroy', 'exile', 'damage', 'bounce', 'tuck']);
 
 /** Two objects a reference could join: the same kind, or one says no kind ("it", "that permanent"). */
 const GENERIC_KINDS = new Set(['object', 'card', 'permanent']);
@@ -3627,6 +3629,15 @@ function attachedWhose(
         // whatever it gives besides (Temporal Isolation's shadow).
         if (aura && preventsItsDamage(r, a)) return 'theirs';
         const o = objectOf(r);
+        // "Destroy all non-Wall creatures blocking enchanted creature": the Aura fights for it.
+        if (
+          aura &&
+          o &&
+          COMBAT_REMOVAL.has(v) &&
+          objectLimits(o).includes('in-combat-with-self') &&
+          objectSelect(o) !== 'attached'
+        )
+          help = true;
         if (!o || objectSelect(o) !== 'attached') continue;
         if (v === 'gain-control') return 'stolen';
         if (AIMED_AT_THEIRS.has(v)) return 'theirs';
