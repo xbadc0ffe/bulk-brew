@@ -6414,6 +6414,26 @@
       "token": "Royal Role",
       "text": "Enchanted creature gets +1/+1 and has ward {1}.",
       "source": "Royal Treatment"
+    },
+    {
+      "token": "Young Hero Role",
+      "text": "Enchanted creature has \"Whenever this creature attacks, if its toughness is 3 or less, put a +1/+1 counter on it.\"",
+      "source": "Cut In"
+    },
+    {
+      "token": "Monster Role",
+      "text": "Enchanted creature gets +1/+1 and has trample.",
+      "source": "Become Brutes"
+    },
+    {
+      "token": "Sorcerer Role",
+      "text": "Enchanted creature gets +1/+1 and has \"Whenever this creature attacks, scry 1.\"",
+      "source": "Spellbook Vendor"
+    },
+    {
+      "token": "Virtuous Role",
+      "text": "Enchanted creature gets +1/+1 for each enchantment you control.",
+      "source": "Ellivere of the Wild Court"
     }
   ],
   "wants": {

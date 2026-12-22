@@ -872,8 +872,16 @@ function checkTokenAbilities(list: unknown): string[] {
     }
     if (seen.has(t.token)) problems.push(`${at}: "${t.token}" is listed twice`);
     seen.add(t.token);
-    if (typeof t.text !== 'string' || t.text.length < 8 || t.text.includes('"'))
-      problems.push(`${at}: "text" must be the ability's words, without quotes`);
+    // A quote inside is an ability the token grants ("Enchanted creature has \"...\""), so it pairs.
+    if (
+      typeof t.text !== 'string' ||
+      t.text.length < 8 ||
+      (t.text.match(/"/g) ?? []).length % 2 !== 0 ||
+      t.text.startsWith('"')
+    )
+      problems.push(
+        `${at}: "text" must be the ability's words, not in quotes, any quote inside paired`,
+      );
     if (typeof t.source !== 'string' || !t.source)
       problems.push(`${at}: "source" names a card whose reminder text says it`);
     for (const key of Object.keys(t))

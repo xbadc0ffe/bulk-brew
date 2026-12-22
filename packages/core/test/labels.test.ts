@@ -2146,3 +2146,15 @@ describe('drawbacks: harms the card does to you or itself', () => {
     expectNo('Dread Wanderer', 'drawback');
   });
 });
+
+describe('Role tokens', () => {
+  it('give the abilities of their reminder text', () => {
+    // Young Hero Role: "Enchanted creature has 'Whenever this creature attacks, if its toughness
+    // is 3 or less, put a +1/+1 counter on it.'"
+    expectLabel('Cut In', { label: 'counters', granted: true, repeatable: true });
+    // Sorcerer Role: "+1/+1 and has 'Whenever this creature attacks, scry 1.'"
+    expectLabel('Spellbook Vendor', { label: 'card-flow', kind: 'scry', granted: true });
+    // Monster Role: "+1/+1 and has trample."
+    expectLabel('Become Brutes', { label: 'pump', keywords: ['trample'], granted: true });
+  });
+});
