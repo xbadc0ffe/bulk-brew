@@ -161,11 +161,14 @@ export function checkWantsPairing(
     else
       w.ordinary.forEach((x, i) => {
         checkWant(`wants.ordinary[${i}]`, x, problems);
-        if (
-          !Array.isArray(x?.from) ||
-          x.from.some((f: string) => f !== 'trigger' && f !== 'condition')
-        )
-          problems.push(`wants.ordinary[${i}].from: must list only "trigger" and "condition"`);
+        // A count from an effect grows with ordinary play as a trigger waits on it.
+        const counting =
+          Array.isArray(x?.strengths) && x.strengths.length === 1 && x.strengths[0] === 'scales';
+        const allowed = counting ? ['trigger', 'condition', 'effect'] : ['trigger', 'condition'];
+        if (!Array.isArray(x?.from) || x.from.some((f: string) => !allowed.includes(f)))
+          problems.push(
+            `wants.ordinary[${i}].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]`,
+          );
       });
   }
   if (!Array.isArray(w.supply)) problems.push('wants.supply: must be a list');

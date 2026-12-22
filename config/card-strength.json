@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -583,34 +583,6 @@
         {
           "anyTags": ["anthem", "keyword-anthem"],
           "excludeTypes": ["instant", "sorcery"]
-        }
-      ],
-      "labels": [
-        {
-          "anyLabels": ["pump", "evasion-grant", "protection"],
-          "sides": ["yours"],
-          "scopes": ["all"],
-          "durations": ["while"],
-          "excludeTypes": ["instant", "sorcery"],
-          "notLimits": ["^commander$"]
-        },
-        {
-          "anyLabels": ["lifegain"],
-          "kinds": ["lifelink"],
-          "sides": ["yours"],
-          "scopes": ["all"],
-          "durations": ["while"],
-          "excludeTypes": ["instant", "sorcery"],
-          "notLimits": ["^commander$"]
-        },
-        {
-          "anyLabels": ["pump", "evasion-grant", "protection"],
-          "sides": ["both"],
-          "scopes": ["all"],
-          "durations": ["while"],
-          "limits": ["^(subtype|color):", "^chosen-type$"],
-          "excludeTypes": ["instant", "sorcery"],
-          "notLimits": ["^commander$"]
         }
       ]
     },

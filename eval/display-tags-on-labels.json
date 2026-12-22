@@ -1,7 +1,7 @@
 {
   "seed": "display-tags-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l7-4-2.f1",
+  "dataVersion": "2026-12-21.s2.l8-5-3.f1",
   "tags": {
     "removal": {
       "seed": "display-tags-on-labels-5",
@@ -3068,586 +3068,586 @@
       }
     },
     "protection": {
-      "seed": "display-tags-on-labels-6",
+      "seed": "display-tags-on-labels-7",
       "decision": "labels",
-      "why": "Stays on labels. Judged again: round 1 (`display-tags-on-labels-5`) 6 to 5 on the tags-only group (19 arguable) and 27 to 1 on the labels-only group; round 2 (`display-tags-on-labels-6`), with a keyword granted after a \"for each\" count read, 6 to 3 (21 arguable) and 29 to 0. The tags-only misses: a tax on opponents' spells that target your permanents (Callaphe), a backup grant (Saiba Cryptomancer), damage prevention from a source of your choice to you and your creatures (Shadowbane).",
+      "why": "Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 5 to 2 on the tags-only group (23 arguable) and 27 to 1 on the labels-only group. The tags-only misses: a tax on opponents' spells that target your permanents, a backup grant, damage prevention from a source of your choice.",
       "cards": {
-        "7217ea53-3685-48d6-9df1-58a551f8c979": {
-          "name": "Rescue from the Underworld",
-          "group": "tags",
-          "answer": "no",
-          "why": "It sacrifices a creature and brings creatures back later, which is reanimation, not keeping a permanent safe."
-        },
-        "458ca9f4-4622-48e1-9ca1-6a8117188973": {
-          "name": "Diffusion Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives your Slivers a ward-like tax against opponents' spells and abilities that target them."
-        },
-        "4a080242-412d-4968-ad57-2667dab977f5": {
-          "name": "Otherworldly Journey",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Exiling your own creature until the end step can dodge removal, but flicker is not in the listed kinds of protection."
-        },
-        "c644f190-63e5-4496-8612-bbe7be91afc9": {
-          "name": "Remedy",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage that would be dealt to creatures you choose."
-        },
-        "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f": {
-          "name": "Welding Jar",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It regenerates a target artifact, which is listed protection."
-        },
-        "4d979fbf-5009-47a1-8d77-b1ce80bbe90d": {
-          "name": "Sanctum Custodian",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It repeatedly prevents damage to any target, including your creatures."
-        },
-        "4377cc84-19d3-48e0-9588-d18b4fbf4e6d": {
-          "name": "Troubled Healer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including your creatures."
-        },
-        "82732de2-b98d-4534-967f-2cf4c9e6bfbe": {
-          "name": "Split-Tail Miko",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It repeatedly prevents damage to any target, including your creatures."
-        },
-        "6df57d67-2fd9-4e7a-b67b-f361fc30e496": {
-          "name": "Distinguished Conjurer",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Its blink ability can save another creature from removal, but it is mainly a reuse engine and flicker is not listed."
-        },
-        "f96a2aa6-3259-4bb6-92cd-4d17215d04d0": {
-          "name": "Nephalia Smuggler",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Its blink ability can save another creature from removal, but it is mainly a reuse engine and flicker is not listed."
-        },
-        "cf082161-47ff-46b9-926d-3fa5e5727861": {
-          "name": "Abuna Acolyte",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, and more to artifact creatures."
-        },
-        "9c675e7a-1d68-44b2-9c1a-543b73782437": {
-          "name": "Healing Leaves",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode prevents damage that would be dealt to a creature."
-        },
-        "5acff7a3-bc84-4251-bd37-80231396ac38": {
-          "name": "Chains of Custody",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives your creature ward 2."
-        },
-        "37d9c065-598d-4ee3-abfc-625bd6169ff1": {
-          "name": "Spectral Shield",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The enchanted creature can't be the target of spells, a shroud-like shield."
-        },
-        "00cb93a8-5d33-4c6a-9e2a-4b3560f76f3f": {
-          "name": "Demonic Vigor",
-          "group": "tags",
-          "answer": "no",
-          "why": "It returns the creature to hand after it dies, which does not keep it safe."
-        },
-        "b7b51ab1-403e-4640-8827-b04965aa6760": {
-          "name": "Maze of Shadows",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It prevents combat damage to an attacking shadow creature, but it also stops its damage and is mostly an untap trick."
-        },
-        "e1b577ad-1488-43b5-83d9-e40bd60c74be": {
-          "name": "Super Strength",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature ward 1."
-        },
-        "8524a6a9-4d4c-4796-aad3-0f08f825a239": {
-          "name": "Moonlit Strider",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives another creature you control protection from a color."
-        },
-        "3d50266f-5a2f-4a48-ab15-87e733624fd4": {
-          "name": "Unquestioned Authority",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature protection from creatures."
-        },
-        "b7902113-9ddf-4d81-a76a-b54b8a36c154": {
-          "name": "Treacherous Link",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It moves damage away from the creature, but it is mainly meant to punish an opponent's creature's controller."
-        },
-        "e875b468-b475-4573-adf6-312ca4ab6994": {
-          "name": "Escape Protocol",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Its blink on cycling can dodge removal, but it depends on cycling and flicker is not listed."
-        },
-        "9e9ec33b-b923-40e5-81a8-e1e78df63ec7": {
-          "name": "Shadowbane",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It prevents damage from a source to creatures you control, not only to you."
-        },
-        "c04dd88f-fb7f-43be-b586-7fc5642073dc": {
-          "name": "Avoid Fate",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It only counters spells aimed at your permanents, which protects them, but counterspells are excluded."
-        },
-        "5322a218-6a0c-4d86-835a-c87eb52aaf6a": {
-          "name": "Samite Archer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including your creatures."
-        },
-        "334e2147-5944-4558-b2bc-2f2bfb96dfa5": {
-          "name": "Displace",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Flickering your creatures at instant speed can dodge removal, but flicker is not in the listed kinds."
-        },
-        "9904873c-7669-4485-b380-f28ff529b45c": {
-          "name": "Embolden",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to creatures you choose, twice with flashback."
-        },
-        "87aad9fb-e234-4171-a4ae-c686f613d37e": {
-          "name": "Strength of Isolation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature protection from black."
-        },
-        "a959a91a-3e1d-4bd4-9e14-5ee977540146": {
-          "name": "Planar Incision",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "An instant flicker can save your creature from removal, but flicker is not in the listed kinds."
-        },
-        "ebf2816b-e042-43e9-8734-d3a896334c69": {
-          "name": "Withstand",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including your creature."
-        },
-        "58a55d14-b03b-4648-b168-ad35ff088b19": {
-          "name": "Siren's Ruse",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "An instant flicker of your creature can dodge removal, but flicker is not in the listed kinds."
-        },
-        "76cef1af-ff7e-4eab-9be6-81ba6049d222": {
-          "name": "Graceful Reprieve",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It brings a creature back after it dies this turn, a save that is not one of the listed kinds."
-        },
-        "8c1c519a-6edd-4204-b825-b0feca5afa42": {
-          "name": "Chelonian Tackle",
-          "group": "tags",
-          "answer": "no",
-          "why": "The toughness boost just helps your creature win its own fight; it is removal."
-        },
-        "643ddf81-bbd3-4398-b5a7-1169c6e2b081": {
-          "name": "Synod Sanctum",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can exile your permanent to hide it and return it later, but that is slow and not a listed kind."
-        },
-        "ddb44519-1345-4990-a8a5-30e91d274a35": {
-          "name": "Tattoo Ward",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature protection from enchantments."
-        },
-        "cc22c210-efd0-494c-8560-448b038b3c5f": {
-          "name": "Orim's Touch",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage that would be dealt to a creature."
-        },
-        "b9b58c3a-5a76-4b6a-884b-74f54f0ca53c": {
-          "name": "Azorius Ploy",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents all combat damage that would be dealt to a target creature."
-        },
-        "e88b3066-eb10-4ade-8207-af4de40facec": {
-          "name": "Pledge of Loyalty",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature protection from colors."
-        },
-        "2bddbd7d-9b6b-4166-88de-368d91c7fe4f": {
-          "name": "Sentinel of the Pearl Trident",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "With flash it can hide a historic permanent until the end step to dodge removal, but flicker is not listed."
-        },
-        "f5479d4f-bc4b-4452-a944-41be623f8367": {
-          "name": "Teferi's Time Twist",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It hides your permanent until the end step, much like phasing out, but flicker is not in the listed kinds."
-        },
-        "344dc8b0-302a-4721-99b6-5a6626a349c1": {
-          "name": "Koll, the Forgemaster",
-          "group": "tags",
-          "answer": "no",
-          "why": "It returns dead creatures to hand, which is recursion, not keeping them safe."
-        },
-        "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b": {
-          "name": "Saiba Cryptomancer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "With flash, its backup gives another creature hexproof until end of turn."
-        },
-        "faf081dc-1fb2-47ac-a9c7-8001b4904120": {
-          "name": "Callaphe, Beloved of the Sea",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It makes opponents' spells that target your creatures and enchantments cost more, a ward-like shield."
-        },
-        "ad0070db-6454-41cb-861f-8f5b8fc2a3b8": {
-          "name": "Ghostly Flicker",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Flickering two of your permanents can dodge removal, but it is mainly a value trick and flicker is not listed."
-        },
-        "4573f044-7011-412e-81bd-ae8d0c21283b": {
-          "name": "Voyager Staff",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can hide your creature until the end step to dodge removal, but flicker is not listed."
-        },
-        "c664df64-0103-462b-a0f8-c483b152974a": {
-          "name": "Bandage",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including a creature."
-        },
-        "2fcca686-03c8-4407-9f9f-2b7462470044": {
-          "name": "Alabaster Potion",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode prevents X damage to any target, including a creature."
-        },
-        "7b5c3d28-6d8b-488b-b088-567b24faadc7": {
-          "name": "Shirei, Shizo's Caretaker",
-          "group": "tags",
-          "answer": "no",
-          "why": "It returns small creatures after they die, which is recursion, not protection."
-        },
-        "ef85a5eb-9cde-47b7-97e4-daa9aa9d4676": {
-          "name": "Necra Disciple",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including your creatures."
-        },
-        "367bb252-41e1-4f98-9d22-442dd332cccf": {
-          "name": "Parting Gust",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Without the gift it can hide your creature until the end step, but it is mainly removal and flicker is not listed."
-        },
-        "d0e1904e-1a37-41f6-8582-b9ea794bb886": {
-          "name": "Abduction",
-          "group": "tags",
-          "answer": "no",
-          "why": "It steals a creature; the return on death does not keep anything safe."
-        },
-        "f9f52651-cc64-48c5-bc18-cd5f646dfb1f": {
-          "name": "Alabaster Wall",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including your creatures."
-        },
-        "4325ae73-af43-4a7d-a552-9909f0dc77db": {
-          "name": "Turn Aside",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It only counters spells aimed at your permanents, which protects them, but counterspells are excluded."
-        },
-        "727ab7f2-741e-4442-b5cb-e3032549fa87": {
-          "name": "Green Ward",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature protection from green."
-        },
-        "1aa1cf50-ee79-4bef-826b-5f1a9e1aa1a5": {
-          "name": "Acrobatic Maneuver",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "An instant flicker of your creature can dodge removal, but flicker is not in the listed kinds."
-        },
-        "74c90ddc-4c6e-479d-ad68-b444d3109258": {
-          "name": "Hypochondria",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage to any target, including your creatures."
-        },
         "cd24de4f-ce88-4fbb-9e8d-93ea7c260b4c": {
           "name": "Test of Priorities",
           "group": "tags",
           "answer": "arguable",
-          "why": "One mode hides your creature until the end step to dodge removal, but flicker is not in the listed kinds."
+          "why": "One mode blinks your own creature until end step, which dodges removal, but blinking is not in the meaning's list and the other mode is card draw."
         },
-        "64e3791b-de99-4eed-af49-cbec218c28aa": {
-          "name": "Airbender's Reversal",
+        "b15c6203-6311-44eb-916d-a4c271960c74": {
+          "name": "Kaya's Ghostform",
           "group": "tags",
           "answer": "arguable",
-          "why": "Airbending your own creature saves it from removal and lets you recast it, but that is not a listed kind."
-        },
-        "06a6130f-f27b-4db0-915d-decd9a7d3c15": {
-          "name": "Crystal Carapace",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives the enchanted creature ward 2."
+          "why": "Brings the creature or planeswalker back after it dies or is exiled; that is a safety net, but it is recursion rather than keeping it on the battlefield."
         },
         "a8f53018-c496-41f3-bc3f-3c4703b9e4e1": {
           "name": "Long Road Home",
           "group": "tags",
           "answer": "arguable",
-          "why": "It can hide your creature until the end step to dodge removal, but flicker is not in the listed kinds."
+          "why": "Can blink your own creature out of harm's way until end step, but it targets any creature and blinking is not named in the meaning."
         },
-        "7c259e83-1d85-4267-a2e6-1a0fbacae3fe": {
-          "name": "Ward Sliver",
+        "2bddbd7d-9b6b-4166-88de-368d91c7fe4f": {
+          "name": "Sentinel of the Pearl Trident",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Flash plus exiling your own historic permanent until end step is a clear save, but blinking is not one of the listed kinds of protection."
+        },
+        "c1a7d108-8073-42a5-ade0-a0643d078268": {
+          "name": "Ashnod's Intervention",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "If the creature dies or is exiled it returns to hand, so you keep the card but not the permanent; closer to recursion than protection."
+        },
+        "4ed55e9c-84ea-42a3-a32f-469da56b3eb5": {
+          "name": "Shieldmate's Blessing",
           "group": "labels",
           "answer": "yes",
-          "why": "It gives all Slivers, not just itself, protection from a color."
+          "why": "Prevents damage to any target, so it can keep your creature or permanent alive."
+        },
+        "61eacaab-625b-499c-8602-f37ad5dda138": {
+          "name": "Orim's Cure",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents the next 4 damage to any target, which can save your creature."
+        },
+        "f96a2aa6-3259-4bb6-92cd-4d17215d04d0": {
+          "name": "Nephalia Smuggler",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Repeatable blink of your own creature can dodge removal, but it is mainly an enters-the-battlefield value engine and blinking is not listed."
+        },
+        "70f14b10-8129-4249-a267-8b4be5d9befa": {
+          "name": "Astral Slide",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can blink your own creature away from removal until end step, but it is mostly used as temporary removal and blinking is not listed."
+        },
+        "860468b3-625a-4663-a5ae-336ae10fc7d0": {
+          "name": "White Ward",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives the enchanted creature protection from white."
+        },
+        "d0e1904e-1a37-41f6-8582-b9ea794bb886": {
+          "name": "Abduction",
+          "group": "tags",
+          "answer": "no",
+          "why": "Steals an opponent's creature; the return clause is not about keeping your permanents safe."
+        },
+        "ddb44519-1345-4990-a8a5-30e91d274a35": {
+          "name": "Tattoo Ward",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives the enchanted creature protection from enchantments."
+        },
+        "63ec8167-2dc3-49a6-a7ed-6b1474bbda2c": {
+          "name": "Noble Vestige",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Prevents damage to a planeswalker, which is a permanent, but it is mostly about the player and cannot protect creatures."
+        },
+        "631f04d6-5693-4414-a378-fd839c3b6f6d": {
+          "name": "Turn to Mist",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Blinking a creature until end step can save your own, but it targets any creature and blinking is not named in the meaning."
+        },
+        "a5ef15b5-83d2-4b23-9403-a9a52be46154": {
+          "name": "Treefolk Healer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents damage to any target, so it can save your creatures."
+        },
+        "d5b9d250-92f5-40d8-b962-4ae4adb466c8": {
+          "name": "Flicker of Fate",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "An instant blink of a creature or enchantment can fizzle removal, but blinking is not one of the listed kinds of protection."
+        },
+        "08ee7879-3c9d-43c6-a44e-f81180f938fd": {
+          "name": "Panacea",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Repeatable damage prevention on any target, including your creatures."
+        },
+        "81a51328-b995-4f3b-90bc-a20ae21dd254": {
+          "name": "Spirit Mantle",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives the enchanted creature protection from creatures."
+        },
+        "1c64ab87-1da1-4b07-a3f2-73631ae3d501": {
+          "name": "Shield of Duty and Reason",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives the enchanted creature protection from green and blue."
+        },
+        "5602c14d-cc22-47d7-a1b0-6491749f00dd": {
+          "name": "Keep Safe",
+          "group": "tags",
+          "answer": "no",
+          "why": "A counterspell, which the meaning excludes, even though it guards your permanents."
+        },
+        "6c270e6a-12a7-4323-87ba-6d770986fb48": {
+          "name": "Foxfire",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Prevents combat damage to one attacking creature, which could be yours, but it is usually a one-creature fog against an opponent's attacker."
+        },
+        "06a6130f-f27b-4db0-915d-decd9a7d3c15": {
+          "name": "Crystal Carapace",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives the enchanted creature ward {2}."
+        },
+        "6879f5ce-7a1b-4606-bad1-885779b0d456": {
+          "name": "Cloudshift",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "A one-mana instant blink of your own creature dodges removal, but blinking is not in the meaning's list and it is often played for value."
+        },
+        "8da8644c-75a1-4fe9-8e94-900d948d631c": {
+          "name": "Healing Salve",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode prevents 3 damage to any target, which can save your creature."
+        },
+        "74c90ddc-4c6e-479d-ad68-b444d3109258": {
+          "name": "Hypochondria",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Repeatable damage prevention on any target, including your creatures."
+        },
+        "e71863a7-0de1-4ab5-95e8-c39e6810d899": {
+          "name": "Pegasus Guardian // Rescue the Foal",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The adventure blinks your own creature, which can dodge removal, but blinking is not listed and the creature half is unrelated."
+        },
+        "00b36996-43c6-42a5-892c-c7c8864cf973": {
+          "name": "Blur",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "An instant blink of your own creature can fizzle removal, but blinking is not one of the listed kinds of protection."
+        },
+        "458ca9f4-4622-48e1-9ca1-6a8117188973": {
+          "name": "Diffusion Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Taxes opponents' spells and abilities that target your Slivers, which works like ward {2} for them."
+        },
+        "88c5a681-4095-4e37-9149-002bcbaf4c0b": {
+          "name": "Raka Disciple",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its first ability prevents damage to any target, including your creatures."
+        },
+        "3f086b72-6e7c-40d4-b995-d5f94c494462": {
+          "name": "Goblin Furrier",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only stops damage this creature deals; it protects nothing."
+        },
+        "013c42a4-d555-46c9-9d57-b50d6b59ae9e": {
+          "name": "Heal",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents damage to any target, so it can save a creature."
+        },
+        "334e2147-5944-4558-b2bc-2f2bfb96dfa5": {
+          "name": "Displace",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Blinking up to two of your own creatures at instant speed dodges removal, but blinking is not named in the meaning."
+        },
+        "2fcca686-03c8-4407-9f9f-2b7462470044": {
+          "name": "Alabaster Potion",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode prevents X damage to any target, which can save your creatures."
+        },
+        "7c4c556c-b5e3-493a-a7b0-38c55b7809ac": {
+          "name": "Oji, the Exquisite Blade",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its repeatable blink of your own creature can dodge removal, but it is a value engine and blinking is not listed."
+        },
+        "66805334-1015-4b41-ba9b-116de94b0744": {
+          "name": "Honorable Passage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents the damage from a chosen source to any target, which can save your creature."
+        },
+        "a4477852-66eb-4a54-b4c1-760cbf624f82": {
+          "name": "Whirlwind Technique",
+          "group": "tags",
+          "answer": "no",
+          "why": "Airbending is a tempo exile you must pay to recast; it works like a bounce spell, not protection."
+        },
+        "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71": {
+          "name": "Maze of Ith",
+          "group": "labels",
+          "answer": "no",
+          "why": "Used to stop an opponent's attacker; it works as a one-creature fog rather than keeping your permanents safe."
+        },
+        "1225bee2-c829-4a93-9f75-3495277c23bc": {
+          "name": "Illusionist's Stratagem",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Blinking up to two of your own creatures at instant speed dodges removal, but blinking is not named in the meaning."
+        },
+        "dd1e7e89-72d7-44d7-922c-f08f0b7d5166": {
+          "name": "Obsidian Acolyte",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Can give any target creature protection from black, not only itself."
+        },
+        "d3beb624-f589-4ed5-97a0-11ad61481250": {
+          "name": "Vanish into Memory",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can exile your own creature until your next upkeep to dodge a sweeper, but it is mostly a card-draw trick and blinking is not listed."
+        },
+        "2fdbbca7-d1d0-4834-84df-2c2d9953f83a": {
+          "name": "Serra Paladin",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its first ability prevents damage to any target, including your creatures."
+        },
+        "9c6bd752-e3c8-408c-96f4-16405a653161": {
+          "name": "Kitsune Healer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents damage to any target and all damage to a legendary creature."
+        },
+        "1a46373a-b48a-4118-92e0-d856ce409690": {
+          "name": "Soratami Cloud Chariot",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents all combat damage dealt to your target creature, keeping it alive in combat."
+        },
+        "c35540ad-9ab1-4be9-b97d-603813394a26": {
+          "name": "Verdant Rebirth",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Returns the creature to hand if it dies, so you keep the card but not the permanent; closer to recursion."
+        },
+        "a3ec6b5d-08ec-4ae0-b1db-c4b87a1849c7": {
+          "name": "Momentary Blink",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "An instant blink of your own creature, twice with flashback, dodges removal, but blinking is not in the meaning's list."
+        },
+        "4d979fbf-5009-47a1-8d77-b1ce80bbe90d": {
+          "name": "Sanctum Custodian",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents damage to any target, so it can save your creatures."
+        },
+        "aab55af7-8084-47b6-910f-75a75a6313a4": {
+          "name": "Jubilant Skybonder",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Makes opponents' spells that target your flyers cost {2} more, which works like ward for them."
+        },
+        "9c675e7a-1d68-44b2-9c1a-543b73782437": {
+          "name": "Healing Leaves",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode prevents 3 damage to any target, which can save your creature."
+        },
+        "344dc8b0-302a-4721-99b6-5a6626a349c1": {
+          "name": "Koll, the Forgemaster",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Returns enchanted or equipped creatures to hand when they die; a safety net for the card, not protection of the permanent."
+        },
+        "4325ae73-af43-4a7d-a552-9909f0dc77db": {
+          "name": "Turn Aside",
+          "group": "tags",
+          "answer": "no",
+          "why": "A counterspell, which the meaning excludes, even though it guards your permanents."
+        },
+        "367bb252-41e1-4f98-9d22-442dd332cccf": {
+          "name": "Parting Gust",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Without the gift it can blink your own creature until end step, but it is mainly removal and blinking is not listed."
+        },
+        "0e69e6c2-fdc5-4c1a-bd96-c4283b82743a": {
+          "name": "Blood of the Martyr",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Moves damage that would hit creatures onto you, keeping your creatures alive."
+        },
+        "630b1685-d0c9-4d94-97dc-70058fb52e5d": {
+          "name": "Daru Healer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents damage to any target, so it can save your creatures."
+        },
+        "cc22c210-efd0-494c-8560-448b038b3c5f": {
+          "name": "Orim's Touch",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents 2 or 4 damage to any target, including your creatures."
+        },
+        "3dfbf95e-a91b-429c-96e2-95ac777e7027": {
+          "name": "Sejiri Steppe",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives one of your creatures protection from a color when it enters."
+        },
+        "b260b5b4-048b-4a70-ab3a-b0dd1ceb7aa8": {
+          "name": "Loxodon Mender",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Regenerates a target artifact, keeping your artifacts safe."
+        },
+        "38e274e2-bd04-48de-a1df-44f0ee987ba8": {
+          "name": "Mistmeadow Witch",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Repeatable blink until end step can save your own creature, but it targets any creature and blinking is not listed."
+        },
+        "643ddf81-bbd3-4398-b5a7-1169c6e2b081": {
+          "name": "Synod Sanctum",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can hide your permanents in exile to dodge removal and bring them back later, but it is slow and blinking is not listed."
+        },
+        "ff52f955-98de-4f12-9ec7-f1d73e3edae9": {
+          "name": "Pollen Remedy",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prevents damage divided among any targets, which can save your creatures."
+        },
+        "f86bcdde-8b1f-4efa-a01d-39e09dc826d0": {
+          "name": "Angelic Renewal",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Returns a creature that just died to the battlefield; a safety net, but recursion rather than keeping it on the battlefield."
         }
       }
     },
     "tokens": {
-      "seed": "display-tags-on-labels-5",
+      "seed": "display-tags-on-labels-7",
       "decision": "labels",
-      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`), with Role tokens' abilities read: 2 to 1 on the tags-only group, the whole group of five, and 26 to 0 on the labels-only group.",
+      "why": "Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 4 to 0 on the tags-only group and 28 to 0 on the labels-only group.",
       "cards": {
-        "f60b879e-82b4-442d-a544-2349429fe4c9": {
-          "name": "Orzhov Enforcer",
+        "3a7c2e32-8585-4f7f-8635-199e3c6cd8a9": {
+          "name": "Toll of the Invasion",
           "group": "labels",
           "answer": "yes",
-          "why": "Afterlife makes a Spirit creature token when it dies."
+          "why": "Amass makes an Army token, which counts."
         },
-        "d4d65797-2b92-4265-9169-133120c86c7f": {
-          "name": "Cityscape Leveler",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Powerstone goes to the controller of the destroyed permanent, usually an opponent, and is not a creature."
-        },
-        "49e22e88-d4d9-4781-81e3-bf77b76b132b": {
-          "name": "Wolfkin Bond",
+        "c872012d-b598-4076-8385-2e3771c0306f": {
+          "name": "Aven Initiate",
           "group": "labels",
           "answer": "yes",
-          "why": "It makes a 2/2 Wolf creature token when it enters."
-        },
-        "d5d869bc-8996-4d19-9e32-d1cfb968875c": {
-          "name": "Revenge of the Drowned",
-          "group": "labels",
-          "answer": "yes",
-          "why": "You create a 2/2 Zombie creature token."
-        },
-        "619c7d51-51d1-4467-a58b-4f275ff9df0f": {
-          "name": "Injector Crocodile",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Incubate makes a token that can become a 3/3 artifact creature."
-        },
-        "781cee5f-f9cb-42ed-b408-543d297bf96d": {
-          "name": "Draconic Disciple",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can make a 5/5 Dragon creature token."
-        },
-        "3ece897d-5b52-4fca-9f97-d7e864134c0b": {
-          "name": "Crush Dissent",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Amass counts, and it can make an Army token."
-        },
-        "344dc8b0-302a-4721-99b6-5a6626a349c1": {
-          "name": "Koll, the Forgemaster",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It buffs creature tokens, but only ones that are enchanted or equipped, so it is mostly an equipment card."
-        },
-        "f3a0f155-05d8-465c-b0ef-35aa12e93013": {
-          "name": "Hired Hexblade",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It makes no tokens but gives a small reward for spending Treasure mana."
-        },
-        "68a58e0b-1506-492e-8ca3-016e520c10ba": {
-          "name": "Cornered by Black Mages",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a 0/1 Wizard creature token."
-        },
-        "f3ed157f-a09b-405f-aec4-0e7a81d80fc8": {
-          "name": "Woodwork Prodigy // Soul Tether",
-          "group": "tags",
-          "answer": "yes",
-          "why": "The creature can cast a copy of Soul Tether each turn, making a Heartwood token turn after turn."
+          "why": "Embalm creates a creature token copy of it from the graveyard."
         },
         "88522a0f-5377-4522-97f4-4148bef954af": {
           "name": "Bolg of the North",
           "group": "labels",
-          "answer": "yes",
-          "why": "It can amass, which makes an Army token, though only when there is excess damage."
+          "answer": "arguable",
+          "why": "Amass only happens if there is excess damage, so the token is a conditional side effect."
         },
-        "100c877d-4cce-4b96-8f21-a4f8a43e7d84": {
-          "name": "Skinwing",
+        "76c2e0b4-d4fa-4e98-b363-0a76eb481304": {
+          "name": "Finch Formation",
           "group": "labels",
           "answer": "yes",
-          "why": "Living weapon makes a Germ creature token."
+          "why": "Offspring creates a 1/1 creature token copy."
+        },
+        "ac94860b-70b8-4624-9758-4bb024a56f60": {
+          "name": "Path to Redemption",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 1/1 Ally creature token when it exiles the creature."
+        },
+        "bcae7f20-b601-4669-b3a7-c32ed0c6b9d3": {
+          "name": "Korvold and the Noble Thief",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Makes a Treasure on two turns in a row, not just one as a side effect."
+        },
+        "1fd04d9e-cf89-49ba-a932-5d278f65bf77": {
+          "name": "Mirran Bardiche",
+          "group": "labels",
+          "answer": "yes",
+          "why": "For Mirrodin! creates a 2/2 Rebel creature token."
+        },
+        "6253f9d4-83ff-4a0b-b465-e9f9a565f664": {
+          "name": "Vulshok Splitter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "For Mirrodin! creates a 2/2 Rebel creature token."
+        },
+        "80c2784b-f27d-4a51-9380-171eb32b961d": {
+          "name": "Inspired Tethermage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only makes one noncreature Jace planeswalker token and then adds counters to it."
+        },
+        "35df2d01-2f9f-49a7-8fa1-cfaa52e5c7b6": {
+          "name": "Survey the Wreckage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 1/1 Goblin creature token."
+        },
+        "726d9d2c-736a-4852-9938-a0f50d8fd89f": {
+          "name": "Marionette Apprentice",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Fabricate can make a Servo creature token, and it rewards tokens dying."
+        },
+        "f7716dff-5de7-4b52-966e-72ee3adc8d9a": {
+          "name": "Gleaming Overseer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Amass makes an Army token and it buffs Zombie tokens."
+        },
+        "568432d1-c7fb-4da6-922a-22d4fa26284e": {
+          "name": "Capenna Express",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Uses Treasure tokens as a cost but makes none; a mild token payoff at best."
+        },
+        "ce690421-db1d-4177-a2db-338f29aab623": {
+          "name": "Fractal Summoning",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Fractal creature token."
+        },
+        "a9720545-37f4-42f1-932f-13ef88c9ea72": {
+          "name": "Deceive the Messenger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Amass makes an Army token, which counts."
         },
         "064c3269-c012-4fc7-84c3-5f147a82a03c": {
           "name": "Stalactite Dagger",
           "group": "labels",
           "answer": "yes",
-          "why": "It makes a 1/1 Shapeshifter creature token when it enters."
-        },
-        "53f1bcff-55fb-4d38-b108-dcbed623f488": {
-          "name": "Hunt for Specimens",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a 1/1 Pest creature token."
-        },
-        "d17a9750-a89f-4ad1-9c15-7ccffc554ee5": {
-          "name": "Propeller Pioneer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Fabricate can make a Servo creature token."
-        },
-        "8db0a379-4cf2-43a7-932b-c5646a604578": {
-          "name": "Into the Fae Court",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a 1/1 Faerie creature token."
+          "why": "Creates a 1/1 Shapeshifter creature token."
         },
         "70f26726-0373-4e50-a1de-37392ca94890": {
           "name": "Ox Drover",
           "group": "tags",
           "answer": "no",
-          "why": "The Ox tokens are made only for an opponent."
+          "why": "The Ox tokens go only to an opponent."
         },
-        "80c2784b-f27d-4a51-9380-171eb32b961d": {
-          "name": "Inspired Tethermage",
+        "6494e3c4-5489-44a5-94b6-4ee2d7830896": {
+          "name": "Boneclad Necromancer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 2/2 Zombie creature token if it exiles a creature card."
+        },
+        "3f5acd90-199c-4ed3-9c8a-eeac4670d876": {
+          "name": "Beast Attack",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 4/4 Beast creature token, twice with flashback."
+        },
+        "f3ed157f-a09b-405f-aec4-0e7a81d80fc8": {
+          "name": "Woodwork Prodigy // Soul Tether",
           "group": "tags",
           "answer": "arguable",
-          "why": "It can make a Jace planeswalker token, which is not a creature and is made only once."
+          "why": "Makes a noncreature mana token, but being prepared each upkeep lets it make one again and again if you pay."
         },
-        "75d8ef26-b745-448b-94b9-3c64668ce171": {
-          "name": "Great Hall of Starnheim",
+        "a1a49639-bcc4-4522-8862-c9fb13d40880": {
+          "name": "Selesnya Charm",
           "group": "labels",
           "answer": "yes",
-          "why": "It can make a 4/4 Angel creature token."
+          "why": "One mode creates a 2/2 Knight creature token."
         },
-        "9219b7d5-642d-4470-a7c4-f3e56bfae8c7": {
-          "name": "Callous Dismissal",
+        "5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381": {
+          "name": "Bushy Bodyguard",
           "group": "labels",
           "answer": "yes",
-          "why": "Amass counts, and it can make an Army token."
+          "why": "Offspring creates a 1/1 creature token copy."
         },
-        "7596fe49-c9cf-4415-ac1b-156cbbf9604e": {
-          "name": "Sweep the Skies",
+        "467f756f-75db-4748-99d3-62651776adfe": {
+          "name": "Lord Skitter's Butcher",
           "group": "labels",
           "answer": "yes",
-          "why": "It makes several Thopter creature tokens."
+          "why": "One mode creates a 1/1 Rat creature token."
         },
-        "f3817f63-7bde-46c5-93cb-b4756f5f821e": {
-          "name": "Gothmog, Morgul Lieutenant",
+        "610e5fda-ff6c-408d-9d58-ba2b02c5101f": {
+          "name": "Hook Swords",
           "group": "labels",
           "answer": "yes",
-          "why": "It amasses and gives creature tokens deathtouch."
+          "why": "Creates a 1/1 Ally creature token."
+        },
+        "d4d65797-2b92-4265-9169-133120c86c7f": {
+          "name": "Cityscape Leveler",
+          "group": "tags",
+          "answer": "no",
+          "why": "The Powerstone token goes to the controller of the destroyed permanent, usually an opponent."
+        },
+        "d85ea576-a794-44bf-b405-1f1c49477409": {
+          "name": "Sacred Cat",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Embalm creates a creature token copy of it."
+        },
+        "1782bfd7-7d8f-4ed2-9d45-ba9adb41e996": {
+          "name": "Visionary Augmenter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Fabricate 2 can create two Servo creature tokens."
+        },
+        "7d9fc9e7-d80b-49c3-871c-ed25b3059ae8": {
+          "name": "Impulsive Pilferer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Encore makes creature token copies, each of which makes a Treasure when it dies."
+        },
+        "9b3155c1-c662-4ff1-80e2-4064e6233dc5": {
+          "name": "Campus Composer // Aqueous Aria",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The spell side creates a 3/3 Elemental creature token."
+        },
+        "b25962ab-21b5-47f9-bdef-35b911b45671": {
+          "name": "Grave Birthing",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates an Eldrazi Scion creature token."
         },
         "7fd2cac5-cd29-4a47-9e89-9c6be39a0b67": {
           "name": "Plan for All Outcomes",
           "group": "tags",
-          "answer": "arguable",
-          "why": "It can make a Jace planeswalker token, which is not a creature, and mostly adds counters to it."
+          "answer": "no",
+          "why": "Only makes one noncreature Jace planeswalker token and then adds loyalty counters to it."
         },
-        "c77c3618-bc12-46a8-a4ef-073e359ff3f9": {
-          "name": "Gravedig",
+        "1fc31651-70fe-4a58-9b7e-7359510bba51": {
+          "name": "Riling Dawnbreaker // Signaling Roar",
           "group": "labels",
           "answer": "yes",
-          "why": "You can target yourself to make a 2/2 Zombie creature token."
+          "why": "The Omen side creates a 2/2 Soldier creature token."
         },
-        "abf8264e-d020-4939-8092-83469b1a2244": {
-          "name": "Devour Intellect",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It makes no tokens but gets better when Treasure mana is spent."
-        },
-        "03259ab0-caa8-4620-b070-127e2c712252": {
-          "name": "Wedgelight Rammer",
+        "b46bac37-5b45-4be5-93d0-76e48dbd9f74": {
+          "name": "Camera Launcher",
           "group": "labels",
           "answer": "yes",
-          "why": "It makes a 2/2 Robot creature token when it enters."
+          "why": "Exhaust creates a 1/1 Thopter creature token."
         },
-        "fbb74ff8-7381-4de9-bf62-e5d181a187bc": {
-          "name": "Kin-Tree Invocation",
+        "2f9a5e7c-f463-4773-bf67-a07339ce9b5d": {
+          "name": "Orcish Medicine",
           "group": "labels",
           "answer": "yes",
-          "why": "It makes an X/X Spirit Warrior creature token."
+          "why": "Amass makes an Army token, which counts."
         },
-        "4fad3816-41af-4fa4-85b4-ba37614ec848": {
-          "name": "Hollow Scavenger // Bakery Raid",
+        "9087928a-4732-4661-b3ed-d0b1ea06edf6": {
+          "name": "Grixis Slavedriver",
           "group": "labels",
           "answer": "yes",
-          "why": "The adventure makes a Food and the creature rewards having Food by sacrificing it each turn."
-        },
-        "6fab0fa0-d082-414e-9bcf-edc0fc1f6211": {
-          "name": "Tah-Crop Skirmisher",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Embalm makes a creature token copy of it."
-        },
-        "7579f57d-c76e-4703-a030-34fb7160cb23": {
-          "name": "Wolfwillow Haven",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can make a 2/2 Wolf creature token."
-        },
-        "47a8f3a8-253b-4df9-9cfc-ff7df65d850c": {
-          "name": "Forging the Tyrite Sword",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It makes Treasure on two turns, more than one side effect but not turn after turn for long."
-        },
-        "ce1a6c1f-6b4e-4d19-b256-48d073b359b7": {
-          "name": "Additive Evolution",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a Fractal creature token with three counters."
-        },
-        "ad28a1f9-8893-4693-9464-c32ed760f6b1": {
-          "name": "Kin-Tree Nurturer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Endure can make a 1/1 Spirit creature token."
-        },
-        "43daed96-2216-4f17-82ce-3eccd5d69936": {
-          "name": "Elven Bow",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Paying two makes a 1/1 Elf Warrior creature token."
+          "why": "Creates a 2/2 Zombie creature token when it leaves, again after unearth."
         }
       },
       "candidate": [
@@ -3753,369 +3753,369 @@
       ]
     },
     "plusCounters": {
-      "seed": "display-tags-on-labels-5",
+      "seed": "display-tags-on-labels-7",
       "decision": "labels",
-      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`), with keywords that put counters read: 20 to 9 on the tags-only group (granted scavenge, devour, counters on returned creatures) and 29 to 0 on the labels-only group.",
+      "why": "Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 20 to 10 on the tags-only group (granted scavenge, devour, counters on returned creatures) and 19 to 0 on the labels-only group (11 arguable).",
       "cards": {
-        "411ba1a2-30bb-4618-b874-6be0d996f07d": {
-          "name": "Grim Affliction",
+        "03e59169-d8f8-40da-b5f7-645d16365e7b": {
+          "name": "Vat Emergence",
           "group": "labels",
           "answer": "yes",
-          "why": "The -1/-1 counter does not count, but it proliferates, which can grow your +1/+1 counters."
-        },
-        "195ab0c7-0848-4803-a299-9155e1f56a85": {
-          "name": "Mesmerizing Dose",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when it enters."
-        },
-        "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9": {
-          "name": "Compleated Huntmaster",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Incubate 3 makes a token with three +1/+1 counters that becomes your creature."
-        },
-        "4854a41e-db49-462f-ae57-0ba4005bae75": {
-          "name": "Cacophony Scamp",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can proliferate when you sacrifice it after combat damage."
-        },
-        "2583836d-7fd3-47b3-9b69-6814efe54a90": {
-          "name": "Stirring Bard",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and menace and haste, no +1/+1 counters."
-        },
-        "d6239ada-c72a-49b2-882c-6dae1dd366e3": {
-          "name": "Wanderer's Strike",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates after the exile."
-        },
-        "13bad22a-6ba3-4197-8658-e47049a1cf1f": {
-          "name": "Explore the Underdark",
-          "group": "tags",
-          "answer": "no",
-          "why": "Land search and initiative, no +1/+1 counters."
-        },
-        "f24fc213-6341-482c-a056-946d0f1dd76b": {
-          "name": "Young Deathclaws",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It gives your graveyard creatures scavenge, which puts +1/+1 counters on a creature."
-        },
-        "e4912bc3-bee9-4a2f-a13e-3a99018f8a65": {
-          "name": "Drown in Ichor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates."
-        },
-        "c66976d3-57f1-4c48-ada0-d74081f1699a": {
-          "name": "Dungeoneer's Pack",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative, life, a card and a Treasure, no +1/+1 counters."
-        },
-        "88d49309-e7d7-486d-8696-cd66bec2fe33": {
-          "name": "Sunder the Gateway",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Both modes incubate 2, a token with two +1/+1 counters."
-        },
-        "7647682d-d491-4cb1-add7-b4d745994e62": {
-          "name": "Underdark Explorer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Menace and initiative only."
-        },
-        "660f370a-b25b-4ea5-b765-7abf96899c1c": {
-          "name": "The Darkness Crystal",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its creatures come back under your control with two extra +1/+1 counters."
-        },
-        "6ec54d84-7026-45a3-a7d7-37cd5c9a8463": {
-          "name": "Sarevok's Tome",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and mana, no +1/+1 counters."
-        },
-        "3affd37a-d4f6-488a-b30f-8e824b640687": {
-          "name": "Ral and the Implicit Maze",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Chapter III makes a creature that puts +1/+1 counters on itself."
-        },
-        "f47419a5-b975-4934-a987-ea064a0c7c1a": {
-          "name": "Warrior's Blades",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its equip cost drops for each +1/+1 counter on the creature, rewarding countered creatures."
-        },
-        "f009ef70-d718-45cf-bb22-e560484bbfe5": {
-          "name": "Rite of the Serpent",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only checks counters on the creature it destroys, usually an opponent's."
-        },
-        "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b": {
-          "name": "Avenging Hunter",
-          "group": "tags",
-          "answer": "no",
-          "why": "Trample and initiative only."
-        },
-        "a9a6c2ba-30ba-4e45-9ea0-ea9833342069": {
-          "name": "Dragon Broodmother",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its devour tokens enter with +1/+1 counters."
-        },
-        "acdcffa0-87e5-48a2-93d2-572febfc9d52": {
-          "name": "Bloodboil Sorcerer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and goad, no +1/+1 counters."
+          "why": "Proliferate grows the +1/+1 counters already on your creatures."
         },
         "34ceb733-0329-4c1b-8d75-25c34fd4400f": {
           "name": "Mowu, Loyal Companion",
           "group": "tags",
           "answer": "yes",
-          "why": "It adds an extra +1/+1 counter whenever counters are put on it."
+          "why": "Adds an extra +1/+1 counter whenever counters go on it, a clear counters payoff."
         },
-        "795b903b-5260-4c06-b26f-a89cecdfa1f8": {
-          "name": "Kiora's Dambreaker",
+        "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9": {
+          "name": "Compleated Huntmaster",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Incubate puts +1/+1 counters on an Incubator that only becomes a creature once transformed; the counters mostly just set its size."
+        },
+        "cf6ff089-63d7-4a98-b95d-2837c017a866": {
+          "name": "Vivisurgeon's Insight",
           "group": "labels",
           "answer": "yes",
-          "why": "It proliferates when it enters."
+          "why": "Proliferate grows existing +1/+1 counters."
         },
         "a8b018a7-0350-4ee0-9582-8d391018bdee": {
           "name": "Azog, Moria's Ruin",
           "group": "tags",
+          "answer": "no",
+          "why": "The Army counters go to the destroyed creature's controller, normally an opponent."
+        },
+        "619c7d51-51d1-4467-a58b-4f275ff9df0f": {
+          "name": "Injector Crocodile",
+          "group": "labels",
           "answer": "arguable",
-          "why": "The amass counters go to the destroyed creature's controller, usually an opponent, unless you target your own."
+          "why": "Incubate makes a token with +1/+1 counters that is only a creature after it transforms."
         },
-        "a24d3d60-2bd7-40cb-8002-b092943f61fe": {
-          "name": "Assimilate Essence",
+        "3affd37a-d4f6-488a-b30f-8e824b640687": {
+          "name": "Ral and the Implicit Maze",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Chapter III makes a creature token that puts +1/+1 counters on itself."
+        },
+        "2fc6de19-9d04-422b-90bc-eee2f9f8c84c": {
+          "name": "Contentious Plan",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferate grows existing +1/+1 counters."
+        },
+        "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b": {
+          "name": "Avenging Hunter",
+          "group": "tags",
+          "answer": "no",
+          "why": "Nothing on the card mentions +1/+1 counters; taking the initiative is its only extra."
+        },
+        "660f370a-b25b-4ea5-b765-7abf96899c1c": {
+          "name": "The Darkness Crystal",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Returns the creature under your control with two +1/+1 counters on it."
+        },
+        "5e10fd35-9768-48e4-8cdb-95224ad33b9b": {
+          "name": "Blighted Burgeoning",
           "group": "labels",
           "answer": "arguable",
-          "why": "You only incubate if the opponent pays, so the +1/+1 part depends on their choice."
-        },
-        "c9739382-9fe0-4d24-b58e-1e45a88491b6": {
-          "name": "Smell Fear",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates."
-        },
-        "667cffdd-8951-4223-8895-fa46e9f14b96": {
-          "name": "Fuel for the Cause",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates after countering."
-        },
-        "c99896a8-8b58-4946-8f2d-b4e2562f278a": {
-          "name": "Bloom Hulk",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when it enters."
-        },
-        "1822f924-51ba-4f81-92cc-6c5d741a33f9": {
-          "name": "Ravenloft Adventurer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hit counters on exiled cards are another kind of counter."
-        },
-        "fbc7350c-d392-44bf-92f7-8dd4743a73b4": {
-          "name": "Serum Snare",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when the bounced permanent is cheap."
-        },
-        "1cdac498-3c94-48d6-b94c-1d98697370ea": {
-          "name": "Trailblazer's Torch",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and block damage, no +1/+1 counters."
-        },
-        "269a02ca-1425-4b32-81f3-440e1caadb17": {
-          "name": "Goliath Paladin",
-          "group": "tags",
-          "answer": "no",
-          "why": "Vigilance and initiative only."
-        },
-        "b8942c72-16ce-4f2f-875f-97a56e85a03e": {
-          "name": "Vicious Battlerager",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and life loss, no +1/+1 counters."
-        },
-        "cfe4d707-41b3-4897-b13a-dcae8f1f3350": {
-          "name": "Bring Low",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only checks counters on the target, usually an opponent's creature."
-        },
-        "d5b80895-621a-40df-bf48-6c7295658f21": {
-          "name": "Cankerbloom",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode proliferates."
-        },
-        "522dd417-364b-44ab-8ca9-fb55db5f26a6": {
-          "name": "Get Lost",
-          "group": "tags",
-          "answer": "no",
-          "why": "Removal that gives Map tokens to the creature's controller, nothing about +1/+1 counters."
-        },
-        "6e737c52-cbe0-493f-ae46-7bf068e04882": {
-          "name": "Zuko, Seeking Honor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It puts a +1/+1 counter on itself when it hits a player."
-        },
-        "e47253d1-9b12-4989-80c0-604906c88b5e": {
-          "name": "Traumatic Revelation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "You can choose to incubate 3 instead of taking a card."
-        },
-        "4554ce06-4992-4689-8a40-558a1545b968": {
-          "name": "Sheltering Ancient",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its counters go on an opponent's creature."
-        },
-        "06ef46c6-00ba-40e6-b866-d0095ab83749": {
-          "name": "Wave Goodbye",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Creatures with +1/+1 counters stay while others bounce, rewarding a counters board."
-        },
-        "f319b671-0388-48e8-ba98-04161a3e7f1a": {
-          "name": "Feywild Caretaker",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and Faerie tokens, no +1/+1 counters."
-        },
-        "d9e48750-d930-4095-abf0-dec2ac53be81": {
-          "name": "Gulping Scraptrap",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when it enters and when it dies."
-        },
-        "57f6a8c2-9d84-4640-9b92-8b8611e05773": {
-          "name": "Rilsa Rael, Kingpin",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and combat boosts, no +1/+1 counters."
-        },
-        "b19cbb92-bdf9-4b34-bd16-db5a594f51b7": {
-          "name": "Martyr for the Cause",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when it dies."
-        },
-        "c1882cb4-f69e-441e-8871-743ed636cad0": {
-          "name": "Aarakocra Sneak",
-          "group": "tags",
-          "answer": "no",
-          "why": "Flying and initiative only."
-        },
-        "12172602-89db-4c8b-b752-4f8380896589": {
-          "name": "Marauding Dreadship",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It incubates 2 when it enters."
-        },
-        "999ece12-0f1f-4b20-a600-b7f1a584bbb4": {
-          "name": "Huatli's Raptor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when it enters."
-        },
-        "cb45860a-1937-4803-b6d8-331a35be39fd": {
-          "name": "Fractal Tender",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It puts +1/+1 counters on itself and makes tokens with three +1/+1 counters."
-        },
-        "760ede92-a826-4144-9de8-84ba9b8743d1": {
-          "name": "Sothera, the Supervoid",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It returns a creature under your control with two extra +1/+1 counters."
-        },
-        "0ad44727-41c3-471c-b038-1bf43c5f296a": {
-          "name": "Core Prowler",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It proliferates when it dies."
-        },
-        "c00a13cc-3c2b-473f-801c-3cfcca642ac0": {
-          "name": "Gift of Compleation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It incubates 3 when it enters."
-        },
-        "766c3528-2c5c-4e92-aa85-b1e0e115d491": {
-          "name": "Venomous Brutalizer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can proliferate when it enters."
-        },
-        "b6b83b88-0660-4227-895e-78ac43d01b66": {
-          "name": "Varolz, the Scar-Striped",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It gives your graveyard creatures scavenge, which puts +1/+1 counters on a creature."
-        },
-        "51f091a7-9b0b-4362-8e9c-c174752f369b": {
-          "name": "White Plume Adventurer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Initiative and untapping, no +1/+1 counters."
+          "why": "Incubate makes a token with +1/+1 counters that is only a creature after it transforms."
         },
         "066f6a3d-5e7b-40a4-b348-6dfb5d5239de": {
           "name": "Copper Longlegs",
           "group": "labels",
           "answer": "yes",
-          "why": "It can sacrifice itself to proliferate."
+          "why": "Can proliferate to grow +1/+1 counters."
         },
-        "05d1e797-bda2-4411-a546-919493768650": {
-          "name": "Unnatural Restoration",
+        "2c7818f4-a818-4603-9af1-05aee2d56ec8": {
+          "name": "Assaultron Dominator",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Can put a +1/+1 counter on your attacking artifact creatures."
+        },
+        "c57907d1-c5a1-45c7-80a8-38fedf86dd19": {
+          "name": "Volt Charge",
           "group": "labels",
           "answer": "yes",
-          "why": "It proliferates."
+          "why": "Proliferate grows existing +1/+1 counters."
         },
-        "25781dc5-d6ea-4273-9fe3-06a8808b3718": {
-          "name": "Reject Imperfection",
+        "4554ce06-4992-4689-8a40-558a1545b968": {
+          "name": "Sheltering Ancient",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its +1/+1 counters go on an opponent's creature, which is a drawback."
+        },
+        "4854a41e-db49-462f-ae57-0ba4005bae75": {
+          "name": "Cacophony Scamp",
           "group": "labels",
           "answer": "yes",
-          "why": "It proliferates when the countered spell is cheap."
+          "why": "Can proliferate to grow +1/+1 counters."
         },
         "b3360259-19df-43c6-95a9-e76770f2fb77": {
           "name": "Carnivorous Canopy",
           "group": "labels",
           "answer": "yes",
-          "why": "It proliferates when the destroyed permanent is cheap."
+          "why": "Proliferates when it hits a cheap target, growing +1/+1 counters."
         },
-        "9a1622a5-c982-407b-a158-7b8ad9238aac": {
-          "name": "Searing Barb",
+        "242c39b4-5ef0-469a-a852-738f79d93bd6": {
+          "name": "Corruption of Towashi",
           "group": "labels",
-          "answer": "yes",
-          "why": "It incubates 1, a token with a +1/+1 counter."
+          "answer": "arguable",
+          "why": "Incubate makes a token with +1/+1 counters that is only a creature after it transforms."
         },
-        "0566ab5d-c804-4ac0-add2-87fc352b4c7e": {
-          "name": "Phyrexian Awakening",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It incubates 4 when it enters."
-        },
-        "cc21b29f-2d1a-4769-9b65-f92bd2ca1cc8": {
-          "name": "From the Catacombs",
+        "2583836d-7fd3-47b3-9b69-6814efe54a90": {
+          "name": "Stirring Bard",
           "group": "tags",
           "answer": "no",
-          "why": "A corpse counter is another kind of counter."
+          "why": "No +1/+1 counters on the card; only the initiative."
+        },
+        "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2": {
+          "name": "Merciless Repurposing",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Removal that incubates; the token's +1/+1 counters only matter once it transforms into a creature."
+        },
+        "6ec54d84-7026-45a3-a7d7-37cd5c9a8463": {
+          "name": "Sarevok's Tome",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card; mana and the initiative."
+        },
+        "7647682d-d491-4cb1-add7-b4d745994e62": {
+          "name": "Underdark Explorer",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card; only the initiative."
+        },
+        "b8942c72-16ce-4f2f-875f-97a56e85a03e": {
+          "name": "Vicious Battlerager",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card; only the initiative."
+        },
+        "13bad22a-6ba3-4197-8658-e47049a1cf1f": {
+          "name": "Explore the Underdark",
+          "group": "tags",
+          "answer": "no",
+          "why": "Land ramp and the initiative, no +1/+1 counters."
+        },
+        "51f091a7-9b0b-4362-8e9c-c174752f369b": {
+          "name": "White Plume Adventurer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Untap effects and the initiative, no +1/+1 counters."
+        },
+        "25781dc5-d6ea-4273-9fe3-06a8808b3718": {
+          "name": "Reject Imperfection",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferates when it counters a cheap spell, growing +1/+1 counters."
+        },
+        "c66976d3-57f1-4c48-ada0-d74081f1699a": {
+          "name": "Dungeoneer's Pack",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card."
+        },
+        "f24fc213-6341-482c-a056-946d0f1dd76b": {
+          "name": "Young Deathclaws",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Gives your graveyard creatures scavenge, which puts +1/+1 counters on a creature."
+        },
+        "57f6a8c2-9d84-4640-9b92-8b8611e05773": {
+          "name": "Rilsa Rael, Kingpin",
+          "group": "tags",
+          "answer": "no",
+          "why": "Deathtouch and the initiative, no +1/+1 counters."
+        },
+        "e47253d1-9b12-4989-80c0-604906c88b5e": {
+          "name": "Traumatic Revelation",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Only incubates when no card is taken, and the token is a creature only after transforming."
+        },
+        "bcbef58b-0c16-40f2-9b5c-14dfcc00f5e5": {
+          "name": "Furnace Gremlin",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Incubate makes a token with +1/+1 counters that is only a creature after it transforms."
+        },
+        "292cd535-916e-486e-b0cc-ecdb9477287d": {
+          "name": "Proud Pack-Rhino",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode proliferates, growing +1/+1 counters."
+        },
+        "e4912bc3-bee9-4a2f-a13e-3a99018f8a65": {
+          "name": "Drown in Ichor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferate can grow your +1/+1 counters, though it suits -1/-1 decks too."
+        },
+        "f009ef70-d718-45cf-bb22-e560484bbfe5": {
+          "name": "Rite of the Serpent",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal whose bonus depends on the target, usually an opponent's creature, having a counter."
+        },
+        "f6311b7a-7482-4b13-9f8f-13e80c98e98e": {
+          "name": "Adaptive Sporesinger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode proliferates, growing +1/+1 counters."
+        },
+        "a9a6c2ba-30ba-4e45-9ea0-ea9833342069": {
+          "name": "Dragon Broodmother",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Makes devour tokens that enter with +1/+1 counters every upkeep."
+        },
+        "f47419a5-b975-4934-a987-ea064a0c7c1a": {
+          "name": "Warrior's Blades",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Equip gets cheaper for creatures with +1/+1 counters, rewarding them."
+        },
+        "999ece12-0f1f-4b20-a600-b7f1a584bbb4": {
+          "name": "Huatli's Raptor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferates on entering, growing +1/+1 counters."
+        },
+        "b19cbb92-bdf9-4b34-bd16-db5a594f51b7": {
+          "name": "Martyr for the Cause",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferates on death, growing +1/+1 counters."
+        },
+        "12172602-89db-4c8b-b752-4f8380896589": {
+          "name": "Marauding Dreadship",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Incubate makes a token with +1/+1 counters that is only a creature after it transforms."
+        },
+        "1cdac498-3c94-48d6-b94c-1d98697370ea": {
+          "name": "Trailblazer's Torch",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card; only the initiative."
+        },
+        "b6b83b88-0660-4227-895e-78ac43d01b66": {
+          "name": "Varolz, the Scar-Striped",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Gives your graveyard creatures scavenge, which puts +1/+1 counters on a creature."
+        },
+        "90fa1303-ad1c-46da-a4d6-4b29ea49b7ca": {
+          "name": "Sculpted Perfection",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Incubate makes a token with +1/+1 counters that is only a creature after it transforms."
+        },
+        "760ede92-a826-4144-9de8-84ba9b8743d1": {
+          "name": "Sothera, the Supervoid",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Returns a creature under your control with two +1/+1 counters on it."
+        },
+        "c99896a8-8b58-4946-8f2d-b4e2562f278a": {
+          "name": "Bloom Hulk",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferates on entering, growing +1/+1 counters."
+        },
+        "522dd417-364b-44ab-8ca9-fb55db5f26a6": {
+          "name": "Get Lost",
+          "group": "tags",
+          "answer": "no",
+          "why": "The Map tokens go to the opponent, so any explore counters are theirs."
+        },
+        "acdcffa0-87e5-48a2-93d2-572febfc9d52": {
+          "name": "Bloodboil Sorcerer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Goad and the initiative, no +1/+1 counters."
+        },
+        "c1882cb4-f69e-441e-8871-743ed636cad0": {
+          "name": "Aarakocra Sneak",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card; only the initiative."
+        },
+        "cfe4d707-41b3-4897-b13a-dcae8f1f3350": {
+          "name": "Bring Low",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal that punishes the target, usually an opponent's creature, for having a counter."
+        },
+        "269a02ca-1425-4b32-81f3-440e1caadb17": {
+          "name": "Goliath Paladin",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters on the card; only the initiative."
+        },
+        "aa9bde06-098c-41b3-b816-49daacc02c50": {
+          "name": "Gitaxian Anatomist",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Can proliferate on entering, growing +1/+1 counters."
+        },
+        "f319b671-0388-48e8-ba98-04161a3e7f1a": {
+          "name": "Feywild Caretaker",
+          "group": "tags",
+          "answer": "no",
+          "why": "Makes flying tokens and takes the initiative, no +1/+1 counters."
+        },
+        "1822f924-51ba-4f81-92cc-6c5d741a33f9": {
+          "name": "Ravenloft Adventurer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Uses hit counters on opponents' cards, not +1/+1 counters."
+        },
+        "23c2cdc9-2b16-423a-b932-2daadeb1021b": {
+          "name": "Whisper of the Dross",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferate can grow your +1/+1 counters, though it suits -1/-1 decks too."
+        },
+        "b6d2f392-5637-49ec-b6cb-603edd89e788": {
+          "name": "Tiller of Flesh",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Repeated incubate makes tokens with +1/+1 counters that are creatures only after transforming."
+        },
+        "0ad44727-41c3-471c-b038-1bf43c5f296a": {
+          "name": "Core Prowler",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferates on death; an infect card, but proliferate also grows +1/+1 counters."
+        },
+        "766c3528-2c5c-4e92-aa85-b1e0e115d491": {
+          "name": "Venomous Brutalizer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Can proliferate on entering, growing +1/+1 counters as well as poison."
+        },
+        "a24d3d60-2bd7-40cb-8002-b092943f61fe": {
+          "name": "Assimilate Essence",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Only incubates if the opponent pays, and the token is a creature only after transforming."
+        },
+        "2ee08dcd-5558-45be-b619-8a550f3865ad": {
+          "name": "Experimental Augury",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Proliferate grows existing +1/+1 counters."
+        },
+        "06ef46c6-00ba-40e6-b866-d0095ab83749": {
+          "name": "Wave Goodbye",
+          "group": "tags",
+          "answer": "yes",
+          "why": "One-sided bounce that spares creatures with +1/+1 counters, a payoff for a counters deck."
         }
       },
       "candidate": [
@@ -4158,86 +4158,105 @@
       ]
     },
     "lifegain": {
+      "seed": "display-tags-on-labels-7",
       "decision": "labels",
-      "why": "Labels add the gain-land cycles and drop life gained by an opponent (Swords to Plowshares).",
+      "why": "Stays on labels: on a fresh sample (`display-tags-on-labels-7`) 14 to 2 on the tags-only group and 29 to 1 on the labels-only group. Labels add the gain-land cycles and drop life gained by an opponent (Swords to Plowshares).",
       "cards": {
-        "5a8977fc-0732-4807-b876-01819aedd70b": {
-          "name": "Pym Technologies",
+        "c3172c5d-c745-4422-b651-cd414c8da11b": {
+          "name": "Birnin Zana Plaza",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "14c4ad24-7f38-409b-8ef0-341f233982da": {
-          "name": "Romulus",
+        "f6059731-2e10-4f72-a214-b257f1677e9e": {
+          "name": "Mutant Town",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "03332772-18b0-446a-a7e2-a4bdf38c4f0c": {
-          "name": "Kazandu Refuge",
+        "2f4ad084-2062-44c0-9975-15f100204531": {
+          "name": "Swiftwater Cliffs",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "c7b6bc1f-9161-415e-a097-d9c8cd81d4ae": {
-          "name": "Vulcan",
+        "4139f40a-873b-4842-96a2-b7875de1c20a": {
+          "name": "TCRI Building",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "4b17048f-8c7f-4e29-8f56-16db4c2106e6": {
-          "name": "Los Diablos Missile Base",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "5548ff43-e5f6-4a63-8562-a2b1de06d6f5": {
-          "name": "Riveteers Overlook",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it fetches a land."
-        },
-        "bd002797-a545-4bee-88bf-b878436e7cca": {
-          "name": "Brokers Hideout",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it fetches a land."
-        },
-        "e6fb4f0d-ce49-4913-a2ef-88365e4916cf": {
-          "name": "Last Breath",
+        "01b778d7-0965-48ab-a81f-e29f8a233d07": {
+          "name": "Misfortune's Gain",
           "group": "tags",
           "answer": "no",
-          "why": "The life goes to the exiled creature's controller, normally an opponent."
+          "why": "Removal; the life goes to the creature's owner, normally the opponent."
         },
-        "5d641bf6-0f93-4189-8dc1-ec7ea446dade": {
-          "name": "Tranquil Cove",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca": {
-          "name": "Jungle Hollow",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "c75d87b0-7de9-4c50-b781-9749d67c1e07": {
-          "name": "Earth, Sector 001",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "cd1a6508-aaba-4515-9496-057915d02040": {
-          "name": "Illumination",
+        "8d6e39b0-a190-40a0-a8e1-ee82f477376f": {
+          "name": "Crumble",
           "group": "tags",
           "answer": "no",
-          "why": "The life goes to the countered spell's controller, normally an opponent."
+          "why": "Removal; the life goes to the artifact's controller, normally the opponent."
+        },
+        "aa91d092-7f4a-4e4d-85db-e200692f3d9d": {
+          "name": "Lay Down Arms",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal; the life goes to the creature's controller, normally the opponent."
+        },
+        "8a70ddc5-bb51-45eb-96f2-8ecaecac0cc2": {
+          "name": "Ajani Unyielding",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only life gain goes to the controller of the exiled creature, normally the opponent."
+        },
+        "4af2e62f-150e-4fd0-98b0-c6e72f5f9a51": {
+          "name": "Expel the Unworthy",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal; the life goes to the creature's controller, normally the opponent."
+        },
+        "73b3e242-075d-4c4d-9b09-6fef1633c348": {
+          "name": "Sejiri Refuge",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "aff720b4-b8ef-46ea-9a3d-e101999e6526": {
+          "name": "Cardassia Prime",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "354fecd1-2371-49e3-81c6-7e47728dbb1f": {
+          "name": "Akoum Refuge",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "1caa8c8a-ff45-4eee-a834-6e5e1fb54721": {
+          "name": "Sugar Coat",
+          "group": "labels",
+          "answer": "no",
+          "why": "Removal Aura; the Food's life goes to the enchanted permanent's controller, normally the opponent."
         },
         "5554db95-9676-4c24-b82a-8173513d7927": {
           "name": "Fisk Tower",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "10fc2009-4212-47c6-8a97-ab0f45c1f91b": {
+          "name": "Avengers Hangar",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "01ee70d4-6527-45ae-9600-bd3d16b3037d": {
+          "name": "Illegitimate Business",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
         "65424bea-fd53-4f85-9757-0b91a6d40ba4": {
           "name": "Cabaretti Courtyard",
@@ -4245,191 +4264,179 @@
           "answer": "yes",
           "why": "Gains you 1 life when it fetches a land."
         },
-        "45429b2c-be3b-4b2e-9bab-a059ccbda8cd": {
-          "name": "Blossoming Sands",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "b7593cf8-4dcb-473b-a2ef-180fffe66738": {
-          "name": "Path of Peace",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the destroyed creature's owner, normally an opponent."
-        },
-        "73b3e242-075d-4c4d-9b09-6fef1633c348": {
-          "name": "Sejiri Refuge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "063dd25b-d4b4-4e09-acae-8c52dcb40803": {
-          "name": "Foot Headquarters",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "cbbcd3a3-6ddd-4511-a352-3055d0102e7c": {
-          "name": "Soulgorger Orgg",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only gives back the life it took; a drawback, not lifegain."
-        },
-        "8b96f837-7c32-473a-b5ae-1d66527eaf7b": {
-          "name": "Jwar Isle Refuge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "b0af0c54-2a59-4075-8543-d41ff20c4c87": {
-          "name": "Wind-Scarred Crag",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
         "62009b63-ca6c-4fb0-8c9a-eccdec51cb18": {
           "name": "Avenger en-Dal",
           "group": "tags",
           "answer": "no",
-          "why": "The life goes to the attacking creature's controller, normally an opponent."
-        },
-        "4725abd4-06bc-464a-bc5b-c9e0f71ec079": {
-          "name": "Shambling Vent",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Becomes a creature with lifelink."
-        },
-        "b1544f21-7e98-461b-aed5-e748b0168c52": {
-          "name": "Swords to Plowshares",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the exiled creature's controller, normally an opponent."
-        },
-        "79134f5e-94db-4a40-ba75-2569b839cf35": {
-          "name": "Andoria",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "354fecd1-2371-49e3-81c6-7e47728dbb1f": {
-          "name": "Akoum Refuge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "8d6e39b0-a190-40a0-a8e1-ee82f477376f": {
-          "name": "Crumble",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the artifact's controller, normally an opponent."
-        },
-        "4139f40a-873b-4842-96a2-b7875de1c20a": {
-          "name": "TCRI Building",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "4af2e62f-150e-4fd0-98b0-c6e72f5f9a51": {
-          "name": "Expel the Unworthy",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the exiled creature's controller, normally an opponent."
-        },
-        "6d4e558e-9109-4918-a082-fdcbaffd516b": {
-          "name": "Nature's Claim",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the permanent's controller, normally an opponent."
+          "why": "Removal; the life goes to the attacking creature's controller, the opponent."
         },
         "efc12fda-054b-466a-a863-06cf54878172": {
           "name": "Oust",
           "group": "tags",
           "answer": "no",
-          "why": "The life goes to the creature's controller, normally an opponent."
+          "why": "Removal; the life goes to the creature's controller, normally the opponent."
         },
-        "e6c41473-2398-4888-9f0c-467dce7c39a4": {
-          "name": "Emeritus of Truce // Swords to Plowshares",
+        "60b36821-0fad-423c-98c4-f64d991719f3": {
+          "name": "Graypelt Refuge",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "b7593cf8-4dcb-473b-a2ef-180fffe66738": {
+          "name": "Path of Peace",
           "group": "tags",
           "answer": "no",
-          "why": "Swords to Plowshares gives life to the opponent; the creature side gains none."
+          "why": "Removal; the life goes to the creature's owner, normally the opponent."
         },
-        "47e3aa22-8806-408f-b93e-0d0b800866f6": {
-          "name": "Orion",
+        "03332772-18b0-446a-a7e2-a4bdf38c4f0c": {
+          "name": "Kazandu Refuge",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "2f4ad084-2062-44c0-9975-15f100204531": {
-          "name": "Swiftwater Cliffs",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "377d31b5-0a48-4d5b-91bd-b5a62d4f7899": {
-          "name": "Condemn",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the attacking creature's controller, an opponent."
-        },
-        "365a4644-74f4-4af9-81ab-0d328ca5edce": {
-          "name": "Risa",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
-        },
-        "d49a7525-eca5-48e1-b94b-d618a706fd02": {
-          "name": "Subterranean Cavern",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
         "ec96cde2-f1e6-495c-94e2-3e8ae79e556c": {
           "name": "Thornwood Falls",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "9464ddf2-4bcb-44f6-b945-89a132544de6": {
-          "name": "Maestros Theater",
+        "14c4ad24-7f38-409b-8ef0-341f233982da": {
+          "name": "Romulus",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it fetches a land."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "93d7f6e7-b6b0-48f3-891a-73970826af3b": {
-          "name": "Bajor",
+        "79134f5e-94db-4a40-ba75-2569b839cf35": {
+          "name": "Andoria",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "4b17048f-8c7f-4e29-8f56-16db4c2106e6": {
+          "name": "Los Diablos Missile Base",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "e6c41473-2398-4888-9f0c-467dce7c39a4": {
+          "name": "Emeritus of Truce // Swords to Plowshares",
+          "group": "tags",
+          "answer": "no",
+          "why": "Both faces give life only to the opponent or make tokens; nothing gains you life."
+        },
+        "1337d89e-a883-4568-a14f-9ca3305cc3df": {
+          "name": "Hell's Kitchen",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
         "24d2e266-2dcb-40f1-a465-cfc63e9aa6ae": {
           "name": "Basilica Guards",
           "group": "tags",
           "answer": "yes",
-          "why": "Extort gains you life with every spell you cast."
+          "why": "Extort gains you life on every spell you cast."
         },
-        "01b778d7-0965-48ab-a81f-e29f8a233d07": {
-          "name": "Misfortune's Gain",
-          "group": "tags",
-          "answer": "no",
-          "why": "The life goes to the destroyed creature's owner, normally an opponent."
-        },
-        "8a70ddc5-bb51-45eb-96f2-8ecaecac0cc2": {
-          "name": "Ajani Unyielding",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only life gain goes to the exiled creature's controller, an opponent."
-        },
-        "52401cb4-1bce-4191-9220-0d93ea4108b8": {
-          "name": "Stark Industries",
+        "8417f2d5-93c9-474a-a143-5c4e17097a88": {
+          "name": "A.I.M. Labs",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains you 1 life when it enters, which triggers lifegain payoffs."
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
         },
-        "d66e89a3-d582-4867-899c-f560b8a5b973": {
-          "name": "Soul Scourge",
-          "group": "labels",
+        "6d4e558e-9109-4918-a082-fdcbaffd516b": {
+          "name": "Nature's Claim",
+          "group": "tags",
           "answer": "no",
-          "why": "Only returns life to the player it drained, normally an opponent."
+          "why": "Removal; the life goes to the permanent's controller, normally the opponent."
+        },
+        "e6fb4f0d-ce49-4913-a2ef-88365e4916cf": {
+          "name": "Last Breath",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal; the life goes to the creature's controller, normally the opponent."
+        },
+        "4725abd4-06bc-464a-bc5b-c9e0f71ec079": {
+          "name": "Shambling Vent",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Becomes a creature with lifelink, so it gains you life when it deals damage."
+        },
+        "cab718af-8e6f-4766-856e-3a61ba98f94d": {
+          "name": "Qo'noS",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "cd1a6508-aaba-4515-9496-057915d02040": {
+          "name": "Illumination",
+          "group": "tags",
+          "answer": "no",
+          "why": "Counterspell; the life goes to the spell's controller, normally the opponent."
+        },
+        "64e29bfc-9313-4e8c-808c-bc27f6b018a6": {
+          "name": "Bloodfell Caves",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "c75d87b0-7de9-4c50-b781-9749d67c1e07": {
+          "name": "Earth, Sector 001",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "377d31b5-0a48-4d5b-91bd-b5a62d4f7899": {
+          "name": "Condemn",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal; the life goes to the attacking creature's controller, the opponent."
+        },
+        "8b96f837-7c32-473a-b5ae-1d66527eaf7b": {
+          "name": "Jwar Isle Refuge",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "93d7f6e7-b6b0-48f3-891a-73970826af3b": {
+          "name": "Bajor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "b1544f21-7e98-461b-aed5-e748b0168c52": {
+          "name": "Swords to Plowshares",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal; the life goes to the creature's controller, normally the opponent."
+        },
+        "5d641bf6-0f93-4189-8dc1-ec7ea446dade": {
+          "name": "Tranquil Cove",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "5548ff43-e5f6-4a63-8562-a2b1de06d6f5": {
+          "name": "Riveteers Overlook",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it fetches a land."
+        },
+        "e3614df6-ce84-4180-ade1-a1751e8e3c9a": {
+          "name": "Asgardian Citadel",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "365a4644-74f4-4af9-81ab-0d328ca5edce": {
+          "name": "Risa",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it enters; small, but it is a lifegain trigger."
+        },
+        "bd002797-a545-4bee-88bf-b878436e7cca": {
+          "name": "Brokers Hideout",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains you 1 life when it fetches a land."
         }
       }
     },
@@ -4928,369 +4935,369 @@
       }
     },
     "graveyard": {
-      "seed": "display-tags-on-labels-5",
+      "seed": "display-tags-on-labels-7",
       "decision": "labels",
-      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`): 12 to 6 on the tags-only group (12 arguable; cards put from the graveyard on top of the library, a count of graveyard cards that sets a mill) and 30 to 0 on the labels-only group.",
+      "why": "Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 10 to 4 on the tags-only group (16 arguable) and 30 to 0 on the labels-only group.",
       "cards": {
-        "bd5478df-3854-404b-8634-9debcef69b99": {
-          "name": "Gaea's Blessing",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It shuffles chosen cards from your graveyard back into your library, which reuses them but does not return them to hand or battlefield."
-        },
-        "5fc09704-56cf-4e47-bd96-27ac34434941": {
-          "name": "Hoarding Recluse",
-          "group": "tags",
-          "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal, not recursion."
-        },
-        "6fab0fa0-d082-414e-9bcf-edc0fc1f6211": {
-          "name": "Tah-Crop Skirmisher",
+        "0d3b6e27-2f8b-42e0-9490-7b134e84bb6b": {
+          "name": "Retched Wretch",
           "group": "labels",
           "answer": "yes",
-          "why": "Embalm uses the card from your graveyard to make a token copy of it."
+          "why": "Returns itself from the graveyard to the battlefield when it dies with a -1/-1 counter."
         },
-        "9af1b6c4-295f-41d2-b3a0-0863798330d4": {
-          "name": "Evernight Shade",
+        "a9b3ee21-1af1-4e7e-8e48-d7c90d056f5c": {
+          "name": "Cryotheory Adept",
           "group": "labels",
           "answer": "yes",
-          "why": "Undying returns the card itself from your graveyard to the battlefield."
-        },
-        "6731d861-cc52-4a2e-8c33-154681fd50e4": {
-          "name": "Venom, Evil Unleashed",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It has an ability you activate by exiling it from your graveyard."
-        },
-        "d6e68414-80cb-4e08-ae84-b084a3f4b6de": {
-          "name": "Faerie Dreamthief",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can be exiled from your graveyard to draw a card."
-        },
-        "97cabeda-9fe3-490d-99b4-4c8d87c17157": {
-          "name": "Noxious Revival",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can put a card from your graveyard back on top of your library to draw it again."
-        },
-        "5a040363-dba5-49d2-9756-e14af61cf818": {
-          "name": "Kangee's Lieutenant",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Encore uses the card from your graveyard to make attacking token copies."
-        },
-        "e1ebb60e-fbf3-4f8f-a76f-d637ec59ffb0": {
-          "name": "Owlin Historian",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It rewards cards leaving your graveyard, a graveyard payoff."
-        },
-        "8c888122-9d05-4641-931c-83f771ba9d09": {
-          "name": "Blessed Respite",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shuffling a whole graveyard into a library is a reset or hate effect, not recursion or use."
-        },
-        "237758f3-84b2-4e5b-a2c7-b28c893e2790": {
-          "name": "Goblin Surveyor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can be exiled from your graveyard to draw a card."
-        },
-        "dc7929cb-50a9-4662-a106-c415fc03a1a9": {
-          "name": "Dark Supplicant",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can put Scion of Darkness from your graveyard onto the battlefield."
-        },
-        "4fd567cb-0b8e-41dd-a2b7-87a196de294a": {
-          "name": "Nantuko Tracer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal."
-        },
-        "c14bd133-ff17-48b3-a1c8-56c93d8c6e43": {
-          "name": "Dauntless Cathar",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can be exiled from your graveyard to make a flying token."
-        },
-        "6fe302f2-5594-478c-a66b-89b4b96e3611": {
-          "name": "Mnemonic Nexus",
-          "group": "tags",
-          "answer": "no",
-          "why": "Every player shuffling their graveyard away is a reset, not recursion or use."
-        },
-        "8778ddbe-9aba-4a45-a22a-5453fefef952": {
-          "name": "Thrashing Mossdog",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Scavenge uses the card from your graveyard to grow a creature."
-        },
-        "5f928e54-3027-4f2f-9fef-d63b9ca416aa": {
-          "name": "Psychic Spiral",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It counts the cards in your graveyard to decide how many to mill."
-        },
-        "8031285b-2add-42da-aa97-03c3f2fff226": {
-          "name": "Vessel of Endless Rest",
-          "group": "tags",
-          "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal."
-        },
-        "437553c1-0aa4-4093-b6e5-c175ede5f278": {
-          "name": "Malevolent Chandelier",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its ability is graveyard removal, putting a card on the bottom of a library."
-        },
-        "17b4778b-82b1-4845-ad08-00f3ff66877b": {
-          "name": "Perpetual Timepiece",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It shuffles chosen cards from your graveyard into your library, reuse but not to hand or battlefield."
-        },
-        "7af3876e-5297-46e6-936e-6c8344f4b6ac": {
-          "name": "Biolume Egg // Biolume Serpent",
-          "group": "labels",
-          "answer": "yes",
-          "why": "When sacrificed it returns itself from your graveyard to the battlefield."
-        },
-        "204b71fc-4d5f-40dd-903d-56c733171d84": {
-          "name": "Elixir of Immortality",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It shuffles your graveyard back into your library, reusing cards but not returning them to hand or battlefield."
-        },
-        "a0185db5-8988-4f63-8f3c-a19b4807a431": {
-          "name": "Trueheart Duelist",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Embalm uses the card from your graveyard to make a token copy."
-        },
-        "24ce3dbe-2b61-43a6-ab16-32b37e385127": {
-          "name": "Proven Combatant",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Eternalize uses the card from your graveyard to make a 4/4 token copy."
-        },
-        "6dc0150d-7145-41e2-bd3d-2564d9d32301": {
-          "name": "Tormod, the Desecrator",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It rewards cards leaving your graveyard, a graveyard payoff."
-        },
-        "fbd6dda7-ccee-4640-805d-78a9d60f45ef": {
-          "name": "Restless Apparition",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns the card itself from your graveyard to the battlefield."
-        },
-        "f27972da-ad2f-4df5-82d3-c909cce8cc91": {
-          "name": "Trove Tracker",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Encore uses the card from your graveyard to make attacking token copies."
+          "why": "Has an ability you activate from your graveyard."
         },
         "5a00eb94-6c0f-4f41-8c16-fc4e2f7cb9aa": {
           "name": "Howlgeist",
           "group": "labels",
           "answer": "yes",
-          "why": "Undying returns the card itself from your graveyard to the battlefield."
+          "why": "Undying returns it from the graveyard to the battlefield."
         },
-        "3b3c5fc6-6c4a-4e23-9625-5954d1986160": {
-          "name": "Keeper of the Cadence",
+        "17b4778b-82b1-4845-ad08-00f3ff66877b": {
+          "name": "Perpetual Timepiece",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Shuffles your graveyard cards back into your library, not to hand or battlefield; the mill part does not count."
+        },
+        "437553c1-0aa4-4093-b6e5-c175ede5f278": {
+          "name": "Malevolent Chandelier",
           "group": "tags",
           "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal."
-        },
-        "5ae03181-a436-4bad-be3a-6c9f6c0ed4d6": {
-          "name": "Undying Beast",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It goes from your graveyard to the top of your library, a self return but not to hand or battlefield."
-        },
-        "bc475376-54eb-4846-9cfc-5fa2e7908905": {
-          "name": "The Bath Song",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Chapter III shuffles chosen cards from your graveyard into your library, reuse but not to hand or battlefield."
-        },
-        "b15c6203-6311-44eb-916d-a4c271960c74": {
-          "name": "Kaya's Ghostform",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It returns the enchanted permanent from your graveyard to the battlefield when it dies."
-        },
-        "ca60623a-1a98-4153-a0ee-2f34981de5cb": {
-          "name": "Lazav, Familiar Stranger",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It uses creature cards in a graveyard to copy them, but mostly exiles from any graveyard including opponents'."
-        },
-        "f0f83ab8-6185-4139-b41e-a11500036915": {
-          "name": "Glitch Ghost Surveyor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can be exiled from your graveyard to draw a card."
-        },
-        "364e8bd6-52e5-4397-8d2a-10c4706e5a45": {
-          "name": "Hag Hedge-Mage",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can put a card from your graveyard on top of your library to draw it again."
-        },
-        "f325fd7a-dcae-4892-adf5-de9893a23ac5": {
-          "name": "Learn from the Past",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shuffling a whole graveyard into a library is a reset or hate effect, not recursion or use."
-        },
-        "60043b87-6008-4cfa-9d8f-6ee6e3f70766": {
-          "name": "Delivery Moogle",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can return an artifact card from your graveyard to your hand."
-        },
-        "b97ccb69-e76c-4962-91ca-c7fd857140e8": {
-          "name": "Pyreheart Wolf",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Undying returns the card itself from your graveyard to the battlefield."
-        },
-        "77828ebf-58d2-4aca-ae6f-0efa50d5d640": {
-          "name": "Fathom Fleet Swordjack",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Encore uses the card from your graveyard to make attacking token copies."
-        },
-        "fc7f00ad-7cc1-4be4-9924-16531e4fb829": {
-          "name": "Witness the Future",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It shuffles chosen cards from a graveyard into a library, reuse but not to hand or battlefield."
-        },
-        "ced9130c-2865-49df-abdd-84069aa1b180": {
-          "name": "Haunting Apparition",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It counts cards in a graveyard, but the opponent's, not yours."
-        },
-        "c93bef6e-b676-43df-9f0f-026aaff25604": {
-          "name": "Coastline Marauders",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Encore uses the card from your graveyard to make attacking token copies."
-        },
-        "60674ef7-f8e2-41e8-bab3-0100cfc9fbe9": {
-          "name": "Cogwork Archivist",
-          "group": "tags",
-          "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal."
-        },
-        "64399663-2c1e-447e-a3ed-c49ebd9f2231": {
-          "name": "Hoverstone Pilgrim",
-          "group": "tags",
-          "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal."
-        },
-        "ffa93a79-7a10-4331-91de-eabbc4fee17e": {
-          "name": "Barishi",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It shuffles creature cards from your graveyard back into your library, reuse but not to hand or battlefield."
-        },
-        "2844d274-cb60-46c1-a73b-e763c633e496": {
-          "name": "Alchemist's Assistant",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Renew uses the card from your graveyard to give a lifelink counter."
-        },
-        "b7618312-6835-4851-9651-b5402001b3b0": {
-          "name": "Swiftgear Drake",
-          "group": "tags",
-          "answer": "no",
-          "why": "Putting a card from a graveyard on the bottom of a library is graveyard removal."
-        },
-        "e7438616-cc42-4a6d-a7e3-5856cb0782fa": {
-          "name": "Rooting Kavu",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It shuffles creature cards from your graveyard back into your library, reuse but not to hand or battlefield."
-        },
-        "970f26d4-c916-444a-a2d2-4c1f5bb5556b": {
-          "name": "Loxodon Surveyor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can be exiled from your graveyard to draw a card."
-        },
-        "5b4508a3-1d21-46ec-8a50-cd3171a7348a": {
-          "name": "Soul Enervation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It rewards creature cards leaving your graveyard, a graveyard payoff."
-        },
-        "c804157e-2911-4973-83bf-f5befc09065d": {
-          "name": "Nearheath Stalker",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Undying returns the card itself from your graveyard to the battlefield."
+          "why": "Removes a card from a graveyard to the library bottom; graveyard disruption, not reuse."
         },
         "03dc8820-ec10-42c1-8200-d323cfcbf2b0": {
           "name": "Misinformation",
           "group": "tags",
           "answer": "no",
-          "why": "It only moves an opponent's graveyard cards to their library as disruption."
+          "why": "Only messes with an opponent's graveyard."
         },
-        "24a78116-d5e0-4e30-b192-d8bffe347a0c": {
-          "name": "Drafna's Restoration",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can put artifact cards from your graveyard on top of your library to draw them again."
-        },
-        "c1a7d108-8073-42a5-ade0-a0643d078268": {
-          "name": "Ashnod's Intervention",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It returns the creature from your graveyard to your hand when it dies."
-        },
-        "511951ed-fbff-4e44-9429-27f237496672": {
-          "name": "Paradox Shaper // Omit Variables",
+        "260f95c5-4058-4627-981f-98b9eafc2265": {
+          "name": "Cranial Archive",
           "group": "tags",
           "answer": "arguable",
-          "why": "It moves cards from your graveyard to the bottom of your library, which feeds leave payoffs but returns nothing useful."
+          "why": "Can recycle your own graveyard into your library, but that is not hand or battlefield and it is often used on an opponent."
         },
-        "c872012d-b598-4076-8385-2e3771c0306f": {
-          "name": "Aven Initiate",
+        "f71fcdc3-5e96-416e-a49d-37019806e2e2": {
+          "name": "Lembas",
+          "group": "tags",
+          "answer": "no",
+          "why": "Just shuffles itself away instead of staying in the graveyard; no graveyard use."
+        },
+        "27faa94b-c7a7-45e7-8630-80126fab74ba": {
+          "name": "Putrid Goblin",
           "group": "labels",
           "answer": "yes",
-          "why": "Embalm uses the card from your graveyard to make a token copy."
+          "why": "Persist returns it from the graveyard to the battlefield."
         },
-        "08f361c5-bcb5-4a9b-9610-70609cdc047f": {
-          "name": "Dwell on the Past",
+        "ffd3c928-af42-4d69-8d22-a4c72f93b1c7": {
+          "name": "Harvest Hand // Scrounged Scythe",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Returns itself from the graveyard to the battlefield transformed when it dies."
+        },
+        "204b71fc-4d5f-40dd-903d-56c733171d84": {
+          "name": "Elixir of Immortality",
           "group": "tags",
           "answer": "arguable",
-          "why": "It shuffles chosen cards from a graveyard into a library, reuse but not to hand or battlefield."
+          "why": "Reuses your graveyard by shuffling it into your library, which the meaning does not list (hand or battlefield)."
         },
-        "b5a146e6-053f-43ce-8b01-24505a398976": {
-          "name": "Skin Invasion // Skin Shedder",
+        "0fa01155-638d-44ed-8963-46b202b0e720": {
+          "name": "White Tiger, Amulet Keeper",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura returns itself from your graveyard to the battlefield as a creature."
+          "why": "Has an ability you activate from your graveyard."
         },
-        "97c29db0-b3e1-4704-afe8-5218250c044c": {
-          "name": "Leonin Surveyor",
+        "c804157e-2911-4973-83bf-f5befc09065d": {
+          "name": "Nearheath Stalker",
           "group": "labels",
           "answer": "yes",
-          "why": "It can be exiled from your graveyard to draw a card."
+          "why": "Undying returns it from the graveyard to the battlefield."
         },
-        "a498bc70-36e7-4454-bc44-906893df38b8": {
-          "name": "Murderous Redcap",
+        "6fe302f2-5594-478c-a66b-89b4b96e3611": {
+          "name": "Mnemonic Nexus",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Shuffles graveyards back into libraries, for everyone; not to hand or battlefield."
+        },
+        "54d48e54-be4a-4a78-a778-b28e74ef7134": {
+          "name": "Containment Construct",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Lets you play discarded cards out of your graveyard."
+        },
+        "5fc09704-56cf-4e47-bd96-27ac34434941": {
+          "name": "Hoarding Recluse",
+          "group": "tags",
+          "answer": "no",
+          "why": "Puts a graveyard card on the library bottom; disruption, not reuse."
+        },
+        "56f5ed8d-ef53-4766-9ef3-1e24a10e267b": {
+          "name": "Buried Treasure",
           "group": "labels",
           "answer": "yes",
-          "why": "Persist returns the card itself from your graveyard to the battlefield."
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "f980c8b4-4cd7-42d2-82d5-96e3275b2647": {
+          "name": "Serene Remembrance",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can shuffle your own graveyard cards back into your library, but to the library and from any graveyard."
+        },
+        "cf7352bf-3971-4bb7-88b9-65ab9a219289": {
+          "name": "Loaming Shaman",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can recycle your graveyard cards into your library, but not to hand or battlefield and can target an opponent."
+        },
+        "51d7b287-90d5-4e3b-a82c-6b98996154e1": {
+          "name": "Trustworthy Scout",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "e0fa6d08-1808-4a29-b1e4-5cec9d31d798": {
+          "name": "Not Forgotten",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can put your own card back on top of your library, but it targets any graveyard and is often used as disruption."
+        },
+        "1ba59349-a162-4444-b3e0-cddfc01ef03b": {
+          "name": "Rubblebelt Maverick",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard; surveil alone would not count."
+        },
+        "cdef800d-033e-4095-964d-9b6066f9fd36": {
+          "name": "Phyrexian Archivist",
+          "group": "tags",
+          "answer": "no",
+          "why": "Puts graveyard cards on the library bottom; disruption, not reuse."
+        },
+        "37d48f9b-0286-4c5b-b549-baccb473aea3": {
+          "name": "Fuming Effigy",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Pays off when cards leave your graveyard."
+        },
+        "a3275d80-112b-4839-a014-e44ef48d2e6b": {
+          "name": "Kishla Skimmer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Pays off when cards leave your graveyard."
+        },
+        "d75b2b8e-05c9-47da-b359-a867256d78ea": {
+          "name": "Insidious Roots",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Pays off when creature cards leave your graveyard."
+        },
+        "5ae03181-a436-4bad-be3a-6c9f6c0ed4d6": {
+          "name": "Undying Beast",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Comes back from the graveyard, but only to the top of the library, not hand or battlefield."
+        },
+        "364e8bd6-52e5-4397-8d2a-10c4706e5a45": {
+          "name": "Hag Hedge-Mage",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Gets a card from your graveyard back on top of your library to draw again."
+        },
+        "04ac8b2c-95e9-40e9-8cc0-af9b075a94c0": {
+          "name": "Fang, Fearless l'Cie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Pays off when cards leave your graveyard."
+        },
+        "af12758f-4a7b-4156-8942-de4716aa0623": {
+          "name": "Strangleroot Geist",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Undying returns it from the graveyard to the battlefield."
+        },
+        "985192cd-ceb6-48ad-80b9-e10fc544260e": {
+          "name": "Jade-Cast Sentinel",
+          "group": "tags",
+          "answer": "no",
+          "why": "Puts graveyard cards on the library bottom; disruption, not reuse."
+        },
+        "c14bd133-ff17-48b3-a1c8-56c93d8c6e43": {
+          "name": "Dauntless Cathar",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "386c5895-9713-4c28-9ba8-8ca0caa06c13": {
+          "name": "Gate Colossus",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Brings itself back from your graveyard to the top of your library again and again."
+        },
+        "7b5c3d28-6d8b-488b-b088-567b24faadc7": {
+          "name": "Shirei, Shizo's Caretaker",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Returns small creatures from your graveyard to the battlefield."
+        },
+        "4fd567cb-0b8e-41dd-a2b7-87a196de294a": {
+          "name": "Nantuko Tracer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Puts a graveyard card on the library bottom; disruption, not reuse."
+        },
+        "79dfe2eb-82b9-4dae-95c8-58fdf9006bc7": {
+          "name": "Goldmeadow Nomad",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "558568a6-5e22-482f-9096-e76682965c21": {
+          "name": "Nullmage Advocate",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns cards from an opponent's graveyard to their hand as a drawback."
+        },
+        "92c0346d-c375-4851-9806-5d3b9b83425f": {
+          "name": "Kinsbaile Courier",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Encore is used from your graveyard."
+        },
+        "fb49c7d2-d750-4676-b90e-76e7fae70a25": {
+          "name": "Adorned Crocodile",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Renew is used from your graveyard."
+        },
+        "cf0492de-cec5-4455-839f-212246b7e9ea": {
+          "name": "Gollum's Bite",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "3b3c5fc6-6c4a-4e23-9625-5954d1986160": {
+          "name": "Keeper of the Cadence",
+          "group": "tags",
+          "answer": "no",
+          "why": "Puts graveyard cards on the library bottom; disruption, not reuse."
+        },
+        "dc7929cb-50a9-4662-a106-c415fc03a1a9": {
+          "name": "Dark Supplicant",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can put Scion of Darkness onto the battlefield from your graveyard, but it is mainly a narrow tutor."
+        },
+        "b97ccb69-e76c-4962-91ca-c7fd857140e8": {
+          "name": "Pyreheart Wolf",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Undying returns it from the graveyard to the battlefield."
+        },
+        "dbf7d799-98c9-4dc6-a58c-258bd9c19425": {
+          "name": "Wand of Vertebrae",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Shuffles your graveyard cards back into your library, not to hand or battlefield; the mill part does not count."
+        },
+        "34320ebf-da97-44a4-bbeb-a9da06548289": {
+          "name": "Blackbloom Rogue // Blackbloom Bog",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Counts an opponent's graveyard, not yours; fits a mill deck rather than your own graveyard plan."
+        },
+        "ca7a25f4-c280-48b8-9e04-b15f4c13e569": {
+          "name": "Survivor of Korlis",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "ed0402d7-02cb-4763-a661-82280d6c9af8": {
+          "name": "Infectious Rage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Returns itself from the graveyard to the battlefield when the creature dies."
+        },
+        "9b884dfd-59f4-45c0-bf1e-6ad9f5b58895": {
+          "name": "Feldon's Cane",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Shuffles your graveyard into your library, which is reuse but not to hand or battlefield."
+        },
+        "f86bcdde-8b1f-4efa-a01d-39e09dc826d0": {
+          "name": "Angelic Renewal",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Returns a creature from your graveyard to the battlefield."
+        },
+        "3c02d725-a05e-4086-9caa-ddb005d7ae18": {
+          "name": "Undead Hand Ninja",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Pays off when creature cards leave your graveyard."
+        },
+        "502f8beb-0132-492f-bbfb-acf1ea532967": {
+          "name": "Placid Rottentail",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard."
+        },
+        "6fab0fa0-d082-414e-9bcf-edc0fc1f6211": {
+          "name": "Tah-Crop Skirmisher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Embalm is used from your graveyard."
+        },
+        "43fbfeec-bcaf-48b8-befe-b7346fec5a3a": {
+          "name": "Jötun Grunt",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Needs cards in a graveyard to pay its upkeep, but any graveyard works and it does not reuse them."
+        },
+        "867ee3e7-88df-4e4b-b199-f441a8460573": {
+          "name": "Labyrinth Guardian",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Embalm is used from your graveyard."
+        },
+        "edf0e7c0-d9a1-4d29-9cee-5267d3a3978f": {
+          "name": "Moss-Pit Skeleton",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Brings itself back from your graveyard to the top of your library."
+        },
+        "ab56df8f-0ba3-4d66-bde2-4c9b4acf07e5": {
+          "name": "Jace's Phantasm",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Counts an opponent's graveyard, not yours; fits a mill deck rather than your own graveyard plan."
+        },
+        "4a60db66-0347-4efc-8507-ab7ed8d984fe": {
+          "name": "Transplant Theorist",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves your graveyard cards to the library bottom, which feeds leave-the-graveyard payoffs but returns nothing usable."
+        },
+        "d6e68414-80cb-4e08-ae84-b084a3f4b6de": {
+          "name": "Faerie Dreamthief",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Has an ability you activate from your graveyard; surveil alone would not count."
+        },
+        "6397c046-4c59-4f0b-9b44-2a804eb95edf": {
+          "name": "Wight of Precinct Six",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Counts opponents' graveyards, not yours."
+        },
+        "d14c9d2b-41c7-4c9a-a66a-cda34d29c7ba": {
+          "name": "Nissa's Chosen",
+          "group": "tags",
+          "answer": "no",
+          "why": "Never goes to the graveyard; it goes to the library instead."
         }
       },
       "candidate": [
@@ -5352,309 +5359,309 @@
       "cards": {}
     },
     "minusCounters": {
-      "seed": "display-tags-on-labels-5",
+      "seed": "display-tags-on-labels-7",
       "decision": "tags",
-      "why": "Stays on tags. Judged with the -1/-1 removal labels, wither, infect and persist, and -1/-1 wants (`display-tags-on-labels-5`): 0 to 29 on the tags-only group and 20 to 0 on the labels-only group. The reading has no label for -1/-1 counters on your own creatures (blight costs, \"enters with -1/-1 counters\", an upkeep counter) or for wither and infect granted by another card.",
+      "why": "Stays on tags. On a fresh sample (`display-tags-on-labels-7`): 0 to 28 on the tags-only group and 20 to 0 on the labels-only group. The reading has no label for -1/-1 counters on your own creatures (blight costs, \"enters with -1/-1 counters\", an upkeep counter) or for wither granted by another card.",
       "cards": {
-        "ef5c93ae-91e0-4edb-b8a3-1171a3694bb8": {
-          "name": "River Kelpie",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "27faa94b-c7a7-45e7-8630-80126fab74ba": {
-          "name": "Putrid Goblin",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "a6a257bd-ee19-4246-b997-5288e6fa41e1": {
-          "name": "Lesser Masticore",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "945a4a4d-fdfd-4c39-9975-5b22d17a4e70": {
-          "name": "Sting-Slinger",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its ability costs blight 1, a -1/-1 counter on your creature."
-        },
-        "2f70f1bb-29fa-4abb-afc2-653acd0a08b9": {
-          "name": "Woodfall Primus",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "70cdd24a-8dc5-47b5-8729-9ebf486f4821": {
-          "name": "Aerie Ouphes",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "2141b48d-5a04-40dd-a76b-457ac06b56c2": {
-          "name": "Gravelgill Axeshark",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "eff736bc-d311-4bef-9c7e-de4ebe32e46f": {
-          "name": "Twilight Shepherd",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "15febce7-8320-4591-9535-ef11c8adecc2": {
-          "name": "Barbed Bloodletter",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It gives wither, so damage becomes -1/-1 counters."
-        },
-        "f732873e-0b34-4ccc-8b4c-9f02463ba57b": {
-          "name": "Exemplar of Strength",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It puts three -1/-1 counters on your creature and removes them on attack."
-        },
-        "3ec1b67a-5ff8-4ce7-8388-d11a23f76f0e": {
-          "name": "Manticore of the Gauntlet",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It puts a -1/-1 counter on your creature when it enters."
-        },
-        "c7e4bc5d-e1d9-4fbc-8d53-0cec73086828": {
-          "name": "Dream Seizer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It may blight 1, putting a -1/-1 counter on your creature."
-        },
-        "ac65ed8c-abe8-4044-9ce5-70b1370d0e19": {
-          "name": "Boggart Mischief",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It may blight 1, putting a -1/-1 counter on your creature."
-        },
-        "fbd6dda7-ccee-4640-805d-78a9d60f45ef": {
-          "name": "Restless Apparition",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "8abef87a-4a5c-412e-8137-827cee50bb8b": {
-          "name": "Ornery Kudu",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It puts a -1/-1 counter on your creature when it enters."
-        },
-        "00e0b103-892c-49b3-836d-867fff197bbd": {
-          "name": "Puppeteer Clique",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "54421e69-d79e-4c2e-8ce6-96994d168835": {
-          "name": "Cinder Strike",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can be cast with blight 1, a -1/-1 counter as a cost."
-        },
-        "958628af-243c-4eb0-8620-5d483b6da768": {
-          "name": "Phyresis",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It grants infect, so damage to creatures becomes -1/-1 counters."
-        },
-        "95a53dd7-76dc-46f1-8833-fafd02ba49c4": {
-          "name": "Tainted Strike",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It grants infect, so damage to creatures becomes -1/-1 counters."
-        },
-        "08e95b6c-9f4c-42d9-ad64-2d905d781d49": {
-          "name": "Sturdy Hatchling",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It enters with four -1/-1 counters on itself."
-        },
-        "5470dcfa-4eff-43da-abf7-19922841f719": {
-          "name": "Kitchen Finks",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "0d6fccd5-ec14-4da6-972e-b2f5502818a4": {
-          "name": "Trapjaw Kelpie",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "322c1c8f-ef8a-4a9f-b9ce-927720bad1d6": {
-          "name": "Gutsplitter Gang",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Each turn it asks you to blight 2, putting -1/-1 counters on your creature."
-        },
-        "8a5e925f-320d-4bb7-9374-0384e7ac41e7": {
-          "name": "Sinking Feeling",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It gives a creature an untap ability that costs a -1/-1 counter on itself."
-        },
-        "dd1a4219-437b-494f-ae0e-1d3181ffcd63": {
-          "name": "Wild Unraveling",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its additional cost can be blight 2, putting -1/-1 counters on your creature."
-        },
-        "ac5c2069-0706-4b85-a811-a522db016e3e": {
-          "name": "Magmaroth",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It puts a -1/-1 counter on itself each upkeep."
-        },
         "423a1fc2-f623-4b5f-9a3e-7f63b2f3cf5d": {
           "name": "Scuzzback Marauders",
           "group": "labels",
           "answer": "yes",
           "why": "Persist returns it with a -1/-1 counter on itself."
         },
-        "1950067a-cc57-42a8-b1ee-f03e1b50591b": {
-          "name": "Vector Asp",
+        "cb814e16-acf7-41d5-a357-1323dcc369f3": {
+          "name": "Devoted Druid",
           "group": "tags",
           "answer": "yes",
-          "why": "It can gain infect, so damage to creatures becomes -1/-1 counters."
+          "why": "Puts a -1/-1 counter on itself as a cost to untap."
         },
-        "5ea1d89c-8650-4373-9835-e369587020ef": {
-          "name": "Pyrrhic Strike",
+        "1ea20ecb-1919-4be7-b0bb-d79d2dec98fd": {
+          "name": "Biting Tether",
           "group": "tags",
           "answer": "yes",
-          "why": "It can be cast with blight 2, putting -1/-1 counters on your creature."
+          "why": "Puts a -1/-1 counter on the enchanted creature each upkeep."
         },
-        "5f7a4ffb-83f7-46e5-b0a7-c8b068af6969": {
-          "name": "Blazethorn Scarecrow",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It has wither with a green creature, so damage becomes -1/-1 counters."
-        },
-        "0cc62807-aeb4-4dfb-b001-4e40bf703497": {
-          "name": "Furystoke Giant",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "f3bd9bfe-847f-4ed1-88aa-6aa6b3fa7199": {
-          "name": "Obstinate Gargoyle",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter, which also gives it flying."
-        },
-        "02765930-e15e-4cc1-ac0d-040334a9c5bc": {
-          "name": "Chainbreaker",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It enters with two -1/-1 counters on itself."
-        },
-        "143d3fcf-2152-4911-b95a-d23b91662f33": {
-          "name": "Hapatra's Mark",
+        "e3390776-66cc-4e0a-a034-701793b05db8": {
+          "name": "Shed Weakness",
           "group": "tags",
           "answer": "arguable",
-          "why": "It only removes -1/-1 counters, which helps a -1/-1 deck but neither puts them nor rewards them."
+          "why": "Only removes a -1/-1 counter as a side option to a pump; helps such decks but puts none."
         },
-        "011371f0-a7f1-47a5-9883-22a14cfe4de9": {
-          "name": "Shrewd Hatchling",
+        "16dddf03-449c-4df0-9902-f8901f05656e": {
+          "name": "Consuming Fervor",
           "group": "tags",
           "answer": "yes",
-          "why": "It enters with four -1/-1 counters on itself."
+          "why": "Enchanted creature gets a -1/-1 counter each upkeep."
         },
-        "de8beb92-234b-4684-9185-c7077c8a5133": {
-          "name": "Kithkin Spellduster",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "68ca91ba-31fb-47e0-9b32-e4f3504cbbca": {
-          "name": "Safehold Elite",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "3ded0c0c-40ce-4d14-a9a6-b023bc19ee0e": {
-          "name": "Triumph of the Hordes",
+        "ac65ed8c-abe8-4044-9ce5-70b1370d0e19": {
+          "name": "Boggart Mischief",
           "group": "tags",
           "answer": "yes",
-          "why": "It gives your creatures infect, so damage to creatures becomes -1/-1 counters."
-        },
-        "df6d9787-b423-4067-adf4-c09dcee1329e": {
-          "name": "Cinderhaze Wretch",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its untap ability costs a -1/-1 counter on itself."
-        },
-        "162dcfa0-36e4-41cd-8322-08e810ff04d4": {
-          "name": "Reluctant Dounguard",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It enters with two -1/-1 counters on itself."
-        },
-        "54bed864-fe2e-4359-b0ac-c27a2c225487": {
-          "name": "Fang Skulkin",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It grants wither, so damage becomes -1/-1 counters."
-        },
-        "7f420633-901d-47f9-ae0f-0f5b0ea8359c": {
-          "name": "Burning Curiosity",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can be cast with blight 1, a -1/-1 counter as a cost."
-        },
-        "20c3c8ab-e996-462e-a1f6-87421fc3ee55": {
-          "name": "Warren Torchmaster",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It may blight 1 each combat, putting a -1/-1 counter on your creature."
-        },
-        "a498bc70-36e7-4454-bc44-906893df38b8": {
-          "name": "Murderous Redcap",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "276b1bd8-8918-4226-bab3-100cf5aa3c24": {
-          "name": "Lingering Tormentor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "a2db1035-008e-4de3-b5e5-2a0de83082b2": {
-          "name": "Grazing Kelpie",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
-        },
-        "a294968e-9a7f-4d66-bde0-e775ae5f8197": {
-          "name": "Blighted Blackthorn",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It may blight 2, putting -1/-1 counters on your creature."
-        },
-        "8f1e8f25-ee23-40a6-a3f2-369bb960267f": {
-          "name": "Carrion Call",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It makes infect tokens, whose damage to creatures is -1/-1 counters."
+          "why": "Blight 1 puts a -1/-1 counter on your creature."
         },
         "5b95a5ed-a6b2-4044-9273-2021d27794e9": {
           "name": "Blight Sickle",
           "group": "tags",
           "answer": "yes",
-          "why": "It grants wither, so damage becomes -1/-1 counters."
+          "why": "Grants wither, which deals damage as -1/-1 counters."
+        },
+        "7668f7bc-9a43-4024-87c3-995aa0a65aaa": {
+          "name": "Encumbered Reejerey",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Enters with three -1/-1 counters on itself and cares about having them."
+        },
+        "00e0b103-892c-49b3-836d-867fff197bbd": {
+          "name": "Puppeteer Clique",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "dd1a4219-437b-494f-ae0e-1d3181ffcd63": {
+          "name": "Wild Unraveling",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Can blight 2 as its additional cost, putting -1/-1 counters on your creature."
+        },
+        "f732873e-0b34-4ccc-8b4c-9f02463ba57b": {
+          "name": "Exemplar of Strength",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts three -1/-1 counters on a creature you control."
+        },
+        "a498bc70-36e7-4454-bc44-906893df38b8": {
+          "name": "Murderous Redcap",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
         },
         "5f3f68b5-8c6a-4181-bb8a-9c73967d198a": {
           "name": "Glen Elendra Archmage",
           "group": "labels",
           "answer": "yes",
-          "why": "Persist returns it with a -1/-1 counter on itself."
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "7f420633-901d-47f9-ae0f-0f5b0ea8359c": {
+          "name": "Burning Curiosity",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Optional blight 1 puts a -1/-1 counter for a bigger effect."
+        },
+        "0cc62807-aeb4-4dfb-b001-4e40bf703497": {
+          "name": "Furystoke Giant",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "f9b7bbea-ea20-400b-a5b7-4d6993d8777b": {
+          "name": "Creakwood Safewright",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Enters with three -1/-1 counters on itself."
+        },
+        "b5bc4adf-9105-4901-989c-63612314af5c": {
+          "name": "Evershrike's Gift",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Blight 2 is the cost to return it from the graveyard."
+        },
+        "a6a257bd-ee19-4246-b997-5288e6fa41e1": {
+          "name": "Lesser Masticore",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "eab5eb29-bed6-456b-8929-5b9b820aa5a3": {
+          "name": "Voracious Hatchling",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Enters with four -1/-1 counters on itself."
+        },
+        "a294968e-9a7f-4d66-bde0-e775ae5f8197": {
+          "name": "Blighted Blackthorn",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Blight 2 puts -1/-1 counters on your creature to draw."
+        },
+        "68ca91ba-31fb-47e0-9b32-e4f3504cbbca": {
+          "name": "Safehold Elite",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "5470dcfa-4eff-43da-abf7-19922841f719": {
+          "name": "Kitchen Finks",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "3ec1b67a-5ff8-4ce7-8388-d11a23f76f0e": {
+          "name": "Manticore of the Gauntlet",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts a -1/-1 counter on a creature you control."
+        },
+        "f3bd9bfe-847f-4ed1-88aa-6aa6b3fa7199": {
+          "name": "Obstinate Gargoyle",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist puts a -1/-1 counter on it, which also turns on its flying."
+        },
+        "a2db1035-008e-4de3-b5e5-2a0de83082b2": {
+          "name": "Grazing Kelpie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "276b1bd8-8918-4226-bab3-100cf5aa3c24": {
+          "name": "Lingering Tormentor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "2141b48d-5a04-40dd-a76b-457ac06b56c2": {
+          "name": "Gravelgill Axeshark",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "6b087ae1-1412-4dd9-9b96-3b45be52d386": {
+          "name": "Sourbread Auntie",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Blight 2 puts -1/-1 counters on your creature for tokens."
+        },
+        "278b237e-9699-43eb-a03e-0b68eccc08b3": {
+          "name": "Unstable Mutation",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts a -1/-1 counter on the enchanted creature each upkeep."
+        },
+        "95a53dd7-76dc-46f1-8833-fafd02ba49c4": {
+          "name": "Tainted Strike",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Grants infect, which deals damage to creatures as -1/-1 counters."
+        },
+        "eff736bc-d311-4bef-9c7e-de4ebe32e46f": {
+          "name": "Twilight Shepherd",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "27faa94b-c7a7-45e7-8630-80126fab74ba": {
+          "name": "Putrid Goblin",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "ac5c2069-0706-4b85-a811-a522db016e3e": {
+          "name": "Magmaroth",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts a -1/-1 counter on itself each upkeep."
+        },
+        "ef5c93ae-91e0-4edb-b8a3-1171a3694bb8": {
+          "name": "River Kelpie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "56309bbe-86aa-4003-a531-0ef1e318ba15": {
+          "name": "Cauldron Haze",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Grants persist, which returns creatures with -1/-1 counters."
+        },
+        "143d3fcf-2152-4911-b95a-d23b91662f33": {
+          "name": "Hapatra's Mark",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Only removes -1/-1 counters; useful in such decks but puts none."
+        },
+        "eda16b31-33db-4ad2-901a-80fbe6273733": {
+          "name": "Requiting Hex",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Optional blight 1 puts a -1/-1 counter for a bonus."
+        },
+        "54bed864-fe2e-4359-b0ac-c27a2c225487": {
+          "name": "Fang Skulkin",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Grants wither, which deals damage as -1/-1 counters."
+        },
+        "8fe687aa-d134-4a29-9c93-64086c4a1977": {
+          "name": "Morselhoarder",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Enters with two -1/-1 counters and uses them for mana."
+        },
+        "0d6fccd5-ec14-4da6-972e-b2f5502818a4": {
+          "name": "Trapjaw Kelpie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "011371f0-a7f1-47a5-9883-22a14cfe4de9": {
+          "name": "Shrewd Hatchling",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Enters with four -1/-1 counters on itself."
+        },
+        "3d794629-9014-460a-8d3b-785eadc1cdb5": {
+          "name": "Wickerbough Elder",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Enters with a -1/-1 counter and uses it for its ability."
+        },
+        "c7e4bc5d-e1d9-4fbc-8d53-0cec73086828": {
+          "name": "Dream Seizer",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Blight 1 puts a -1/-1 counter on your creature."
+        },
+        "8a5e925f-320d-4bb7-9374-0384e7ac41e7": {
+          "name": "Sinking Feeling",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Gives a cost of putting a -1/-1 counter on the creature to untap it."
+        },
+        "de8beb92-234b-4684-9185-c7077c8a5133": {
+          "name": "Kithkin Spellduster",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "2f70f1bb-29fa-4abb-afc2-653acd0a08b9": {
+          "name": "Woodfall Primus",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "21695c70-f746-4d77-b6d3-e2713a5c929e": {
+          "name": "Bogslither's Embrace",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Can blight 1 as its additional cost."
+        },
+        "c4779671-2a01-4eef-847c-ede36091fc4a": {
+          "name": "Pestilent Souleater",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Can gain infect, dealing damage to creatures as -1/-1 counters."
+        },
+        "fbd6dda7-ccee-4640-805d-78a9d60f45ef": {
+          "name": "Restless Apparition",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
+        },
+        "70cdd24a-8dc5-47b5-8729-9ebf486f4821": {
+          "name": "Aerie Ouphes",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Persist returns it with a -1/-1 counter."
         }
       },
       "candidate": [

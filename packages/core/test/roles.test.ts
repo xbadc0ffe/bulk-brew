@@ -357,7 +357,6 @@ describe('strength effects on the labeller reading', () => {
     'card draw',
     'cantrip or looting',
     'mana source',
-    'anthem',
     'recursion',
     'protection',
     'drawback',
@@ -389,7 +388,8 @@ describe('strength effects on the labeller reading', () => {
       'Path to Exile': ['removal', 'exile removal'],
       Vindicate: ['removal', 'removal that hits any nonland permanent'],
       'Divine Verdict': ['removal', 'removal only for attackers or blockers'],
-      'Glorious Anthem': ['anthem'],
+      // Anthem reads tags: its card check failed (eval/strength-on-labels.md).
+      'Glorious Anthem': [],
       'Gods Willing': ['protection'],
       // "At the beginning of the next end step, destroy that creature": a drawback on your own creature.
       'Stone Giant': ['drawback'],
