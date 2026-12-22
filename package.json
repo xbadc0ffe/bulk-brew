@@ -43,6 +43,7 @@
     "needs:decks": "node packages/pipeline/src/needs-decks.ts",
     "labels:report": "node packages/pipeline/src/labels-report.ts",
     "labels:gold": "node packages/pipeline/src/labels-gold.ts",
+    "labels:diff": "node packages/pipeline/src/labels-diff.ts",
     "fixtures": "node packages/pipeline/src/fixtures.ts",
     "sources:fit": "node packages/pipeline/src/sources-fit.ts",
     "rules:fetch": "node scripts/fetch-comp-rules.mjs",
