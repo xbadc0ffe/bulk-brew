@@ -505,6 +505,122 @@ const EXPECTED: Record<string, string[]> = {
     'grant-keyword o=permanent/referenced/any kw=trample dur=end-of-turn + protect o=permanent/referenced/any kw=indestructible dur=end-of-turn',
   ],
   'Banshee of the Dread Choir': ['discard who=that-player n=1'],
+  // A stat compared with an amount: a count, a stat of an object, or words the vocabulary knows.
+  'Lay Down Arms': ['exile o=creature/target/any', 'gain-life who=controller n=3'],
+  'Beseech the Queen': [
+    'search o=card-in-library/chosen/yours who=you + reveal o=card-in-library/referenced/yours who=you + put-into-hand o=card-in-library/referenced/yours who=you to=hand + shuffle who=you',
+  ],
+  'Gurgling Anointer': [
+    'put-counters o=self/self/yours who=you n=1 c=+1/+1',
+    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield',
+  ],
+  'Kraken of the Straits': ['restrict o=creature/each/any other=self/self/yours dur=while d=block'],
+  'Blazing Hope': ['exile o=creature/target/any'],
+  'Aether Vial': [
+    'put-counters o=self/self/yours who=you n=1 c=charge opt',
+    'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt',
+  ],
+  // "Your choice of" one keyword or counter kind: one record, with the rider `choice`.
+  "Alchemist's Gift": [
+    'pump o=creature/target/any stats=+1/+1 dur=end-of-turn + grant-keyword o=creature/target/any kw=deathtouch,lifelink dur=end-of-turn',
+  ],
+  'Boot Nipper': ['put-counters o=self/self/yours n=1 d=as-enters'],
+  'Orcish Medicine': [
+    'grant-keyword o=creature/target/any kw=lifelink dur=end-of-turn + protect o=creature/target/any kw=indestructible dur=end-of-turn',
+    'amass who=you n=1',
+  ],
+  'Lunar Avenger': ['grant-keyword o=self/self/yours kw=flying,first strike,haste dur=end-of-turn'],
+  'Owen Grady, Raptor Trainer': [
+    'UNREAD',
+    'put-counters o=creature/target/any who=you n=1',
+    'note:sorcery-speed',
+  ],
+  // A static "is a ..." type change, with what the words make it ("with flying", base 1/1).
+  'Wind Zendikon': [
+    'become-type o=land/attached/any kw=flying dur=while',
+    'note:still-land',
+    'return-from-graveyard o=card-in-graveyard/referenced/any to=hand',
+  ],
+  Frogify: [
+    'lose-abilities o=creature/attached/any dur=while + become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=1/1 dur=while',
+  ],
+  'Ensoul Artifact': [
+    'become-type o=artifact/attached/any dur=while + set-stats o=artifact/attached/any stats=5/5 dur=while',
+  ],
+  Lignify: [
+    'become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=0/4 dur=while + lose-abilities o=creature/attached/any dur=while',
+  ],
+  // A name the type change gives ("named Humble Merchant") is beyond the type reader.
+  'Honest Work': [
+    'tap o=creature/attached/any + remove-counters o=creature/referenced/any who=you n=text c=any',
+    'UNREAD',
+  ],
+  // "That shares a color with it": a limit naming what is shared, not with what.
+  'Cleansing Beam': [
+    'damage o=creature/target/any src=self/self n=2 + damage o=creature/each/any src=self/self n=2',
+  ],
+  // A reference and a group joined by "and" are two recipients; the qualifier is the group's.
+  'Crown of Vigor': [
+    'pump o=creature/attached/any stats=+1/+1 dur=while',
+    'pump o=creature/attached/any stats=+1/+1 dur=end-of-turn + pump o=creature/each/any stats=+1/+1 dur=end-of-turn',
+  ],
+  "Martyr's Bond": ['force-sacrifice o=permanent/chosen/opponent who=each-opponent'],
+  'Mistform Warchief': [
+    'cost-change o=spell/each/yours m={1} dur=while d=less',
+    'become-type o=self/self/yours dur=end-of-turn',
+  ],
+  // "Deals 4 damage instead": a copy of the damage before with the new amount.
+  'Burst Lightning': [
+    'damage o=any/target/any src=self/self n=2',
+    'damage o=any/target/any src=self/self n=4',
+  ],
+  'Fiery Impulse': [
+    'damage o=creature/target/any src=self/self n=2',
+    'damage o=creature/target/any src=self/self n=3',
+  ],
+  'Brimstone Volley': [
+    'damage o=any/target/any src=self/self n=3',
+    'damage o=any/target/any src=self/self n=5',
+  ],
+  // "Commander creatures you own": creatures with the limit commander.
+  'Candlekeep Sage': ['grant-ability o=creature/each/yours dur=while granted=1'],
+  'Raised by Giants': [
+    'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while',
+  ],
+  // Damage prevented: from a source, to an object, or both, all of it or the next N.
+  'Auriok Replica': ['prevent-damage o=player/you/yours src=source/chosen dur=end-of-turn d=all'],
+  'Chameleon Blur': ['prevent-damage o=player/each/any src=creature/each dur=end-of-turn d=all'],
+  'Goblin Furrier': ['prevent-damage o=creature/each/any src=self/self dur=while d=all'],
+  'Samite Alchemist': [
+    'prevent-damage o=creature/target/yours n=4 dur=end-of-turn',
+    'tap o=creature/referenced/yours',
+    'freeze o=creature/referenced/yours dur=next-untap',
+  ],
+  'Heart of Light': ['prevent-damage o=creature/attached/any dur=while d=all'],
+  'Healing Grace': [
+    'prevent-damage o=any/target/any src=source/chosen n=3 dur=end-of-turn',
+    'gain-life who=you n=3',
+  ],
+  'Barbed Wire': [
+    'damage o=player/referenced/any src=self/self n=1',
+    'prevent-damage src=self/self n=1 dur=end-of-turn',
+  ],
+  'Decorated Griffin': ['prevent-damage o=player/you/yours n=1 dur=end-of-turn d=combat'],
+  // "With the same name as that permanent": the limit same-name. A search of another player's
+  // graveyard, hand, and library stays unread (see config/README.md).
+  Splinter: ['exile o=artifact/target/any', 'UNREAD', 'shuffle who=that-player'],
+  'Echoing Truth': ['bounce o=permanent/target/any to=hand + bounce o=permanent/each/any to=hand'],
+  // The last item's graveyard is also the first card's.
+  'Echoing Return': [
+    'return-from-graveyard o=card-in-graveyard/target/yours to=hand + return-from-graveyard o=card-in-graveyard/each/yours to=hand',
+  ],
+  'Exclusion Ritual': [
+    'exile o=permanent/target/any',
+    'restrict o=spell/each/any who=each-player dur=while d=cast',
+  ],
+  'Walking Sponge': [
+    'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
+  ],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -873,6 +989,29 @@ describe('counts', () => {
     expect(witch!.kept).toEqual(['amount']);
   });
 
+  it('marks a choice of one keyword or counter kind with the rider "choice"', () => {
+    const kinds = (name: string) =>
+      records(name).map((r) => [r.verb, r.riders?.map((x) => x.kind) ?? []]);
+    expect(kinds("Alchemist's Gift")).toEqual([
+      ['pump', []],
+      ['grant-keyword', ['choice']],
+    ]);
+    expect(kinds('Boot Nipper')).toEqual([['put-counters', ['choice']]]);
+    // The counter kinds differ, so the record names none.
+    expect(records('Boot Nipper')[0]!.counter).toBeUndefined();
+    expect(kinds('Owen Grady, Raptor Trainer')[0]).toEqual(['put-counters', ['choice']]);
+  });
+
+  it("copies the damage before for a new amount, across a spell's paragraphs", () => {
+    const [, burst] = records('Burst Lightning');
+    expect(burst!.copyOf).toEqual({ sentence: 0, effect: 0 });
+    expect(burst!.riders?.map((x) => x.kind)).toEqual(['instead']);
+    expect(burst!.conditions?.map((x) => x.text)).toEqual(['this spell was kicked']);
+    const [, mastery] = records('Fiery Impulse');
+    expect(mastery!.copyOf).toEqual({ ability: 0, sentence: 0, effect: 0 });
+    expect([mastery!.ability, mastery!.sentence]).toEqual([1, 0]);
+  });
+
   it('orders only the cards put into a library', () => {
     const [, hand, rest] = records('House Cartographer');
     expect(hand!.riders).toBeUndefined();
@@ -882,6 +1021,77 @@ describe('counts', () => {
   it('ends a card name before the zone after it', () => {
     const [groff] = records('Groffskithur');
     expect(groff!.object?.limits).toEqual(['named:~']);
+  });
+
+  it('reads a stat compared with an amount into a limit and the amount beside it', () => {
+    const plains = parseObject(
+      'target creature with mana value less than or equal to the number of Plains you control',
+      GRAMMAR,
+    );
+    expect(plains?.limits).toEqual(['mv<=amount']);
+    expect(plains?.compare?.[0]?.limit).toBe('mv<=amount');
+    expect(plains?.compare?.[0]?.amount.each).toMatchObject({
+      kind: 'land',
+      whose: 'yours',
+      limits: ['subtype:Plains'],
+    });
+    // A stat of the card itself, and the zone after the amount.
+    const power = parseObject(
+      "another target creature card with mana value less than or equal to ~'s power from your graveyard",
+      GRAMMAR,
+    );
+    expect(power).toMatchObject({ kind: 'card-in-graveyard', whose: 'yours' });
+    expect(power?.limits).toEqual(['another', 'mv<=amount']);
+    expect(power?.compare?.[0]?.amount).toMatchObject({ stat: 'power', of: { kind: 'self' } });
+    // Counters on the card are a stat of it; "equal to" is "=".
+    const vial = parseObject(
+      'a creature card with mana value equal to the number of charge counters on ~ from your hand',
+      GRAMMAR,
+    );
+    expect(vial).toMatchObject({ kind: 'card-in-hand', limits: ['mv=amount'] });
+    expect(vial?.compare?.[0]?.amount).toMatchObject({ stat: 'charge counters' });
+    // Amounts the vocabulary holds as words.
+    expect(
+      parseObject('target creature with power greater than or equal to your life total', GRAMMAR)
+        ?.compare?.[0],
+    ).toEqual({
+      limit: 'power>=amount',
+      amount: { text: 'your life total' },
+      text: 'with power greater than or equal to your life total',
+    });
+    expect(
+      parseObject('creatures with power less than the number of Islands you control', GRAMMAR)
+        ?.limits,
+    ).toEqual(['power<amount']);
+    // An item of a list that reads whole keeps its qualifier over both its nouns.
+    const list = parseObjects(
+      '~, all creatures and planeswalkers with mana value 3 or less, and all creature cards in graveyards',
+      GRAMMAR,
+    );
+    expect(list?.map((o) => [o.kind, o.limits])).toEqual([
+      ['self', []],
+      ['permanent', ['mv<=3']],
+      ['card-in-graveyard', []],
+    ]);
+    // What an object shares with another: a color, a creature type, or a card type.
+    expect(parseObject('each other creature that shares a color with it', GRAMMAR)?.limits).toEqual(
+      ['another', 'shares-color'],
+    );
+    expect(
+      parseObject('creatures that share a creature type with the sacrificed creature', GRAMMAR)
+        ?.limits,
+    ).toEqual(['shares-type']);
+    expect(
+      parseObject('a permanent that shares a card type with the chosen card', GRAMMAR)?.limits,
+    ).toEqual(['shares-card-type']);
+    expect(parseObject('Commander creatures you own', GRAMMAR)?.limits).toEqual(['commander']);
+    expect(
+      parseObject('all other permanents with the same name as that permanent', GRAMMAR)?.limits,
+    ).toEqual(['another', 'same-name']);
+    // An amount no reader reads leaves the object unread.
+    expect(
+      parseObject('target creature with power less than or equal to the moon', GRAMMAR),
+    ).toBeUndefined();
   });
 });
 

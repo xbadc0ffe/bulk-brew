@@ -252,7 +252,9 @@ export function plural(o: EffectObject): boolean {
   if (/\band\/or\b| and (?:a|an|target|up to|another)\b/i.test(o.text)) return true;
   if (/\beach (?:player|opponent)'s\b/i.test(o.text)) return true;
   if (o.select === 'each') return !/^the (?:top|bottom) card\b/i.test(o.text);
-  return PLURAL_NOUN.test(o.text);
+  // "A card with mana value less than the number of lands you control" is one card.
+  const own = (o.compare ?? []).reduce((t, c) => t.replace(c.text, ''), o.text);
+  return PLURAL_NOUN.test(own);
 }
 
 /** An object in a zone: a card there, or a permanent when it is the battlefield. */
@@ -530,7 +532,7 @@ function refFor(m: Mention, rule: RefRule, f: Form, ctx: Ctx): ObjectRef {
 }
 
 /** Roles that read a permanent as it last existed after it left: its power, its controller, the damage it deals. */
-const LAST_KNOWN = new Set<Role>(['amount', 'each', 'source', 'possessor']);
+const LAST_KNOWN = new Set<Role>(['amount', 'compared', 'each', 'source', 'possessor']);
 /** A referent read as it last existed, to the same referent where it is now (for what acts on it next). */
 const CURRENT = new WeakMap<EffectObject, EffectObject>();
 
@@ -1020,7 +1022,10 @@ function nearestPlayer(ctx: Ctx) {
   );
 }
 
-type Role = 'object' | 'other' | 'source' | 'amount' | 'possessor' | 'copy' | 'each' | 'event';
+// "compared": the amount an object is compared with ("power less than that creature's power"),
+// never the object itself.
+type Role =
+  'object' | 'other' | 'source' | 'amount' | 'compared' | 'possessor' | 'copy' | 'each' | 'event';
 
 /** Verbs that never act on a player: "put them onto the battlefield" names objects. */
 const OBJECT_VERBS = new Set([
@@ -1071,7 +1076,7 @@ function resolveObject(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): 
 
 /** An object reference, by the rules above. */
 function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): EffectObject {
-  const loose = role === 'amount' || role === 'possessor';
+  const loose = role === 'amount' || role === 'compared' || role === 'possessor';
   const f = formOf(o, loose);
   const lastKnown = LAST_KNOWN.has(role);
   if (!f) {
@@ -1409,6 +1414,23 @@ function resolveRecord(
   if (r.object) r.object = once(r.object, 'object');
   if (r.other) r.other = once(r.other, 'other');
   if (r.amount?.of) r.amount = { ...r.amount, of: once(r.amount.of, 'amount') };
+  // "With mana value less than that creature's power": the amount an object is compared with.
+  const compared = (o: EffectObject): EffectObject =>
+    o.compare && o.select !== 'referenced'
+      ? {
+          ...o,
+          compare: o.compare.map((c) => ({
+            ...c,
+            amount: {
+              ...c.amount,
+              ...(c.amount.of ? { of: once(c.amount.of, 'compared') } : {}),
+              ...(c.amount.each ? { each: once(c.amount.each, 'compared') } : {}),
+            },
+          })),
+        }
+      : o;
+  if (r.object) r.object = compared(r.object);
+  if (r.other) r.other = compared(r.other);
   if (r.token?.copyOf) r.token = { ...r.token, copyOf: once(r.token.copyOf, 'copy') };
   // A card in the acting player's zone takes that player's side ("Its controller searches their library").
   if (r.whoRef && r.whoRef.whose !== 'any' && r.object && ACTOR_ZONED.has(r.object))

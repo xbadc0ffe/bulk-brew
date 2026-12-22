@@ -184,7 +184,7 @@
         "kind": "object"
       },
       {
-        "re": "commanders?",
+        "re": "commanders?(?! creatures?\\b)",
         "kind": "permanent",
         "limit": "commander"
       },
@@ -290,6 +290,10 @@
       {
         "re": "goaded",
         "limit": "goaded"
+      },
+      {
+        "re": "commander",
+        "limit": "commander"
       },
       {
         "re": "(?<text>\\d+/\\d+)",
@@ -941,6 +945,46 @@
         "limit": "mv={n}"
       },
       {
+        "re": "with mana value less than or equal to {amount}",
+        "limit": "mv<=amount"
+      },
+      {
+        "re": "with mana value greater than or equal to {amount}",
+        "limit": "mv>=amount"
+      },
+      {
+        "re": "with mana value less than {amount}",
+        "limit": "mv<amount"
+      },
+      {
+        "re": "with mana value greater than {amount}",
+        "limit": "mv>amount"
+      },
+      {
+        "re": "with mana value equal to {amount}",
+        "limit": "mv=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) less than or equal to {amount}",
+        "limit": "{text}<=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) greater than or equal to {amount}",
+        "limit": "{text}>=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) less than {amount}",
+        "limit": "{text}<amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) greater than {amount}",
+        "limit": "{text}>amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) equal to {amount}",
+        "limit": "{text}=amount"
+      },
+      {
         "re": "with power or toughness {n} or less",
         "limit": "power-or-toughness<={n}"
       },
@@ -1078,8 +1122,20 @@
         "limit": "greatest-power"
       },
       {
-        "re": "that share a creature type|that shares a creature type with (?:it|~)",
+        "re": "that shares? a creature type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)|that share a creature type",
         "limit": "shares-type"
+      },
+      {
+        "re": "that shares? a color with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
+        "limit": "shares-color"
+      },
+      {
+        "re": "with the same name as (?:that (?:permanent|card|creature|land|spell|artifact|enchantment)|the (?:exiled|chosen) card|~|it)",
+        "limit": "same-name"
+      },
+      {
+        "re": "that shares? a card type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
+        "limit": "shares-card-type"
       },
       {
         "re": "that isn't ~|that aren't ~",
@@ -1374,7 +1430,11 @@
       "that much plus 1",
       "x plus 1",
       "x plus one",
-      "twice x"
+      "twice x",
+      "that damage",
+      "your life total",
+      "your devotion to {color}",
+      "the result"
     ],
     "mana": [
       "{n} mana of any (?:one )?color",
@@ -2649,6 +2709,25 @@
     {
       "verb": "lose-abilities",
       "subject": "object",
+      "re": "loses? all other abilities",
+      "note": "Other than those the same effect gives."
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all other card types",
+      "set": { "detail": "lose-card-types" }
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all other card types and abilities",
+      "set": { "detail": "lose-card-types" },
+      "also": [{ "verb": "lose-abilities" }]
+    },
+    {
+      "verb": "lose-abilities",
+      "subject": "object",
       "re": "loses? {keywords}"
     },
     {
@@ -3099,6 +3178,59 @@
       "re": "prevent all damage {source} would deal"
     },
     {
+      "verb": "prevent-damage",
+      "re": "prevent all damage (?:that )?{source} would deal to {object}",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage (?:that )?{source} would deal to {object}",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all damage that {source} would deal",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage that {source} would deal",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all noncombat damage that would be dealt to {object}",
+      "set": { "detail": "noncombat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all damage that would be dealt to and dealt by {object}",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that {source} would deal to {object}"
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} combat damage that would be dealt to {object}",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt this turn to {object}",
+      "set": { "duration": "end-of-turn" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt to {object} this turn by {source}",
+      "set": { "duration": "end-of-turn" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt by {source}"
+    },
+    {
       "verb": "regenerate",
       "re": "regenerate {object}"
     },
@@ -3160,6 +3292,11 @@
       "verb": "play-from-zone",
       "subject": "player",
       "re": "may (?:play|cast) {object}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? {types} with {keywords}"
     },
     {
       "verb": "become-type",
@@ -3751,11 +3888,6 @@
       }
     },
     {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? {types} with {keywords}"
-    },
-    {
       "verb": "pay",
       "subject": "player",
       "re": "forages?",
@@ -4076,6 +4208,11 @@
     {
       "verb": "become-type",
       "subject": "object",
+      "re": "(?:is|are) {types} with {keywords}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
       "re": "(?:is|are) {types}"
     },
     {
@@ -4335,7 +4472,7 @@
     {
       "verb": "tuck",
       "subject": "player",
-      "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
+      "re": "puts? {object} on (?:their|its owner's|your) choice of the top or bottom of (?:their|its owner's) library",
       "set": {
         "to": "library",
         "detail": "top-or-bottom"
@@ -5271,6 +5408,18 @@
     {
       "verb": "become-type",
       "subject": "object",
+      "re": "(?:is|are) {types} with base power and toughness {stats}",
+      "also": [{ "verb": "set-stats" }]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} with base power and toughness {stats} in addition to (?:its|their) other types",
+      "also": [{ "verb": "set-stats" }]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
       "re": "becomes? {types} with power and toughness each equal to {quantity}",
       "also": [
         {
@@ -5386,6 +5535,13 @@
       "verb": "same",
       "re": "(?:then )?does the same for {object}",
       "continuation": true
+    },
+    {
+      "verb": "same",
+      "subject": "source",
+      "re": "deals? {amount} damage instead",
+      "set": { "detail": "amount", "rider": "instead" },
+      "note": "Refers back: a copy of the damage before, with this amount"
     },
     {
       "verb": "repeat",
