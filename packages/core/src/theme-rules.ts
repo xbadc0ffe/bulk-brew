@@ -1,10 +1,15 @@
 // Theme rules (config/theme-rules.json): setup and payoff jobs per themed
-// style. Each card counts once, as setup or as payoff, never both. Format:
-// config/README.md; why each theme has its jobs and floors: docs/builder.md,
-// "Theme rules". Erasable TypeScript only.
+// style. Each card counts once, as setup or as payoff, never both. A style may
+// also say its jobs over the labeller's reading (`labels`), read the way roles
+// read theirs: on a pack with the reading a side that has label rules reads
+// them, and a card not read whole that they give nothing falls back on the
+// side's tag and text rules. Format: config/README.md; why each theme has its
+// jobs and floors: docs/builder.md, "Theme rules". Erasable TypeScript only.
 
-import type { BulkBrewConfig } from './config.ts';
+import type { BulkBrewConfig, LabelClause } from './config.ts';
 import { COLOR_CLASSES, type ColorClass } from './colors.ts';
+import { cardIsRead, cardReadWhole } from './reading.ts';
+import { labelClauseMatches } from './roles.ts';
 import type { CardRecord, CardType } from './types.ts';
 
 /** Deck sizes a rule or a minimum can name. */
@@ -66,10 +71,31 @@ export interface ThemeRule {
   priority?: number;
   /** The card does its job again and again (each turn, each creature), rather than once. */
   repeatable?: boolean;
+  /**
+   * Only in a style's `labels` rules: label clauses over the labeller's reading
+   * (roles' format, config/README.md "Roles"), one of which must hold.
+   */
+  labels?: LabelClause[];
 }
 
 /** An exclude rule has the same shape; its weight, if given, is not used. */
 export type ExcludeRule = Omit<ThemeRule, 'weight'> & { weight?: number };
+
+/**
+ * A style's jobs over the labeller's reading: rules of the same shape that
+ * read label clauses and the card's own facts (types, type line, mana value,
+ * power, keywords), never tags or text. A side given here reads these on a
+ * pack with the reading; a side left out keeps its tag and text rules.
+ */
+export interface ThemeLabelRules {
+  setup?: ThemeRule[];
+  payoff?: ThemeRule[];
+  /** False friends among the cards these rules give a job. */
+  exclude?: ExcludeRule[];
+}
+
+/** Checks a list of label clauses (config.ts checkLabelMatcher), given by the caller to keep the modules apart. */
+export type LabelClauseCheck = (where: string, m: unknown, problems: string[]) => void;
 
 /**
  * Floors a deck must meet for its theme to show up in most games, from the
@@ -120,6 +146,8 @@ export interface ThemeStyleRules {
   payoffSupplies?: boolean;
   /** A phrase for every floor the minimums use at any size. */
   lacks?: ThemeLacks;
+  /** The jobs over the labeller's reading, where a side has them. */
+  labels?: ThemeLabelRules;
 }
 
 /** The theme-rules.json file. */
@@ -153,12 +181,25 @@ export interface CompiledRule<R extends ExcludeRule = ThemeRule> {
   typeLine?: RegExp;
 }
 
+export type ThemeSide = 'setup' | 'payoff';
+
+/** The label rules of a style, compiled. */
+export interface CompiledReading {
+  setup?: CompiledRule[];
+  payoff?: CompiledRule[];
+  exclude: CompiledRule<ExcludeRule>[];
+  /** Per side, whether a rule reads the card's wants: a card whose wants went unread falls back. */
+  wants: Record<ThemeSide, boolean>;
+}
+
 export interface CompiledStyle {
   id: string;
   resource: string;
   setup: CompiledRule[];
   payoff: CompiledRule[];
   exclude: CompiledRule<ExcludeRule>[];
+  /** The rules over the labeller's reading, when the style gives any. */
+  reading?: CompiledReading;
   minimums?: ThemeMinimums;
   kin: string[];
   setupNeedsPayoff: boolean;
@@ -193,7 +234,10 @@ const RULE_KEYS = new Set([
   'sizes',
   'priority',
   'repeatable',
+  'labels',
 ]);
+/** Rule keys that read tags or text, which a rule over the reading may not have. */
+const TAG_TEXT_KEYS = ['anyTags', 'allTags', 'notTags', 'text', 'notText'] as const;
 const STYLE_KEYS = new Set([
   'resource',
   'setup',
@@ -204,7 +248,9 @@ const STYLE_KEYS = new Set([
   'setupNeedsPayoff',
   'payoffSupplies',
   'lacks',
+  'labels',
 ]);
+const LABEL_BLOCK_KEYS = new Set(['setup', 'payoff', 'exclude']);
 const FILE_KEYS = new Set(['version', 'styles', 'tribes']);
 const FLOOR_KEYS = new Set<string>([
   'setup',
@@ -233,11 +279,18 @@ function compileRegExp(source: string, where: string, problems: string[]): RegEx
   }
 }
 
+/** How a rule list is read: tags and text, or the labeller's reading (with a check for its clauses, when given). */
+interface Form {
+  labels: boolean;
+  check?: LabelClauseCheck;
+}
+
 function compileRule(
   raw: unknown,
   where: string,
   needsWeight: boolean,
   problems: string[],
+  form: Form,
 ): CompiledRule<ExcludeRule> | undefined {
   if (!isObject(raw)) {
     problems.push(`${where}: a rule must be an object`);
@@ -247,6 +300,21 @@ function compileRule(
   const before = problems.length;
   for (const key of Object.keys(r))
     if (!RULE_KEYS.has(key)) problems.push(`${where}: unknown key "${key}"`);
+  if (form.labels) {
+    for (const key of TAG_TEXT_KEYS)
+      if (r[key] !== undefined)
+        problems.push(`${where}: "${key}" reads tags or text; a rule over the reading may not`);
+    if (r.labels !== undefined) form.check?.(`${where}.labels`, r.labels, problems);
+    // Negative conditions alone would match nearly every card.
+    if (
+      r.labels === undefined &&
+      r.types === undefined &&
+      r.typeLine === undefined &&
+      r.keywords === undefined
+    )
+      problems.push(`${where}: give at least one of "labels", "types", "typeLine", or "keywords"`);
+  } else if (r.labels !== undefined)
+    problems.push(`${where}: "labels" belongs in the style's "labels" rules`);
   if (typeof r.job !== 'string' || r.job === '')
     problems.push(`${where}: "job" must be a non-empty string`);
   if (r.weight !== undefined || needsWeight) {
@@ -283,6 +351,7 @@ function compileRule(
     problems.push(`${where}: "repeatable" must be true or false`);
   // Negative conditions alone would match nearly every card.
   if (
+    !form.labels &&
     r.anyTags === undefined &&
     r.allTags === undefined &&
     r.text === undefined &&
@@ -311,6 +380,7 @@ function compileList(
   required: boolean,
   needsWeight: boolean,
   problems: string[],
+  form: Form = { labels: false },
 ): CompiledRule<ExcludeRule>[] {
   if (raw === undefined && !required) return [];
   if (!Array.isArray(raw)) {
@@ -319,9 +389,45 @@ function compileList(
   }
   const out: CompiledRule<ExcludeRule>[] = [];
   raw.forEach((r, i) => {
-    const c = compileRule(r, `${where}[${i}]`, needsWeight, problems);
+    const c = compileRule(r, `${where}[${i}]`, needsWeight, problems, form);
     if (c) out.push(c);
   });
+  return out;
+}
+
+/** Whether a rule's clauses read the card's wants. */
+const readsWants = (rules: readonly CompiledRule<ExcludeRule>[]) =>
+  rules.some((r) => r.rule.labels?.some((c) => c.want !== undefined));
+
+/** A style's `labels` rules checked and compiled; undefined when it gives none. */
+function compileReading(
+  raw: unknown,
+  at: string,
+  problems: string[],
+  check: LabelClauseCheck | undefined,
+): CompiledReading | undefined {
+  if (raw === undefined) return undefined;
+  if (!isObject(raw)) {
+    problems.push(`${at}: must be an object with "setup", "payoff", or "exclude"`);
+    return undefined;
+  }
+  for (const key of Object.keys(raw))
+    if (!LABEL_BLOCK_KEYS.has(key)) problems.push(`${at}: unknown key "${key}"`);
+  if (raw.setup === undefined && raw.payoff === undefined)
+    problems.push(`${at}: give "setup" or "payoff" rules`);
+  const form: Form = check ? { labels: true, check } : { labels: true };
+  const side = (key: ThemeSide) =>
+    raw[key] === undefined
+      ? undefined
+      : (compileList(raw[key], `${at}.${key}`, true, true, problems, form) as CompiledRule[]);
+  const setup = side('setup');
+  const payoff = side('payoff');
+  const out: CompiledReading = {
+    exclude: compileList(raw.exclude, `${at}.exclude`, false, false, problems, form),
+    wants: { setup: readsWants(setup ?? []), payoff: readsWants(payoff ?? []) },
+  };
+  if (setup) out.setup = setup;
+  if (payoff) out.payoff = payoff;
   return out;
 }
 
@@ -389,7 +495,10 @@ function compileLacks(
   return lacks as ThemeLacks;
 }
 
-function compile(data: unknown): { problems: string[]; rules: ThemeRules } {
+function compile(
+  data: unknown,
+  check?: LabelClauseCheck,
+): { problems: string[]; rules: ThemeRules } {
   const problems: string[] = [];
   const d = isObject(data) ? data : {};
   for (const key of Object.keys(d))
@@ -402,7 +511,7 @@ function compile(data: unknown): { problems: string[]; rules: ThemeRules } {
   } else {
     const ids = Object.keys(d.styles).sort();
     for (const id of ids) {
-      const compiled = compileStyle(id, d.styles[id], `styles.${id}`, ids, problems);
+      const compiled = compileStyle(id, d.styles[id], `styles.${id}`, ids, problems, check);
       if (compiled) styles.set(id, compiled);
     }
   }
@@ -425,6 +534,7 @@ function compile(data: unknown): { problems: string[]; rules: ThemeRules } {
             `tribes (as ${type})`,
             [],
             problems,
+            check,
           );
       if (problems.length === before) rules.tribes = d.tribes as unknown as ThemeStyleRules;
     }
@@ -439,6 +549,7 @@ function compileStyle(
   at: string,
   ids: readonly string[],
   problems: string[],
+  check?: LabelClauseCheck,
 ): CompiledStyle | undefined {
   if (!isObject(s)) {
     problems.push(`${at}: must be an object`);
@@ -460,6 +571,8 @@ function compileStyle(
     payoffSupplies: s.payoffSupplies === true,
     lacks: {},
   };
+  const reading = compileReading(s.labels, `${at}.labels`, problems, check);
+  if (reading) compiled.reading = reading;
   const { minimums, used } = compileMinimums(s.minimums, `${at}.minimums`, problems);
   if (minimums) compiled.minimums = minimums;
   if (s.kin !== undefined) {
@@ -491,7 +604,8 @@ function checkTribePlaceholders(v: unknown, where: string, problems: string[]): 
     for (const [k, x] of Object.entries(v)) checkTribePlaceholders(x, `${where}.${k}`, problems);
 }
 
-const REGEX_KEYS = new Set(['text', 'notText', 'typeLine']);
+// Label clauses' limits are regular expressions too.
+const REGEX_KEYS = new Set(['text', 'notText', 'typeLine', 'limits', 'notLimits']);
 
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -552,9 +666,13 @@ export function tribeStyle(
   return out;
 }
 
-/** Every problem in a parsed theme-rules file; empty when it is valid. */
-export function checkThemeRules(data: unknown): string[] {
-  return compile(data).problems;
+/**
+ * Every problem in a parsed theme-rules file; empty when it is valid. The
+ * label clauses of its `labels` rules are checked only when `check` is given
+ * (validateConfig gives config.ts's checkLabelMatcher).
+ */
+export function checkThemeRules(data: unknown, check?: LabelClauseCheck): string[] {
+  return compile(data, check).problems;
 }
 
 /** Check and compile a parsed theme-rules file; throws one error listing every problem. */
@@ -625,7 +743,38 @@ export function ruleMatches(
   if (c.typeLine && !c.typeLine.test(card.typeLine)) return false;
   if (c.text && !c.text.test(text)) return false;
   if (c.notText && c.notText.test(text)) return false;
+  // A rule over the reading: one of its clauses holds on the card's labels and wants.
+  if (r.labels && !r.labels.some((l) => labelClauseMatches(card, l))) return false;
   return true;
+}
+
+/** The rules one side of a style reads for a card, and whether they are its label rules. */
+export interface SideRules {
+  rules: CompiledRule[];
+  labels: boolean;
+}
+
+/**
+ * Which rules a side of a style reads for a card, as roles read theirs: its
+ * label rules on a pack with the reading, where the style gives the side any;
+ * its tag and text rules on a pack without it, for a side with no label
+ * rules, and for a card the labeller did not read whole (an effect sentence,
+ * or a want where the side's rules read wants) that no label rule gives a job,
+ * since the unread part may hold it.
+ */
+export function sideRules(
+  card: CardRecord,
+  style: CompiledStyle,
+  side: ThemeSide,
+  size?: ThemeSize,
+  text = ruleText(card),
+): SideRules {
+  const read = style.reading?.[side];
+  if (!read || !cardIsRead(card)) return { rules: style[side], labels: false };
+  if (read.some((c) => ruleMatches(card, c, text, size))) return { rules: read, labels: true };
+  const whole = cardReadWhole(card);
+  const partly = !whole.effects || (!whole.wants && style.reading!.wants[side]);
+  return partly ? { rules: style[side], labels: false } : { rules: read, labels: true };
 }
 
 export interface ThemeMatch {
@@ -673,10 +822,17 @@ function best(
  */
 export function matchCard(card: CardRecord, style: CompiledStyle, size?: ThemeSize): CardTheme {
   const text = ruleText(card);
-  const setup = best(card, style.setup, text, size);
-  const payoff = best(card, style.payoff, text, size);
+  const setupRules = sideRules(card, style, 'setup', size, text);
+  const payoffRules = sideRules(card, style, 'payoff', size, text);
+  const setup = best(card, setupRules.rules, text, size);
+  const payoff = best(card, payoffRules.rules, text, size);
   if (!setup && !payoff) return undefined;
-  const ex = style.exclude.find((c) => ruleMatches(card, c, text, size));
+  // Each form's false friends apply to the jobs it gave.
+  const fromLabels = (setup && setupRules.labels) || (payoff && payoffRules.labels);
+  const fromRules = (setup && !setupRules.labels) || (payoff && !payoffRules.labels);
+  const ex =
+    (fromRules ? style.exclude.find((c) => ruleMatches(card, c, text, size)) : undefined) ??
+    (fromLabels ? style.reading?.exclude.find((c) => ruleMatches(card, c, text, size)) : undefined);
   if (ex) return { as: 'excluded', job: ex.rule.job };
   const dual = !!setup && !!payoff;
   const setupWins =
@@ -881,19 +1037,42 @@ export interface ThemeBulkConfig {
    * THEME_TALLY_KEYS order; a class whose cards hold none of it is left out.
    */
   tribes?: Record<string, Partial<Record<ColorClass, number[]>>>;
+  /**
+   * The same styles and tribes read with the labeller's reading of the pack
+   * (theme rules' `labels`), when the pack carried one: a pool of read cards
+   * reads against these, an unread pool against the ones above.
+   */
+  read?: ThemeBulkReading;
 }
 
-const tribeBulkCache = new WeakMap<ThemeBulkConfig, Map<string, Record<ColorClass, ThemeTally>>>();
+export interface ThemeBulkReading {
+  /** The pack's reading versions it was computed from ("f1.g8.l5.w3"). */
+  reading: string;
+  styles: Record<string, Record<ColorClass, ThemeTally>>;
+  tribes?: Record<string, Partial<Record<ColorClass, number[]>>>;
+}
+
+/** The baseline a pool reads against: over the reading when its cards are read and the file has one. */
+export function themeBulkBlock(
+  bulk: ThemeBulkConfig | undefined,
+  read: boolean,
+): Pick<ThemeBulkConfig, 'styles' | 'tribes'> | undefined {
+  return read && bulk?.read ? bulk.read : bulk;
+}
+
+const tribeBulkCache = new WeakMap<object, Map<string, Record<ColorClass, ThemeTally>>>();
 
 /** A creature type's tribe baseline as tallies per color class; undefined when the baseline has none. */
 export function tribeBulkOf(
   bulk: ThemeBulkConfig | undefined,
   type: string,
+  read = false,
 ): Record<ColorClass, ThemeTally> | undefined {
-  const per = bulk?.tribes?.[type];
-  if (!bulk || !per) return undefined;
-  let byType = tribeBulkCache.get(bulk);
-  if (!byType) tribeBulkCache.set(bulk, (byType = new Map()));
+  const block = themeBulkBlock(bulk, read);
+  const per = block?.tribes?.[type];
+  if (!block || !per) return undefined;
+  let byType = tribeBulkCache.get(block);
+  if (!byType) tribeBulkCache.set(block, (byType = new Map()));
   let out = byType.get(type);
   if (!out) {
     out = {} as Record<ColorClass, ThemeTally>;
@@ -919,54 +1098,14 @@ export function checkThemeBulk(bulk: unknown, rules: ThemeRulesFile): string[] {
     problems.push(
       `computed for theme rules version "${bulk.rulesVersion}", but the rules are version "${rules.version}": run npm run theme:bulk`,
     );
-  if (!isObject(bulk.styles)) {
-    problems.push('"styles" must be an object keyed by style id');
-    return problems;
-  }
-  const styles = bulk.styles;
-  const ruleStyles = isObject(rules.styles) ? Object.keys(rules.styles) : [];
-  for (const id of Object.keys(styles))
-    if (!ruleStyles.includes(id)) problems.push(`styles.${id}: not a style in the theme rules`);
-  for (const id of ruleStyles) {
-    const per = styles[id];
-    if (!isObject(per)) {
-      problems.push(`styles.${id}: missing: run npm run theme:bulk`);
-      continue;
+  problems.push(...checkBulkBlock(bulk, rules, ''));
+  if (bulk.read !== undefined) {
+    if (!isObject(bulk.read)) problems.push('"read" must be an object');
+    else {
+      if (typeof bulk.read.reading !== 'string' || bulk.read.reading === '')
+        problems.push('read.reading must be a non-empty string');
+      problems.push(...checkBulkBlock(bulk.read, rules, 'read.'));
     }
-    for (const k of COLOR_CLASSES) {
-      const t = per[k];
-      if (!isObject(t)) {
-        problems.push(`styles.${id}.${k}: missing`);
-        continue;
-      }
-      for (const key of THEME_TALLY_KEYS) {
-        const v = t[key];
-        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0)
-          problems.push(`styles.${id}.${k}.${key}: must be a number of 0 or more`);
-      }
-    }
-  }
-  if (bulk.tribes !== undefined) {
-    if (!isObject(bulk.tribes)) problems.push('"tribes" must be an object keyed by creature type');
-    else
-      for (const [type, per] of Object.entries(bulk.tribes)) {
-        if (!isObject(per)) {
-          problems.push(`tribes.${type}: must be an object keyed by color class`);
-          continue;
-        }
-        for (const [k, v] of Object.entries(per)) {
-          if (!(COLOR_CLASSES as readonly string[]).includes(k))
-            problems.push(`tribes.${type}.${k}: not a color class`);
-          else if (
-            !Array.isArray(v) ||
-            v.length !== THEME_TALLY_KEYS.length ||
-            v.some((x) => typeof x !== 'number' || !Number.isFinite(x) || x < 0)
-          )
-            problems.push(
-              `tribes.${type}.${k}: must be ${THEME_TALLY_KEYS.length} numbers of 0 or more`,
-            );
-        }
-      }
   }
   return problems;
 }
@@ -1003,3 +1142,64 @@ export const EXAMPLE_THEME_RULES: ThemeRulesFile = {
     },
   },
 };
+
+/** Problems in one block of the baseline (its styles and tribes); `at` prefixes the paths. */
+function checkBulkBlock(
+  bulk: Record<string, unknown>,
+  rules: ThemeRulesFile,
+  at: string,
+): string[] {
+  const problems: string[] = [];
+  if (!isObject(bulk.styles)) {
+    problems.push(`"${at}styles" must be an object keyed by style id`);
+    return problems;
+  }
+  const styles = bulk.styles;
+  const ruleStyles = isObject(rules.styles) ? Object.keys(rules.styles) : [];
+  for (const id of Object.keys(styles))
+    if (!ruleStyles.includes(id))
+      problems.push(`${at}styles.${id}: not a style in the theme rules`);
+  for (const id of ruleStyles) {
+    const per = styles[id];
+    if (!isObject(per)) {
+      problems.push(`${at}styles.${id}: missing: run npm run theme:bulk`);
+      continue;
+    }
+    for (const k of COLOR_CLASSES) {
+      const t = per[k];
+      if (!isObject(t)) {
+        problems.push(`${at}styles.${id}.${k}: missing`);
+        continue;
+      }
+      for (const key of THEME_TALLY_KEYS) {
+        const v = t[key];
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0)
+          problems.push(`${at}styles.${id}.${k}.${key}: must be a number of 0 or more`);
+      }
+    }
+  }
+  if (bulk.tribes !== undefined) {
+    if (!isObject(bulk.tribes))
+      problems.push(`"${at}tribes" must be an object keyed by creature type`);
+    else
+      for (const [type, per] of Object.entries(bulk.tribes)) {
+        if (!isObject(per)) {
+          problems.push(`${at}tribes.${type}: must be an object keyed by color class`);
+          continue;
+        }
+        for (const [k, v] of Object.entries(per)) {
+          if (!(COLOR_CLASSES as readonly string[]).includes(k))
+            problems.push(`${at}tribes.${type}.${k}: not a color class`);
+          else if (
+            !Array.isArray(v) ||
+            v.length !== THEME_TALLY_KEYS.length ||
+            v.some((x) => typeof x !== 'number' || !Number.isFinite(x) || x < 0)
+          )
+            problems.push(
+              `${at}tribes.${type}.${k}: must be ${THEME_TALLY_KEYS.length} numbers of 0 or more`,
+            );
+        }
+      }
+  }
+  return problems;
+}

@@ -1,5 +1,5 @@
 {
-  "version": "11",
+  "version": "12",
   "styles": {
     "tokens": {
       "resource": "creature tokens that stay on the battlefield, counted in bodies",
@@ -144,6 +144,261 @@
           {
             "setup": 18,
             "payoff": 8
+          }
+        ]
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "token engine",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "condition": false,
+                "notCost": ["sacrifice-self", "exile-self", "discard-self", "energy"],
+                "notAbilityWant": {
+                  "events": ["cast", "gain-life"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "token engine",
+            "weight": 2,
+            "repeatable": true,
+            "keywords": ["Myriad"]
+          },
+          {
+            "job": "token engine fed by another resource",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"]
+              }
+            ]
+          },
+          {
+            "job": "burst of two or more tokens",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"],
+                "minAmount": 2
+              }
+            ]
+          },
+          {
+            "job": "creature plus one token",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "lasting anthem",
+            "weight": 2,
+            "labels": [
+              {
+                "anyLabels": ["pump"],
+                "kinds": ["stats"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "durations": ["while"],
+                "notLimits": ["^(?!another$|token$)"]
+              }
+            ]
+          },
+          {
+            "job": "enters trigger",
+            "weight": 2,
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters"],
+                  "kinds": ["creature"],
+                  "from": ["trigger"],
+                  "notLimits": ["^(?!another$|token$|nontoken$)"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["enters"],
+                  "limits": ["^token$"],
+                  "from": ["trigger"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["create-token"],
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "count scaler",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": [
+                  "removal",
+                  "sweeper",
+                  "tempo",
+                  "lockdown",
+                  "fight",
+                  "card-advantage",
+                  "card-flow",
+                  "ramp",
+                  "ritual",
+                  "mana-token",
+                  "counterspell",
+                  "discard",
+                  "mill",
+                  "lifegain",
+                  "drain",
+                  "player-damage",
+                  "token-maker",
+                  "pump",
+                  "counters",
+                  "minus-counters",
+                  "protection",
+                  "evasion-grant",
+                  "creature-type",
+                  "reanimation",
+                  "recursion",
+                  "tutor",
+                  "sacrifice-outlet",
+                  "edict",
+                  "steal",
+                  "copy",
+                  "blink",
+                  "land-destruction",
+                  "stax",
+                  "cost-reducer",
+                  "wincon",
+                  "extra-turn",
+                  "extra-combat",
+                  "goad",
+                  "graveyard-hate"
+                ],
+                "varies": true,
+                "sides": ["yours", "opponents"],
+                "abilityWant": {
+                  "states": ["control"],
+                  "kinds": ["creature"],
+                  "who": ["you"],
+                  "self": true,
+                  "notLimits": ["^(?!another$|token$)"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "lasting keyword anthem",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["pump", "evasion-grant", "protection"],
+                "kinds": ["keyword"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "durations": ["while"],
+                "notLimits": ["^(?!another$|token$)"]
+              },
+              {
+                "anyLabels": ["lifegain"],
+                "kinds": ["lifelink"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "durations": ["while"],
+                "notLimits": ["^(?!another$|token$)"]
+              }
+            ]
+          },
+          {
+            "job": "team pump",
+            "weight": 1,
+            "priority": -1,
+            "labels": [
+              {
+                "anyLabels": ["pump"],
+                "kinds": ["stats"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "durations": ["end-of-turn"],
+                "notLimits": ["^(?!another$|token$|attacking$)"]
+              },
+              {
+                "anyLabels": ["pump"],
+                "kinds": ["stats"],
+                "scopes": ["all"],
+                "sides": ["both"],
+                "objects": ["creature"],
+                "durations": ["end-of-turn"],
+                "limits": ["^attacking$"]
+              }
+            ]
+          },
+          {
+            "job": "tap for value",
+            "weight": 0.5,
+            "priority": -1,
+            "keywords": ["Convoke"]
+          },
+          {
+            "job": "tap for value",
+            "weight": 0.5,
+            "priority": -1,
+            "labels": [
+              {
+                "want": {
+                  "from": ["cost"],
+                  "states": ["control"],
+                  "kinds": ["creature"],
+                  "who": ["you"],
+                  "limits": ["^untapped$"]
+                }
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "count scaler on a sweeper",
+            "labels": [
+              {
+                "anyLabels": ["sweeper"],
+                "want": {
+                  "states": ["control"],
+                  "kinds": ["creature"],
+                  "strengths": ["scales"]
+                }
+              }
+            ]
           }
         ]
       }
@@ -309,6 +564,188 @@
             "payoff": 8
           }
         ]
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "spreader",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "explore", "move", "proliferate", "double"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "mass placer",
+            "weight": 1.5,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "explore", "move", "proliferate", "double"],
+                "scopes": ["all", "several"],
+                "sides": ["yours"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "single placer",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "explore", "move", "proliferate", "double"],
+                "sides": ["yours"],
+                "notSameCard": {
+                  "anyLabels": ["removal", "sweeper"]
+                },
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "single placer on removal",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "explore", "move", "proliferate", "double"],
+                "sides": ["yours"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "self-grower",
+            "weight": 1,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "explore", "move", "proliferate", "double"],
+                "repeatable": true,
+                "objects": ["self"]
+              }
+            ]
+          },
+          {
+            "job": "grows itself once",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "explore", "move", "proliferate", "double"],
+                "objects": ["self"]
+              },
+              {
+                "anyLabels": ["counters"],
+                "kinds": ["connive"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "counter lord",
+            "weight": 2,
+            "labels": [
+              {
+                "anyLabels": ["pump", "evasion-grant", "protection", "lifegain", "ramp"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "limits": ["^counter:(\\+1/\\+1|any)$|^modified$"]
+              }
+            ]
+          },
+          {
+            "job": "damage trigger",
+            "weight": 2,
+            "labels": [
+              {
+                "want": {
+                  "events": ["damage", "attack", "dealt-damage"],
+                  "limits": ["^counter:(\\+1/\\+1|any)$|^modified$"],
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "multiplier",
+            "weight": 2,
+            "labels": [
+              {
+                "want": {
+                  "events": ["put-counters"],
+                  "from": ["condition"],
+                  "counters": ["+1/+1"]
+                }
+              },
+              {
+                "anyLabels": ["counters"],
+                "kinds": ["double"],
+                "sides": ["yours"],
+                "notObjects": ["self"]
+              },
+              {
+                "anyLabels": ["counters"],
+                "kinds": ["proliferate"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "rewards creatures with counters",
+            "weight": 1,
+            "labels": [
+              {
+                "want": {
+                  "limits": ["^counter:(\\+1/\\+1|any)$|^modified$"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "want": {
+                  "states": ["counters"],
+                  "counters": ["+1/+1"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["put-counters"],
+                  "counters": ["+1/+1"],
+                  "from": ["trigger"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "anyLabels": [
+                  "pump",
+                  "evasion-grant",
+                  "protection",
+                  "card-advantage",
+                  "card-flow",
+                  "lifegain",
+                  "ramp",
+                  "removal",
+                  "cost-reducer",
+                  "token-maker"
+                ],
+                "limits": ["^counter:(\\+1/\\+1|any)$|^modified$"]
+              }
+            ]
+          }
+        ]
       }
     },
     "aristocrats": {
@@ -446,6 +883,202 @@
           "repeatable": 5,
           "payoff": 6
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "repeatable outlet",
+            "weight": 2,
+            "priority": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": true,
+                "objects": ["creature", "permanent"]
+              }
+            ]
+          },
+          {
+            "job": "one-shot outlet",
+            "weight": 0.5,
+            "priority": 2,
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": false,
+                "objects": ["creature", "permanent"]
+              },
+              {
+                "want": {
+                  "spends": ["sacrifice"],
+                  "kinds": ["creature", "permanent"],
+                  "who": ["you"],
+                  "from": ["cost"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "token engine fodder",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "condition": false,
+                "notCost": ["sacrifice-self", "exile-self", "discard-self", "energy"],
+                "notAbilityWant": {
+                  "events": ["cast", "gain-life"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "token engine fed by deaths or another resource",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"]
+              }
+            ]
+          },
+          {
+            "job": "token burst fodder",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"],
+                "minAmount": 2
+              }
+            ]
+          },
+          {
+            "job": "fodder with a death trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["self"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "fodder with a death trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "keywords": ["Afterlife", "Persist", "Undying"]
+          },
+          {
+            "job": "self-recurring fodder",
+            "weight": 1,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["reanimation", "recursion"],
+                "objects": ["self", "card-in-graveyard"],
+                "notAbilityWant": {
+                  "states": ["graveyard"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "creature plus one token",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "drain or value on each death",
+            "weight": 2,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature", "permanent"],
+                  "from": ["trigger", "effect"],
+                  "self": true,
+                  "notLimits": ["^attached$", "^damaged-by-self$", "^nontoken$"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "sacrifice trigger",
+            "weight": 2,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["sacrifice"],
+                  "kinds": ["creature", "permanent", "token"],
+                  "from": ["trigger"],
+                  "who": ["you"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "nontoken deaths only",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature", "permanent"],
+                  "from": ["trigger", "effect"],
+                  "self": true,
+                  "notLimits": ["^attached$", "^damaged-by-self$"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "morbid: rewards a death this turn",
+            "weight": 0.5,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature", "permanent"],
+                  "from": ["condition"],
+                  "self": true,
+                  "notLimits": ["^attached$", "^damaged-by-self$"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "graveyard": {
@@ -723,6 +1356,381 @@
           "repeatable": 6,
           "payoffWeight": 10
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "looter or rummager on a permanent",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "repeatable": true,
+                "minSpent": 1,
+                "sides": ["yours"],
+                "maxCostMana": 2
+              }
+            ]
+          },
+          {
+            "job": "expensive looter on a permanent",
+            "weight": 0.5,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "repeatable": true,
+                "minSpent": 1,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "dredge",
+            "weight": 2,
+            "repeatable": true,
+            "priority": 1,
+            "keywords": ["Dredge"]
+          },
+          {
+            "job": "mills itself two or more every turn",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "minAmount": 2,
+                "notCost": ["sacrifice-self", "exile-self"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["opponents", "both"],
+                "minAmount": 2,
+                "notCost": ["sacrifice-self", "exile-self"],
+                "limits": ["^target-player$"]
+              }
+            ]
+          },
+          {
+            "job": "mills itself one a turn",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["opponents", "both"],
+                "notCost": ["sacrifice-self", "exile-self"],
+                "limits": ["^target-player$"]
+              },
+              {
+                "anyLabels": ["card-flow"],
+                "kinds": ["surveil"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "discard outlet",
+            "weight": 1,
+            "repeatable": true,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": [
+                  "removal",
+                  "sweeper",
+                  "tempo",
+                  "lockdown",
+                  "fight",
+                  "card-advantage",
+                  "card-flow",
+                  "ramp",
+                  "ritual",
+                  "mana-token",
+                  "counterspell",
+                  "discard",
+                  "mill",
+                  "lifegain",
+                  "drain",
+                  "player-damage",
+                  "token-maker",
+                  "pump",
+                  "counters",
+                  "minus-counters",
+                  "protection",
+                  "evasion-grant",
+                  "creature-type",
+                  "reanimation",
+                  "recursion",
+                  "tutor",
+                  "sacrifice-outlet",
+                  "edict",
+                  "steal",
+                  "copy",
+                  "blink",
+                  "land-destruction",
+                  "stax",
+                  "cost-reducer",
+                  "wincon",
+                  "extra-turn",
+                  "extra-combat",
+                  "goad",
+                  "graveyard-hate"
+                ],
+                "repeatable": true,
+                "costs": ["discard"],
+                "maxCostMana": 1
+              },
+              {
+                "want": {
+                  "spends": ["discard"],
+                  "from": ["cost"],
+                  "who": ["you"],
+                  "kinds": ["card-in-hand"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "free sacrifice outlet",
+            "weight": 1,
+            "repeatable": true,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": true,
+                "objects": ["creature"],
+                "maxCostMana": 0
+              }
+            ]
+          },
+          {
+            "job": "big one-shot self-mill",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["yours"],
+                "minAmount": 3
+              },
+              {
+                "anyLabels": ["mill"],
+                "kinds": ["dig"],
+                "sides": ["yours"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "minAmount": 3,
+                "limits": ["^target-player$"]
+              }
+            ]
+          },
+          {
+            "job": "entomb",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "anyLabels": ["tutor"],
+                "kinds": ["graveyard"]
+              }
+            ]
+          },
+          {
+            "job": "loots or rummages two cards once",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "minSpent": 2,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "loot spell with flashback",
+            "weight": 1.5,
+            "priority": 1,
+            "keywords": ["Flashback"],
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "minSpent": 2,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "loots or rummages one card once",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "minSpent": 1,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "mills two once on a creature",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["yours"],
+                "minAmount": 2
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "minAmount": 2,
+                "limits": ["^target-player$"]
+              }
+            ]
+          },
+          {
+            "job": "cycling",
+            "weight": 0.5,
+            "keywords": ["Cycling"],
+            "notTypes": ["land"]
+          },
+          {
+            "job": "one-shot sacrifice",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "objects": ["creature"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "reanimation",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["reanimation"],
+                "sides": ["yours"],
+                "notObjects": ["self"]
+              }
+            ]
+          },
+          {
+            "job": "counts your graveyard",
+            "weight": 1,
+            "sizes": [40, 60, 100],
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "who": ["you"],
+                  "notLimits": ["^random$"],
+                  "self": true,
+                  "from": ["condition", "effect", "trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "body needs a full graveyard",
+            "weight": 1,
+            "sizes": [40, 60, 100],
+            "priority": 2,
+            "types": ["creature"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "who": ["you", "any"],
+                  "from": ["effect", "condition"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "delve or escape",
+            "weight": 1,
+            "keywords": ["Delve", "Escape"]
+          },
+          {
+            "job": "exiles cards from your graveyard as a cost",
+            "weight": 1,
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "from": ["cost"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "regrowth to hand",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["card-advantage", "recursion"],
+                "kinds": ["regrowth"],
+                "sides": ["yours"]
+              },
+              {
+                "anyLabels": ["recursion"],
+                "sides": ["yours"],
+                "notObjects": ["self"]
+              }
+            ]
+          },
+          {
+            "job": "self-recursion or flashback",
+            "weight": 0.5,
+            "keywords": [
+              "Flashback",
+              "Unearth",
+              "Jump-start",
+              "Retrace",
+              "Disturb",
+              "Embalm",
+              "Eternalize",
+              "Aftermath",
+              "Harmonize",
+              "Encore",
+              "Scavenge"
+            ]
+          },
+          {
+            "job": "self-recursion or flashback",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["reanimation", "recursion"],
+                "objects": ["self"]
+              }
+            ]
+          }
+        ]
       }
     },
     "spells": {
@@ -951,6 +1959,229 @@
           "setup": 24,
           "payoff": 8
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "cost reducer for instants and sorceries",
+            "weight": 2,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["cost-reducer"],
+                "objects": ["instant", "sorcery", "noncreature"]
+              }
+            ]
+          },
+          {
+            "job": "returns an instant or sorcery",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["card-advantage", "recursion"],
+                "sides": ["yours"],
+                "objects": ["instant", "sorcery"]
+              }
+            ]
+          },
+          {
+            "job": "instant or sorcery, mana value 2 or less",
+            "weight": 1,
+            "types": ["instant", "sorcery"],
+            "maxMv": 2
+          },
+          {
+            "job": "instant or sorcery, mana value 2 or less, cantrip",
+            "weight": 1.25,
+            "types": ["instant", "sorcery"],
+            "maxMv": 2,
+            "labels": [
+              {
+                "anyLabels": ["card-flow"],
+                "kinds": ["draw"],
+                "maxAmount": 1,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "instant or sorcery, mana value 2 or less, castable from the graveyard",
+            "weight": 1.5,
+            "types": ["instant", "sorcery"],
+            "maxMv": 2,
+            "keywords": ["Flashback", "Jump-start", "Retrace", "Aftermath", "Harmonize", "Escape"]
+          },
+          {
+            "job": "instant or sorcery, mana value 3",
+            "weight": 0.75,
+            "types": ["instant", "sorcery"],
+            "minMv": 3,
+            "maxMv": 3
+          },
+          {
+            "job": "instant or sorcery, mana value 3, cantrip",
+            "weight": 1,
+            "types": ["instant", "sorcery"],
+            "minMv": 3,
+            "maxMv": 3,
+            "labels": [
+              {
+                "anyLabels": ["card-flow"],
+                "kinds": ["draw"],
+                "maxAmount": 1,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "instant or sorcery, mana value 3, castable from the graveyard",
+            "weight": 1.25,
+            "types": ["instant", "sorcery"],
+            "minMv": 3,
+            "maxMv": 3,
+            "keywords": ["Flashback", "Jump-start", "Retrace", "Aftermath", "Harmonize", "Escape"]
+          },
+          {
+            "job": "instant or sorcery, mana value 4",
+            "weight": 0.5,
+            "types": ["instant", "sorcery"],
+            "minMv": 4,
+            "maxMv": 4
+          },
+          {
+            "job": "instant or sorcery, mana value 4, cantrip",
+            "weight": 0.75,
+            "types": ["instant", "sorcery"],
+            "minMv": 4,
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["card-flow"],
+                "kinds": ["draw"],
+                "maxAmount": 1,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "instant or sorcery, mana value 4, castable from the graveyard",
+            "weight": 1,
+            "types": ["instant", "sorcery"],
+            "minMv": 4,
+            "maxMv": 4,
+            "keywords": ["Flashback", "Jump-start", "Retrace", "Aftermath", "Harmonize", "Escape"]
+          },
+          {
+            "job": "instant or sorcery, mana value 5 or more",
+            "weight": 0.25,
+            "types": ["instant", "sorcery"],
+            "minMv": 5
+          },
+          {
+            "job": "instant or sorcery, mana value 5 or more, cantrip",
+            "weight": 0.5,
+            "types": ["instant", "sorcery"],
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["card-flow"],
+                "kinds": ["draw"],
+                "maxAmount": 1,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "instant or sorcery, mana value 5 or more, castable from the graveyard",
+            "weight": 0.75,
+            "types": ["instant", "sorcery"],
+            "minMv": 5,
+            "keywords": ["Flashback", "Jump-start", "Retrace", "Aftermath", "Harmonize", "Escape"]
+          },
+          {
+            "job": "adventure spell",
+            "weight": 0.75,
+            "typeLine": "(instant|sorcery)\\W+adventure"
+          }
+        ],
+        "payoff": [
+          {
+            "job": "cast trigger",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["cast", "copy"],
+                  "types": ["instant", "sorcery", "noncreature"],
+                  "who": ["you"],
+                  "from": ["trigger"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["cast", "copy"],
+                  "kinds": ["spell"],
+                  "limits": ["^not-type:creature$"],
+                  "who": ["you"],
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "prowess",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "keywords": ["Prowess"]
+          },
+          {
+            "job": "counts instants and sorceries in your graveyard",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "types": ["instant", "sorcery"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "density check",
+            "weight": 0.5,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["cast"],
+                  "types": ["instant", "sorcery", "noncreature"],
+                  "who": ["you"],
+                  "from": ["condition"]
+                }
+              },
+              {
+                "want": {
+                  "states": ["revealed", "library"],
+                  "types": ["instant", "sorcery"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["cast"],
+                  "kinds": ["spell"],
+                  "limits": ["^not-type:creature$"],
+                  "who": ["you"],
+                  "from": ["condition"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "lifegain": {
@@ -1208,6 +2439,146 @@
           "repeatable": 12,
           "payoff": 10
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "lifelink body",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "keywords": ["Lifelink"],
+            "types": ["creature"],
+            "maxMv": 4
+          },
+          {
+            "job": "lifelink body",
+            "weight": 1,
+            "priority": 1,
+            "repeatable": true,
+            "keywords": ["Lifelink"],
+            "types": ["creature"],
+            "minMv": 5
+          },
+          {
+            "job": "repeatable gainer",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["lifegain"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "repeatable gainer",
+            "weight": 1,
+            "priority": 1,
+            "repeatable": true,
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["lifegain"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "one-shot gainer",
+            "weight": 1,
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["lifegain"],
+                "sides": ["yours"],
+                "notSameCard": {
+                  "anyLabels": ["removal", "counterspell", "sweeper"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "one-shot gainer",
+            "weight": 0.5,
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["lifegain"],
+                "sides": ["yours"],
+                "notSameCard": {
+                  "anyLabels": ["removal", "counterspell", "sweeper"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "extort",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "keywords": ["Extort"]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "per event",
+            "weight": 1,
+            "priority": 2,
+            "labels": [
+              {
+                "want": {
+                  "events": ["gain-life"],
+                  "who": ["you"],
+                  "from": ["trigger"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "once a turn or threshold",
+            "weight": 1,
+            "priority": 2,
+            "labels": [
+              {
+                "want": {
+                  "events": ["gain-life"],
+                  "who": ["you"],
+                  "from": ["condition", "effect"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "life total",
+            "weight": 0.5,
+            "priority": 1,
+            "sizes": [40, 60],
+            "labels": [
+              {
+                "want": {
+                  "states": ["life"],
+                  "who": ["you"],
+                  "from": ["condition"],
+                  "self": true,
+                  "atMost": false
+                }
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "land with a gain rider",
+            "types": ["land"]
+          }
+        ]
       }
     },
     "artifacts": {
@@ -1374,6 +2745,135 @@
           "setup": 20,
           "payoff": 10
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "repeatable artifact token maker",
+            "weight": 2,
+            "repeatable": true,
+            "notTypes": ["land"],
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["token-maker", "mana-token"],
+                "tokenTypes": ["artifact"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "repeatable artifact token maker",
+            "weight": 1,
+            "repeatable": true,
+            "notTypes": ["land"],
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker", "mana-token"],
+                "tokenTypes": ["artifact"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "artifact land",
+            "weight": 1,
+            "types": ["land"],
+            "typeLine": "\\bartifact\\b[^/]*\\bland\\b"
+          },
+          {
+            "job": "artifact",
+            "weight": 1,
+            "types": ["artifact"],
+            "maxMv": 4
+          },
+          {
+            "job": "artifact",
+            "weight": 0.5,
+            "types": ["artifact"],
+            "minMv": 5
+          },
+          {
+            "job": "artifact token maker",
+            "weight": 1,
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["artifact"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "artifact token maker",
+            "weight": 0.5,
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["artifact"],
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "count",
+            "weight": 1,
+            "priority": 1,
+            "sizes": [40, 60, 100],
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["control"],
+                  "types": ["artifact"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "count",
+            "weight": 1,
+            "priority": 1,
+            "sizes": [40, 60, 100],
+            "notTypes": ["land"],
+            "keywords": ["Affinity", "Improvise", "Metalcraft"]
+          },
+          {
+            "job": "enters, cast, or sacrifice",
+            "weight": 1,
+            "priority": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters", "cast", "sacrifice", "put-into-graveyard", "dies", "leaves"],
+                  "types": ["artifact"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "cost reducer",
+            "weight": 0.5,
+            "priority": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["cost-reducer"],
+                "objects": ["artifact"]
+              }
+            ]
+          }
+        ]
       }
     },
     "auras": {
@@ -1554,6 +3054,252 @@
           "setupWeight": 30,
           "payoff": 8
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "Equipment",
+            "weight": 2,
+            "priority": 2,
+            "repeatable": true,
+            "typeLine": "\\bEquipment\\b",
+            "notTypes": ["creature"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["control"],
+                  "limits": ["^attached$"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "anyLabels": ["pump", "evasion-grant", "protection", "lifegain"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "repeatable": true
+              }
+            ]
+          },
+          {
+            "job": "sticky Aura, umbra armor",
+            "weight": 1.5,
+            "typeLine": "^[^/]*\\bAura\\b",
+            "keywords": ["Umbra armor", "Totem armor"]
+          },
+          {
+            "job": "sticky Aura, bestow",
+            "weight": 1.5,
+            "keywords": ["Bestow"],
+            "labels": [
+              {
+                "anyLabels": ["pump", "evasion-grant", "protection", "lifegain"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "repeatable": true
+              }
+            ]
+          },
+          {
+            "job": "sticky Aura, returns to hand",
+            "weight": 1.5,
+            "typeLine": "^[^/]*\\bAura\\b",
+            "labels": [
+              {
+                "anyLabels": ["recursion", "card-advantage"],
+                "objects": ["self", "card-in-graveyard"],
+                "notAbilityWant": {
+                  "states": ["graveyard"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "buff Aura",
+            "weight": 1,
+            "typeLine": "^[^/]*\\bAura\\b",
+            "labels": [
+              {
+                "anyLabels": ["pump", "evasion-grant", "protection", "lifegain"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "repeatable": true
+              },
+              {
+                "want": {
+                  "states": ["control"],
+                  "limits": ["^attached$"],
+                  "who": ["you"],
+                  "kinds": ["creature"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "Aura or Equipment finder",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["tutor", "card-advantage"],
+                "limits": ["subtype:[^ ]*(Aura|Equipment)"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "cast or enter engine",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["cast", "enters", "attach"],
+                  "limits": ["subtype:[^ ]*(Aura|Equipment)"],
+                  "who": ["you", "any"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["attach"],
+                  "who": ["you", "any"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "cost reducer for Auras or Equipment",
+            "weight": 0.5,
+            "notTypes": ["instant", "sorcery", "land"],
+            "labels": [
+              {
+                "anyLabels": ["cost-reducer"],
+                "limits": ["subtype:[^ ]*(Aura|Equipment)"]
+              }
+            ]
+          },
+          {
+            "job": "heroic or valiant",
+            "weight": 2,
+            "keywords": ["Heroic", "Valiant"]
+          },
+          {
+            "job": "grows when targeted",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["pump", "counters"],
+                "objects": ["self"],
+                "abilityWant": {
+                  "events": ["target"],
+                  "kinds": ["self"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "equipped or enchanted bonus",
+            "weight": 1,
+            "types": ["creature"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["attached"],
+                  "self": true
+                }
+              },
+              {
+                "want": {
+                  "states": ["control"],
+                  "limits": ["subtype:[^ ]*(Aura|Equipment)"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "carrier",
+            "weight": 1,
+            "types": ["creature"],
+            "maxMv": 3,
+            "minPower": 1,
+            "notKeywords": ["Defender"],
+            "keywords": [
+              "Hexproof",
+              "Double strike",
+              "Flying",
+              "Menace",
+              "Shadow",
+              "Fear",
+              "Intimidate",
+              "Skulk",
+              "Horsemanship"
+            ]
+          },
+          {
+            "job": "carrier",
+            "weight": 1,
+            "types": ["creature"],
+            "maxMv": 3,
+            "minPower": 1,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "objects": ["self"],
+                "condition": false,
+                "notSameCard": {
+                  "anyLabels": ["drawback"],
+                  "kinds": ["cant-attack", "cant-attack-block"]
+                },
+                "kinds": ["keyword", "unblockable"],
+                "durations": ["while"]
+              }
+            ]
+          },
+          {
+            "job": "carrier with power 0",
+            "weight": 0.5,
+            "types": ["creature"],
+            "maxMv": 3,
+            "maxPower": 0,
+            "notKeywords": ["Defender"],
+            "keywords": [
+              "Hexproof",
+              "Double strike",
+              "Flying",
+              "Menace",
+              "Shadow",
+              "Fear",
+              "Intimidate",
+              "Skulk",
+              "Horsemanship"
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "creature that can't attack",
+            "labels": [
+              {
+                "anyLabels": ["drawback"],
+                "kinds": ["cant-attack", "cant-attack-block"],
+                "objects": ["self"]
+              }
+            ]
+          },
+          {
+            "job": "Aura that hurts the creature it enchants",
+            "typeLine": "^[^/]*\\bAura\\b",
+            "labels": [
+              {
+                "anyLabels": ["removal", "lockdown", "tempo", "steal", "sweeper"],
+                "sides": ["opponents", "both"]
+              }
+            ]
+          }
+        ]
       }
     },
     "flyers": {
@@ -1828,6 +3574,324 @@
           "setup": 18,
           "setupWeight": 30
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "evasive attacker, power 2 or more",
+            "weight": 2,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 2,
+            "notKeywords": ["Defender"],
+            "keywords": [
+              "Flying",
+              "Menace",
+              "Shadow",
+              "Fear",
+              "Intimidate",
+              "Skulk",
+              "Horsemanship"
+            ]
+          },
+          {
+            "job": "evasive attacker, power 1",
+            "weight": 1,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 1,
+            "maxPower": 1,
+            "notKeywords": ["Defender"],
+            "keywords": [
+              "Flying",
+              "Menace",
+              "Shadow",
+              "Fear",
+              "Intimidate",
+              "Skulk",
+              "Horsemanship"
+            ]
+          },
+          {
+            "job": "evades blockers, power 2 or more",
+            "weight": 2,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 2,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "kinds": ["unblockable", "keyword"],
+                "objects": ["self"],
+                "durations": ["while"],
+                "condition": false
+              }
+            ]
+          },
+          {
+            "job": "evades blockers, power 1",
+            "weight": 1,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 1,
+            "maxPower": 1,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "kinds": ["unblockable", "keyword"],
+                "objects": ["self"],
+                "durations": ["while"],
+                "condition": false
+              }
+            ]
+          },
+          {
+            "job": "landwalk or conditional evasion, power 2 or more",
+            "weight": 1,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 2,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "objects": ["self"],
+                "kinds": ["keyword", "unblockable"]
+              }
+            ]
+          },
+          {
+            "job": "landwalk, power 2 or more",
+            "weight": 1,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 2,
+            "notKeywords": ["Defender"],
+            "keywords": [
+              "Landwalk",
+              "Islandwalk",
+              "Swampwalk",
+              "Forestwalk",
+              "Mountainwalk",
+              "Plainswalk",
+              "Desertwalk",
+              "Legendary landwalk",
+              "Nonbasic landwalk"
+            ]
+          },
+          {
+            "job": "landwalk or conditional evasion, power 1",
+            "weight": 0.5,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 1,
+            "maxPower": 1,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "objects": ["self"],
+                "kinds": ["keyword", "unblockable"]
+              }
+            ]
+          },
+          {
+            "job": "landwalk, power 1",
+            "weight": 0.5,
+            "repeatable": true,
+            "types": ["creature"],
+            "minPower": 1,
+            "maxPower": 1,
+            "notKeywords": ["Defender"],
+            "keywords": [
+              "Landwalk",
+              "Islandwalk",
+              "Swampwalk",
+              "Forestwalk",
+              "Mountainwalk",
+              "Plainswalk",
+              "Desertwalk",
+              "Legendary landwalk",
+              "Nonbasic landwalk"
+            ]
+          },
+          {
+            "job": "team flying granter",
+            "weight": 2,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "durations": ["while"],
+                "notLimits": ["^(?!another$|token$|nontoken$)"]
+              }
+            ]
+          },
+          {
+            "job": "flying granter on each attack or tap",
+            "weight": 2,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notObjects": ["self"],
+                "durations": ["end-of-turn"]
+              }
+            ]
+          },
+          {
+            "job": "Aura or Equipment that grants evasion",
+            "weight": 1,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "sides": ["yours"],
+                "abilityWant": {
+                  "states": ["control"],
+                  "limits": ["^attached$"]
+                }
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "flyer lord",
+            "weight": 2,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["pump"],
+                "kinds": ["stats"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "durations": ["while"],
+                "limits": ["^keyword:(flying|evasion)"]
+              }
+            ]
+          },
+          {
+            "job": "flyer trigger or discount",
+            "weight": 1,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "limits": ["^keyword:flying"],
+                  "who": ["you"],
+                  "self": true
+                }
+              },
+              {
+                "anyLabels": [
+                  "cost-reducer",
+                  "pump",
+                  "evasion-grant",
+                  "card-advantage",
+                  "card-flow"
+                ],
+                "sides": ["yours"],
+                "limits": ["^keyword:flying"]
+              }
+            ]
+          },
+          {
+            "job": "lasting anthem",
+            "weight": 1,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["pump"],
+                "kinds": ["stats"],
+                "scopes": ["all"],
+                "sides": ["yours"],
+                "objects": ["creature"],
+                "durations": ["while"],
+                "notLimits": ["^(?!another$)"]
+              }
+            ]
+          },
+          {
+            "job": "team combat damage trigger",
+            "weight": 2,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["damage"],
+                  "kinds": ["creature"],
+                  "who": ["you"],
+                  "from": ["trigger"],
+                  "notLimits": ["^(?!another$|nontoken$|keyword:)"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "evasive attacker with its own combat damage trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "keywords": [
+              "Flying",
+              "Menace",
+              "Shadow",
+              "Fear",
+              "Intimidate",
+              "Skulk",
+              "Horsemanship",
+              "Landwalk",
+              "Islandwalk",
+              "Swampwalk",
+              "Forestwalk",
+              "Mountainwalk",
+              "Plainswalk",
+              "Desertwalk"
+            ],
+            "labels": [
+              {
+                "want": {
+                  "events": ["damage"],
+                  "kinds": ["self"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "evasive attacker with its own combat damage trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["evasion-grant"],
+                "objects": ["self"],
+                "condition": false,
+                "want": {
+                  "events": ["damage"],
+                  "kinds": ["self"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "burn": {
@@ -1940,6 +4004,232 @@
           "setupWeight": 12,
           "repeatableOrPayoff": 6
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "burn spell that can hit a player",
+            "weight": 1,
+            "types": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "objects": ["any", "player"]
+              },
+              {
+                "anyLabels": ["player-damage", "drain"],
+                "kinds": ["life-loss"],
+                "sides": ["opponents"]
+              },
+              {
+                "anyLabels": ["drain"],
+                "sides": ["opponents"]
+              }
+            ]
+          },
+          {
+            "job": "pinger that reaches a player",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "repeatable": true,
+                "objects": ["any", "player"],
+                "costs": ["tap"],
+                "notCost": ["sacrifice-self"]
+              }
+            ]
+          },
+          {
+            "job": "punisher on opponent actions",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "sides": ["opponents"],
+                "repeatable": true,
+                "abilityWant": {
+                  "who": ["opponent"],
+                  "from": ["trigger"],
+                  "events": [
+                    "cast",
+                    "draw",
+                    "attack",
+                    "enters",
+                    "gain-life",
+                    "play",
+                    "activate",
+                    "discard",
+                    "sacrifice",
+                    "search",
+                    "tap",
+                    "untap"
+                  ],
+                  "opponents": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "symmetric punisher, multiplayer",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "sizes": [100],
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "sides": ["opponents", "both"],
+                "repeatable": true,
+                "abilityWant": {
+                  "who": ["any"],
+                  "from": ["trigger"],
+                  "events": [
+                    "cast",
+                    "draw",
+                    "attack",
+                    "enters",
+                    "gain-life",
+                    "play",
+                    "activate",
+                    "discard",
+                    "sacrifice",
+                    "search",
+                    "tap",
+                    "untap"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "job": "one-shot damage on a body",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "repeatable": false,
+                "objects": ["any", "player"]
+              },
+              {
+                "anyLabels": ["player-damage", "drain"],
+                "kinds": ["life-loss"],
+                "sides": ["opponents"],
+                "repeatable": false
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "spells into damage",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage", "drain"],
+                "sides": ["opponents"],
+                "abilityWant": {
+                  "events": ["cast", "copy"],
+                  "types": ["instant", "sorcery", "noncreature"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "anyLabels": ["player-damage", "drain"],
+                "sides": ["opponents"],
+                "abilityWant": {
+                  "events": ["cast", "copy"],
+                  "kinds": ["spell"],
+                  "limits": ["^not-type:creature$"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "prowess",
+            "weight": 1,
+            "keywords": ["Prowess"]
+          },
+          {
+            "job": "spell pump",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["pump", "counters"],
+                "abilityWant": {
+                  "events": ["cast", "copy"],
+                  "types": ["instant", "sorcery", "noncreature"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "anyLabels": ["pump", "counters"],
+                "abilityWant": {
+                  "events": ["cast", "copy"],
+                  "kinds": ["spell"],
+                  "limits": ["^not-type:creature$"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "tokens on cast",
+            "weight": 0.5,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "sides": ["yours"],
+                "abilityWant": {
+                  "events": ["cast", "copy"],
+                  "types": ["instant", "sorcery", "noncreature"],
+                  "who": ["you"]
+                }
+              },
+              {
+                "anyLabels": ["token-maker"],
+                "sides": ["yours"],
+                "abilityWant": {
+                  "events": ["cast", "copy"],
+                  "kinds": ["spell"],
+                  "limits": ["^not-type:creature$"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "rewards instants and sorceries in the graveyard",
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "types": ["instant", "sorcery"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "landfall": {
@@ -2048,6 +4338,157 @@
           "setup": 14,
           "payoff": 8.5
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "land ramp or extra land drop",
+            "weight": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["ramp"],
+                "kinds": ["land", "land-drop"],
+                "sides": ["yours"],
+                "repeatable": false
+              },
+              {
+                "anyLabels": ["reanimation", "recursion"],
+                "objects": ["land"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "puts lands every turn",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["ramp"],
+                "kinds": ["land", "land-drop"],
+                "sides": ["yours"],
+                "repeatable": true
+              }
+            ]
+          },
+          {
+            "job": "fetch land",
+            "weight": 1,
+            "priority": 1,
+            "types": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["ramp"],
+                "kinds": ["land"],
+                "costs": ["sacrifice-self"]
+              }
+            ]
+          },
+          {
+            "job": "fetch land",
+            "weight": 1,
+            "priority": 1,
+            "types": ["land"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["library"],
+                  "types": ["land"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "bounce land",
+            "weight": 1,
+            "priority": 1,
+            "types": ["land"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["control"],
+                  "kinds": ["land"],
+                  "who": ["you"],
+                  "self": true,
+                  "from": ["effect"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "land ramp or extra land drop",
+            "weight": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenSubtypes": ["Lander"],
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "lasting reward per land",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": [
+                  "token-maker",
+                  "counters",
+                  "lifegain",
+                  "card-advantage",
+                  "card-flow",
+                  "player-damage",
+                  "drain",
+                  "removal",
+                  "tempo",
+                  "mill",
+                  "ramp",
+                  "sweeper",
+                  "tutor"
+                ],
+                "abilityWant": {
+                  "events": ["enters", "play"],
+                  "types": ["land"],
+                  "who": ["you"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "one-turn reward per land",
+            "weight": 0.5,
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters", "play"],
+                  "types": ["land"],
+                  "who": ["you"],
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "land-this-turn threshold",
+            "weight": 0.25,
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters", "play"],
+                  "types": ["land"],
+                  "who": ["you"],
+                  "from": ["condition"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "mill": {
@@ -2176,6 +4617,97 @@
           "repeatable": 8,
           "payoff": 3
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "engine, two or more a turn",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "repeatable": true,
+                "minAmount": 2,
+                "notCost": ["sacrifice-self", "exile-self"]
+              }
+            ]
+          },
+          {
+            "job": "engine, one a turn",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "repeatable": true,
+                "notCost": ["sacrifice-self", "exile-self"]
+              }
+            ]
+          },
+          {
+            "job": "fed engine",
+            "weight": 1,
+            "repeatable": true,
+            "keywords": ["Ingest"]
+          },
+          {
+            "job": "big one-shot",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "minAmount": 4
+              }
+            ]
+          },
+          {
+            "job": "small one-shot",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "notSameCard": {
+                  "anyLabels": ["counterspell", "removal", "tempo"]
+                }
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "rewards milled opponents",
+            "weight": 1,
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard", "library"],
+                  "who": ["opponent"],
+                  "opponents": true
+                }
+              },
+              {
+                "want": {
+                  "events": ["mill"],
+                  "who": ["opponent", "any"],
+                  "opponents": true
+                }
+              },
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "who": ["any"],
+                  "opponents": true,
+                  "self": true
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "enchantments": {
@@ -2322,6 +4854,167 @@
           "setup": 20,
           "payoff": 10
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "repeatable enchantment token maker",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery", "land"],
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["enchantment"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "repeatable enchantment token maker",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery", "land"],
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["enchantment"],
+                "repeatable": true,
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "enchantment",
+            "weight": 1,
+            "types": ["enchantment"],
+            "notTypes": ["land"],
+            "maxMv": 4
+          },
+          {
+            "job": "enchantment",
+            "weight": 0.5,
+            "types": ["enchantment"],
+            "notTypes": ["land"],
+            "minMv": 5
+          },
+          {
+            "job": "enchantment token maker",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery", "land"],
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["enchantment"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "enchantment token maker",
+            "weight": 0.5,
+            "notTypes": ["instant", "sorcery", "land"],
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["enchantment"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "enchantment token maker",
+            "weight": 0.5,
+            "types": ["instant", "sorcery"],
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["enchantment"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "enchantment token maker",
+            "weight": 0.25,
+            "types": ["instant", "sorcery"],
+            "minMv": 5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "tokenTypes": ["enchantment"],
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "enchantress or constellation",
+            "weight": 1,
+            "priority": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["cast", "enters", "leaves", "put-into-graveyard"],
+                  "types": ["enchantment"],
+                  "who": ["you", "any"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["cast", "enters", "leaves", "put-into-graveyard"],
+                  "kinds": ["enchantment"],
+                  "who": ["you", "any"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "count",
+            "weight": 1,
+            "priority": 1,
+            "sizes": [40, 60, 100],
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["control"],
+                  "types": ["enchantment"],
+                  "who": ["you", "any"],
+                  "notLimits": ["^subtype:Shrine$", "^attached-to$"],
+                  "self": true
+                }
+              },
+              {
+                "want": {
+                  "states": ["control"],
+                  "kinds": ["enchantment"],
+                  "who": ["you", "any"],
+                  "self": true,
+                  "notLimits": ["^subtype:Shrine$", "^attached-to$"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "cost reducer",
+            "weight": 0.5,
+            "priority": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["cost-reducer"],
+                "objects": ["enchantment"]
+              }
+            ]
+          }
+        ]
       }
     },
     "bigCreatures": {
@@ -2478,6 +5171,178 @@
           "repeatable": 10,
           "payoff": 12
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "lasting mana or land ramp",
+            "weight": 1,
+            "repeatable": true,
+            "notTypes": ["land"],
+            "maxMv": 4,
+            "labels": [
+              {
+                "anyLabels": ["ramp"],
+                "kinds": ["mana"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self"]
+              },
+              {
+                "anyLabels": ["ramp"],
+                "kinds": ["land"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "creature cost reducer",
+            "weight": 0.5,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery", "land"],
+            "labels": [
+              {
+                "anyLabels": ["cost-reducer"],
+                "objects": ["creature"]
+              }
+            ]
+          },
+          {
+            "job": "one-shot mana burst",
+            "weight": 0.25,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["ritual", "mana-token"],
+                "sides": ["yours"]
+              },
+              {
+                "anyLabels": ["ramp"],
+                "kinds": ["mana"],
+                "sides": ["yours"]
+              }
+            ]
+          },
+          {
+            "job": "basic land to hand",
+            "weight": 0.25,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": ["tutor", "card-advantage", "card-flow"],
+                "objects": ["land"],
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "big creature at 6+",
+            "weight": 1,
+            "types": ["creature"],
+            "minMv": 6,
+            "minPower": 5,
+            "notKeywords": ["Defender"]
+          },
+          {
+            "job": "big evasive creature at 6+",
+            "weight": 1,
+            "types": ["creature"],
+            "minMv": 6,
+            "minPower": 4,
+            "keywords": ["Flying", "Trample"],
+            "notKeywords": ["Defender"]
+          },
+          {
+            "job": "big creature at 6+ with an enters trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "minMv": 6,
+            "minPower": 4,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters"],
+                  "kinds": ["self"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "five-drop threat",
+            "weight": 0.75,
+            "types": ["creature"],
+            "minMv": 5,
+            "maxMv": 5,
+            "minPower": 5,
+            "notKeywords": ["Defender"]
+          },
+          {
+            "job": "evasive five-drop",
+            "weight": 0.75,
+            "types": ["creature"],
+            "minMv": 5,
+            "maxMv": 5,
+            "minPower": 4,
+            "keywords": ["Flying", "Trample"],
+            "notKeywords": ["Defender"]
+          },
+          {
+            "job": "five-drop with an enters trigger",
+            "weight": 0.75,
+            "types": ["creature"],
+            "minMv": 5,
+            "maxMv": 5,
+            "minPower": 4,
+            "notKeywords": ["Defender"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters"],
+                  "kinds": ["self"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "X spell or X creature",
+            "weight": 1,
+            "notTypes": ["land"],
+            "labels": [
+              {
+                "anyLabels": [
+                  "removal",
+                  "sweeper",
+                  "player-damage",
+                  "card-advantage",
+                  "token-maker",
+                  "counters",
+                  "mill",
+                  "lifegain"
+                ],
+                "amountX": true
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "creature that can't attack",
+            "labels": [
+              {
+                "anyLabels": ["drawback"],
+                "kinds": ["cant-attack", "cant-attack-block"],
+                "objects": ["self"]
+              }
+            ]
+          }
+        ]
       }
     },
     "tappers": {
@@ -2590,6 +5455,142 @@
           "repeatable": 8,
           "payoff": 4
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "taps a creature every turn",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["tempo", "lockdown"],
+                "kinds": ["tap", "freeze"],
+                "repeatable": true,
+                "sides": ["opponents", "both"],
+                "objects": ["creature", "permanent", "nonland"],
+                "notCost": ["sacrifice-self"]
+              }
+            ]
+          },
+          {
+            "job": "taps and freezes on entering or as a spell",
+            "weight": 1.5,
+            "labels": [
+              {
+                "anyLabels": ["tempo", "lockdown"],
+                "kinds": ["freeze"],
+                "repeatable": false,
+                "sides": ["opponents", "both"],
+                "objects": ["creature", "permanent"],
+                "notSameCard": {
+                  "anyLabels": ["removal"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "taps several creatures once",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["tempo"],
+                "kinds": ["tap"],
+                "repeatable": false,
+                "scopes": ["several", "all"],
+                "sides": ["opponents", "both"],
+                "objects": ["creature"]
+              }
+            ]
+          },
+          {
+            "job": "taps on entering",
+            "weight": 1,
+            "types": ["creature", "artifact", "enchantment"],
+            "labels": [
+              {
+                "anyLabels": ["tempo"],
+                "kinds": ["tap"],
+                "repeatable": false,
+                "sides": ["opponents", "both"],
+                "objects": ["creature", "permanent"]
+              }
+            ]
+          },
+          {
+            "job": "tap spell, one creature",
+            "weight": 0.5,
+            "types": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["tempo"],
+                "kinds": ["tap"],
+                "sides": ["opponents", "both"],
+                "objects": ["creature"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "tap-trigger engine",
+            "weight": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["tap"],
+                  "kinds": ["creature"],
+                  "who": ["opponent", "any", "you"],
+                  "from": ["trigger"],
+                  "opponents": true,
+                  "limits": ["opponent"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "removal or count for tapped creatures",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": [
+                  "removal",
+                  "tempo",
+                  "card-advantage",
+                  "card-flow",
+                  "pump",
+                  "player-damage"
+                ],
+                "sides": ["opponents"],
+                "limits": ["^tapped$"],
+                "notSameCard": {
+                  "anyLabels": ["tempo"],
+                  "kinds": ["tap"]
+                }
+              },
+              {
+                "want": {
+                  "states": ["control"],
+                  "kinds": ["creature"],
+                  "limits": ["^tapped$"],
+                  "who": ["opponent"],
+                  "opponents": true
+                }
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "lock Aura, removal",
+            "typeLine": "\\bAura\\b",
+            "labels": [
+              {
+                "anyLabels": ["lockdown", "removal"]
+              }
+            ]
+          }
+        ]
       }
     },
     "groupHug": {
@@ -2675,6 +5676,106 @@
           "repeatable": 6,
           "payoff": 6
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "repeatable symmetric draw",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["card-advantage", "card-flow"],
+                "kinds": ["draw"],
+                "sides": ["opponents", "both"],
+                "repeatable": true
+              }
+            ]
+          },
+          {
+            "job": "one-shot draw gift",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["card-advantage", "card-flow"],
+                "kinds": ["draw"],
+                "sides": ["opponents", "both"]
+              }
+            ]
+          },
+          {
+            "job": "land or mana gift",
+            "weight": 1,
+            "sizes": [100],
+            "labels": [
+              {
+                "anyLabels": ["ramp"],
+                "sides": ["opponents", "both"]
+              }
+            ]
+          },
+          {
+            "job": "flexible draw",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["card-advantage", "card-flow"],
+                "kinds": ["draw"],
+                "limits": ["^target-player$"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "draw punisher",
+            "weight": 2,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["draw"],
+                  "who": ["opponent", "any"],
+                  "from": ["trigger"],
+                  "opponents": true,
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "full-hand punisher",
+            "weight": 2,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["hand"],
+                  "who": ["opponent", "any"],
+                  "opponents": true,
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "one-shot full-hand burn",
+            "weight": 1,
+            "priority": 1,
+            "types": ["instant", "sorcery"],
+            "labels": [
+              {
+                "want": {
+                  "states": ["hand"],
+                  "who": ["opponent", "any"],
+                  "opponents": true,
+                  "self": true
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "goad": {
@@ -2787,6 +5888,71 @@
           "repeatable": 10,
           "payoff": 5
         }
+      },
+      "labels": {
+        "setup": [
+          {
+            "job": "lasting forcer",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["goad"],
+                "repeatable": true
+              },
+              {
+                "anyLabels": ["drawback", "tempo"],
+                "kinds": ["must-attack", "attack"],
+                "sides": ["opponents"],
+                "repeatable": true
+              }
+            ]
+          },
+          {
+            "job": "one-shot forcer",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["goad"]
+              }
+            ]
+          },
+          {
+            "job": "one-turn trick on one creature",
+            "weight": 0.5,
+            "types": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["tempo"],
+                "kinds": ["attack"],
+                "sides": ["opponents"]
+              }
+            ]
+          }
+        ],
+        "payoff": [
+          {
+            "job": "attack drain or punisher",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["attack"],
+                  "who": ["opponent"],
+                  "opponents": true,
+                  "from": ["trigger"]
+                }
+              },
+              {
+                "want": {
+                  "limits": ["^goaded$"],
+                  "opponents": true
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "energy": {
@@ -2948,6 +6114,104 @@
     "lacks": {
       "setup": "few {type} creatures",
       "payoff": "few cards that reward {plural}"
+    },
+    "labels": {
+      "setup": [
+        {
+          "job": "{type} creature",
+          "weight": 1,
+          "types": ["creature"],
+          "typeLine": "^[^/]*—[^/]*\\b{type}\\b"
+        },
+        {
+          "job": "changeling creature",
+          "weight": 1,
+          "types": ["creature"],
+          "keywords": ["Changeling"]
+        },
+        {
+          "job": "makes {type} creature tokens",
+          "weight": 1,
+          "labels": [
+            {
+              "anyLabels": ["token-maker"],
+              "kinds": ["creature"],
+              "tokenSubtypes": ["{type}"],
+              "sides": ["yours"]
+            }
+          ]
+        },
+        {
+          "job": "creature that is every creature type",
+          "weight": 1,
+          "types": ["creature"],
+          "labels": [
+            {
+              "anyLabels": ["creature-type"],
+              "kinds": ["every"],
+              "objects": ["self"]
+            }
+          ]
+        },
+        {
+          "job": "makes a creature every creature type",
+          "weight": 1,
+          "labels": [
+            {
+              "anyLabels": ["creature-type"],
+              "kinds": ["every"],
+              "notObjects": ["self"]
+            }
+          ]
+        }
+      ],
+      "payoff": [
+        {
+          "job": "{type} lord",
+          "weight": 2,
+          "priority": 1,
+          "labels": [
+            {
+              "anyLabels": ["pump", "evasion-grant", "protection", "lifegain"],
+              "scopes": ["all"],
+              "sides": ["yours"],
+              "limits": ["^subtype:(?:[^|]*\\|)*{type}(?:\\|.*)?$"]
+            }
+          ]
+        },
+        {
+          "job": "rewards {plural}",
+          "weight": 1,
+          "priority": 1,
+          "labels": [
+            {
+              "want": {
+                "limits": ["^subtype:(?:[^|]*\\|)*{type}(?:\\|.*)?$"]
+              }
+            },
+            {
+              "anyLabels": [
+                "card-advantage",
+                "card-flow",
+                "tutor",
+                "recursion",
+                "reanimation",
+                "cost-reducer",
+                "ramp",
+                "pump",
+                "evasion-grant",
+                "protection",
+                "lifegain",
+                "counters",
+                "removal",
+                "player-damage"
+              ],
+              "sides": ["yours"],
+              "limits": ["^subtype:(?:[^|]*\\|)*{type}(?:\\|.*)?$"]
+            }
+          ]
+        }
+      ]
     }
   }
 }

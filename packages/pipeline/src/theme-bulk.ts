@@ -5,14 +5,18 @@
 // the pack (Un-sets left out), nonlands plus modal double-faced land cards,
 // read at 60 cards with the theme rules, each card once; and the same for the
 // tribe of every creature type a commander in the pack names, under `tribes`.
-// Rerun after any edit to config/theme-rules.json or a new data pack.
+// A pack with the labeller's reading also gets the same under `read`, read
+// with it (the theme rules' `labels`); pools of read cards use that one.
+// Rerun after any edit to config/theme-rules.json, a new data pack, or a new reading.
 //
 // Usage: npm run theme:bulk      (writes config/theme-bulk.json)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
+  CardIndex,
   canBeCommander,
+  cardIsRead,
   colorClassOf,
   COLOR_CLASSES,
   isLand,
@@ -35,7 +39,7 @@ import {
   type ThemeTally,
 } from '@bulk-brew/core';
 import { PACK_FILE } from './build.ts';
-import { loadConfigDir } from './check-config.ts';
+import { loadConfigDir, readingKey } from './check-config.ts';
 import { hash32, ROOT } from './corpus.ts';
 
 const CONFIG_DIR = path.join(ROOT, 'config');
@@ -112,8 +116,32 @@ function tribeSums(
   return new Map(tribes.map((t) => [t.type, t.sum]));
 }
 
-/** The baseline for a pack and the config's theme rules; the version is a hash of the rest. */
+/**
+ * The baseline for a pack and the config's theme rules; the version is a hash
+ * of the rest. The styles and tribes read the cards without the labeller's
+ * reading; when the pack carries one, `read` holds the same read with it.
+ */
 export function computeThemeBulk(pack: DataPack, config: BulkBrewConfig): ThemeBulkConfig {
+  const rules = themeRulesFor(config);
+  // Copies without the reading tied to the records (a symbol key), whether or not it is resolved.
+  const unread = pack.cards.map((c) =>
+    cardIsRead(c) ? (Object.fromEntries(Object.entries(c)) as CardRecord) : c,
+  );
+  const out: ThemeBulkConfig = {
+    version: '',
+    dataVersion: pack.version,
+    rulesVersion: rules.version,
+    ...block({ ...pack, cards: unread }, config),
+  };
+  const reading = readingKey(pack);
+  if (reading && new CardIndex(pack).read) out.read = { reading, ...block(pack, config) };
+  const { version: _, ...rest } = out;
+  out.version = hash32(JSON.stringify(rest)).toString(36);
+  return out;
+}
+
+/** One block of the baseline: every style's and tribe's mean tally per color class. */
+function block(pack: DataPack, config: BulkBrewConfig): Pick<ThemeBulkConfig, 'styles' | 'tribes'> {
   const rules = themeRulesFor(config);
   const styles = [...rules.styles.values()];
   const sums = styles.map(() => new Map<ColorClass, ThemeTally>());
@@ -124,12 +152,7 @@ export function computeThemeBulk(pack: DataPack, config: BulkBrewConfig): ThemeB
     counts.set(k, (counts.get(k) ?? 0) + 1);
     styles.forEach((style, i) => addMatch(sums[i]!, card, style));
   }
-  const out: ThemeBulkConfig = {
-    version: '',
-    dataVersion: pack.version,
-    rulesVersion: rules.version,
-    styles: {},
-  };
+  const out: Pick<ThemeBulkConfig, 'styles' | 'tribes'> = { styles: {} };
   const meanOf = (sum: Map<ColorClass, ThemeTally>, k: ColorClass): ThemeTally => {
     const n = counts.get(k) ?? 0;
     const t = sum.get(k);
@@ -154,8 +177,6 @@ export function computeThemeBulk(pack: DataPack, config: BulkBrewConfig): ThemeB
       out.tribes[type] = per;
     }
   }
-  const { version: _, ...rest } = out;
-  out.version = hash32(JSON.stringify(rest)).toString(36);
   return out;
 }
 
@@ -202,6 +223,11 @@ function main(): number {
     console.log(`  ${id.padEnd(13)}${cells.join('')}`);
   }
   console.log(`\ntribes: ${Object.keys(bulk.tribes ?? {}).length} creature types commanders name`);
+  console.log(
+    bulk.read
+      ? `with the reading (${bulk.read.reading}): ${Object.keys(bulk.read.tribes ?? {}).length} tribes`
+      : 'the pack carries no reading: no baseline over it (run npm run labels:apply first to add one)',
+  );
   return 0;
 }
 

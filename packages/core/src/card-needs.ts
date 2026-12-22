@@ -9,13 +9,22 @@ import type { BulkBrewConfig } from './config.ts';
 import { cardStructure, splitAbility, type AbilityShape } from './labeller/structure.ts';
 import { escapeRe, keywordParts, sentences, splitTop } from './labeller/text.ts';
 import { creatureTypes, isCreature, typalTag } from './matchers.ts';
-import { cardHasRole, cardRoleIds, roleLimitsMv } from './roles.ts';
+import {
+  cardHasRole,
+  cardRoleIds,
+  labelClauseMatches,
+  labelsMeeting,
+  roleLimitsMv,
+  wantClauseMatches,
+} from './roles.ts';
 import { cardHasEffect } from './strength.ts';
 import { familiesMoved, needsOnWants, supplyOnWants, type WantsPairing } from './needs-wants.ts';
+import { cardIsRead, cardLabelsOf, cardWantsOf } from './reading.ts';
 import {
   matchCard,
   ruleMatches,
   ruleText,
+  sideRules,
   themeRulesFor,
   tribeStyle,
   type CompiledRule,
@@ -2135,15 +2144,31 @@ function typesBySlug(config: BulkBrewConfig): Map<string, string> {
 /**
  * The creature types whose Tagger tag (`typal-<type>`) a card carries, among
  * those the vocabulary names (CR 205.3m), in tag order: the tribes its text may
- * reward. A tag for no creature type ("typal-goblin-orc") names nothing.
+ * reward. A tag for no creature type ("typal-goblin-orc") names nothing. On a
+ * pack with the labeller's reading, the types its labels and wants name follow
+ * ("other Elves you control", an Elf token), since the tribe rules read those.
  */
 export function typalTypes(card: CardRecord, config: BulkBrewConfig): string[] {
   const bySlug = typesBySlug(config);
   const out: string[] = [];
   for (const tag of card.tags) {
     const type = tag.startsWith('typal-') ? bySlug.get(tag.slice('typal-'.length)) : undefined;
-    if (type) out.push(type);
+    if (type && !out.includes(type)) out.push(type);
   }
+  if (!cardIsRead(card)) return out;
+  const known = new Set(bySlug.values());
+  const add = (list: readonly string[] | undefined) => {
+    for (const x of list ?? [])
+      for (const t of x.replace(/^subtype:/, '').split('|'))
+        if (known.has(t) && !out.includes(t)) out.push(t);
+  };
+  const subtypeLimits = (limits: readonly string[]) =>
+    limits.filter((l) => l.startsWith('subtype:'));
+  for (const l of cardLabelsOf(card)) {
+    add(subtypeLimits(l.limits));
+    add(l.token?.subtypes);
+  }
+  for (const w of cardWantsOf(card)) if (w.object) add(subtypeLimits(w.object.limits));
   return out;
 }
 
@@ -2269,6 +2294,21 @@ function themeClauses(
   const out: CreditClause[] = [];
   const weight = rule.rule.weight;
   const own = ownRefs(needs);
+  // A rule over the reading: the abilities whose labels or wants met its clauses.
+  if (rule.rule.labels) {
+    const abilities = new Set<number>();
+    for (const clause of rule.rule.labels) {
+      if (!labelClauseMatches(card, clause)) continue;
+      if (clause.anyLabels) for (const l of labelsMeeting(card, clause)) abilities.add(l.ability);
+      const want = clause.want;
+      if (want)
+        for (const w of cardWantsOf(card)) if (wantClauseMatches(w, want)) abilities.add(w.ability);
+    }
+    for (const i of [...abilities].sort((a, b) => a - b))
+      for (const cl of needs.abilities[i]?.clauses ?? [])
+        out.push({ ability: i, ...creditOf(cl, own.get(cl)!, false), weight });
+    return out.length ? dedupe(out) : [{ ...bodyCredit(), weight }];
+  }
   if (rule.text) {
     const text = ruleText(card);
     const re = new RegExp(rule.text.source, 'gim');
@@ -2322,7 +2362,9 @@ export function themeAbilities(
   const text = ruleText(card);
   const out = new Set<number>();
   let body = false;
-  for (const r of [...s.setup, ...s.payoff]) {
+  const rulesOf = (side: 'setup' | 'payoff') =>
+    sideRules(card, s, side, size as ThemeSize, text).rules;
+  for (const r of [...rulesOf('setup'), ...rulesOf('payoff')]) {
     if (r.rule.weight <= 0 || !ruleMatches(card, r, text, size as ThemeSize)) continue;
     const clauses = themeClauses(card, needs, r, c);
     if (clauses.length === 0) body = true;
@@ -2413,7 +2455,8 @@ function readCredit(
   const theme = THEME_CREDIT.exec(credit);
   if (theme) {
     const style = themeStyleOf(config, theme[1]!);
-    const rules = style ? (theme[2] === 'setup' ? style.setup : style.payoff) : [];
+    const side = theme[2] as 'setup' | 'payoff';
+    const rules = style ? sideRules(card, style, side, (size ?? 60) as ThemeSize).rules : [];
     const list: CreditClause[] = [];
     for (const r of rules) {
       if (r.rule.weight <= 0) continue;

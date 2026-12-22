@@ -15,6 +15,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
 | Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
+| Moving a theme job from tags to labels        | `npm run themes:compare`, then eval and panel   | whether a style's setup or payoff reads labels  |
 
 ## Principles
 
@@ -338,7 +339,18 @@ npm run needs:compare -- --packets --items need-death,supply-discard --seed <new
 
 The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The need packets state the rule of what a need is (`docs/builder.md`, "What a need is"): ordinary play (creatures dying, a draw each turn, a land, casting creature spells, attacking) is no need unless the card asks for more of it, and a lord's own copy does not supply its kind. Two readings that name resources a deck counts alike ("cast:tribe:Elf" and "tribe:Elf") agree. The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
 
-`roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
+## themes:compare
+
+```sh
+npm run themes:compare -- --packets   # blind packets in data/review/themes/packets/, key beside them
+npm run themes:compare -- --collect   # the judges' answers into eval/themes-on-labels.json
+npm run themes:compare                # counts and verdicts into eval/themes-on-labels.md
+npm run themes:compare -- --packets --jobs tokens-payoff,spells-setup --seed <new seed>   # judge jobs again on a fresh sample
+```
+
+The same method as `roles:compare`, for the theme jobs in `config/theme-rules.json`: each style's setup and payoff side (`<style>-<side>`, the tribe template as `tribes`) with rules over the reading (its own `labels`, or a `themeCandidate` in the verdict file) against its tag and text rules, over the read cards of the labelled pack outside the Un-sets, at 60 or at 100 cards, each form with its own exclude rules. A tribe card is on a side when it is for any creature type it names. The judge reads the job's purpose (`PURPOSES` in `themes-compare.ts`, from `docs/builder.md` "Per style") and answers whether the card does it; the same two-to-one rule on both groups decides. A failing side gets its rules fixed by principle and a fresh seed, at most two rounds, or keeps its tag and text rules, with its candidate and the reason in the verdict file. Theme jobs reach the builder and the bulk baseline, so then run `npm run theme:bulk`, `npm run eval` on the labelled and the unlabelled pack, and the blind panel with themed and tribe requests.
+
+`roles:compare`, `display-tags:compare`, `strength:compare`, `needs:compare`, and `themes:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
 ## Card and deck diagnostics
 

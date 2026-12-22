@@ -57,6 +57,30 @@ export function themeBulkPinProblem(config: BulkBrewConfig, pinned: string): str
   if (built === undefined || built === pinned) return undefined;
   return `config/${THEME_BULK_FILE} was built from data pack ${built}, but data/manifest.json pins ${pinned}; run npm run data:pull, then npm run theme:bulk`;
 }
+
+/** The pack's reading versions as the bulk baseline records them ("f1.g8.l5.w3"). */
+export function readingKey(pack: Pick<DataPack, 'reading'>): string | undefined {
+  const r = pack.reading;
+  return r ? `f${r.form}.g${r.grammar}.l${r.labels}.w${r.wants}` : undefined;
+}
+
+/**
+ * Why the bulk baseline over the reading does not fit a pack of the pinned
+ * version, or undefined when it does. A pack without the reading reads the
+ * baseline without it, so it needs none.
+ */
+export function themeBulkReadingProblem(
+  config: BulkBrewConfig,
+  pack: Pick<DataPack, 'reading'>,
+): string | undefined {
+  const key = readingKey(pack);
+  const built = config.themeBulk?.read?.reading;
+  if (!key || !config.themeBulk || built === key) return undefined;
+  return built
+    ? `config/${THEME_BULK_FILE} was read with the reading ${built}, but data/packs/cards.json carries ${key}; run npm run theme:bulk`
+    : `config/${THEME_BULK_FILE} has no baseline over the reading data/packs/cards.json carries (${key}); run npm run theme:bulk`;
+}
+
 const COLORS: (Color | 'C')[] = ['W', 'U', 'B', 'R', 'G', 'C'];
 
 export function loadConfigDir(dir: string): BulkBrewConfig {
@@ -129,6 +153,18 @@ export function roleLabelProblems(
       where: `card-needs.wants.supply[${i}]`,
       labels: s.labels,
     })),
+    // Each theme job's rules over the reading, the tribe template's included.
+    ...[
+      ...Object.entries(config.themeRules.styles),
+      ...(config.themeRules.tribes ? [['tribes', config.themeRules.tribes] as const] : []),
+    ].flatMap(([id, style]) =>
+      (['setup', 'payoff', 'exclude'] as const).flatMap((side) =>
+        (style.labels?.[side] ?? []).map((r, i) => ({
+          where: `theme-rules.${id}.labels.${side}[${i}]`,
+          labels: r.labels,
+        })),
+      ),
+    ),
   ];
   for (const o of owners)
     o.labels?.forEach((c, i) => {
@@ -137,6 +173,8 @@ export function roleLabelProblems(
       if (c.sameAbility) check(`${w}.sameAbility`, c.sameAbility);
       if (c.notSameAbility) check(`${w}.notSameAbility`, c.notSameAbility);
       if (c.notSameCard) check(`${w}.notSameCard`, c.notSameCard);
+      if (c.abilityWant) check(`${w}.abilityWant`, { want: c.abilityWant });
+      if (c.notAbilityWant) check(`${w}.notAbilityWant`, { want: c.notAbilityWant });
     });
   config.cardNeeds.wants?.pairs.forEach((p, i) =>
     check(`card-needs.wants.pairs[${i}]`, { want: p.want }),
@@ -208,6 +246,18 @@ function main(): number {
     console.log(
       `data/packs holds pack ${pack.version}, not the pinned ${pinned}; the checks below read ${pack.version}`,
     );
+  // A new pack in the weekly refresh gets its baseline after it is pinned.
+  const readingProblem =
+    pack.version === pinned ? themeBulkReadingProblem(config, pack) : undefined;
+  if (readingProblem) {
+    console.error(readingProblem);
+    return 1;
+  }
+  console.log(
+    pack.reading
+      ? `the bulk baseline over the reading matches the pack's reading ${readingKey(pack)}`
+      : 'the pack carries no reading: decks read the bulk baseline without it',
+  );
   const mono = pack.cards.filter((c) => c.identity.length <= 1 && !c.unset);
 
   const universe = new Set<string>();

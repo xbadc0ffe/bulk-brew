@@ -123,6 +123,12 @@ export interface LabelClause extends Omit<
   notLimits?: string[];
   /** Its ability's cost has none of these parts (reading.ts COST_CODES: "discard-self", "life"). */
   notCost?: string[];
+  /** Its ability's cost has one of these parts; a label with no cost fails. */
+  costs?: string[];
+  /** It makes a token of one of these card types ("artifact"); a label with no token fails. */
+  tokenTypes?: string[];
+  /** It makes a token with one of these subtypes ("Treasure", "Elf"); a label with no token fails. */
+  tokenSubtypes?: string[];
   /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
   durations?: string[];
   /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
@@ -135,6 +141,8 @@ export interface LabelClause extends Omit<
   minSpent?: number;
   /** Its amount varies with a count, a stat, or the text (true: "a token for each creature") or not. */
   varies?: boolean;
+  /** Its amount is the X a player chooses ("X damage", true) or not (false). */
+  amountX?: boolean;
   /** It needs none of these of your own to work ("combat"). */
   notNeeds?: string[];
   /** It has (true) or lacks (false) a condition; a keyword the card gives itself under a condition lends its labels that condition. */
@@ -151,6 +159,10 @@ export interface LabelClause extends Omit<
   notSameCard?: LabelClause;
   /** One want of the card meets every field of this (docs/guides/wants.md): what the card rewards. */
   want?: WantClause;
+  /** A want of the label's own ability meets this: what that ability is fed by. */
+  abilityWant?: WantClause;
+  /** No want of the label's own ability meets this. */
+  notAbilityWant?: WantClause;
 }
 
 /**
@@ -193,6 +205,8 @@ export interface WantClause {
   self?: boolean;
   /** Also a want of the opponents (default: it does not count). */
   opponents?: boolean;
+  /** Its threshold is a most ("5 or less life", true) or not (false). */
+  atMost?: boolean;
 }
 
 export interface RoleDef {
@@ -966,10 +980,16 @@ const LABEL_LIST_KEYS = [
   'limits',
   'notLimits',
   'notCost',
+  'costs',
+  'tokenTypes',
+  'tokenSubtypes',
   'durations',
   'notNeeds',
   'notKeywords',
 ] as const;
+
+/** The label clause fields that hold a want of the label's own ability. */
+const ABILITY_WANT_KEYS = ['abilityWant', 'notAbilityWant'] as const;
 
 /** The label clause fields that hold a clause over the card's other labels. */
 const BESIDE_KEYS = ['sameAbility', 'notSameAbility', 'notSameCard'] as const;
@@ -979,6 +999,7 @@ const LABEL_OTHER_KEYS = [
   'repeatable',
   'condition',
   'varies',
+  'amountX',
   'maxCostMana',
   'minAmount',
   'maxAmount',
@@ -1010,7 +1031,7 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
         problems.push(`${w}.${k}: bad regular expression "${re}"`);
       }
     }
-  for (const k of ['repeatable', 'condition', 'varies'] as const)
+  for (const k of ['repeatable', 'condition', 'varies', 'amountX'] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
   for (const k of ['maxCostMana', 'minAmount', 'maxAmount', 'minSpent'] as const)
@@ -1054,7 +1075,7 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
   for (const k of Object.keys(want))
     if (
       !(WANT_LIST_KEYS as readonly string[]).includes(k) &&
-      !['self', 'opponents', 'maxThreshold'].includes(k)
+      !['self', 'opponents', 'maxThreshold', 'atMost'].includes(k)
     )
       problems.push(`${w}: unknown key "${k}"`);
   if (
@@ -1081,7 +1102,7 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
         problems.push(`${w}.${k}: bad regular expression "${re}"`);
       }
     }
-  for (const k of ['self', 'opponents'] as const)
+  for (const k of ['self', 'opponents', 'atMost'] as const)
     if (want[k] !== undefined && typeof want[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
   // Without one of these the clause would take any want at all.
@@ -1133,6 +1154,7 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
         (LABEL_LIST_KEYS as readonly string[]).includes(k) ||
         (LABEL_OTHER_KEYS as readonly string[]).includes(k) ||
         (BESIDE_KEYS as readonly string[]).includes(k) ||
+        (ABILITY_WANT_KEYS as readonly string[]).includes(k) ||
         k === 'want'
       )
         continue;
@@ -1143,7 +1165,7 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
     const labelled = c.anyLabels !== undefined;
     if (!labelled && LABEL_LIST_KEYS.some((k) => c[k] !== undefined))
       problems.push(`${w}: label fields need "anyLabels"`);
-    for (const k of [...LABEL_OTHER_KEYS, ...BESIDE_KEYS] as const)
+    for (const k of [...LABEL_OTHER_KEYS, ...BESIDE_KEYS, ...ABILITY_WANT_KEYS] as const)
       if (!labelled && c[k] !== undefined) problems.push(`${w}: "${k}" needs "anyLabels"`);
     // A label or a want is a positive condition, so exclusions alone are fine beside one.
     const positive = labelled || c.want !== undefined;
@@ -1158,6 +1180,8 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
     } else if (!positive) problems.push(`${w}: empty clause would match every card`);
     checkLabelFields(w, c, problems);
     if (c.want !== undefined) checkWantClause(`${w}.want`, c.want, problems);
+    for (const k of ABILITY_WANT_KEYS)
+      if (c[k] !== undefined) checkWantClause(`${w}.${k}`, c[k], problems);
     for (const k of BESIDE_KEYS) {
       const s = c[k];
       if (s === undefined) continue;
@@ -1800,7 +1824,7 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     effectLabels.add(e.label);
   }
 
-  problems.push(...checkThemeRules(c.themeRules).map((p) => `themeRules: ${p}`));
+  problems.push(...checkThemeRules(c.themeRules, checkLabelMatcher).map((p) => `themeRules: ${p}`));
   const themed = c.archetypes.archetypes.filter((a) => a.kind === 'synergy').map((a) => a.id);
   const ruled =
     c.themeRules.styles && typeof c.themeRules.styles === 'object'
