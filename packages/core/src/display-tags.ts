@@ -1,12 +1,18 @@
-// Short, plain tags for showing and filtering cards ("Removal", "Draw",
-// "+1/+1"). Judgment lives in config/display-tags.json; this file only
-// evaluates it. Display tags never affect a build.
+// Short, plain tags for showing and filtering cards ("Removal", "Card
+// advantage", "+1/+1"). Judgment lives in config/display-tags.json; this file
+// only evaluates it. Display tags never affect a build.
 
-import { checkMatcher, type BulkBrewConfig, type Matcher } from './config.ts';
+import {
+  checkLabelMatcher,
+  checkMatcher,
+  type BulkBrewConfig,
+  type LabelClause,
+  type Matcher,
+} from './config.ts';
 import type { CardFacts } from './candidates.ts';
 import { themeCredit } from './card-needs.ts';
 import { cardThemeSides } from './deck-themes.ts';
-import { cardMatches } from './matchers.ts';
+import { cardMeets } from './roles.ts';
 import type { CardRecord, DeckSize } from './types.ts';
 
 export interface DisplayTagDef {
@@ -16,10 +22,18 @@ export interface DisplayTagDef {
   description: string;
   /** Config role ids that count for this tag. */
   roles?: string[];
+  /**
+   * Config role ids that do not give the tag but, in a deck view, take it
+   * away from a card that holds one and earns none there. For a tag defined
+   * more narrowly than its role, so the role cannot widen it.
+   */
+  earnRoles?: string[];
   /** Archetype ids whose setup or payoff jobs (theme rules) count for this tag. */
   styles?: string[];
-  /** Tagger slugs, keywords, or types that count for this tag. */
+  /** Tagger slugs, keywords, or types that count for this tag: a pack without the reading, and the fallback. */
   match?: Matcher;
+  /** Label clauses that count for this tag where the pack carries the reading (roles.ts `cardMeets`). */
+  labels?: LabelClause[];
 }
 
 export interface DisplayTagsConfig {
@@ -28,11 +42,14 @@ export interface DisplayTagsConfig {
 }
 
 /**
- * Display tags that apply to a card, in config order. A style counts through
- * the theme rules' setup or payoff job at the deck's size (60 outside a
- * deck). In a deck view (`deck`), a tag the card has through a role or a
- * style shows only when it earns one of them there; one it has through its
- * Scryfall tags alone still shows, as there is no credit to check.
+ * Display tags that apply to a card, in config order. A role or style counts
+ * first: a style through the theme rules' setup or payoff job at the deck's
+ * size (60 outside a deck). Otherwise the tag's own definition decides, read
+ * like a role's: its label clauses where the pack carries the reading, and
+ * its tag matcher on a pack without it or for a card not read whole. In a
+ * deck view (`deck`), a tag the card has through a role or a style shows only
+ * when it earns one of them there; one it has through its own definition
+ * shows unless the card holds an `earnRoles` role and earns none there.
  */
 export function displayTagsFor(
   card: CardRecord,
@@ -49,7 +66,9 @@ export function displayTagsFor(
       ...sides.filter((s) => t.styles?.includes(s.style)).map((s) => themeCredit(s.style, s.as)),
     ];
     if (credits.length > 0) return !earned || credits.some(earned);
-    return t.match ? cardMatches(card, t.match) : false;
+    if (!t.match || !cardMeets(card, t.match, t.labels)) return false;
+    const held = t.earnRoles?.filter((r) => facts.roles.includes(r)) ?? [];
+    return !earned || held.length === 0 || held.some(earned);
   });
 }
 
@@ -81,11 +100,19 @@ export function validateDisplayTags(tags: DisplayTagsConfig, config: BulkBrewCon
     labels.add(t.label);
     if (!t.roles?.length && !t.styles?.length && !t.match?.length)
       problems.push(`display tag ${t.id}: needs roles, styles, or match`);
-    for (const r of t.roles ?? [])
+    for (const r of [...(t.roles ?? []), ...(t.earnRoles ?? [])])
       if (!roles.has(r)) problems.push(`display tag ${t.id}: unknown role ${r}`);
+    if (t.earnRoles?.length && !t.match?.length)
+      problems.push(`display tag ${t.id}: earnRoles need a match to check`);
     for (const s of t.styles ?? [])
       if (!styles.has(s)) problems.push(`display tag ${t.id}: unknown style ${s}`);
     if (t.match !== undefined) checkMatcher(`display tag ${t.id}: match`, t.match, problems);
+    if (t.labels !== undefined) {
+      checkLabelMatcher(`display tag ${t.id}: labels`, t.labels, problems);
+      // Labels replace the tag matcher only where the pack carries the reading; elsewhere the matcher decides.
+      if (!t.match?.length)
+        problems.push(`display tag ${t.id}: labels need a match to fall back on`);
+    }
   }
   return problems;
 }

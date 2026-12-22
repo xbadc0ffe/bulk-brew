@@ -19,7 +19,7 @@ Versioned data files that hold every judgment call the builder makes. Logic live
 | `labeller.json`          | The labeller's grammar for card effects: the closed verb list with a meaning for each, vocabulary, riders, notes, and effect templates. Read by the pipeline only.                                                                                                                    |
 | `labels.json`            | The labeller's label rules: each label with a one-line definition, the effect records that give it, and the Scryfall tags it is compared with. Read by the pipeline only.                                                                                                             |
 | `tag-overlay.json`       | Local tag fixes and gap-fills applied on top of Scryfall Tagger tags at pipeline time.                                                                                                                                                                                                |
-| `display-tags.json`      | Short tags shown on cards and offered as filters ("Removal", "Draw", "+1/+1"), from roles, theme rule jobs, and tags.                                                                                                                                                                 |
+| `display-tags.json`      | Short tags shown on cards and offered as filters ("Removal", "Card advantage", "+1/+1"), from roles, theme rule jobs, labels, and tags ("Display tags" below).                                                                                                                        |
 | `learned/plans.json`     | Learned from real decks: each style's profile per size (theme cards, roles, curve, types) and theme shares in bulk.                                                                                                                                                                   |
 | `learned/tags.json`      | Learned from real decks: tags each style's decks play more than real decks in general, and tag pairs.                                                                                                                                                                                 |
 
@@ -223,6 +223,18 @@ Card advantage's, removal's, and cheap interaction's (at 100) `labels` numbers a
 An override replaces the template's entry for its role whole, so it must give `labels` exactly where the template entry does, and tag numbers exactly where it does; validation checks both, and that `min` is at most `target`.
 
 Any edit bumps the file's `version`. `npm run roles:compare` prints, per role with `labels`, the cards that have it by tags only, by labels only, and by both, and writes `eval/roles-on-labels.md` from the blind verdicts in `eval/roles-on-labels.json` (`docs/evaluation.md`).
+
+## Display tags
+
+Each tag in `display-tags.json` has `id`, `label` (one or two words, shown in a bubble), `description` (shown on hover and in the card detail), and at least one of `roles`, `styles`, and `match`. It may also have `labels` and `earnRoles`. `displayTagsFor` in `packages/core/src/display-tags.ts` decides which tags a card shows:
+
+- `roles` and `styles` come first: a card with one of the roles, or with a setup or payoff job of one of the styles in the theme rules (at the deck's size in a deck view, else 60), has the tag. In a deck view that tag shows only when the card earns one of them there (`packages/core/src/deck-credits.ts`).
+- Otherwise `match` and `labels` decide, read as a role's `match` and `labels` are (`cardMeets` in `packages/core/src/roles.ts`, "Roles" above): the label clauses where the pack carries the reading, `match` on a pack without it, and `match` as well for a card the labeller did not read whole. A label clause takes the fields in the table above. `labels` needs a `match` to fall back on.
+- `earnRoles` names roles that never give the tag but, in a deck view, take it away from a card that holds one of them and earns none there. Card advantage and Card flow have it. They are narrower than their roles on tags (the card advantage role's tags still count cantrips and looting), so a role cannot give them; but a card whose draw the deck cannot pay for still loses the tag in that deck, as it did when the tag came from the role.
+
+Removal, Card advantage, Evasion, Control, Pump, Protection, and Lifegain read labels. Burn, Card flow, Ramp, Tokens, +1/+1, Sacrifice, Graveyard, Mill, Tutor, and Blink stay on `match`; the reason for each, and its judged clauses as `candidate`, are in `eval/display-tags-on-labels.json`. Finisher, -1/-1, Artifacts, Auras, and Spells have no clauses. `npm run display-tags:compare` writes `eval/display-tags-on-labels.md` from the blind verdicts (`docs/evaluation.md`), and `npm run config:check` checks the clauses' label ids and kinds against `labels.json`.
+
+Display tags are display only: the builder never reads them, and the file is not part of the config version a deck records. Any edit still bumps its `version`, a whole number. Tag ids are not stored anywhere (filters live only while the app is open), so a tag can be renamed or split.
 
 ## Wants
 

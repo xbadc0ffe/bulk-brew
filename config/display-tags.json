@@ -1,11 +1,85 @@
 {
-  "version": "3",
+  "version": "4",
   "tags": [
     {
       "id": "removal",
       "label": "Removal",
       "description": "Destroys, exiles, or otherwise answers an opposing creature or permanent.",
       "roles": ["removal", "sweeper"],
+      "labels": [
+        {
+          "anyLabels": ["removal", "sweeper"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "any", "artifact", "enchantment", "planeswalker"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^token$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^named:",
+            "^same-name$",
+            "^attached-to$"
+          ],
+          "notKinds": ["burn", "shrink"]
+        },
+        {
+          "anyLabels": ["removal", "sweeper"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "any", "artifact", "enchantment", "planeswalker"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^token$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^named:",
+            "^same-name$",
+            "^attached-to$"
+          ],
+          "kinds": ["burn", "shrink"],
+          "minAmount": 2
+        },
+        {
+          "anyLabels": ["removal", "sweeper"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "any", "artifact", "enchantment", "planeswalker"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^token$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^named:",
+            "^same-name$",
+            "^attached-to$"
+          ],
+          "kinds": ["burn", "shrink"],
+          "repeatable": true,
+          "speeds": ["instant", "sorcery"]
+        },
+        {
+          "anyLabels": ["fight"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "any", "self"]
+        },
+        {
+          "anyLabels": ["edict"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "artifact", "enchantment", "planeswalker"]
+        },
+        {
+          "anyLabels": ["steal"],
+          "sides": ["opponents"],
+          "kinds": ["while", "lasting"],
+          "condition": false,
+          "objects": ["creature", "permanent", "artifact", "enchantment", "planeswalker"]
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["attack-block", "freeze"],
+          "condition": false,
+          "objects": ["creature", "permanent", "artifact", "planeswalker"]
+        }
+      ],
       "match": [
         {
           "anyTags": [
@@ -22,28 +96,133 @@
       "id": "burn",
       "label": "Burn",
       "description": "Deals direct damage to creatures or players.",
-      "match": [{ "anyTags": ["burn-creature", "burn-player", "burn-any"] }]
+      "match": [
+        {
+          "anyTags": ["burn-creature", "burn-player", "burn-any"]
+        }
+      ]
     },
     {
-      "id": "draw",
-      "label": "Draw",
-      "description": "Draws extra cards or digs for them.",
-      "roles": ["cardAdvantage"],
-      "match": [{ "anyTags": ["draw", "loot"] }]
+      "id": "cardAdvantage",
+      "label": "Card advantage",
+      "description": "Gains you cards: draws two or more, keeps drawing, or gets back a card you choose.",
+      "earnRoles": ["cardAdvantage"],
+      "labels": [
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["draw", "impulse"],
+          "notCost": ["discard-self"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["regrowth", "search"],
+          "objects": [
+            "creature",
+            "artifact",
+            "enchantment",
+            "instant",
+            "sorcery",
+            "planeswalker",
+            "battle",
+            "card",
+            "card-in-library",
+            "card-in-graveyard"
+          ],
+          "notLimits": ["^among$"],
+          "notCost": ["discard-self"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["look", "regrowth", "search"],
+          "repeatable": true,
+          "notCost": ["discard-self"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": [
+            "draw",
+            "pure-draw",
+            "burst-draw",
+            "draw-engine",
+            "impulsive-draw",
+            "repeatable-card-advantage"
+          ],
+          "excludeTags": [
+            "cantrip",
+            "delayed-cantrip",
+            "loot",
+            "loot-to-library",
+            "loot-to-exile",
+            "rummage",
+            "rummage-to-library"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cardFlow",
+      "label": "Card flow",
+      "description": "Replaces itself or swaps cards: draws one card, or draws and discards.",
+      "earnRoles": ["cardFlow"],
+      "match": [
+        {
+          "anyTags": [
+            "cantrip",
+            "delayed-cantrip",
+            "loot",
+            "loot-to-library",
+            "loot-to-exile",
+            "rummage",
+            "rummage-to-library"
+          ]
+        }
+      ]
     },
     {
       "id": "ramp",
       "label": "Ramp",
       "description": "Makes extra mana or fetches lands.",
       "roles": ["ramp"],
-      "match": [{ "anyTags": ["ramp", "mana-dork", "mana-rock", "land-ramp"] }]
+      "match": [
+        {
+          "anyTags": ["ramp", "mana-dork", "mana-rock", "land-ramp"]
+        }
+      ]
     },
     {
       "id": "evasion",
       "label": "Evasion",
       "description": "Hard to block, or makes other creatures hard to block.",
       "roles": ["evasiveThreat"],
-      "match": [{ "anyTags": ["evasion", "gives-evasion"] }]
+      "labels": [
+        {
+          "anyLabels": ["evasion-grant"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyKeywords": [
+            "Landwalk",
+            "Plainswalk",
+            "Islandwalk",
+            "Swampwalk",
+            "Mountainwalk",
+            "Forestwalk",
+            "Desertwalk",
+            "Legendary landwalk",
+            "Nonbasic landwalk"
+          ],
+          "types": ["creature"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": ["evasion", "gives-evasion"]
+        }
+      ]
     },
     {
       "id": "finisher",
@@ -55,26 +234,85 @@
       "id": "control",
       "label": "Control",
       "description": "Counters, taps, freezes, bounces, or strips the opponent's hand.",
-      "match": [{ "anyTags": ["counterspell", "tapper", "freeze", "bounce", "hand-disruption"] }]
+      "labels": [
+        {
+          "anyLabels": ["counterspell", "discard"],
+          "sides": ["opponents", "both"]
+        },
+        {
+          "anyLabels": ["tempo"],
+          "kinds": ["bounce", "tuck-top", "tap", "freeze"],
+          "sides": ["opponents", "both"]
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "kinds": ["freeze"],
+          "sides": ["opponents"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": ["counterspell", "tapper", "freeze", "bounce", "hand-disruption"]
+        }
+      ]
     },
     {
       "id": "pump",
       "label": "Pump",
       "description": "Makes creatures bigger for a turn or for good.",
-      "match": [{ "anyTags": ["combat-trick", "anthem", "keyword-anthem"] }]
+      "labels": [
+        {
+          "anyLabels": ["pump"],
+          "kinds": ["stats", "keyword"],
+          "sides": ["yours", "both"],
+          "objects": ["creature", "permanent", "any"],
+          "notKeywords": ["haste"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": ["combat-trick", "anthem", "keyword-anthem"]
+        }
+      ]
     },
     {
       "id": "protection",
       "label": "Protection",
       "description": "Keeps creatures or other permanents safe.",
-      "match": [{ "anyTags": ["protects-creature", "protects-all", "gives-indestructible"] }]
+      "labels": [
+        {
+          "anyLabels": ["protection"],
+          "sides": ["yours", "both"],
+          "objects": [
+            "creature",
+            "permanent",
+            "any",
+            "artifact",
+            "enchantment",
+            "planeswalker",
+            "land"
+          ]
+        },
+        {
+          "anyKeywords": ["Umbra armor"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": ["protects-creature", "protects-all", "gives-indestructible"]
+        }
+      ]
     },
     {
       "id": "tokens",
       "label": "Tokens",
       "description": "Makes tokens or rewards having them.",
       "styles": ["tokens"],
-      "match": [{ "anyTags": ["repeatable-token-generator", "repeatable-creature-tokens"] }]
+      "match": [
+        {
+          "anyTags": ["repeatable-token-generator", "repeatable-creature-tokens"]
+        }
+      ]
     },
     {
       "id": "plusCounters",
@@ -82,53 +320,90 @@
       "description": "Puts +1/+1 counters on creatures or rewards them.",
       "styles": ["counters"],
       "match": [
-        { "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters", "p1-p1-counters-matter"] }
+        {
+          "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters", "p1-p1-counters-matter"]
+        }
       ]
     },
     {
       "id": "minusCounters",
       "label": "-1/-1",
       "description": "Puts -1/-1 counters on creatures or rewards them.",
-      "match": [{ "anyTags": ["gives-m1-m1-counters", "m1-m1-counters-matter"] }]
+      "match": [
+        {
+          "anyTags": ["gives-m1-m1-counters", "m1-m1-counters-matter"]
+        }
+      ]
     },
     {
       "id": "lifegain",
       "label": "Lifegain",
       "description": "Gains life or rewards gaining it.",
       "styles": ["lifegain"],
-      "match": [{ "anyTags": ["lifegain"] }]
+      "labels": [
+        {
+          "anyLabels": ["lifegain"],
+          "sides": ["yours", "both"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": ["lifegain"]
+        }
+      ]
     },
     {
       "id": "sacrifice",
       "label": "Sacrifice",
       "description": "Sacrifices your own permanents for value, or pays off when they die.",
       "styles": ["aristocrats"],
-      "match": [{ "anyTags": ["sacrifice-outlet"] }]
+      "match": [
+        {
+          "anyTags": ["sacrifice-outlet"]
+        }
+      ]
     },
     {
       "id": "graveyard",
       "label": "Graveyard",
       "description": "Brings cards back or uses what is in the graveyard.",
       "styles": ["graveyard"],
-      "match": [{ "anyTags": ["recursion", "reanimate", "cards-in-graveyard-matter"] }]
+      "match": [
+        {
+          "anyTags": ["recursion", "reanimate", "cards-in-graveyard-matter"]
+        }
+      ]
     },
     {
       "id": "mill",
       "label": "Mill",
       "description": "Puts cards from the opponent's library into the graveyard.",
-      "match": [{ "anyTags": ["mill-opponent"] }]
+      "match": [
+        {
+          "anyTags": ["mill-opponent"]
+        }
+      ]
     },
     {
       "id": "tutor",
       "label": "Tutor",
       "description": "Searches the library for a specific card.",
-      "match": [{ "anyTags": ["tutor"], "excludeTags": ["tutor-land"] }]
+      "match": [
+        {
+          "anyTags": ["tutor"],
+          "excludeTags": ["tutor-land"]
+        }
+      ]
     },
     {
       "id": "blink",
       "label": "Blink",
       "description": "Exiles a permanent and returns it to replay its enter effect.",
-      "match": [{ "anyTags": ["flicker"] }]
+      "match": [
+        {
+          "anyTags": ["flicker"]
+        }
+      ]
     },
     {
       "id": "artifacts",

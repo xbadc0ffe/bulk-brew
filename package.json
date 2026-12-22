@@ -48,6 +48,7 @@
     "labels:diff": "node packages/pipeline/src/labels-diff.ts",
     "labels:apply": "node packages/pipeline/src/labels-apply.ts",
     "roles:compare": "node packages/pipeline/src/roles-compare.ts",
+    "display-tags:compare": "node packages/pipeline/src/display-tags-compare.ts",
     "fixtures": "node packages/pipeline/src/fixtures.ts",
     "sources:fit": "node packages/pipeline/src/sources-fit.ts",
     "rules:fetch": "node scripts/fetch-comp-rules.mjs",
