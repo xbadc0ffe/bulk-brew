@@ -90,8 +90,11 @@ export interface EffectTemplate {
   set?: TemplateSet;
   /** Only after "and" or a comma, sharing the clause before's subject ("and 2 damage to ..."). */
   continuation?: boolean;
-  /** More records the same words make ("connive" is a draw and a discard). */
-  also?: { verb: string; set?: TemplateSet }[];
+  /**
+   * More records the same words make ("connive" is a draw and a discard). `object: "object2"`
+   * gives one the {object2} capture as its object ("sacrifice a land or discard a card").
+   */
+  also?: { verb: string; set?: TemplateSet; object?: 'object2' }[];
   note?: string;
 }
 
@@ -129,6 +132,11 @@ export interface RefineRule {
   /** Regular expressions every named field must match (a list field: every item). */
   when: Record<string, string>;
   then: string;
+  /**
+   * A record whose list field only partly matches is split as it is read: the matching items
+   * become a record of their own, which this rule then refines ("haste and shroud").
+   */
+  split?: boolean;
   note?: string;
 }
 
@@ -146,6 +154,40 @@ export interface LabellerConfig {
   events: EventTemplate[];
   templates: EffectTemplate[];
   refine: RefineRule[];
+  keywordAbilities: KeywordAbilityEntry[];
+  tokenAbilities: TokenAbilityEntry[];
+}
+
+/** A predefined token ("Treasure", "Food") and the ability its reminder text gives it. */
+export interface TokenAbilityEntry {
+  /** The token's name as printed, which is also its subtype. */
+  token: string;
+  /** The ability, as the reminder text quotes it ("{T}, Sacrifice this token: Add one mana of any color."). */
+  text: string;
+  /** A pack card whose reminder text says it. */
+  source: string;
+}
+
+/**
+ * A keyword on a keyword line and the ability it stands for. Exactly one of `text`, `has`,
+ * and `none` is given.
+ */
+export interface KeywordAbilityEntry {
+  /** The keyword as printed, in lower case ("cycling", "basic landcycling", "ward"). */
+  keyword: string;
+  /** What follows it on the line: nothing, a number ("Bushido 2"), a cost, or words ("from red"). */
+  param: 'none' | 'number' | 'cost' | 'words';
+  /**
+   * The ability it stands for, in the reader's words, or a list for several ("Modular": an
+   * enters replacement and a dies trigger); `{param}` is what follows the keyword.
+   */
+  text?: string | string[];
+  /** A keyword the card simply has (flying, ward {2}): one `has-keyword` record. */
+  has?: true;
+  /** Why it stands for no record: a deck or type rule, or a way to pay this card's own cost. */
+  none?: string;
+  /** A pack card whose reminder text says what the entry encodes. */
+  source: string;
 }
 
 // ---------------------------------------------------------------- compiled
@@ -213,6 +255,9 @@ export const REFINE_FIELDS = [
   'detail',
 ];
 
+/** Refine fields that hold a list, which a `split` rule may divide. */
+export const LIST_FIELDS = new Set(['keywords']);
+
 export interface Grammar {
   cfg: LabellerConfig;
   needs: CardNeedsConfig;
@@ -252,6 +297,10 @@ export interface Grammar {
   numberSrc: string;
   /** Finite forms of the verbs the effect templates begin with ("draw", "draws", "deals"): a clause starts with one. */
   clauseVerbs: Set<string>;
+  /** The keyword table, longest keyword first, so "basic landcycling" wins over "landcycling". */
+  keywordAbilities: KeywordAbilityEntry[];
+  /** The token table, by token name. */
+  tokenAbilities: Map<string, TokenAbilityEntry>;
 }
 
 // ---------------------------------------------------------------- placeholders
@@ -285,6 +334,7 @@ const SET_KEYS = new Set([
   'to',
   'from',
   'tapped',
+  'attacking',
   'duration',
   'who',
   'counter',
@@ -559,8 +609,11 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       if (!['verb', 're', 'subject', 'set', 'continuation', 'also', 'note'].includes(k))
         problems.push(`${at}: unknown key "${k}"`);
     if (!verbs.has(t.verb)) problems.push(`${at}: "${t.verb}" is not a verb in "verbs"`);
-    for (const a of t.also ?? [])
+    for (const a of t.also ?? []) {
       if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);
+      if (a.object !== undefined && (a.object !== 'object2' || !t.re.includes('{object2}')))
+        problems.push(`${at}.also: "object" is "object2", for a template with {object2}`);
+    }
     if (t.subject !== undefined && !['player', 'object', 'source'].includes(t.subject))
       problems.push(`${at}: subject must be player, object, or source`);
     for (const s of [t.set, ...(t.also ?? []).map((a) => a.set)])
@@ -653,6 +706,13 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       return [];
     }
     const when: [string, RegExp][] = [];
+    if (
+      r.split !== undefined &&
+      (typeof r.split !== 'boolean' || Object.keys(r.when).some((k) => !LIST_FIELDS.has(k)))
+    )
+      problems.push(
+        `${at}: "split" is true or false, and tests only list fields (${[...LIST_FIELDS].join(', ')})`,
+      );
     for (const [k, src] of Object.entries(r.when)) {
       if (!REFINE_FIELDS.includes(k)) problems.push(`${at}.when: unknown field "${k}"`);
       try {
@@ -717,10 +777,75 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     typeRe,
     numberSrc,
     clauseVerbs: clauseVerbs(cfg.templates ?? []),
+    keywordAbilities: [...cfg.keywordAbilities].sort((a, b) => b.keyword.length - a.keyword.length),
+    tokenAbilities: new Map(cfg.tokenAbilities.map((t) => [t.token, t])),
   };
 }
 
 // ---------------------------------------------------------------- entry
+
+const KEYWORD_PARAMS = new Set(['none', 'number', 'cost', 'words']);
+
+function checkKeywordAbilities(list: unknown, verbs: Record<string, string> | undefined): string[] {
+  if (!Array.isArray(list)) return ['"keywordAbilities" must be a list'];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  if (!verbs?.['has-keyword']) problems.push('keywordAbilities: needs the verb "has-keyword"');
+  for (const [i, k] of list.entries()) {
+    const at = `keywordAbilities[${i}]`;
+    if (!isObject(k) || typeof k.keyword !== 'string' || !/^[a-z][a-z' !-]*$/.test(k.keyword)) {
+      problems.push(`${at}: "keyword" must be the keyword in lower case`);
+      continue;
+    }
+    if (seen.has(k.keyword)) problems.push(`${at}: "${k.keyword}" is listed twice`);
+    seen.add(k.keyword);
+    if (typeof k.param !== 'string' || !KEYWORD_PARAMS.has(k.param))
+      problems.push(`${at}: "param" must be none, number, cost, or words`);
+    const ways = [k.text !== undefined, k.has !== undefined, k.none !== undefined];
+    if (ways.filter(Boolean).length !== 1)
+      problems.push(`${at}: give exactly one of "text", "has", and "none"`);
+    const texts: unknown[] = Array.isArray(k.text) ? k.text : k.text !== undefined ? [k.text] : [];
+    if (
+      k.text !== undefined &&
+      (!texts.length || texts.some((t) => typeof t !== 'string' || t.length < 8))
+    )
+      problems.push(`${at}: "text" must be the ability's words, or a list of abilities`);
+    if (k.param === 'none' && texts.some((t) => typeof t === 'string' && t.includes('{param}')))
+      problems.push(`${at}: "{param}" needs a "param"`);
+    if (k.has !== undefined && k.has !== true) problems.push(`${at}: "has" must be true`);
+    if (k.none !== undefined && (typeof k.none !== 'string' || k.none.length < 8))
+      problems.push(`${at}: "none" says in a line why it stands for no record`);
+    if (typeof k.source !== 'string' || !k.source)
+      problems.push(`${at}: "source" names a card whose reminder text says it`);
+    for (const key of Object.keys(k))
+      if (!['keyword', 'param', 'text', 'has', 'none', 'source'].includes(key))
+        problems.push(`${at}: unknown field "${key}"`);
+  }
+  return problems;
+}
+
+function checkTokenAbilities(list: unknown): string[] {
+  if (!Array.isArray(list)) return ['"tokenAbilities" must be a list'];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const [i, t] of list.entries()) {
+    const at = `tokenAbilities[${i}]`;
+    if (!isObject(t) || typeof t.token !== 'string' || !/^[A-Z][a-z]+$/.test(t.token)) {
+      problems.push(`${at}: "token" must be the token's name, capitalized`);
+      continue;
+    }
+    if (seen.has(t.token)) problems.push(`${at}: "${t.token}" is listed twice`);
+    seen.add(t.token);
+    if (typeof t.text !== 'string' || t.text.length < 8 || t.text.includes('"'))
+      problems.push(`${at}: "text" must be the ability's words, without quotes`);
+    if (typeof t.source !== 'string' || !t.source)
+      problems.push(`${at}: "source" names a card whose reminder text says it`);
+    for (const key of Object.keys(t))
+      if (!['token', 'text', 'source'].includes(key))
+        problems.push(`${at}: unknown field "${key}"`);
+  }
+  return problems;
+}
 
 /** Every problem in a parsed labeller grammar file. */
 export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] {
@@ -759,6 +884,8 @@ export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] 
   if (!Array.isArray(cfg.templates)) problems.push('"templates" must be a list');
   if (!Array.isArray(cfg.refine)) problems.push('"refine" must be a list');
   problems.push(...checkWants(data));
+  problems.push(...checkKeywordAbilities(cfg.keywordAbilities, cfg.verbs));
+  problems.push(...checkTokenAbilities(cfg.tokenAbilities));
   // Templates compile once the shapes they are built from are there.
   if (problems.length === 0 && needs) compile(cfg, needs, problems);
   return problems;

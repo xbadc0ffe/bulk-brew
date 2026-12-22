@@ -446,6 +446,16 @@
       "aim": "harm",
       "rules": [
         {
+          "verbs": ["tax"],
+          "object": {
+            "kinds": ["creature"],
+            "whose": ["any", "opponent"],
+            "select": ["attached", "target"]
+          },
+          "set": { "kind": "tax" },
+          "note": "An Aura that taxes one creature's attacks."
+        },
+        {
           "verbs": ["restrict"],
           "detail": [
             "attack",
@@ -549,7 +559,7 @@
     },
     {
       "label": "ramp",
-      "definition": "Mana that lasts beyond the turn, from a card that is not a land: a mana ability that makes more mana than it costs, a land put onto the battlefield, an extra land drop, or a mana stone token. Restricted mana keeps its restriction as a limit.",
+      "definition": "Mana that lasts beyond the turn, from a card that is not a land: a mana ability that makes more mana than it costs (a Powerstone token's too), a land put onto the battlefield (a Lander token's too), or an extra land drop. Restricted mana keeps its restriction as a limit.",
       "aim": "help",
       "rules": [
         {
@@ -570,18 +580,6 @@
           "test": ["nonlandSource"],
           "side": ["yours", "both"],
           "set": { "kind": "land-drop" }
-        },
-        {
-          "verbs": ["create-token"],
-          "tokenSubtypes": ["Powerstone"],
-          "side": ["yours", "both"],
-          "set": { "kind": "token" }
-        },
-        {
-          "verbs": ["create-token"],
-          "tokenSubtypes": ["Lander"],
-          "side": ["yours", "both"],
-          "set": { "kind": "land" }
         }
       ],
       "tags": {
@@ -602,13 +600,13 @@
     },
     {
       "label": "ritual",
-      "definition": "Mana once: a spell or a one-shot ability (one that sacrifices or exiles the card) that adds mana, from a card that is not a land.",
+      "definition": "Mana once: a spell or a one-shot ability (one that sacrifices or exiles the card) that adds mana, from a card that is not a land. A token that sacrifices itself for mana is a mana token instead.",
       "aim": "help",
       "rules": [
         {
           "verbs": ["add-mana"],
           "repeatable": false,
-          "test": ["nonlandSource"],
+          "test": ["nonlandSource", "notTokenMana"],
           "side": ["yours", "both"]
         }
       ],
@@ -631,9 +629,11 @@
     },
     {
       "label": "counterspell",
-      "definition": "Counters a spell or an ability. A counter the caster can pay for keeps that as its condition.",
+      "definition": "Counters a spell or an ability other than itself. A counter the caster can pay for keeps that as its condition.",
       "aim": "harm",
-      "rules": [{ "verbs": ["counter"], "object": { "kinds": ["spell", "ability"] } }],
+      "rules": [
+        { "verbs": ["counter"], "object": { "kinds": ["spell", "ability"], "notSelect": ["self"] } }
+      ],
       "tags": { "anyTags": ["counterspell"] }
     },
     {
@@ -655,12 +655,12 @@
     },
     {
       "label": "lifegain",
-      "definition": "A player gains life, or your creatures gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
+      "definition": "A player gains life, or your creatures have or gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
       "aim": "help",
       "rules": [
         { "verbs": ["gain-life"], "test": ["notReplacement"] },
         {
-          "verbs": ["grant-keyword"],
+          "verbs": ["grant-keyword", "has-keyword"],
           "keywordSet": "lifelink",
           "side": ["yours", "both"],
           "set": { "kind": "lifelink" }
@@ -715,6 +715,13 @@
           "test": ["notStolen"],
           "set": { "kind": "stats" },
           "object": { "notLimits": ["^made-here$"] }
+        },
+        {
+          "verbs": ["double"],
+          "detail": ["power", "power-and-toughness"],
+          "side": ["yours", "both"],
+          "test": ["notStolen"],
+          "set": { "kind": "stats" }
         },
         {
           "verbs": ["grant-keyword"],
@@ -911,7 +918,7 @@
         },
         {
           "verbs": ["put-onto-battlefield"],
-          "object": { "kinds": ["card"], "limits": ["^enchanted$"] },
+          "object": { "kinds": ["card"], "select": ["attached"] },
           "note": "An Aura can enchant a card only in a graveyard (Animate Dead)."
         }
       ],
@@ -1112,7 +1119,7 @@
       "definition": "A rule that holds back the opponents or every player as a group: taxes attacks or spells, makes spells cost more, stops casting, drawing, playing lands, attacking, or untapping, makes their permanents enter tapped, or skips their steps.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["tax"], "set": { "kind": "tax" } },
+        { "verbs": ["tax"], "object": { "select": ["each"] }, "set": { "kind": "tax" } },
         {
           "verbs": ["cost-change"],
           "detail": ["more"],

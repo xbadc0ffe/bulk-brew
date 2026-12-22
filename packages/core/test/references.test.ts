@@ -95,7 +95,7 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=creature/target/yours + put-onto-battlefield o=card-in-exile/referenced/yours ref=previous@0.0 to=battlefield',
   ],
   'Vampiric Tutor': [
-    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0 + shuffle',
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0 who=you to=library-top + shuffle who=you',
     'lose-life who=you',
   ],
   Reanimate: [
@@ -104,8 +104,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Admiral Brass, Unsinkable': [
     'mill who=you',
-    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield',
-    'set-stats o=creature/referenced/yours ref=previous@0.0',
+    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield + put-counters o=creature/referenced/yours ref=previous@0.0',
+    'set-stats o=creature/referenced/yours ref=previous@0.1',
     'grant-keyword o=creature/referenced/yours ref=previous@1.0',
   ],
   "Can't Stay Away": [
@@ -154,7 +154,8 @@ const EXPECTED: Record<string, string[]> = {
   'Out Cold': [
     'restrict o=self/self/yours',
     'tap o=creature/target/any/up-to/n=2 + put-counters o=creature/referenced/any ref=previous@0.0 who=you',
-    'create-token who=you',
+    // Investigate: a Clue, whose ability comes from the token table.
+    'create-token who=you {draw who=you}',
   ],
   'Cosmium Confluence': [
     'note:choose-modes',
@@ -240,11 +241,11 @@ const EXPECTED: Record<string, string[]> = {
   // "Its owner shuffles it": "it" is the subject's possessor, which is itself the previous object.
   'Living Library': [
     'choose o=permanent/target/opponent who=you',
-    'tuck o=permanent/referenced/opponent ref=clause who=owner/opponent ref=previous@0.0',
+    'tuck o=permanent/referenced/opponent ref=clause who=owner/opponent ref=previous@0.0 to=library',
   ],
   Deglamer: [
     'choose o=permanent/target/any who=you',
-    'tuck o=permanent/referenced/any ref=clause who=owner/any ref=previous@0.0',
+    'tuck o=permanent/referenced/any ref=clause who=owner/any ref=previous@0.0 to=library',
   ],
   // trigger: what the trigger event names, its subject first; zones the event moved.
   Rancor: [
@@ -260,6 +261,8 @@ const EXPECTED: Record<string, string[]> = {
     'sacrifice o=self/self/yours who=you + put-onto-battlefield o=card-in-exile/each/yours ref=linked@0:0.0 to=battlefield',
   ],
   'Good-Fortune Unicorn': ['put-counters o=creature/referenced/yours ref=trigger who=you'],
+  // "Whenever one or more counters are put on a creature you control": that creature.
+  'Stalwart Successor': ['put-counters o=creature/referenced/yours ref=trigger who=you'],
   'Juniper Order Ranger': [
     'put-counters o=creature/referenced/yours ref=trigger who=you + put-counters o=self/self/yours',
   ],
@@ -312,13 +315,13 @@ const EXPECTED: Record<string, string[]> = {
   // An "until" names the card found and the cards revealed; "the rest" is the cards less the part taken.
   'Ajani, Valiant Protector': [
     'put-counters o=creature/target/any/up-to who=you',
-    'reveal o=card/chosen/any who=you',
+    'reveal o=card-in-library/chosen/yours who=you',
     'put-into-hand o=card-in-library/referenced/yours ref=previous@0.0 who=you to=hand + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
     'put-counters o=creature/target/any who=you',
     'grant-keyword o=creature/referenced/any ref=previous@0.0',
   ],
   'Old Stickfingers': [
-    'reveal o=card/chosen/any/n=X who=you',
+    'reveal o=card-in-library/chosen/yours/n=X who=you',
     'put-into-graveyard o=card-in-library/each/yours ref=previous@0.0 who=you to=graveyard + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
     'set-stats o=self/self/yours',
   ],
@@ -377,8 +380,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // Last known information: a stat or a source after the permanent left is the permanent as it was.
   'Rhovanion Rampager': [
-    'sacrifice o=creature/chosen/any who=you',
-    'put-counters o=self/self/yours who=you n=power(of creature/referenced/any ref=previous@0.0)',
+    'sacrifice o=creature/chosen/yours who=you',
+    'put-counters o=self/self/yours who=you n=power(of creature/referenced/yours ref=previous@0.0)',
     'amass who=you n=power(of self/self/yours)',
   ],
   'Goblin Arsonist': ['damage o=any/target/any src=self/self/yours ref=trigger'],
@@ -411,8 +414,8 @@ const EXPECTED: Record<string, string[]> = {
   // The header "Destroy target creature, then —" is unread: no reference crosses it.
   'Common Black Removal': [
     'UNREAD',
-    'create-token who=you',
-    'create-token who=you',
+    'create-token who=you {gain-life who=you}',
+    'create-token who=you {add-mana who=you}',
     'put-counters o=creature/chosen/yours who=you',
     'mill who=controller/any ref=unresolved n=power(of object/referenced/any ref=unresolved)',
   ],

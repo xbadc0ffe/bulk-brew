@@ -1,5 +1,5 @@
 {
-  "version": "2",
+  "version": "4",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -31,6 +31,7 @@
     "extra-land-drop": "A player may play additional lands.",
     "put-counters": "Puts counters on an object or player.",
     "remove-counters": "Removes counters from an object or player.",
+    "move-counters": "Moves counters from one object (`other`) onto another (`object`).",
     "proliferate": "Adds one more of each kind of counter already there to chosen objects and players.",
     "return-from-graveyard": "Returns a card from a graveyard to a hand or the battlefield (`to`).",
     "tap": "Taps a permanent.",
@@ -63,11 +64,12 @@
     "become-type": "An object's types, subtypes, colors, or stats change: it becomes a creature, a color, a type.",
     "choose": "A player chooses something: a color, a type, a name, an object, a mode.",
     "vote": "Players vote.",
-    "pay": "A player pays mana or life as part of an effect.",
+    "pay": "A player pays mana, life, or energy as part of an effect.",
     "explore": "A creature explores.",
     "venture": "A player ventures into the dungeon or takes the initiative.",
     "monarch": "A player becomes the monarch.",
     "ring-tempts": "The Ring tempts a player.",
+    "suspect": "A creature becomes suspected: it has menace and can't block while it stays suspected.",
     "manifest": "Puts cards onto the battlefield face down as 2/2 creatures (manifest, cloak).",
     "learn": "A player learns.",
     "random": "A player flips a coin or rolls a die.",
@@ -85,7 +87,8 @@
     "set-life": "A player's life total becomes a given number.",
     "emblem": "A player gets an emblem, a permanent ability in the command zone.",
     "same": "Does what an earlier record of the ability does, for other keywords, objects, or players (\"The same is true for first strike\"); the reader replaces it with copies of that record, so no record keeps this verb.",
-    "repeat": "Does the ability's earlier effects again: once, a number of times, any number of times, or until a condition."
+    "repeat": "Does the ability's earlier effects again: once, a number of times, any number of times, or until a condition.",
+    "has-keyword": "The card has this keyword itself, from a keyword line: flying, ward {2}, protection from red."
   },
   "continuous": [
     "pump",
@@ -905,6 +908,10 @@
         "limit": "power<={n}"
       },
       {
+        "re": "with lesser power",
+        "limit": "power<self"
+      },
+      {
         "re": "with power {n} or greater",
         "limit": "power>={n}"
       },
@@ -1046,7 +1053,8 @@
       },
       {
         "re": "you've cast this turn|you cast this turn",
-        "limit": "cast-this-turn"
+        "limit": "cast-this-turn",
+        "whose": "yours"
       },
       {
         "re": "with the greatest power among creatures (?:you control|on the battlefield|target opponent controls)",
@@ -1145,6 +1153,10 @@
         "limit": "controllers"
       },
       {
+        "re": "with the same controller",
+        "limit": "controllers"
+      },
+      {
         "re": "that share (?:a|no) (?:card|creature) types?",
         "limit": "share-type"
       },
@@ -1211,7 +1223,8 @@
       },
       {
         "re": "you cast each turn|you cast this turn",
-        "limit": "cast-this-turn"
+        "limit": "cast-this-turn",
+        "whose": "yours"
       },
       {
         "re": "from anywhere other than your hand",
@@ -1532,7 +1545,7 @@
         "rider": "secret-vote"
       },
       {
-        "re": "{rest} with {counter} on (?:it|them)",
+        "re": "{rest} with {counter} on (?:it|them|each of them)",
         "rider": "with-counters"
       },
       {
@@ -2137,6 +2150,7 @@
       "subject": "player",
       "re": "shuffles? {object} into (?:its owner's|their owner's|their owners'|your|their|his or her) librar(?:y|ies)",
       "set": {
+        "to": "library",
         "detail": "shuffle"
       }
     },
@@ -2177,7 +2191,18 @@
     },
     {
       "verb": "arrange",
-      "re": "put (?:the rest|them|the other cards|the remaining cards) (?:back )?on top of (?:your|their) library and the rest on the bottom"
+      "re": "put (?:the rest|them|the other cards|the remaining cards) (?:back )?on top of (?:your|their) library and the rest on the bottom",
+      "set": {
+        "to": "library-top"
+      },
+      "also": [
+        {
+          "verb": "arrange",
+          "set": {
+            "to": "library-bottom"
+          }
+        }
+      ]
     },
     {
       "verb": "reveal",
@@ -2187,7 +2212,15 @@
     {
       "verb": "reveal",
       "subject": "player",
-      "re": "reveals? cards from the top of (?:your|their) library until (?:you|they) reveal {object}"
+      "re": "reveals? cards from the top of (?:your library until you|their library until they) reveal {object}",
+      "set": {
+        "zone": "library"
+      }
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
+      "re": "reveals? cards from the top of their library until you reveal {object}"
     },
     {
       "verb": "look",
@@ -2283,10 +2316,6 @@
       "re": "exiles {object}"
     },
     {
-      "verb": "exile",
-      "re": "exile {object} with {counter} on (?:it|them|each of them)"
-    },
-    {
       "verb": "damage",
       "subject": "source",
       "re": "deals? {amount} damage to {object}"
@@ -2350,6 +2379,16 @@
     },
     {
       "verb": "put-onto-battlefield",
+      "re": "return {object} to the battlefield(?: under (?:your|its owner's|their owners') control)? tapped and attacking(?: (?:that player|that opponent|defending player|the defending player)(?: or a planeswalker (?:they control|that player controls))?)?",
+      "set": {
+        "to": "battlefield",
+        "tapped": true,
+        "attacking": true
+      },
+      "note": "The player or planeswalker it attacks is not kept"
+    },
+    {
+      "verb": "put-onto-battlefield",
       "re": "return {object} to the battlefield under (?:your|its owner's|their owners') control tapped",
       "set": {
         "to": "battlefield",
@@ -2376,11 +2415,11 @@
     {
       "verb": "put-onto-battlefield",
       "subject": "player",
-      "re": "puts? {object} onto the battlefield tapped and attacking",
+      "re": "puts? {object} onto the battlefield(?: under your control)? tapped and attacking(?: (?:that player|that opponent|defending player|the defending player)(?: or a planeswalker (?:they control|that player controls))?)?",
       "set": {
         "to": "battlefield",
         "tapped": true,
-        "detail": "attacking"
+        "attacking": true
       }
     },
     {
@@ -2434,6 +2473,14 @@
     {
       "verb": "pay",
       "subject": "player",
+      "re": "pays? {amount} \\{E\\}",
+      "set": {
+        "detail": "energy"
+      }
+    },
+    {
+      "verb": "pay",
+      "subject": "player",
       "re": "pays? {mana}",
       "set": {
         "detail": "mana"
@@ -2474,11 +2521,6 @@
       "verb": "pump",
       "subject": "object",
       "re": "gets? an additional {stats}"
-    },
-    {
-      "verb": "set-stats",
-      "subject": "object",
-      "re": "(?:has|have) base power and toughness {text}"
     },
     {
       "verb": "set-stats",
@@ -2698,11 +2740,11 @@
       }
     },
     {
-      "verb": "restrict",
+      "verb": "change-rule",
       "subject": "object",
       "re": "can attack as though (?:it|they) didn't have defender",
       "set": {
-        "detail": "attack"
+        "detail": "ignore-defender"
       }
     },
     {
@@ -2844,6 +2886,7 @@
     {
       "verb": "gain-control",
       "re": "exchange control of {object} and {object2}",
+      "subject": "player",
       "set": {
         "detail": "exchange"
       }
@@ -2917,14 +2960,45 @@
     {
       "verb": "tax",
       "subject": "object",
-      "re": "can't attack you(?: or (?:a )?planeswalkers? you control)? unless (?:their|its) controller pays {text}",
+      "re": "can't attack(?: you(?: or (?:a )?planeswalkers? you control)?)? unless (?:(?:their|its) controller pays|you pay) {text}",
       "set": {
         "detail": "attack"
       }
     },
     {
+      "verb": "tax",
+      "subject": "object",
+      "re": "can't block unless (?:(?:their|its) controller pays|you pay) {text}",
+      "set": {
+        "detail": "block"
+      }
+    },
+    {
+      "verb": "tax",
+      "subject": "object",
+      "re": "can't block {object2} unless (?:(?:their|its) controller pays|you pay) {text}",
+      "set": {
+        "detail": "block"
+      }
+    },
+    {
+      "verb": "tax",
+      "subject": "object",
+      "re": "can't attack or block unless (?:(?:their|its) controller pays|you pay) {text}",
+      "set": {
+        "detail": "attack-block"
+      }
+    },
+    {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt (?:to|by) {object}",
+      "re": "prevent all (?:combat )?damage that would be dealt to {object}",
+      "set": {
+        "detail": "all"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt by {source}",
       "set": {
         "detail": "all"
       }
@@ -2942,7 +3016,7 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all damage {object} would deal"
+      "re": "prevent all damage {source} would deal"
     },
     {
       "verb": "regenerate",
@@ -3083,7 +3157,10 @@
     },
     {
       "verb": "ring-tempts",
-      "re": "the Ring tempts you"
+      "re": "the Ring tempts you",
+      "set": {
+        "who": "you"
+      }
     },
     {
       "verb": "manifest",
@@ -3169,7 +3246,7 @@
     {
       "verb": "put-counters",
       "subject": "object",
-      "re": "enters?(?: the battlefield)? with a number of {text} counters on it equal to {quantity}",
+      "re": "enters?(?: the battlefield)? with {counter} on it equal to {quantity}",
       "set": {
         "detail": "as-enters"
       }
@@ -3192,7 +3269,7 @@
     {
       "verb": "put-counters",
       "subject": "player",
-      "re": "puts? a number of {text} counters on {object} equal to {quantity}"
+      "re": "puts? {counter} on {object} equal to {quantity}"
     },
     {
       "verb": "remove-counters",
@@ -3200,17 +3277,22 @@
       "re": "removes? {counter} from {object}"
     },
     {
-      "verb": "remove-counters",
-      "subject": "player",
-      "re": "removes? all {text} counters from {object}"
-    },
-    {
       "verb": "double",
       "re": "double the number of {text} counters on {object}"
     },
     {
       "verb": "double",
-      "re": "double {object}'s power(?: and toughness)?"
+      "re": "double {object}'s power and toughness",
+      "set": {
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "re": "double {object}'s power",
+      "set": {
+        "detail": "power"
+      }
     },
     {
       "verb": "connive",
@@ -3469,22 +3551,34 @@
       "re": "loses? this ability"
     },
     {
-      "verb": "restrict",
+      "verb": "change-rule",
       "subject": "object",
-      "re": "can attack(?: this turn)? as though (?:it|they) didn't have defender",
+      "re": "can attack this turn as though (?:it|they) didn't have defender",
       "set": {
-        "detail": "attack"
+        "detail": "ignore-defender",
+        "duration": "end-of-turn"
       }
     },
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "puts? {object} (?:back )?in any order"
+      "re": "puts? {object} back in any order",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "puts? (?:them|those cards) back"
+      "re": "puts? {object} in any order"
+    },
+    {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "puts? (?:them|those cards) back",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "prevent-damage",
@@ -3518,7 +3612,15 @@
       "re": "tap or untap {object}",
       "set": {
         "detail": "tap-or-untap"
-      }
+      },
+      "also": [
+        {
+          "verb": "untap",
+          "set": {
+            "detail": "tap-or-untap"
+          }
+        }
+      ]
     },
     {
       "verb": "set-stats",
@@ -3532,6 +3634,7 @@
       "subject": "player",
       "re": "shuffles? (?:their|your|his or her) hand and graveyard into (?:their|your|his or her) library",
       "set": {
+        "to": "library",
         "detail": "shuffle"
       }
     },
@@ -3540,6 +3643,7 @@
       "subject": "player",
       "re": "shuffles? (?:their|your|his or her) hand into (?:their|your|his or her) library",
       "set": {
+        "to": "library",
         "detail": "shuffle"
       }
     },
@@ -3672,11 +3776,19 @@
       }
     },
     {
-      "verb": "pump",
+      "verb": "double",
       "subject": "player",
-      "re": "doubles? the power(?: and toughness)? of {object}",
+      "re": "doubles? the power and toughness of {object}",
       "set": {
-        "detail": "double"
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? the power of {object}",
+      "set": {
+        "detail": "power"
       }
     },
     {
@@ -3947,6 +4059,22 @@
     {
       "verb": "set-stats",
       "subject": "object",
+      "re": "(?:has|have) base power and toughness each equal to {quantity}"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:has|have) base power and toughness {stats}(?: and|,) {keywords}",
+      "also": [
+        {
+          "verb": "grant-keyword"
+        }
+      ],
+      "note": "\"Has base power and toughness 5/5 and vigilance\": the keywords are granted"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
       "re": "(?:'s|s'|s) power and toughness are each equal to {quantity}"
     },
     {
@@ -3979,7 +4107,7 @@
     },
     {
       "verb": "freeze",
-      "re": "{object} (?:don't|doesn't) untap during {text}",
+      "re": "{object} (?:don't|doesn't) untap during (?!.* if ){text}",
       "set": {
         "detail": "untap"
       }
@@ -4126,14 +4254,6 @@
       "re": "(?:may )?flips? {object}"
     },
     {
-      "verb": "untap",
-      "subject": "player",
-      "re": "(?:may )?untaps? {object} and removes? (?:it|them) from combat",
-      "set": {
-        "detail": "remove-from-combat"
-      }
-    },
-    {
       "verb": "put-onto-battlefield",
       "subject": "player",
       "re": "(?:may )?returns? {object} to the battlefield attached to {object2}",
@@ -4196,8 +4316,17 @@
       "subject": "player",
       "re": "sacrifices? {object} or discards? {object2}",
       "set": {
-        "detail": "or-discard"
-      }
+        "detail": "sacrifice-or-discard"
+      },
+      "also": [
+        {
+          "verb": "discard",
+          "object": "object2",
+          "set": {
+            "detail": "sacrifice-or-discard"
+          }
+        }
+      ]
     },
     {
       "verb": "reveal",
@@ -4206,8 +4335,12 @@
     },
     {
       "verb": "arrange",
+      "subject": "player",
       "re": "shuffle and put {object} on top(?: of (?:your|their) library)?",
       "continuation": true,
+      "set": {
+        "to": "library-top"
+      },
       "also": [
         {
           "verb": "shuffle",
@@ -4219,8 +4352,12 @@
     },
     {
       "verb": "arrange",
+      "subject": "player",
       "re": "shuffle and put {object} on top(?: of (?:your|their) library)? in any order",
       "continuation": true,
+      "set": {
+        "to": "library-top"
+      },
       "also": [
         {
           "verb": "shuffle",
@@ -4245,20 +4382,22 @@
       }
     },
     {
-      "verb": "put-counters",
+      "verb": "move-counters",
       "subject": "player",
-      "re": "puts? (?:its|their|~'s) counters on {object}",
+      "re": "puts? (?:its|their|~'s) counters on {object}"
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? (?:its|their|~'s) \\+1/\\+1 counters on {object}",
       "set": {
-        "detail": "move"
+        "counter": "+1/+1"
       }
     },
     {
-      "verb": "put-counters",
+      "verb": "move-counters",
       "subject": "player",
-      "re": "moves? {counter} from {object2} onto {object}",
-      "set": {
-        "detail": "move"
-      }
+      "re": "moves? {counter} from {object2} onto {object}"
     },
     {
       "verb": "put-counters",
@@ -4381,7 +4520,10 @@
     {
       "verb": "arrange",
       "subject": "player",
-      "re": "(?:may )?puts? {object} back on top of (?:your|their) library"
+      "re": "(?:may )?puts? {object} back on top of (?:your|their) library",
+      "set": {
+        "to": "library-top"
+      }
     },
     {
       "verb": "arrange",
@@ -4422,25 +4564,32 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all combat damage {object} would deal",
+      "re": "prevent all combat damage {source} would deal",
       "set": {
         "detail": "combat"
       }
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt to {object} by {object2}"
+      "re": "prevent all (?:combat )?damage that would be dealt to {object} by {source}"
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt to {object} this turn by {object2}",
+      "re": "prevent all (?:combat )?damage that would be dealt to {object} this turn by {source}",
       "set": {
         "duration": "end-of-turn"
       }
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all (?:combat )?damage that would be dealt this turn (?:to|by) {object}",
+      "re": "prevent all (?:combat )?damage that would be dealt this turn to {object}",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all (?:combat )?damage that would be dealt this turn by {source}",
       "set": {
         "duration": "end-of-turn"
       }
@@ -4492,12 +4641,9 @@
       }
     },
     {
-      "verb": "restrict",
+      "verb": "suspect",
       "subject": "player",
-      "re": "suspects? {object}",
-      "set": {
-        "detail": "suspect"
-      }
+      "re": "suspects? {object}"
     },
     {
       "verb": "restrict",
@@ -4575,7 +4721,16 @@
     {
       "verb": "exile",
       "subject": "player",
-      "re": "exiles? cards from the top of (?:your|their) library until (?:you|they) exile {object}",
+      "re": "exiles? cards from the top of (?:your library until you|their library until they) exile {object}",
+      "set": {
+        "detail": "until",
+        "zone": "library"
+      }
+    },
+    {
+      "verb": "exile",
+      "subject": "player",
+      "re": "exiles? cards from the top of their library until you exile {object}",
       "set": {
         "detail": "until"
       }
@@ -4852,6 +5007,25 @@
     },
     {
       "verb": "create-token",
+      "re": "if one or more (?:creature |artifact )?tokens would be created under your control, those tokens plus {token} are created instead",
+      "set": {
+        "who": "you",
+        "detail": "plus",
+        "replacement": true
+      },
+      "note": "Tokens created under your control: you create the extra ones"
+    },
+    {
+      "verb": "create-token",
+      "re": "if one or more (?:creature |artifact )?tokens would be created under your control, {token} are created instead",
+      "set": {
+        "who": "you",
+        "replacement": true
+      },
+      "note": "Tokens created under your control: you create these instead"
+    },
+    {
+      "verb": "create-token",
       "re": "those tokens plus {token} are created",
       "set": {
         "detail": "plus"
@@ -5001,11 +5175,19 @@
       }
     },
     {
-      "verb": "pump",
+      "verb": "double",
       "subject": "player",
-      "re": "doubles? (?:its|their) power(?: and toughness)?",
+      "re": "doubles? (?:its|their) power and toughness",
       "set": {
-        "detail": "double"
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? (?:its|their) power",
+      "set": {
+        "detail": "power"
       }
     },
     {
@@ -5135,8 +5317,9 @@
     {
       "verb": "grant-keyword",
       "when": {
-        "keywords": "^(?:hexproof|shroud|indestructible|protection from .+|hexproof from .+|ward.*)$"
+        "keywords": "^(?:hexproof|shroud|indestructible|protection|protection from .+|hexproof from .+|ward.*)$"
       },
+      "split": true,
       "then": "protect"
     },
     {
@@ -5152,6 +5335,756 @@
         "objectKind": "^(?:card-in-(?:graveyard|hand|exile)|self|creature|permanent|artifact|enchantment|land|planeswalker|battle)$"
       },
       "then": "tuck"
+    }
+  ],
+  "keywordAbilities": [
+    {
+      "keyword": "flying",
+      "param": "none",
+      "has": true,
+      "source": "A.I.M. Bot"
+    },
+    {
+      "keyword": "trample",
+      "param": "none",
+      "has": true,
+      "source": "Aggressive Mammoth"
+    },
+    {
+      "keyword": "vigilance",
+      "param": "none",
+      "has": true,
+      "source": "Aang, Air Nomad"
+    },
+    {
+      "keyword": "haste",
+      "param": "none",
+      "has": true,
+      "source": "Ahn-Crop Crasher"
+    },
+    {
+      "keyword": "reach",
+      "param": "none",
+      "has": true,
+      "source": "Aerie Bowmasters"
+    },
+    {
+      "keyword": "menace",
+      "param": "none",
+      "has": true,
+      "source": "Achilles Davenport"
+    },
+    {
+      "keyword": "first strike",
+      "param": "none",
+      "has": true,
+      "source": "Akroan Sergeant"
+    },
+    {
+      "keyword": "double strike",
+      "param": "none",
+      "has": true,
+      "source": "Aven Sunstriker"
+    },
+    {
+      "keyword": "lifelink",
+      "param": "none",
+      "has": true,
+      "source": "Aardvark Sloth"
+    },
+    {
+      "keyword": "deathtouch",
+      "param": "none",
+      "has": true,
+      "source": "Acidic Slime"
+    },
+    {
+      "keyword": "indestructible",
+      "param": "none",
+      "has": true,
+      "source": "Darksteel Axe"
+    },
+    {
+      "keyword": "hexproof",
+      "param": "none",
+      "has": true,
+      "source": "Arboretum Elemental"
+    },
+    {
+      "keyword": "shroud",
+      "param": "none",
+      "has": true,
+      "source": "Algae Gharial"
+    },
+    {
+      "keyword": "fear",
+      "param": "none",
+      "has": true,
+      "source": "Arcbound Fiend"
+    },
+    {
+      "keyword": "intimidate",
+      "param": "none",
+      "has": true,
+      "source": "Academy Raider"
+    },
+    {
+      "keyword": "shadow",
+      "param": "none",
+      "has": true,
+      "source": "Augur il-Vec"
+    },
+    {
+      "keyword": "horsemanship",
+      "param": "none",
+      "has": true,
+      "source": "Barbarian General"
+    },
+    {
+      "keyword": "swampwalk",
+      "param": "none",
+      "has": true,
+      "source": "Anaconda"
+    },
+    {
+      "keyword": "islandwalk",
+      "param": "none",
+      "has": true,
+      "source": "Adrestia"
+    },
+    {
+      "keyword": "forestwalk",
+      "param": "none",
+      "has": true,
+      "source": "Boggart Loggers"
+    },
+    {
+      "keyword": "mountainwalk",
+      "param": "none",
+      "has": true,
+      "source": "Canyon Wildcat"
+    },
+    {
+      "keyword": "plainswalk",
+      "param": "none",
+      "has": true,
+      "source": "Boggart Arsonists"
+    },
+    {
+      "keyword": "defender",
+      "param": "none",
+      "has": true,
+      "source": "Ageless Sentinels"
+    },
+    {
+      "keyword": "flash",
+      "param": "none",
+      "has": true,
+      "source": "Aether Meltdown"
+    },
+    {
+      "keyword": "protection",
+      "param": "words",
+      "has": true,
+      "source": "Apostle of Purifying Light"
+    },
+    {
+      "keyword": "ward",
+      "param": "cost",
+      "has": true,
+      "source": "Adrix and Nev, Twincasters"
+    },
+    {
+      "keyword": "infect",
+      "param": "none",
+      "has": true,
+      "source": "Blackcleave Goblin"
+    },
+    {
+      "keyword": "wither",
+      "param": "none",
+      "has": true,
+      "source": "Boggart Ram-Gang"
+    },
+    {
+      "keyword": "toxic",
+      "param": "number",
+      "has": true,
+      "source": "Annex Sentry"
+    },
+    {
+      "keyword": "banding",
+      "param": "none",
+      "has": true,
+      "source": "Ayesha Tanaka"
+    },
+    {
+      "keyword": "split second",
+      "param": "none",
+      "has": true,
+      "source": "Angel's Grace"
+    },
+    {
+      "keyword": "soulbond",
+      "param": "none",
+      "has": true,
+      "source": "Deadeye Navigator"
+    },
+    {
+      "keyword": "ascend",
+      "param": "none",
+      "has": true,
+      "source": "Andúril, Narsil Reforged"
+    },
+    {
+      "keyword": "start your engines!",
+      "param": "none",
+      "has": true,
+      "source": "Aether Syphon"
+    },
+    {
+      "keyword": "equip",
+      "param": "cost",
+      "text": "{param}: Attach ~ to target creature you control. Activate only as a sorcery.",
+      "source": "+2 Mace"
+    },
+    {
+      "keyword": "cycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Draw a card.",
+      "source": "Agonasaur Rex"
+    },
+    {
+      "keyword": "basic landcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+      "source": "A.I.M. Scientists"
+    },
+    {
+      "keyword": "plainscycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Plains card, reveal it, put it into your hand, then shuffle.",
+      "source": "Alabaster Host Intercessor"
+    },
+    {
+      "keyword": "islandcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Island card, reveal it, put it into your hand, then shuffle.",
+      "source": "Daggermaw Megalodon"
+    },
+    {
+      "keyword": "swampcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Swamp card, reveal it, put it into your hand, then shuffle.",
+      "source": "Bebop, Warthog Warrior"
+    },
+    {
+      "keyword": "mountaincycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Mountain card, reveal it, put it into your hand, then shuffle.",
+      "source": "Bedhead Beastie"
+    },
+    {
+      "keyword": "forestcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Forest card, reveal it, put it into your hand, then shuffle.",
+      "source": "Balamb T-Rexaur"
+    },
+    {
+      "keyword": "flashback",
+      "param": "cost",
+      "text": "You may cast ~ from your graveyard.",
+      "source": "Abandon the Post"
+    },
+    {
+      "keyword": "escape",
+      "param": "cost",
+      "text": "You may cast ~ from your graveyard.",
+      "source": "Alex Wilder, Runaway"
+    },
+    {
+      "keyword": "disturb",
+      "param": "cost",
+      "text": "You may cast ~ from your graveyard.",
+      "source": "Baithook Angler // Hook-Haunt Drifter"
+    },
+    {
+      "keyword": "aftermath",
+      "param": "none",
+      "text": "You may cast ~ from your graveyard.",
+      "source": "Appeal // Authority"
+    },
+    {
+      "keyword": "crew",
+      "param": "number",
+      "text": "Tap any number of untapped creatures you control with total power {param} or more: ~ becomes an artifact creature until end of turn.",
+      "source": "Adventurer's Airship"
+    },
+    {
+      "keyword": "prowess",
+      "param": "none",
+      "text": "Whenever you cast a noncreature spell, ~ gets +1/+1 until end of turn.",
+      "source": "Abbot of Keral Keep"
+    },
+    {
+      "keyword": "exalted",
+      "param": "none",
+      "text": "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.",
+      "source": "Akrasan Squire"
+    },
+    {
+      "keyword": "flanking",
+      "param": "none",
+      "text": "Whenever a creature without flanking blocks ~, the blocking creature gets -1/-1 until end of turn.",
+      "source": "Benalish Cavalry"
+    },
+    {
+      "keyword": "bushido",
+      "param": "number",
+      "text": "Whenever ~ blocks or becomes blocked, it gets +{param}/+{param} until end of turn.",
+      "source": "Araba Mothrider"
+    },
+    {
+      "keyword": "cumulative upkeep",
+      "param": "cost",
+      "text": "At the beginning of your upkeep, put an age counter on ~, then sacrifice ~ unless you pay its upkeep cost for each age counter on it.",
+      "source": "Aboroth"
+    },
+    {
+      "keyword": "echo",
+      "param": "cost",
+      "text": "At the beginning of your upkeep, if ~ came under your control since the beginning of your last upkeep, sacrifice ~ unless you pay its echo cost.",
+      "source": "Acridian"
+    },
+    {
+      "keyword": "station",
+      "param": "none",
+      "text": "Tap another untapped creature you control: Put a number of charge counters on ~ equal to the tapped creature's power. Activate only as a sorcery.",
+      "source": "Adagia, Windswept Bastion"
+    },
+    {
+      "keyword": "unearth",
+      "param": "cost",
+      "text": "{param}: Return ~ from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step. Activate only as a sorcery.",
+      "source": "Anathemancer"
+    },
+    {
+      "keyword": "storm",
+      "param": "none",
+      "text": "When you cast ~, copy it for each spell cast this turn before it.",
+      "source": "Aeve, Progenitor Ooze"
+    },
+    {
+      "keyword": "cascade",
+      "param": "none",
+      "text": "When you cast ~, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom of your library in a random order.",
+      "source": "Annoyed Altisaur"
+    },
+    {
+      "keyword": "replicate",
+      "param": "cost",
+      "text": "When you cast ~, copy it for each time you paid its replicate cost.",
+      "source": "Ate-o'-Clock"
+    },
+    {
+      "keyword": "rebound",
+      "param": "none",
+      "text": "At the beginning of your next upkeep, you may cast ~ from exile without paying its mana cost.",
+      "source": "Artful Maneuver"
+    },
+    {
+      "keyword": "ninjutsu",
+      "param": "cost",
+      "text": "{param}, Return an unblocked attacker you control to its owner's hand: Put ~ from your hand onto the battlefield tapped and attacking.",
+      "source": "Azra Smokeshaper"
+    },
+    {
+      "keyword": "encore",
+      "param": "cost",
+      "text": "{param}, Exile ~ from your graveyard: For each opponent, create a token that's a copy of ~. Those tokens gain haste. Sacrifice them at the beginning of the next end step. Activate only as a sorcery.",
+      "source": "Amphin Mutineer"
+    },
+    {
+      "keyword": "backup",
+      "param": "number",
+      "text": "When ~ enters, put {param} +1/+1 counters on target creature.",
+      "source": "Archpriest of Shadows"
+    },
+    {
+      "keyword": "level up",
+      "param": "cost",
+      "text": "{param}: Put a level counter on ~. Activate only as a sorcery.",
+      "source": "Beastbreaker of Bala Ged"
+    },
+    {
+      "keyword": "soulshift",
+      "param": "number",
+      "text": "When ~ dies, you may return target Spirit card with mana value {param} or less from your graveyard to your hand.",
+      "source": "Body of Jukai"
+    },
+    {
+      "keyword": "persist",
+      "param": "none",
+      "text": "When ~ dies, if it had no -1/-1 counters on it, return it to the battlefield under its owner's control with a -1/-1 counter on it.",
+      "source": "Aerie Ouphes"
+    },
+    {
+      "keyword": "undying",
+      "param": "none",
+      "text": "When ~ dies, if it had no +1/+1 counters on it, return it to the battlefield under its owner's control with a +1/+1 counter on it.",
+      "source": "Butcher Ghoul"
+    },
+    {
+      "keyword": "modular",
+      "param": "number",
+      "text": [
+        "~ enters with {param} +1/+1 counters on it.",
+        "When ~ dies, you may put its +1/+1 counters on target artifact creature."
+      ],
+      "source": "Arcbound Bruiser"
+    },
+    {
+      "keyword": "vanishing",
+      "param": "number",
+      "text": [
+        "~ enters with {param} time counters on it.",
+        "At the beginning of your upkeep, remove a time counter from ~.",
+        "When the last time counter is removed from ~, sacrifice ~."
+      ],
+      "source": "Aven Riftwatcher"
+    },
+    {
+      "keyword": "partner with",
+      "param": "words",
+      "text": "When ~ enters, target player may search their library for a card named {param}, reveal it, put it into their hand, then shuffle.",
+      "source": "Alisaie Leveilleur"
+    },
+    {
+      "keyword": "myriad",
+      "param": "none",
+      "text": "Whenever ~ attacks, for each opponent other than defending player, you may create a token that's a copy of ~ that's tapped and attacking that player or a planeswalker they control. Exile the tokens at end of combat.",
+      "source": "Banshee of the Dread Choir"
+    },
+    {
+      "keyword": "bloodthirst",
+      "param": "number",
+      "text": "If an opponent was dealt damage this turn, ~ enters with {param} +1/+1 counters on it.",
+      "source": "Battering Wurm"
+    },
+    {
+      "keyword": "exploit",
+      "param": "none",
+      "text": "When ~ enters, you may sacrifice a creature.",
+      "source": "Colonel Autumn"
+    },
+    {
+      "keyword": "evolve",
+      "param": "none",
+      "text": "Whenever a creature you control enters, if that creature has greater power or toughness than ~, put a +1/+1 counter on ~.",
+      "source": "Adaptive Snapjaw"
+    },
+    {
+      "keyword": "firebending",
+      "param": "number",
+      "text": "Whenever ~ attacks, add an amount of {R} equal to {param}.",
+      "source": "Azula, Cunning Usurper"
+    },
+    {
+      "keyword": "devour",
+      "param": "number",
+      "text": "As ~ enters, you may sacrifice any number of creatures. ~ enters with {param} +1/+1 counters on it for each creature sacrificed this way.",
+      "source": "Bloodspore Thrinax"
+    },
+    {
+      "keyword": "renown",
+      "param": "number",
+      "text": "When ~ deals combat damage to a player, if it isn't renowned, put {param} +1/+1 counters on it.",
+      "source": "Acolyte of the Inferno"
+    },
+    {
+      "keyword": "offspring",
+      "param": "cost",
+      "text": "When ~ enters, if its offspring cost was paid, create a token that's a copy of ~, except it's 1/1.",
+      "source": "Agate Instigator"
+    },
+    {
+      "keyword": "bargain",
+      "param": "none",
+      "text": "As an additional cost to cast this spell, you may sacrifice an artifact, enchantment, or token.",
+      "source": "Agatha's Champion"
+    },
+    {
+      "keyword": "mentor",
+      "param": "none",
+      "text": "Whenever ~ attacks, put a +1/+1 counter on target attacking creature with lesser power.",
+      "source": "Aurelia, Exemplar of Justice"
+    },
+    {
+      "keyword": "enchant",
+      "param": "words",
+      "none": "An Aura's target; what it does is in its own lines.",
+      "source": "Annex"
+    },
+    {
+      "keyword": "kicker",
+      "param": "cost",
+      "none": "An optional extra cost; what it adds is in the card's own lines.",
+      "source": "Aang's Journey"
+    },
+    {
+      "keyword": "buyback",
+      "param": "cost",
+      "none": "An optional extra cost that returns this card to your hand; no effect on others.",
+      "source": "Allay"
+    },
+    {
+      "keyword": "entwine",
+      "param": "cost",
+      "none": "Lets you choose every mode; the modes are the card's own lines.",
+      "source": "Abuna's Chant"
+    },
+    {
+      "keyword": "spree",
+      "param": "none",
+      "none": "Extra costs for modes; the modes are the card's own lines.",
+      "source": "Caught in the Crossfire"
+    },
+    {
+      "keyword": "gift",
+      "param": "words",
+      "none": "A promise to an opponent; what it gives is in the card's own lines.",
+      "source": "Bilbo's Gambit"
+    },
+    {
+      "keyword": "morph",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Abomination of Gudul"
+    },
+    {
+      "keyword": "megamorph",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Acid-Spewer Dragon"
+    },
+    {
+      "keyword": "disguise",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Alley Assailant"
+    },
+    {
+      "keyword": "suspend",
+      "param": "words",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "17-Year Cicadas"
+    },
+    {
+      "keyword": "foretell",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Alrund's Epiphany"
+    },
+    {
+      "keyword": "plot",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Aloe Alchemist"
+    },
+    {
+      "keyword": "warp",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "All-Fates Stalker"
+    },
+    {
+      "keyword": "dash",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Alesha's Vanguard"
+    },
+    {
+      "keyword": "evoke",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Aethersnipe"
+    },
+    {
+      "keyword": "bestow",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Baleful Eidolon"
+    },
+    {
+      "keyword": "mutate",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Archipelagore"
+    },
+    {
+      "keyword": "overload",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Blustersquall"
+    },
+    {
+      "keyword": "sneak",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Donatello's Technique"
+    },
+    {
+      "keyword": "madness",
+      "param": "cost",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Abandon Reason"
+    },
+    {
+      "keyword": "splice",
+      "param": "words",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Blessed Breath"
+    },
+    {
+      "keyword": "fuse",
+      "param": "none",
+      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "source": "Alive // Well"
+    },
+    {
+      "keyword": "convoke",
+      "param": "none",
+      "none": "Helps pay this card's own cost.",
+      "source": "Aerial Boost"
+    },
+    {
+      "keyword": "improvise",
+      "param": "none",
+      "none": "Helps pay this card's own cost.",
+      "source": "Arc Reactor"
+    },
+    {
+      "keyword": "delve",
+      "param": "none",
+      "none": "Helps pay this card's own cost.",
+      "source": "Afterlife from the Loam"
+    },
+    {
+      "keyword": "affinity",
+      "param": "words",
+      "none": "Lowers this card's own cost.",
+      "source": "Allies at Last"
+    },
+    {
+      "keyword": "saddle",
+      "param": "number",
+      "none": "Makes the card saddled, which only its own lines use.",
+      "source": "Alacrian Jaguar"
+    },
+    {
+      "keyword": "craft",
+      "param": "words",
+      "none": "Exiles the card and other things to return it transformed.",
+      "source": "Clay-Fired Bricks // Cosmium Kiln"
+    },
+    {
+      "keyword": "daybound",
+      "param": "none",
+      "none": "Day and night decide which face is up.",
+      "source": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury"
+    },
+    {
+      "keyword": "nightbound",
+      "param": "none",
+      "none": "Day and night decide which face is up.",
+      "source": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury"
+    },
+    {
+      "keyword": "devoid",
+      "param": "none",
+      "none": "A color rule: the card is colorless.",
+      "source": "Abstruse Appropriation"
+    },
+    {
+      "keyword": "changeling",
+      "param": "none",
+      "none": "A type rule: the card is every creature type.",
+      "source": "Amoeboid Changeling"
+    },
+    {
+      "keyword": "partner",
+      "param": "words",
+      "none": "A deck rule for commanders.",
+      "source": "Akiri, Line-Slinger"
+    },
+    {
+      "keyword": "choose a background",
+      "param": "none",
+      "none": "A deck rule for commanders.",
+      "source": "Abdel Adrian, Gorion's Ward"
+    },
+    {
+      "keyword": "doctor's companion",
+      "param": "none",
+      "none": "A deck rule for commanders.",
+      "source": "Ace, Fearless Rebel"
+    }
+  ],
+  "tokenAbilities": [
+    {
+      "token": "Treasure",
+      "text": "{T}, Sacrifice this token: Add one mana of any color.",
+      "source": "Ancestors' Aid"
+    },
+    {
+      "token": "Food",
+      "text": "{2}, {T}, Sacrifice this token: You gain 3 life.",
+      "source": "Apothecary White"
+    },
+    {
+      "token": "Clue",
+      "text": "{2}, Sacrifice this token: Draw a card.",
+      "source": "Air Nomad Legacy"
+    },
+    {
+      "token": "Blood",
+      "text": "{1}, {T}, Discard a card, Sacrifice this token: Draw a card.",
+      "source": "Arterial Alchemy"
+    },
+    {
+      "token": "Powerstone",
+      "text": "{T}: Add {C}. This mana can't be spent to cast a nonartifact spell.",
+      "source": "Arbalest Engineers"
+    },
+    {
+      "token": "Lander",
+      "text": "{2}, {T}, Sacrifice this token: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+      "source": "Beamsaw Prospector"
+    },
+    {
+      "token": "Mutagen",
+      "text": "{1}, {T}, Sacrifice this token: Put a +1/+1 counter on target creature. Activate only as a sorcery.",
+      "source": "April O'Neil, Human Element"
+    },
+    {
+      "token": "Junk",
+      "text": "{T}, Sacrifice this token: Exile the top card of your library. You may play that card this turn. Activate only as a sorcery.",
+      "source": "Boomer Scrapper"
+    },
+    {
+      "token": "Map",
+      "text": "{1}, {T}, Sacrifice this token: Target creature you control explores. Activate only as a sorcery.",
+      "source": "Brackish Blunder"
+    },
+    {
+      "token": "Gold",
+      "text": "Sacrifice this token: Add one mana of any color.",
+      "source": "Gild"
+    },
+    {
+      "token": "Shard",
+      "text": "{2}, Sacrifice this token: Scry 1, then draw a card.",
+      "source": "Niko Aris"
     }
   ],
   "wants": {

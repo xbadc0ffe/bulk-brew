@@ -25,6 +25,8 @@ import {
   grantedOf,
   grantedShape,
   grantedTriggerWord,
+  keywordAbilitiesOf,
+  keywordOf,
   hasRider,
   isOptional,
   isPlayerObject,
@@ -64,7 +66,13 @@ import {
   type PartText,
   type TokenSpec,
 } from './access.ts';
-import type { CardEffects, EffectRecord, GrantedAbility, SentenceEffects } from './effects.ts';
+import type {
+  CardEffects,
+  EffectRecord,
+  GrantedAbility,
+  KeywordAbility,
+  SentenceEffects,
+} from './effects.ts';
 import type { AbilityShape } from './structure.ts';
 
 // ---------------------------------------------------------------- the format
@@ -236,6 +244,11 @@ export interface CardLabel {
   optional?: true;
   /** It comes from an ability the card grants in quotes. */
   granted?: true;
+  /**
+   * It comes from a keyword on a keyword line (`keywordAbilities` in the grammar): the keyword.
+   * Its record paths start with -1 for the ability's first keyword, -2 for its second, and so on.
+   */
+  keyword?: string;
   /** The same ability holds a sentence the effect layer could not read: the reading is incomplete. */
   partial?: true;
 }
@@ -686,8 +699,16 @@ interface Ctx {
   landSource: boolean;
   /** A quoted ability given to an opponent or their object: its "you" is that opponent. */
   flip?: boolean;
+  /** A quoted ability on tokens each player gets ("each player creates a Lander token"): its "you" is every player. */
+  both?: boolean;
+  /** A quoted ability of the tokens a record creates ("create a Treasure token", "a token with ..."). */
+  madeToken?: boolean;
+  /** A quoted ability on tokens a repeatable ability makes: each token brings its own, so cards it gains come again. */
+  madeAgain?: boolean;
   /** For a quoted ability: what it is given to, which its "this creature" means. */
   receiver?: EffectObject;
+  /** For a keyword's ability: the keyword. */
+  keyword?: string;
 }
 
 /** One record with where it sits and its objects resolved. */
@@ -780,6 +801,8 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
 interface GrantedFrom {
   /** It is given to an opponent or their object. */
   theirs: boolean;
+  /** It is given to tokens each player gets. */
+  both?: boolean;
   /** What it is given to (the object, or the token made). */
   receiver?: EffectObject;
   /** The giving record's duration and verb. */
@@ -819,8 +842,41 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     partial: outer.partial,
     granted: true,
     landSource: false,
-    ...(!!outer.flip !== theirs ? { flip: true } : {}),
+    ...(outer.both || from.both ? { both: true } : !!outer.flip !== theirs ? { flip: true } : {}),
+    ...(from.verb === 'create-token' ? { madeToken: true } : {}),
+    ...(outer.repeatable && from.verb === 'create-token' ? { madeAgain: true } : {}),
     ...(receiver ? { receiver } : {}),
+  };
+}
+
+/** A keyword's ability: one of the card's own, read from the grammar's keyword table. */
+function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
+  const shape = grantedShape(k);
+  const cost = readCost(costOf(k));
+  const trigger = triggerOf(k);
+  const notes = sentencesOf(k).flatMap(noteKinds);
+  const speed: LabelSpeed | undefined =
+    shape === 'activated'
+      ? notes.includes('sorcery-speed')
+        ? 'sorcery'
+        : 'instant'
+      : shape === 'triggered' && /^~ enters\b/.test(trigger?.normalized ?? '')
+        ? card.keywords.includes('Flash')
+          ? 'instant'
+          : 'sorcery'
+        : undefined;
+  return {
+    ability: outer.ability,
+    shape,
+    ...(cost ? { cost } : {}),
+    ...(trigger ? { trigger } : {}),
+    repeatable:
+      !spendsSelf(sentencesOf(k), '') && repeatableOf(shape, cost, grantedTriggerWord(k), trigger),
+    ...(speed ? { speed } : {}),
+    partial: sentencesOf(k).some(isUnread),
+    granted: false,
+    landSource: outer.landSource,
+    keyword: keywordOf(k),
   };
 }
 
@@ -934,6 +990,8 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
       if (!prev.object || isPlayerObject(prev.object)) continue;
+      // "Its controller searches their library": that player's own acts name no new object.
+      if (whoOf(prev.rec) === who) continue;
       const aim: LabelAim = env.rules.harmVerbs.has(verbOf(prev.rec)) ? 'harm' : 'help';
       return objectSide(prev.object, aim);
     }
@@ -945,7 +1003,19 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
 function sideOf(info: Info, env: SideEnv): LabelSide {
   const verb = verbOf(info.rec);
   const o = info.object;
-  if (o && !isPlayerObject(o) && !env.rules.playerVerbs.has(verb)) return objectSide(o, env.aim);
+  if (o && !isPlayerObject(o) && !env.rules.playerVerbs.has(verb)) {
+    // "Its controller may ... put that card onto the battlefield": a card from a player's own
+    // library, hand, or graveyard is on that player's side.
+    const who = whoOf(info.rec);
+    if (
+      who &&
+      who !== 'you' &&
+      objectWhose(o) === 'any' &&
+      /^card-in-(?:library|hand|graveyard)$/.test(objectKind(o))
+    )
+      return playerSide(who, env);
+    return objectSide(o, env.aim);
+  }
   if (o && isPlayerObject(o)) return playerSide(objectWho(o) ?? whoOf(info.rec), env);
   const who = whoOf(info.rec);
   if (who) return playerSide(who, env);
@@ -1079,6 +1149,9 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   lowersToughness: (i) => lowersToughness(statsOf(i.rec)),
   /** Not the land card's own printed ability: every land makes mana. */
   nonlandSource: (_i, ctx) => !ctx.landSource,
+  /** Not a token sacrificing itself for mana (a Treasure, a Spawn): that is a mana token, and the card is not spent. */
+  notTokenMana: (_i, ctx) =>
+    !(ctx.madeToken && (ctx.cost?.cost.parts ?? []).includes('sacrifice-self')),
   /** Makes more mana than its cost spends; given to a land, more than the land makes anyway. */
   netMana: (i, ctx) =>
     (manaAdded(i.rec) ?? 1) >
@@ -1278,7 +1351,25 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
     return out;
   },
   /** A cost that sacrifices permanents other than the card. */
-  costSacrifice: ({ def, ctx }) => [
+  costSacrifice: ({ def, ctx, list }) => [
+    // "Sacrifice this creature unless you sacrifice a land": the land is yours to choose.
+    ...(ctx.flip ||
+    ctx.both ||
+    (ctx.granted && ctx.receiver && objectWhose(ctx.receiver) !== 'yours')
+      ? []
+      : list.flatMap((i) =>
+          (i.rec.conditions ?? []).flatMap((x) => {
+            const a = x.action;
+            if (a?.verb !== 'sacrifice' || a.who !== 'you' || !a.object || isSelf(a.object))
+              return [];
+            return [
+              draftOf(def, ctx, [], 'yours', objectScope(a.object), {
+                object: objectTypes(a.object),
+                limits: objectLimits(a.object),
+              }),
+            ];
+          }),
+        )),
     // "All Slivers have 'Sacrifice this permanent: ...'": each of them can be sacrificed.
     ...(ctx.receiver &&
     !isSelf(ctx.receiver) &&
@@ -1416,7 +1507,9 @@ function cardCounts(
     const { ctx, list } = members[first.member]!;
     const net = t.gained - t.spent;
     const chosen = t.found.some((f) => f.gain && (f.kind === 'regrowth' || f.kind === 'search'));
-    const advantage = t.gained > 0 && (net >= 2 || (net >= 1 && (ctx.repeatable || chosen)));
+    // Tireless Tracker's Clues: each one draws once, but the card makes them again and again.
+    const again = ctx.repeatable || !!ctx.madeAgain;
+    const advantage = t.gained > 0 && (net >= 2 || (net >= 1 && (again || chosen)));
     const def = advantage ? defs.advantage : defs.flow;
     if (!def) continue;
     const infos = t.found.filter((f) => f.member === first.member).map((f) => list[f.at]!);
@@ -1467,7 +1560,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
     ...(ctx.cost ? { cost: ctx.cost.cost } : {}),
     ...(ctx.trigger ? { trigger: ctx.trigger.text } : {}),
     scope: d.scope,
-    side: ctx.flip ? FLIPPED[d.side] : d.side,
+    side: ctx.both ? 'both' : ctx.flip ? FLIPPED[d.side] : d.side,
     ...(d.object ? { object: d.object } : {}),
     limits: d.limits,
     ...(d.conditions.length ? { condition: [...new Set(d.conditions)].join('; ') } : {}),
@@ -1481,6 +1574,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
     ...(d.cards ? { cards: d.cards } : {}),
     ...(recs.length && recs.every(isOptional) ? { optional: true as const } : {}),
     ...(ctx.granted ? { granted: true as const } : {}),
+    ...(ctx.keyword ? { keyword: ctx.keyword } : {}),
     ...(ctx.partial ? { partial: true as const } : {}),
   };
 }
@@ -1490,7 +1584,7 @@ function merge(labels: CardLabel[]): CardLabel[] {
   const out: CardLabel[] = [];
   const byKey = new Map<string, CardLabel>();
   for (const l of labels) {
-    const key = `${l.label}|${l.ability}|${l.granted ? 1 : 0}|${l.kind ?? ''}|${l.side}`;
+    const key = `${l.label}|${l.ability}|${l.granted ? 1 : 0}|${l.keyword ?? ''}|${l.kind ?? ''}|${l.side}`;
     const m = byKey.get(key);
     if (!m) {
       byKey.set(key, l);
@@ -1549,12 +1643,15 @@ export function cardLabels(
     }
     // A quoted ability is read as one of the card's; given to an opponent, its sides turn round.
     if (depth > 2) return;
-    for (const info of list) {
+    list.forEach((info, at) => {
       const who = whoOf(info.rec);
-      const theirs =
-        (info.object !== undefined && objectWhose(info.object) === 'opponent') ||
-        (who !== undefined && OPPONENT_WHO.has(who));
       const made = tokenObject(info.rec);
+      // Tokens are the creating player's: "its controller creates a Treasure token".
+      const holder = made ? playerSide(who, { aim: 'help', ctx, list, at, rules }) : undefined;
+      const theirs = holder
+        ? holder === 'opponents'
+        : (info.object !== undefined && objectWhose(info.object) === 'opponent') ||
+          (who !== undefined && OPPONENT_WHO.has(who));
       const receiver =
         made ?? (info.object && !isPlayerObject(info.object) ? info.object : undefined);
       grantedOf(info.rec).forEach((g, gi) => {
@@ -1566,13 +1663,23 @@ export function cardLabels(
           ...(receiver ? { receiver } : {}),
           ...(duration ? { duration } : {}),
           verb: verbOf(info.rec),
+          ...(holder === 'both' ? { both: true } : {}),
         });
         units.push([{ ctx: gctx, list: inner }]);
         visit(gctx, inner, depth + 1);
       });
-    }
+    });
   };
   ctxs.forEach((ctx, i) => visit(ctx, lists[i]!, 0));
+  // What the keywords of a keyword line stand for, each an ability of the card's own.
+  abilitiesOf(effects).forEach((a, i) =>
+    keywordAbilitiesOf(a).forEach((k, ki) => {
+      const list = infosOf(sentencesOf(k), [-(ki + 1)]);
+      const kctx = keywordContext(ctxs[i]!, k, card);
+      units.push([{ ctx: kctx, list }]);
+      visit(kctx, list, 0);
+    }),
+  );
   const advantage = rules.labels.find((l) => l.reader === 'cardAdvantage');
   const flow = rules.labels.find((l) => l.reader === 'cardFlow');
   if (advantage || flow)

@@ -33,7 +33,9 @@ function summary(r: EffectRecord): string {
   if (r.source) out.push(`src=${r.source.kind}/${r.source.select}`);
   if (r.who) out.push(`who=${r.who}`);
   if (r.amount)
-    out.push(`n=${r.amount.value ?? (r.amount.each ? 'each' : r.amount.text ? 'text' : '?')}`);
+    out.push(
+      `n=${r.amount.value ?? (r.amount.each ? 'each' : r.amount.text ? 'text' : '?')}${r.amount.value !== undefined && r.amount.stat ? `x${r.amount.stat}` : ''}`,
+    );
   if (r.stats) out.push(`stats=${r.stats}`);
   if (r.keywords) out.push(`kw=${r.keywords.join(',')}`);
   if (r.counter) out.push(`c=${r.counter}`);
@@ -49,6 +51,7 @@ function summary(r: EffectRecord): string {
   if (r.optional) out.push('opt');
   if (r.detail) out.push(`d=${r.detail}`);
   if (r.tapped) out.push('tapped');
+  if (r.attacking) out.push('attacking');
   if (r.granted) out.push(`granted=${r.granted.length}`);
   return out.join(' ');
 }
@@ -92,12 +95,12 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/yours/up-to/n=2 who=you + reveal o=card-in-library/referenced/yours who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + put-into-hand o=card-in-library/referenced/yours to=hand + shuffle who=you',
   ],
   Ponder: [
-    'look o=card-in-library/each/yours/n=3 who=you + arrange who=you',
+    'look o=card-in-library/each/yours/n=3 who=you + arrange who=you to=library-top',
     'shuffle who=you opt',
     'draw who=you n=1',
   ],
   'Vampiric Tutor': [
-    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours + shuffle',
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours who=you to=library-top + shuffle who=you',
     'lose-life who=you n=2',
   ],
   'Return of the Wildspeaker': [
@@ -112,7 +115,9 @@ const EXPECTED: Record<string, string[]> = {
     'set-stats o=self/self/yours n=each dur=while',
     'lose-life who=each-opponent n=1',
   ],
-  'Lightning Greaves': ['grant-keyword o=creature/attached/any kw=haste,shroud dur=while'],
+  'Lightning Greaves': [
+    'grant-keyword o=creature/attached/any kw=haste dur=while + protect o=creature/attached/any kw=shroud dur=while',
+  ],
   'Cryptolith Rite': ['grant-ability o=creature/each/yours dur=while granted=1'],
   'Archetype of Imagination': [
     'grant-keyword o=creature/each/yours kw=flying dur=while',
@@ -155,7 +160,7 @@ const EXPECTED: Record<string, string[]> = {
   'Jeering Homunculus': ['goad o=creature/target/any opt'],
   'Fleshbag Marauder': ['force-sacrifice o=creature/chosen/any who=each-player'],
   'Springbloom Druid': [
-    'sacrifice o=land/chosen/any who=you opt',
+    'sacrifice o=land/chosen/yours who=you opt',
     'search o=card-in-library/chosen/yours/up-to/n=2 who=you + land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield tapped + shuffle who=you',
   ],
   'Humble Defector': [
@@ -199,7 +204,7 @@ const EXPECTED: Record<string, string[]> = {
     'protect o=creature/attached/any kw=indestructible dur=while',
   ],
   'Fierce Guardianship': ['cast-free o=self/self/yours who=you opt', 'counter o=spell/target/any'],
-  'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you opt'],
+  'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you'],
   'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while'],
   'Patchwork Banner': [
     'choose who=you',
@@ -215,7 +220,7 @@ const EXPECTED: Record<string, string[]> = {
   'The Gold Saucer': [
     'add-mana who=you m={C}',
     'random who=you d=coin',
-    'create-token who=you n=1 tok=1xTreasure',
+    'create-token who=you n=1 tok=1xTreasure granted=1',
     'draw who=you n=1',
   ],
   'Stonehorn Dignitary': ['skip who=target-opponent'],
@@ -234,13 +239,13 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Red Room Recruit': ['connive o=self/self/yours'],
   'Snuff Out': [
-    'alternative-cost opt',
+    'alternative-cost',
     'destroy o=creature/target/any',
     'restrict o=creature/referenced/any dur=lasting d=be-regenerated',
   ],
   'Jin-Gitaxias, Core Augur': ['draw who=you n=7', 'change-rule n=7 d=hand-size'],
   'Magister Sphinx': ['set-life n=10'],
-  'Claim the Precious': ['destroy o=creature/target/any', 'ring-tempts'],
+  'Claim the Precious': ['destroy o=creature/target/any', 'ring-tempts who=you'],
   'Ob Nixilis Reignited': [
     'draw who=you n=1 + lose-life who=you n=1',
     'destroy o=creature/target/any',
@@ -254,7 +259,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Elite Interceptor // Rejoinder': [
     'prepare o=self/self/yours',
-    'tap o=creature/target/any opt d=tap-or-untap',
+    'tap o=creature/target/any opt d=tap-or-untap + untap o=creature/target/any opt d=tap-or-untap',
     'draw who=you n=1',
   ],
   'Bonecrusher Giant // Stomp': [
@@ -306,7 +311,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Marsh Flitter': [
     'create-token who=you n=2 tok=2x1/1 Goblin Rogue',
-    'set-stats o=self/self/yours dur=end-of-turn',
+    'set-stats o=self/self/yours stats=3/3 dur=end-of-turn',
   ],
   Thumbscrews: ['damage o=any/target/any src=self/self n=1'],
   'Furnace of Rath': ['double src=source/referenced n=2 d=damage'],
@@ -330,8 +335,8 @@ const EXPECTED: Record<string, string[]> = {
     'grant-keyword o=creature/each/yours kw=fear,first strike,double strike,landwalk,protection,trample,vigilance dur=end-of-turn',
   ],
   'Curse of Opulence': [
-    'create-token who=you n=1 tok=1xGold',
-    'create-token who=each-attacking-opponent n=1 tok=1xGold',
+    'create-token who=you n=1 tok=1xGold granted=1',
+    'create-token who=each-attacking-opponent n=1 tok=1xGold granted=1',
   ],
   Conspiracy: [
     'choose who=you',
@@ -375,7 +380,7 @@ const EXPECTED: Record<string, string[]> = {
   Groffskithur: ['return-from-graveyard o=card-in-graveyard/target/yours to=hand opt'],
   Traumatize: ['mill who=target-player n=text'],
   'House Cartographer': [
-    'reveal o=card/chosen/any who=you',
+    'reveal o=card-in-library/chosen/yours who=you',
     'put-into-hand o=card-in-library/referenced/yours who=you to=hand + arrange o=card-in-library/referenced/yours to=library-bottom',
   ],
   // ", and creatures you control gain flying": a clause of its own, not part of the condition.
@@ -401,6 +406,104 @@ const EXPECTED: Record<string, string[]> = {
     'restrict o=self/self/yours who=that-player dur=combat d=must-attack',
     'damage o=player/target/opponent src=self/self n=4',
   ],
+  // Protective keywords are `protect`, the others `grant-keyword`: one record each.
+  'Ollenbock Escort': [
+    'grant-keyword o=creature/target/yours kw=lifelink dur=end-of-turn + protect o=creature/target/yours kw=indestructible dur=end-of-turn',
+  ],
+  "Gollum's Bite": [
+    'shrink o=creature/target/any stats=-2/-2 dur=end-of-turn',
+    'ring-tempts who=you',
+    'note:sorcery-speed',
+  ],
+  // A sacrificed permanent is the sacrificing player's own.
+  'Serendib Djinn': [
+    'sacrifice o=land/chosen/yours who=you',
+    'damage o=player/you/yours src=self/self n=3',
+    'sacrifice o=self/self/yours who=you',
+  ],
+  'Agrus Kos, Spirit of Justice': [
+    'choose o=creature/target/any/up-to who=you',
+    'exile o=creature/referenced/any',
+    'suspect o=creature/referenced/any who=you',
+  ],
+  'Preeminent Captain': [
+    'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt tapped attacking',
+  ],
+  "Thassa's Ire": [
+    'tap o=creature/target/any opt d=tap-or-untap + untap o=creature/target/any opt d=tap-or-untap',
+  ],
+  // The counters an exiled card gets are a record of their own, on the card in exile.
+  'Inspiring Refrain': [
+    'draw who=you n=2',
+    'exile o=self/self/yours + put-counters o=card-in-exile/self/yours n=3 c=time',
+  ],
+  'Marath, Will of the Wild': [
+    'put-counters o=self/self/yours n=text c=+1/+1 d=as-enters',
+    'note:choose-modes',
+    'put-counters o=creature/target/any who=you n=X c=+1/+1',
+    'note:x-not-zero',
+    'damage o=any/target/any src=self/self n=X',
+    'note:x-not-zero',
+    'create-token who=you n=1 tok=1xX/X Elemental',
+    'note:x-not-zero',
+  ],
+  'Nekusar, the Mindrazer': [
+    'draw who=that-player n=1',
+    'damage o=player/referenced/opponent src=self/self n=1',
+  ],
+  Anthroplasm: [
+    'put-counters o=self/self/yours n=2 c=+1/+1 d=as-enters',
+    'remove-counters o=self/self/yours who=you n=text c=+1/+1 + put-counters o=self/self/yours who=you n=X c=+1/+1',
+  ],
+  'Dusk Urchins': [
+    'put-counters o=self/self/yours who=you n=1 c=-1/-1',
+    'draw who=you n=1x-1/-1 counters',
+  ],
+  // The prevented damage's source is the source, not the object.
+  Defang: ['prevent-damage src=creature/attached dur=while d=all'],
+  // "The rest" after choosing some creatures: every other creature.
+  Duneblast: ['choose o=creature/chosen/any/up-to who=you', 'destroy o=creature/each/any'],
+  Bioshift: [
+    'move-counters o=creature/target/any other=creature/target/any who=you n=text c=+1/+1',
+  ],
+  'Cold Snap': ['damage o=player/referenced/any src=self/self n=each'],
+  // The unless condition is an act, read into the condition (checked below).
+  'Bog Elemental': ['sacrifice o=self/self/yours who=you'],
+  // Two acts joined by "or": one record each.
+  'Contract Hero': [
+    'create-token who=you n=1 tok=1xTreasure granted=1',
+    'sacrifice o=artifact/chosen/yours who=you opt d=sacrifice-or-discard + discard who=you n=1 opt d=sacrifice-or-discard',
+    'pump o=self/self/yours stats=+2/+0 dur=end-of-turn',
+  ],
+  // The copy's haste is a keyword of the token; the quoted ability is granted.
+  'Kindle the Inner Flame': ['create-token who=you n=1 tok=1x granted=1'],
+  // Tokens created under your control: you create the Angels.
+  'Divine Visitation': ['create-token who=you n=text tok=textx4/4 Angel'],
+  // Removing from combat has no verb, so the sentence is not half read.
+  'Gustcloak Runner': ['UNREAD'],
+  'Falconer Adept': ['create-token who=you n=1 tok=1x1/1 Bird'],
+  'Kaalia of the Vast': [
+    'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt tapped attacking',
+  ],
+  // The base power and toughness belong to the set-stats record.
+  'Ascendant Spirit': [
+    'become-type o=self/self/yours dur=lasting + set-stats o=self/self/yours stats=2/3 dur=lasting',
+    'put-counters o=self/self/yours who=you n=1 c=flying + become-type o=self/self/yours dur=lasting + set-stats o=self/self/yours stats=4/4 dur=lasting',
+    'put-counters o=self/self/yours who=you n=2 c=+1/+1 + grant-ability o=self/self/yours dur=lasting granted=1',
+  ],
+  // A list of grants, each with its own "as long as", is beyond one record.
+  'Tribal Golem': ['UNREAD'],
+  'Flamerush Rider': ['create-token who=you n=1 tok=1x', 'exile o=creature/referenced/yours'],
+  'Maestros Diabolist': ['create-token who=you n=1 tok=1x1/1 Devil granted=1'],
+  // Keyword lines are not sentences: their records are under keywordAbilities (checked below).
+  'Vampire Nighthawk': [],
+  'Arcbound Bruiser': [],
+  Acridian: [],
+  'Agonasaur Rex': [
+    'put-counters o=permanent/target/any/up-to who=you n=2 c=+1/+1',
+    'grant-keyword o=permanent/referenced/any kw=trample dur=end-of-turn + protect o=permanent/referenced/any kw=indestructible dur=end-of-turn',
+  ],
+  'Banshee of the Dread Choir': ['discard who=that-player n=1'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -698,11 +801,32 @@ describe('durations', () => {
     expect(records('Knollspine Dragon')[1]!.amount?.text).toBe(
       'the damage dealt to target opponent this turn',
     );
-    expect(records('Marsh Flitter')[1]!.words).toBe('3/3');
+    expect(records('Marsh Flitter')[1]!.stats).toBe('3/3');
     // "Enters with three +1/+1 counters on it and with haste": the haste is granted.
     const [counters, haste] = records('Pouncing Wurm');
     expect(counters!.keywords).toBeUndefined();
     expect(haste!.keywords).toEqual(['haste']);
+  });
+
+  it('reads an unless condition that is an act', () => {
+    const [bog] = records('Bog Elemental');
+    expect(bog!.conditions?.[0]).toMatchObject({
+      kind: 'unless',
+      action: { verb: 'sacrifice', who: 'you', object: { kind: 'land', whose: 'yours' } },
+    });
+    expect(bog!.kept).toBeUndefined();
+  });
+
+  it('reads what a token copy and an attacking token have', () => {
+    const [copy] = records('Kindle the Inner Flame');
+    expect(copy!.token).toMatchObject({ keywords: ['haste'] });
+    const [bird] = records('Falconer Adept');
+    expect(bird!.token).toMatchObject({ keywords: ['flying'], tapped: true, attacking: true });
+    const [devil] = records('Maestros Diabolist');
+    expect(devil!.token).toMatchObject({ tapped: true, attacking: true });
+    const [rider] = records('Flamerush Rider');
+    expect(rider!.token).toMatchObject({ tapped: true, attacking: true });
+    expect(records('Divine Visitation')[0]!.replacement).toBe(true);
   });
 });
 
@@ -829,6 +953,185 @@ describe('replacements', () => {
   });
 });
 
+describe('keyword lines', () => {
+  const keywordsOf = (name: string) =>
+    cardEffects(effectsCard(name), GRAMMAR).abilities.flatMap((a) => a.keywordAbilities ?? []);
+
+  it('reads an evergreen keyword as the card having it', () => {
+    const [flying, deathtouch, lifelink] = keywordsOf('Vampire Nighthawk');
+    expect(deathtouch!.keyword).toBe('deathtouch');
+    expect(flying!.keyword).toBe('flying');
+    expect(flying!.sentences[0]!.effects.map(summary)).toEqual([
+      'has-keyword o=self/self/yours kw=flying dur=while',
+    ]);
+    expect(flying!.sentences[0]!.effects[0]!.keyword).toBe('flying');
+    expect(lifelink!.sentences[0]!.effects[0]!.keywords).toEqual(['lifelink']);
+  });
+
+  it('reads cycling as its reminder text, the cost from the keyword line', () => {
+    const [cycling] = keywordsOf('Agonasaur Rex').filter((k) => k.keyword === 'cycling');
+    expect(cycling!.parameter).toBe('{2}{G}');
+    expect(cycling!.shape).toBe('activated');
+    expect(cycling!.cost!.text).toBe('{2}{G}, Discard ~');
+    expect(cycling!.sentences.map(sentence)).toEqual(['draw who=you n=1']);
+  });
+
+  it('fills in the number: modular 3 enters with three counters and moves them on death', () => {
+    const [modular] = keywordsOf('Arcbound Bruiser');
+    expect(modular!.sentences.map(sentence)).toEqual([
+      'put-counters o=self/self/yours n=3 c=+1/+1 d=as-enters',
+    ]);
+    const [, dies] = cardEffects(effectsCard('Arcbound Bruiser'), GRAMMAR).abilities[0]!
+      .keywordAbilities!;
+    expect(dies!.trigger!.text).toBe('~ dies');
+    expect(dies!.sentences.map(sentence)).toEqual([
+      'move-counters o=creature/target/any who=you c=+1/+1 opt',
+    ]);
+  });
+
+  it('reads echo as a sacrifice of the card itself unless its cost is paid', () => {
+    const [echo] = keywordsOf('Acridian');
+    expect(echo!.sentences.map(sentence)).toEqual(['sacrifice o=self/self/yours who=you']);
+  });
+
+  it('keeps keyword records out of the sentences and the fully read count', () => {
+    const e = cardEffects(effectsCard('Arcbound Bruiser'), GRAMMAR);
+    expect(e.abilities.every((a) => a.sentences.length === 0)).toBe(true);
+    expect(fullyRead(e)).toBe(true);
+  });
+
+  // Every entry with words, on a made-up card that prints just the keyword: all its sentences read.
+  const table = (labeller as unknown as LabellerConfig).keywordAbilities;
+  const PARAM = { none: '', number: ' 2', cost: ' {2}', words: ' from red' } as const;
+  for (const entry of table.filter((k) => k.text)) {
+    it(`reads the ${entry.keyword} entry whole`, () => {
+      const printed = entry.keyword.replace(/^./, (c) => c.toUpperCase());
+      const line = `${printed}${entry.param === 'words' ? ' Kavu' : PARAM[entry.param]}`;
+      const card = {
+        ...effectsCard('Arcbound Bruiser'),
+        name: 'Keyword Test',
+        text: line,
+        keywords: [printed],
+      };
+      const found = cardEffects(card, GRAMMAR).abilities.flatMap((a) => a.keywordAbilities ?? []);
+      const texts = typeof entry.text === 'string' ? [entry.text] : entry.text!;
+      expect(found.length).toBe(texts.length);
+      for (const k of found) {
+        expect(k.keyword).toBe(entry.keyword);
+        for (const s of k.sentences) {
+          expect(s.unread, s.normalized).toBeUndefined();
+          for (const r of s.effects)
+            expect(r.object?.ref?.rule, s.normalized).not.toBe('unresolved');
+        }
+      }
+    });
+  }
+});
+
+describe('token table', () => {
+  // Every entry, on a made-up card that creates the token: its ability reads whole.
+  const table = (labeller as unknown as LabellerConfig).tokenAbilities;
+  for (const entry of table)
+    it(`gives a ${entry.token} token its ability`, () => {
+      const card = {
+        ...effectsCard('Lightning Bolt'),
+        name: 'Token Test',
+        text: `Create a ${entry.token} token.`,
+      };
+      const [rec] = cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects;
+      expect(rec!.verb).toBe('create-token');
+      const [ga] = rec!.granted ?? [];
+      expect(ga?.token).toBe(entry.token);
+      for (const s of ga!.sentences) expect(s.unread, s.normalized).toBeUndefined();
+      expect(ga!.sentences.flatMap((s) => s.effects).length).toBeGreaterThan(0);
+    });
+
+  it('leaves a token whose text says what it is alone', () => {
+    const card = {
+      ...effectsCard('Lightning Bolt'),
+      name: 'Token Test',
+      text: 'Create a 1/1 colorless Food Golem artifact creature token.',
+    };
+    const [rec] = cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects;
+    expect(rec!.granted).toBeUndefined();
+  });
+});
+
+// Rules the seed 9003 precision sample found, each on a made-up card.
+describe('precision sample rules', () => {
+  const lines = (text: string, base = 'Lightning Bolt') =>
+    cardEffects({ ...effectsCard(base), name: 'Rule Test', text, keywords: [] }, GRAMMAR)
+      .abilities.flatMap((a) => a.sentences)
+      .map(sentence);
+  const records = (text: string, base = 'Lightning Bolt') =>
+    cardEffects({ ...effectsCard(base), name: 'Rule Test', text, keywords: [] }, GRAMMAR)
+      .abilities.flatMap((a) => a.sentences)
+      .flatMap((s) => s.effects);
+
+  it('pays energy as energy, not mana', () => {
+    expect(lines('You may pay {E}{E}. If you do, draw a card.')[0]).toBe(
+      'pay who=you n=2 opt d=energy',
+    );
+  });
+
+  it("reads a Role's whole name, a creature type in it too", () => {
+    const [r] = records('Create a Young Hero Role token attached to target creature you control.');
+    expect(r!.token).toMatchObject({
+      types: ['enchantment'],
+      subtypes: ['Role'],
+      name: 'Young Hero',
+    });
+  });
+
+  it('carries "may" to the later verbs a named player does', () => {
+    const rs = records(
+      'Target player may search their library for a basic land card, reveal it, put it into their hand, then shuffle.',
+    );
+    expect(rs.map((r) => `${r.verb}${r.optional ? ' opt' : ''}`)).toEqual([
+      'search opt',
+      'reveal opt',
+      'put-into-hand opt',
+      'shuffle opt',
+    ]);
+  });
+
+  it('gives a static permission no "may", and a library position no life after the library', () => {
+    expect(lines('You may cast this card from your graveyard.', 'Arcbound Bruiser')).toEqual([
+      'play-from-zone o=card-in-graveyard/self/yours who=you',
+    ]);
+    const [, play] = records(
+      'Exile the top two cards of your library. You may play those cards this turn.',
+    );
+    expect(play!.optional).toBe(true);
+    expect(play!.object!.kind).toBe('card-in-exile');
+    expect(play!.object!.limits).not.toContain('top');
+  });
+
+  it('keeps a trailing "if" out of what does not untap', () => {
+    const [r] = records(
+      "This creature doesn't untap during your untap step if it has a +1/+1 counter on it.",
+      'Arcbound Bruiser',
+    );
+    expect(r!.verb).toBe('freeze');
+    expect(r!.conditions?.map((c) => c.kind)).toEqual(['if']);
+  });
+
+  it('reveals or exiles until in the library of the player who does it', () => {
+    const [mine] = records(
+      'Reveal cards from the top of your library until you reveal a land card.',
+    );
+    expect(obj(mine!.object!)).toBe('card-in-library/chosen/yours');
+    const [theirs] = records(
+      'Target opponent exiles cards from the top of their library until they exile a nonland card.',
+    );
+    expect(obj(theirs!.object!)).toBe('card-in-library/chosen/opponent');
+    const [other] = records(
+      'For each opponent, exile cards from the top of their library until you exile a nonland card.',
+    );
+    expect(other!.object!.whose).not.toBe('yours');
+  });
+});
+
 describe('labeller grammar', () => {
   it('validates config/labeller.json', () => {
     expect(checkLabeller(labeller, NEEDS)).toEqual([]);
@@ -844,5 +1147,26 @@ describe('labeller grammar', () => {
     expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
     expect(problems.some((p) => p.includes('need words between'))).toBe(true);
     expect(checkLabeller({ version: 1 })).not.toEqual([]);
+  });
+
+  it('reports a broken keyword or token table', () => {
+    const broken = JSON.parse(JSON.stringify(labeller)) as LabellerConfig;
+    broken.keywordAbilities.push({ keyword: 'Flying', param: 'none', has: true, source: 'X' });
+    broken.keywordAbilities.push({
+      keyword: 'frobnicate',
+      param: 'none',
+      text: 'Draw {param} cards.',
+      source: 'X',
+    });
+    broken.keywordAbilities.push({ keyword: 'frob', param: 'cost', source: 'X' } as never);
+    broken.tokenAbilities.push({ token: 'treasure', text: 'Draw a card.', source: 'X' });
+    const problems = checkLabeller(broken, NEEDS);
+    const n = broken.keywordAbilities.length;
+    expect(problems).toEqual([
+      `keywordAbilities[${n - 3}]: "keyword" must be the keyword in lower case`,
+      `keywordAbilities[${n - 2}]: "{param}" needs a "param"`,
+      `keywordAbilities[${n - 1}]: give exactly one of "text", "has", and "none"`,
+      `tokenAbilities[${broken.tokenAbilities.length - 1}]: "token" must be the token's name, capitalized`,
+    ]);
   });
 });
