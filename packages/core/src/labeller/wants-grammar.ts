@@ -121,6 +121,12 @@ export interface MakerRule {
   labels?: string[];
   /** Only for a want met at or below a number (an empty hand), or only for one that is not. */
   atMost?: boolean;
+  /**
+   * Limits of the want's object that this rule makes ("not-from-hand"): it counts only for a want
+   * whose object has one of them. A record's object must still fit the want, these limits
+   * included; a card keyword makes them outright (flashback casts the card from a graveyard).
+   */
+  limits?: string[];
   note?: string;
 }
 
@@ -411,6 +417,13 @@ export function checkWants(data: unknown): string[] {
   for (const k of cfg.readKeywords ?? [])
     if (k !== k.toLowerCase()) problems.push(`wants.readKeywords: "${k}" must be lower case`);
   if (!Array.isArray(cfg.makers)) problems.push('wants.makers: must be a list');
+  // The limits the object reader can give, for a maker's `limits`.
+  const vocab = isObject(data.vocabulary) ? data.vocabulary : {};
+  const known = new Set(
+    (Array.isArray(vocab.qualifiers) ? vocab.qualifiers : []).flatMap((q: unknown) =>
+      isObject(q) && typeof q.limit === 'string' ? [q.limit] : [],
+    ),
+  );
   for (const [i, m] of (cfg.makers ?? []).entries()) {
     const at = `wants.makers[${i}]`;
     if (!isObject(m) || !isStrings(m.wants) || m.wants.length === 0) {
@@ -426,9 +439,21 @@ export function checkWants(data: unknown): string[] {
       problems.push(`${at}: fit must be object, token, or counter`);
     if (!m.verbs && !m.card && !m.labels && !m.cardKeywords)
       problems.push(`${at}: give "verbs", "card", "cardKeywords", or "labels"`);
-    for (const k of ['to', 'select', 'details', 'cardKeywords', 'keywords', 'labels'] as const)
+    for (const k of [
+      'to',
+      'select',
+      'details',
+      'cardKeywords',
+      'keywords',
+      'labels',
+      'limits',
+    ] as const)
       if (m[k] !== undefined && !isStrings(m[k]))
         problems.push(`${at}: ${k} must be a list of strings`);
+    if (isStrings(m.limits))
+      for (const l of m.limits)
+        if (!known.has(l))
+          problems.push(`${at}: "${l}" is not a limit of the vocabulary's qualifiers`);
   }
   return problems;
 }

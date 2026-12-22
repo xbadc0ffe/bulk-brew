@@ -9481,6 +9481,35 @@
         "wants": ["sacrifice"],
         "cardKeywords": ["exploit"],
         "note": "Exploit sacrifices a creature, the card itself if need be."
+      },
+      {
+        "wants": ["cast"],
+        "verbs": ["play-from-zone", "cast-free", "alternative-cost"],
+        "who": true,
+        "fit": "object",
+        "limits": ["not-from-hand"],
+        "note": "Playing or casting a card from exile, a graveyard, or a library casts a spell from anywhere other than your hand; one from your hand does not."
+      },
+      {
+        "wants": ["cast"],
+        "cardKeywords": [
+          "flashback",
+          "jump-start",
+          "retrace",
+          "rebound",
+          "escape",
+          "disturb",
+          "foretell",
+          "aftermath",
+          "plot",
+          "suspend",
+          "madness",
+          "harmonize",
+          "mayhem",
+          "warp"
+        ],
+        "limits": ["not-from-hand"],
+        "note": "Keywords that cast the card itself from a graveyard or from exile."
       }
     ]
   }

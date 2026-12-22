@@ -8,7 +8,14 @@ import type { CardNeedsConfig } from '../src/card-needs.ts';
 import { cardEffects } from '../src/labeller/effects.ts';
 import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
 import type { EffectObject } from '../src/labeller/phrases.ts';
-import { cardWants, readWants, type CardWant } from '../src/labeller/wants.ts';
+import type { EffectRecord, SentenceEffects } from '../src/labeller/effects.ts';
+import {
+  cardMakes,
+  cardWants,
+  readWants,
+  recordMakes,
+  type CardWant,
+} from '../src/labeller/wants.ts';
 import { checkWants } from '../src/labeller/wants-grammar.ts';
 import type { CardRecord } from '../src/types.ts';
 import { WANT_CARD } from './wants-cards.ts';
@@ -800,5 +807,65 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
     for (const name of ['Hardened Scales', 'Corpsejack Menace'])
       expect(one(name, (x) => x.event === 'put-counters').counter).toBe('+1/+1');
     expect(one('Optimization Annex', (x) => x.event === 'put-counters').counter).toBe('charge');
+  });
+});
+
+describe('wants: makers of a want with a limit', () => {
+  /** Every record of a card, granted and keyword abilities' records included. */
+  const records = (name: string): EffectRecord[] => {
+    const out: EffectRecord[] = [];
+    const walk = (ss: SentenceEffects[]) => {
+      for (const s of ss)
+        for (const r of s.effects) {
+          out.push(r);
+          for (const ga of r.granted ?? []) walk(ga.sentences);
+        }
+    };
+    for (const a of cardEffects(card(name), GRAMMAR).abilities) {
+      walk(a.sentences);
+      for (const k of a.keywordAbilities ?? []) walk(k.sentences);
+    }
+    return out;
+  };
+  const makes = (name: string, want: CardWant) =>
+    records(name).some((r) => recordMakes(r, want, GRAMMAR, true)) ||
+    cardMakes(card(name), want, GRAMMAR);
+  const trader = () => wantsOf('Savvy Trader').find((w) => w.event === 'cast')!;
+
+  it('reads spells cast from anywhere other than your hand', () => {
+    const w = trader();
+    expect(w.object!.limits).toContain('not-from-hand');
+    expect([w.strength, w.who, w.threshold]).toEqual(['scales', 'you', 'each']);
+  });
+
+  it('counts only makers that cast or play from another zone', () => {
+    const w = trader();
+    // Cards played from exile, spells cast from the top of the library, flashback, madness.
+    for (const name of [
+      'Light Up the Stage',
+      'Future Sight',
+      'Faithless Looting',
+      'Grave Scrabbler',
+    ])
+      expect(makes(name, w), name).toBe(true);
+    // Spells from your hand, lands from a graveyard, and a spell card being itself do not.
+    for (const name of ['Omniscience', 'Crucible of Worlds', 'Nadir Kraken'])
+      expect(makes(name, w), name).toBe(false);
+    // A plain cast want is still made by any spell card.
+    const plain = { ...w, object: { ...w.object!, limits: [] } };
+    expect(cardMakes(card('Nadir Kraken'), plain, GRAMMAR)).toBe(true);
+    // Flashback makes only the limit: a sorcery with flashback casts no Aura or Equipment spell.
+    expect(
+      cardMakes(card('Faithless Looting'), wantsOf('Sram, Senior Edificer')[0]!, GRAMMAR),
+    ).toBe(false);
+  });
+
+  it('marks the want made where another ability plays a card from exile', () => {
+    // Savvy Trader exiles a permanent card from your graveyard and lets you play it.
+    expect(trader().madeBy).toEqual([0]);
+    // Foretelling Sage of the Beyond casts it before its cost reduction works; a foretold
+    // Impending Flux counts itself among the spells cast from anywhere other than your hand.
+    expect(wantsOf('Sage of the Beyond').find((w) => w.event === 'cast')!.self).toBeUndefined();
+    expect(wantsOf('Impending Flux').find((w) => w.event === 'cast')!.madeBy).toEqual([1]);
   });
 });

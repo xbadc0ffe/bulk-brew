@@ -2250,6 +2250,8 @@ interface Thing {
   mv?: number;
   /** Counter kinds the card puts on itself (graft, "enters with a +1/+1 counter"). */
   counters?: string[];
+  /** The zone a record plays or casts it from (exile, graveyard, library, hand), where known. */
+  zone?: string;
 }
 
 function limitHolds(l: string, t: Thing): boolean {
@@ -2300,6 +2302,9 @@ function limitHolds(l: string, t: Thing): boolean {
         t.supertypes.includes('legendary') ||
         t.subtypes.includes('Saga')
       );
+    // A card is cast from its hand unless a record says where else it comes from.
+    case 'not-from-hand':
+      return !!t.zone && t.zone !== 'hand';
     default: {
       const m = /^(power|toughness|mv)(<=|>=|=)(\d+)$/.exec(l);
       if (!m) return false;
@@ -2360,6 +2365,30 @@ function tokenThing(r: EffectRecord): Thing | undefined {
   };
 }
 
+/** The zone an object's cards are in: its kind's, or the one its words name ("from your hand"). */
+function zoneOf(o: EffectObject): string | undefined {
+  const kind = /^card-in-(\w+)$/.exec(o.kind)?.[1];
+  if (kind) return kind;
+  if (o.limits.includes('top')) return 'library';
+  const m =
+    /\bfrom (?:the top of )?(?:your|their|its owner's|that player's|a|an opponent's|each opponent's) (hand|graveyard|library)\b|\bfrom (exile)\b/i.exec(
+      o.text,
+    );
+  return (m?.[1] ?? m?.[2])?.toLowerCase();
+}
+
+/**
+ * What a record acts on, as a thing, with the zone it plays or casts from: the record's own
+ * ("from the top of your library" with no object) or its object's.
+ */
+function recordThing(r: EffectRecord): Thing {
+  const zone = r.from ?? (r.object ? zoneOf(r.object) : undefined);
+  const base: Thing = r.object
+    ? objectThing(r.object)
+    : { types: [], subtypes: [], colors: [], supertypes: [], keywords: [], token: false };
+  return { ...base, ...(zone ? { zone } : {}) };
+}
+
 /** An object a record moves, as a thing (types and limits it names). */
 function objectThing(o: EffectObject): Thing {
   const types = o.types?.length
@@ -2400,6 +2429,7 @@ function counterNamed(text: string, counter: string): boolean {
 /** Whether a maker rule's record makes the want. */
 function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGrammar): boolean {
   if (!rule.verbs?.includes(r.verb)) return false;
+  if (!limitsFit(rule, want)) return false;
   if (rule.atMost !== undefined && rule.atMost !== !!want.atMost) return false;
   if (rule.who && !sideFits(r, want, w)) return false;
   if (rule.keywords && !(r.keywords ?? []).some((k) => rule.keywords!.includes(k))) return false;
@@ -2413,10 +2443,14 @@ function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGra
     if (o && !isSelf(o) && !fits(o, t)) return false;
     if (o && o.whose === 'opponent') return false;
   } else if (rule.fit === 'object') {
-    if (!r.object || r.object.kind === 'player') return false;
+    // "Play lands and cast spells from the top of your library": no object, but a zone, which
+    // stands for any card there where the rule makes a zone's limit.
+    if (!r.object && !(rule.limits && r.from)) return false;
+    if (r.object?.kind === 'player') return false;
     if (o && !isSelf(o)) {
-      if (o.whose !== 'any' && r.object.whose !== 'any' && r.object.whose !== o.whose) return false;
-      if (!fits(o, objectThing(r.object))) return false;
+      if (r.object && o.whose !== 'any' && r.object.whose !== 'any' && r.object.whose !== o.whose)
+        return false;
+      if (!fits(o, recordThing(r))) return false;
     }
   } else if (rule.fit === 'counter') {
     if (want.counter && r.counter && r.counter !== 'any' && r.counter !== want.counter)
@@ -2425,6 +2459,11 @@ function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGra
     if (want.counter && !r.counter && !counterNamed(r.text, want.counter)) return false;
   }
   return true;
+}
+
+/** A rule that makes only some limits counts only for a want whose object has one of them. */
+function limitsFit(rule: MakerRule, want: CardWant): boolean {
+  return !rule.limits || rule.limits.some((l) => want.object?.limits.includes(l));
 }
 
 /**
@@ -2480,7 +2519,7 @@ export function cardMakes(
   const o = want.object ?? (key === 'attack' || key === 'block' ? ANY_CREATURE : undefined);
   const keywords = card.keywords.map((k) => k.toLowerCase());
   for (const rule of w.makers) {
-    if (!rule.wants.includes(key)) continue;
+    if (!rule.wants.includes(key) || !limitsFit(rule, want)) continue;
     if (rule.cardKeywords?.some((k) => keywords.includes(k))) return true;
     if (!rule.card) continue;
     // Devotion: the colored symbols in a permanent's mana cost.
@@ -2513,6 +2552,7 @@ export function makerLabels(want: CardWant, g: Grammar): string[] {
           (rule) =>
             rule.labels &&
             rule.wants.includes(key) &&
+            limitsFit(rule, want) &&
             (rule.atMost === undefined || rule.atMost === !!want.atMost),
         )
         .flatMap((rule) => rule.labels!),
@@ -2863,8 +2903,11 @@ function apart(cc: CardCtx, a: AbilityEffects, b: AbilityEffects): boolean {
 function keywordMakers(want: CardWant, cc: CardCtx): number[] {
   const key = want.event ?? want.state;
   if (!key || want.atMost) return [];
+  // A keyword that casts the card itself (foretell) casts it before a permanent's ability works.
+  if (key === 'cast' && permanentCard(cc.card) && !offField(cc.e.abilities[want.ability]))
+    return [];
   const words = cc.w.makers
-    .filter((m) => m.cardKeywords && m.wants.includes(key))
+    .filter((m) => m.cardKeywords && m.wants.includes(key) && limitsFit(m, want))
     .flatMap((m) => m.cardKeywords!);
   if (!words.length) return [];
   const out: number[] = [];
