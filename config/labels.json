@@ -1,0 +1,1021 @@
+{
+  "version": "1",
+  "vocabulary": {
+    "manaTokens": ["Treasure", "Gold"],
+    "playerVerbs": [
+      "draw",
+      "discard",
+      "mill",
+      "gain-life",
+      "lose-life",
+      "add-mana",
+      "create-token",
+      "search",
+      "extra-turn",
+      "extra-combat",
+      "extra-land-drop",
+      "win-game",
+      "lose-game",
+      "scry",
+      "surveil",
+      "force-sacrifice",
+      "sacrifice",
+      "skip",
+      "set-life",
+      "emblem",
+      "play-from-zone",
+      "cast-free",
+      "land-to-battlefield",
+      "reveal",
+      "look",
+      "arrange",
+      "shuffle",
+      "pay"
+    ],
+    "harmVerbs": [
+      "destroy",
+      "exile",
+      "damage",
+      "bounce",
+      "tuck",
+      "counter",
+      "tap",
+      "freeze",
+      "shrink",
+      "gain-control",
+      "fight",
+      "force-sacrifice",
+      "goad",
+      "restrict",
+      "lose-abilities",
+      "discard",
+      "mill",
+      "lose-life"
+    ],
+    "keywordSets": {
+      "evasion": [
+        "flying",
+        "menace",
+        "fear",
+        "intimidate",
+        "shadow",
+        "skulk",
+        "horsemanship",
+        "unblockable",
+        ".*walk"
+      ],
+      "combat": [
+        "first strike",
+        "double strike",
+        "deathtouch",
+        "trample.*",
+        "vigilance",
+        "haste",
+        "infect",
+        "wither",
+        "reach"
+      ],
+      "protection": ["hexproof.*", "shroud", "indestructible", "protection from .+", "ward.*"],
+      "lifelink": ["lifelink"]
+    }
+  },
+  "labels": [
+    {
+      "label": "removal",
+      "definition": "Takes an opposing nonland permanent off the battlefield for good: destroys or exiles it, shuffles it into or puts it under its library, deals damage to it, or lowers its toughness. One object or several; all of them at once is a sweeper.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["destroy"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"]
+          },
+          "set": { "kind": "destroy" }
+        },
+        {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"]
+          },
+          "test": ["notReturned"],
+          "set": { "kind": "exile" }
+        },
+        {
+          "verbs": ["tuck"],
+          "notTo": ["library-top"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"]
+          },
+          "set": { "kind": "tuck" }
+        },
+        {
+          "verbs": ["damage"],
+          "object": {
+            "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"]
+          },
+          "notSource": {
+            "kinds": ["creature"],
+            "whose": ["yours"],
+            "select": ["target", "chosen", "referenced", "each"]
+          },
+          "set": { "kind": "burn" }
+        },
+        {
+          "verbs": ["shrink"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"]
+          },
+          "test": ["lowersToughness"],
+          "set": { "kind": "shrink" }
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"]
+          },
+          "set": { "kind": "shrink" }
+        }
+      ],
+      "tags": {
+        "anyTags": [
+          "removal-creature",
+          "removal-planeswalker",
+          "removal-artifact",
+          "removal-enchantment"
+        ],
+        "notTags": ["sweeper"],
+        "related": ["sweeper", "tempo", "lockdown", "fight", "edict", "steal", "land-destruction"]
+      }
+    },
+    {
+      "label": "sweeper",
+      "definition": "Removal of every creature or nonland permanent of some kind at once (all, each). Its side says whether it spares yours: both when it hits yours too, opponents when it hits only theirs.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["destroy"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "select": ["each"]
+          },
+          "set": { "kind": "destroy" }
+        },
+        {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "select": ["each"]
+          },
+          "test": ["notReturned"],
+          "set": { "kind": "exile" }
+        },
+        {
+          "verbs": ["tuck"],
+          "notTo": ["library-top"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "select": ["each"]
+          },
+          "set": { "kind": "tuck" }
+        },
+        {
+          "verbs": ["damage"],
+          "object": {
+            "kinds": ["creature", "planeswalker", "battle", "permanent"],
+            "select": ["each"]
+          },
+          "set": { "kind": "burn" }
+        },
+        {
+          "verbs": ["shrink"],
+          "object": { "kinds": ["creature", "permanent"], "select": ["each"] },
+          "test": ["lowersToughness"],
+          "set": { "kind": "shrink" }
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "object": { "kinds": ["creature", "permanent"], "select": ["each"] },
+          "set": { "kind": "shrink" }
+        }
+      ],
+      "tags": {
+        "allTags": ["sweeper", "removal-creature"],
+        "related": ["removal", "tempo", "edict"]
+      }
+    },
+    {
+      "label": "tempo",
+      "definition": "An answer that does not last: returns an opposing permanent to its owner's hand or to the top of its library, taps it, keeps it from untapping next turn, or stops it attacking or blocking for a turn.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["bounce"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "bounce" }
+        },
+        {
+          "verbs": ["tuck"],
+          "to": ["library-top"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "tuck-top" }
+        },
+        {
+          "verbs": ["tap"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "tap" }
+        },
+        {
+          "verbs": ["freeze"],
+          "notShapes": ["static"],
+          "object": {
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each", "attached"]
+          },
+          "set": { "kind": "freeze" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["attack", "block", "attack-block"],
+          "duration": ["end-of-turn", "combat", "next-turn"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "restrict" }
+        }
+      ],
+      "tags": {
+        "anyTags": ["removal-bounce", "tapper", "freeze"],
+        "related": ["lockdown", "removal", "stax", "sweeper"]
+      }
+    },
+    {
+      "label": "lockdown",
+      "definition": "A lasting answer that leaves an opposing permanent where it is but stops it: it can't attack or block, its activated abilities can't be activated, or it doesn't untap, for as long as the effect lasts (usually an Aura).",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["restrict"],
+          "detail": [
+            "attack",
+            "block",
+            "attack-block",
+            "attack-block-crew",
+            "attack-block-transform",
+            "activate"
+          ],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent", "artifact", "planeswalker"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": { "kind": "restrict" }
+        },
+        {
+          "verbs": ["freeze"],
+          "shapes": ["static"],
+          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
+          "set": { "kind": "freeze" }
+        }
+      ],
+      "tags": { "anyTags": ["lockdown", "pacifism"], "related": ["tempo", "removal", "stax"] }
+    },
+    {
+      "label": "fight",
+      "definition": "A creature you control fights an opposing creature, or deals damage equal to its power to one (a bite). Removal that needs a creature of your own; needs says which: a creature you control, or the card itself.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["fight"],
+          "object": { "whose": ["yours"], "notSelect": ["self"] },
+          "sideFrom": "other",
+          "set": { "kind": "fight", "needs": ["creature-you-control"] }
+        },
+        {
+          "verbs": ["fight"],
+          "object": { "select": ["self"] },
+          "sideFrom": "other",
+          "set": { "kind": "fight", "needs": ["self"] }
+        },
+        {
+          "verbs": ["damage"],
+          "source": {
+            "kinds": ["creature"],
+            "whose": ["yours"],
+            "select": ["target", "chosen", "referenced", "each"]
+          },
+          "object": {
+            "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
+            "whose": ["any", "opponent"]
+          },
+          "set": { "kind": "bite", "needs": ["creature-you-control"] }
+        }
+      ],
+      "tags": { "anyTags": ["removal-fight"], "related": ["removal"] }
+    },
+    {
+      "label": "card-advantage",
+      "definition": "You end with more cards than you spent. Count the cards the ability puts into your hand (draws, a search or a look into your hand, a return from your graveyard, cards exiled that you may play) less the cards it takes from your hand (discards, cards put back). Two or more is card advantage; so is one on a repeatable ability, or one you chose (a search to hand, a return from the graveyard).",
+      "aim": "help",
+      "reader": "cardAdvantage",
+      "tags": {
+        "anyTags": [
+          "draw-engine",
+          "repeatable-card-advantage",
+          "burst-draw",
+          "pure-draw",
+          "impulsive-draw"
+        ],
+        "notTags": ["cantrip"],
+        "related": ["card-flow"],
+        "nearTags": ["regrowth", "tutor-to-hand", "card-advantage"]
+      }
+    },
+    {
+      "label": "card-flow",
+      "definition": "The ability moves cards through your hand or library without gaining any, by the same count as card advantage: a one-shot draw of one (a cantrip), looting and rummaging, scry, surveil, and putting looked-at cards back in order.",
+      "aim": "help",
+      "reader": "cardFlow",
+      "tags": {
+        "anyTags": ["cantrip", "loot", "rummage", "scry", "surveil"],
+        "related": ["card-advantage"]
+      }
+    },
+    {
+      "label": "ramp",
+      "definition": "Mana that lasts beyond the turn, from a card that is not a land: a mana ability that makes more mana than it costs, a land put onto the battlefield, an extra land drop, or a mana stone token. Restricted mana keeps its restriction as a limit.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["add-mana"],
+          "repeatable": true,
+          "test": ["nonlandSource", "netMana"],
+          "side": ["yours", "both"],
+          "set": { "kind": "mana" }
+        },
+        {
+          "verbs": ["land-to-battlefield"],
+          "test": ["nonlandSource"],
+          "side": ["yours", "both"],
+          "set": { "kind": "land" }
+        },
+        {
+          "verbs": ["extra-land-drop"],
+          "test": ["nonlandSource"],
+          "side": ["yours", "both"],
+          "set": { "kind": "land-drop" }
+        },
+        {
+          "verbs": ["create-token"],
+          "tokenSubtypes": ["Powerstone"],
+          "side": ["yours", "both"],
+          "set": { "kind": "token" }
+        }
+      ],
+      "tags": {
+        "anyTags": ["mana-dork", "mana-rock", "land-ramp", "tutor-land-to-battlefield"],
+        "notTags": ["donate-mana", "donate-rampant-growth"],
+        "related": ["ritual", "mana-token"],
+        "nearTags": ["ramp"]
+      }
+    },
+    {
+      "label": "ritual",
+      "definition": "Mana once: a spell or a one-shot ability (one that sacrifices or exiles the card) that adds mana, from a card that is not a land.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["add-mana"],
+          "repeatable": false,
+          "test": ["nonlandSource"],
+          "side": ["yours", "both"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["ritual", "mana-egg"],
+        "related": ["ramp"],
+        "nearTags": ["ramp"]
+      }
+    },
+    {
+      "label": "mana-token",
+      "definition": "Makes tokens you sacrifice for mana: Treasure, Gold, or a token whose own text sacrifices it to add mana.",
+      "aim": "help",
+      "rules": [{ "verbs": ["create-token"], "test": ["manaToken"], "side": ["yours", "both"] }],
+      "tags": {
+        "anyTags": ["repeatable-treasures"],
+        "where": { "repeatable": true },
+        "related": ["ramp", "ritual"]
+      }
+    },
+    {
+      "label": "counterspell",
+      "definition": "Counters a spell or an ability. A counter the caster can pay for keeps that as its condition.",
+      "aim": "harm",
+      "rules": [{ "verbs": ["counter"], "object": { "kinds": ["spell", "ability"] } }],
+      "tags": { "anyTags": ["counterspell"] }
+    },
+    {
+      "label": "discard",
+      "definition": "Makes an opponent, or every player, discard cards. Discarding your own cards is card flow or a cost, not this.",
+      "aim": "harm",
+      "rules": [{ "verbs": ["discard"], "side": ["opponents", "both"] }],
+      "tags": { "anyTags": ["hand-disruption"] }
+    },
+    {
+      "label": "mill",
+      "definition": "Puts cards from the top of a library into its owner's graveyard. Its side says whose library: yours (self-mill), the opponents', or every player's.",
+      "aim": "harm",
+      "rules": [{ "verbs": ["mill"] }],
+      "tags": {
+        "anyTags": ["mill-opponent"],
+        "where": { "side": ["opponents", "both"] },
+        "nearTags": ["mill-any"]
+      }
+    },
+    {
+      "label": "lifegain",
+      "definition": "A player gains life, or your creatures gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
+      "aim": "help",
+      "rules": [
+        { "verbs": ["gain-life"] },
+        {
+          "verbs": ["grant-keyword"],
+          "keywordSet": "lifelink",
+          "side": ["yours", "both"],
+          "set": { "kind": "lifelink" }
+        }
+      ],
+      "tags": {
+        "anyTags": ["lifegain"],
+        "notTags": ["opponent-lifegain"],
+        "where": { "side": ["yours", "both"] }
+      }
+    },
+    {
+      "label": "drain",
+      "definition": "In one ability, opponents lose life or are dealt damage and you gain life.",
+      "aim": "harm",
+      "reader": "drain",
+      "tags": { "anyTags": ["drain-life"], "related": ["player-damage", "lifegain"] }
+    },
+    {
+      "label": "player-damage",
+      "definition": "A player loses life or is dealt damage, including any target that may be a player. Its side says who: a cost in your own life is side yours.",
+      "aim": "harm",
+      "rules": [
+        { "verbs": ["damage"], "object": { "kinds": ["player", "any"] } },
+        { "verbs": ["lose-life"] }
+      ],
+      "tags": {
+        "anyTags": ["burn-player", "opponent-loses-life"],
+        "where": { "side": ["opponents", "both"] },
+        "related": ["drain"]
+      }
+    },
+    {
+      "label": "token-maker",
+      "definition": "Creates tokens, with the token's facts (count, type, power and toughness, keywords). Kind says creature or noncreature.",
+      "aim": "help",
+      "rules": [{ "verbs": ["create-token"], "set": { "kindOf": "tokenKind" } }],
+      "tags": {
+        "anyTags": ["repeatable-token-generator"],
+        "where": { "repeatable": true },
+        "related": ["mana-token"]
+      }
+    },
+    {
+      "label": "pump",
+      "definition": "Your creatures get bigger (+N/+N) or gain a combat keyword (first strike, double strike, deathtouch, trample, vigilance, haste, reach, infect, wither). Duration says temporary (end of turn) or lasting; scope says one or the team.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["pump"],
+          "side": ["yours", "both"],
+          "test": ["notStolen"],
+          "set": { "kind": "stats" }
+        },
+        {
+          "verbs": ["grant-keyword"],
+          "keywordSet": "combat",
+          "side": ["yours", "both"],
+          "test": ["notStolen"],
+          "set": { "kind": "keyword" }
+        }
+      ],
+      "tags": {
+        "anyTags": ["combat-trick", "anthem"],
+        "where": { "notSelf": true },
+        "related": ["counters", "protection", "evasion-grant"]
+      }
+    },
+    {
+      "label": "counters",
+      "definition": "Puts +1/+1 counters on your own creatures (the card itself included), proliferates, or amasses.",
+      "aim": "help",
+      "rules": [
+        { "verbs": ["put-counters"], "counter": ["+1/+1"], "side": ["yours", "both"] },
+        { "verbs": ["proliferate"], "set": { "kind": "proliferate" } },
+        { "verbs": ["amass"], "set": { "kind": "amass" } }
+      ],
+      "tags": { "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters"] }
+    },
+    {
+      "label": "protection",
+      "definition": "Keeps your own permanents safe: hexproof, shroud, indestructible, protection, ward, phasing out, regeneration, or damage prevented.",
+      "aim": "help",
+      "rules": [
+        { "verbs": ["protect"], "side": ["yours", "both"], "set": { "kind": "protect" } },
+        {
+          "verbs": ["grant-keyword"],
+          "keywordSet": "protection",
+          "side": ["yours", "both"],
+          "set": { "kind": "keyword" }
+        },
+        { "verbs": ["regenerate"], "side": ["yours", "both"], "set": { "kind": "regenerate" } },
+        {
+          "verbs": ["prevent-damage"],
+          "object": { "whose": ["yours"] },
+          "set": { "kind": "prevent" }
+        }
+      ],
+      "tags": {
+        "anyTags": ["protects-creature", "protects-all", "gives-indestructible"],
+        "where": { "notSelf": true },
+        "related": ["pump"]
+      }
+    },
+    {
+      "label": "evasion-grant",
+      "definition": "Makes your creatures hard to block: flying, menace, fear, intimidate, shadow, skulk, horsemanship, landwalk, or can't be blocked.",
+      "aim": "help",
+      "rules": [
+        { "verbs": ["grant-keyword"], "keywordSet": "evasion", "side": ["yours", "both"] },
+        {
+          "verbs": ["restrict"],
+          "detail": ["be-blocked", "blocked-only-by", "menace-like"],
+          "side": ["yours", "both"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["gives-evasion"],
+        "where": { "notSelf": true },
+        "related": ["pump"]
+      }
+    },
+    {
+      "label": "reanimation",
+      "definition": "Puts a card other than itself from a graveyard onto the battlefield.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["return-from-graveyard"],
+          "to": ["battlefield"],
+          "object": { "notSelect": ["self"] }
+        },
+        {
+          "verbs": ["put-onto-battlefield"],
+          "object": { "kinds": ["card-in-graveyard"], "notSelect": ["self"] }
+        },
+        {
+          "verbs": ["put-onto-battlefield"],
+          "object": { "kinds": ["card"], "limits": ["^enchanted$"] },
+          "note": "An Aura can enchant a card only in a graveyard (Animate Dead)."
+        }
+      ],
+      "tags": { "anyTags": ["reanimate"], "notTags": ["reanimate-self"], "related": ["recursion"] }
+    },
+    {
+      "label": "recursion",
+      "definition": "The card returns itself from the graveyard to your hand or the battlefield.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": [
+            "return-from-graveyard",
+            "put-onto-battlefield",
+            "put-into-hand",
+            "bounce",
+            "land-to-battlefield"
+          ],
+          "object": { "select": ["self"] },
+          "test": ["fromGraveyard"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["recursion-self", "reanimate-self", "regrowth-self"],
+        "related": ["reanimation", "card-advantage"]
+      }
+    },
+    {
+      "label": "tutor",
+      "definition": "Searches your library for a card that is not only a land; kind says where it goes (hand, battlefield, the top of the library, the graveyard). A search for a land alone is ramp or card advantage.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["search"],
+          "object": { "kinds": ["card-in-library", "card"] },
+          "test": ["notOnlyLand"],
+          "side": ["yours", "both"],
+          "set": { "kindOf": "destination" }
+        }
+      ],
+      "tags": {
+        "anyTags": ["tutor"],
+        "notTags": ["tutor-land"],
+        "related": ["card-advantage", "ramp"]
+      }
+    },
+    {
+      "label": "sacrifice-outlet",
+      "definition": "Lets you sacrifice permanents other than the card itself: as a cost of an ability or spell, or as part of its effect. A card that sacrifices only itself is no outlet.",
+      "aim": "help",
+      "rules": [{ "verbs": ["sacrifice"], "object": { "notSelect": ["self"] }, "side": ["yours"] }],
+      "reader": "costSacrifice",
+      "tags": { "anyTags": ["sacrifice-outlet"] }
+    },
+    {
+      "label": "edict",
+      "definition": "Makes an opponent, or every player, sacrifice permanents of their choice.",
+      "aim": "harm",
+      "rules": [{ "verbs": ["force-sacrifice"], "side": ["opponents", "both"] }],
+      "tags": { "anyTags": ["removal-sacrifice"], "related": ["removal", "sweeper"] }
+    },
+    {
+      "label": "steal",
+      "definition": "You gain control of an opposing permanent, for good, while the card stays, or until end of turn (duration says which); an exchange of control counts.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["gain-control"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "notWho": [
+            "target-opponent",
+            "each-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ]
+        }
+      ],
+      "tags": {
+        "anyTags": [
+          "theft-creature",
+          "theft-permanent",
+          "theft-artifact",
+          "theft-mass",
+          "theft-land",
+          "theft-enchantment",
+          "theft-nonland",
+          "theft-planeswalker"
+        ]
+      }
+    },
+    {
+      "label": "copy",
+      "definition": "Copies a spell or ability, makes a permanent a copy of another, or makes a token copy. Kind says which.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["copy"],
+          "object": { "kinds": ["spell", "ability"] },
+          "set": { "kind": "spell" }
+        },
+        {
+          "verbs": ["copy"],
+          "object": { "notKinds": ["spell", "ability"] },
+          "set": { "kind": "permanent" }
+        },
+        { "verbs": ["create-token"], "test": ["tokenCopy"], "set": { "kind": "token" } }
+      ],
+      "tags": {
+        "anyTags": [
+          "copy-spell",
+          "copy-instant",
+          "copy-sorcery",
+          "copy-ability",
+          "copy-creature",
+          "copy-permanent",
+          "copy-artifact",
+          "copy-enchantment",
+          "copy-land",
+          "copy-planeswalker",
+          "copy-nonland",
+          "copy-token",
+          "clone"
+        ]
+      }
+    },
+    {
+      "label": "blink",
+      "definition": "Exiles a permanent and returns it to the battlefield, so it enters again: yours for value, or any for a reset.",
+      "aim": "help",
+      "reader": "blink",
+      "tags": { "anyTags": ["flicker"] }
+    },
+    {
+      "label": "land-destruction",
+      "definition": "Destroys or exiles an opposing land, or a permanent that may be a land. Scope all is every land.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["destroy", "exile"],
+          "object": {
+            "types": ["land"],
+            "kinds": ["land", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "test": ["notReturned"]
+        },
+        {
+          "verbs": ["destroy", "exile"],
+          "object": {
+            "types": ["permanent"],
+            "kinds": ["permanent"],
+            "notLimits": ["^not-type:land$"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "test": ["notReturned"]
+        }
+      ],
+      "tags": { "anyTags": ["removal-land"] }
+    },
+    {
+      "label": "stax",
+      "definition": "A rule that holds back the opponents or every player as a group: taxes attacks or spells, makes spells cost more, stops casting, drawing, playing lands, attacking, or untapping, makes their permanents enter tapped, or skips their steps.",
+      "aim": "harm",
+      "rules": [
+        { "verbs": ["tax"], "set": { "kind": "tax" } },
+        {
+          "verbs": ["cost-change"],
+          "detail": ["more"],
+          "object": {
+            "kinds": ["spell", "ability"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "cost" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": [
+            "cast",
+            "cast-limit",
+            "cast-activate",
+            "play-lands",
+            "draw",
+            "search",
+            "gain-life"
+          ],
+          "side": ["opponents", "both"],
+          "set": { "kind": "restrict" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["attack", "block", "attack-block", "untap", "activate"],
+          "object": {
+            "kinds": ["creature", "permanent", "artifact", "land", "planeswalker", "enchantment"],
+            "whose": ["any", "opponent"],
+            "select": ["each"]
+          },
+          "set": { "kind": "restrict" }
+        },
+        {
+          "verbs": ["freeze"],
+          "object": { "whose": ["any", "opponent"], "select": ["each"] },
+          "set": { "kind": "freeze" }
+        },
+        {
+          "verbs": ["enters-tapped"],
+          "object": { "whose": ["any", "opponent"], "select": ["each"] },
+          "set": { "kind": "enters-tapped" }
+        },
+        { "verbs": ["skip"], "side": ["opponents", "both"], "set": { "kind": "skip" } }
+      ],
+      "tags": { "anyTags": ["tax"], "related": ["lockdown"] }
+    },
+    {
+      "label": "cost-reducer",
+      "definition": "Makes your spells or abilities cost less (not the card's own cost).",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["cost-change"],
+          "detail": ["less"],
+          "object": { "notSelect": ["self"], "notKinds": ["self"] },
+          "side": ["yours", "both"]
+        }
+      ],
+      "tags": { "anyTags": ["cost-reducer"] }
+    },
+    {
+      "label": "wincon",
+      "definition": "You win the game, or an opponent loses it, usually under a condition the label keeps.",
+      "aim": "help",
+      "rules": [
+        { "verbs": ["win-game"], "side": ["yours", "both"] },
+        { "verbs": ["lose-game"], "aim": "harm", "side": ["opponents", "both"] }
+      ],
+      "tags": { "anyTags": ["alternate-win-condition"] }
+    },
+    {
+      "label": "extra-turn",
+      "definition": "A player takes an extra turn.",
+      "aim": "help",
+      "rules": [{ "verbs": ["extra-turn"] }],
+      "tags": { "anyTags": ["extra-turn"] }
+    },
+    {
+      "label": "extra-combat",
+      "definition": "An additional combat phase.",
+      "aim": "help",
+      "rules": [{ "verbs": ["extra-combat"] }],
+      "tags": { "anyTags": ["extra-combat-phase"] }
+    },
+    {
+      "label": "goad",
+      "definition": "Goads opposing creatures: they attack each combat, and not you if able.",
+      "aim": "harm",
+      "rules": [{ "verbs": ["goad"] }]
+    },
+    {
+      "label": "graveyard-hate",
+      "definition": "Exiles cards from an opponent's graveyard, or every graveyard, or shuffles them away.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["exile", "tuck"],
+          "object": {
+            "kinds": ["card-in-graveyard"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          }
+        }
+      ],
+      "tags": { "anyTags": ["hate-graveyard"] }
+    }
+  ]
+}

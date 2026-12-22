@@ -125,7 +125,7 @@ describe('labels config', () => {
   });
 
   it('reports a rule with an unknown verb, predicate, or label', () => {
-    const bad = structuredClone(labelsConfig) as unknown as LabelsConfig;
+    const bad = JSON.parse(JSON.stringify(labelsConfig)) as LabelsConfig;
     bad.labels[0]!.rules![0]!.verbs = ['obliterate'];
     bad.labels[0]!.rules![0]!.test = ['noSuchTest'];
     bad.labels.push({ ...bad.labels[1]! });

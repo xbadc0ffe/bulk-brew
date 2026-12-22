@@ -39,6 +39,7 @@ export {
 } from './labeller/grammar.ts';
 export type { Amount, EffectObject, ManaSpec, TokenSpec } from './labeller/phrases.ts';
 export * from './labeller/effects.ts';
+export * from './labeller/labels.ts';
 export * from './card-needs.ts';
 export * from './deck-credits.ts';
 export * from './deck-themes.ts';
