@@ -1,17 +1,17 @@
 # Roles on labels
 
-Written by `npm run roles:compare` from `config/roles.json` version 8 on data 2026-12-21.s2.l6-3-2.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run roles:compare` from `config/roles.json` version 9 on data 2026-12-21.s2.l7-4-2.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per role
 
 | Role             | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | ---------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal          | 3539 | 344                 | 1161      | 134         | 2318      | 906            | 43               |
-| sweeper          | 723  | 137                 | 118       | 11          | 212       | 40             | 7                |
-| cardAdvantage    | 2998 | 427                 | 1984      | 679         | 1053      | 1483           | 433              |
-| cardFlow         | 1246 | 35                  | 155       | 558         | 969       | 88             | 384              |
-| cheapInteraction | 1849 | 134                 | 518       | 118         | 1650      | 445            | 99               |
-| ramp             | 706  | 28                  | 108       | 167         | 502       | 66             | 83               |
+| removal          | 3509 | 340                 | 1191      | 132         | 2286      | 938            | 42               |
+| sweeper          | 722  | 137                 | 119       | 13          | 212       | 40             | 8                |
+| cardAdvantage    | 2970 | 429                 | 2012      | 734         | 1032      | 1504           | 441              |
+| cardFlow         | 1273 | 34                  | 128       | 655         | 988       | 69             | 458              |
+| cheapInteraction | 1856 | 132                 | 511       | 122         | 1655      | 440            | 101              |
+| ramp             | 693  | 27                  | 121       | 160         | 493       | 75             | 80               |
 
 ## Verdicts
 
@@ -20,31 +20,31 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | Role             | Group       | Sampled | Judged | New right | Old right | Arguable | Rule       | Roles.json |
 | ---------------- | ----------- | ------- | ------ | --------- | --------- | -------- | ---------- | ---------- |
 | removal          | tags only   | 30      | 29     | 20        | 1         | 8        | not judged | labels     |
-| removal          | labels only | 30      | 28     | 18        | 2         | 8        | not judged | labels     |
+| removal          | labels only | 30      | 27     | 18        | 1         | 8        | not judged | labels     |
 | sweeper          | tags only   | 30      | 29     | 26        | 0         | 3        | not judged | labels     |
-| sweeper          | labels only | 11      | 11     | 7         | 0         | 4        | not judged | labels     |
-| cardAdvantage    | tags only   | 30      | 30     | 29        | 1         | 0        | passes     | labels     |
-| cardAdvantage    | labels only | 30      | 30     | 25        | 0         | 5        | passes     | labels     |
-| cardFlow         | tags only   | 30      | 30     | 17        | 5         | 8        | passes     | labels     |
-| cardFlow         | labels only | 30      | 30     | 20        | 3         | 7        | passes     | labels     |
-| cheapInteraction | tags only   | 30      | 25     | 17        | 0         | 8        | not judged | labels     |
+| sweeper          | labels only | 13      | 11     | 7         | 0         | 4        | not judged | labels     |
+| cardAdvantage    | tags only   | 30      | 29     | 27        | 2         | 0        | not judged | labels     |
+| cardAdvantage    | labels only | 30      | 30     | 25        | 0         | 5        | not judged | labels     |
+| cardFlow         | tags only   | 30      | 25     | 17        | 3         | 5        | not judged | labels     |
+| cardFlow         | labels only | 30      | 23     | 14        | 2         | 7        | not judged | labels     |
+| cheapInteraction | tags only   | 30      | 24     | 16        | 0         | 8        | not judged | labels     |
 | cheapInteraction | labels only | 30      | 28     | 20        | 4         | 4        | not judged | labels     |
-| ramp             | tags only   | 30      | 29     | 20        | 1         | 8        | not judged | labels     |
-| ramp             | labels only | 30      | 28     | 16        | 2         | 10       | not judged | labels     |
+| ramp             | tags only   | 30      | 28     | 20        | 1         | 7        | not judged | labels     |
+| ramp             | labels only | 30      | 27     | 16        | 1         | 10       | not judged | labels     |
 
 ## Decisions
 
 - **removal** (labels): Moves to labels. On a fresh sample (`roles-on-labels-3`), 21 to 1 on the tags-only group (bounce, one damage, an answer only to flyers, to one color, or to players) and 18 to 4 on the labels-only group (taking control for good, a lock Aura, a sacrifice that deals damage equal to its power). It passed only on its second fresh sample: on `roles-on-labels-2` the labels-only group failed 15 to 10, and the clauses were then fixed as definitions (no card with a sweeper label, burn or shrink of 1 only on an ability used at will, no edict with a condition) and the reader narrows "if it's an artifact". Its labels-only group among commons and uncommons is small (46 cards). Still misread: Saga answers, an optional symmetric sacrifice (Distract the Hydra), and an exile edict that lasts a while (Swallow the Hero Whole).
-  Old was right on: Gideon's Triumph (tags only: Edict on a creature that attacked or blocked this turn, so it answers an attacker in combat.); Swallow the Hero Whole (labels only: Each player exiles only their own creature, and only for a while.); Stone Giant (labels only: Can only target your own creatures.).
+  Old was right on: Gideon's Triumph (tags only: Edict on a creature that attacked or blocked this turn, so it answers an attacker in combat.); Swallow the Hero Whole (labels only: Each player exiles only their own creature, and only for a while.).
 - **sweeper** (labels): Moves to labels. On a fresh sample (`roles-on-labels-2`), after counters put on one chosen permanent at a time, overload, a target shared by a list of alternatives, and combat-only damage were fixed in the reading and "shares a creature type" was left out as a narrow limit, 26 to 1 on the tags-only group (sweepers of flyers, of one color, of one creature type, or of tokens) and 7 to 0 on the labels-only group, which is the whole group of 11 cards (damage to every attacking or blocking creature). The tags were right on Rollick of Abandon, whose +2/-2 to every creature reads as a pump.
 - **cardAdvantage** (labels): Moves to labels: 27 to 3 on the tags-only group (cantrips, looters, and cycling the tags count) and 25 to 0 on the labels-only group (regrowth on a creature, searches for a nonland card, draw-two spells the tags miss). The three the tags had right are draws the reading counts per ability: an unearth that draws again (Scrapwork Rager), and two draw-a-card abilities on one artifact or across faces (Implement of Examination, Mysterious Tome).
-  Old was right on: Mysterious Tome // Chilling Chronicle (tags only: Flips back and forth, so it draws a card every other turn, a repeatable draw engine.).
+  Old was right on: Scrapwork Rager (tags only: Draws a card on entering, and unearth makes it enter and draw again, two cards from one.); Mysterious Tome // Chilling Chronicle (tags only: Flips back and forth, so it draws a card every other turn, a repeatable draw engine.).
 - **cardFlow** (labels): Moves to labels. On seed roles-on-labels-cardflow-4 the tags-only group failed 15 to 8: the reading counted two Blood tokens' draws without their discards, did not count a card exiled from hand as spent, and read a draw for each card discarded this turn as a gain. With those rules fixed, judged again on a fresh seed, the tags-only group passes 17 to 5 and the labels-only group 20 to 3. Where the tags were right: a Blood token made on each hit (Ceremonial Knife), Flux's own draw after a symmetric swap, Thirst for Meaning (read as card advantage: three for one when an enchantment is discarded), and Tam's Resistance's Jace token, whose ability the reading does not see. Where the labels were wrong: Demonic Consultation's named card, Fact or Fiction's pile, and Loxodon Surveyor's draw that rarely comes.
-  Old was right on: Thirst for Meaning (tags only: In most decks it is draw three, discard two, card-neutral filtering.); First-Sphere Gargantua (tags only: Creature that draws one card when it enters.); Ceremonial Knife (tags only: Each combat hit makes a Blood token, which is repeatable rummaging (discard, then draw).); Flux (tags only: Draws you one card on top of letting you swap any number of cards; the symmetric part does not matter.); Tam's Resistance (tags only: The new Jace token can use its minus three right away to draw one card.); Demonic Consultation (labels only: A tutor for a named card, not card flow.); Fact or Fiction (labels only: Puts a pile of several cards into your hand; card advantage.); Loxodon Surveyor (labels only: The draw needs max speed and the card in your graveyard, which rarely happens in a typical game.).
+  Old was right on: Thirst for Meaning (tags only: In most decks it is draw three, discard two, card-neutral filtering.); Flux (tags only: Draws you one card on top of letting you swap any number of cards; the symmetric part does not matter.); Tam's Resistance (tags only: The new Jace token can use its minus three right away to draw one card.); Demonic Consultation (labels only: A tutor for a named card, not card flow.); Fact or Fiction (labels only: Puts a pile of several cards into your hand; card advantage.).
 - **cheapInteraction** (labels): Moves to labels. With the cost's mana and the face on each label, Auras and Equipment for your own creature read as yours, and -N/-0 read as weaken, the clauses were fixed as definitions: an ability of at most two mana on the front face, no card that pumps your own creature for good, no haste-only trick, a one-shot instant-speed pump from a noncreature card (Seal of Strength), and instant blinks and saves. On a fresh sample (`roles-on-labels-2`), 17 to 4 on the tags-only group (hosers of one color, answers only to artifacts or players, slow Equipment and Auras for your own creature) and 22 to 4 on the labels-only group (cheap taps and can't-block effects, lock Auras). Still missed: setting base power and toughness (Diminish, Utter Insignificance), preventing an attacker's damage (Warning), and a pump with damage to the same creature (Burning Cloak, read as your own); still over-read: a trample-only trick, a counterspell for kicked spells only, an X cost with no minimum (Reality Spasm).
   Old was right on: Vigorous Charge (labels only: Only grants trample; no pump or protection, so it rarely swings combat.); Ertai's Trickery (labels only: Counters only kicked spells, far too narrow.); Hemlock Vial (labels only: Card draw plus a narrow deathtouch boost for equipped creatures.); Reality Spasm (labels only: Needs X of at least 1 to do anything, so it costs three or more.).
 - **ramp** (labels): Moves to labels: 18 to 4 on the tags-only group (rituals, sacrifice-for-mana creatures, Treasure makers, and mana for one narrow kind of spell) and 16 to 4 on the labels-only group (land Auras such as Utopia Sprawl and Wild Growth, and creatures that put a land from your hand onto the battlefield). The four the tags had right on their side are creatures that untap a land each turn (Voyaging Satyr, Vizier of Tumbling Sands, Portent Tracker), which the reading does not label as ramp, and a prepared spell that makes a mana rock.
-  Old was right on: Konstrari Improviser // Soul Tether (tags only: Its prepared spell, castable for three, makes a lasting mana artifact that taps for red or green.); White Tiger, Amulet Keeper (labels only: The land ability costs four mana and works only from the graveyard, so it is not ramp.); "Name Sticker" Goblin (labels only: The burst of red mana on entry is one-shot mana.).
+  Old was right on: Konstrari Improviser // Soul Tether (tags only: Its prepared spell, castable for three, makes a lasting mana artifact that taps for red or green.); White Tiger, Amulet Keeper (labels only: The land ability costs four mana and works only from the graveyard, so it is not ramp.).
 - **finisher** (tags, not compared): Stays on tags, not compared: its only tag is "unblockable", and the reading's evasion grant does not tell "can't be blocked" from "can't be blocked by creatures with power 2 or less" or from a grant until end of turn.
 - **commanderFinisher** (tags, not compared): Stays on tags, not compared: the same evasion question as the finisher, and a team pump's keyword label does not say which keyword, so "+1/+1 and vigilance" would read as an overrun.
 - **earlyCreature** (tags, not compared): Reads no tags (a creature of mana value 2 or less), so there is nothing to move.
