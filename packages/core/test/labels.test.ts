@@ -2666,3 +2666,23 @@ describe("a reference to another ability's object", () => {
     expectLabel('Setessan Tactics', { label: 'fight', side: 'opponents', granted: true });
   });
 });
+
+describe('sides a combat foe or a redirect gives', () => {
+  it("reads a blocker's controller as an opponent", () => {
+    // "Whenever this creature becomes blocked by a creature, that creature's controller draws a
+    // card."
+    expectLabel('Nessian Boar', { label: 'card-advantage', side: 'opponents' });
+    expectNo('Nessian Boar', 'tempo');
+  });
+
+  it('reads damage to any creature dealt to you instead as protection for every creature', () => {
+    // "Until end of turn, if damage would be dealt to any creature, you may have that damage
+    // dealt to you instead."
+    expectLabel('Blood of the Martyr', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'both',
+      scope: 'all',
+    });
+  });
+});

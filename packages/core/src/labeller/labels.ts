@@ -1565,6 +1565,10 @@ const sameKind = (a: EffectObject, b: EffectObject): boolean =>
   GENERIC_KINDS.has(objectKind(b)) ||
   objectTypes(a).some((t) => objectTypes(b).includes(t));
 
+/** A trigger on the card's own block or being blocked: the other creature is an opponent's. */
+const COMBAT_FOE =
+  /^(?:~|this creature) (?:becomes blocked by|blocks) (?:a|an|one or more) (?:[a-z]+ )?creatures?$|^(?:a|an) (?:[a-z]+ )?creature blocks (?:~|this creature)$/;
+
 /** A record that helps its object: a harm later on the same object is a drawback, not an answer. */
 function helps(rec: EffectRecord, rules: CompiledLabelRules): boolean {
   const v = verbOf(rec);
@@ -1737,6 +1741,10 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       }
       const owner = whoRefObject(rec);
       if (owner && objectSelect(owner) !== 'referenced') info.owner = resolve(owner);
+      // "Whenever this creature becomes blocked by a creature, that creature's controller draws a
+      // card": the card's foe in combat is an opponent's (Nessian Boar).
+      else if (owner && objectRef(owner)?.rule === 'trigger' && COMBAT_FOE.test(trigger))
+        info.owner = { ...owner, whose: 'opponent' };
       // "When enchanted creature blocks, destroy it", "Whenever a creature attacks, ~ deals 1
       // damage to it": the harm finds only a creature in that combat role.
       const role = combatRole(trigger);
@@ -2456,6 +2464,11 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
       env.list.slice(0, env.at).some((x) => verbOf(x.rec) === 'gain-control')
     );
   },
+  /** "If damage would be dealt to any creature, ... that damage dealt to you instead": every creature. */
+  damageToAnyCreature: (i) =>
+    conditionTexts(i.rec).some((t) =>
+      /^(?:if )?damage would be dealt to (?:any|a|each) creature$/i.test(t.trim()),
+    ),
   /** The creature the same ability just took ("gain control ... It gains lifelink"): yours this turn. */
   stolen: (i, c, env) => !RECORD_TESTS.notStolen!(i, c, env),
   /**
