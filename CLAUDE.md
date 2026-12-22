@@ -70,6 +70,8 @@ npm run spellbook:fetch  # Commander Spellbook's combo file into data/spellbook/
 npm run learn:build      # learned data: config/learned/ and data/learned.json
 npm run theme:bulk       # config/theme-bulk.json, the bulk baseline; rerun after a theme rules edit or a new data pack
 npm run fixtures -- <name>   # a card's record from the pack for a test fixture; --check lists fixture records that drifted
+npm run labels:report    # the labeller's coverage; also labels:gold (accuracy against hand-written sets), labels:compare (against Scryfall's tags), labels:diff (cards an edit changed), wants:report
+npm run labels:apply     # write the labeller's reading into the local pack, as the pack build does
 ```
 
 After any builder or config change, run `npm run eval` and compare the per-size deltas with the committed baseline in `eval/results/`.
