@@ -749,7 +749,8 @@ function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
     const o = objectOf(r);
     if (!o || !isSelf(o)) return false;
     const v = verbOf(r);
-    if (v === 'sacrifice' || v === 'tuck') return true;
+    // "Hold for Ransom's controller sacrifices it": the card spends itself too.
+    if (v === 'sacrifice' || v === 'tuck' || v === 'force-sacrifice') return true;
     if (v === 'transform') return !/\bPlaneswalker\b/.test(typeLine);
     if (v !== 'exile') return false;
     return !recs.slice(i + 1).some((x) => {

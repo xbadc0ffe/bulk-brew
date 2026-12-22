@@ -1582,7 +1582,8 @@
           "set": {
             "kind": "explore"
           },
-          "note": "A +1/+1 counter when the revealed card is not a land."
+          "note": "A +1/+1 counter when the revealed card is not a land.",
+          "test": ["notReplacement"]
         },
         {
           "verbs": ["connive"],

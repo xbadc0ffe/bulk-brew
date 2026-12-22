@@ -2323,3 +2323,18 @@ describe('a self exile returned by name', () => {
     expectNo('Saltskitter', 'drawback');
   });
 });
+
+describe('more uses the strength checks found wrong', () => {
+  it('reads "its controller sacrifices it" as the card spending itself', () => {
+    // Granted: "{7}: Hold for Ransom's controller sacrifices it and draws a card."
+    expectNo('Hold for Ransom', 'card-advantage');
+  });
+
+  it('reads an explore replaced by an explore as no explore of its own', () => {
+    // "If a creature you control would explore, instead you scry 1, then that creature explores."
+    const explores = labelsOf('Twists and Turns // Mycoid Maze').filter(
+      (l) => l.label === 'counters',
+    );
+    expect(explores.map((l) => l.ability)).toEqual([1]);
+  });
+});
