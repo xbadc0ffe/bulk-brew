@@ -109,6 +109,11 @@ export interface EffectRecord extends Span {
   detail?: string;
   /** Words kept as text: a card name, a chosen thing. */
   words?: string;
+  /**
+   * The parts of the record whose words are kept as text rather than read: "amount",
+   * "condition", "words", "rider" (a delayed trigger, a label, "instead of ...").
+   */
+  kept?: string[];
   granted?: GrantedAbility[];
   conditions?: EffectCondition[];
   riders?: EffectRider[];
@@ -160,6 +165,8 @@ export interface CardEffects {
 
 /** A record while it is read: offsets in the normalized sentence. */
 interface Draft {
+  /** Rider words kept as text ("at the beginning of {text}"). */
+  keptRider?: true;
   verb: string;
   from: number;
   to: number;
@@ -255,14 +262,105 @@ function text(c: Ctx, a: number, b: number): string {
   return c.s.slice(a, b);
 }
 
-/** Free words (a condition, a name): any words, but whole ones. */
+const JOINERS = new Set([',', 'and', 'or', 'then', 'and/or']);
+/** Joiners that coordinate words under one subject or verb ("sacrifices a creature or discards a card"). */
+const COORDINATORS = new Set(['and', 'or', 'and/or']);
+const PRONOUNS = new Set(['you', 'they', 'it', 'he', 'she', '~']);
+const DETERMINERS = new Set(
+  'that this the each target a an another its their your enchanted equipped all any those these'.split(
+    ' ',
+  ),
+);
+/** Words that open a clause of their own after a joiner: ", whenever this creature blocks". */
+const SUBORDINATORS = new Set(['when', 'whenever', 'if', 'unless', 'otherwise', 'instead']);
+/** Verbs that make a clause an effect: "and you may draw", "and it can't block". */
+const MODALS = new Set(['may', 'must', 'can', "can't", 'cannot', 'will', "won't"]);
+/** A present-tense helper: the verb after it is an effect ("and it doesn't untap"). */
+const DO = new Set(['do', 'does', "don't", "doesn't"]);
+/** A state or past-tense helper: the clause states a fact ("and it's your turn", "and you didn't attack"). */
+const STATE = new Set(
+  "is are was were isn't aren't wasn't weren't has have had hasn't haven't hadn't did didn't would could it's that's there's they're you're you've they've".split(
+    ' ',
+  ),
+);
+const RELATIVE = new Set(['that', 'which', 'who', 'whose']);
+/** Words that end a subject: what follows them is another clause ("an enchantment as you cast ~"). */
+const SUBJECT_ENDS = new Set(
+  'as while until before after when whenever if unless where because though'.split(' '),
+);
+/** Words that may stand between a pronoun and its verb ("you next cast"). */
+const ADVERBS = new Set([
+  'next',
+  'also',
+  'then',
+  'each',
+  'both',
+  'first',
+  'still',
+  'again',
+  'only',
+]);
+/** A word before a verb-shaped word that makes it a noun: "+1/+1 counters", "in exile", "a copy". */
+const NOUN_BEFORE =
+  /^(?:a|an|the|that|this|those|these|each|another|any|no|its|your|their|of|in|from|into|on|with|combat|noncombat|first|next|same|additional|extra|last|other|[+-]\S+|\d+|one|two|three|x)$/;
+/** A word after a verb-shaped word that makes it a noun or adjective: "double strike", "untap step". */
+const NOUN_AFTER = /^(?:strike|step|phase|of|on)$/;
+
 /**
- * Words the grammar keeps as text (an amount, a condition). They may not reach
- * past a clause boundary, so a trailing ", or destroy ..." is never swallowed.
+ * Words the grammar keeps as text (an amount, a condition, a name) hold one clause at
+ * most. After a joiner (a comma, "and", "or", "then"), a new clause starts at a verb
+ * some effect template begins with ("and draw a card", ", then shuffle"), at a
+ * subject followed by such a verb or a modal ("and you gain 2 life", "and it can't
+ * block"), or at "when", "if", "unless", "otherwise", "instead". Text that is itself
+ * a clause or a verb phrase ("they sacrifice a permanent or discard a card", "pay {1}
+ * and return a land") may coordinate verbs with "and" or "or"; a subject with a state
+ * verb ("and it's your turn") continues a condition; capitalized words are a name.
+ * "; " and " — " always end the text. Text that would reach past any of these is not kept.
  */
-function freeText(t: string): string | undefined {
+export function freeText(t: string, g: Grammar): string | undefined {
   if (!t || t !== t.trim() || /^[,;]|[,;]$/.test(t)) return undefined;
-  return /, or |, then |, and then |; | — | is equal to /.test(stripQuotes(t)) ? undefined : t;
+  const plain = stripQuotes(t);
+  if (/; | — /.test(plain)) return undefined;
+  const raw = plain.replace(/,/g, ' , ').split(/\s+/).filter(Boolean);
+  const words = raw.map((w) => w.toLowerCase());
+  const verb = (i: number) =>
+    g.clauseVerbs.has(words[i] ?? '') &&
+    !(i > 0 && /^[A-Z]/.test(raw[i]!)) &&
+    !NOUN_BEFORE.test(words[i - 1] ?? '') &&
+    !NOUN_AFTER.test(words[i + 1] ?? '');
+  const finite = (k: number) =>
+    MODALS.has(words[k]!) || (DO.has(words[k]!) && verb(k + 1)) || verb(k);
+  // A subject at `i` with its verb within the next words: the index of that verb.
+  const clauseAt = (i: number): number | undefined => {
+    const w = words[i]!;
+    if (!PRONOUNS.has(w) && !DETERMINERS.has(w)) return undefined;
+    // "You next cast": the verb after an adverb.
+    if (PRONOUNS.has(w) && ADVERBS.has(words[i + 1] ?? '') && g.clauseVerbs.has(words[i + 2] ?? ''))
+      return i + 2;
+    for (let k = i + 1; k < Math.min(words.length, i + 7); k++) {
+      const x = words[k]!;
+      if (JOINERS.has(x) || SUBJECT_ENDS.has(x)) return undefined;
+      if (STATE.has(x)) return k;
+      if (!(RELATIVE.has(words[k - 1]!) && k - 1 > i) && finite(k)) return k;
+      // A pronoun is the whole subject: its verb comes next, perhaps after an adverb.
+      if (PRONOUNS.has(w) && !(k === i + 1 && ADVERBS.has(x))) return undefined;
+    }
+    return undefined;
+  };
+  // Text that is a verb phrase or a clause itself may coordinate more verbs.
+  const host = verb(0) || words[0] === 'to' || clauseAt(0) !== undefined;
+  for (let i = 1; i < words.length; i++) {
+    const j = words[i - 1]!;
+    if (!JOINERS.has(j) || JOINERS.has(words[i]!)) continue;
+    // "Or", "and" with no comma before them join words; after a comma they join clauses.
+    const bare = COORDINATORS.has(j) && words[i - 2] !== ',';
+    // "If you do or if you control a Dragon": one condition with two parts.
+    if (SUBORDINATORS.has(words[i]!) && !bare && !/^[A-Z]/.test(raw[i]!)) return undefined;
+    if (verb(i) && !(host && bare)) return undefined;
+    const k = clauseAt(i);
+    if (k !== undefined && !STATE.has(words[k]!)) return undefined;
+  }
+  return t;
 }
 
 /** Text with quoted parts blanked, so a quote's own punctuation is not read as a boundary. */
@@ -294,11 +392,11 @@ function readPlaceholder(
       case 'amount':
         return parseAmount(t, g);
       case 'quantity':
-        return parseStat(t, g) ?? (freeText(t) ? { text: t } : undefined);
+        return parseStat(t, g) ?? (freeText(t, g) ? { text: t } : undefined);
       case 'count': {
         // "For each of those tokens": the tokens.
         const o = parseObject(t.replace(/^of (?=them\b|those\b|these\b|the\b)/, ''), g);
-        return o ? { each: o } : freeText(t) ? { text: `for each ${t}` } : undefined;
+        return o ? { each: o } : freeText(t, g) ? { text: `for each ${t}` } : undefined;
       }
       case 'stats':
         return parseStats(t);
@@ -337,7 +435,7 @@ function readPlaceholder(
         return parseColors(t, g);
       case 'condition':
       case 'text':
-        return freeText(t);
+        return freeText(t, g);
       default:
         return undefined;
     }
@@ -535,6 +633,7 @@ function applyRider(
       out.counter = cv.kind;
       out.amount = { ...cv.amount, ...(d.amount ?? {}) };
     } else if (cap.ph === 'text' && r.rider) {
+      out.keptRider = true;
       if (r.rider === 'where-x' && d.amount?.value === 'X') {
         // "Where X is the exiled card's mana value": a stat of an object the reference step resolves.
         const t = text(c, cap.from, cap.to);
@@ -848,8 +947,16 @@ interface Mapper {
 }
 
 function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): EffectRecord {
-  const { from, to, to_, from_, granted, conditions, riders, whoOf, whoHere, ...rest } = d;
+  const { from, to, to_, from_, granted, conditions, riders, whoOf, whoHere, keptRider, ...rest } =
+    d;
   const out: EffectRecord = { ...m.span(from, to), ...rest, ability, sentence } as EffectRecord;
+  const kept = [
+    ...(d.amount?.text !== undefined && !d.amount.stat && !d.amount.each ? ['amount'] : []),
+    ...(conditions?.length ? ['condition'] : []),
+    ...(d.words !== undefined ? ['words'] : []),
+    ...(keptRider ? ['rider'] : []),
+  ];
+  if (kept.length) out.kept = kept;
   // Filled in by the reference step.
   if (REFERENCE_WHO.has(d.who ?? ''))
     out.whoRef = { rule: 'unresolved', whose: 'any', ...(whoOf ? { of: whoOf } : {}) };

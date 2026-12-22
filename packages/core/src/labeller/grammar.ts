@@ -219,6 +219,8 @@ export interface Grammar {
   /** Every subtype word, for the unread shape. */
   typeRe: RegExp;
   numberSrc: string;
+  /** Finite forms of the verbs the effect templates begin with ("draw", "draws", "deals"): a clause starts with one. */
+  clauseVerbs: Set<string>;
 }
 
 // ---------------------------------------------------------------- placeholders
@@ -372,6 +374,72 @@ function words<T>(
       problems.push(`${at}: bad regular expression: ${(err as Error).message}`);
     }
   });
+  return out;
+}
+
+/** Words that begin templates but say how a clause goes rather than what it does. */
+const NOT_CLAUSE_VERBS = new Set(
+  "may can can't must don't doesn't is are has have the all if into on onto you your each their its it there after time excess control controls own owns that target damage monstrosity".split(
+    ' ',
+  ),
+);
+
+/** The verbs the effect templates begin with, after a leading subject, in every finite form. */
+function clauseVerbs(templates: EffectTemplate[]): Set<string> {
+  const out = new Set<string>();
+  for (const t of templates) {
+    if (!isObject(t) || typeof t.re !== 'string') continue;
+    const s = t.re
+      .replace(/^\{(?:object|object2|source|who)\} /, '')
+      .replace(/^\(\?:may \)\?/, '')
+      .replace(/^(?:may|also) /, '');
+    let alts = [s];
+    if (s.startsWith('(?:')) {
+      let depth = 0;
+      let end = 0;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '(') depth++;
+        else if (s[i] === ')' && --depth === 0) {
+          end = i;
+          break;
+        }
+      }
+      const inner = s.slice(3, end);
+      alts = [];
+      let d = 0;
+      let from = 0;
+      for (let i = 0; i <= inner.length; i++) {
+        const ch = inner[i];
+        if (ch === '(') d++;
+        else if (ch === ')') d--;
+        else if ((ch === '|' && d === 0) || i === inner.length) {
+          alts.push(inner.slice(from, i));
+          from = i + 1;
+        }
+      }
+    }
+    for (const a of alts) {
+      // "draw", "puts?", "scr(?:y|ies)": a word, a word with an optional last letter, or a stem with endings.
+      const m = /^([a-z']+)(?:\(\?:([a-z|]+)\))?(\?)?(?![a-z'])/i.exec(a);
+      if (!m) continue;
+      const stem = m[1]!.toLowerCase();
+      const words = m[2] ? m[2].split('|').map((x) => stem + x) : [stem];
+      for (const w of words) {
+        const base = !m[3] ? w : /(?:ss|sh|ch|x|z)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1);
+        if (base.length < 3 || /[^a-z]/.test(base) || NOT_CLAUSE_VERBS.has(base)) continue;
+        out.add(w);
+        out.add(base);
+        if (/[^s]s$/.test(base) && !m[3]) continue;
+        out.add(
+          /(?:s|sh|ch|x|z)$/.test(base)
+            ? `${base}es`
+            : /[^aeiou]y$/.test(base)
+              ? `${base.slice(0, -1)}ies`
+              : `${base}s`,
+        );
+      }
+    }
+  }
   return out;
 }
 
@@ -599,6 +667,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     numbers,
     typeRe,
     numberSrc,
+    clauseVerbs: clauseVerbs(cfg.templates ?? []),
   };
 }
 

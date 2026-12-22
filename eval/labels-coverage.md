@@ -8,18 +8,18 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55237 | 88.75% | 34239 | 28630      | 83.62% |
-| Without Un-sets                        | 58948     | 53447 | 90.67% | 32913 | 28233      | 85.78% |
-| Commons and uncommons, without Un-sets | 31673     | 30148 | 95.19% | 20744 | 19371      | 93.38% |
+| Whole pack                             | 62239     | 55226 | 88.73% | 34239 | 28621      | 83.59% |
+| Without Un-sets                        | 58948     | 53432 | 90.64% | 32913 | 28220      | 85.74% |
+| Commons and uncommons, without Un-sets | 31673     | 30150 | 95.19% | 20744 | 19372      | 93.39% |
 
 ## By ability shape
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 90.29%     | 91.77%          | 95.75%                |
-| activated      | 14604     | 92.53%     | 93.75%          | 96.69%                |
-| spell          | 12768     | 88.61%     | 90.09%          | 94.68%                |
-| static         | 10706     | 80.35%     | 84.29%          | 92.58%                |
+| triggered      | 20854     | 90.27%     | 91.74%          | 95.74%                |
+| activated      | 14604     | 92.50%     | 93.70%          | 96.73%                |
+| spell          | 12768     | 88.59%     | 90.07%          | 94.69%                |
+| static         | 10706     | 80.37%     | 84.29%          | 92.56%                |
 | mode           | 2405      | 90.40%     | 93.06%          | 95.81%                |
 | chapter        | 847       | 88.90%     | 89.44%          | 94.60%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
@@ -32,66 +32,66 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
-| pump                  | 4696       | 3327                  |
-| put-counters          | 4131       | 2107                  |
-| create-token          | 3829       | 1644                  |
-| draw                  | 3727       | 1980                  |
-| grant-keyword         | 3502       | 2179                  |
-| damage                | 3280       | 2020                  |
+| pump                  | 4699       | 3328                  |
+| put-counters          | 4134       | 2109                  |
+| create-token          | 3831       | 1647                  |
+| draw                  | 3729       | 1982                  |
+| grant-keyword         | 3528       | 2192                  |
+| damage                | 3292       | 2025                  |
 | add-mana              | 2652       | 1479                  |
-| exile                 | 2389       | 901                   |
-| restrict              | 2147       | 1359                  |
-| gain-life             | 1810       | 1215                  |
-| destroy               | 1803       | 1142                  |
-| return-from-graveyard | 1443       | 758                   |
-| reveal                | 1175       | 596                   |
-| discard               | 1168       | 725                   |
-| lose-life             | 1128       | 600                   |
-| shuffle               | 1014       | 494                   |
+| exile                 | 2390       | 899                   |
+| restrict              | 2159       | 1364                  |
+| gain-life             | 1821       | 1222                  |
+| destroy               | 1804       | 1142                  |
+| return-from-graveyard | 1441       | 757                   |
+| reveal                | 1176       | 595                   |
+| discard               | 1169       | 725                   |
+| lose-life             | 1130       | 600                   |
 | choose                | 1012       | 390                   |
-| sacrifice             | 919        | 409                   |
-| put-into-hand         | 883        | 437                   |
+| shuffle               | 1006       | 491                   |
+| sacrifice             | 920        | 409                   |
+| put-into-hand         | 882        | 437                   |
 | search                | 860        | 464                   |
-| enters-tapped         | 828        | 475                   |
+| enters-tapped         | 830        | 475                   |
 | bounce                | 807        | 545                   |
 | put-onto-battlefield  | 800        | 208                   |
 | tap                   | 780        | 573                   |
-| protect               | 772        | 381                   |
-| untap                 | 717        | 403                   |
+| protect               | 774        | 381                   |
+| untap                 | 720        | 405                   |
 | shrink                | 693        | 541                   |
-| become-type           | 666        | 343                   |
+| become-type           | 669        | 343                   |
 | look                  | 622        | 316                   |
-| cost-change           | 612        | 328                   |
+| cost-change           | 613        | 329                   |
 | grant-ability         | 595        | 350                   |
-| pay                   | 571        | 263                   |
+| pay                   | 572        | 263                   |
 | mill                  | 566        | 311                   |
-| counter               | 525        | 368                   |
-| play-from-zone        | 494        | 124                   |
+| counter               | 524        | 368                   |
+| play-from-zone        | 493        | 124                   |
 | arrange               | 483        | 246                   |
 | prevent-damage        | 476        | 318                   |
 | tuck                  | 458        | 259                   |
 | scry                  | 441        | 307                   |
 | land-to-battlefield   | 434        | 254                   |
-| set-stats             | 432        | 175                   |
+| set-stats             | 426        | 172                   |
 | freeze                | 384        | 266                   |
-| gain-control          | 375        | 139                   |
-| transform             | 360        | 163                   |
+| gain-control          | 373        | 139                   |
+| transform             | 358        | 163                   |
 | force-sacrifice       | 322        | 155                   |
-| copy                  | 321        | 52                    |
-| cast-free             | 303        | 43                    |
+| copy                  | 320        | 53                    |
+| cast-free             | 304        | 43                    |
 | regenerate            | 271        | 215                   |
 | surveil               | 250        | 170                   |
 | attach                | 226        | 139                   |
 | put-into-graveyard    | 226        | 109                   |
+| random                | 185        | 69                    |
 | remove-counters       | 185        | 82                    |
-| random                | 184        | 69                    |
-| fight                 | 145        | 76                    |
-| lose-abilities        | 137        | 94                    |
+| fight                 | 146        | 77                    |
+| lose-abilities        | 139        | 94                    |
 | alternative-cost      | 118        | 59                    |
 | change-rule           | 95         | 48                    |
 | proliferate           | 87         | 52                    |
+| double                | 76         | 19                    |
 | prepare               | 76         | 43                    |
-| double                | 75         | 19                    |
 | amass                 | 74         | 51                    |
 | goad                  | 72         | 18                    |
 | emblem                | 69         | 0                     |
@@ -102,11 +102,11 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | sticker               | 51         | 32                    |
 | win-game              | 51         | 3                     |
 | ring-tempts           | 48         | 32                    |
-| lose-game             | 45         | 0                     |
 | connive               | 44         | 28                    |
+| lose-game             | 44         | 0                     |
+| skip                  | 40         | 9                     |
 | extra-combat          | 39         | 0                     |
 | extra-land-drop       | 39         | 12                    |
-| skip                  | 38         | 9                     |
 | explore               | 37         | 23                    |
 | redirect              | 34         | 19                    |
 | learn                 | 21         | 16                    |
@@ -165,4 +165,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 194 ms per 1,000 cards (6.6 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `dae8f27241294f9a`.
+Reading: 197 ms per 1,000 cards (6.7 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `3cefd193a4eed6ca`.

@@ -4,6 +4,7 @@ import labeller from '../../../config/labeller.json';
 import type { CardNeedsConfig } from '../src/card-needs.ts';
 import {
   cardEffects,
+  freeText,
   fullyRead,
   type CardEffects,
   type EffectRecord,
@@ -484,6 +485,43 @@ describe('object phrases', () => {
         ...want,
       });
     });
+});
+
+// Words kept as text hold one clause at most, written from the words.
+const KEPT: [string, boolean][] = [
+  ['the number of creatures you control', true],
+  ["it's your turn and you control a Wizard", true],
+  ['they sacrifice a nonland permanent of their choice or discard a card', true],
+  ['to cast creature spells or activate abilities of creatures', true],
+  ["pay {1} and return a basic land you control to its owner's hand", true],
+  ['you control a God, a Demigod, or a legendary enchantment', true],
+  ['Stand and Fight', true],
+  ['you do, search your library for a card', false],
+  ['end of turn and attacks this combat', false],
+  ['its mana value and it becomes plotted', false],
+  [
+    'it remains exiled, and you may spend colorless mana as though it were mana of any color',
+    false,
+  ],
+  ['you pay {R}, whenever this creature blocks', false],
+  ['there are three or more soul counters on it, remove those counters', false],
+  ["to cast a creature spell, and that spell can't be countered", false],
+  ['you control an artifact; draw a card', false],
+];
+
+describe('free text', () => {
+  for (const [t, keep] of KEPT)
+    it(`${keep ? 'keeps' : 'does not keep'} "${t}"`, () => {
+      expect(freeText(t, GRAMMAR) !== undefined).toBe(keep);
+    });
+
+  it('flags what a record keeps as text', () => {
+    // "Equal to its power" is read as a stat; "the greatest number of cards ..." is kept.
+    const stat = read('Swords to Plowshares').abilities[0]!.sentences[1]!.effects[0]!;
+    expect(stat.kept).toBeUndefined();
+    const draw = read('Windfall').abilities[0]!.sentences[0]!.effects[1]!;
+    expect(draw.kept).toEqual(['amount']);
+  });
 });
 
 describe('labeller grammar', () => {
