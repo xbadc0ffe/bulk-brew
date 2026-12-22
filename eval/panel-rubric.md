@@ -1,173 +1,145 @@
 # Judging rubric: decent bulk decks
 
-Each packet holds one deck, or two labeled A and B for a pair: size, colors, the requested style (in a pair, only when both decks were built for the same request), commander if any, and every card with its copies, cost, type line, power and toughness or loyalty, and oracle text (every face of a two-faced card), lands included. The deck's name is removed. Judge whether each is a decent bulk deck, not whether it is a good deck.
+Each packet holds one deck, or two labeled A and B for a pair: size, colors, the requested style (in a pair, only when both decks answer the same request), commander if any, and every card with its copies, cost, type line, power and toughness or loyalty, and oracle text (every face of a two-faced card), lands included. The deck's name is removed.
 
-## The bar
+Judge whether a deck is decent: a deck a player would be glad to sit down with against other casual decks of its format, because its cards work together, it casts its spells on time, it answers threats, it wins games, and nearly every card earns its slot. Commons, uncommons, and old cards are fine. Cards that are weak for their cost, that need something the deck lacks, or that do nothing are not.
 
-A decent bulk deck:
+## The tests
 
-- has a plan a player could explain in a sentence;
-- runs setup cards and payoff cards that feed each other, in numbers that make the plan show up in most games;
-- can cast its spells: a sensible curve, land count, and color sources;
-- has some interaction and something that wins the game;
-- has few cards that do nothing for the plan or the game.
+Work through these in order and write down what you count. Each test names what fails it: a flaw that would lose a player many games, not a small blemish.
 
-It does not need to be the best deck its cards could make, full of strong or rare cards, or a copy of a known deck.
+### 1. Mana
 
-A deck is not worse for using commons, uncommons, or old cards. It is worse for not doing its thing. A plain Aggro, Midrange, or Control deck built from reasonable cards, with a working curve and some interaction, is decent with no theme at all. A themed deck whose theme lacks real setup or real payoff is not decent, even if every card mentions the theme.
+Count the lands and the sources of each color.
 
-Score from 1 to 5, where 3 means decent.
+- Normal land counts: 35 to 40 at 100 (fewer with much ramp), 22 to 26 at 60, 16 to 18 at 40, 7 to 9 at 20.
+- Each color needs sources in proportion to its cards. A light second color works with fewer sources if its cards are few and not needed early; early cards with two symbols of a light color are a problem.
 
-- **5.** Clearly does its thing: the plan shows up almost every game, curve and mana are smooth, and almost every card pulls its weight. Still bulk.
-- **4.** Decent with room to spare: the plan shows up in most games and the flaws are minor.
-- **3.** Decent: an explainable plan that shows up in most games, castable spells, some interaction, a way to win, few dead cards. Clear flaws are allowed.
-- **2.** Close but not decent: the plan is thinly fed, or one serious flaw (mana, curve, interaction, no way to win, many dead cards) loses many games.
-- **1.** A pile: no plan, a theme in name only, or spells it cannot cast.
+Fails: a land count outside the normal range for the curve, or a color too short of sources to cast its cards on time.
 
-`decent` is true exactly when the score is 3 or higher.
+### 2. Curve
 
-## The questions
+Count the spells (not lands) at mana value 2 or less, 3, 4, and 5 or more.
 
-Answer in this order.
+Fails: fewer than about a quarter of the spells at 2 or less, or more than about one spell in four at 5 or more without ramp to support them.
 
-### 1. Plan
+### 3. Answers
 
-Write the plan in one sentence, such as "Go wide with small creatures, then pump the team" or "Fill the graveyard with looters and self-mill, then grow creatures that count it." If no sentence fits, write "no clear plan".
+List every real answer: a card that on its own destroys, exiles, bounces, or permanently neutralizes an opposing creature or permanent (damage enough to kill a typical creature, -X/-X, a fight or bite with a creature the deck runs, an Aura that stops a creature attacking and blocking), a counterspell, or a sweeper. Combat tricks, pump spells, and ordinary creatures are not answers; a creature whose own ability is one of the effects above is.
 
-Infer the plan from what the cards do: what the payoffs count or reward ("for each", "whenever") and what several cards produce. Shared words are not a plan: five cards that mention the graveyard in unrelated ways are not a graveyard deck.
+Fails: fewer real answers (counting copies) than 6 at 100, 4 at 60, 3 at 40, 1 at 20.
 
-When many cards ask for one resource, the deck is themed; judge that theme, and do not rescue it by calling it Midrange. A few payoffs in a deck that plays well without them are a bonus, not a theme. When the cards ask for nothing in particular, the plan is a shape: attack early (Aggro), trade and win with bigger threats (Midrange), answer threats and win late (Control), or repeat one action, such as burning or milling the opponent. A shape is a plan only when most spells serve it. A deck whose cards point in many unrelated directions has no clear plan, whatever its curve; do not call it Midrange.
+### 4. A way to win
 
-### 2. Setup and payoff
+List the threats that finish games: evasive or large creatures, a wide board with a pump, repeatable drain or burn to the face, a combo, mill, or commander damage.
 
-A themed plan builds a resource and spends it. Setup builds it: fills the graveyard, makes tokens, adds counters, gains life, casts many spells, keeps artifacts around, plays many creatures of one type, or provides creatures to sacrifice. Payoff turns the resource into damage, cards, or board.
+Fails: no threat a typical opposing deck would struggle with, or only one or two that are easy to answer.
 
-Read oracle text honestly:
+### 5. Cards to cut
 
-- A one-off "surveil 1" or "mill one card" rider on a removal spell or a payoff is not setup. Leave it out.
-- A card that does both jobs counts once, as whichever job it mostly does.
-- A token maker that makes one token once is weak setup.
-- Repeatable effects count more than one-shots, for setup and payoff alike: a creature that loots every turn is strong; a spell that mills three once is weak.
-- Weigh what each payoff needs: one that wants seven cards in the graveyard needs far more setup than one that wants a single creature card.
-- Normal play makes a little of most resources: creatures die, spells resolve, and lands are played. That is background, not setup. A payoff that background feeds every turn, such as one that rewards each land you play, still counts as fed.
+List every card, by name, that a competent player building this deck would cut for an ordinary playable card of the same colors, with a short reason. A card belongs here when it is:
 
-Then ask: in a typical game, how often does this deck have a payoff and enough resource for it by turn 4 or 5? That question decides `enough_setup` and `enough_payoff`, not a tally. As a guide only, a decent themed deck usually has about this much real setup and payoff, counting copies, with strong setup worth about two weak pieces:
+- **overcosted:** its body or effect is well below what its cost should buy. A rough fair rate for a creature with no ability: power plus toughness about twice its mana value at 1 to 3 mana, and at least its mana value plus 3 above that; an ability makes up for a smaller body only when it matters in most games;
+- **situational:** it needs something the deck rarely has (a creature type, a card type, a resource), or matters only in rare board states;
+- **off-plan:** it works against what the rest of the deck does;
+- **uncastable:** the deck's lands cannot cast it on time;
+- **does nothing:** it has no real effect on a game.
 
-| Size | Setup        | Payoff   | What it buys                                              |
-| ---- | ------------ | -------- | --------------------------------------------------------- |
-| 60   | about 10     | about 6  | both by turn 5 in about two games of three                |
-| 40   | about 6      | about 4  | both by turn 5 in about two games of three                |
-| 20   | about 3 or 4 | about 2  | both by turn 5 in about a third of games of the paired 40 |
-| 100  | about 15     | about 10 | both by turn 6 or 7 in most games                         |
+A creature at a fair rate that attacks and blocks well enough is filler, not a cut.
 
-A commander that is itself repeatable setup or payoff is always available, so its deck needs less of that job.
+Fails: more cut copies than about one spell in four: 15 at 100, 9 at 60, 6 at 40, 3 at 20.
 
-For a plain shape with no resource to build, leave `setup` and `payoff` empty, set both `enough_` fields to true, and judge the deck on its plays.
+### 6. Plan
 
-### 3. Plays
+Write the plan in one sentence, from what the cards do: what the payoffs count or reward and what several cards produce.
 
-- **Curve.** Are there plays on turns one to three, roughly a quarter or more of the spells at two mana or less, and not too many cards at five or more for the land count?
-- **Mana.** Is the land count right for the curve and size, and does each color have enough sources? A light second color works with fewer sources if its cards are few and not needed early; early cards with two of its symbols are a problem.
-- **Interaction.** Count removal, counterspells, bounce, tappers, sweepers, fogs, combat tricks that win a fight, and creatures built to stop attackers (deathtouch, reach, high toughness). Ordinary creatures do not count just for blocking. Use `none` only when there is nothing.
-- **A way to win.** Evasive or large threats, a wide board with a pump, drain or burn to the face, a combo, mill, or commander damage. `thin` means one or two threats that are easy to answer.
+- **A theme** (graveyard, tokens, counters, a creature type, and the like) builds a resource and spends it. It needs real setup that builds the resource in most games and payoffs that spend it, in numbers that make the plan show up by turn 4 or 5 (turn 6 or 7 at 100). Read the text honestly: a one-off rider such as "surveil 1" on a removal spell is not setup; repeatable effects count more than one-shots; a card that does both jobs counts once; a payoff that wants seven cards in the graveyard needs far more setup than one that wants a single creature card. A commander that is itself repeatable setup or payoff is always there, so its deck needs less of that job.
+- **A shape**, with no resource to build: attack early (Aggro), trade and win with bigger threats (Midrange), or answer threats and win late (Control). A shape is a plan only when most spells serve it.
 
-### 4. Dead cards
+A pile of unrelated cards that happen to share colors has no plan, whatever its curve.
 
-Count the cards, copies included, that do nothing for the plan or the game, and list their names.
+Fails: no plan, a theme in name only (its setup or payoff too thin to show up in most games), or a shape that most spells do not serve.
 
-- A mediocre creature that attacks and blocks is filler, not dead.
-- A card that needs a resource the deck never makes is dead: an artifact payoff in a deck with two artifacts.
-- A hoser against a strategy the deck cannot expect to face is dead.
-- A card the deck's lands cannot cast is dead.
+## Decent or not
 
-### 5. Decent or not
+A deck is decent when it fails none of the six tests.
 
-Give the score and a two-sentence reason: what the deck does, and what most helps or hurts it.
+Score from 1 to 5:
+
+- **5.** Fails nothing, with at most a third of the cut limit: it does its thing almost every game.
+- **4.** Fails nothing, with room to spare on most tests.
+- **3.** Fails nothing, but nearly fails one or two tests.
+- **2.** Fails one test.
+- **1.** Fails two or more.
+
+`decent` is true exactly when the score is 3 or more, which is exactly when `failures` is empty.
 
 ## The requested style
 
-The packet says what style was asked for, such as "Requested style: Graveyard." with a line on what that style does, or "Requested style: none (the builder picked)". It is what someone asked for, not a claim about the deck: infer the plan from the cards as above, and give `decent`, the score, and the failures exactly as you would without it.
+A packet may say what style was asked for, such as "Requested style: Graveyard." with a line on what that style does, or "Requested style: none (the builder picked)". It is what someone asked for, not a claim about the deck: infer the plan from the cards and run the tests exactly as you would without it.
 
-After judging the deck by the bar, answer one more question: is this a decent deck of the requested style? That means a decent deck whose plan is that style, played with real setup and payoff for it, judged by the same honest counting as question 2. For Aggro, Midrange, or Control, it means a decent deck whose plan is that shape. A decent plain deck asked for as Graveyard is not a decent Graveyard deck, and neither is a deck with a few graveyard cards that plays as Midrange. A deck that is not decent is never a decent deck of its style. Give `decent_of_style` and a one-sentence `style_reason`. When the packet shows no requested style, `decent_of_style` is null and `style_reason` is an empty string.
+Then answer one more question: is this a decent deck of the requested style? That means a decent deck whose plan is that style, with real setup and payoff for it, counted as in test 6. For Aggro, Midrange, or Control, it means a decent deck whose plan is that shape. A decent plain deck asked for as Graveyard is not a decent Graveyard deck, and neither is a deck with a few graveyard cards that plays as Midrange. A deck that is not decent is never a decent deck of its style. Give `decent_of_style`, a boolean, and for one deck a one-sentence `style_reason`. When the packet shows no requested style, or shows "none (the builder picked)", `decent_of_style` is null and `style_reason` is an empty string.
+
+## Pairs
+
+A pair packet holds two decks of one size: two builds for the same request (the same pool of bulk cards, colors, and commander), or two decks of the same size and perhaps other colors. When the decks share most of their cards, a Differences list shows the cards whose copies differ.
+
+1. Run the six tests on each deck. Keep notes short, but name the cards each deck should cut.
+2. Pick the better deck: the one that would win more games, against the other and against typical decks of its format. Where the decks share most cards, weigh the differing cards in context: which side's cards are stronger for their cost, cast more reliably, answer more, threaten more, and fit the plan. Card quality counts directly: a stronger card doing the same job is an edge. A requested style line does not change the pick.
+3. Say by how much: `clear` when a player would notice the difference in most games, `slight` otherwise.
+
+There is no tie. When the decks are very close, pick the side whose differing cards you would rather play, and say `slight`. Which deck is A means nothing; do not favor either letter.
 
 ## Size notes
 
-- **100 (Commander).** One copy of each card except basics. The plan should work with the commander. Games are multiplayer and slower, so judge by turn 6 or 7. About 38 lands is normal (35 to 40), plus some ramp. Expect more interaction and card advantage than at 60, since threats come from three opponents, and a way to win against three opponents at 40 life.
-- **60.** Up to four copies, so consistency matters: four of a key setup card beat four different weak ones. 22 to 26 lands is normal.
-- **40.** Limited-style decks. Two colors are common, 16 to 18 lands is normal, and creatures and tricks dominate. The plan is often just a good curve of creatures plus removal, and that is decent.
-- **20.** A half deck, usually one color, that shuffles together with any packet of another color into a 40-card deck. 7 to 9 lands is normal. The other half brings its own plan, so this half's theme must work from its own cards, and its other cards must still play when the theme does not show up. Judge the half for a coherent plan of its own and a low curve. One or two interaction cards and a couple of threats are enough; do not demand a full deck's interaction or setup counts.
-
-## The pair question
-
-For two decks of the same size and colors, perhaps with different plans, pick the better one by the same bar, or `tie`, with a one-line reason. Prefer the deck that better meets the bar: a plan, setup and payoff that feed each other, a curve and mana that cast it, interaction, a way to win, and few dead cards. Card strength counts only through those: a stronger card that also serves the plan is a real edge, a stronger card that serves no plan is not. A plain deck that works beats a themed deck that does not. A requested style line, when a pair shows one, does not change the pick: choose by the bar as if no style were shown. The order is random; do not favor A or B.
-
-## Anchors
-
-Decks in a batch come from many sources, good and bad. Judge every deck by the bar above in the same way, and do not try to guess where a deck came from. The worked examples below are the only calibration.
+- **100 (Commander).** One copy of each card except basics. Games are multiplayer and slower, so judge by turn 6 or 7, and expect more answers, card draw, and ramp than at 60. The plan should work with the commander.
+- **60.** Up to four copies, so consistency matters: four of a key card beat four different weak ones.
+- **40.** Limited-style decks: creatures and removal dominate, and a good curve of creatures plus removal with few cuts is a decent plan.
+- **20.** A half deck that shuffles together with another half of another color into a 40-card deck. Judge its own coherence and a low curve; its theme must work from its own cards.
 
 ## Method rules
 
 - Read every card's oracle text in the packet. Never recall a card from memory or assume what it does from its name.
 - If a card's text is missing from the packet, say so in `reason` and do not guess at it.
-- Do not look up the deck or its cards anywhere.
-- Do not guess which builder made the deck.
-- Judge each deck on its own; compare decks only in pairs.
+- Do not look up the deck or its cards anywhere, and do not guess where a deck came from: decks in a batch come from many sources, good and bad, and each is judged by the tests alone.
 - Write plainly.
 - Answer with one JSON object in exactly the shape below: valid JSON, no extra keys, nothing before or after it.
 
-## The answer shape
+## The answer shapes
 
 One deck:
 
 ```text
 {
   "plan": string,
-  "setup": [{ "card": string, "job": string, "strength": "strong" | "weak" }],
-  "payoff": [{ "card": string, "job": string, "strength": "strong" | "weak" }],
-  "enough_setup": boolean,
-  "enough_payoff": boolean,
-  "curve": "good" | "ok" | "poor",
-  "mana": "good" | "ok" | "poor",
-  "interaction": "good" | "ok" | "poor" | "none",
-  "win": "clear" | "thin" | "none",
-  "dead": [string],
+  "lands": number,
+  "curve": { "two_or_less": number, "three": number, "four": number, "five_plus": number },
+  "answers": [string],
+  "threats": [string],
+  "cut": [{ "card": string, "why": "overcosted" | "situational" | "off-plan" | "uncastable" | "does nothing", "note": string }],
+  "failures": [failure],
   "decent": boolean,
   "score": 1 | 2 | 3 | 4 | 5,
   "reason": string,
   "decent_of_style": boolean | null,
-  "style_reason": string,
-  "failures": [failure]
+  "style_reason": string
 }
 ```
 
-A pair packet gets only this answer, with no style question, whatever style line it shows:
+Name cards as spelled in the packet, each at most once in `answers`, `threats`, and `cut` (a card may be both an answer and a threat); the program reads copies from the deck list. `reason` is two sentences: what the deck does, and what most helps or hurts it.
+
+A pair packet gets only this answer:
 
 ```text
-{ "better": "A" | "B" | "tie", "reason": string }
+{
+  "A": { "cut": [string], "failures": [failure], "decent": boolean, "score": 1 | 2 | 3 | 4 | 5, "decent_of_style": boolean | null },
+  "B": { "cut": [string], "failures": [failure], "decent": boolean, "score": 1 | 2 | 3 | 4 | 5, "decent_of_style": boolean | null },
+  "better": "A" | "B",
+  "margin": "clear" | "slight",
+  "reason": string
+}
 ```
 
-Name each distinct card at most once across `setup`, `payoff`, and `dead`, spelled as in the packet; the program reads copy counts from the deck list. `job` is a few words, such as "loots every turn".
+Each side is judged by the same tests, score, and style question as one deck; `cut` names that deck's cards to cut. `reason` says in one or two sentences what decided the pick.
 
-`failures` lists every problem that applies, for decent decks too. The final report counts these values:
-
-- `no-plan`: no plan a player could explain in a sentence.
-- `no-setup`: the plan needs a resource and almost nothing real builds it.
-- `thin-setup`: some real setup, too little for the plan to show up in most games.
-- `no-payoff`: the deck builds a resource and almost nothing spends it.
-- `thin-payoff`: some payoffs, too few to show up in most games.
-- `bad-curve`: too few early plays, or more expensive cards than the lands support.
-- `bad-mana`: the land count or color sources will often leave spells uncast.
-- `no-interaction`: nothing, or almost nothing, stops an opposing threat.
-- `no-win`: no credible way to finish a game.
-- `dead-cards`: dead copies are more than about one spell in ten: 4 or more at 60, 3 or more at 40, 2 or more at 20, 7 or more at 100.
-- `none`: nothing above applies; use it alone.
-
-Keep the fields consistent. `no-plan` goes with the plan "no clear plan" and both `enough_` fields false. Otherwise a false `enough_setup` goes with `no-setup` or `thin-setup`, and a false `enough_payoff` with `no-payoff` or `thin-payoff`. `interaction` "none" goes with `no-interaction`, and `win` "none" with `no-win`. A deck with `no-plan` or any setup or payoff failure misses its plan in most games, so it scores 2 or less. `decent_of_style` is true only when `decent` is true, a boolean whenever the packet shows a requested style, and null when it shows none; `style_reason` is empty exactly when `decent_of_style` is null.
-
-## Worked examples
-
-**A themed deck that is decent.** A 60-card two-color deck. Setup: four copies of a two-mana looter creature, three copies of a three-mana creature that mills two cards each time it attacks, and two sorceries that mill four and put a creature from among them into your hand. Payoff: four three-mana creatures that get +1/+1 for each creature card in your graveyard, and two five-mana spells that return a creature from your graveyard to the battlefield. It also runs five removal spells, sixteen plain creatures, and 24 lands split 14 and 10. The looters and attackers fill the graveyard every turn, so the growing creatures are large by turn 4 or 5 in most games. One expensive creature is filler. Score 4: the plan is fed and shows up in most games.
-
-**A themed deck that fails on setup.** A 60-card deck where every card mentions the graveyard. Its payoffs are creatures that grow with cards in your graveyard, a reanimation spell, and spells with flashback. Its "setup" is a removal spell with surveil 1, a big creature that surveils two when it enters, and payoff creatures that mill one card when they enter. There is no looter, no discard outlet, and no repeatable mill. Counted honestly, it has almost no setup, so the growing creatures stay small and the reanimation spell has nothing to return until late. Score 2 with `no-setup`: the theme is in the text, not in the games.
-
-**A plain aggro deck that is decent.** A 40-card two-color deck with 17 lands split 9 and 8. Sixteen creatures, most at two or three mana, several with flying or first strike; four burn spells that hit creatures or players; two combat tricks; and one spell that pumps the team for a turn. Nothing builds a resource, so setup and payoff are empty and both `enough_` fields are true. The curve starts on turn two, the mana fits, the burn is removal and reach, and the flyers close games. Score 3: no theme, but it does its thing. Asked for as Aggro, it is a decent deck of its style; asked for as Tokens, it is not.
+`failures` lists the tests a deck fails, as these values, and is empty when it fails none: `mana`, `curve`, `answers`, `win`, `cuts`, `plan`.

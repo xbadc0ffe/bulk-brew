@@ -1,7 +1,8 @@
 // Blind judge packets for the review panel: sample stored decks, render each
-// one with the cards' printed facts only, and keep the answer key outside the
-// folder judges read. Every prompt carries eval/panel-rubric.md in full.
-// Format, sampling, and commands: docs/evaluation.md.
+// one, or two builds of one request side by side, with the cards' printed
+// facts only, and keep the answer key outside the folder judges read. Every
+// prompt carries eval/panel-rubric.md in full. Format, sampling, and
+// commands: docs/evaluation.md.
 
 import {
   existsSync,
@@ -86,6 +87,17 @@ export interface PlanEntry {
    */
   spread?: boolean;
   /**
+   * With `sameAs`: show each deck beside the `sameAs` entry's deck for the same
+   * request in one pair packet instead of alone. Two identical decks get no pair:
+   * the earlier deck is judged alone and this version's pick shares its verdict.
+   */
+  pair?: boolean;
+  /**
+   * With `requests`: pick only requests where this version and the named one
+   * both built a deck in the requested style and the two decks differ.
+   */
+  differsFrom?: string;
+  /**
    * A jobs file (review:requests): pick `count` of its requests, whatever any
    * version built, and take this version's deck for each. A `sameAs` entry
    * naming this one takes the same picked requests. A picked request a version
@@ -123,13 +135,17 @@ export interface PickRecord {
     commander?: string;
     commanderName?: string;
   };
-  outcome: 'packet' | 'declined' | 'another style' | 'missing';
+  outcome: 'packet' | 'declined' | 'another style' | 'missing' | 'same deck';
   /** The version's deck file, when there is one. */
   file?: string;
   /** The style the version built, when it built a deck. */
   archetype?: string;
-  /** The packet showing the deck, when the outcome is "packet". */
+  /** The packet showing the deck, when the outcome is "packet" or "same deck". */
   packet?: string;
+  /** Which side of a pair packet shows the deck; absent for a single packet. */
+  side?: 'A' | 'B';
+  /** "same deck": the paired entry's deck file, card for card the same. */
+  identicalTo?: string;
 }
 
 /** What the key remembers about one deck, so collation never rereads a deck file that may have been rebuilt. */
@@ -156,13 +172,16 @@ export interface SingleKey extends DeckRef {
   styleShown?: string | null;
 }
 
-export type PairMatch = 'same-request' | 'same-pool' | 'same-colors';
+/** Two builds of one request, or two decks of one size (the calibration's real decks). */
+export type PairMatch = 'same-request' | 'same-size';
 
 export interface PairKey {
   kind: 'pair';
   pair: { A: DeckRef; B: DeckRef; match: PairMatch };
   /** Same-request pairs only: the requested style the packet showed, or null for "none". Other pairs show no style line. */
   styleShown?: string | null;
+  /** Set on the second copy of a pair, so two judges compare one pair blind. */
+  duplicateOf?: string;
 }
 
 export type KeyEntry = SingleKey | PairKey;
@@ -187,10 +206,11 @@ export interface BatchOptions {
   seed: number;
   quota?: number;
   plan?: PlanEntry[];
-  pairs: number;
   twoJudges: number;
   /** Anchor decks per anchor version and size, drawn seeded; 0 leaves anchors to the plan. */
   anchors: number;
+  /** A calibration ladder's scope (review:calibrate); its packets are the ladder's pairs. */
+  ladder?: { prefix?: string; sizes: number[]; perSize: number };
 }
 
 export interface BatchKey {
@@ -285,10 +305,6 @@ function requestKeyNoSeed(d: ReviewDeck): string {
     r.secondary ?? '',
     r.commander ?? '',
   ].join('|');
-}
-
-function requestKey(d: ReviewDeck): string {
-  return `${requestKeyNoSeed(d)}|${d.request.seed}`;
 }
 
 /** "Black and Green (BG)", or "Colorless". */
@@ -652,6 +668,27 @@ export function renderSinglePacket(
   return lines.join('\n').replace(/\n+$/, '\n');
 }
 
+/** Decks sharing at least this share of their copies get a list of the cards that differ. */
+export const DIFFERENCES_MIN_SHARED = 0.5;
+
+/**
+ * The cards whose copies differ between A and B, sorted by name, when the decks
+ * share most of their cards; a judge then weighs the few cards that matter.
+ */
+export function differenceLines(
+  ca: readonly ListedCard[],
+  cb: readonly ListedCard[],
+): string[] | undefined {
+  const qa = copiesOf(ca);
+  const qb = copiesOf(cb);
+  const names = [...new Set([...Object.keys(qa), ...Object.keys(qb)])].sort();
+  const shared = names.reduce((n, k) => n + Math.min(qa[k] ?? 0, qb[k] ?? 0), 0);
+  if (shared < DIFFERENCES_MIN_SHARED * Math.max(total(ca), total(cb))) return undefined;
+  return names
+    .filter((k) => (qa[k] ?? 0) !== (qb[k] ?? 0))
+    .map((k) => `- A ${qa[k] ?? 0}, B ${qb[k] ?? 0}: ${k}`);
+}
+
 /** A packet with decks A and B of one size and colors, and one card block per distinct card in either. */
 export function renderPairPacket(
   id: string,
@@ -666,10 +703,14 @@ export function renderPairPacket(
   // Two builds of one request can differ in colors when a best fit drops one.
   const [colorsA, colorsB] = [colorsText(deckColorsOf(a)), colorsText(deckColorsOf(b))];
   const same = colorsA === colorsB;
+  const what =
+    opts.match === 'same-request'
+      ? 'Two builds for the same request'
+      : `Two decks of the same size${same ? ' and colors' : ''}`;
   const lines = [
     `# Packet ${id}`,
     '',
-    `Two decks of the same size${same ? ' and colors' : ''}, labeled A and B; which one is A means nothing. Pick the better one by the rubric and answer with the pair shape.`,
+    `${what}, labeled A and B; which one is A means nothing. Run the rubric's tests on each, pick the better one, and answer with the pair shape.`,
     '',
     `- Size: ${a.request.size} cards`,
     same ? `- Colors: ${colorsA}` : `- Colors: Deck A ${colorsA}; Deck B ${colorsB}`,
@@ -677,6 +718,16 @@ export function renderPairPacket(
   const shown = pairStyleShown(opts.match, a);
   if (shown !== undefined) lines.push(requestedStyleLine(shown ?? undefined, opts.styles));
   lines.push('');
+  const diff = differenceLines(ca, cb);
+  if (diff)
+    lines.push(
+      '## Differences',
+      '',
+      'The decks share most of their cards. These are the cards whose copies differ:',
+      '',
+      ...diff,
+      '',
+    );
   // Each list opens with its own Commander group when it has one.
   for (const [label, cards] of [
     ['A', ca],
@@ -777,7 +828,7 @@ const DECK_KEYS: SpreadKeys<StoredDeck> = {
   colorsOf: (s) => s.deck.request.colors,
 };
 
-const JOB_KEYS: SpreadKeys<PlanJob> = {
+export const JOB_KEYS: SpreadKeys<PlanJob> = {
   poolOf: (j) => j.pool.replace(/\\/g, '/'),
   colorsOf: (j) => [...j.colors],
 };
@@ -876,22 +927,45 @@ function groupBy(decks: readonly StoredDeck[], keyOf: (s: StoredDeck) => string)
   return [...groups.keys()].sort().map((k) => [k, groups.get(k)!] as const);
 }
 
+/** Cards, basics, and commander: two decks with the same signature are the same deck. */
+export function deckSignature(d: Pick<ReviewDeck, 'deck'>): string {
+  const qty = new Map<string, number>();
+  for (const c of d.deck.cards) qty.set(c.id, (qty.get(c.id) ?? 0) + c.qty);
+  const cards = [...qty].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, n]) => `${id}:${n}`);
+  const basics = COLORS.map((c) => `${c}${d.deck.basics[c] ?? 0}`);
+  return [d.deck.commander ?? '', ...cards, ...basics].join('|');
+}
+
+/** Two decks shown side by side; A is the earlier plan entry's until the coin decides. */
+export interface PlannedPair {
+  A: StoredDeck;
+  B: StoredDeck;
+  match: PairMatch;
+}
+
 /**
  * The decks to judge: up to `anchors` decks per anchor version and size, plus a
  * seeded draw without replacement by quota (per version, size, and pool kind) or
  * by plan. Decks with `error` are never drawn; the inventory counts them as declined.
  * Plan entries with `requests` pick from `jobs` (the jobs files by the plan's
- * names) and record every picked request in `picks`.
+ * names) and record every picked request in `picks`. A `pair` entry's decks
+ * come back in `pairs` beside the decks they pair with.
  */
 export function selectDecks(
   decks: readonly StoredDeck[],
   opts: Pick<BatchOptions, 'seed' | 'quota' | 'plan' | 'anchors'> & {
     jobs?: Readonly<Record<string, readonly PlanJob[]>>;
   },
-): { selected: StoredDeck[]; scope: StoredDeck[]; notes: string[]; picks: PickRecord[] } {
+): {
+  selected: StoredDeck[];
+  pairs: PlannedPair[];
+  notes: string[];
+  picks: PickRecord[];
+} {
   const built = decks.filter((s) => !s.deck.error).sort(byFile);
   const notes: string[] = [];
   const picks: PickRecord[] = [];
+  const pairs: PlannedPair[] = [];
   const taken = new Set<string>();
   const selected: StoredDeck[] = [];
   const take = (s: StoredDeck) => {
@@ -908,21 +982,30 @@ export function selectDecks(
     }
   }
 
-  let scope: StoredDeck[];
   if (opts.plan) {
     const plan = resolvePlan(opts.plan);
-    scope = built.filter((s) => !isAnchor(s.deck.version) && plan.some((e) => matchesPlan(s, e)));
     const drawnBy: StoredDeck[][] = [];
     // Fixed picks per entry: the requests an entry with `requests` picked, or took through sameAs.
     const pickedBy: (PlanJob[] | undefined)[] = [];
+    // Per entry, its deck for each picked request it showed, so a pair entry finds its partner.
+    const deckByJob: Map<string, StoredDeck>[] = [];
     // Every deck file by version and request, declined ones included, first file first.
     const byJob = new Map<string, StoredDeck[]>();
     for (const s of [...decks].sort(byFile)) {
       const k = `${s.deck.version}|${deckJobKey(s.deck)}`;
       byJob.set(k, [...(byJob.get(k) ?? []), s]);
     }
+    const usableFor = (version: string, job: PlanJob) => {
+      const s = byJob.get(`${version}|${jobKey(job)}`)?.[0];
+      return s && !s.deck.error && !builtAnotherStyle(s.deck.request, s.deck.deck.archetype)
+        ? s
+        : undefined;
+    };
     plan.forEach((e, i) => {
       const fixedFrom = e.sameAs !== undefined ? pickedBy[e.sameAs - 1] : undefined;
+      const partnerOf = e.pair && e.sameAs !== undefined ? deckByJob[e.sameAs - 1] : undefined;
+      const mine = new Map<string, StoredDeck>();
+      deckByJob.push(mine);
       if (e.requests !== undefined || fixedFrom) {
         let chosen: PlanJob[];
         let from: string;
@@ -933,7 +1016,19 @@ export function selectDecks(
           const byKey = new Map<string, PlanJob>();
           for (const j of all)
             if (jobMatches(j, e) && !byKey.has(jobKey(j))) byKey.set(jobKey(j), j);
-          const candidates = [...byKey.keys()].sort().map((k) => byKey.get(k)!);
+          let candidates = [...byKey.keys()].sort().map((k) => byKey.get(k)!);
+          if (e.differsFrom !== undefined) {
+            const other = e.differsFrom;
+            const scope = candidates.length;
+            candidates = candidates.filter((j) => {
+              const a = usableFor(e.version, j);
+              const b = usableFor(other, j);
+              return a && b && deckSignature(a.deck) !== deckSignature(b.deck);
+            });
+            notes.push(
+              `plan entry ${i + 1} (${e.version}): ${candidates.length} of ${scope} requests differ from ${other}`,
+            );
+          }
           const order = shuffled(candidates, `review:packets:${opts.seed}:plan:${i}`);
           chosen = e.spread ? spreadPicks(order, e.count, JOB_KEYS) : order.slice(0, e.count);
           from = `of ${candidates.length} in ${e.requests}`;
@@ -943,18 +1038,29 @@ export function selectDecks(
         }
         pickedBy.push(chosen);
         const drawn: StoredDeck[] = [];
-        const tally = { packet: 0, declined: 0, 'another style': 0, missing: 0 };
+        const tally = { packet: 0, declined: 0, 'another style': 0, missing: 0, 'same deck': 0 };
         for (const job of chosen) {
           const s = byJob.get(`${e.version}|${jobKey(job)}`)?.[0];
-          const outcome: PickRecord['outcome'] = !s
+          const partner = s && partnerOf?.get(jobKey(job));
+          let outcome: PickRecord['outcome'] = !s
             ? 'missing'
             : s.deck.error
               ? 'declined'
               : builtAnotherStyle(s.deck.request, s.deck.deck.archetype)
                 ? 'another style'
                 : 'packet';
+          if (
+            outcome === 'packet' &&
+            partner &&
+            deckSignature(partner.deck) === deckSignature(s!.deck)
+          )
+            outcome = 'same deck';
           tally[outcome]++;
-          if (outcome === 'packet') drawn.push(s!);
+          if (outcome === 'packet') {
+            drawn.push(s!);
+            mine.set(jobKey(job), s!);
+            if (partner) pairs.push({ A: partner, B: s!, match: 'same-request' });
+          }
           picks.push({
             entry: i + 1,
             version: e.version,
@@ -970,13 +1076,15 @@ export function selectDecks(
             outcome,
             ...(s ? { file: s.file } : {}),
             ...(s && !s.deck.error ? { archetype: s.deck.deck.archetype } : {}),
+            ...(outcome === 'same deck' ? { identicalTo: partner!.file } : {}),
           });
         }
         drawn.forEach(take);
         drawnBy.push(drawn);
         notes.push(
           `plan entry ${i + 1} (${e.version}): ${chosen.length} requests, ${from}: ${tally.packet} with a packet, ` +
-            `${tally.declined} declined, ${tally['another style']} built another style, ${tally.missing} with no deck file`,
+            `${tally.declined} declined, ${tally['another style']} built another style, ${tally.missing} with no deck file` +
+            (partnerOf ? `, ${tally['same deck']} the same deck as entry ${e.sameAs}'s` : ''),
         );
         if (chosen.length < e.count)
           notes.push(
@@ -998,13 +1106,13 @@ export function selectDecks(
           else byRequest.set(k, [s]);
         }
         // Every deck file of this version, declined ones included, to say why a request found no match.
-        const mine = new Map<string, StoredDeck[]>();
+        const all = new Map<string, StoredDeck[]>();
         for (const s of decks) {
           if (s.deck.version !== e.version) continue;
           const k = requestKeyNoSeed(s.deck);
-          const list = mine.get(k);
+          const list = all.get(k);
           if (list) list.push(s);
-          else mine.set(k, [s]);
+          else all.set(k, [s]);
         }
         // A deck built in another style is a declined request in collation, so it breaks the pairing.
         const usable = (s: StoredDeck) =>
@@ -1012,6 +1120,7 @@ export function selectDecks(
         let declined = 0;
         let other = 0;
         let missing = 0;
+        let same = 0;
         let tried = 0;
         // The decks for the earlier entry's requests, in the order it drew them.
         for (const ref of earlier) {
@@ -1021,18 +1130,26 @@ export function selectDecks(
           const list = byRequest.get(k) ?? [];
           const at = list.findIndex(usable);
           if (at >= 0) {
-            drawn.push(list.splice(at, 1)[0]!);
+            const s = list.splice(at, 1)[0]!;
+            if (e.pair && deckSignature(s.deck) === deckSignature(ref.deck)) {
+              same++;
+              continue;
+            }
+            drawn.push(s);
+            if (e.pair) pairs.push({ A: ref, B: s, match: 'same-request' });
             continue;
           }
-          const all = mine.get(k) ?? [];
-          if (all.some((s) => s.deck.error)) declined++;
-          else if (all.some((s) => builtAnotherStyle(s.deck.request, s.deck.deck.archetype)))
+          const mineAll = all.get(k) ?? [];
+          if (mineAll.some((s) => s.deck.error)) declined++;
+          else if (mineAll.some((s) => builtAnotherStyle(s.deck.request, s.deck.deck.archetype)))
             other++;
           else missing++;
         }
         paired =
           `plan entry ${i + 1} (${e.version}): ${drawn.length} of ${tried} requests of entry ${e.sameAs} matched` +
-          ` (${declined} declined, ${other} built another style, ${missing} with no deck left to draw)`;
+          ` (${declined} declined, ${other} built another style, ${missing} with no deck left to draw` +
+          (e.pair ? `, ${same} the same deck` : '') +
+          ')';
       }
       const matched = drawn.length;
       const taking = new Set(drawn.map((s) => s.file));
@@ -1040,7 +1157,8 @@ export function selectDecks(
         pool.filter((s) => !taking.has(s.file)),
         `review:packets:${opts.seed}:plan:${i}`,
       );
-      const want = e.count - drawn.length;
+      // A pair entry shows only decks it can pair; it draws no top-up.
+      const want = e.pair ? 0 : e.count - drawn.length;
       drawn.push(...(e.spread ? spreadPicks(order, want, DECK_KEYS, drawn) : order.slice(0, want)));
       if (paired) notes.push(`${paired}, ${drawn.length - matched} more drawn at random`);
       drawn.forEach(take);
@@ -1050,7 +1168,7 @@ export function selectDecks(
     });
   } else {
     const quota = opts.quota ?? 0;
-    scope = built.filter((s) => !isAnchor(s.deck.version));
+    const scope = built.filter((s) => !isAnchor(s.deck.version));
     const groups = groupBy(
       scope,
       (s) => `${s.deck.version}|${s.deck.request.size}|${poolKindOf(s.deck.pool.source)}`,
@@ -1061,87 +1179,7 @@ export function selectDecks(
       if (drawn.length < quota) notes.push(`quota ${k}: ${drawn.length} of ${quota} decks found`);
     }
   }
-  return { selected: selected.sort(byFile), scope, notes, picks };
-}
-
-function cross<T extends StoredDeck>(group: readonly T[], seed: string): [T, T][] {
-  const out: [T, T][] = [];
-  if (group.length <= 12) {
-    for (let i = 0; i < group.length; i++)
-      for (let j = i + 1; j < group.length; j++)
-        if (group[i]!.deck.version !== group[j]!.deck.version) out.push([group[i]!, group[j]!]);
-    return out;
-  }
-  // Large groups (same colors only) would give too many pairs; pair neighbors in a seeded order.
-  const order = shuffled(group, seed);
-  for (let i = 0; i + 1 < order.length; i++)
-    if (order[i]!.deck.version !== order[i + 1]!.deck.version) out.push([order[i]!, order[i + 1]!]);
-  return out;
-}
-
-/**
- * Pairs of decks from two versions with the same size and colors, preferring
- * the same pool and request, then the same pool, then any pool. Each deck
- * joins at most one pair, and version pairs take turns so each gets a share.
- */
-export function choosePairs(
-  scope: readonly StoredDeck[],
-  n: number,
-  seed: number,
-): { A: StoredDeck; B: StoredDeck; match: PairMatch }[] {
-  // Same request means the same input, whatever colors each version built; the looser
-  // steps match on the built decks' colors.
-  const tiers: [PairMatch, (d: ReviewDeck) => string][] = [
-    ['same-request', requestKey],
-    [
-      'same-pool',
-      (d) => `${d.pool.id}|${d.pool.hash}|${d.request.size}|${colorKey(deckColorsOf(d))}`,
-    ],
-    ['same-colors', (d) => `${d.request.size}|${colorKey(deckColorsOf(d))}`],
-  ];
-  const used = new Set<string>();
-  const out: { A: StoredDeck; B: StoredDeck; match: PairMatch }[] = [];
-  const sorted = [...scope].sort(byFile);
-  for (const [match, keyOf] of tiers) {
-    if (out.length >= n) break;
-    const groups = new Map<string, StoredDeck[]>();
-    for (const s of sorted) {
-      if (used.has(s.file)) continue;
-      const k = keyOf(s.deck);
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k)!.push(s);
-    }
-    const buckets = new Map<string, [StoredDeck, StoredDeck][]>();
-    for (const k of [...groups.keys()].sort()) {
-      for (const [x, y] of cross(groups.get(k)!, `review:packets:${seed}:${match}:${k}`)) {
-        const vp = [x.deck.version, y.deck.version].sort().join(' vs ');
-        if (!buckets.has(vp)) buckets.set(vp, []);
-        buckets.get(vp)!.push([x, y]);
-      }
-    }
-    const queues = [...buckets.keys()]
-      .sort()
-      .map((vp) => shuffled(buckets.get(vp)!, `review:packets:${seed}:${match}:${vp}`));
-    let progress = true;
-    while (out.length < n && progress) {
-      progress = false;
-      for (const q of queues) {
-        if (out.length >= n) break;
-        while (q.length) {
-          const [x, y] = q.shift()!;
-          if (used.has(x.file) || used.has(y.file)) continue;
-          used.add(x.file);
-          used.add(y.file);
-          // A seeded coin per pair decides which deck is A.
-          const flip = rng(hash32(`review:packets:${seed}:ab:${x.file}|${y.file}`))() < 0.5;
-          out.push(flip ? { A: y, B: x, match } : { A: x, B: y, match });
-          progress = true;
-          break;
-        }
-      }
-    }
-  }
-  return out;
+  return { selected: selected.sort(byFile), pairs, notes, picks };
 }
 
 export function inventoryOf(decks: readonly StoredDeck[]): InventoryRow[] {
@@ -1194,21 +1232,27 @@ export interface MakeBatchInput extends Omit<BatchOptions, 'decks'> {
   rubric?: string;
   /** The jobs files plan entries name in `requests`, by those names. */
   jobs?: Readonly<Record<string, readonly PlanJob[]>>;
+  /** Pairs chosen outside the plan, such as the calibration ladder's. */
+  extraPairs?: PlannedPair[];
 }
 
 /** Everything a batch writes, computed without touching the disk. */
 export function makeBatch(input: MakeBatchInput): Batch {
   const { seed } = input;
-  const { selected, scope, notes, picks } = selectDecks(input.decks, input);
+  const { selected, pairs: planned, notes, picks } = selectDecks(input.decks, input);
+  const allPairs = [...planned, ...(input.extraPairs ?? [])];
   const lists = new Map<string, ListedCard[]>();
   const listFor = (s: StoredDeck) => {
     let l = lists.get(s.file);
     if (!l) lists.set(s.file, (l = listDeck(s.deck, input.index, input.basicNames)));
     return l;
   };
+  // A deck shown in a pair is judged there; only the rest get a packet of their own.
+  const inPair = new Set(allPairs.flatMap((p) => [p.A.file, p.B.file]));
+  const alone = selected.filter((s) => !inPair.has(s.file));
 
   // The same share of every version's decks gets a second judge, so agreement is not mostly anchors.
-  const dupOf = groupBy(selected, (s) => s.deck.version).flatMap(([v, g]) =>
+  const dupOf = groupBy(alone, (s) => s.deck.version).flatMap(([v, g]) =>
     shuffled(g, `review:packets:${seed}:two-judges:${v}`).slice(
       0,
       Math.round(g.length * input.twoJudges),
@@ -1216,7 +1260,7 @@ export function makeBatch(input: MakeBatchInput): Batch {
   );
   // Singles and their second copies share one shuffled numbering, so neither order nor number gives a deck away.
   const singles = shuffled(
-    [...selected.map((s) => ({ s, dup: false })), ...dupOf.map((s) => ({ s, dup: true }))],
+    [...alone.map((s) => ({ s, dup: false })), ...dupOf.map((s) => ({ s, dup: true }))],
     `review:packets:${seed}:single-numbers`,
   );
   const width = Math.max(4, String(singles.length).length);
@@ -1240,29 +1284,68 @@ export function makeBatch(input: MakeBatchInput): Batch {
     });
   });
 
-  const pairs = shuffled(
-    choosePairs(scope, input.pairs, seed),
+  // A seeded coin per pair decides which deck is A, and the same share of every
+  // version pair gets a second judge, under one shuffled numbering.
+  const flipped = allPairs.map((p) =>
+    rng(hash32(`review:packets:${seed}:ab:${p.A.file}|${p.B.file}`))() < 0.5
+      ? { ...p, A: p.B, B: p.A }
+      : p,
+  );
+  const pairKey = (p: PlannedPair) => `${p.A.file}|${p.B.file}`;
+  const byVersions = new Map<string, PlannedPair[]>();
+  for (const p of flipped) {
+    const v = [p.A.deck.version, p.B.deck.version].sort().join(' vs ');
+    byVersions.set(v, [...(byVersions.get(v) ?? []), p]);
+  }
+  const dupPairs = [...byVersions.keys()].sort().flatMap((v) => {
+    const g = byVersions.get(v)!;
+    return shuffled(g, `review:packets:${seed}:two-judges:pair:${v}`).slice(
+      0,
+      Math.round(g.length * input.twoJudges),
+    );
+  });
+  const numbered = shuffled(
+    [...flipped.map((p) => ({ p, dup: false })), ...dupPairs.map((p) => ({ p, dup: true }))],
     `review:packets:${seed}:pair-numbers`,
   );
-  if (pairs.length < input.pairs) notes.push(`pairs: ${pairs.length} of ${input.pairs} found`);
-  const pw = Math.max(4, String(pairs.length).length);
-  pairs.forEach((p, i) => {
+  const pw = Math.max(4, String(numbered.length).length);
+  const primaryPair = new Map<string, string>();
+  numbered.forEach((x, i) => {
+    if (!x.dup) primaryPair.set(pairKey(x.p), `pair-${pad(i + 1, pw)}`);
+  });
+  // Where each deck is judged when it has no single packet: its first pair by number.
+  const sideOf = new Map<string, { packet: string; side: 'A' | 'B' }>();
+  numbered.forEach((x, i) => {
     const id = `pair-${pad(i + 1, pw)}`;
-    const shown = pairStyleShown(p.match, p.A.deck);
+    const { A, B, match } = x.p;
+    const shown = pairStyleShown(match, A.deck);
     keyed[id] = {
       kind: 'pair',
-      pair: { A: deckRef(p.A, listFor(p.A)), B: deckRef(p.B, listFor(p.B)), match: p.match },
+      pair: { A: deckRef(A, listFor(A)), B: deckRef(B, listFor(B)), match },
       ...(shown !== undefined ? { styleShown: shown } : {}),
+      ...(x.dup ? { duplicateOf: primaryPair.get(pairKey(x.p))! } : {}),
     };
+    if (!x.dup)
+      for (const [side, s] of [
+        ['A', A],
+        ['B', B],
+      ] as const)
+        if (!sideOf.has(s.file)) sideOf.set(s.file, { packet: id, side });
     packets.push({
       id,
       kind: 'pair',
-      text: renderPairPacket(id, p.A.deck, p.B.deck, input.index, input.basicNames, {
-        match: p.match,
+      text: renderPairPacket(id, A.deck, B.deck, input.index, input.basicNames, {
+        match,
         ...(input.styles ? { styles: input.styles } : {}),
       }),
     });
   });
+  const where = (file: string): Pick<PickRecord, 'packet' | 'side'> => {
+    const single = primaryId.get(file);
+    if (single) return { packet: single };
+    const pair = sideOf.get(file);
+    return pair ? { packet: pair.packet, side: pair.side } : {};
+  };
 
   const options: BatchOptions = {
     decks: input.decksSpec,
@@ -1270,7 +1353,6 @@ export function makeBatch(input: MakeBatchInput): Batch {
     seed,
     ...(input.quota !== undefined ? { quota: input.quota } : {}),
     ...(input.plan ? { plan: input.plan } : {}),
-    pairs: input.pairs,
     twoJudges: input.twoJudges,
     anchors: input.anchors,
   };
@@ -1286,7 +1368,11 @@ export function makeBatch(input: MakeBatchInput): Batch {
     ...(picks.length
       ? {
           picks: picks.map((p) =>
-            p.outcome === 'packet' ? { ...p, packet: primaryId.get(p.file!)! } : p,
+            p.outcome === 'packet'
+              ? { ...p, ...where(p.file!) }
+              : p.outcome === 'same deck'
+                ? { ...p, ...where(p.identicalTo!) }
+                : p,
           ),
         }
       : {}),
@@ -1323,7 +1409,7 @@ export function writeBatch(
 // ---------------------------------------------------------------- command line
 
 const USAGE = `Usage: npm run review:packets -- --batch <name> (--quota <n> | --plan <plan.json>)
-  [--decks data/review/decks] [--also <folder or glob>]... [--seed 1] [--pairs 0]
+  [--decks data/review/decks] [--also <folder or glob>]... [--seed 1]
   [--two-judges 0.25] [--anchors 25 | --no-anchors] [--out data/review/packets] [--force]`;
 
 /** A plan file, checked as the command checks it; exported for dry runs of a plan. */
@@ -1346,6 +1432,12 @@ export function readPlan(file: string): PlanEntry[] {
       throw new Error(`${file}: entry ${i + 1}: give "requests" or "sameAs", not both`);
     if (x.sameAs !== undefined && !(Number.isInteger(x.sameAs) && x.sameAs >= 1 && x.sameAs <= i))
       throw new Error(`${file}: entry ${i + 1}: "sameAs" must name an earlier entry (1 to ${i})`);
+    if (x.pair !== undefined && (typeof x.pair !== 'boolean' || x.sameAs === undefined))
+      throw new Error(`${file}: entry ${i + 1}: "pair" is true or false, on a "sameAs" entry`);
+    if (x.differsFrom !== undefined && (typeof x.differsFrom !== 'string' || !x.requests))
+      throw new Error(
+        `${file}: entry ${i + 1}: "differsFrom" names a version, on a "requests" entry`,
+      );
     return x as PlanEntry;
   });
 }
@@ -1379,12 +1471,11 @@ function main(): number {
     console.error(`${USAGE}\n--batch takes letters, digits, dots, dashes, and underscores.`);
     return 2;
   }
-  let seed: number, pairs: number, quota: number | undefined, plan: PlanEntry[] | undefined;
+  let seed: number, quota: number | undefined, plan: PlanEntry[] | undefined;
   let twoJudges: number, anchors: number;
   const jobs: Record<string, PlanJob[]> = {};
   try {
     seed = wholeNumber('seed', 1);
-    pairs = wholeNumber('pairs', 0);
     anchors = flag('no-anchors') ? 0 : wholeNumber('anchors', DEFAULT_ANCHORS);
     quota = arg('quota') !== undefined ? wholeNumber('quota', 0) : undefined;
     const planFile = arg('plan');
@@ -1434,7 +1525,6 @@ function main(): number {
     ...(quota !== undefined ? { quota } : {}),
     ...(plan ? { plan } : {}),
     jobs,
-    pairs,
     twoJudges,
     anchors,
   });
@@ -1453,21 +1543,28 @@ function main(): number {
   }
 
   const singles = Object.values(b.key.packets).filter((e): e is SingleKey => e.kind === 'single');
+  const pairKeys = Object.values(b.key.packets).filter((e): e is PairKey => e.kind === 'pair');
+  // Every deck shown, alone or in a pair, once.
+  const shown = new Map<string, string>();
+  for (const e of singles) if (!e.duplicateOf) shown.set(e.file, e.version);
+  for (const e of pairKeys)
+    if (!e.duplicateOf) for (const r of [e.pair.A, e.pair.B]) shown.set(r.file, r.version);
   const versions = [...new Set(decks.map((s) => s.deck.version))].sort();
   for (const v of versions) {
     const rows = b.key.inventory.filter((r) => r.version === v);
     const built = rows.reduce((n, r) => n + r.built, 0);
     const declined = rows.reduce((n, r) => n + r.declined, 0);
     const other = rows.reduce((n, r) => n + (r.substituted ?? 0), 0);
-    const picked = singles.filter((e) => e.version === v && !e.duplicateOf).length;
+    const picked = [...shown.values()].filter((x) => x === v).length;
     console.log(
       `${v}: ${built + declined} found, ${declined} declined${other ? ` (${other} built another style)` : ''}, ${picked} picked`,
     );
   }
   const dups = singles.filter((e) => e.duplicateOf).length;
-  const pairCount = b.packets.length - singles.length;
+  const pairDups = pairKeys.filter((e) => e.duplicateOf).length;
   console.log(
-    `${b.packets.length} packets: ${singles.length - dups} decks, ${dups} second copies, ${pairCount} pairs`,
+    `${b.packets.length} packets: ${singles.length - dups} decks alone, ${dups} second copies; ` +
+      `${pairKeys.length - pairDups} pairs, ${pairDups} second copies`,
   );
   for (const n of b.key.notes) console.log(`note: ${n}`);
   const rel = (p: string) => path.relative(ROOT, p).replace(/\\/g, '/');

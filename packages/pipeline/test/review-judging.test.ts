@@ -2,24 +2,34 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CardIndex, type CardRecord, type Color, type DataPack } from '@bulk-brew/core';
+import {
+  CardIndex,
+  type Candidate,
+  type CardRecord,
+  type Color,
+  type DataPack,
+} from '@bulk-brew/core';
 import {
   checkPair,
   checkSingle,
   collate,
-  deadCopies,
+  cutCopies,
   parseAnswer,
   renderCollation,
   requestKindOf,
+  signTestP,
   type AnswerFile,
+  type PairAnswer,
   type SingleAnswer,
 } from '../src/review/collate.ts';
 import {
   builtAnotherStyle,
-  choosePairs,
+  deckSignature,
+  differenceLines,
   inventoryOf,
   findAllDeckFiles,
   findDeckFiles,
+  listDeck,
   makeBatch,
   packetCard,
   pairStyleShown,
@@ -41,7 +51,9 @@ import {
   type SpreadKeys,
   type StoredDeck,
 } from '../src/review/packets.ts';
-import type { ReviewDeck, ReviewSize } from '../src/review/version.ts';
+import type { BuiltDeck, ReviewDeck, ReviewSize } from '../src/review/version.ts';
+import { diluteDeck, weakenDeck, type FactsOf } from '../src/review/algos/ladder.ts';
+import { checkCalibration, LADDER, renderCalibration, type Rung } from '../src/review/calibrate.ts';
 
 // One marker per field that could give a version or an anchor away, plus the
 // builder's view of cards; none may reach a packet.
@@ -259,6 +271,21 @@ describe('packets show only printed card facts', () => {
     expect(text).toContain('## Deck B (26 cards)');
     expect(text).toContain('Copies: A 1, B 0');
     expect(text.match(/^### Grave Looter$/gm)).toHaveLength(1);
+    // The decks share most cards, so the packet lists the ones that differ first.
+    expect(text).toContain(
+      '## Differences\n\nThe decks share most of their cards. These are the cards whose copies differ:\n\n- A 1, B 0: Lili the Tester\n\n## Deck A',
+    );
+  });
+
+  it('lists differences only when the decks share at least half their cards', () => {
+    const a = stored('d/a.json').deck;
+    const b = stored('d/b.json').deck;
+    b.deck.basics = { B: 2 };
+    b.deck.cards = [{ id: 'walker', name: 'Lili the Tester', qty: 1 }];
+    const [la, lb] = [listDeck(a, INDEX), listDeck(b, INDEX)];
+    expect(differenceLines(la, lb)).toBeUndefined();
+    expect(renderPairPacket('pair-0001', a, b, INDEX)).not.toContain('## Differences');
+    expect(differenceLines(la, listDeck(stored('d/c.json').deck, INDEX))).toEqual([]);
   });
 
   it('says so when a card is missing from the pack', () => {
@@ -294,7 +321,9 @@ describe('packets show only printed card facts', () => {
     expect(renderSinglePacket('p-0001', d, INDEX)).toContain('- Colors: Black (B)\n');
     const old = stored('d/b.json', { colors: ['W', 'B'] }).deck;
     const pair = renderPairPacket('pair-0001', d, old, INDEX);
-    expect(pair).toContain('Two decks of the same size, labeled A and B');
+    expect(pair).toContain(
+      'Two decks of the same size, labeled A and B; which one is A means nothing.',
+    );
     expect(pair).toContain('- Colors: Deck A Black (B); Deck B White and Black (WB)');
   });
 
@@ -334,7 +363,6 @@ function batch(seed = 1, extra: Partial<Parameters<typeof makeBatch>[0]> = {}) {
     seed,
     // A plan replaces the quota, as on the command line.
     ...(extra.plan ? {} : { quota: 1 }),
-    pairs: 2,
     twoJudges: 0.5,
     anchors: 25,
     rubric: 'rubric',
@@ -342,14 +370,27 @@ function batch(seed = 1, extra: Partial<Parameters<typeof makeBatch>[0]> = {}) {
   });
 }
 
+// head and proto on every request head drew, side by side; proto's decks differ by a land.
+const PAIR_DECKS: StoredDeck[] = DECKS.map((s) =>
+  s.deck.version === 'proto'
+    ? { ...s, deck: { ...s.deck, deck: { ...s.deck.deck, basics: { B: 19 } } } }
+    : s,
+);
+const PAIR_PLAN: PlanEntry[] = [
+  { version: 'head', count: 5 },
+  { version: 'proto', count: 5, sameAs: 1, pair: true },
+];
+
 describe('makeBatch', () => {
   it('gives no version, anchor, pool, or file away in any packet', () => {
     const b = batch();
+    const p2 = batch(1, { decks: PAIR_DECKS, plan: PAIR_PLAN, anchors: 0 });
+    expect(p2.packets.some((p) => p.kind === 'pair')).toBe(true);
     const telltales = [
       ...SECRETS,
       ...DECKS.flatMap((s) => [s.file, s.file.split('/').pop()!, s.deck.pool.source]),
     ];
-    for (const p of b.packets) {
+    for (const p of [...b.packets, ...p2.packets]) {
       for (const t of telltales) expect(p.text, `${p.id} shows ${t}`).not.toContain(t);
       // The requested style is the one thing about the request a judge is told.
       const rest = p.text.replace(/^- Requested style: .*$/m, '');
@@ -372,6 +413,7 @@ describe('makeBatch', () => {
       archetype: 'graveyard',
       name: 'Grave Plan',
     });
+    other.deck.deck.basics = { B: 19 };
     const free = stored('decks/head/b.json', {
       version: 'head',
       archetype: 'midrange',
@@ -390,8 +432,10 @@ describe('makeBatch', () => {
       index: INDEX,
       styles: STYLES,
       seed: 1,
-      quota: 5,
-      pairs: 1,
+      plan: [
+        { version: 'head', count: 5 },
+        { version: 'proto', count: 5, sameAs: 1, pair: true },
+      ],
       twoJudges: 0,
       anchors: 0,
     });
@@ -410,7 +454,7 @@ describe('makeBatch', () => {
         );
       }
     }
-    expect(byFile.get('decks/head/g.json')).toContain(
+    expect(renderSinglePacket('p-0001', asked.deck, INDEX, undefined, STYLES)).toContain(
       '- Colors: Black (B)\n- Requested style: Graveyard. Fill the graveyard, then get paid for it.\n',
     );
     expect(byFile.get('decks/head/b.json')).toContain(
@@ -422,9 +466,8 @@ describe('makeBatch', () => {
     const shown = Object.values(b.key.packets).flatMap((e) =>
       e.kind === 'single' ? [[e.file, e.styleShown]] : [],
     );
+    // The paired request is judged in its pair only.
     expect(Object.fromEntries(shown)).toEqual({
-      'decks/head/g.json': 'graveyard',
-      'decks/proto/g.json': 'graveyard',
       'decks/head/b.json': null,
       'decks/head/e.json': 'tribal:Elf',
     });
@@ -444,12 +487,12 @@ describe('makeBatch', () => {
     }
     // Pairs that may answer different requests show no style line, not a false "none".
     const pair = renderPairPacket('pair-0001', asked.deck, other.deck, INDEX, undefined, {
-      match: 'same-pool',
+      match: 'same-size',
       styles: STYLES,
     });
     expect(pair).toContain('- Colors: Black (B)\n\n');
     expect(pair).not.toContain('Requested style');
-    expect(pairStyleShown('same-pool', asked.deck)).toBeUndefined();
+    expect(pairStyleShown('same-size', asked.deck)).toBeUndefined();
     // A same-request best fit pair says the builder picked.
     expect(pairStyleShown('same-request', free.deck)).toBeNull();
     expect(
@@ -539,25 +582,143 @@ describe('makeBatch', () => {
     }
   });
 
-  it('pairs two versions on the same request first, same size and colors always', () => {
-    const b = batch();
+  it('pairs a plan entry with the earlier one on each request, and shows paired decks only there', () => {
+    const b = batch(1, { decks: PAIR_DECKS, plan: PAIR_PLAN, anchors: 0, twoJudges: 0 });
     const pairs = Object.values(b.key.packets).flatMap((e) => (e.kind === 'pair' ? [e.pair] : []));
-    expect(pairs).toHaveLength(2);
-    for (const p of pairs) {
-      expect(p.A.version).not.toBe(p.B.version);
-      expect(p.A.request.size).toBe(p.B.request.size);
-      expect(p.A.request.colors).toEqual(p.B.request.colors);
-      expect(['random', 'real']).not.toContain(p.A.version);
-      expect(p.match).toBe('same-request');
+    // head drew a-60, a-60-gy, own-60, and a-40; proto declined gy and has no own-60.
+    expect(pairs.map((p) => [p.A.file, p.B.file].sort().join(' ')).sort()).toEqual([
+      'decks/head/a-40.json decks/proto/a-40.json',
+      'decks/head/a-60.json decks/proto/a-60.json',
+    ]);
+    for (const p of pairs) expect(p.match).toBe('same-request');
+    const singles = Object.values(b.key.packets).flatMap((e) =>
+      e.kind === 'single' ? [e.file] : [],
+    );
+    expect(singles.sort()).toEqual(['decks/head/a-60-gy.json', 'decks/head/own-60.json']);
+    expect(b.key.notes).toContain(
+      'plan entry 2 (proto): 2 of 4 requests of entry 1 matched (1 declined, 0 built another style, 1 with no deck left to draw, 0 the same deck), 0 more drawn at random',
+    );
+  });
+
+  it('shows A and B by a seeded coin, and duplicates the asked share of pairs', () => {
+    const many: StoredDeck[] = [];
+    for (let i = 0; i < 40; i++)
+      for (const v of ['head', 'proto']) {
+        const s = stored(`decks/${v}/p${i}.json`, { version: v, poolId: `p${i}` });
+        if (v === 'proto') s.deck.deck.basics = { B: 19 };
+        many.push(s);
+      }
+    const make = (seed: number, twoJudges = 0) =>
+      makeBatch({
+        batch: 't',
+        decks: many,
+        decksSpec: 'decks',
+        index: INDEX,
+        seed,
+        plan: [
+          { version: 'head', count: 40 },
+          { version: 'proto', count: 40, sameAs: 1, pair: true },
+        ],
+        twoJudges,
+        anchors: 0,
+      });
+    const headIsA = (b: ReturnType<typeof make>) =>
+      Object.values(b.key.packets).filter((e) => e.kind === 'pair' && e.pair.A.version === 'head')
+        .length;
+    expect(headIsA(make(1))).toBeGreaterThan(10);
+    expect(headIsA(make(1))).toBeLessThan(30);
+    expect(headIsA(make(1))).toBe(headIsA(make(1)));
+    expect(headIsA(make(1))).not.toBe(headIsA(make(2)));
+    const two = make(1, 0.25);
+    const entries = Object.entries(two.key.packets) as [string, PairKey][];
+    const dups = entries.filter(([, e]) => e.duplicateOf);
+    expect(dups).toHaveLength(10);
+    for (const [id, e] of dups) {
+      const orig = two.key.packets[e.duplicateOf!] as PairKey;
+      expect(orig.duplicateOf).toBeUndefined();
+      expect([orig.pair.A.file, orig.pair.B.file]).toEqual([e.pair.A.file, e.pair.B.file]);
+      const text = (x: string) => two.packets.find((p) => p.id === x)!.text;
+      expect(text(id).replace(id, '')).toBe(text(e.duplicateOf!).replace(e.duplicateOf!, ''));
     }
   });
 
-  it('matches looser pairs on the colors each deck was built in', () => {
-    const a = stored('decks/head/x.json', { version: 'head', colors: ['W', 'B'] });
-    a.deck.deck.colors = ['B'];
-    const b = stored('decks/proto/y.json', { version: 'proto', style: 'graveyard' });
-    const pairs = choosePairs([a, b], 1, 1);
-    expect(pairs.map((p) => p.match)).toEqual(['same-pool']);
+  it('judges two identical builds once and records the second as the same deck', () => {
+    const jobs: PlanJob[] = [
+      { pool: 'data/review/pools/plain/x.json', size: 60, colors: 'B' },
+      { pool: 'data/review/pools/plain/y.json', size: 60, colors: 'B' },
+    ];
+    const mk = (v: string, pool: string) =>
+      stored(`decks/${v}/${pool}.json`, {
+        version: v,
+        poolId: pool,
+        source: `data/review/pools/plain/${pool}.json`,
+      });
+    const decks = [mk('head', 'x'), mk('proto', 'x'), mk('head', 'y'), mk('proto', 'y')];
+    decks[3]!.deck.deck.basics = { B: 19 };
+    expect(deckSignature(decks[0]!.deck)).toBe(deckSignature(decks[1]!.deck));
+    expect(deckSignature(decks[2]!.deck)).not.toBe(deckSignature(decks[3]!.deck));
+    const b = makeBatch({
+      batch: 't',
+      decks,
+      decksSpec: 'decks',
+      index: INDEX,
+      seed: 1,
+      plan: [
+        { version: 'head', count: 2, requests: 'jobs.json' },
+        { version: 'proto', count: 2, sameAs: 1, pair: true },
+      ],
+      jobs: { 'jobs.json': jobs },
+      twoJudges: 0,
+      anchors: 0,
+    });
+    const kinds = Object.values(b.key.packets)
+      .map((e) => e.kind)
+      .sort();
+    expect(kinds).toEqual(['pair', 'single']);
+    const picks = b.key.picks!;
+    const same = picks.find((p) => p.outcome === 'same deck')!;
+    expect(same).toMatchObject({ version: 'proto', identicalTo: 'decks/head/x.json' });
+    const single = Object.entries(b.key.packets).find(([, e]) => e.kind === 'single')!;
+    expect(same.packet).toBe(single[0]);
+    const pairId = Object.entries(b.key.packets).find(([, e]) => e.kind === 'pair')![0];
+    const pair = b.key.packets[pairId] as PairKey;
+    const onY = picks.filter((x) => x.request.pool.endsWith('y.json'));
+    expect(onY).toHaveLength(2);
+    for (const p of onY) {
+      expect(p.packet).toBe(pairId);
+      expect(pair.pair[p.side!].file).toBe(p.file);
+    }
+  });
+
+  it('picks only requests whose two builds differ when asked', () => {
+    const jobs: PlanJob[] = ['x', 'y', 'z'].map((p) => ({
+      pool: `data/review/pools/plain/${p}.json`,
+      size: 60,
+      colors: 'B',
+    }));
+    const mk = (v: string, pool: string) =>
+      stored(`decks/${v}/${pool}.json`, {
+        version: v,
+        poolId: pool,
+        source: `data/review/pools/plain/${pool}.json`,
+      });
+    const decks = [mk('head', 'x'), mk('proto', 'x'), mk('head', 'y'), mk('proto', 'y')];
+    decks[3]!.deck.deck.basics = { B: 19 };
+    const { picks, notes, pairs } = selectDecks(decks, {
+      seed: 1,
+      anchors: 0,
+      plan: [
+        { version: 'head', count: 3, requests: 'jobs.json', differsFrom: 'proto' },
+        { version: 'proto', count: 3, sameAs: 1, pair: true },
+      ],
+      jobs: { 'jobs.json': jobs },
+    });
+    expect(notes).toContain('plan entry 1 (head): 1 of 3 requests differ from proto');
+    expect(picks.map((p) => `${p.version} ${p.request.pool}`)).toEqual([
+      'head data/review/pools/plain/y.json',
+      'proto data/review/pools/plain/y.json',
+    ]);
+    expect(pairs).toHaveLength(1);
   });
 
   it('is stable for a seed and shuffles differently for another', () => {
@@ -659,7 +820,7 @@ describe('plan sampling', () => {
       'h1-plain-03 bestfit',
       'h1-plain-04 bestfit',
     ]);
-    expect(r.scope.map((s) => s.file)).not.toContain('decks/new/plain-01-graveyard-s1.json');
+    expect(r.selected.map((s) => s.file)).not.toContain('decks/new/plain-01-graveyard-s1.json');
     expect(r.notes).toContain(
       'plan entry 2 (new): 2 of 3 requests of entry 1 matched (0 declined, 1 built another style, 0 with no deck left to draw), 2 more drawn at random',
     );
@@ -871,7 +1032,6 @@ describe('plan sampling', () => {
           { version: 'old', sameAs: 1, count: 4 },
           { version: 'web', sameAs: 1, count: 2 },
         ],
-        pairs: 0,
         twoJudges: 0,
         anchors: 0,
       });
@@ -889,7 +1049,7 @@ describe('plan sampling', () => {
             ...GOOD,
             decent_of_style: null,
             style_reason: '',
-            ...(p.version === 'head' ? {} : { decent: false, score: 2, failures: ['bad-curve'] }),
+            ...(p.version === 'head' ? {} : { decent: false, score: 2, failures: ['curve'] }),
           }),
         }));
       const c = collate(b.key, answers);
@@ -934,7 +1094,7 @@ describe('plan sampling', () => {
       });
       const key: BatchKey = {
         batch: 'kinds',
-        options: { decks: 'test', seed: 1, pairs: 0, twoJudges: 0, anchors: 0 },
+        options: { decks: 'test', seed: 1, twoJudges: 0, anchors: 0 },
         packets: {},
         inventory: [],
         picks: [
@@ -999,26 +1159,36 @@ describe('plan sampling', () => {
 
 const GOOD: SingleAnswer = {
   plan: 'Loot and grow.',
-  setup: [{ card: 'Grave Looter', job: 'loots every turn', strength: 'strong' }],
-  payoff: [{ card: 'Ice', job: 'draws', strength: 'weak' }],
-  enough_setup: true,
-  enough_payoff: true,
-  curve: 'good',
-  mana: 'ok',
-  interaction: 'ok',
-  win: 'clear',
-  dead: [],
+  lands: 20,
+  curve: { two_or_less: 4, three: 0, four: 2, five_plus: 1 },
+  answers: ['Fire // Ice'],
+  threats: ['Grave Looter'],
+  cut: [],
+  failures: [],
   decent: true,
   score: 4,
   reason: 'It loots. It wins.',
-  failures: ['none'],
+  decent_of_style: null,
+  style_reason: '',
 };
 const COPIES = { 'Grave Looter': 4, 'Fire // Ice': 2, 'Lili the Tester': 1, Swamp: 20 };
+const SIDE = { cut: [], failures: [], decent: true, score: 4, decent_of_style: null };
+const PAIR: PairAnswer = {
+  A: { ...SIDE, score: 4 },
+  B: { ...SIDE, score: 3 },
+  better: 'A',
+  margin: 'clear',
+  reason: 'A answers more.',
+};
 
 describe('answer checks', () => {
   it('accepts a valid answer and a face name', () => {
     expect(checkSingle(GOOD, COPIES, 60)).toEqual({ errors: [], warnings: [] });
-    expect(checkPair({ better: 'tie', reason: 'Even.' })).toEqual({ errors: [], warnings: [] });
+    expect(checkSingle({ ...GOOD, answers: ['Ice'] }, COPIES, 60)).toEqual({
+      errors: [],
+      warnings: [],
+    });
+    expect(checkPair(PAIR, { A: COPIES, B: COPIES }, 60)).toEqual({ errors: [], warnings: [] });
   });
 
   it('rejects a bad shape', () => {
@@ -1028,36 +1198,83 @@ describe('answer checks', () => {
     expect(errors.join('\n')).toMatch(/"score" must be one of/);
     expect(errors.join('\n')).toMatch(/unknown failure "bad-luck"/);
     expect(checkSingle({ ...GOOD, score: 2 }).errors[0]).toMatch(/decent/);
-    expect(checkSingle({ ...GOOD, failures: ['none', 'no-win'] }).errors).toHaveLength(1);
+    expect(checkSingle({ ...GOOD, failures: ['cuts', 'cuts'] }).errors).toEqual([
+      '"failures" repeats a value',
+    ]);
+    expect(checkSingle({ ...GOOD, curve: { two_or_less: 1 } }).errors.join('\n')).toMatch(
+      /"curve": missing "three"/,
+    );
+    expect(
+      checkSingle({ ...GOOD, cut: [{ card: 'Swamp', why: 'ugly', note: '' }] }).errors.join('\n'),
+    ).toMatch(/"cut"\[0\]: "why" must be one of/);
     const { reason: _r, ...missing } = GOOD;
     expect(checkSingle(missing).errors).toEqual(['missing "reason"']);
-    expect(checkPair({ better: 'C', reason: '' }).errors).toHaveLength(2);
     expect(checkSingle([]).errors).toEqual(['not a JSON object']);
+    // A pair has no tie, needs a margin, and checks each side as a verdict.
+    const { margin: _m, ...noMargin } = PAIR;
+    expect(checkPair({ ...noMargin, better: 'tie' }).errors).toEqual([
+      'missing "margin"',
+      '"better" must be one of "A", "B"',
+    ]);
+    expect(checkPair({ ...PAIR, A: { ...SIDE, score: 2 } }).errors).toEqual([
+      '"A": "decent" is true but the score is 2; decent means 3 or more',
+    ]);
+    expect(checkPair({ ...PAIR, B: { ...SIDE, cut: 'Swamp' } }).errors).toEqual([
+      '"B": "cut" must be an array of card names',
+    ]);
+    expect(
+      checkPair({ ...PAIR, B: { ...SIDE, decent_of_style: true } }, undefined, 60, null),
+    ).toMatchObject({
+      errors: ['"B": "decent_of_style" must be null: the packet showed no requested style'],
+    });
   });
 
   it('warns on broken consistency rules but keeps the answer', () => {
+    const cut = (card: string) => ({ card, why: 'overcosted' as const, note: '' });
     const a = {
       ...GOOD,
-      enough_setup: false,
-      interaction: 'none',
-      dead: ['Lili the Tester', 'Grave Looter', 'Nope'],
+      score: 4 as const,
+      failures: ['win' as const],
+      answers: ['Nada'],
+      cut: [cut('Grave Looter'), cut('fire // ice'), cut('Lili the Tester'), cut('grave looter')],
     };
-    const { errors, warnings } = checkSingle(a, COPIES, 60);
+    const { errors, warnings } = checkSingle(a, COPIES, 40);
     expect(errors).toEqual([]);
-    expect(warnings.join('\n')).toMatch(/enough_setup/);
-    expect(warnings.join('\n')).toMatch(/no-interaction/);
-    expect(warnings.join('\n')).toMatch(/"Grave Looter" is named more than once/);
-    expect(warnings.join('\n')).toMatch(/"Nope" is not a card/);
-    expect(warnings.join('\n')).toMatch(/5 dead copies without "dead-cards"/);
+    const w = warnings.join('\n');
+    expect(w).toMatch(/score 4 with failures/);
+    expect(w).toMatch(/"grave looter" is cut more than once/);
+    expect(w).toMatch(/"Nada" is not a card in the deck/);
+    // Grave Looter 4, Fire // Ice 2, Lili 1: over the 40-card limit of 6.
+    expect(w).toMatch(/7 cut copies without "cuts" \(the limit is 6\)/);
+    expect(checkSingle({ ...GOOD, score: 2, decent: false, failures: [] }).warnings).toEqual([
+      'score 2 with 0 failures (it means one)',
+    ]);
+    expect(checkSingle({ ...GOOD, score: 1, decent: false, failures: ['plan'] }).warnings).toEqual([
+      'score 1 with 1 failures (it means two or more)',
+    ]);
+    expect(
+      checkPair({ ...PAIR, B: { ...SIDE, cut: ['Nope'] } }, { A: COPIES, B: COPIES }, 60).warnings,
+    ).toEqual(['"B": "Nope" is not a card in the deck']);
   });
 
-  it('counts dead copies from the deck list and parses fenced JSON', () => {
-    expect(deadCopies(['fire', 'Swamp', 'Swamp'], COPIES)).toBe(22);
+  it('counts cut copies from the deck list and parses fenced JSON', () => {
+    expect(cutCopies(['fire', 'Swamp', 'Swamp', 'nope'], COPIES)).toBe(22);
     expect(parseAnswer('```json\n{"better":"A","reason":"x"}\n```')).toEqual({
       value: { better: 'A', reason: 'x' },
       warning: 'answer was wrapped in a code fence',
     });
     expect(parseAnswer('nope').error).toMatch(/not valid JSON/);
+  });
+
+  it('runs an exact two-sided sign test', () => {
+    expect(signTestP(0, 0)).toBeNull();
+    expect(signTestP(5, 5)).toBe(1);
+    expect(signTestP(1, 0)).toBe(1);
+    expect(signTestP(10, 0)).toBe(0.002);
+    // 18 pairs: 14 to 4 is significant at 0.05, 13 to 5 is not.
+    expect(signTestP(14, 4)).toBe(0.031);
+    expect(signTestP(4, 14)).toBe(0.031);
+    expect(signTestP(13, 5)).toBe(0.096);
   });
 });
 
@@ -1071,7 +1288,7 @@ describe('collate', () => {
   });
   const key: BatchKey = {
     batch: 'tiny',
-    options: { decks: 'd', seed: 1, quota: 1, pairs: 3, twoJudges: 0.5, anchors: 25 },
+    options: { decks: 'd', seed: 1, quota: 1, twoJudges: 0.5, anchors: 25 },
     packets: {
       'p-0001': { kind: 'single', ...ref('head', 'h1') },
       'p-0002': { kind: 'single', ...ref('head', 'h2', 'plain', 'graveyard') },
@@ -1082,15 +1299,21 @@ describe('collate', () => {
       'p-0007': { kind: 'single', ...ref('real', 'x1', 'other') },
       'pair-0001': {
         kind: 'pair',
-        pair: { A: ref('head', 'h1'), B: ref('proto', 'q1'), match: 'same-request' },
+        pair: { A: ref('head', 'h4'), B: ref('proto', 'q1'), match: 'same-request' },
       },
       'pair-0002': {
         kind: 'pair',
-        pair: { A: ref('proto', 'q2'), B: ref('head', 'h2'), match: 'same-request' },
+        pair: { A: ref('proto', 'q2'), B: ref('head', 'h5'), match: 'same-request' },
       },
       'pair-0003': {
         kind: 'pair',
-        pair: { A: ref('proto', 'q3'), B: ref('head', 'h3'), match: 'same-pool' },
+        pair: { A: ref('proto', 'q3'), B: ref('head', 'h6'), match: 'same-size' },
+      },
+      // The second judge of pair-0002 saw the decks the other way round.
+      'pair-0004': {
+        kind: 'pair',
+        pair: { A: ref('head', 'h5'), B: ref('proto', 'q2'), match: 'same-request' },
+        duplicateOf: 'pair-0002',
       },
     },
     inventory: [
@@ -1102,43 +1325,82 @@ describe('collate', () => {
   const single = (
     score: 1 | 2 | 3 | 4 | 5,
     failures: SingleAnswer['failures'],
-    dead: string[] = [],
-  ) => JSON.stringify({ ...GOOD, score, decent: score >= 3, failures, dead });
+    cut: string[] = [],
+  ) =>
+    JSON.stringify({
+      ...GOOD,
+      score,
+      decent: score >= 3,
+      failures,
+      cut: cut.map((card) => ({ card, why: 'situational', note: '' })),
+    });
+  const side = (
+    score: 1 | 2 | 3 | 4 | 5,
+    failures: SingleAnswer['failures'],
+    cut: string[] = [],
+  ) => ({
+    cut,
+    failures,
+    decent: score >= 3,
+    score,
+    decent_of_style: null,
+  });
+  const pair = (
+    better: 'A' | 'B',
+    margin: 'clear' | 'slight',
+    a: ReturnType<typeof side>,
+    b: ReturnType<typeof side>,
+  ) => JSON.stringify({ A: a, B: b, better, margin, reason: 'r' });
   const answers: AnswerFile[] = [
-    { id: 'p-0001', file: 'j/p-0001.json', text: single(4, ['none']) },
-    {
-      id: 'p-0002',
-      file: 'j/p-0002.json',
-      text: single(2, ['thin-setup', 'bad-curve'], ['Lili the Tester']),
-    },
-    { id: 'p-0003', file: 'j/p-0003.json', text: single(1, ['no-plan', 'bad-mana']) },
-    { id: 'p-0004', file: 'j/p-0004.json', text: single(2, ['thin-payoff']) },
-    { id: 'p-0005', file: 'j/p-0005.json', text: single(1, ['no-plan']) },
-    { id: 'p-0006', file: 'j/p-0006.json', text: single(3, ['none']) },
+    { id: 'p-0001', file: 'j/p-0001.json', text: single(4, []) },
+    { id: 'p-0002', file: 'j/p-0002.json', text: single(2, ['plan'], ['Lili the Tester']) },
+    { id: 'p-0003', file: 'j/p-0003.json', text: single(1, ['plan', 'mana']) },
+    { id: 'p-0004', file: 'j/p-0004.json', text: single(2, ['cuts']) },
+    { id: 'p-0005', file: 'j/p-0005.json', text: single(1, ['plan']) },
+    { id: 'p-0006', file: 'j/p-0006.json', text: single(3, []) },
     { id: 'p-0007', file: 'j/p-0007.json', text: '{ "score": 5 }' },
-    { id: 'pair-0001', file: 'j/pair-0001.json', text: '{"better":"A","reason":"r"}' },
-    { id: 'pair-0002', file: 'j/pair-0002.json', text: '{"better":"A","reason":"r"}' },
-    { id: 'pair-0003', file: 'j/pair-0003.json', text: '{"better":"tie","reason":"r"}' },
+    {
+      id: 'pair-0001',
+      file: 'j/pair-0001.json',
+      text: pair('A', 'clear', side(4, []), side(2, ['cuts'])),
+    },
+    {
+      id: 'pair-0002',
+      file: 'j/pair-0002.json',
+      text: pair('A', 'slight', side(3, []), side(2, ['curve'], ['Grave Looter'])),
+    },
+    {
+      id: 'pair-0003',
+      file: 'j/pair-0003.json',
+      text: pair('B', 'clear', side(1, ['plan', 'win']), side(3, [])),
+    },
+    {
+      id: 'pair-0004',
+      file: 'j/pair-0004.json',
+      text: pair('B', 'slight', side(2, ['curve']), side(3, [])),
+    },
     { id: 'p-9999', file: 'j/p-9999.json', text: '{}' },
-    { id: 'constructor', file: 'j/constructor.json', text: '{"better":"A","reason":"r"}' },
+    {
+      id: 'constructor',
+      file: 'j/constructor.json',
+      text: pair('A', 'clear', side(3, []), side(3, [])),
+    },
   ];
   const c = collate(key, answers);
 
-  it('tabulates each deck once by version and size, with declined counts', () => {
+  it('tabulates each deck once by version and size, from singles and pair sides', () => {
     const head = c.bySize.find((r) => r.version === 'head' && r.size === 60)!;
-    expect(head).toMatchObject({ judged: 3, decent: 1, built: 3, declined: 3, builtShare: 0.5 });
-    expect(head.decentRate).toBe(0.333);
-    // A declined request counts as not decent: 1/3 of the built decks, half the requests built.
-    expect(head.decentRateAll).toBe(0.167);
-    expect(head.meanScore).toBe(2.333);
-    expect(head.meanDeadCopies).toBe(0.333);
-    expect(head.failures).toEqual({
-      none: 1,
-      'thin-setup': 1,
-      'bad-curve': 1,
-      'no-plan': 1,
-      'bad-mana': 1,
-    });
+    // h1 to h3 alone, h4 to h6 in pairs.
+    expect(head).toMatchObject({ judged: 6, decent: 3, built: 3, declined: 3, builtShare: 0.5 });
+    expect(head.decentRate).toBe(0.5);
+    // A declined request counts as not decent: half the built decks, half the requests built.
+    expect(head.decentRateAll).toBe(0.25);
+    expect(head.meanScore).toBe(2.667);
+    // Lili (1) on h2 and Grave Looter (4) on h5.
+    expect(head.meanCutCopies).toBe(0.833);
+    expect(head.failures).toEqual({ plan: 2, mana: 1, curve: 1 });
+    const proto = c.bySize.find((r) => r.version === 'proto')!;
+    expect(proto).toMatchObject({ judged: 3, decent: 1 });
     const gy = c.byStyle.find((r) => r.version === 'head' && r.style === 'graveyard')!;
     expect(gy).toMatchObject({ judged: 1, decent: 0, built: 1, declined: 2, decentRateAll: 0 });
   });
@@ -1164,11 +1426,11 @@ describe('collate', () => {
     const d = collate(key, answers, { inventory, from: 'ten files' });
     expect(d.countsFrom).toBe('ten files');
     const head = d.bySize.find((r) => r.version === 'head' && r.size === 60)!;
-    expect(head).toMatchObject({ built: 9, declined: 1, builtShare: 0.9, decentRateAll: 0.3 });
+    expect(head).toMatchObject({ built: 9, declined: 1, builtShare: 0.9, decentRateAll: 0.45 });
     expect(c.countsFrom).toMatch(/key's inventory/);
   });
 
-  it('checks anchors, agreement, and pairs', () => {
+  it('checks anchors, agreement, and pairs with a sign test', () => {
     expect(c.anchors).toEqual([
       { version: 'random', judged: 2, passed: 1, passShare: 0.5, expected: 'fail most', ok: false },
       { version: 'real', judged: 0, passed: 0, passShare: null, expected: 'pass most', ok: null },
@@ -1180,31 +1442,84 @@ describe('collate', () => {
       meanAbsScoreDiff: 2,
       exactScore: 0,
       exactScoreShare: 0,
+      // pair-0004 picked q2 as pair-0002 did, though q2 was shown as B.
+      pairPackets: 1,
+      pickAgree: 1,
+      pickAgreeShare: 1,
+      marginAgree: 1,
     });
-    // A same-pool pair is not pooled with same-request pairs.
+    const row = (
+      size: number | null,
+      match: string,
+      games: number,
+      wins: number,
+      clear: number,
+    ) => ({
+      a: 'head',
+      b: 'proto',
+      size,
+      match,
+      games,
+      wins,
+      losses: games - wins,
+      clearWins: clear,
+      clearLosses: 0,
+      winShare: wins / games,
+      p: 1,
+      same: 0,
+    });
+    // Same-size pairs are never pooled with same-request ones; each size and all sizes get a row.
     expect(c.headToHead).toEqual([
-      {
-        a: 'head',
-        b: 'proto',
-        match: 'same-request',
-        games: 2,
-        wins: 1,
-        losses: 1,
-        ties: 0,
-        winShare: 0.5,
-      },
-      {
-        a: 'head',
-        b: 'proto',
-        match: 'same-pool',
-        games: 1,
-        wins: 0,
-        losses: 0,
-        ties: 1,
-        winShare: 0.5,
-      },
+      row(null, 'same-request', 2, 1, 1),
+      row(null, 'same-size', 1, 1, 1),
+      row(60, 'same-request', 2, 1, 1),
+      row(60, 'same-size', 1, 1, 1),
     ]);
-    expect(c.position).toEqual({ games: 3, pickedA: 2, pickedB: 0, ties: 1 });
+    expect(c.position).toEqual({ games: 3, pickedA: 2, pickedB: 1 });
+    expect(c.packets).toEqual({
+      singles: 6,
+      duplicates: 1,
+      pairs: 3,
+      pairDuplicates: 1,
+      answered: 8,
+    });
+  });
+
+  it('counts picked requests two versions built as one deck, judged once', () => {
+    const k: BatchKey = {
+      ...key,
+      batch: 'same',
+      packets: { 'p-0001': { kind: 'single', ...ref('head', 'h1'), archetype: 'midrange' } },
+      inventory: [],
+      picks: [
+        {
+          entry: 1,
+          version: 'head',
+          request: { pool: 'pools/x.json', size: 60, colors: 'B' },
+          outcome: 'packet',
+          file: 'h1',
+          archetype: 'midrange',
+          packet: 'p-0001',
+        },
+        {
+          entry: 2,
+          version: 'proto',
+          request: { pool: 'pools/x.json', size: 60, colors: 'B' },
+          outcome: 'same deck',
+          file: 'q1',
+          archetype: 'midrange',
+          identicalTo: 'h1',
+          packet: 'p-0001',
+        },
+      ],
+    };
+    const d = collate(k, [{ id: 'p-0001', file: 'j/p-0001.json', text: single(4, []) }]);
+    expect(d.headToHead.map((h) => [h.size, h.games, h.same])).toEqual([
+      [null, 0, 1],
+      [60, 0, 1],
+    ]);
+    expect(d.picked.find((r) => r.version === 'proto')).toMatchObject({ judged: 1, decent: 1 });
+    expect(d.pickedRequests[0]!.cells.proto).toBe('midrange, same deck, decent (4)');
   });
 
   it('counts a deck built in another style as declined in every table', () => {
@@ -1219,12 +1534,12 @@ describe('collate', () => {
         // A tokens request answered with midrange, judged decent: it must not count.
         'p-0008': { kind: 'single', ...built('head', 'h8', 'tokens', 'midrange') },
         'p-0009': { kind: 'single', ...built('head', 'h9', 'tribal:Elf', 'tribal:Elf') },
-        'pair-0004': {
+        'pair-0005': {
           kind: 'pair',
           pair: {
             A: built('head', 'h8', 'tokens', 'midrange'),
             B: built('proto', 'q8', 'tokens', 'tokens'),
-            match: 'same-request',
+            match: 'same-size',
           },
         },
       },
@@ -1244,12 +1559,16 @@ describe('collate', () => {
     };
     const d = collate(withSub, [
       ...answers,
-      { id: 'p-0008', file: 'j/p-0008.json', text: single(5, ['none']) },
-      { id: 'p-0009', file: 'j/p-0009.json', text: single(3, ['none']) },
-      { id: 'pair-0004', file: 'j/pair-0004.json', text: '{"better":"A","reason":"r"}' },
+      { id: 'p-0008', file: 'j/p-0008.json', text: single(5, []) },
+      { id: 'p-0009', file: 'j/p-0009.json', text: single(3, []) },
+      {
+        id: 'pair-0005',
+        file: 'j/pair-0005.json',
+        text: pair('A', 'clear', side(4, []), side(2, ['plan'])),
+      },
     ]);
     const head = d.bySize.find((r) => r.version === 'head' && r.size === 60)!;
-    expect(head).toMatchObject({ judged: 4, decent: 2, built: 4, declined: 4, substituted: 1 });
+    expect(head).toMatchObject({ judged: 7, decent: 4, built: 4, declined: 4, substituted: 1 });
     expect(d.byStyle.find((r) => r.version === 'head' && r.style === 'tokens')).toMatchObject({
       judged: 0,
       built: 0,
@@ -1266,7 +1585,7 @@ describe('collate', () => {
     expect(d.position.games).toBe(4);
     expect(d.examples.some((e) => e.packet === 'p-0008')).toBe(false);
     const md = renderCollation(d);
-    expect(md).toContain('| head | 60 | 4 | 50% (2) |');
+    expect(md).toContain('| head | 60 | 7 | 57% (4) |');
     expect(md).toContain('| 4 of 8 (1 another style) |');
     expect(md).toContain('| head | 5 | 1 (20%) | 1 |');
     expect(md).toContain('1 judged pair with a deck built in another style is left out.');
@@ -1282,19 +1601,24 @@ describe('collate', () => {
       'j/p-0007.json',
       'j/p-9999.json',
     ]);
-    expect(c.answered).toBe(9);
+    expect(c.answered).toBe(10);
     expect(c.unanswered).toEqual([]);
     const head = c.examples.filter((e) => e.version === 'head');
     expect(head.map((e) => [e.which, e.packet, e.score])).toEqual([
       ['lowest', 'p-0002', 2],
+      ['lowest', 'pair-0002', 2],
       ['highest', 'p-0001', 4],
     ]);
     expect(c.examples.some((e) => e.poolKind === 'owner')).toBe(false);
     const md = renderCollation(c);
-    expect(md).toContain('| head | 60 | 3 | 33% (1) | 17% | - | - | 2.333 |');
+    expect(md).toContain('| head | 60 | 6 | 50% (3) | 25% | - | - | 2.667 | 0.833 |');
     expect(md).toContain('Declined builds never enter pairs');
-    expect(md).toContain('| head | proto | same-request | 2 | 1 | 1 | 0 | 50% |');
-    expect(md).toContain('| head | proto | same-pool | 1 | 0 | 0 | 1 | 50% |');
+    expect(md).toContain('| head | proto | all | same-request | 2 | 1 (1) | 1 (0) | 50% | 1 | 0 |');
+    expect(md).toContain('| head | proto | 60 | same-size | 1 | 1 (1) | 0 (0) | 100% | 1 | 0 |');
+    expect(md).toContain('Order check: of 3 pairs, A was picked 2 times, B 1.');
+    expect(md).toContain('- Plan: judged in a pair\n');
+    expect(md).toContain('- Cut: Lili the Tester\n');
+    expect(md).toContain('3 pairs, 1 second copies of pairs.');
   });
 
   const STYLED = {
@@ -1302,12 +1626,13 @@ describe('collate', () => {
     decent_of_style: true,
     style_reason: 'It fills the graveyard and cashes in.',
   };
-  const NO_STYLE = { ...GOOD, decent_of_style: null, style_reason: '' };
+  const NO_STYLE = GOOD;
 
   it('checks the style answer against what the packet showed', () => {
     expect(checkSingle(STYLED, COPIES, 60, 'graveyard')).toEqual({ errors: [], warnings: [] });
     expect(checkSingle(NO_STYLE, COPIES, 60, null)).toEqual({ errors: [], warnings: [] });
-    expect(checkSingle(GOOD, COPIES, 60, 'graveyard').errors).toEqual([
+    const { decent_of_style: _d, style_reason: _s, ...bare } = GOOD;
+    expect(checkSingle(bare, COPIES, 60, 'graveyard').errors).toEqual([
       'missing "decent_of_style"',
       'missing "style_reason"',
     ]);
@@ -1320,15 +1645,10 @@ describe('collate', () => {
     expect(checkSingle({ ...STYLED, style_reason: 3 }, COPIES, 60, 'graveyard').errors).toEqual([
       '"style_reason" must be a string',
     ]);
-    // Keys made before packets showed a style keep the old shape.
-    expect(checkSingle(STYLED, COPIES, 60).errors).toEqual([
-      'extra key "decent_of_style"',
-      'extra key "style_reason"',
-    ]);
     const warn = (a: object, shown: string | null = 'graveyard') =>
       checkSingle(a, COPIES, 60, shown).warnings.join('\n');
     expect(warn({ ...STYLED, style_reason: ' ' })).toMatch(/"style_reason" is empty/);
-    expect(warn({ ...STYLED, score: 2, decent: false })).toMatch(
+    expect(warn({ ...STYLED, score: 2, decent: false, failures: ['plan'] })).toMatch(
       /"decent_of_style" true for a deck that is not decent/,
     );
     expect(warn({ ...NO_STYLE, style_reason: 'Sort of.' }, null)).toMatch(/should be empty/);
@@ -1437,6 +1757,7 @@ describe('collate', () => {
       ...GOOD,
       score: 2,
       decent: false,
+      failures: ['plan'],
       plan: 'Loot and grow.\n## Not a heading',
       reason: 'It loots.\n| not | a table |',
       decent_of_style: true,
@@ -1452,5 +1773,197 @@ describe('collate', () => {
     expect(md).toContain('- Plan: Loot and grow. ## Not a heading\n');
     expect(md).toContain('- Reason: It loots. | not | a table |\n');
     expect(md).toContain('- Of its style: yes. Graveyard all the way. Really.\n');
+  });
+});
+
+describe('calibration', () => {
+  const rungRef = (version: string, i: number) => ({
+    file: `decks/${version}/r${i}.json`,
+    version,
+    pool: { id: `p${i}`, source: 's', kind: 'plain' },
+    request: { size: 60 as const, colors: ['B' as Color], seed: 1 },
+    copies: COPIES,
+  });
+  const rank = (v: string) => LADDER.indexOf(v as Rung);
+  // n requests, four adjacent pairs each, the higher rung shown as A on every other packet.
+  function ladderKey(n: number): BatchKey {
+    const packets: BatchKey['packets'] = {};
+    let k = 0;
+    for (let i = 0; i < n; i++)
+      for (let r = 0; r < 4; r++) {
+        const [low, high] = [rungRef(LADDER[r]!, i), rungRef(LADDER[r + 1]!, i)];
+        const [A, B] = (i + r) % 2 ? [high, low] : [low, high];
+        packets[`pair-${String(++k).padStart(4, '0')}`] = {
+          kind: 'pair',
+          pair: { A, B, match: r === 3 ? 'same-size' : 'same-request' },
+        };
+      }
+    return {
+      batch: 'cal',
+      options: {
+        decks: 'ladder',
+        seed: 1,
+        quota: 0,
+        twoJudges: 0,
+        anchors: 0,
+        ladder: { sizes: [60], perSize: n },
+      },
+      packets,
+      inventory: [],
+      notes: [],
+    };
+  }
+  const verdict = (decent: boolean) => ({
+    cut: [],
+    failures: decent ? [] : ['cuts'],
+    decent,
+    score: decent ? 3 : 2,
+    decent_of_style: null,
+  });
+  function answersFor(
+    key: BatchKey,
+    highWins: (low: string, i: number) => boolean,
+    decent: readonly string[] = ['head', 'real'],
+  ): AnswerFile[] {
+    return Object.entries(key.packets).map(([id, e]) => {
+      const p = (e as PairKey).pair;
+      const high = rank(p.A.version) > rank(p.B.version) ? 'A' : 'B';
+      const low = high === 'A' ? 'B' : 'A';
+      const i = Number(p.A.pool.id.slice(1));
+      const better = highWins(p[low].version, i) ? high : low;
+      const text = JSON.stringify({
+        A: verdict(decent.includes(p.A.version)),
+        B: verdict(decent.includes(p.B.version)),
+        better,
+        margin: 'clear',
+        reason: 'r',
+      });
+      return { id, file: `j/${id}.json`, text };
+    });
+  }
+  const key = ladderKey(10);
+  const failed = (k: ReturnType<typeof checkCalibration>) =>
+    k.checks.filter((x) => !x.ok).map((x) => x.what);
+
+  it('passes when judges rank the ladder and fail random piles', () => {
+    const k = checkCalibration(
+      collate(
+        key,
+        answersFor(key, (_, i) => i !== 0),
+      ),
+    );
+    expect(failed(k)).toEqual([]);
+    expect(k.passed).toBe(true);
+    const top = k.pairs.find((p) => p.high === 'real' && p.size === null)!;
+    // 9 of 10: share 0.9, p = 22 / 1024.
+    expect(top).toMatchObject({ low: 'head', games: 10, highWins: 9, winShare: 0.9, p: 0.021 });
+    expect(k.pairs.filter((p) => p.size === 60)).toHaveLength(4);
+    expect(renderCalibration(k)).toContain('| real | head | all | 10 | 9 | 90% | 0.021 |');
+  });
+
+  it('fails on a coin flip between two rungs, on random piles that pass, and on missing answers', () => {
+    const flip = checkCalibration(
+      collate(
+        key,
+        answersFor(key, (low, i) => (low === 'head' ? i % 2 === 0 : i !== 0)),
+      ),
+    );
+    expect(failed(flip)).toEqual(['real over head']);
+    expect(flip.passed).toBe(false);
+    const lenient = checkCalibration(
+      collate(
+        key,
+        answersFor(key, (_, i) => i !== 0, ['random', 'head', 'real']),
+      ),
+    );
+    expect(failed(lenient)).toEqual(['random piles judged decent']);
+    const harsh = checkCalibration(
+      collate(
+        key,
+        answersFor(key, (_, i) => i !== 0, []),
+      ),
+    );
+    expect(failed(harsh)).toEqual(["builder's decks judged decent", 'real decks judged decent']);
+    const few = checkCalibration(collate(key, answersFor(key, (_, i) => i !== 0).slice(0, 30)));
+    expect(failed(few)).toContain('packets answered');
+  });
+});
+
+describe('calibration ladder rungs', () => {
+  const strength: Record<string, number> = {
+    s1: 9,
+    s2: 8,
+    s3: 7,
+    s4: 5,
+    s5: 4,
+    s6: 3,
+    c1: 1,
+    c2: 2,
+    c3: 6,
+    c4: 5,
+    c5: 4,
+    c6: 3,
+    c7: 2,
+    c8: 1,
+    land: 0,
+  };
+  const factsOf: FactsOf = (id) =>
+    id in strength ? { spell: id !== 'land', strength: strength[id]! } : undefined;
+  const deck: BuiltDeck = {
+    name: 'd',
+    archetype: 'midrange',
+    colors: ['B'],
+    cards: [
+      ...['s1', 's2', 's3', 's4', 's5', 's6'].map((id) => ({ id, qty: 4 })),
+      { id: 'land', qty: 2 },
+    ],
+    basics: { B: 22 },
+  };
+  const cand = (id: string, available = 4) =>
+    ({
+      facts: { card: { id }, strength: strength[id], spell: true },
+      available,
+    }) as unknown as Candidate;
+  const candidates = ['s1', 'c1', 'c2', 'c3', 'c4', 'c5'].map((id) => cand(id));
+  const count = (d: BuiltDeck) => d.cards.reduce((n, c) => n + c.qty, 0);
+  const qtyOf = (d: BuiltDeck, id: string) =>
+    d.cards.filter((c) => c.id === id).reduce((n, c) => n + c.qty, 0);
+
+  it('weakens: the best spells out, the weakest unused ones in, copy for copy', () => {
+    const w = weakenDeck(deck, candidates, factsOf, 4);
+    expect(count(w)).toBe(count(deck));
+    expect(w.basics).toEqual(deck.basics);
+    expect(qtyOf(w, 'land')).toBe(2);
+    expect(w.explanation).toEqual({
+      removed: [{ id: 's1', qty: 4 }],
+      added: [{ id: 'c1', qty: 4 }],
+    });
+    const thin = weakenDeck(deck, [cand('c1', 1), cand('c2', 1), cand('c5')], factsOf, 3);
+    expect(thin.explanation).toEqual({
+      removed: [{ id: 's1', qty: 3 }],
+      added: [
+        { id: 'c1', qty: 1 },
+        { id: 'c2', qty: 1 },
+        { id: 'c5', qty: 1 },
+      ],
+    });
+  });
+
+  it('dilutes: a third of the spell copies for random unused ones, lands kept, seeded', () => {
+    // Eight unused candidates of at least one copy each can always refill eight slots.
+    const many = ['s1', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'].map((id) => cand(id));
+    const d = diluteDeck(deck, many, factsOf, 1);
+    expect(count(d)).toBe(count(deck));
+    expect(qtyOf(d, 'land')).toBe(2);
+    const ex = d.explanation as {
+      removed: { id: string; qty: number }[];
+      added: { id: string; qty: number }[];
+    };
+    const sum = (l: { qty: number }[]) => l.reduce((n, x) => n + x.qty, 0);
+    expect(sum(ex.removed)).toBe(8);
+    expect(sum(ex.added)).toBe(8);
+    for (const a of ex.added) expect(a.id).toMatch(/^c\d$/);
+    expect(diluteDeck(deck, many, factsOf, 1)).toEqual(d);
+    expect(diluteDeck(deck, many, factsOf, 2)).not.toEqual(d);
   });
 });

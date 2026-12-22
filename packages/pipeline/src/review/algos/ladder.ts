@@ -1,0 +1,174 @@
+// The calibration ladder's middle rungs: the current builder's deck made worse
+// by a known amount, so a judging instrument can be checked on an order it must
+// find (docs/evaluation.md, "Calibration"). Both keep the lands and the
+// commander and swap spells only, so mana and colors stay the builder's.
+
+import {
+  buildDeck,
+  factsFor,
+  identityWithin,
+  listCandidates,
+  normalizeColors,
+  type Candidate,
+  type CardFacts,
+  type Color,
+} from '@bulk-brew/core';
+import { hash32, rng } from '../../corpus.ts';
+import type { BuildContext, BuiltDeck, ReviewSize } from '../version.ts';
+import { toBuildRequest, toBuiltDeck } from './head.ts';
+
+/** Copies the weakened rung swaps: three or four of the deck's best spells. */
+export const WEAKEN_COPIES: Record<ReviewSize, number> = { 100: 4, 60: 4, 40: 3, 20: 3 };
+/** Share of the spell copies the diluted rung swaps for random ones. */
+export const DILUTE_SHARE = 1 / 3;
+
+/** What the rungs read about a card: whether it takes a spell slot, and its strength. */
+export type FactsOf = (id: string) => Pick<CardFacts, 'spell' | 'strength'> | undefined;
+
+type Card = BuiltDeck['cards'][number];
+
+/** Spells the deck could add: the builder's own legal candidates, on the deck's color identity. */
+export function spellCandidates(
+  ctx: Pick<BuildContext, 'pool' | 'index' | 'config' | 'settings'>,
+  deck: BuiltDeck,
+  size: ReviewSize,
+): Candidate[] {
+  const colors: Color[] = normalizeColors(deck.colors ?? []);
+  return listCandidates(ctx.pool, ctx.index, ctx.config, ctx.settings, colors, size).filter(
+    (c) =>
+      c.facts.spell && identityWithin(c.facts.card, colors) && c.facts.card.id !== deck.commander,
+  );
+}
+
+/** The deck's swappable copies: spells other than the commander, by id. */
+function spellCopies(deck: BuiltDeck, factsOf: FactsOf): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const c of deck.cards)
+    if (c.id !== deck.commander && factsOf(c.id)?.spell)
+      out.set(c.id, (out.get(c.id) ?? 0) + c.qty);
+  return out;
+}
+
+function shuffleInPlace<T>(items: T[], next: () => number): void {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [items[i], items[j]] = [items[j]!, items[i]!];
+  }
+}
+
+/** The deck with `removed` copies taken out and `added` put in; the swap is in the explanation. */
+function swapped(
+  deck: BuiltDeck,
+  removed: ReadonlyMap<string, number>,
+  added: ReadonlyMap<string, number>,
+  why: string,
+): BuiltDeck {
+  const left = new Map(removed);
+  const cards: Card[] = [];
+  for (const c of deck.cards) {
+    const take = Math.min(c.qty, left.get(c.id) ?? 0);
+    left.set(c.id, (left.get(c.id) ?? 0) - take);
+    if (c.qty - take > 0) cards.push({ ...c, qty: c.qty - take });
+  }
+  for (const [id, qty] of added) if (qty > 0) cards.push({ id, qty, why });
+  const list = (m: ReadonlyMap<string, number>) =>
+    [...m].filter(([, q]) => q > 0).map(([id, qty]) => ({ id, qty }));
+  return {
+    name: deck.name,
+    archetype: deck.archetype,
+    ...(deck.colors ? { colors: deck.colors } : {}),
+    ...(deck.commander ? { commander: deck.commander } : {}),
+    cards,
+    basics: deck.basics,
+    explanation: { removed: list(removed), added: list(added) },
+  };
+}
+
+/**
+ * Rung 1: a third of the spell copies, drawn at random, swapped for random
+ * on-color candidates the deck does not run, each 1 to its allowed copies.
+ */
+export function diluteDeck(
+  deck: BuiltDeck,
+  candidates: readonly Candidate[],
+  factsOf: FactsOf,
+  seed: number,
+): BuiltDeck {
+  const mine = spellCopies(deck, factsOf);
+  const slots = [...mine.keys()].sort().flatMap((id) => Array<string>(mine.get(id)!).fill(id));
+  const next = rng(hash32(`review:ladder:dilute:${seed}`));
+  shuffleInPlace(slots, next);
+  const unused = candidates
+    .filter((c) => !mine.has(c.facts.card.id))
+    .sort((a, b) => (a.facts.card.id < b.facts.card.id ? -1 : 1));
+  shuffleInPlace(unused, next);
+  const added = new Map<string, number>();
+  let left = Math.round(slots.length * DILUTE_SHARE);
+  for (const c of unused) {
+    if (left <= 0) break;
+    const qty = Math.min(left, 1 + Math.floor(next() * Math.max(1, c.available)));
+    added.set(c.facts.card.id, qty);
+    left -= qty;
+  }
+  // As many copies leave as came in, so a pool too thin to refill keeps the rest.
+  const moved = [...added.values()].reduce((n, q) => n + q, 0);
+  const removed = new Map<string, number>();
+  for (const id of slots.slice(0, moved)) removed.set(id, (removed.get(id) ?? 0) + 1);
+  return swapped(deck, removed, added, 'ladder: random');
+}
+
+/**
+ * Rung 2: the deck's strongest spells by the builder's own strength, best
+ * first, swapped copy for copy for the weakest on-color candidates it does not
+ * run, until `copies` copies have moved.
+ */
+export function weakenDeck(
+  deck: BuiltDeck,
+  candidates: readonly Candidate[],
+  factsOf: FactsOf,
+  copies: number,
+): BuiltDeck {
+  const mine = spellCopies(deck, factsOf);
+  const strength = (id: string) => factsOf(id)?.strength ?? 0;
+  const best = [...mine.keys()].sort((a, b) => strength(b) - strength(a) || (a < b ? -1 : 1));
+  const worst = candidates
+    .filter((c) => !mine.has(c.facts.card.id))
+    .sort(
+      (a, b) => a.facts.strength - b.facts.strength || (a.facts.card.id < b.facts.card.id ? -1 : 1),
+    );
+  let want = Math.min(
+    copies,
+    worst.reduce((n, c) => n + c.available, 0),
+  );
+  const removed = new Map<string, number>();
+  for (const id of best) {
+    if (want <= 0) break;
+    const qty = Math.min(want, mine.get(id)!);
+    removed.set(id, qty);
+    want -= qty;
+  }
+  const added = new Map<string, number>();
+  let left = [...removed.values()].reduce((n, q) => n + q, 0);
+  for (const c of worst) {
+    if (left <= 0) break;
+    const qty = Math.min(left, c.available);
+    added.set(c.facts.card.id, qty);
+    left -= qty;
+  }
+  return swapped(deck, removed, added, 'ladder: weakest');
+}
+
+/** The current builder's deck for the request, as `head` builds it. */
+export function headDeck(ctx: BuildContext): BuiltDeck {
+  return toBuiltDeck(
+    buildDeck(toBuildRequest(ctx.request, ctx.settings), ctx.pool, ctx.index, ctx.config),
+  );
+}
+
+/** Card facts by id from the context's pack and config. */
+export function factsLookup(ctx: Pick<BuildContext, 'index' | 'config'>): FactsOf {
+  return (id) => {
+    const card = ctx.index.get(id);
+    return card ? factsFor(ctx.index, ctx.config, card) : undefined;
+  };
+}

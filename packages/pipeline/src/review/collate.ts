@@ -1,7 +1,7 @@
 // Collate the blind panel's answers for one batch: check each answer against
-// the shape eval/panel-rubric.md asks for, join it with the answer key, and
+// the shapes eval/panel-rubric.md asks for, join it with the answer key, and
 // tabulate decent rates, failures, anchors, judge agreement, and head-to-head
-// pairs. Usage: docs/evaluation.md.
+// pairs with a sign test. Usage: docs/evaluation.md.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,6 +19,7 @@ import {
   type BatchKey,
   type DeckRef,
   type InventoryRow,
+  type PairKey,
   type PairMatch,
   type PickRecord,
   type SingleKey,
@@ -26,51 +27,74 @@ import {
 
 export const RESULTS_DIR = path.join(ROOT, 'data', 'review', 'results');
 
-export const FAILURES = [
-  'no-plan',
-  'no-setup',
-  'thin-setup',
-  'no-payoff',
-  'thin-payoff',
-  'bad-curve',
-  'bad-mana',
-  'no-interaction',
-  'no-win',
-  'dead-cards',
-  'none',
-] as const;
+/** The rubric's six tests, as a deck's `failures` name them. */
+export const FAILURES = ['mana', 'curve', 'answers', 'win', 'cuts', 'plan'] as const;
 export type Failure = (typeof FAILURES)[number];
 
-export interface PlanCard {
+export const CUT_WHY = [
+  'overcosted',
+  'situational',
+  'off-plan',
+  'uncastable',
+  'does nothing',
+] as const;
+
+/** Cut copies above which the rubric fails a deck on cuts: about one spell in four. */
+export const CUT_LIMIT: Record<number, number> = { 100: 15, 60: 9, 40: 6, 20: 3 };
+
+export interface Cut {
   card: string;
-  job: string;
-  strength: 'strong' | 'weak';
+  why: (typeof CUT_WHY)[number];
+  note: string;
 }
 
 export interface SingleAnswer {
   plan: string;
-  setup: PlanCard[];
-  payoff: PlanCard[];
-  enough_setup: boolean;
-  enough_payoff: boolean;
-  curve: 'good' | 'ok' | 'poor';
-  mana: 'good' | 'ok' | 'poor';
-  interaction: 'good' | 'ok' | 'poor' | 'none';
-  win: 'clear' | 'thin' | 'none';
-  dead: string[];
+  lands: number;
+  curve: { two_or_less: number; three: number; four: number; five_plus: number };
+  answers: string[];
+  threats: string[];
+  cut: Cut[];
+  failures: Failure[];
   decent: boolean;
   score: 1 | 2 | 3 | 4 | 5;
   reason: string;
-  /** A decent deck of the requested style; null when the packet showed none. Absent in batches made before. */
-  decent_of_style?: boolean | null;
+  /** A decent deck of the requested style; null when the packet showed none. */
+  decent_of_style: boolean | null;
   /** One sentence; empty when decent_of_style is null. */
-  style_reason?: string;
+  style_reason: string;
+}
+
+/** One side of a pair answer: the same verdict as one deck, without the notes. */
+export interface SideAnswer {
+  cut: string[];
   failures: Failure[];
+  decent: boolean;
+  score: 1 | 2 | 3 | 4 | 5;
+  decent_of_style: boolean | null;
 }
 
 export interface PairAnswer {
-  better: 'A' | 'B' | 'tie';
+  A: SideAnswer;
+  B: SideAnswer;
+  better: 'A' | 'B';
+  margin: 'clear' | 'slight';
   reason: string;
+}
+
+/** What the tables read about one judged deck, from its own packet or one side of a pair. */
+export interface Verdict {
+  decent: boolean;
+  score: number;
+  failures: Failure[];
+  /** Card names to cut. */
+  cut: string[];
+  decent_of_style: boolean | null;
+  /** Empty for a deck judged in a pair. */
+  plan: string;
+  /** The single's reason, or the pair's. */
+  reason: string;
+  style_reason: string;
 }
 
 /** Errors make an answer unusable; warnings break a consistency rule but the answer still counts. */
@@ -81,24 +105,21 @@ export interface Check {
 
 const SINGLE_KEYS = [
   'plan',
-  'setup',
-  'payoff',
-  'enough_setup',
-  'enough_payoff',
+  'lands',
   'curve',
-  'mana',
-  'interaction',
-  'win',
-  'dead',
+  'answers',
+  'threats',
+  'cut',
+  'failures',
   'decent',
   'score',
   'reason',
-  'failures',
+  'decent_of_style',
+  'style_reason',
 ];
-/** The one-deck shape once packets show the requested style. */
-const STYLE_KEYS = ['decent_of_style', 'style_reason'];
-const PAIR_KEYS = ['better', 'reason'];
-const DEAD_LIMIT: Record<number, number> = { 60: 4, 40: 3, 20: 2, 100: 7 };
+const CURVE_KEYS = ['two_or_less', 'three', 'four', 'five_plus'];
+const SIDE_KEYS = ['cut', 'failures', 'decent', 'score', 'decent_of_style'];
+const PAIR_KEYS = ['A', 'B', 'better', 'margin', 'reason'];
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -124,6 +145,16 @@ function text(a: Record<string, unknown>, k: string, errors: string[]): void {
     errors.push(`"${k}" must be a non-empty string`);
 }
 
+function count(a: Record<string, unknown>, k: string, errors: string[]): void {
+  if (k in a && !(Number.isInteger(a[k]) && (a[k] as number) >= 0))
+    errors.push(`"${k}" must be a whole number`);
+}
+
+function names(a: Record<string, unknown>, k: string, errors: string[]): void {
+  if (k in a && (!Array.isArray(a[k]) || (a[k] as unknown[]).some((d) => typeof d !== 'string')))
+    errors.push(`"${k}" must be an array of card names`);
+}
+
 /** Card name match the way a judge may write it: the full name or one face's name, any case. */
 function nameKey(copies: Record<string, number>): Map<string, string> {
   const out = new Map<string, string>();
@@ -135,149 +166,186 @@ function nameKey(copies: Record<string, number>): Map<string, string> {
 }
 
 /**
+ * The verdict fields one deck and one side of a pair share: failures, score,
+ * decent, and the style answer against what the packet showed (null for none,
+ * undefined for a pair that shows no style line).
+ */
+function checkVerdict(
+  a: Record<string, unknown>,
+  styleShown: string | null | undefined,
+  errors: string[],
+): void {
+  if ('decent' in a && typeof a.decent !== 'boolean') errors.push('"decent" must be true or false');
+  oneOf(a, 'score', [1, 2, 3, 4, 5], errors);
+  if (typeof a.score === 'number' && typeof a.decent === 'boolean' && a.decent !== a.score >= 3)
+    errors.push(`"decent" is ${a.decent} but the score is ${a.score}; decent means 3 or more`);
+  if ('failures' in a) {
+    if (!Array.isArray(a.failures)) errors.push('"failures" must be an array (empty when none)');
+    else {
+      for (const f of a.failures)
+        if (!(FAILURES as readonly unknown[]).includes(f))
+          errors.push(`unknown failure ${JSON.stringify(f)}`);
+      if (new Set(a.failures).size !== a.failures.length) errors.push('"failures" repeats a value');
+    }
+  }
+  if ('decent_of_style' in a) {
+    const showsStyle = typeof styleShown === 'string';
+    if (!showsStyle && a.decent_of_style !== null)
+      errors.push('"decent_of_style" must be null: the packet showed no requested style');
+    if (showsStyle && typeof a.decent_of_style !== 'boolean')
+      errors.push('"decent_of_style" must be true or false: the packet showed a requested style');
+  }
+}
+
+/** The rubric's consistency rules between failures, score, cuts, and style. */
+function verdictWarnings(
+  a: { failures: Failure[]; score: number; decent: boolean; decent_of_style: boolean | null },
+  cutNames: readonly string[],
+  copies: Record<string, number> | undefined,
+  size: number | undefined,
+  warnings: string[],
+): void {
+  const n = a.failures.length;
+  if (a.score >= 3 && n > 0) warnings.push(`score ${a.score} with failures (decent fails none)`);
+  if (a.score === 2 && n !== 1) warnings.push(`score 2 with ${n} failures (it means one)`);
+  if (a.score === 1 && n < 2) warnings.push(`score 1 with ${n} failures (it means two or more)`);
+  if (a.decent_of_style === true && !a.decent)
+    warnings.push('"decent_of_style" true for a deck that is not decent');
+  const seen = new Set<string>();
+  for (const c of cutNames) {
+    if (seen.has(c.toLowerCase())) warnings.push(`"${c}" is cut more than once`);
+    seen.add(c.toLowerCase());
+  }
+  if (!copies) return;
+  const known = nameKey(copies);
+  for (const c of cutNames)
+    if (!known.has(c.toLowerCase())) warnings.push(`"${c}" is not a card in the deck`);
+  const limit = size !== undefined ? CUT_LIMIT[size] : undefined;
+  const cut = cutCopies(cutNames, copies);
+  if (limit !== undefined && cut > limit && !a.failures.includes('cuts'))
+    warnings.push(`${cut} cut copies without "cuts" (the limit is ${limit})`);
+}
+
+/**
  * Check a one-deck answer against the rubric's shape and consistency rules.
- * Pass the deck's copies to check card names and count dead copies, and the
- * style the packet showed (null for none) to require the style fields; keys
- * made before packets showed a style pass undefined and get the old shape.
+ * Pass the deck's copies to check card names and count cut copies, and the
+ * style the packet showed (null for none).
  */
 export function checkSingle(
   raw: unknown,
   copies?: Record<string, number>,
+  size?: number,
+  styleShown: string | null = null,
+): Check {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (!isObject(raw)) return { errors: ['not a JSON object'], warnings };
+  const a = raw;
+  exactKeys(a, SINGLE_KEYS, errors);
+  text(a, 'plan', errors);
+  text(a, 'reason', errors);
+  count(a, 'lands', errors);
+  if ('curve' in a) {
+    if (!isObject(a.curve)) errors.push('"curve" must be an object');
+    else {
+      const e: string[] = [];
+      exactKeys(a.curve, CURVE_KEYS, e);
+      for (const k of CURVE_KEYS) count(a.curve, k, e);
+      for (const x of e) errors.push(`"curve": ${x}`);
+    }
+  }
+  names(a, 'answers', errors);
+  names(a, 'threats', errors);
+  if ('cut' in a) {
+    if (!Array.isArray(a.cut)) errors.push('"cut" must be an array');
+    else
+      a.cut.forEach((item, i) => {
+        if (!isObject(item)) {
+          errors.push(`"cut"[${i}] must be an object`);
+          return;
+        }
+        const e: string[] = [];
+        exactKeys(item, ['card', 'why', 'note'], e);
+        text(item, 'card', e);
+        oneOf(item, 'why', CUT_WHY, e);
+        if ('note' in item && typeof item.note !== 'string') e.push('"note" must be a string');
+        for (const x of e) errors.push(`"cut"[${i}]: ${x}`);
+      });
+  }
+  checkVerdict(a, styleShown, errors);
+  if ('style_reason' in a && typeof a.style_reason !== 'string')
+    errors.push('"style_reason" must be a string');
+  if (errors.length) return { errors, warnings };
+
+  const s = a as unknown as SingleAnswer;
+  verdictWarnings(
+    s,
+    s.cut.map((c) => c.card),
+    copies,
+    size,
+    warnings,
+  );
+  const said = s.style_reason.trim();
+  if (styleShown !== null && !said)
+    warnings.push('"style_reason" is empty though the packet showed a requested style');
+  if (styleShown === null && said)
+    warnings.push('"style_reason" should be empty when the packet showed no requested style');
+  if (copies) {
+    const known = nameKey(copies);
+    for (const n of [...s.answers, ...s.threats])
+      if (!known.has(n.toLowerCase())) warnings.push(`"${n}" is not a card in the deck`);
+  }
+  return { errors, warnings };
+}
+
+/**
+ * Check a pair answer: both sides as verdicts, the pick, and its margin. Pass
+ * each deck's copies and the size to check cut names and counts, and the style
+ * the packet showed (undefined when it showed no style line).
+ */
+export function checkPair(
+  raw: unknown,
+  copies?: { A: Record<string, number>; B: Record<string, number> },
   size?: number,
   styleShown?: string | null,
 ): Check {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!isObject(raw)) return { errors: ['not a JSON object'], warnings };
-  const a = raw;
-  const styled = styleShown !== undefined;
-  exactKeys(a, styled ? [...SINGLE_KEYS, ...STYLE_KEYS] : SINGLE_KEYS, errors);
-  text(a, 'plan', errors);
-  text(a, 'reason', errors);
-  if (styled && 'decent_of_style' in a) {
-    if (styleShown === null && a.decent_of_style !== null)
-      errors.push('"decent_of_style" must be null: the packet showed no requested style');
-    if (styleShown !== null && typeof a.decent_of_style !== 'boolean')
-      errors.push('"decent_of_style" must be true or false: the packet showed a requested style');
-  }
-  if (styled && 'style_reason' in a && typeof a.style_reason !== 'string')
-    errors.push('"style_reason" must be a string');
-  for (const k of ['setup', 'payoff']) {
-    if (!(k in a)) continue;
-    const list = a[k];
-    if (!Array.isArray(list)) {
-      errors.push(`"${k}" must be an array`);
+  exactKeys(raw, PAIR_KEYS, errors);
+  oneOf(raw, 'better', ['A', 'B'], errors);
+  oneOf(raw, 'margin', ['clear', 'slight'], errors);
+  text(raw, 'reason', errors);
+  for (const side of ['A', 'B'] as const) {
+    if (!(side in raw)) continue;
+    const s = raw[side];
+    if (!isObject(s)) {
+      errors.push(`"${side}" must be an object`);
       continue;
     }
-    list.forEach((item, i) => {
-      if (!isObject(item)) {
-        errors.push(`"${k}"[${i}] must be an object`);
-        return;
-      }
-      const e: string[] = [];
-      exactKeys(item, ['card', 'job', 'strength'], e);
-      text(item, 'card', e);
-      if ('job' in item && typeof item.job !== 'string') e.push('"job" must be a string');
-      oneOf(item, 'strength', ['strong', 'weak'], e);
-      for (const x of e) errors.push(`"${k}"[${i}]: ${x}`);
-    });
-  }
-  for (const k of ['enough_setup', 'enough_payoff', 'decent'])
-    if (k in a && typeof a[k] !== 'boolean') errors.push(`"${k}" must be true or false`);
-  oneOf(a, 'curve', ['good', 'ok', 'poor'], errors);
-  oneOf(a, 'mana', ['good', 'ok', 'poor'], errors);
-  oneOf(a, 'interaction', ['good', 'ok', 'poor', 'none'], errors);
-  oneOf(a, 'win', ['clear', 'thin', 'none'], errors);
-  if ('dead' in a && (!Array.isArray(a.dead) || a.dead.some((d) => typeof d !== 'string')))
-    errors.push('"dead" must be an array of card names');
-  oneOf(a, 'score', [1, 2, 3, 4, 5], errors);
-  if (typeof a.score === 'number' && typeof a.decent === 'boolean' && a.decent !== a.score >= 3)
-    errors.push(`"decent" is ${a.decent} but the score is ${a.score}; decent means 3 or more`);
-  let failures: string[] = [];
-  if ('failures' in a) {
-    if (!Array.isArray(a.failures) || !a.failures.length) {
-      errors.push('"failures" must be a non-empty array ("none" when nothing applies)');
-    } else {
-      failures = a.failures as string[];
-      for (const f of failures)
-        if (!(FAILURES as readonly unknown[]).includes(f))
-          errors.push(`unknown failure ${JSON.stringify(f)}`);
-      if (new Set(failures).size !== failures.length) errors.push('"failures" repeats a value');
-      if (failures.includes('none') && failures.length > 1)
-        errors.push('"none" must stand alone in "failures"');
-    }
+    const e: string[] = [];
+    exactKeys(s, SIDE_KEYS, e);
+    names(s, 'cut', e);
+    checkVerdict(s, styleShown, e);
+    for (const x of e) errors.push(`"${side}": ${x}`);
   }
   if (errors.length) return { errors, warnings };
-
-  // Consistency rules from the rubric's answer shape; broken ones are listed, the answer still counts.
-  const has = (f: Failure) => failures.includes(f);
-  const noPlan = has('no-plan');
-  const planText = (a.plan as string).trim().toLowerCase().replace(/\.$/, '');
-  if (noPlan !== (planText === 'no clear plan'))
-    warnings.push('"no-plan" and the plan "no clear plan" should go together');
-  if (noPlan && (a.enough_setup || a.enough_payoff))
-    warnings.push('"no-plan" goes with both "enough_" fields false');
-  if (!noPlan && a.enough_setup === false && !has('no-setup') && !has('thin-setup'))
-    warnings.push('"enough_setup" false without "no-setup" or "thin-setup"');
-  if (!noPlan && a.enough_payoff === false && !has('no-payoff') && !has('thin-payoff'))
-    warnings.push('"enough_payoff" false without "no-payoff" or "thin-payoff"');
-  if (a.interaction === 'none' && !has('no-interaction'))
-    warnings.push('"interaction" none without "no-interaction"');
-  if (a.win === 'none' && !has('no-win')) warnings.push('"win" none without "no-win"');
-  const missesPlan = ['no-plan', 'no-setup', 'thin-setup', 'no-payoff', 'thin-payoff'].some((f) =>
-    has(f as Failure),
-  );
-  if (missesPlan && (a.score as number) > 2)
-    warnings.push(`score ${a.score} with a plan or setup or payoff failure (should be 2 or less)`);
-  if (styled) {
-    // A decent deck of the style is a decent deck first.
-    if (a.decent_of_style === true && a.decent === false)
-      warnings.push('"decent_of_style" true for a deck that is not decent');
-    const said = (a.style_reason as string).trim();
-    if (styleShown !== null && !said)
-      warnings.push('"style_reason" is empty though the packet showed a requested style');
-    if (styleShown === null && said)
-      warnings.push('"style_reason" should be empty when the packet showed no requested style');
-  }
-  const named = [
-    ...(a.setup as PlanCard[]).map((c) => c.card),
-    ...(a.payoff as PlanCard[]).map((c) => c.card),
-    ...(a.dead as string[]),
-  ];
-  const seen = new Set<string>();
-  for (const n of named) {
-    const k = n.toLowerCase();
-    if (seen.has(k)) warnings.push(`"${n}" is named more than once across setup, payoff, and dead`);
-    seen.add(k);
-  }
-  if (copies) {
-    const names = nameKey(copies);
-    for (const n of named)
-      if (!names.has(n.toLowerCase())) warnings.push(`"${n}" is not a card in the deck`);
-    const dead = deadCopies(a.dead as string[], copies);
-    const limit = size !== undefined ? DEAD_LIMIT[size] : undefined;
-    if (limit !== undefined && dead >= limit && !has('dead-cards'))
-      warnings.push(`${dead} dead copies without "dead-cards" (the bar is ${limit})`);
+  for (const side of ['A', 'B'] as const) {
+    const s = raw[side] as unknown as SideAnswer;
+    const w: string[] = [];
+    verdictWarnings(s, s.cut, copies?.[side], size, w);
+    for (const x of w) warnings.push(`"${side}": ${x}`);
   }
   return { errors, warnings };
 }
 
-export function checkPair(raw: unknown): Check {
-  const errors: string[] = [];
-  if (!isObject(raw)) return { errors: ['not a JSON object'], warnings: [] };
-  exactKeys(raw, PAIR_KEYS, errors);
-  oneOf(raw, 'better', ['A', 'B', 'tie'], errors);
-  text(raw, 'reason', errors);
-  return { errors, warnings: [] };
-}
-
-/** Copies of the named dead cards, read from the deck list the packet showed. */
-export function deadCopies(dead: readonly string[], copies: Record<string, number>): number {
-  const names = nameKey(copies);
+/** Copies of the named cards, read from the deck list the packet showed. */
+export function cutCopies(cut: readonly string[], copies: Record<string, number>): number {
+  const known = nameKey(copies);
   const counted = new Set<string>();
   let n = 0;
-  for (const d of dead) {
-    const name = names.get(d.toLowerCase());
+  for (const d of cut) {
+    const name = known.get(d.toLowerCase());
     if (!name || counted.has(name)) continue;
     counted.add(name);
     n += copies[name] ?? 0;
@@ -299,6 +367,23 @@ export function parseAnswer(source: string): { value?: unknown; error?: string; 
   } catch (err) {
     return { error: `not valid JSON: ${(err as Error).message}` };
   }
+}
+
+/**
+ * Two-sided exact sign test: the chance of a split at least this uneven
+ * between wins and losses if either side were equally likely to win.
+ */
+export function signTestP(wins: number, losses: number): number | null {
+  const n = wins + losses;
+  if (n === 0) return null;
+  const k = Math.min(wins, losses);
+  let tail = 0;
+  let c = 1;
+  for (let i = 0; i <= k; i++) {
+    if (i > 0) c = (c * (n - i + 1)) / i;
+    tail += c;
+  }
+  return Math.min(1, round((2 * tail) / 2 ** n));
 }
 
 // ---------------------------------------------------------------- collation
@@ -324,8 +409,8 @@ export interface Stat {
    */
   decentOfStyleRateAll: number | null;
   meanScore: number | null;
-  /** Mean dead copies per judged deck, from the judges' dead lists and the packet's copies. */
-  meanDeadCopies: number | null;
+  /** Mean cut copies per judged deck, from the judges' cut lists and the packet's copies. */
+  meanCutCopies: number | null;
   failures: Partial<Record<Failure, number>>;
   /** Deck files for this row, built and declined (the version's error, or another style built). */
   built: number;
@@ -375,29 +460,43 @@ export interface AnchorRow {
 }
 
 export interface Agreement {
-  /** Duplicated packets where both copies have a valid answer. */
+  /** Duplicated single packets where both copies have a valid answer. */
   pairs: number;
   decentAgree: number;
   decentAgreeShare: number | null;
   meanAbsScoreDiff: number | null;
   exactScore: number;
   exactScoreShare: number | null;
+  /** Duplicated pair packets where both copies have a valid answer. */
+  pairPackets: number;
+  /** Of those, both judges picked the same deck. */
+  pickAgree: number;
+  pickAgreeShare: number | null;
+  /** Both picked the same deck by the same margin. */
+  marginAgree: number;
 }
 
 /**
- * One version pair at one match step, from `a`'s side, pooled over which deck was shown as A.
- * Only same-request pairs compare two builders on equal terms, so steps are never pooled.
+ * One version pair at one size (null: every size) and match, from `a`'s side,
+ * pooled over which deck was shown as A. Pair answers have no tie.
  */
 export interface HeadToHead {
   a: string;
   b: string;
+  size: number | null;
   match: PairMatch;
   games: number;
   wins: number;
   losses: number;
-  ties: number;
-  /** (wins + ties / 2) / games. */
+  /** Wins and losses the judge called clear. */
+  clearWins: number;
+  clearLosses: number;
+  /** wins / games. */
   winShare: number | null;
+  /** Two-sided exact sign test on wins against losses. */
+  p: number | null;
+  /** Picked requests where the two versions built the same deck, so no pair was judged. */
+  same: number;
 }
 
 export interface Example {
@@ -411,12 +510,13 @@ export interface Example {
   style: string;
   colors: string;
   score: number;
+  /** Empty for a deck judged in a pair. */
   plan: string;
   reason: string;
-  /** Present when the judge answered the style question: null when no style was shown. */
-  decentOfStyle?: boolean | null;
-  styleReason?: string;
-  dead: string[];
+  /** Null when no style was shown. */
+  decentOfStyle: boolean | null;
+  styleReason: string;
+  cut: string[];
   failures: Failure[];
 }
 
@@ -494,7 +594,14 @@ export interface Collation {
   dataVersion?: string;
   /** Where the built and declined counts came from. */
   countsFrom: string;
-  packets: { singles: number; duplicates: number; pairs: number };
+  packets: {
+    singles: number;
+    duplicates: number;
+    pairs: number;
+    pairDuplicates: number;
+    /** Singles and pairs (second copies aside) with a valid answer from any of their copies. */
+    answered: number;
+  };
   answered: number;
   unanswered: string[];
   invalid: FileProblem[];
@@ -516,7 +623,7 @@ export interface Collation {
   /** Pairs left out of head to head because a deck in them built another style. */
   pairsSetAside: number;
   /** How often the judges picked the deck shown as A, to spot an order bias. */
-  position: { games: number; pickedA: number; pickedB: number; ties: number };
+  position: { games: number; pickedA: number; pickedB: number };
   examples: Example[];
 }
 
@@ -536,10 +643,11 @@ function share(n: number, d: number): number | null {
 }
 
 interface Judged {
+  /** The packet whose answer counts for this deck. */
   id: string;
   ref: DeckRef;
-  answer: SingleAnswer;
-  dead: number;
+  answer: Verdict;
+  cut: number;
 }
 
 /** A styled request the version answered with another style; see builtAnotherStyle. */
@@ -582,7 +690,7 @@ function stat(
         ? round((decentOfStyle / ofStyle.length) * (styledBuilt / styledRequests))
         : null,
     meanScore: mean((j) => j.answer.score),
-    meanDeadCopies: mean((j) => j.dead),
+    meanCutCopies: mean((j) => j.cut),
     failures,
     built,
     declined,
@@ -591,7 +699,7 @@ function stat(
 }
 
 const SIZE_ORDER = [100, 60, 40, 20];
-const MATCH_ORDER: readonly PairMatch[] = ['same-request', 'same-pool', 'same-colors'];
+const MATCH_ORDER: readonly PairMatch[] = ['same-request', 'same-size'];
 
 function versionOrder(a: string, b: string): number {
   const aa = ANCHOR_VERSIONS.includes(a);
@@ -624,7 +732,7 @@ function pickLabel(p: PickRecord): string {
  */
 function pickedTables(
   picks: readonly PickRecord[],
-  answerOf: ReadonlyMap<string, SingleAnswer>,
+  answerOf: (p: PickRecord) => Verdict | undefined,
 ): {
   picked: PickedRow[];
   pickedRequests: PickedRequestRow[];
@@ -676,7 +784,7 @@ function pickedTables(
       row.anotherStyle++;
       cell = `${p.archetype}, another style`;
     } else {
-      const answer = p.packet ? answerOf.get(p.packet) : undefined;
+      const answer = answerOf(p);
       if (!answer) {
         row.unanswered++;
         decent = undefined;
@@ -686,7 +794,8 @@ function pickedTables(
         row.scores.push(answer.score);
         if (answer.decent) row.decent++;
         decent = answer.decent;
-        cell = `${p.archetype}, ${answer.decent ? 'decent' : 'not decent'} (${answer.score})`;
+        const same = p.outcome === 'same deck' ? ', same deck' : '';
+        cell = `${p.archetype}${same}, ${answer.decent ? 'decent' : 'not decent'} (${answer.score})`;
       }
     }
     const rk = `${size}|${pickKey(p)}`;
@@ -730,6 +839,35 @@ function pickedTables(
   return { picked, pickedRequests, pickedCommon, pickedVersions: versions };
 }
 
+/** A single's answer as the tables read it. */
+function singleVerdict(a: SingleAnswer): Verdict {
+  return {
+    decent: a.decent,
+    score: a.score,
+    failures: a.failures,
+    cut: a.cut.map((c) => c.card),
+    decent_of_style: a.decent_of_style,
+    plan: a.plan,
+    reason: a.reason,
+    style_reason: a.style_reason,
+  };
+}
+
+/** One side of a pair answer as the tables read it. */
+function sideVerdict(a: PairAnswer, side: 'A' | 'B'): Verdict {
+  const s = a[side];
+  return {
+    decent: s.decent,
+    score: s.score,
+    failures: s.failures,
+    cut: s.cut,
+    decent_of_style: s.decent_of_style,
+    plan: '',
+    reason: a.reason,
+    style_reason: '',
+  };
+}
+
 /**
  * Collate answers against a batch key. Pure, so the final report can reuse it.
  * Built and declined counts come from `counts` when given (every deck file, as
@@ -758,8 +896,13 @@ export function collate(
     }
     const check =
       entry.kind === 'single'
-        ? checkSingle(parsed.value, entry.copies, entry.request.size, entry.styleShown)
-        : checkPair(parsed.value);
+        ? checkSingle(parsed.value, entry.copies, entry.request.size, entry.styleShown ?? null)
+        : checkPair(
+            parsed.value,
+            { A: entry.pair.A.copies, B: entry.pair.B.copies },
+            entry.pair.A.request.size,
+            entry.styleShown,
+          );
     if (parsed.warning) check.warnings.unshift(parsed.warning);
     if (check.errors.length) {
       invalid.push({ file: f.file, problems: check.errors });
@@ -773,32 +916,56 @@ export function collate(
   const ids = Object.keys(key.packets).sort();
   const entries = ids.map((id) => [id, key.packets[id]!] as const);
   const single = entries.filter((e): e is readonly [string, SingleKey] => e[1].kind === 'single');
+  const pairEntries = entries.filter((e): e is readonly [string, PairKey] => e[1].kind === 'pair');
   const given = new Set(answers.map((a) => a.id));
   const unanswered = ids.filter((id) => !given.has(id));
 
-  // One judgment per deck: the first copy's, or the second's when the first is missing or invalid.
-  // Second copies otherwise feed only the agreement table.
-  const seconds = new Map<string, string[]>();
-  for (const [id, e] of single)
-    if (e.duplicateOf) seconds.set(e.duplicateOf, [...(seconds.get(e.duplicateOf) ?? []), id]);
+  // One verdict per deck: its own packet's first valid answer (a second copy's when the first
+  // is missing), else its first pair by number. Second copies otherwise feed only agreement.
+  const copiesOf = <K extends { duplicateOf?: string }>(
+    list: readonly (readonly [string, K])[],
+  ) => {
+    const out = new Map<string, string[]>();
+    for (const [id, e] of list)
+      if (e.duplicateOf) out.set(e.duplicateOf, [...(out.get(e.duplicateOf) ?? []), id]);
+    return out;
+  };
+  const singleSeconds = copiesOf(single);
+  const pairSeconds = copiesOf(pairEntries);
+  const verdictOf = new Map<string, { id: string; ref: DeckRef; answer: Verdict }>();
+  for (const [id, e] of single) {
+    if (e.duplicateOf) continue;
+    const useId = [id, ...(singleSeconds.get(id) ?? [])].find((x) => singles.has(x));
+    if (useId)
+      verdictOf.set(e.file, { id: useId, ref: e, answer: singleVerdict(singles.get(useId)!) });
+  }
+  // The pair answer that counts for each primary pair, by its id.
+  const pairAnswerOf = new Map<string, PairAnswer>();
+  for (const [id, e] of pairEntries) {
+    if (e.duplicateOf) continue;
+    const useId = [id, ...(pairSeconds.get(id) ?? [])].find((x) => pairs.has(x));
+    if (!useId) continue;
+    const ans = pairs.get(useId)!;
+    pairAnswerOf.set(id, ans);
+    for (const side of ['A', 'B'] as const) {
+      const ref = e.pair[side];
+      if (!verdictOf.has(ref.file))
+        verdictOf.set(ref.file, { id: useId, ref, answer: sideVerdict(ans, side) });
+    }
+  }
+
   const judged: Judged[] = [];
   const setAside = new Map<string, number>();
   const setAsideDecent = new Map<string, number>();
-  // The answer that counts for each deck, by its first packet's id.
-  const answerOf = new Map<string, SingleAnswer>();
-  for (const [id, e] of single) {
-    if (e.duplicateOf) continue;
-    const useId = [id, ...(seconds.get(id) ?? [])].find((x) => singles.has(x));
-    if (!useId) continue;
-    const answer = singles.get(useId)!;
-    answerOf.set(id, answer);
+  for (const v of [...verdictOf.values()].sort((a, b) => (a.ref.file < b.ref.file ? -1 : 1))) {
     // Another style built counts as declined, so its judgment stays out of every table.
-    if (substitute(e)) {
-      setAside.set(e.version, (setAside.get(e.version) ?? 0) + 1);
-      if (answer.decent) setAsideDecent.set(e.version, (setAsideDecent.get(e.version) ?? 0) + 1);
+    if (substitute(v.ref)) {
+      setAside.set(v.ref.version, (setAside.get(v.ref.version) ?? 0) + 1);
+      if (v.answer.decent)
+        setAsideDecent.set(v.ref.version, (setAsideDecent.get(v.ref.version) ?? 0) + 1);
       continue;
     }
-    judged.push({ id: useId, ref: e, answer, dead: deadCopies(answer.dead, e.copies) });
+    judged.push({ ...v, cut: cutCopies(v.answer.cut, v.ref.copies) });
   }
 
   // Rows for the versions the batch knew; versions built since get no row.
@@ -854,9 +1021,13 @@ export function collate(
     if (row.styled || row.judgedSetAside) anotherStyle.push(row);
   }
 
+  const byFile = new Map(judged.map((j) => [j.ref.file, j.answer]));
   const { picked, pickedRequests, pickedCommon, pickedVersions } = pickedTables(
     key.picks ?? [],
-    answerOf,
+    (p) => {
+      const file = p.outcome === 'same deck' ? p.identicalTo : p.file;
+      return file ? byFile.get(file) : undefined;
+    },
   );
 
   const anchors: AnchorRow[] = ANCHOR_VERSIONS.map((version) => {
@@ -883,6 +1054,23 @@ export function collate(
     if (a.score === b.score) exactScore++;
     absDiff += Math.abs(a.score - b.score);
   }
+  // Second copies of a pair may show the decks the other way round; compare picks by file.
+  let pairPackets = 0;
+  let pickAgree = 0;
+  let marginAgree = 0;
+  const winnerFile = (e: PairKey, a: PairAnswer) => e.pair[a.better].file;
+  for (const [id, e] of pairEntries) {
+    if (!e.duplicateOf) continue;
+    const first = key.packets[e.duplicateOf] as PairKey | undefined;
+    const a = pairs.get(e.duplicateOf);
+    const b = pairs.get(id);
+    if (!first || !a || !b) continue;
+    pairPackets++;
+    if (winnerFile(first, a) === winnerFile(e, b)) {
+      pickAgree++;
+      if (a.margin === b.margin) marginAgree++;
+    }
+  }
   const agreement: Agreement = {
     pairs: agreePairs,
     decentAgree,
@@ -890,19 +1078,39 @@ export function collate(
     meanAbsScoreDiff: agreePairs ? round(absDiff / agreePairs) : null,
     exactScore,
     exactScoreShare: share(exactScore, agreePairs),
+    pairPackets,
+    pickAgree,
+    pickAgreeShare: share(pickAgree, pairPackets),
+    marginAgree,
   };
 
-  const h2h = new Map<string, HeadToHead>();
-  const position = { games: 0, pickedA: 0, pickedB: 0, ties: 0 };
+  const h2h = new Map<string, Omit<HeadToHead, 'winShare' | 'p'>>();
+  const position = { games: 0, pickedA: 0, pickedB: 0 };
   let pairsSetAside = 0;
-  for (const [id, e] of entries) {
-    if (e.kind !== 'pair') continue;
-    const ans = pairs.get(id);
+  const row = (x: string, y: string, size: number | null, match: PairMatch) => {
+    const k = `${x}|${y}|${size === null ? 0 : 1000 - size}|${MATCH_ORDER.indexOf(match)}`;
+    const r = h2h.get(k) ?? {
+      a: x,
+      b: y,
+      size,
+      match,
+      games: 0,
+      wins: 0,
+      losses: 0,
+      clearWins: 0,
+      clearLosses: 0,
+      same: 0,
+    };
+    h2h.set(k, r);
+    return r;
+  };
+  for (const [id, e] of pairEntries) {
+    if (e.duplicateOf) continue;
+    const ans = pairAnswerOf.get(id);
     if (!ans) continue;
     position.games++;
     if (ans.better === 'A') position.pickedA++;
-    else if (ans.better === 'B') position.pickedB++;
-    else position.ties++;
+    else position.pickedB++;
     const va = e.pair.A.version;
     const vb = e.pair.B.version;
     if (va === vb) continue;
@@ -911,41 +1119,44 @@ export function collate(
       pairsSetAside++;
       continue;
     }
-    const [x, y] = [va, vb].sort();
-    const match = e.pair.match;
-    const k = `${x}|${y}|${MATCH_ORDER.indexOf(match)}`;
-    const row = h2h.get(k) ?? {
-      a: x!,
-      b: y!,
-      match,
-      games: 0,
-      wins: 0,
-      losses: 0,
-      ties: 0,
-      winShare: null,
-    };
-    row.games++;
-    const winner = ans.better === 'tie' ? undefined : ans.better === 'A' ? va : vb;
-    if (!winner) row.ties++;
-    else if (winner === x) row.wins++;
-    else row.losses++;
-    h2h.set(k, row);
+    const [x, y] = [va, vb].sort() as [string, string];
+    const winner = ans.better === 'A' ? va : vb;
+    for (const size of [e.pair.A.request.size, null]) {
+      const r = row(x, y, size, e.pair.match);
+      r.games++;
+      if (winner === x) {
+        r.wins++;
+        if (ans.margin === 'clear') r.clearWins++;
+      } else {
+        r.losses++;
+        if (ans.margin === 'clear') r.clearLosses++;
+      }
+    }
+  }
+  // Picked requests two versions answered with one deck are counted, never judged.
+  for (const p of key.picks ?? []) {
+    if (p.outcome !== 'same deck') continue;
+    const other = (key.picks ?? []).find((q) => q.file === p.identicalTo);
+    if (!other) continue;
+    const [x, y] = [p.version, other.version].sort() as [string, string];
+    for (const size of [p.request.size, null]) row(x, y, size, 'same-request').same++;
   }
   const headToHead = [...h2h.keys()].sort().map((k) => {
     const r = h2h.get(k)!;
-    return { ...r, winShare: share(r.wins + r.ties / 2, r.games) };
+    return { ...r, winShare: share(r.wins, r.games), p: signTestP(r.wins, r.losses) };
   });
 
   const examples: Example[] = [];
-  for (const row of bySize) {
+  for (const sr of bySize) {
     // Public and plain pools only: owner pools are personal and never quoted.
     const pool = judged.filter(
       (j) =>
-        j.ref.version === row.version &&
-        j.ref.request.size === row.size &&
+        j.ref.version === sr.version &&
+        j.ref.request.size === sr.size &&
         (j.ref.pool.kind === 'public' || j.ref.pool.kind === 'plain'),
     );
-    const byId = (a: Judged, b: Judged) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    const byId = (a: Judged, b: Judged) =>
+      a.id < b.id ? -1 : a.id > b.id ? 1 : a.ref.file < b.ref.file ? -1 : 1;
     // The highest first, so a row with only two or three decks still shows its best one.
     const high = [...pool].sort((a, b) => b.answer.score - a.answer.score || byId(a, b))[0];
     const low = pool
@@ -953,8 +1164,8 @@ export function collate(
       .sort((a, b) => a.answer.score - b.answer.score || byId(a, b))
       .slice(0, 2);
     const pick = (j: Judged, which: Example['which']): Example => ({
-      version: row.version,
-      size: row.size,
+      version: sr.version,
+      size: sr.size,
       which,
       packet: j.id,
       file: j.ref.file,
@@ -965,13 +1176,9 @@ export function collate(
       score: j.answer.score,
       plan: j.answer.plan,
       reason: j.answer.reason,
-      ...('decent_of_style' in j.answer
-        ? {
-            decentOfStyle: j.answer.decent_of_style ?? null,
-            styleReason: j.answer.style_reason ?? '',
-          }
-        : {}),
-      dead: j.answer.dead,
+      decentOfStyle: j.answer.decent_of_style,
+      styleReason: j.answer.style_reason,
+      cut: j.answer.cut,
       failures: j.answer.failures,
     });
     for (const j of low) examples.push(pick(j, 'lowest'));
@@ -979,6 +1186,12 @@ export function collate(
   }
 
   const duplicates = single.filter(([, e]) => e.duplicateOf).length;
+  const pairDuplicates = pairEntries.filter(([, e]) => e.duplicateOf).length;
+  const primaryAnswered =
+    single.filter(
+      ([id, e]) =>
+        !e.duplicateOf && [id, ...(singleSeconds.get(id) ?? [])].some((x) => singles.has(x)),
+    ).length + pairEntries.filter(([id, e]) => !e.duplicateOf && pairAnswerOf.has(id)).length;
   return {
     batch: key.batch,
     seed: key.options.seed,
@@ -987,7 +1200,9 @@ export function collate(
     packets: {
       singles: single.length - duplicates,
       duplicates,
-      pairs: entries.length - single.length,
+      pairs: pairEntries.length - pairDuplicates,
+      pairDuplicates,
+      answered: primaryAnswered,
     },
     answered: singles.size + pairs.size,
     unanswered,
@@ -1071,7 +1286,7 @@ function statCells(s: Stat): string[] {
     s.styleJudged ? `${pct(s.decentOfStyleRate)} (${s.decentOfStyle} of ${s.styleJudged})` : '-',
     pct(s.decentOfStyleRateAll),
     num(s.meanScore),
-    num(s.meanDeadCopies),
+    num(s.meanCutCopies),
     failureText(s.failures),
     `${s.declined} of ${s.built + s.declined}` +
       (s.substituted ? ` (${s.substituted} another style)` : ''),
@@ -1094,7 +1309,7 @@ const STAT_HEAD = [
   'Of style, built',
   'Of style, all requests',
   'Mean score',
-  'Dead copies',
+  'Cut copies',
   'Failures',
   'Declined',
 ];
@@ -1103,9 +1318,9 @@ const STAT_HEAD = [
 export function renderCollation(c: Collation): string {
   const L: string[] = [`# Judging results: ${c.batch}`, ''];
   L.push(
-    `Seed ${c.seed}${c.dataVersion ? `, data ${c.dataVersion}` : ''}. Packets: ${c.packets.singles} decks, ${c.packets.duplicates} second copies, ${c.packets.pairs} pairs. Valid answers: ${c.answered}. Invalid: ${c.invalid.length}. Unanswered: ${c.unanswered.length}.`,
+    `Seed ${c.seed}${c.dataVersion ? `, data ${c.dataVersion}` : ''}. Packets: ${c.packets.singles} decks alone, ${c.packets.duplicates} second copies, ${c.packets.pairs} pairs, ${c.packets.pairDuplicates} second copies of pairs. Valid answers: ${c.answered}. Invalid: ${c.invalid.length}. Unanswered: ${c.unanswered.length}.`,
     '',
-    'Each deck counts once, with its first valid judgment; second copies feed only the agreement table.',
+    "Each deck counts once: its own packet's first valid judgment, or else its side of its first pair by number. Second copies feed only the agreement table.",
     '',
     `"Declined" counts deck files with an error (the version could not build the request) or built in another style than the one requested, out of all deck files for the row, from ${c.countsFrom}. "Decent, built" is over judged built decks. "Decent, all requests" counts a declined request as not decent: the built rate times the share of requests the version built.`,
     '',
@@ -1278,8 +1493,12 @@ export function renderCollation(c: Collation): string {
   L.push('## Judge agreement', '');
   L.push(
     g.pairs
-      ? `${g.pairs} decks judged twice. Agreed on decent: ${pct(g.decentAgreeShare)} (${g.decentAgree}). Same score: ${pct(g.exactScoreShare)} (${g.exactScore}). Mean score difference: ${g.meanAbsScoreDiff}.`
-      : 'No deck has two valid judgments.',
+      ? `${g.pairs} decks judged twice alone. Agreed on decent: ${pct(g.decentAgreeShare)} (${g.decentAgree}). Same score: ${pct(g.exactScoreShare)} (${g.exactScore}). Mean score difference: ${g.meanAbsScoreDiff}.`
+      : 'No deck has two valid judgments alone.',
+    '',
+    g.pairPackets
+      ? `${g.pairPackets} pairs judged twice. Picked the same deck: ${pct(g.pickAgreeShare)} (${g.pickAgree}), ${g.marginAgree} of them by the same margin.`
+      : 'No pair has two valid judgments.',
     '',
   );
   L.push(
@@ -1294,27 +1513,40 @@ export function renderCollation(c: Collation): string {
   if (c.headToHead.length) {
     L.push(
       ...table(
-        ['Version', 'Against', 'Match', 'Games', 'Wins', 'Losses', 'Ties', 'Win share'],
+        [
+          'Version',
+          'Against',
+          'Size',
+          'Match',
+          'Pairs',
+          'Wins (clear)',
+          'Losses (clear)',
+          'Win share',
+          'Sign test p',
+          'Same deck',
+        ],
         c.headToHead.map((h) => [
           h.a,
           h.b,
+          h.size === null ? 'all' : String(h.size),
           h.match,
           String(h.games),
-          String(h.wins),
-          String(h.losses),
-          String(h.ties),
+          `${h.wins} (${h.clearWins})`,
+          `${h.losses} (${h.clearLosses})`,
           pct(h.winShare),
+          h.p === null ? '-' : String(h.p),
+          String(h.same),
         ]),
       ),
       '',
-      'Win share counts a tie as half a win, pooled over which deck was shown as A. Only same-request rows compare two versions on the same pool and request; looser matches are kept apart.',
+      'Each pair is one judge picking the better of two decks side by side, with no tie, pooled over which deck was shown as A. The sign test is two-sided and exact. "Same deck" counts picked requests where both versions built the same deck, so no pair was judged. Same-request rows compare two versions on one pool and request; same-size rows pair decks of one size across requests.',
       '',
     );
   } else L.push('No valid pair answers.', '');
   const p = c.position;
   if (p.games)
     L.push(
-      `Order check: of ${p.games} pairs, A was picked ${p.pickedA} times, B ${p.pickedB}, tie ${p.ties}.`,
+      `Order check: of ${p.games} pairs, A was picked ${p.pickedA} times, B ${p.pickedB}.`,
       '',
     );
   L.push(
@@ -1330,16 +1562,12 @@ export function renderCollation(c: Collation): string {
       `### ${e.version} ${e.size}, ${e.which}: score ${e.score} (${e.packet})`,
       '',
       `- Deck: \`${e.file}\` (pool ${e.pool}, ${e.colors}, ${e.style})`,
-      `- Plan: ${oneLine(e.plan)}`,
+      e.plan ? `- Plan: ${oneLine(e.plan)}` : '- Plan: judged in a pair',
       `- Reason: ${oneLine(e.reason)}`,
-      ...(e.decentOfStyle === undefined
-        ? []
-        : [
-            e.decentOfStyle === null
-              ? '- Of its style: no style shown'
-              : `- Of its style: ${e.decentOfStyle ? 'yes' : 'no'}. ${oneLine(e.styleReason ?? '')}`.trimEnd(),
-          ]),
-      `- Dead: ${e.dead.join(', ') || 'none'}`,
+      e.decentOfStyle === null
+        ? '- Of its style: no style shown'
+        : `- Of its style: ${e.decentOfStyle ? 'yes' : 'no'}. ${oneLine(e.styleReason)}`.trimEnd(),
+      `- Cut: ${e.cut.join(', ') || 'none'}`,
       `- Failures: ${e.failures.join(', ')}`,
       '',
     );
