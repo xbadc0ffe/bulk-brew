@@ -7052,7 +7052,8 @@
       {
         "re": "{who} casts? a kicked spell",
         "event": "cast",
-        "object": "a spell"
+        "object": "a spell",
+        "limits": ["kicked"]
       },
       {
         "re": "you next cast {object}",
@@ -8462,6 +8463,13 @@
         "zone": "hand"
       },
       {
+        "re": "reveal {object} in your hand",
+        "state": "hand",
+        "who": "you",
+        "zone": "hand",
+        "note": "Morph—Reveal a white card in your hand."
+      },
+      {
         "re": "behold {object}",
         "state": "control",
         "who": "you",
@@ -8582,7 +8590,8 @@
         "event": "sacrifice",
         "object": "a creature you control",
         "who": "you",
-        "strength": "bonus"
+        "strength": "bonus",
+        "selfPays": true
       },
       {
         "keyword": "devour",
@@ -8739,6 +8748,29 @@
       {
         "keyword": "cycling",
         "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "equip",
+        "from": "cost",
+        "madeByCard": true,
+        "cost": true,
+        "strength": "needs",
+        "note": "Equip—Discard a card: an Equipment does nothing until it is attached."
+      },
+      {
+        "keyword": "morph",
+        "from": "cost",
+        "madeByCard": true,
+        "cost": true,
+        "strength": "bonus",
+        "note": "Morph—Discard a card: the card may also be cast face up for its mana cost."
+      },
+      {
+        "keyword": "megamorph",
+        "from": "cost",
+        "madeByCard": true,
         "cost": true,
         "strength": "bonus"
       },
@@ -9244,6 +9276,11 @@
       {
         "wants": ["exert"],
         "cardKeywords": ["exert"]
+      },
+      {
+        "wants": ["sacrifice"],
+        "cardKeywords": ["exploit"],
+        "note": "Exploit sacrifices a creature, the card itself if need be."
       }
     ]
   }
