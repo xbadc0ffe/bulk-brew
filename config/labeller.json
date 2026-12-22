@@ -3337,7 +3337,7 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "becomes? {types} in addition to its other types"
+      "re": "becomes? {types} in addition to (?:its|their) other (?:colors and |creature |card |land )?types"
     },
     {
       "verb": "become-type",
@@ -3351,6 +3351,11 @@
       "verb": "become-type",
       "subject": "object",
       "re": "becomes? {color}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:becomes?|is|are) {color} in addition to (?:its|their) other colors"
     },
     {
       "verb": "become-type",
@@ -5449,6 +5454,11 @@
           "verb": "set-stats"
         }
       ]
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:'s|s') base power and toughness (?:becomes?|are) {stats}"
     },
     {
       "verb": "become-type",

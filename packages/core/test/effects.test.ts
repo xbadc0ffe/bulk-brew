@@ -576,6 +576,14 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/any/up-to/n=4 who=you + exile o=card-in-library/referenced/any',
     'shuffle who=that-player',
   ],
+  // "In addition to its other colors (and types)", and a named object's base power and toughness.
+  'Indigo Faerie': ['become-type o=permanent/target/any dur=end-of-turn'],
+  'Mirkwood Meditator': ['set-stats o=self/self/yours stats=4/2 dur=end-of-turn opt'],
+  'Sensei Golden-Tail': [
+    'put-counters o=creature/target/any who=you n=1 c=training',
+    'grant-keyword o=creature/referenced/any kw=bushido 1 dur=lasting granted=1 + become-type o=creature/referenced/any dur=lasting',
+    'note:sorcery-speed',
+  ],
   // Two targets joined by "and", the second a list of kinds: two objects, not five.
   'Thwart the Grave': [
     'cost-change o=self/self/yours n=text m={1} dur=while d=less',
