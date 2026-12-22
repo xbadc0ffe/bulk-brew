@@ -86,9 +86,10 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Smothering Tithe': ['trigger draw needs opponent opp'],
   'Mentor of the Meek': ['trigger enters needs you creature'],
+  // Its Clues sacrifice themselves: the landfall ability (0) makes the sacrifice.
   'Tireless Tracker': [
     'trigger enters needs you land',
-    'trigger sacrifice needs you artifact[Clue]',
+    'trigger sacrifice needs you artifact[Clue] self(0)',
   ],
   'Dictate of Erebos': ['trigger dies needs you creature'],
   'Mayhem Devil': ['trigger sacrifice needs any permanent'],
@@ -121,7 +122,8 @@ const EXPECTED: Record<string, string[]> = {
   'Thought Scour': [],
   'Lightning Bolt': [],
   Bitterblossom: [],
-  'Sakura-Tribe Elder': ['cost sacrifice needs you ~ self'],
+  // A cost paid with the card itself wants nothing of the deck: the card, held, is the state.
+  'Sakura-Tribe Elder': ['cost control needs you ~ spends:sacrifice self'],
   // Conditions, ability words among them.
   Werebear: ['condition graveyard needs you card-in-graveyard >=7'],
   'Carapace Forger': ['condition control needs you artifact >=3'],
@@ -153,7 +155,7 @@ const EXPECTED: Record<string, string[]> = {
   'Rhox Faithmender': ['condition gain-life needs you self(0)'],
   'Barbarian Ring': [
     'condition graveyard needs you card-in-graveyard >=7',
-    'cost sacrifice needs you ~ self',
+    'cost control needs you ~ spends:sacrifice self',
   ],
   'Lord of the Pit': ['effect control drawback you creature spends:sacrifice'],
   "Arguel's Blood Fast // Temple of Aclazotz": [
@@ -171,7 +173,12 @@ const EXPECTED: Record<string, string[]> = {
   'Lightning Axe': ['cost hand bonus you card-in-hand spends:discard'],
   'Costly Plunder': ['cost control needs you permanent(artifact/creature) spends:sacrifice'],
   'Springleaf Drum': ['cost control needs you creature'],
-  'Spike Feeder': ['cost counters needs you ~ self(0)', 'cost counters needs you ~ self(0)'],
+  // Its counter goes on a creature of yours, itself included.
+  'Spike Feeder': [
+    'cost counters needs you ~ self(0)',
+    'cost counters needs you ~ self(0)',
+    'effect control needs you creature self',
+  ],
   'Treasure Cruise': ['cost graveyard scales you card-in-graveyard each'],
   Frogmite: ['cost control scales you artifact each'],
   'Stoke the Flames': ['cost control scales you creature each'],
@@ -180,7 +187,10 @@ const EXPECTED: Record<string, string[]> = {
     'effect control needs you creature spends:sacrifice',
     'trigger enters needs you ~ self',
   ],
-  'Seasoned Pyromancer': ['cost exile needs you ~ self', 'trigger enters needs you ~ self'],
+  'Seasoned Pyromancer': [
+    'cost graveyard needs you ~ spends:exile self',
+    'trigger enters needs you ~ self',
+  ],
   'Ghirapur Aether Grid': ['cost control needs you artifact >=2'],
   // What effects count or act on of your own.
   Gravedigger: [
@@ -242,6 +252,106 @@ const EXPECTED: Record<string, string[]> = {
   'Tandem Takedown': ['effect control needs you creature'],
   // Proliferate is what "If you do" pays for.
   'Tainted Observer': ['effect counters needs you', 'trigger enters needs you creature'],
+  // A help to a target is meant for a creature of yours; a harm wants nothing.
+  'Giant Growth': ['effect control needs you creature'],
+  'Anointer of Champions': ['effect control needs you creature'],
+  // A helping Aura wants a creature of yours to enchant; a harming one wants nothing of yours,
+  // and what its creature does is an opponent's.
+  Rancor: ['effect control needs you creature', 'trigger dies needs you ~ self'],
+  Pacifism: [],
+  'Nettling Curse': [
+    'trigger attack needs opponent creature opp',
+    'trigger block needs opponent creature opp',
+  ],
+  // Keywords read like printed abilities: undying wants nothing beyond the card, ninjutsu an
+  // unblocked attacker of yours, modular an artifact creature for its counters (after it died,
+  // so not itself).
+  "Geralf's Messenger": ['trigger dies needs you ~ self', 'trigger enters needs you ~ self'],
+  'Ninja of the Deep Hours': ['cost control needs you creature', 'trigger damage needs you ~ self'],
+  'Arcbound Ravager': [
+    'cost control needs you artifact spends:sacrifice',
+    'effect control needs you creature',
+    'trigger dies needs you ~ self',
+  ],
+  // Fixed keyword wants: cascade, battle cry, an offering.
+  'Bloodbraid Elf': ['effect library bonus you card-in-library'],
+  'Accorder Paladin': ['effect control scales you creature each'],
+  // Its attack trigger makes attacking Soldiers.
+  'Hero of Bladehold': [
+    'effect control scales you creature each self(1)',
+    'trigger attack needs you ~ self',
+  ],
+  'Patron of the Kitsune': [
+    'cost control bonus you creature[Fox] spends:sacrifice',
+    'trigger attack needs any creature',
+  ],
+  // An instant that pumps attackers works on either side's attack: no want.
+  'Army of Allah': [],
+  // Counts in an object's limits or in a sentence the effect layer left unread; its own cost
+  // (or another ability) puts the counters. Yisan's search sentence is unread by the effect layer.
+  'Yisan, the Wanderer Bard': ['effect counters scales you ~ each self(0)'],
+  'Ratchet Bomb': [
+    'cost control needs you ~ spends:sacrifice self',
+    'effect counters scales you ~ each self(0)',
+  ],
+  'Lucid Dreams': ['effect graveyard scales you card-in-graveyard each'],
+  'Carrion Grub': [
+    'effect graveyard scales you card-in-graveyard(creature) each self(1)',
+    'trigger enters needs you ~ self',
+  ],
+  'Jasmine Seer': ['effect hand scales you card-in-hand each'],
+  // An alternative cost is an upside; a replacement that sacrifices lands needs them.
+  Gush: ['cost control bonus you land[Island] >=2'],
+  'Lotus Vale': ['effect control needs you land >=2 spends:sacrifice'],
+  // "That player" is the one the ability aims at: not your library, an opponent's lands.
+  'Thada Adel, Acquisitor': ['trigger damage needs you ~ self'],
+  Anathemancer: ['effect control scales opponent land each opp', 'trigger enters needs you ~ self'],
+  // Not revealing the land harms the card: a drawback the deck's Islands and Mountains avoid.
+  'Frostboil Snarl': ['effect hand drawback you card-in-hand(land)[Island|Mountain]'],
+  // Digs want the kind they take.
+  'Commune with Nature': ['effect library needs you card-in-library(creature)'],
+  'Lead the Stampede': ['effect library needs you card-in-library(creature)'],
+  // Arcane is a spell's subtype, so "a Spirit or Arcane spell" names no card type.
+  'Cunning Bandit // Azamuki, Treachery Incarnate': [
+    'condition counters needs you ~ >=2 self(0)',
+    'cost counters needs you ~ self(0)',
+    'trigger cast needs you spell[Spirit|Arcane]',
+  ],
+  // Its maker needs an equipped creature first: not met by the card alone.
+  'Infested Fleshcutter': [
+    'effect control needs you creature',
+    'trigger attack needs you creature',
+  ],
+  // A kind of what the ability refers back to: the sacrificed creature, the target of yours.
+  'Falkenrath Aristocrat': [
+    'condition control bonus you creature[Human]',
+    'cost control needs you creature spends:sacrifice',
+  ],
+  // It has died when its trigger resolves, so it is neither the target nor the Human.
+  'Elder Cathar': [
+    'condition control bonus you creature[Human]',
+    'effect control needs you creature',
+    'trigger dies needs you ~ self',
+  ],
+  // Counters on the card itself come from elsewhere.
+  'Ainok Artillerist': ['condition counters needs you ~'],
+  // Abilities given in quotes: their wants are the holder's, marked granted.
+  'Nurturing Presence': [
+    'effect control needs you creature self(2)',
+    'trigger enters needs you creature self(2)',
+    'trigger enters needs you ~ self',
+  ],
+  // Partner with names the card it fetches from your library.
+  'Virtus the Veiled': [
+    'effect library bonus you card-in-library',
+    'trigger damage needs you ~ self',
+  ],
+  'Gemhide Sliver': ['effect control scales you creature[Sliver] each self'],
+  'Relic Vial': [
+    'condition control needs you creature[Cleric]',
+    'cost control needs you creature spends:sacrifice',
+    'trigger dies needs you creature',
+  ],
 };
 
 describe('cardWants', () => {
@@ -263,6 +373,35 @@ describe('cardWants', () => {
     ]);
     const tracker = wantsOf('Tireless Tracker').find((w) => w.event === 'sacrifice');
     expect(tracker?.object?.limits).toContain('subtype:Clue');
+  });
+
+  it('marks the wants of an ability given in quotes as granted', () => {
+    const presence = wantsOf('Nurturing Presence');
+    const given = presence.filter((w) => w.granted);
+    expect(given.map((w) => [w.from, w.event, w.ability])).toEqual([['trigger', 'enters', 1]]);
+    expect(presence.filter((w) => !w.granted)).toHaveLength(2);
+    const c = card('Nurturing Presence');
+    const { pieces } = readWants(c, cardEffects(c, GRAMMAR), GRAMMAR);
+    expect(pieces.filter((p) => p.granted).map((p) => p.normalized)).toEqual([
+      'a creature you control enters',
+    ]);
+  });
+
+  it('reads an alternative cost, a named partner, and a spell subtype', () => {
+    const c = card('Gush');
+    const { pieces } = readWants(c, cardEffects(c, GRAMMAR), GRAMMAR);
+    expect(pieces.map((p) => [p.place, p.normalized])).toEqual([
+      ['alternative-cost', "return two Islands you control to their owner's hand"],
+    ]);
+    const partner = wantsOf('Virtus the Veiled').find((w) => w.state === 'library');
+    expect(partner?.object?.limits).toEqual(['named:Gorm the Great']);
+    const bandit = wantsOf('Cunning Bandit // Azamuki, Treachery Incarnate').find(
+      (w) => w.event === 'cast',
+    );
+    expect(bandit?.object?.types).toBeUndefined();
+    const modular = wantsOf('Arcbound Ravager').find((w) => w.from === 'effect');
+    expect(modular?.object?.limits).toContain('type:artifact');
+    expect(modular?.text).toBe('Modular 1');
   });
 
   it('reads a trigger that returns the card to hand as a want', () => {

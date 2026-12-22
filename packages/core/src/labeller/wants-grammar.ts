@@ -79,6 +79,8 @@ export interface WantKeyword {
   strength: WantStrength;
   /** The words after a "—" are a cost, read by the cost templates (Kicker—Sacrifice a creature). */
   cost?: boolean;
+  /** The words after the keyword name a card ("Partner with Pir"): the object is that card. */
+  named?: boolean;
   /** A qualifier from `qualifiers` ("this-turn" for storm). */
   qualifier?: string;
   note?: string;
@@ -99,6 +101,8 @@ export interface MakerRule {
   to?: string[];
   /** How the record picks its object ("target" for a spell that targets your creature). */
   select?: string[];
+  /** The record's `detail` is one of these ("must-attack": a creature forced to attack attacks). */
+  details?: string[];
   /** The card has one of these keywords (cycling makes "you cycle a card"). */
   cardKeywords?: string[];
   /** The card itself fits the want's object (an artifact card makes "you control an artifact"). */
@@ -125,6 +129,11 @@ export interface WantsConfig {
   conditions: WantTemplate[];
   costs: WantTemplate[];
   keywords: WantKeyword[];
+  /**
+   * Keywords whose ability, as the effect layer reads it from the keyword table (undying, mentor),
+   * is read for wants like a printed ability: its trigger, conditions, costs, and effects.
+   */
+  readKeywords: string[];
   /** Effect verbs that help what they act on: on "each" of your things they want more of them (a lord). */
   boostVerbs: string[];
   /** Effect verbs that harm the card's owner when they act on it or its things: an "unless" over one is a drawback. */
@@ -152,6 +161,7 @@ export interface WantsGrammar {
   costs: CompiledWantTemplate[];
   tails: { re: RegExp; qualifier: string }[];
   keywords: (WantKeyword & { fixed?: EffectObject })[];
+  readKeywords: Set<string>;
   boostVerbs: Set<string>;
   harmVerbs: Set<string>;
   ownEvents: Set<string>;
@@ -371,7 +381,12 @@ export function checkWants(data: unknown): string[] {
       problems.push(`${at}: "${String(k.qualifier)}" is not a qualifier in "qualifiers"`);
     if (!k.cost && k.event === undefined && k.state === undefined)
       problems.push(`${at}: give "event", "state", or "cost": true`);
+    if (k.named !== undefined && (k.named !== true || k.object !== undefined || k.read))
+      problems.push(`${at}: "named" is true, without "object" or "read"`);
   }
+  if (!isStrings(cfg.readKeywords)) problems.push('wants.readKeywords: must be a list of keywords');
+  for (const k of cfg.readKeywords ?? [])
+    if (k !== k.toLowerCase()) problems.push(`wants.readKeywords: "${k}" must be lower case`);
   if (!Array.isArray(cfg.makers)) problems.push('wants.makers: must be a list');
   for (const [i, m] of (cfg.makers ?? []).entries()) {
     const at = `wants.makers[${i}]`;
@@ -388,7 +403,7 @@ export function checkWants(data: unknown): string[] {
       problems.push(`${at}: fit must be object, token, or counter`);
     if (!m.verbs && !m.card && !m.labels && !m.cardKeywords)
       problems.push(`${at}: give "verbs", "card", "cardKeywords", or "labels"`);
-    for (const k of ['to', 'select', 'cardKeywords', 'keywords', 'labels'] as const)
+    for (const k of ['to', 'select', 'details', 'cardKeywords', 'keywords', 'labels'] as const)
       if (m[k] !== undefined && !isStrings(m[k]))
         problems.push(`${at}: ${k} must be a list of strings`);
   }
@@ -430,6 +445,7 @@ export function compileWants(g: Grammar): WantsGrammar {
     costs: list('costs'),
     tails: cfg.tails.map((t) => ({ re: new RegExp(` (?:${t.re})$`, 'i'), qualifier: t.qualifier })),
     keywords,
+    readKeywords: new Set(cfg.readKeywords),
     boostVerbs: new Set(cfg.boostVerbs),
     harmVerbs: new Set(cfg.harmVerbs),
     ownEvents: new Set(cfg.ownEvents),

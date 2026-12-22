@@ -6088,7 +6088,7 @@
     }
   ],
   "wants": {
-    "version": "1",
+    "version": "2",
     "events": {
       "enters": "A permanent enters the battlefield (landfall is a land entering).",
       "leaves": "A permanent leaves the battlefield.",
@@ -6197,7 +6197,8 @@
       "tapped": "Enters tapped.",
       "during-combat": "Only during combat or one of its steps.",
       "opponent-source": "Caused by a spell or ability an opponent controls.",
-      "stickered": "A permanent with a sticker on it."
+      "stickered": "A permanent with a sticker on it.",
+      "shares-type": "It shares a creature type with the card."
     },
     "sides": {
       "you": [
@@ -7016,6 +7017,33 @@
         "note": "What the ability's own mill or reveal turned up: the deck's make-up."
       },
       {
+        "re": "you sacrificed {object} this way",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "(?:you )?discard(?:ed)? {object} this way",
+        "state": "hand",
+        "who": "you",
+        "zone": "hand"
+      },
+      {
+        "re": "{object} (?:is|was|were) discarded this way",
+        "state": "hand",
+        "who": "you",
+        "zone": "hand"
+      },
+      {
+        "re": "{object} (?:is|was|were) (?:exiled|put into your hand) this way",
+        "state": "revealed",
+        "note": "What the ability itself turned up: the deck's make-up where it looks at your library."
+      },
+      {
+        "re": "you (?:exiled|exile|revealed|reveal|put) {object}(?: into your hand)? this way",
+        "state": "revealed"
+      },
+      {
         "re": ".+ this way(?: this turn)?",
         "none": true,
         "note": "Refers back to the ability's own result."
@@ -7039,9 +7067,45 @@
         "state": "revealed"
       },
       {
-        "re": "(?:it|that creature|that card|the card|that permanent|that spell|the exiled card|the revealed card|the chosen creature|target creature|that land|this creature|the creature|it was) (?:is|was|isn't|wasn't|'s|has|had|shares|doesn't have|had) .+|it's (?:an? |not an? )?.+|it has .+|it doesn't have .+|it shares .+|they share .+|they're .+|it targets .+|that spell targets .+|its mana value is .+|its power is .+|that card's mana value is .+|(?:its|that spell's|that creature's|that permanent's|that card's|enchanted creature's|his|her) (?:mana value|power|toughness) (?:is|was) .+|the (?:sacrificed|exiled|discarded|revealed|milled|chosen|destroyed) (?:creature|card|permanent|artifact|land) (?:was|is) .+|\\w+ or more damage was dealt to it this turn|(?:a creature|\\w+ or more creatures) (?:is|are) attacking(?: you)?|it hasn't dealt damage yet|a card exiled with ~ has .+",
+        "re": "(?:that creature|that land|that permanent|that card|the sacrificed creature|the sacrificed permanent|the chosen creature|the creature|it) (?:is|was) (?:a|an) {object}",
+        "state": "revealed",
+        "note": "A kind of what the ability refers back to (the reader finds what that is)."
+      },
+      {
+        "re": "it shares a creature type with ~",
+        "state": "revealed",
+        "object": "a creature card",
+        "qualifier": "shares-type"
+      },
+      {
+        "re": "it (?:has|had) (?:a|an|one or more) {counter} counters? on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it (?:has|had) {n} or more {counter} counters on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it (?:has|had) (?:counters|a counter|one or more counters) on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it (?:has|had) {n} or more counters on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it targets .+|that spell targets .+|(?:its|that spell's|that creature's|that permanent's|that card's|enchanted creature's|his|her) (?:mana value|power|toughness) (?:is|was) .+|(?:it|that card|that creature|that spell|that permanent) has mana value .+|(?:it|that card|that creature|that permanent|that spell) (?:has|had) the same (?:name|mana value|power|toughness|color) as .+|(?:it|that card) has the chosen name|(?:it|that card|that permanent|that creature|that spell) shares (?:a|at least one) (?:card type|color) with .+|they share .+|it's the first .+|it doesn't have .+|it isn't a mana ability|it's not a token|it isn't a token|it's a token|that creature is a token|\\w+ or more damage was dealt to it this turn|(?:a creature|\\w+ or more creatures) (?:is|are) attacking(?: you)?|it hasn't dealt damage yet|a card exiled with ~ has .+",
         "none": true,
-        "note": "A fact about the object the ability acts on, not about the deck. Revealed cards are read before this."
+        "note": "A number or ability of what the ability refers back to, a comparison, or timing."
+      },
+      {
+        "re": "(?:it|that creature|that card|the card|that permanent|that spell|the exiled card|the revealed card|the chosen creature|target creature|that land|this creature|the creature|the sacrificed creature|the sacrificed permanent|it was) (?:is|was|isn't|wasn't|'s|has|had|shares) .+|it's .+|it has .+|it shares .+|they're .+",
+        "state": "revealed",
+        "note": "Another fact about what the ability refers back to: the reader gives nothing or leaves it unread."
       },
       {
         "re": "you control {object}",
@@ -7618,26 +7682,6 @@
         "threshold": 0
       },
       {
-        "re": "it (?:has|had) (?:a|an|one or more) {counter} counters? on it",
-        "state": "counters",
-        "object": "a permanent you control"
-      },
-      {
-        "re": "it (?:has|had) {n} or more {counter} counters on it",
-        "state": "counters",
-        "object": "a permanent you control"
-      },
-      {
-        "re": "it (?:has|had) (?:counters|a counter|one or more counters) on it",
-        "state": "counters",
-        "object": "a permanent you control"
-      },
-      {
-        "re": "it (?:has|had) {n} or more counters on it",
-        "state": "counters",
-        "object": "a permanent you control"
-      },
-      {
         "re": "~ is (?:equipped|equipped by an Equipment)",
         "state": "attached",
         "object": "an Equipment you control"
@@ -7923,6 +7967,14 @@
         "re": "remove {n} {counter} counters from among {object}",
         "state": "counters",
         "who": "you"
+      },
+      {
+        "re": "return an unblocked attacker you control to (?:its owner's |your )?hand",
+        "state": "control",
+        "object": "an unblocked attacking creature you control",
+        "who": "you",
+        "whose": "yours",
+        "note": "Ninjutsu"
       },
       {
         "re": "return {object} to (?:its|their) owners?'s? hands?",
@@ -8232,13 +8284,109 @@
         "object": "a card",
         "who": "you",
         "strength": "bonus"
+      },
+      {
+        "keyword": "cascade",
+        "from": "effect",
+        "state": "library",
+        "object": "a nonland card in your library",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "battle cry",
+        "from": "effect",
+        "state": "control",
+        "object": "other attacking creatures you control",
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "partner with",
+        "from": "effect",
+        "state": "library",
+        "named": true,
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "artifact offering",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "an artifact you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "fox offering",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a Fox you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "goblin offering",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a Goblin you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "moonfolk offering",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a Moonfolk you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "rat offering",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a Rat you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "snake offering",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a Snake you control",
+        "who": "you",
+        "strength": "bonus"
       }
+    ],
+    "readKeywords": [
+      "undying",
+      "persist",
+      "mentor",
+      "renown",
+      "soulshift",
+      "modular",
+      "backup",
+      "bushido",
+      "unearth",
+      "encore",
+      "station",
+      "bloodthirst",
+      "firebending",
+      "ninjutsu",
+      "flanking",
+      "myriad",
+      "rebound",
+      "replicate",
+      "level up",
+      "vanishing",
+      "offspring"
     ],
     "boostVerbs": [
       "pump",
       "grant-keyword",
       "grant-ability",
       "put-counters",
+      "move-counters",
       "protect",
       "regenerate",
       "untap"
@@ -8283,6 +8431,12 @@
       "activate"
     ],
     "makers": [
+      {
+        "wants": ["attack"],
+        "verbs": ["restrict"],
+        "details": ["must-attack"],
+        "fit": "object"
+      },
       {
         "wants": ["draw"],
         "verbs": ["draw"],
