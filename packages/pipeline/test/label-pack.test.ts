@@ -1,6 +1,6 @@
 // The labeller's reading in the pack: `npm run data:build` and `npm run
 // labels:apply` go through one function, so the same cards give the same bytes.
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,14 +9,18 @@ import { afterAll, describe, expect, it } from 'vitest';
 import {
   CardIndex,
   cardLabelEntries,
+  cardLabelsOf,
+  cardReadWhole,
+  cardWantsOf,
   parsePack,
   READING_FORM,
   type CardRecord,
   type DataPack,
 } from '@bulk-brew/core';
 import { LABEL_CARD } from '../../core/test/label-cards.ts';
+import { expectedLabel, expectedWant } from '../../core/test/reading-expected.ts';
 import { buildPack } from '../src/build.ts';
-import { labelPack, loadPackReader } from '../src/label-pack.ts';
+import { cardReading, labelPack, loadPackReader } from '../src/label-pack.ts';
 import { labelPackText } from '../src/labels-apply.ts';
 import type { ScryfallCard } from '../src/scryfall.ts';
 
@@ -165,5 +169,38 @@ describe('the pack build labels every card', () => {
     writeFileSync(path.join(config, 'labels.json'), JSON.stringify(labels));
     expect(() => loadPackReader(config)).toThrow(/labels\.json: .*"no-such-verb" is not a verb/);
     await expect(build(config)).rejects.toThrow(/the pack is not labelled/);
+  });
+});
+
+// The local pack (npm run data:pull or labels:apply), when its reading is in
+// this form and read with the labeller config as it stands.
+const PACK_PATH = path.join(ROOT, 'data', 'packs', 'cards.json');
+const LOCAL = existsSync(PACK_PATH) ? parsePack(readFileSync(PACK_PATH, 'utf8')) : undefined;
+const VERSIONS = loadPackReader(CONFIG).versions;
+const CURRENT =
+  LOCAL?.reading?.form === READING_FORM &&
+  LOCAL.reading.grammar === VERSIONS.grammar &&
+  LOCAL.reading.labels === VERSIONS.labels &&
+  LOCAL.reading.wants === VERSIONS.wants;
+
+describe.skipIf(!CURRENT)('the local pack', () => {
+  it('gives back every field the form carries of the reading, on every 20th card', () => {
+    const pack = LOCAL!;
+    expect(new CardIndex(pack).read).toBe(true);
+    const reader = loadPackReader(CONFIG);
+    let n = 0;
+    for (let i = 0; i < pack.cards.length; i += 20) {
+      const card = pack.cards[i]!;
+      const r = cardReading(card, reader);
+      const read = r.wants.filter((w) => w.unread === undefined);
+      expect(cardLabelsOf(card), card.name).toEqual(r.labels.map(expectedLabel));
+      expect(cardWantsOf(card), card.name).toEqual(read.map(expectedWant));
+      expect(cardReadWhole(card), card.name).toEqual({
+        effects: r.effectsRead,
+        wants: read.length === r.wants.length,
+      });
+      n++;
+    }
+    expect(n).toBeGreaterThan(1000);
   });
 });
