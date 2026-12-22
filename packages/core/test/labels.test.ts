@@ -1069,6 +1069,8 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
   it('a lockdown or a restriction for a turn keeps what it stops in its kind', () => {
     expectLabel('Pacifism', { label: 'lockdown', kind: 'attack-block' });
     expectLabel('Arrest', { label: 'lockdown', kind: 'attack-block' });
+    // "... and its activated abilities can't be activated": "its" is the enchanted creature.
+    expectLabel('Arrest', { label: 'lockdown', kind: 'activate', side: 'opponents' });
     expectLabel('Forced Worship', { label: 'lockdown', kind: 'attack' });
     expectLabel('Demotion', { label: 'lockdown', kind: 'block' });
     expectLabel('Stupefying Touch', { label: 'lockdown', kind: 'activate' });

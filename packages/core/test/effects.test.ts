@@ -1379,8 +1379,10 @@ describe('labeller grammar', () => {
     broken.templates.push({ verb: 'no-such-verb', re: 'frobnicate {object}' });
     broken.templates.push({ verb: 'draw', re: 'draw {amount}|draws {amount} cards' });
     broken.templates.push({ verb: 'draw', re: '{object}{amount}' });
+    broken.templates.push({ verb: 'tap', re: 'tap {object}', object: 'it' });
     const problems = checkLabeller(broken, NEEDS);
     expect(problems.some((p) => p.includes('no-such-verb'))).toBe(true);
+    expect(problems.some((p) => p.includes('"object" is a phrase'))).toBe(true);
     expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
     expect(problems.some((p) => p.includes('need words between'))).toBe(true);
     expect(checkLabeller({ version: 1 })).not.toEqual([]);

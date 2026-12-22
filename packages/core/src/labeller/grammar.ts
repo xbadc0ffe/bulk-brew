@@ -95,6 +95,12 @@ export interface EffectTemplate {
    * gives one the {object2} capture as its object ("sacrifice a land or discard a card").
    */
   also?: { verb: string; set?: TemplateSet; object?: 'object2' }[];
+  /**
+   * The object of words that name it only by a possessive they hold ("its activated abilities
+   * can't be activated"): a phrase the object reader reads ("it"), for a template with no
+   * {object}.
+   */
+  object?: string;
   note?: string;
 }
 
@@ -642,8 +648,10 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       return;
     }
     for (const k of Object.keys(t))
-      if (!['verb', 're', 'subject', 'set', 'continuation', 'also', 'note'].includes(k))
+      if (!['verb', 're', 'subject', 'set', 'continuation', 'also', 'object', 'note'].includes(k))
         problems.push(`${at}: unknown key "${k}"`);
+    if (t.object !== undefined && (typeof t.object !== 'string' || /\{object\}/.test(t.re)))
+      problems.push(`${at}: "object" is a phrase, for a template with no {object}`);
     if (!verbs.has(t.verb)) problems.push(`${at}: "${t.verb}" is not a verb in "verbs"`);
     for (const a of t.also ?? []) {
       if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);

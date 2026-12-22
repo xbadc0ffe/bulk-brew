@@ -1041,6 +1041,8 @@ function build(
     objects = [inh.object];
   } else if (t.subject === 'source' && inh?.source) base.source = inh.source;
   if (v.may) base.optional = true;
+  // "Its activated abilities can't be activated": the possessive names the object.
+  if (t.object && !objects) objects = parseObjects(t.object, c.g);
   for (const cap of caps) {
     const val = cap.value;
     switch (cap.ph) {

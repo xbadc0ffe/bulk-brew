@@ -3773,6 +3773,7 @@
     {
       "verb": "restrict",
       "re": "its activated abilities can't be activated",
+      "object": "it",
       "set": {
         "detail": "activate"
       }
