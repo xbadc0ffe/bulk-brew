@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "roles": [
     {
       "id": "removal",
@@ -76,6 +76,18 @@
           "anyLabels": ["fight"],
           "sides": ["opponents"],
           "objects": ["creature", "any", "self"],
+          "notKinds": ["bite"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
+        },
+        {
+          "anyLabels": ["fight"],
+          "sides": ["opponents"],
+          "objects": ["creature", "any", "self"],
+          "kinds": ["bite"],
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
           "notSameCard": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
@@ -377,7 +389,7 @@
       "labels": [
         {
           "anyLabels": ["ramp"],
-          "kinds": ["mana", "land"],
+          "kinds": ["mana", "land", "untap"],
           "sides": ["yours"],
           "notLimits": [
             "^spend-only: (?!Spend this mana only to cast (a creature spell|creature spells)$)"

@@ -238,7 +238,7 @@ const PLURAL_NOUN =
 
 const isCardish = (o: EffectObject) => o.kind === 'card' || o.kind.startsWith('card-in-');
 
-function plural(o: EffectObject): boolean {
+export function plural(o: EffectObject): boolean {
   const c = o.count;
   if (c)
     return (

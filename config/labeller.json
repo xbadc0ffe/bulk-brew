@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -815,7 +815,12 @@
         "whose": "opponent"
       },
       {
-        "re": "target player controls|that player controls|they control|its controller controls|each player controls|a player controls",
+        "re": "target player controls",
+        "whose": "any",
+        "limit": "target-player"
+      },
+      {
+        "re": "that player controls|they control|its controller controls|each player controls|a player controls",
         "whose": "any"
       },
       {
@@ -948,6 +953,14 @@
         "limit": "power>self"
       },
       {
+        "re": "with toughness less than ~'s power",
+        "limit": "toughness<self-power"
+      },
+      {
+        "re": "with toughness less than ~'s toughness",
+        "limit": "toughness<self"
+      },
+      {
         "re": "with {kw}",
         "limit": "keyword:{kw}"
       },
@@ -1042,6 +1055,10 @@
       {
         "re": "with the chosen name|with that name",
         "limit": "same-name"
+      },
+      {
+        "re": "other than ~ and the chosen (?:creature|permanent)s?",
+        "limit": "another"
       },
       {
         "re": "other than ~",
@@ -1199,6 +1216,10 @@
       {
         "re": "that targets? (?:~|it)",
         "limit": "targets-self"
+      },
+      {
+        "re": "from an? {text} source",
+        "limit": "source:{text}"
       },
       {
         "re": "with total mana value {n} or less",
@@ -1655,7 +1676,7 @@
     },
     {
       "re": "activate only once",
-      "note": "activation-limit"
+      "note": "once"
     },
     {
       "re": "activate only during your turn",
@@ -1668,6 +1689,10 @@
     {
       "re": "activate only as a sorcery and only once each turn",
       "note": "sorcery-speed"
+    },
+    {
+      "re": "activate only if {condition} and only once",
+      "note": "once"
     },
     {
       "re": "activate only if {condition}",
@@ -1691,7 +1716,7 @@
     },
     {
       "re": "this ability triggers only once",
-      "note": "trigger-limit"
+      "note": "once"
     },
     {
       "re": "do this only once each turn",
@@ -1924,6 +1949,10 @@
     },
     {
       "re": "{object} would be dealt (?:combat |noncombat )?damage",
+      "event": "damage"
+    },
+    {
+      "re": "{text} would cause {source} to deal (?:combat |noncombat )?damage to {object}",
       "event": "damage"
     },
     {
@@ -2264,6 +2293,12 @@
     {
       "verb": "create-token",
       "subject": "player",
+      "re": "puts? {token} onto the battlefield",
+      "note": "Older wording of create."
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
       "re": "investigates?",
       "set": {
         "token": {
@@ -2313,7 +2348,13 @@
       "re": "populates?",
       "set": {
         "detail": "populate",
-        "amount": 1
+        "amount": 1,
+        "token": {
+          "count": { "value": 1 },
+          "types": ["creature"],
+          "subtypes": [],
+          "text": "a copy of a creature token you control"
+        }
       }
     },
     {
@@ -2449,7 +2490,7 @@
     {
       "verb": "put-into-hand",
       "subject": "player",
-      "re": "puts? {object} into (?:your|their|his or her|its owner's|their owner's) hands?",
+      "re": "puts? {object} into (?:your|their|his or her|its owner's|their owner's|their owners') hands?",
       "set": {
         "to": "hand"
       }
@@ -3324,6 +3365,11 @@
     },
     {
       "verb": "double",
+      "re": "double the number of \\+1/\\+1 counters on {object}",
+      "set": { "counter": "+1/+1" }
+    },
+    {
+      "verb": "double",
       "re": "double the number of {text} counters on {object}"
     },
     {
@@ -4180,6 +4226,13 @@
       "re": "enters? tapped"
     },
     {
+      "verb": "gain-control",
+      "subject": "object",
+      "re": "enters? under the control of an opponent of your choice",
+      "set": { "who": "opponent", "detail": "enters" },
+      "note": "Xantcha, Sleeper Agent: the chosen opponent controls it from the start."
+    },
+    {
       "verb": "play-from-zone",
       "subject": "player",
       "re": "(?:may )?(?:play lands and cast spells|play lands|cast spells|play those cards|play them|cast them|play that card|cast that card|look at and play those cards) from the top of (?:your|their) library",
@@ -4278,7 +4331,8 @@
       "subject": "player",
       "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
       "set": {
-        "to": "library"
+        "to": "library",
+        "detail": "top-or-bottom"
       }
     },
     {
@@ -4457,7 +4511,23 @@
       "set": {
         "counter": "+1/+1",
         "detail": "endure"
-      }
+      },
+      "also": [
+        {
+          "verb": "create-token",
+          "set": {
+            "detail": "endure",
+            "token": {
+              "count": { "value": 1 },
+              "colors": ["W"],
+              "types": ["creature"],
+              "subtypes": ["Spirit"],
+              "text": "a white Spirit creature token"
+            }
+          }
+        }
+      ],
+      "note": "Counters or a Spirit token as big, by the player's choice."
     },
     {
       "verb": "put-counters",
@@ -4476,6 +4546,14 @@
       "set": {
         "detail": "escape"
       }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "object",
+      "re": "enters? with your choice of {counter} on (?:it|them) or {keywords}",
+      "set": { "detail": "as-enters" },
+      "also": [{ "verb": "grant-keyword" }],
+      "note": "Riot: one or the other."
     },
     {
       "verb": "put-counters",
@@ -4549,8 +4627,24 @@
           "set": {
             "amount": 1
           }
+        },
+        {
+          "verb": "create-token",
+          "set": {
+            "detail": "recruit",
+            "token": {
+              "count": { "value": 1 },
+              "power": "1",
+              "toughness": "1",
+              "colors": ["W"],
+              "types": ["creature"],
+              "subtypes": ["Human", "Soldier"],
+              "text": "a 1/1 white Human Soldier creature token"
+            }
+          }
         }
-      ]
+      ],
+      "note": "The token comes when the discarded card is not a land."
     },
     {
       "verb": "exile",
@@ -5588,6 +5682,12 @@
       "source": "Ayesha Tanaka"
     },
     {
+      "keyword": "phasing",
+      "param": "none",
+      "has": true,
+      "source": "Breezekeeper"
+    },
+    {
       "keyword": "split second",
       "param": "none",
       "has": true,
@@ -5827,6 +5927,15 @@
         "When the last time counter is removed from ~, sacrifice ~."
       ],
       "source": "Aven Riftwatcher"
+    },
+    {
+      "keyword": "fading",
+      "param": "number",
+      "text": [
+        "~ enters with {param} fade counters on it.",
+        "At the beginning of your upkeep, remove a fade counter from ~. If you can't, sacrifice ~."
+      ],
+      "source": "Blastoderm"
     },
     {
       "keyword": "partner with",
@@ -6124,6 +6233,118 @@
       "source": "Amoeboid Changeling"
     },
     {
+      "keyword": "fabricate",
+      "param": "number",
+      "text": "When ~ enters, put {param} +1/+1 counters on it or create {param} 1/1 colorless Servo artifact creature tokens.",
+      "source": "Angel of Invention"
+    },
+    {
+      "keyword": "squad",
+      "param": "cost",
+      "text": "When ~ enters, create a token that's a copy of ~ for each time you paid its squad cost.",
+      "source": "Arco-Flagellant"
+    },
+    {
+      "keyword": "mobilize",
+      "param": "number",
+      "text": "Whenever ~ attacks, create {param} tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.",
+      "source": "Bone-Cairn Butcher"
+    },
+    {
+      "keyword": "living weapon",
+      "param": "none",
+      "text": "When ~ enters, create a 0/0 black Phyrexian Germ creature token, then attach ~ to it.",
+      "source": "Batterbone"
+    },
+    {
+      "keyword": "for mirrodin!",
+      "param": "none",
+      "text": "When ~ enters, create a 2/2 red Rebel creature token, then attach ~ to it.",
+      "source": "Barbed Batterfist"
+    },
+    {
+      "keyword": "afterlife",
+      "param": "number",
+      "text": "When ~ dies, create {param} 1/1 white and black Spirit creature tokens with flying.",
+      "source": "Debtors' Transport"
+    },
+    {
+      "keyword": "outlast",
+      "param": "cost",
+      "text": "{param}, {T}: Put a +1/+1 counter on ~. Activate only as a sorcery.",
+      "source": "Ainok Bond-Kin"
+    },
+    {
+      "keyword": "training",
+      "param": "none",
+      "text": "Whenever ~ attacks with another creature with greater power, put a +1/+1 counter on ~.",
+      "source": "Apprentice Sharpshooter"
+    },
+    {
+      "keyword": "dethrone",
+      "param": "none",
+      "text": "Whenever ~ attacks the player with the most life or tied for most life, put a +1/+1 counter on ~.",
+      "source": "Enraged Revolutionary"
+    },
+    {
+      "keyword": "graft",
+      "param": "number",
+      "text": [
+        "~ enters with {param} +1/+1 counters on it.",
+        "Whenever another creature enters, you may move a +1/+1 counter from ~ onto that creature."
+      ],
+      "source": "Aquastrand Spider"
+    },
+    {
+      "keyword": "riot",
+      "param": "none",
+      "text": "~ enters with your choice of a +1/+1 counter on it or haste.",
+      "source": "Burning-Tree Vandal"
+    },
+    {
+      "keyword": "increment",
+      "param": "none",
+      "text": "Whenever you cast a spell, if the amount of mana you spent is greater than ~'s power or toughness, put a +1/+1 counter on ~.",
+      "source": "Ambitious Augmenter"
+    },
+    {
+      "keyword": "sunburst",
+      "param": "none",
+      "text": "~ enters with a +1/+1 counter on it for each color of mana spent to cast it.",
+      "noncreature": "~ enters with a charge counter on it for each color of mana spent to cast it.",
+      "source": "Etched Oracle"
+    },
+    {
+      "keyword": "transfigure",
+      "param": "cost",
+      "text": "{param}, Sacrifice ~: Search your library for a creature card with the same mana value as ~, put that card onto the battlefield, then shuffle. Activate only as a sorcery.",
+      "source": "Fleshwrither"
+    },
+    {
+      "keyword": "wizardcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Wizard card, reveal it, put it into your hand, then shuffle.",
+      "source": "Step Through"
+    },
+    {
+      "keyword": "slivercycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Sliver card, reveal it, put it into your hand, then shuffle.",
+      "source": "Homing Sliver"
+    },
+    {
+      "keyword": "halflingcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Halfling card, reveal it, put it into your hand, then shuffle.",
+      "source": "Hobbit Hole"
+    },
+    {
+      "keyword": "artifact landcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for an artifact land card, reveal it, put it into your hand, then shuffle.",
+      "source": "Sojourner's Companion"
+    },
+    {
       "keyword": "partner",
       "param": "words",
       "none": "A deck rule for commanders.",
@@ -6197,6 +6418,31 @@
       "token": "Shard",
       "text": "{2}, Sacrifice this token: Scry 1, then draw a card.",
       "source": "Niko Aris"
+    },
+    {
+      "token": "Royal Role",
+      "text": "Enchanted creature gets +1/+1 and has ward {1}.",
+      "source": "Royal Treatment"
+    },
+    {
+      "token": "Young Hero Role",
+      "text": "Enchanted creature has \"Whenever this creature attacks, if its toughness is 3 or less, put a +1/+1 counter on it.\"",
+      "source": "Cut In"
+    },
+    {
+      "token": "Monster Role",
+      "text": "Enchanted creature gets +1/+1 and has trample.",
+      "source": "Become Brutes"
+    },
+    {
+      "token": "Sorcerer Role",
+      "text": "Enchanted creature gets +1/+1 and has \"Whenever this creature attacks, scry 1.\"",
+      "source": "Spellbook Vendor"
+    },
+    {
+      "token": "Virtuous Role",
+      "text": "Enchanted creature gets +1/+1 for each enchantment you control.",
+      "source": "Ellivere of the Wild Court"
     }
   ],
   "wants": {
@@ -8381,6 +8627,7 @@
       {
         "keyword": "crew",
         "from": "cost",
+        "madeByCard": true,
         "state": "control",
         "object": "a creature you control",
         "who": "you",
@@ -8389,6 +8636,7 @@
       {
         "keyword": "saddle",
         "from": "cost",
+        "madeByCard": true,
         "state": "control",
         "object": "a creature you control",
         "who": "you",
@@ -8444,6 +8692,7 @@
       {
         "keyword": "harmonize",
         "from": "cost",
+        "madeByCard": true,
         "state": "control",
         "object": "a creature you control",
         "who": "you",
@@ -8464,12 +8713,14 @@
       {
         "keyword": "flashback",
         "from": "cost",
+        "madeByCard": true,
         "cost": true,
         "strength": "bonus"
       },
       {
         "keyword": "escape",
         "from": "cost",
+        "madeByCard": true,
         "cost": true,
         "strength": "bonus"
       },
@@ -8494,6 +8745,7 @@
       {
         "keyword": "retrace",
         "from": "cost",
+        "madeByCard": true,
         "event": "discard",
         "object": "a land card",
         "who": "you",
@@ -8502,6 +8754,7 @@
       {
         "keyword": "jump-start",
         "from": "cost",
+        "madeByCard": true,
         "event": "discard",
         "object": "a card",
         "who": "you",
@@ -8632,6 +8885,21 @@
       "lose-game",
       "counter",
       "mill"
+    ],
+    "helpDetails": [
+      "be-blocked",
+      "be-countered",
+      "flash",
+      "blocked-only-by",
+      "must-be-blocked",
+      "lure",
+      "menace-like",
+      "block-extra",
+      "no-max-hand-size",
+      "any-mana",
+      "haste",
+      "be-sacrificed",
+      "enchanted"
     ],
     "ownEvents": [
       "enters",

@@ -186,6 +186,8 @@ export interface KeywordAbilityEntry {
    * `number-cost` the number, with `{cost}` the cost.
    */
   text?: string | string[];
+  /** The words for a card that is not a creature, where they differ (sunburst's charge counters). */
+  noncreature?: string | string[];
   /**
    * The shape `text` with no cost or trigger is read with: `spell` for words that happen as the
    * spell resolves (awaken), so they work once; a static ability when left out.
@@ -826,6 +828,18 @@ function checkKeywordAbilities(list: unknown, verbs: Record<string, string> | un
       texts.some((t) => typeof t === 'string' && t.includes('{cost}'))
     )
       problems.push(`${at}: "{cost}" needs the param number-cost`);
+    const other: unknown[] = Array.isArray(k.noncreature)
+      ? k.noncreature
+      : k.noncreature !== undefined
+        ? [k.noncreature]
+        : [];
+    if (
+      k.noncreature !== undefined &&
+      (k.text === undefined ||
+        !other.length ||
+        other.some((t) => typeof t !== 'string' || t.length < 8))
+    )
+      problems.push(`${at}: "noncreature" must be words beside a "text"`);
     if (k.shape !== undefined && (k.shape !== 'spell' || k.text === undefined))
       problems.push(`${at}: "shape" must be spell, beside a "text"`);
     if (k.has !== undefined && k.has !== true) problems.push(`${at}: "has" must be true`);
@@ -834,7 +848,9 @@ function checkKeywordAbilities(list: unknown, verbs: Record<string, string> | un
     if (typeof k.source !== 'string' || !k.source)
       problems.push(`${at}: "source" names a card whose reminder text says it`);
     for (const key of Object.keys(k))
-      if (!['keyword', 'param', 'text', 'shape', 'has', 'none', 'source'].includes(key))
+      if (
+        !['keyword', 'param', 'text', 'noncreature', 'shape', 'has', 'none', 'source'].includes(key)
+      )
         problems.push(`${at}: unknown field "${key}"`);
   }
   return problems;
@@ -846,14 +862,26 @@ function checkTokenAbilities(list: unknown): string[] {
   const seen = new Set<string>();
   for (const [i, t] of list.entries()) {
     const at = `tokenAbilities[${i}]`;
-    if (!isObject(t) || typeof t.token !== 'string' || !/^[A-Z][a-z]+$/.test(t.token)) {
+    if (
+      !isObject(t) ||
+      typeof t.token !== 'string' ||
+      !/^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/.test(t.token)
+    ) {
       problems.push(`${at}: "token" must be the token's name, capitalized`);
       continue;
     }
     if (seen.has(t.token)) problems.push(`${at}: "${t.token}" is listed twice`);
     seen.add(t.token);
-    if (typeof t.text !== 'string' || t.text.length < 8 || t.text.includes('"'))
-      problems.push(`${at}: "text" must be the ability's words, without quotes`);
+    // A quote inside is an ability the token grants ("Enchanted creature has \"...\""), so it pairs.
+    if (
+      typeof t.text !== 'string' ||
+      t.text.length < 8 ||
+      (t.text.match(/"/g) ?? []).length % 2 !== 0 ||
+      t.text.startsWith('"')
+    )
+      problems.push(
+        `${at}: "text" must be the ability's words, not in quotes, any quote inside paired`,
+      );
     if (typeof t.source !== 'string' || !t.source)
       problems.push(`${at}: "source" names a card whose reminder text says it`);
     for (const key of Object.keys(t))

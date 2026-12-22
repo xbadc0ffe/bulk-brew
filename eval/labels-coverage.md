@@ -1,6 +1,6 @@
 # Labeller coverage
 
-Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 6. The full unread work list is in `data/review/labels/unread.md` (not committed).
+Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 7. The full unread work list is in `data/review/labels/unread.md` (not committed).
 
 A sentence is read when every clause in it is accounted for by the grammar; otherwise it is left unread whole. A card is fully read when every effect sentence on it is read (keyword lines and costs are not sentences).
 
@@ -8,22 +8,22 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62237     | 55762 | 89.60% | 34239 | 29060      | 84.87% |
-| Without Un-sets                        | 58946     | 53950 | 91.52% | 32913 | 28650      | 87.05% |
-| Commons and uncommons, without Un-sets | 31671     | 30292 | 95.65% | 20744 | 19502      | 94.01% |
+| Whole pack                             | 62231     | 55808 | 89.68% | 34239 | 29103      | 85.00% |
+| Without Un-sets                        | 58940     | 53995 | 91.61% | 32913 | 28693      | 87.18% |
+| Commons and uncommons, without Un-sets | 31670     | 30310 | 95.71% | 20744 | 19516      | 94.08% |
 
-Keyword lines: 12783 keywords on 10204 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
+Keyword lines: 13023 keywords on 10327 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
 
 ## By ability shape
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 91.21%     | 92.69%          | 96.26%                |
-| activated      | 14604     | 92.97%     | 94.17%          | 96.97%                |
-| spell          | 12767     | 89.53%     | 91.01%          | 95.21%                |
-| static         | 10705     | 81.51%     | 85.54%          | 93.05%                |
-| mode           | 2405      | 91.10%     | 93.79%          | 96.22%                |
-| chapter        | 847       | 90.32%     | 90.90%          | 96.40%                |
+| triggered      | 20854     | 91.26%     | 92.75%          | 96.31%                |
+| activated      | 14604     | 93.08%     | 94.28%          | 97.06%                |
+| spell          | 12767     | 89.60%     | 91.09%          | 95.28%                |
+| static         | 10699     | 81.63%     | 85.67%          | 93.07%                |
+| mode           | 2405      | 91.14%     | 93.79%          | 96.22%                |
+| chapter        | 847       | 90.44%     | 91.02%          | 96.40%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
 | additionalCost | 0         | -          | -               | -                     |
 | keyword        | 0         | -          | -               | -                     |
@@ -34,72 +34,72 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
-| has-keyword           | 10036      | 5307                  |
-| pump                  | 4861       | 3440                  |
-| put-counters          | 4690       | 2383                  |
-| draw                  | 4252       | 2340                  |
-| create-token          | 4026       | 1704                  |
-| grant-keyword         | 3651       | 2250                  |
-| damage                | 3321       | 2037                  |
-| add-mana              | 3065       | 1667                  |
-| exile                 | 2544       | 983                   |
+| has-keyword           | 10048      | 5313                  |
+| pump                  | 4894       | 3455                  |
+| put-counters          | 4854       | 2486                  |
+| draw                  | 4260       | 2342                  |
+| create-token          | 4152       | 1771                  |
+| grant-keyword         | 3699       | 2277                  |
+| damage                | 3326       | 2039                  |
+| add-mana              | 3083       | 1673                  |
+| exile                 | 2575       | 985                   |
 | restrict              | 2136       | 1343                  |
-| gain-life             | 1989       | 1309                  |
-| destroy               | 1822       | 1154                  |
-| return-from-graveyard | 1604       | 862                   |
-| reveal                | 1322       | 720                   |
-| discard               | 1181       | 734                   |
-| shuffle               | 1172       | 633                   |
-| sacrifice             | 1146       | 530                   |
-| lose-life             | 1130       | 600                   |
-| choose                | 1032       | 394                   |
-| put-into-hand         | 1029       | 562                   |
-| search                | 1026       | 606                   |
-| become-type           | 952        | 473                   |
-| attach                | 866        | 544                   |
-| protect               | 853        | 421                   |
+| gain-life             | 1991       | 1311                  |
+| destroy               | 1825       | 1155                  |
+| return-from-graveyard | 1625       | 868                   |
+| reveal                | 1327       | 725                   |
+| sacrifice             | 1191       | 560                   |
+| discard               | 1188       | 738                   |
+| shuffle               | 1178       | 639                   |
+| lose-life             | 1133       | 600                   |
+| put-into-hand         | 1038       | 568                   |
+| choose                | 1033       | 394                   |
+| search                | 1032       | 612                   |
+| become-type           | 956        | 474                   |
+| attach                | 913        | 566                   |
+| protect               | 859        | 426                   |
+| play-from-zone        | 831        | 336                   |
 | enters-tapped         | 830        | 475                   |
-| put-onto-battlefield  | 818        | 220                   |
+| put-onto-battlefield  | 818        | 221                   |
 | bounce                | 805        | 543                   |
-| play-from-zone        | 805        | 333                   |
-| tap                   | 785        | 575                   |
-| untap                 | 758        | 438                   |
-| shrink                | 724        | 565                   |
+| tap                   | 786        | 576                   |
+| untap                 | 759        | 439                   |
+| shrink                | 727        | 569                   |
 | look                  | 628        | 317                   |
 | cost-change           | 617        | 330                   |
-| grant-ability         | 599        | 351                   |
+| grant-ability         | 610        | 359                   |
 | mill                  | 591        | 318                   |
-| pay                   | 587        | 270                   |
-| counter               | 524        | 368                   |
-| tuck                  | 500        | 283                   |
+| pay                   | 590        | 273                   |
+| counter               | 530        | 372                   |
+| tuck                  | 514        | 285                   |
 | arrange               | 486        | 248                   |
 | prevent-damage        | 485        | 319                   |
 | set-stats             | 481        | 196                   |
 | land-to-battlefield   | 480        | 283                   |
-| scry                  | 445        | 307                   |
+| scry                  | 450        | 310                   |
+| cast-free             | 397        | 89                    |
+| copy                  | 387        | 87                    |
 | freeze                | 385        | 267                   |
-| cast-free             | 382        | 87                    |
-| copy                  | 378        | 86                    |
-| gain-control          | 373        | 139                   |
+| gain-control          | 378        | 140                   |
 | transform             | 359        | 163                   |
-| force-sacrifice       | 341        | 161                   |
+| force-sacrifice       | 353        | 164                   |
 | regenerate            | 288        | 227                   |
 | surveil               | 250        | 170                   |
-| remove-counters       | 218        | 100                   |
+| remove-counters       | 238        | 112                   |
 | put-into-graveyard    | 211        | 102                   |
 | random                | 191        | 70                    |
+| lose-abilities        | 151        | 99                    |
 | change-rule           | 150        | 93                    |
-| lose-abilities        | 150        | 99                    |
 | fight                 | 149        | 78                    |
 | double                | 133        | 31                    |
 | alternative-cost      | 118        | 59                    |
 | proliferate           | 87         | 52                    |
+| move-counters         | 82         | 55                    |
 | prepare               | 76         | 43                    |
 | amass                 | 74         | 51                    |
 | goad                  | 73         | 18                    |
 | redirect              | 72         | 31                    |
 | emblem                | 71         | 0                     |
-| move-counters         | 68         | 43                    |
 | manifest              | 63         | 35                    |
 | monarch               | 62         | 14                    |
 | venture               | 61         | 38                    |
@@ -157,7 +157,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | As ~ enters, choose an artist.                                                                                                                                                           | 4     | 0                     | Circle of Protection: Art; Drawn Together; Ineffable Blessing                          |
 | If she is, a TYPE card can also be your commander.                                                                                                                                       | 4     | 0                     | Chandra, Pride of Avishkar; Huatli, Inventor's Inspiration; Nissa, Pride of Zendikar   |
 | If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost.                                                                                            | 4     | 0                     | Bolas's Citadel; Gwenom, Remorseless; Inside Information                               |
-| ~ enters under the control of an opponent of your choice.                                                                                                                                | 4     | 0                     | Abby, Merciless Soldier; Captive Audience; Pendant of Prosperity                       |
 | Choose target non-TYPE creature the active player has controlled continuously since the beginning of the turn.                                                                           | 3     | 3                     | Arcum's Whistle; Nettling Imp; Norritt                                                 |
 | Enchanted artifact is a creature with base power and toughness N/N in addition to its other types.                                                                                       | 3     | 3                     | Ensoul Artifact; Mightstone's Animation; Tezzeret's Touch                              |
 | If ~ was kicked, it deals N damage instead.                                                                                                                                              | 3     | 3                     | Burst Lightning; Roil Eruption; Shivan Fire                                            |
@@ -168,7 +167,8 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | Exile any number of target players' graveyards.                                                                                                                                          | 3     | 2                     | Stonespeaker Crystal; The Death of Gwen Stacy; Thraben Charm                           |
 | If you do, that land becomes a N/N TYPE creature with haste that's still a land.                                                                                                         | 3     | 2                     | Cyclone Sire; Noyan Dar, Roil Shaper; Wall of Resurgence                               |
 | If you would roll N or more dice, instead roll that many dice plus N and ignore the lowest roll.                                                                                         | 3     | 2                     | Barbarian Class; Pixie Guide; Wyll, Blade of Frontiers                                 |
+| You get {M}{M}{M} , then you may pay any amount of {M}.                                                                                                                                  | 3     | 2                     | Galvanic Discharge; Harnessed Lightning; Wheel of Potential                            |
 
 ## Speed and determinism
 
-Reading: 237 ms per 1,000 cards (8.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `7147fc0bb75e976f`.
+Reading: 247 ms per 1,000 cards (8.5 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `e4d00586fea1470c`.

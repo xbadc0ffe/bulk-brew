@@ -769,6 +769,9 @@ function finish(
       kind = cardTypes.length === 1 ? cardTypes[0]! : 'permanent';
     } else kind = ck;
     if (cardTypes.length && !(ck === 'token' && cardTypes.length === 1)) typeList = cardTypes;
+    // "Target spell or nonland permanent": a spell too, as "target spell or permanent" says.
+    if (ck === 'permanent' && types.includes('spell'))
+      typeList = ['spell', ...(cardTypes.length ? cardTypes : ['permanent'])];
   } else {
     const spells = types.every((x) => x === 'instant' || x === 'sorcery');
     const stack = types.every((x) => ['spell', 'ability', 'instant', 'sorcery'].includes(x));

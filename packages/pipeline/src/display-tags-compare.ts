@@ -90,6 +90,8 @@ const PURPOSES: Record<string, string> = {
     'The card makes creature tokens (once or again and again), keeps making other tokens such as Treasure, Clues, or Food turn after turn, or rewards having tokens. Amass counts (it makes an Army token). Does not count: one Treasure, Clue, or Food made once as a side effect, tokens made only for an opponent.',
   plusCounters:
     "The card puts +1/+1 counters on your creatures (itself included), spreads or proliferates them, or rewards creatures that have +1/+1 counters. Does not count: -1/-1 counters, other kinds of counters, counters on an opponent's creatures.",
+  minusCounters:
+    "The card puts -1/-1 counters on creatures (an opponent's or your own, also as a cost, by wither or infect damage, or on itself as with persist), or rewards creatures having -1/-1 counters or counters being put on them. Does not count: -N/-N until end of turn without counters, +1/+1 counters, other kinds of counters, proliferate alone.",
   lifegain:
     'The card gains you life (lifelink counts, on the card or given to your creatures) or rewards gaining it. Does not count: life an opponent gains, paying or losing life.',
   sacrifice:

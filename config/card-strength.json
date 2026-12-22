@@ -1,5 +1,5 @@
 {
-  "version": "4",
+  "version": "5",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -190,6 +190,33 @@
         {
           "allTags": ["removal-creature", "removal-exile"]
         }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["removal", "sweeper"],
+          "kinds": ["exile"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "notSameAbility": {
+            "anyLabels": ["removal", "sweeper"],
+            "kinds": ["burn", "shrink", "minus-counters"]
+          }
+        },
+        {
+          "anyLabels": ["edict"],
+          "kinds": ["exile"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent"],
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
+        }
       ]
     },
     {
@@ -198,6 +225,25 @@
       "match": [
         {
           "anyTags": ["removal-nonland", "removal-permanent"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["removal", "sweeper"],
+          "sides": ["opponents", "both"],
+          "objects": ["permanent"],
+          "notKinds": ["burn", "shrink", "minus-counters"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^not-type:(?!land$)",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^same-name$",
+            "^chosen-type$",
+            "^named:",
+            "^shares-type$"
+          ]
         }
       ]
     },
@@ -208,6 +254,123 @@
         {
           "allTags": ["removal-creature"],
           "anyTags": ["hate-attacker", "hate-blocker"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any", "planeswalker"],
+          "notNeeds": ["combat"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "notSameCard": {
+            "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
+            "sides": ["opponents", "both"],
+            "objects": ["creature", "permanent", "any", "planeswalker"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
+            "notKinds": ["weaken", "prevent"]
+          },
+          "notKinds": ["burn", "shrink", "minus-counters"]
+        },
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any", "planeswalker"],
+          "notNeeds": ["combat"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "notSameCard": {
+            "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
+            "sides": ["opponents", "both"],
+            "objects": ["creature", "permanent", "any", "planeswalker"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
+            "notKinds": ["weaken", "prevent"]
+          },
+          "kinds": ["burn", "shrink", "minus-counters"],
+          "minAmount": 2
+        },
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any", "planeswalker"],
+          "notNeeds": ["combat"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "notSameCard": {
+            "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
+            "sides": ["opponents", "both"],
+            "objects": ["creature", "permanent", "any", "planeswalker"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
+            "notKinds": ["weaken", "prevent"]
+          },
+          "kinds": ["burn", "shrink", "minus-counters"],
+          "repeatable": true,
+          "speeds": ["instant", "sorcery"]
+        },
+        {
+          "anyLabels": ["edict"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "condition": false,
+          "notSameCard": {
+            "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
+            "sides": ["opponents", "both"],
+            "objects": ["creature", "permanent", "any", "planeswalker"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
+            "notKinds": ["weaken", "prevent"]
+          }
+        },
+        {
+          "anyLabels": ["sweeper"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "notSameCard": {
+            "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
+            "sides": ["opponents", "both"],
+            "objects": ["creature", "permanent", "any", "planeswalker"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
+            "notKinds": ["weaken", "prevent"]
+          }
+        },
+        {
+          "anyLabels": ["fight"],
+          "sides": ["opponents"],
+          "objects": ["creature", "any", "self"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
+          "notSameCard": {
+            "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
+            "sides": ["opponents", "both"],
+            "objects": ["creature", "permanent", "any", "planeswalker"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
+            "notKinds": ["weaken", "prevent"]
+          }
         }
       ]
     },
@@ -385,7 +548,7 @@
       "labels": [
         {
           "anyLabels": ["ramp"],
-          "kinds": ["mana", "land"],
+          "kinds": ["mana", "land", "untap"],
           "sides": ["yours"]
         },
         {
@@ -402,6 +565,34 @@
         {
           "anyTags": ["anthem", "keyword-anthem"],
           "excludeTypes": ["instant", "sorcery"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["pump", "evasion-grant", "protection"],
+          "sides": ["yours"],
+          "scopes": ["all"],
+          "durations": ["while"],
+          "excludeTypes": ["instant", "sorcery"],
+          "notLimits": ["^commander$"]
+        },
+        {
+          "anyLabels": ["lifegain"],
+          "kinds": ["lifelink"],
+          "sides": ["yours"],
+          "scopes": ["all"],
+          "durations": ["while"],
+          "excludeTypes": ["instant", "sorcery"],
+          "notLimits": ["^commander$"]
+        },
+        {
+          "anyLabels": ["pump", "evasion-grant", "protection"],
+          "sides": ["both"],
+          "scopes": ["all"],
+          "durations": ["while"],
+          "limits": ["^(subtype|color):", "^chosen-type$"],
+          "excludeTypes": ["instant", "sorcery"],
+          "notLimits": ["^commander$"]
         }
       ]
     },
@@ -443,6 +634,20 @@
         {
           "anyTags": ["protects-creature"]
         }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["protection"],
+          "sides": ["yours"],
+          "objects": ["creature", "permanent", "any"]
+        },
+        {
+          "anyLabels": ["protection"],
+          "sides": ["both"],
+          "scopes": ["all"],
+          "objects": ["creature", "permanent"],
+          "limits": ["^subtype:"]
+        }
       ]
     },
     {
@@ -451,6 +656,12 @@
       "match": [
         {
           "anyTags": ["drawback"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["drawback"],
+          "sides": ["yours"]
         }
       ]
     },

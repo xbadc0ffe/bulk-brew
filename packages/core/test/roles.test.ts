@@ -331,11 +331,17 @@ describe('strength effects on the labeller reading', () => {
   const ON_LABELS = [
     'removal',
     'sweeper',
+    'exile removal',
+    'removal that hits any nonland permanent',
+    'removal only for attackers or blockers',
     'artifact or enchantment removal',
     'card draw',
     'cantrip or looting',
     'mana source',
+    'anthem',
     'recursion',
+    'protection',
+    'drawback',
     'aura or equipment that only adds stats or keywords',
   ];
   const onLabels = (card: CardRecord) =>
@@ -360,6 +366,14 @@ describe('strength effects on the labeller reading', () => {
       'Dark Ritual': [],
       Gravedigger: ['recursion'],
       'Animate Dead': ['recursion'],
+      // The removal quality modifiers read the removal label's own kind, objects, and limits.
+      'Path to Exile': ['removal', 'exile removal'],
+      Vindicate: ['removal', 'removal that hits any nonland permanent'],
+      'Divine Verdict': ['removal', 'removal only for attackers or blockers'],
+      'Glorious Anthem': ['anthem'],
+      'Gods Willing': ['protection'],
+      // "At the beginning of the next end step, destroy that creature": a drawback on your own creature.
+      'Stone Giant': ['drawback'],
     };
     expect(effects.filter((e) => e.labels).map((e) => e.label)).toEqual(ON_LABELS);
     for (const card of readCards(...Object.keys(want)))
@@ -405,5 +419,16 @@ describe('the data version', () => {
     expect(new CardIndex(pack(cards, true)).dataVersion).toBe('2026-12-21.s2.l4-1-1.f1');
     expect(new CardIndex(pack(cards, false)).dataVersion).toBe('2026-12-21.s2');
     expect(new CardIndex({ ...pack(cards, false), schema: 1 }).dataVersion).toBe('2026-12-21');
+  });
+});
+
+describe('the removal role on fights', () => {
+  it('takes a bite only at any creature, as a removal spell must hit', () => {
+    // "{T}: This creature deals damage equal to its power to target creature with flying."
+    const [archers, prey, contest] = readCards('Jagged-Scar Archers', 'Prey Upon', 'Grim Contest');
+    expect(cardHasRole(archers!, role('removal'))).toBe(false);
+    expect(cardHasRole(prey!, role('removal'))).toBe(true);
+    // Two creatures dealing damage to each other fight.
+    expect(cardHasRole(contest!, role('removal'))).toBe(true);
   });
 });

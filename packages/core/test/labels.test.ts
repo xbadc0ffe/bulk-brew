@@ -64,6 +64,7 @@ interface Want {
   optional?: boolean;
   granted?: boolean;
   partial?: boolean;
+  keyword?: string;
 }
 
 function fits(l: CardLabel, w: Want): string[] {
@@ -98,6 +99,7 @@ function fits(l: CardLabel, w: Want): string[] {
   eq('optional', !!l.optional, w.optional);
   eq('granted', !!l.granted, w.granted);
   eq('partial', !!l.partial, w.partial);
+  eq('keyword', l.keyword, w.keyword);
   return bad;
 }
 
@@ -613,7 +615,10 @@ describe('keyword lines', () => {
 
   it('modular puts counters on the card and moves them on death', () => {
     const l = labelsOf('Arcbound Bruiser').filter((x) => x.keyword === 'modular');
-    expect(l.map((x) => x.label)).toEqual(['counters']);
+    expect(l.map((x) => `${x.label}/${x.kind ?? ''}`).sort()).toEqual([
+      'counters/',
+      'counters/move',
+    ]);
   });
 
   it('myriad makes token copies', () => {
@@ -985,10 +990,10 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
 
   it('untapping a land you control each turn is ramp', () => {
     // "{T}: Untap target Forest."
-    expectLabel('Arbor Elf', { label: 'ramp', kind: 'mana', repeatable: true, side: 'yours' });
-    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Arbor Elf', { label: 'ramp', kind: 'untap', repeatable: true, side: 'yours' });
+    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'untap', repeatable: true });
     // "Draw three cards, then discard three cards. Untap up to three lands." Once: a ritual.
-    expectLabel('Frantic Search', { label: 'ritual', side: 'yours' });
+    expectLabel('Frantic Search', { label: 'ritual', kind: 'untap', side: 'yours' });
     expectNo('Frantic Search', 'ramp');
   });
 
@@ -1000,11 +1005,12 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Jump', { label: 'evasion-grant', kind: 'keyword', keywords: ['flying'] });
   });
 
-  it('counts cards per card where a keyword gives an ability a second time', () => {
-    // "Draw a card." with flashback: two cards from one.
-    expectLabel('Think Twice', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
-    // An enters draw with unearth: it enters twice.
-    expectLabel('Scrapwork Rager', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
+  it('counts cards per card where a keyword gives an ability a second time, judged per cast', () => {
+    // "Draw a card." with flashback: two cards from one, but each cast is a cantrip.
+    expectLabel('Think Twice', { label: 'card-flow', kind: 'draw', cards: [2, 0] });
+    expectNo('Think Twice', 'card-advantage');
+    // An enters draw with unearth: it enters twice, a cantrip each time.
+    expectLabel('Scrapwork Rager', { label: 'card-flow', kind: 'draw', cards: [2, 0] });
     // Sacrificing it draws, and so does its going to the graveyard.
     expectLabel('Implement of Examination', { label: 'card-advantage', cards: [2, 0] });
     // "Investigate twice": two Clues, each a draw, by the count in the guideline.
@@ -1102,6 +1108,13 @@ describe('rules from the second role check', () => {
     expect(l.choice).toBe('if it was kicked');
   });
 
+  it('reads "if it was kicked" on a card without kicker as a condition on the target', () => {
+    // "Counter target spell if it was kicked."
+    const l = labelsOf("Ertai's Trickery").find((x) => x.label === 'counterspell')!;
+    expect(l.condition).toBe('if it was kicked');
+    expect(l.choice).toBeUndefined();
+  });
+
   it('reads annihilator as an edict on each attack', () => {
     // "Annihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents".
     expectLabel("Ulamog's Crusher", {
@@ -1169,7 +1182,7 @@ describe('rules from the second role check', () => {
 
   it("reads untapping a permanent each turn as ramp, but not on an opponent's turn", () => {
     // "{T}: Untap another target permanent." A land among them: its mana again.
-    expectLabel('Vizier of Tumbling Sands', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Vizier of Tumbling Sands', { label: 'ramp', kind: 'untap', repeatable: true });
     // "Untap target basic land. Activate only during an opponent's upkeep."
     expectNo('Trade Caravan', 'ramp');
   });
@@ -1195,10 +1208,19 @@ describe('rules from the second role check', () => {
 });
 
 describe('rules from the second role check: their edges', () => {
-  it('keeps a delayed harm after a power-only pump a drawback', () => {
-    // "+4/+0 until end of turn. Destroy that creature at the beginning of the next end step."
+  it('reads a delayed harm after a power-only pump as removal too', () => {
+    // "Target attacking or blocking creature gets +4/+0 until end of turn. Destroy that
+    // creature at the beginning of the next end step."
     expectLabel('Blood Frenzy', { label: 'pump', side: 'yours' });
-    expectNo('Blood Frenzy', 'removal');
+    expectLabel('Blood Frenzy', {
+      label: 'removal',
+      kind: 'destroy',
+      side: 'opponents',
+      limits: ['attacking|blocking'],
+    });
+    // "Target creature gains trample and gets +X/+0 ... destroy that creature if it attacked
+    // this turn": trample helps it, so the destroy is the price.
+    expectNo('Berserk', 'removal');
   });
 
   it("reads an Aura's own enters counters as a help and its condition's permanent as attached", () => {
@@ -1429,5 +1451,951 @@ describe('keywords from the table and the ways of milling', () => {
     expectLabel('Tato Farmer', { label: 'mill', side: 'yours', optional: true });
     // "Whenever this creature attacks, each player gets two rad counters."
     expectLabel('Screeching Scorchbeast', { label: 'mill', side: 'both', scope: 'all' });
+  });
+});
+
+describe('repeatable, by the rule in the guideline', () => {
+  it('works once as the card enters: a static "enters with" or "as it enters"', () => {
+    expectLabel('Bogardan Lancer', { label: 'counters', repeatable: false });
+    expectLabel('Pouncing Kavu', { label: 'counters', repeatable: false });
+    expectLabel('Gatekeeper Gargoyle', { label: 'counters', repeatable: false });
+  });
+
+  it('works once for "Activate only once", monstrosity, and adapt', () => {
+    expectLabel('Mild-Mannered Librarian', { label: 'card-flow', repeatable: false });
+    expectLabel('Aeromunculus', { label: 'counters', repeatable: false });
+    expectLabel('Clay Golem', { label: 'counters', repeatable: false });
+  });
+
+  it('works once when a cost joined by "and" sacrifices the card', () => {
+    expectLabel('Soul Stair Expedition', {
+      label: 'card-advantage',
+      repeatable: false,
+      cost: ['counters', 'sacrifice-self'],
+    });
+  });
+
+  it('works once on the branch that uses the card up, again elsewhere', () => {
+    // "If that player can't, ..., then you sacrifice this enchantment": the edict repeats.
+    expectLabel('Doom Foretold', { label: 'edict', repeatable: true });
+    expectLabel('Doom Foretold', { label: 'token-maker', repeatable: false });
+    // "Then if it has two or more velocity counters on it, sacrifice it and draw two cards."
+    expectLabel('Daredevil Dragster', { label: 'card-advantage', repeatable: false });
+    // "Then if ..., sacrifice it. If you do, draw a card": once, so one card is card flow.
+    expectLabel('Charitable Levy', { label: 'card-flow', repeatable: false });
+    // "Gandalf's owner shuffles him into their library and draws three cards."
+    expectLabel('Gandalf, Wandering Wizard', { label: 'card-advantage', repeatable: false });
+  });
+
+  it('repeats a trigger on entering and at each upkeep, and a self-blink', () => {
+    expectLabel('Obsessive Pursuit', { label: 'token-maker', repeatable: true });
+    expectLabel('Obsessive Pursuit', { label: 'card-advantage', kind: 'draw', granted: true });
+    expectLabel('Flickering Spirit', { label: 'blink', kind: 'self', repeatable: true });
+    expectLabel('Ghost Council of Orzhova', { label: 'blink', kind: 'self', repeatable: true });
+  });
+
+  it('gives a die result row and a mode "that hasn\'t been chosen" the roll\'s or once', () => {
+    expectLabel('Nothic', { label: 'card-advantage', amount: 2, repeatable: false });
+    expectLabel('Scion of Stygia', { label: 'tempo', kind: 'freeze', repeatable: false });
+    expectLabel("Survivor's Med Kit", { label: 'card-flow', repeatable: false });
+  });
+
+  it('repeats what a token made again and again does, even when it sacrifices itself', () => {
+    expectLabel('Magnifying Glass', { label: 'card-advantage', granted: true, repeatable: true });
+    // A Treasure's mana is a mana token's, never ramp, however often the card makes them.
+    expectLabel('Ancient Copper Dragon', { label: 'mana-token', repeatable: true });
+    expectNo('Ancient Copper Dragon', 'ramp');
+  });
+
+  it('repeats a spell cast again and again from one card: buyback, retrace', () => {
+    expectLabel('Sprout Swarm', { label: 'token-maker', repeatable: true });
+    expectLabel('Call the Skybreaker', { label: 'token-maker', repeatable: true });
+  });
+
+  it('repeats the monarch: a card at each of your end steps', () => {
+    expectLabel('Knights of the Black Rose', { label: 'card-advantage', repeatable: true });
+  });
+});
+
+describe('card counts from the labeller fixes', () => {
+  it('counts the cards kept from a look, not those looked at', () => {
+    expectLabel('Impulse', { label: 'card-flow', kind: 'look', cards: [1, 0] });
+    expectLabel('Dig Through Time', { label: 'card-advantage', kind: 'look', cards: [2, 0] });
+  });
+
+  it('counts a gain that may not come only when nothing sure gains', () => {
+    // "If a card with the chosen name was milled this way, you draw a card" beside a sure draw.
+    expectLabel('Foreshadow', { label: 'card-flow', cards: [1, 0] });
+    // Two cards or one: the lesser branch.
+    expectLabel('Predict', { label: 'card-flow', cards: [1, 0] });
+  });
+
+  it('decides card advantage per cast', () => {
+    // Draw two each cast; jump-start's discard is the second cast's price.
+    expectLabel("Chemister's Insight", { label: 'card-advantage', cards: [4, 1] });
+  });
+
+  it('reads the token a quoted ability makes (a Blood token rummages)', () => {
+    expectLabel('Ceremonial Knife', { label: 'card-flow', granted: true, cards: [1, 1] });
+  });
+
+  it('does not take a transform flip for a blink', () => {
+    expectNo('Boseiju Reaches Skyward // Branch of Boseiju', 'blink');
+  });
+});
+
+describe('keywords that make tokens, counters, or searches', () => {
+  it('reads token keywords from the keyword table', () => {
+    // Fabricate: counters or Servos, one or the other.
+    expectLabel('Angel of Invention', {
+      label: 'token-maker',
+      keyword: 'fabricate',
+      tokenCount: 2,
+    });
+    expectLabel('Angel of Invention', { label: 'counters', keyword: 'fabricate', amount: 2 });
+    expectLabel('Arco-Flagellant', { label: 'token-maker', kind: 'copy', keyword: 'squad' });
+    expectLabel('Bone-Cairn Butcher', {
+      label: 'token-maker',
+      keyword: 'mobilize',
+      repeatable: true,
+      tokenCount: 2,
+    });
+    // "Mobilize X, where X is the number of creature cards in your graveyard."
+    expectLabel('Avenger of the Fallen', { label: 'token-maker', keyword: 'mobilize' });
+    expectLabel('Batterbone', {
+      label: 'token-maker',
+      keyword: 'living weapon',
+      repeatable: false,
+    });
+    expectLabel('Barbed Batterfist', { label: 'token-maker', keyword: 'for mirrodin!' });
+    expectLabel("Debtors' Transport", {
+      label: 'token-maker',
+      keyword: 'afterlife',
+      tokenCount: 2,
+    });
+  });
+
+  it('reads token keyword actions: endure, recruit, populate, and the older "put a token"', () => {
+    expectLabel('Anafenza, Unyielding Lineage', { label: 'token-maker', kind: 'creature' });
+    expectLabel('Anafenza, Unyielding Lineage', { label: 'counters', amount: 2 });
+    expectLabel("Bard's Company", { label: 'token-maker', kind: 'creature' });
+    // Populate copies a creature token.
+    expectLabel('Wayfaring Temple', { label: 'token-maker', kind: 'creature', repeatable: true });
+    expectLabel('Robot Chicken', { label: 'token-maker', kind: 'creature', repeatable: true });
+  });
+
+  it('reads counter keywords, once or repeatable by the rule', () => {
+    expectLabel('Ainok Bond-Kin', {
+      label: 'counters',
+      keyword: 'outlast',
+      repeatable: true,
+      speed: 'sorcery',
+    });
+    expectLabel('Apprentice Sharpshooter', {
+      label: 'counters',
+      keyword: 'training',
+      repeatable: true,
+    });
+    expectLabel('Enraged Revolutionary', {
+      label: 'counters',
+      keyword: 'dethrone',
+      repeatable: true,
+    });
+    expectLabel('Ambitious Augmenter', {
+      label: 'counters',
+      keyword: 'increment',
+      repeatable: true,
+    });
+    expectLabel('Aquastrand Spider', { label: 'counters', keyword: 'graft', repeatable: false });
+    expectLabel('Aquastrand Spider', { label: 'counters', kind: 'move', keyword: 'graft' });
+    expectLabel('Burning-Tree Vandal', { label: 'counters', keyword: 'riot', repeatable: false });
+    expectLabel('Etched Oracle', { label: 'counters', keyword: 'sunburst', repeatable: false });
+    // Sunburst on a noncreature is charge counters.
+    expectNo('Baton of Courage', 'counters');
+    expectLabel("Raffine's Informant", { label: 'counters', kind: 'connive' });
+  });
+
+  it('reads moving and doubling +1/+1 counters', () => {
+    expectLabel('Bioshift', { label: 'counters', kind: 'move' });
+    expectLabel('Solidarity of Heroes', { label: 'counters', kind: 'double', scope: 'several' });
+  });
+
+  it('reads searching keywords: transfigure and type cycling', () => {
+    expectLabel('Fleshwrither', { label: 'tutor', kind: 'battlefield', keyword: 'transfigure' });
+    expectLabel('Step Through', {
+      label: 'tutor',
+      kind: 'hand',
+      keyword: 'wizardcycling',
+      limits: ['subtype:Wizard'],
+    });
+  });
+
+  it('gives a keyword granted to other creatures its ability', () => {
+    // "Equipped creature has menace and mobilize X, where X is its power."
+    expectLabel('Infantry Shield', {
+      label: 'token-maker',
+      keyword: 'mobilize',
+      granted: true,
+      repeatable: true,
+    });
+    // "Until end of turn, creatures you control gain persist."
+    expectLabel('Cauldron Haze', { label: 'protection', kind: 'return', granted: true });
+  });
+});
+
+describe('clauses joined by "or"', () => {
+  it('reads two clauses as one or the other', () => {
+    // "You may discard a card or sacrifice a land. If you do, draw two cards."
+    expectLabel('Highway Robbery', { label: 'card-flow', cards: [2, 1] });
+  });
+
+  it('does not split under a negation or an open condition', () => {
+    // "You can't play lands or cast spells from your hand" is no permission.
+    expect(labelsOf('Experimental Frenzy').filter((l) => l.ability === 2)).toEqual([]);
+    // "unless that permanent's controller or that player pays {2}" is one condition: the
+    // sentence stays unread rather than split into a sure 4 damage and a payment.
+    expect(labelsOf('Rhystic Lightning').some((l) => l.amount?.value === 4)).toBe(false);
+  });
+});
+
+describe('lockdown, damage shields, and untaps from the label fixes', () => {
+  it('reads an Aura that prevents the damage of its creature as lockdown, whatever else it gives', () => {
+    // "Enchanted creature has shadow" is no help beside "Prevent all damage ... dealt by enchanted creature".
+    expectLabel('Temporal Isolation', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    expectNo('Temporal Isolation', 'evasion-grant');
+    expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    // Damage to and by it: a shield on your own creature.
+    expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
+  });
+
+  it('reads a Saga chapter that prevents the damage of a creature while the Saga stays as tempo', () => {
+    expectLabel("Old Fat Spider Can't See Me", {
+      label: 'tempo',
+      kind: 'prevent',
+      side: 'opponents',
+      duration: 'saga',
+    });
+  });
+
+  it('reads damage to your permanents prevented, reduced, or sent elsewhere as protection', () => {
+    // "If a source would deal damage to a creature you control, prevent 1 of that damage".
+    expectLabel('Lashknife Barrier', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'yours',
+      scope: 'all',
+      object: ['creature'],
+    });
+    expectLabel('Daunting Defender', { label: 'protection', kind: 'prevent', scope: 'all' });
+    expectLabel('Phantom Centaur', { label: 'protection', kind: 'prevent', object: ['self'] });
+    // "The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead".
+    expectLabel('Ward of Piety', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectLabel('Charm Peddler', { label: 'protection', kind: 'prevent', object: ['creature'] });
+    expectLabel('Kor Chant', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectLabel('Mirrorwood Treefolk', { label: 'protection', kind: 'prevent', object: ['self'] });
+    // "Would cause a source to deal damage to that creature".
+    expectLabel('Silhouette', { label: 'protection', kind: 'prevent', object: ['creature'] });
+    // The damage the card's own creature would deal is no shield.
+    expectNo('Weeping Angel', 'protection');
+    // Sent to the controller of an opposing creature: no shield for you.
+    expectNo('Treacherous Link', 'protection');
+  });
+
+  it('reads damage some sources would deal prevented as a fog for those sources', () => {
+    // "Prevent all combat damage that would be dealt this turn by creatures with power 4 or greater".
+    expectLabel('Thwart the Enemy', { label: 'protection', kind: 'prevent', scope: 'all' });
+    expectLabel('Harmless Assault', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'both',
+      scope: 'all',
+    });
+  });
+
+  it('keeps a shield for you, the player, out of protection', () => {
+    expectNo('Circle of Protection: Red', 'protection');
+    expectNo('Eye for an Eye', 'protection');
+  });
+
+  it('does not read the damage a replacement changes as player damage', () => {
+    // "Instead that source deals that much damage to you and Eye for an Eye deals that much damage
+    // to that source's controller": only the second is the card's damage.
+    expectLabel('Eye for an Eye', { label: 'player-damage', kind: 'damage', side: 'opponents' });
+    expect(labelsOf('Eye for an Eye').filter((l) => l.label === 'player-damage')).toHaveLength(1);
+    expectNo('Forethought Amulet', 'player-damage');
+    expectNo('Divine Presence', 'player-damage');
+  });
+
+  it('reads an Aura that returns its creature when it dies as protection, not reanimation', () => {
+    // "When enchanted creature dies, return that card to the battlefield under your control".
+    for (const name of ['False Demise', 'Unholy Indenture', 'Necrogen Communion']) {
+      expectLabel(name, { label: 'protection', kind: 'return', side: 'yours', limits: ['holder'] });
+      expectNo(name, 'reanimation');
+    }
+    // A creature the Aura took returns to its owner: no shield for you.
+    expectNo('Abduction', 'protection');
+  });
+
+  it('reads a counter of what targets your permanent as protection, not a counterspell', () => {
+    // "Whenever this creature becomes the target of a spell an opponent controls, counter that
+    // spell unless its controller discards a card".
+    for (const name of ['Reality Smasher', 'Frost Titan']) {
+      expectLabel(name, { label: 'protection', kind: 'protect', side: 'yours', object: ['self'] });
+      expectNo(name, 'counterspell');
+    }
+    expectLabel('Diffusion Sliver', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      scope: 'all',
+      limits: ['subtype:Sliver'],
+    });
+    // Given to "Creatures you control" in quotes.
+    expectLabel('Kira, Great Glass-Spinner', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      granted: true,
+    });
+    expectNo('Kira, Great Glass-Spinner', 'counterspell');
+    // "Whenever you become the target": the player, not a permanent.
+    expectNo('Amulet of Safekeeping', 'protection', 'counterspell');
+  });
+
+  it('reads the ward a Royal Role gives as protection on the creature it is on', () => {
+    expectLabel('Besotted Knight // Betroth the Beast', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      keywords: ['ward {1}'],
+      granted: true,
+    });
+  });
+
+  it('reads an untap of your lands as ramp only when it nets mana for your main phase', () => {
+    // Activated: "{T}: Untap all Forests and all green creatures. Activate only once each turn."
+    expectLabel('Patron of the Orochi', { label: 'ramp', kind: 'untap', repeatable: true });
+    expectLabel('Garruk Wildspeaker', { label: 'ramp', kind: 'untap', cost: ['loyalty'] });
+    // A trigger you control at a useful time: "Whenever you attack, untap each land you control".
+    expectLabel('Shriekwood Devourer', { label: 'ramp', kind: 'untap', side: 'yours' });
+    expectLabel('Tiller Engine', { label: 'ramp', kind: 'untap' });
+    // At your end step, on combat damage, or later the same turn: mana for that moment only.
+    for (const name of [
+      'Wilderness Reclamation',
+      "Nature's Will",
+      'Innocuous Researcher',
+      'Teferi, Hero of Dominaria',
+    ]) {
+      expectLabel(name, { label: 'ritual', kind: 'untap', side: 'yours' });
+      expectNo(name, 'ramp');
+    }
+    // Once: "When this creature enters, untap up to five lands".
+    expectLabel('Peregrine Drake', { label: 'ritual', kind: 'untap', repeatable: false });
+  });
+});
+
+describe('mana a trigger adds', () => {
+  it('is ramp when you can spend it in your main phase', () => {
+    expectLabel('Lotus Cobra', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Carpet of Flowers', { label: 'ramp', kind: 'mana' });
+    // "Until end of turn, you don't lose this mana as steps and phases end."
+    expectLabel('Karn, Legacy Reforged', { label: 'ramp', kind: 'mana' });
+  });
+
+  it('is a ritual when it comes at a moment you do not choose', () => {
+    // Firebending: "Whenever this creature attacks, add {R}. This mana lasts until end of combat."
+    expectLabel('Fire Sages', { label: 'ritual', repeatable: true, keyword: 'firebending' });
+    expectNo('Fire Sages', 'ramp');
+    expectLabel('Pygmy Hippo', { label: 'ritual' });
+    expectNo('Pygmy Hippo', 'ramp');
+  });
+});
+
+describe('sides, objects, and kinds from the strength and display tag checks', () => {
+  it('reads a delayed destroy of your own creature as no removal', () => {
+    // "Target creature you control with toughness less than this creature's power gains flying
+    // until end of turn. Destroy that creature at the beginning of the next end step."
+    expectNo('Stone Giant', 'removal');
+    expectLabel('Stone Giant', { label: 'evasion-grant', side: 'yours', partial: false });
+  });
+
+  it("reads a card given to an opponent as it enters from that opponent's side", () => {
+    // "When this creature enters, an opponent gains control of it. At the beginning of your
+    // upkeep, each opponent creates a 1/1 white Soldier creature token."
+    expectLabel('Akroan Horse', { label: 'token-maker', side: 'yours', repeatable: true });
+    // "Xantcha enters under the control of an opponent of your choice. ... {3}: Xantcha's
+    // controller loses 2 life and you draw a card. Any player may activate this ability."
+    expectLabel('Xantcha, Sleeper Agent', { label: 'player-damage', side: 'opponents' });
+    expectLabel('Xantcha, Sleeper Agent', { label: 'card-advantage', side: 'yours' });
+  });
+
+  it('gives what the owner of a taken permanent gets to that owner', () => {
+    // "The owner of target nonenchantment permanent shuffles it into their library, then
+    // exiles the top card of their library. If it's a land card, they put it onto the
+    // battlefield."
+    expectNo('Audacious Swap', 'ramp');
+    expectLabel('Audacious Swap', { label: 'removal', side: 'opponents' });
+    // "Whenever this creature becomes blocked by a creature, that creature's controller
+    // sacrifices it at end of combat. If the player does, they create a 0/2 ... Wall".
+    expectLabel('Basalt Golem', { label: 'token-maker', side: 'opponents' });
+  });
+
+  it("reads a search of another player's library as no tutor", () => {
+    // "search that player's library for an artifact card and exile it ... you may play that card."
+    expectNo('Thada Adel, Acquisitor', 'tutor');
+    expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
+  });
+  it('reads "exile it instead" after a harm that kills as removal of kind exile too', () => {
+    // "Target creature gets -13/-13 until end of turn. If that creature would die this turn,
+    // exile it instead."
+    expectLabel('Bleed Dry', { label: 'removal', kind: 'shrink' });
+    expectLabel('Bleed Dry', { label: 'removal', kind: 'exile', side: 'opponents' });
+    // The dying is what the ability does, so it is no condition.
+    const exiles = labelsOf('Bleed Dry').filter((l) => l.kind === 'exile');
+    expect(exiles.map((l) => l.condition)).toEqual([undefined]);
+    // "All creatures get -2/-2 until end of turn. If a creature would die this turn, exile it
+    // instead."
+    expectLabel('Flaying Tendrils', {
+      label: 'sweeper',
+      kind: 'exile',
+      side: 'both',
+      scope: 'all',
+    });
+    // "Lava Coil deals 4 damage to target creature. If that creature would die this turn,
+    // exile it instead."
+    expectLabel('Lava Coil', { label: 'removal', kind: 'exile' });
+    expectLabel('Lava Coil', { label: 'removal', kind: 'burn', amount: 4 });
+  });
+
+  it('reads an exile whose cards go back to hand as a bounce', () => {
+    // "Exile all creatures. ... Then put all cards exiled this way into their owners' hands."
+    expectNo('Worlds Within Worlds', 'sweeper', 'removal', 'card-advantage');
+    expectLabel('Worlds Within Worlds', { label: 'tempo', kind: 'bounce', scope: 'all' });
+  });
+
+  it("reads the permanent whose countered ability came from it as the source's types", () => {
+    // "counter target activated or triggered ability from an artifact or enchantment source.
+    // If a permanent's ability is countered this way, destroy that permanent."
+    expectLabel('Green Slime', { label: 'removal', object: ['artifact', 'enchantment'] });
+    expectNo('Green Slime', 'land-destruction');
+    expectLabel('Green Slime', { label: 'counterspell', side: 'opponents' });
+  });
+
+  it('keeps a permanent put on top of its library tempo, as the guideline says', () => {
+    expectLabel('Gone Missing', { label: 'tempo', kind: 'tuck-top' });
+    expectLabel('Temporal Spring', { label: 'tempo', kind: 'tuck-top' });
+    // "Put target permanent an opponent controls on top of its owner's library. That opponent
+    // may put an artifact, creature, enchantment, or land card from their hand onto the
+    // battlefield."
+    expectLabel('Metamorphose', { label: 'tempo', kind: 'tuck-top', side: 'opponents' });
+    expectNo('Metamorphose', 'ramp', 'removal');
+  });
+
+  it('reads an answer only to a creature attacking or blocking with that limit', () => {
+    // "When enchanted creature blocks, destroy it."
+    expectLabel('Dwindle', { label: 'removal', ability: 2, limits: ['blocking'] });
+    // "Prevent all damage target attacking or blocking creature would deal this turn. If that
+    // creature is black or red, destroy it."
+    expectLabel("Inquisitor's Snare", {
+      label: 'removal',
+      limits: ['attacking|blocking', 'color:B|R'],
+    });
+    // "Destroy target permanent if it's red."
+    expectLabel('Hydroblast', { label: 'removal', ability: 2, limits: ['color:R'] });
+    expectNo('Hydroblast', 'land-destruction');
+  });
+
+  it('reads a sacrifice that waits on an event the holder brings about as no edict', () => {
+    // "permanents your opponents control gain 'When this permanent deals damage to the player
+    // who cast Hellish Rebuke, sacrifice this permanent. You lose 2 life.'"
+    expectNo('Hellish Rebuke', 'edict');
+    // "has 'When this creature becomes the target of a spell or ability, sacrifice it.'"
+    expectNo('Dismiss into Dream', 'edict');
+    // At the beginning of the upkeep it comes by itself.
+    expectLabel('Pendrell Flux', { label: 'edict', side: 'opponents' });
+  });
+
+  it('reads two chosen creatures dealing damage to each other as a fight', () => {
+    // "Choose target creature you control and target creature an opponent controls. Each of
+    // those creatures deals damage equal to its toughness to the other."
+    expectNo('Grim Contest', 'removal');
+    expectLabel('Grim Contest', {
+      label: 'fight',
+      side: 'opponents',
+      needs: ['creature-you-control'],
+    });
+  });
+  it("reads the owner's choice of top or bottom of the library as tempo", () => {
+    // "Target creature's owner puts it on their choice of the top or bottom of their library."
+    expectLabel('Dire Downdraft', { label: 'tempo', kind: 'tuck-top', side: 'opponents' });
+    expectNo('Dire Downdraft', 'removal');
+  });
+
+  it('reads counters of a spell or ability, and a spell taken off the stack, as counterspells', () => {
+    // "Counter target spell, activated ability, or triggered ability."
+    expectLabel('Deny the Witch', { label: 'counterspell', side: 'opponents' });
+    // "Counter target spell or ability that targets a creature."
+    expectLabel('Diplomatic Escort', { label: 'counterspell', repeatable: true });
+    expectLabel('Not of This World', { label: 'counterspell', limits: ['targets-yours'] });
+    // Channel: "Counter target spell or ability unless its controller pays {3}."
+    expectLabel('Mirrorshell Crab', { label: 'counterspell', condition: /pays \{3\}/ });
+    // "For each spell and ability your opponents control, counter it unless its controller pays {4}."
+    expectLabel('Whirlwind Denial', { label: 'counterspell', side: 'opponents' });
+    // "Exile all other spells and counter all abilities."
+    expectLabel('Summary Dismissal', { label: 'counterspell', object: ['spell'] });
+    // "The owner of target spell or creature puts it on their choice of the top or bottom of
+    // their library."
+    expectLabel('Swat Away', { label: 'counterspell', side: 'opponents' });
+    expectLabel('Swat Away', { label: 'tempo', kind: 'tuck-top' });
+    expectLabel('Sudden Setback', { label: 'counterspell', side: 'opponents' });
+    // "Counter target spell. If that spell is countered this way, put it on top of its
+    // owner's library instead": one counter, with no condition of its own.
+    const lapse = labelsOf('Memory Lapse').filter((l) => l.label === 'counterspell');
+    expect(lapse.map((l) => l.condition)).toEqual([undefined]);
+  });
+  it('reads a card returning itself while it is in your graveyard as recursion', () => {
+    // "Whenever one or more creatures you control deal combat damage to a player, if this card
+    // is in your graveyard, you may pay {3}. If you do, return this card to your hand."
+    expectLabel('Pyrewild Shaman', { label: 'recursion', side: 'yours', repeatable: true });
+    expectLabel("Auntie's Snitch", { label: 'recursion', side: 'yours' });
+    // "{3}{G}: Roll a d20. Activate only if this card is in your graveyard." Its rows return it.
+    expectLabel('Loathsome Troll', { label: 'recursion', ability: 3 });
+  });
+
+  it('reads a card cast from a graveyard, or a land put from one, as using the graveyard', () => {
+    // "you may cast target instant or sorcery card with mana value X from a graveyard without
+    // paying its mana cost"
+    expectLabel('Halo Forager', { label: 'card-advantage', kind: 'regrowth', side: 'yours' });
+    // "Put target land card from a graveyard onto the battlefield under your control."
+    expectLabel('Restore', { label: 'reanimation', side: 'yours', object: ['land'] });
+  });
+
+  it("reads a card put from another player's library into their graveyard as mill", () => {
+    // "Look at the top card of target player's library. You may put that card into that
+    // player's graveyard."
+    expectLabel('Lurking Informant', { label: 'mill', side: 'opponents', repeatable: true });
+  });
+
+  it('reads where a search puts what it finds, not what it leaves', () => {
+    // "Search your library and graveyard for five cards and exile the rest. Put the chosen
+    // cards on top of your library in any order."
+    expectLabel('Doomsday', { label: 'tutor', kind: 'library-top' });
+    expectNo('Doomsday', 'removal');
+  });
+
+  it('reads an Aura that takes what it enchants as used up with it', () => {
+    // "At the beginning of your upkeep, enchanted creature's controller sacrifices it and you
+    // create a 1/1 colorless Phyrexian Myr artifact creature token."
+    expectLabel('Parasitic Implant', { label: 'token-maker', repeatable: false });
+    expectLabel('Parasitic Implant', { label: 'edict', repeatable: false });
+  });
+  it("gives a keyword that adds to a spell the spell's speed", () => {
+    // "Awaken 4—{5}{U} (If you cast this spell for {5}{U}, also put four +1/+1 counters on
+    // target land you control ...)" on a sorcery.
+    expectLabel('Coastal Discovery', { label: 'counters', speed: 'sorcery', amount: 4 });
+  });
+
+  it('counts the draws of tokens an ability discards for with that discard', () => {
+    // "When this creature enters, you may discard a card. If you do, investigate twice."
+    expectLabel('Resonance Technician', { label: 'card-flow', cards: [2, 1] });
+    expectNo('Resonance Technician', 'card-advantage');
+    // "Draw a card. Investigate.": no discard, so the Clue counts alone, as before.
+    expectNo('Deduce', 'card-advantage');
+  });
+});
+
+describe('labels joined from several records', () => {
+  const kindLabel = (name: string, label: string, kind: string): CardLabel =>
+    labelsOf(name).find((l) => l.label === label && l.kind === kind)!;
+
+  it('keep only the limits every record has, alternatives joined', () => {
+    // "Exile up to one target Equipment attached to that creature. If that creature would die
+    // this turn, exile it instead.": the creature's exile is not limited to Equipment.
+    expect(kindLabel('Fiery Annihilation', 'removal', 'exile').limits).toEqual([]);
+    // "Skeletons you control and other Zombies you control get +1/+1": either, not both.
+    expect(kindLabel('Death Baron', 'pump', 'stats').limits).toEqual(['subtype:Skeleton|Zombie']);
+    // "Saproling creatures and other Treefolk creatures get +1/+1": one object, two alternatives.
+    expect(kindLabel('Verdeloth the Ancient', 'pump', 'stats').limits).toEqual([
+      'subtype:Saproling|Treefolk',
+    ]);
+    // "2 damage to any target and 1 damage to any other target": the first may hit anything.
+    expect(kindLabel('Arc Trail', 'removal', 'burn').limits).toEqual([]);
+  });
+});
+
+describe('references that say whose they are', () => {
+  it('take the last object on that side', () => {
+    // "Choose target creature you control and target creature an opponent controls. Put a
+    // +1/+1 counter on the creature you control if it has power 4 or greater."
+    expectLabel('Hog-Monkey Rampage', { label: 'counters', side: 'yours', object: ['creature'] });
+    // "The creature you control gets +2/+1 until end of turn if it's a Knight."
+    expectLabel('Joust', { label: 'pump', side: 'yours', stats: '+2/+1' });
+  });
+
+  it('reads "other than ~ and the chosen creature" as one object', () => {
+    // The chosen creature is spared, not shrunk.
+    expectNo('Zenos yae Galvus // Shinryu, Transcendent Rival', 'removal');
+    expectLabel('Zenos yae Galvus // Shinryu, Transcendent Rival', {
+      label: 'sweeper',
+      kind: 'shrink',
+    });
+  });
+});
+
+describe('drawbacks: harms the card does to you or itself', () => {
+  it('reads an upkeep price, echo, cumulative upkeep, and phasing as upkeep', () => {
+    // "At the beginning of your upkeep, sacrifice a creature other than this creature. If you
+    // can't, this creature deals 7 damage to you."
+    expectLabel('Lord of the Pit', { label: 'drawback', kind: 'upkeep', side: 'yours' });
+    expectLabel('Force of Nature', {
+      label: 'drawback',
+      kind: 'upkeep',
+      condition: /unless you pay/,
+    });
+    expectLabel('Avalanche Riders', { label: 'drawback', kind: 'upkeep', ability: 1 });
+    expectLabel('Mystic Remora', { label: 'drawback', kind: 'upkeep', ability: 0 });
+    expectLabel('Breezekeeper', { label: 'drawback', kind: 'upkeep', ability: 1 });
+  });
+
+  it('reads a card that sacrifices or loses itself on an event you do not choose', () => {
+    expectLabel('Ball Lightning', { label: 'drawback', kind: 'sacrifice', trigger: /end step/ });
+    expectLabel('Hidden Horror', {
+      label: 'drawback',
+      kind: 'sacrifice',
+      condition: /unless you discard/,
+    });
+    expectLabel('Sea Serpent', { label: 'drawback', kind: 'sacrifice', ability: 1 });
+    // "When this creature blocks, return it to its owner's hand."
+    expectLabel('Zephyr Spirit', { label: 'drawback', kind: 'sacrifice' });
+    // Fading and vanishing end with the card sacrificed.
+    expectLabel('Blastoderm', { label: 'drawback', kind: 'sacrifice', ability: 1 });
+    expectLabel('Aven Riftwatcher', { label: 'drawback', kind: 'sacrifice', ability: 1 });
+    expectLabel('Mana Vortex', { label: 'drawback', kind: 'sacrifice', ability: 2 });
+  });
+
+  it('reads rules against attacking, blocking, and untapping', () => {
+    expectLabel('Goblin Raider', { label: 'drawback', kind: 'cant-block', repeatable: true });
+    expectLabel('Bloodrock Cyclops', { label: 'drawback', kind: 'must-attack' });
+    expectLabel('Mogg Flunkies', { label: 'drawback', kind: 'cant-attack-block' });
+    expectLabel('Sea Serpent', {
+      label: 'drawback',
+      kind: 'cant-attack',
+      condition: /unless defending player controls an Island/,
+    });
+    expectLabel('Colossus of Sardia', { label: 'drawback', kind: 'no-untap', ability: 1 });
+  });
+
+  it('reads damage, discard, a skipped step, and a lost game', () => {
+    expectLabel('Foul Imp', { label: 'drawback', kind: 'damage', amount: 2 });
+    expectLabel('Bloodrage Brawler', { label: 'drawback', kind: 'discard' });
+    expectLabel('Necropotence', { label: 'drawback', kind: 'skip', ability: 0 });
+    expectLabel('Lich', { label: 'drawback', kind: 'lose-game' });
+  });
+
+  it('reads what an opponent gets from the card', () => {
+    expectLabel('Hunted Horror', { label: 'drawback', kind: 'opponent-gain', side: 'yours' });
+    expectLabel('Ghazbán Ogre', { label: 'drawback', kind: 'opponent-gain', condition: /life/ });
+    // "Put all creature cards exiled with Gisa onto the battlefield under your control."
+    expectNo('Gisa, Glorious Resurrector', 'drawback');
+  });
+
+  it('reads a spell of yours the card counters as a drawback, not a counterspell', () => {
+    expectLabel('Blood Funnel', { label: 'drawback', kind: 'counter', ability: 1 });
+    expectNo('Blood Funnel', 'counterspell');
+    expectLabel('Mana Vortex', { label: 'drawback', kind: 'counter', ability: 0 });
+    // "Whenever you cast a noncreature spell, counter that spell. Create ... tokens": a trade.
+    expectNo('Grandmother Goby', 'counterspell', 'drawback');
+    // An opponent's spell stays a counterspell on the opponents' side.
+    expectLabel('Invoke Prejudice', { label: 'counterspell', side: 'opponents' });
+    expectNo('Invoke Prejudice', 'drawback');
+    // A copy of an opponent's spell is yours.
+    expectLabel('Wandering Archaic // Explore the Vastlands', { label: 'copy', side: 'yours' });
+  });
+
+  it('reads a harm on your own creature as destroy-own', () => {
+    expectLabel('Hot Soup', { label: 'drawback', kind: 'destroy-own', ability: 1 });
+    expectLabel("Captain's Hook", { label: 'drawback', kind: 'destroy-own', ability: 1 });
+    expectLabel('Thirsting Axe', { label: 'drawback', kind: 'destroy-own', ability: 1 });
+    expectLabel('Alpine Guide', { label: 'drawback', kind: 'destroy-own' });
+    // A harm on what the same ability just helped.
+    expectLabel('Shallow Grave', { label: 'drawback', kind: 'destroy-own' });
+    expectLabel('Stone Giant', { label: 'drawback', kind: 'destroy-own' });
+    // Power alone keeps nothing alive: Blood Frenzy's delayed destroy is removal.
+    expectNo('Blood Frenzy', 'drawback');
+    expectLabel('War Barge', { label: 'drawback', kind: 'destroy-own', cost: ['mana'] });
+    expectLabel('Sneak Attack', { label: 'drawback', kind: 'destroy-own' });
+  });
+
+  it('leaves out a price paid for a gain, a choice, and what is not on the battlefield', () => {
+    // "You draw two cards and you lose 2 life": the life pays for the cards.
+    expectNo("Night's Whisper", 'drawback');
+    expectNo('Phyrexian Arena', 'drawback');
+    // Its unread words may gain what the life loss pays for.
+    expectNo('Agonizing Remorse', 'drawback');
+    // An activated ability is a choice.
+    expectNo('Phelddagrif', 'drawback');
+    // A mode is chosen; "up to one" may be none.
+    expectNo('Alley Evasion', 'drawback');
+    expectNo('Exosuit Savior', 'drawback');
+    // Tokens made for the turn are no loss.
+    expectNo('Coastline Marauders', 'drawback');
+    expectNo('Kiki-Jiki, Mirror Breaker', 'drawback');
+    // A spell exiling itself, a card returning from a graveyard, one coming back to enter again.
+    expectNo("Avatar's Wrath", 'drawback');
+    expectNo('Gigapede', 'drawback');
+    expectNo('Trial of Knowledge', 'drawback');
+    // "Can't attack you" never binds your own creature.
+    expectNo('Vow of Duty', 'drawback');
+    // One row of a die roll whose other rows hit the opponent.
+    expectNo('Iron Mastiff', 'drawback');
+    // Defender and entering tapped are no drawbacks.
+    expectNo('Wall of Wood', 'drawback');
+    expectNo('Dread Wanderer', 'drawback');
+  });
+});
+
+describe('Role tokens', () => {
+  it('give the abilities of their reminder text', () => {
+    // Young Hero Role: "Enchanted creature has 'Whenever this creature attacks, if its toughness
+    // is 3 or less, put a +1/+1 counter on it.'"
+    expectLabel('Cut In', { label: 'counters', granted: true, repeatable: true });
+    // Sorcerer Role: "+1/+1 and has 'Whenever this creature attacks, scry 1.'"
+    expectLabel('Spellbook Vendor', { label: 'card-flow', kind: 'scry', granted: true });
+    // Monster Role: "+1/+1 and has trample."
+    expectLabel('Become Brutes', { label: 'pump', keywords: ['trample'], granted: true });
+  });
+});
+
+describe('a sentence that acts as the card enters', () => {
+  it('works once beside other sentences', () => {
+    // "You may cast this card from your graveyard by paying {W}{U}{B}{R}{G} rather than paying
+    // its mana cost. If you do, it enters with two +1/+1 counters on it."
+    expectLabel('Worldheart Phoenix', { label: 'counters', repeatable: false });
+  });
+});
+
+describe('what target player controls', () => {
+  it('goes to the side the label aims at', () => {
+    // "Put a +1/+1 counter on each creature target player controls."
+    expectLabel('Meadowboon', { label: 'counters', side: 'yours', limits: ['target-player'] });
+    // "Creatures target player controls get -1/-1 ... those creatures get -2/-2 ... instead."
+    expect(
+      labelsOf('Marsh Casualties')
+        .filter((l) => l.label === 'sweeper')
+        .every((l) => l.side === 'opponents'),
+    ).toBe(true);
+  });
+});
+
+describe('card gains the strength check found wrong', () => {
+  it('reads "Activate only if ... and only once" as once', () => {
+    expectLabel('Thought Shucker', { label: 'card-flow', repeatable: false });
+  });
+
+  it('reads what a self-transform "if you ... this way" follows as once', () => {
+    // "If it's an artifact or creature card, you may reveal it and put it into your hand. If you
+    // put a card into your hand this way, create a Food token and transform this enchantment."
+    expectLabel('Sidequest: Catch a Fish // Cooking Campsite', {
+      label: 'card-flow',
+      repeatable: false,
+    });
+    // "If you search your library this way, put this creature on the bottom of its owner's library."
+    expectLabel('Unlucky Cabbage Merchant', { label: 'ramp', repeatable: false });
+  });
+
+  it('gains no card from replaying your own exiled permanent', () => {
+    // "Whenever a creature you control becomes blocked, you may exile it. You may play that card
+    // from exile this turn."
+    expectNo('Norin, Swift Survivalist', 'card-advantage');
+  });
+
+  it('counts a skipped draw step as a card spent', () => {
+    // "Search your library for a basic land card, ... put it into your hand ... If you do, you
+    // skip your draw step this turn."
+    expectLabel('Elfhame Sanctuary', { label: 'card-flow', cards: [1, 1] });
+    expectNo('Elfhame Sanctuary', 'card-advantage');
+  });
+});
+
+describe("a trigger on the card's own once-only events", () => {
+  it('works once whatever its opening word', () => {
+    // "Whenever this creature enters or dies, create a 1/1 green Saproling creature token."
+    expectLabel('Undercellar Myconid', { label: 'token-maker', repeatable: false });
+  });
+});
+
+describe('a land exiled and returned', () => {
+  it('is a blink', () => {
+    // "{W}, {T}: Exile target land you control, then return it to the battlefield under your control."
+    expectLabel('Ruin Ghost', { label: 'blink', side: 'yours', repeatable: true });
+  });
+});
+
+describe('what an ability does to the creature it returns', () => {
+  it('is part of the return, also when a card grants it', () => {
+    // Granted persist: "return it to the battlefield under its owner's control with a -1/-1 counter on it".
+    expectNo('Antler Skulkin', 'removal');
+    expectLabel('Antler Skulkin', { label: 'protection', kind: 'return' });
+    // Granted unearth: "Exile it at the beginning of the next end step".
+    expectNo('Solemn Doomguide', 'sweeper');
+  });
+});
+
+describe('a back face that exiles and returns itself', () => {
+  it('flips the card, no blink', () => {
+    // III: "Exile this Saga, then return it to the battlefield (front face up)."
+    expectNo('Sheoldred // The True Scriptures', 'blink');
+  });
+});
+
+describe('token counts and opening-hand abilities', () => {
+  it('adds the tokens one sentence makes', () => {
+    // "Create a 1/1 red Dinosaur creature token with haste and a 1/1 white Human Soldier creature token."
+    const l = labelsOf('Forbidden Friendship').find((x) => x.label === 'token-maker')!;
+    expect(l.amount?.value).toBe(2);
+  });
+
+  it('reads an ability from the opening hand as once', () => {
+    // "You may reveal this card from your opening hand. If you do, at the beginning of the first upkeep, create ..."
+    expectLabel('Chancellor of the Forge', { label: 'token-maker', ability: 0, repeatable: false });
+  });
+});
+
+describe('counters the +1/+1 counters check found wrong', () => {
+  it('leaves a counter a condition names to the condition', () => {
+    // "This spell costs {1} less to cast if you control a creature with a +1/+1 counter on it."
+    expectNo('Prehistoric Turtlesaurus', 'counters');
+  });
+
+  it('reads "escapes with" counters as the card entering, once', () => {
+    // "This creature escapes with three +1/+1 counters on it."
+    expectLabel('Chainweb Aracnir', { label: 'counters', repeatable: false });
+  });
+
+  it('reads the attackers on your own attack as yours', () => {
+    // "Whenever this creature attacks, put a +1/+1 counter on each attacking creature."
+    expectLabel('Fangren Firstborn', { label: 'counters', side: 'yours', scope: 'all' });
+  });
+});
+
+describe("a fight's limits", () => {
+  it("are the fought creature's, not the fighter's", () => {
+    // "target attacking creature you control fights up to one target creature you don't control"
+    const g = labelsOf("Gimli's Reckless Might").find((x) => x.label === 'fight')!;
+    expect(g.limits).not.toContain('attacking');
+    // "choose up to one target creature you don't control with flying ... fight that creature"
+    const k = labelsOf('Kraul Harpooner').find((x) => x.label === 'fight')!;
+    expect(k.limits).toContain('keyword:flying');
+  });
+});
+
+describe('card gains the repeatable card advantage check found wrong, second round', () => {
+  it('reads a retrace draw as card flow: each recast discards a land', () => {
+    // "Target player draws a card. Retrace"
+    expectNo("Oona's Grace", 'card-advantage');
+    expectLabel("Oona's Grace", { label: 'card-flow' });
+  });
+
+  it('gains no card from casting the card itself from exile', () => {
+    // "You may cast this card from exile."
+    expectNo('Misthollow Griffin', 'card-advantage');
+    // Granted to the cards it exiles from the library, they are new cards.
+    expectLabel('Lukka, Coppercoat Outcast', { label: 'card-advantage', kind: 'impulse' });
+  });
+
+  it('reads a planeswalker ultimate as once', () => {
+    // "−8: ... You draw seven cards." on a planeswalker that starts with 5 loyalty.
+    expectLabel('Jace, the Living Guildpact', { label: 'card-advantage', repeatable: false });
+  });
+});
+
+describe('a "for each" count followed by a grant', () => {
+  it('leaves the grant a clause of its own', () => {
+    // "Equipped creature gets +1/+1 for each Aura and Equipment attached to it and has ward {2}."
+    expectLabel('Thran Power Suit', { label: 'protection', side: 'yours' });
+  });
+});
+
+describe('a self exile returned by name', () => {
+  it('is a self blink', () => {
+    // "exile this creature. Return this creature to the battlefield ... at the beginning of the next end step."
+    expectLabel('Saltskitter', { label: 'blink', kind: 'self' });
+    expectNo('Saltskitter', 'drawback');
+  });
+});
+
+describe('more uses the strength checks found wrong', () => {
+  it('reads "its controller sacrifices it" as the card spending itself', () => {
+    // Granted: "{7}: Hold for Ransom's controller sacrifices it and draws a card."
+    expectNo('Hold for Ransom', 'card-advantage');
+  });
+
+  it('reads an explore replaced by an explore as no explore of its own', () => {
+    // "If a creature you control would explore, instead you scry 1, then that creature explores."
+    const explores = labelsOf('Twists and Turns // Mycoid Maze').filter(
+      (l) => l.label === 'counters',
+    );
+    expect(explores.map((l) => l.ability)).toEqual([1]);
+  });
+});
+
+describe('an ability that gives the card to an opponent', () => {
+  it('uses it up for you', () => {
+    // "Search your library for a card, put it into your hand, then shuffle. An opponent gains control of this artifact."
+    expectLabel('Wishclaw Talisman', { label: 'card-advantage', repeatable: false });
+  });
+});
+
+describe('cards exiled with the card itself', () => {
+  it('are used once when the exile that fills the pile happens once', () => {
+    // "When this enchantment enters, exile the top seven cards of your library face down. ...
+    // you may play lands and cast spells from among those cards": seven cards, once.
+    expectLabel("Colfenor's Plans", {
+      label: 'card-advantage',
+      kind: 'impulse',
+      repeatable: false,
+      cards: [7, 0],
+    });
+    // "Exile up to one target creature card from your graveyard" fills a pile of one.
+    expectLabel('Nyla, Shirshu Sleuth', { label: 'card-flow', kind: 'look', repeatable: false });
+  });
+
+  it('repeat when the pile is taken one card at a time', () => {
+    // "Search your library for any number of Plains cards, exile them" then one each upkeep.
+    expectLabel('Endless Horizons', { label: 'card-advantage', repeatable: true });
+  });
+});
+
+describe('a cost that removes counters the card only enters with', () => {
+  it('can be paid as often as it has them', () => {
+    // "Enters with a javelin counter on it" and "Remove a javelin counter from this creature": one ping.
+    expectLabel('Icatian Javelineers', { label: 'removal', repeatable: false });
+    // "A +1/+1 counter on it for each creature card in your graveyard" is no fixed count.
+    expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
+  });
+});
+
+describe('"that player" after a condition that names a player', () => {
+  it('is every player alike after "If a player would"', () => {
+    // "If a player would draw a card except the first one ..., that player discards a card instead."
+    expectLabel('Magus of the Chains', { label: 'card-advantage', side: 'both' });
+    expectLabel('Magus of the Chains', { label: 'discard', side: 'both' });
+  });
+
+  it('is the player hit after "If a player is dealt damage this way"', () => {
+    expectLabel('Sonic Shrieker', { label: 'discard', side: 'opponents' });
+  });
+});
+
+describe('a static ability that acts as the card enters', () => {
+  it('works once with the sentences that follow from it', () => {
+    // "As Werewhat enters the battlefield, you may exile a creature card ... If you exiled a
+    // card from your hand this way, draw a card."
+    expectLabel('Werewhat', { label: 'card-flow', kind: 'draw', repeatable: false });
+  });
+
+  it('repeats when the card turns itself face down to be turned up again', () => {
+    // "As this creature enters or is turned face up, ... 'you may turn this creature face down'".
+    expectLabel('Vesuvan Shapeshifter', { label: 'copy', repeatable: true });
   });
 });
