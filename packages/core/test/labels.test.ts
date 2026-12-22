@@ -2779,3 +2779,166 @@ describe('a type change that replaces the card types', () => {
     expectNo('Liquimetal Coating', 'lockdown', 'tempo');
   });
 });
+
+describe('how often a gain comes', () => {
+  it('repeats a spell that always returns itself to hand, not one that may', () => {
+    // "Hanabi Blast deals 2 damage to any target. Return Hanabi Blast to its owner's hand, then
+    // discard a card at random."
+    expectLabel('Hanabi Blast', { label: 'removal', kind: 'burn', repeatable: true });
+    // "Then if an opponent has more life than you, return Pulse of the Fields to its owner's hand."
+    expectLabel('Pulse of the Fields', { label: 'lifegain', repeatable: false });
+  });
+
+  it('reads a gain whose use transforms the card as once', () => {
+    // "{T}: ... Exile the top card of your library. You may play that card this turn." and "When
+    // you play a card exiled with this creature, transform this creature."
+    expectLabel('Voltaic Visionary // Volt-Charged Berserker', {
+      label: 'card-flow',
+      kind: 'impulse',
+      repeatable: false,
+    });
+  });
+});
+
+describe('keyword actions that count something other than tokens', () => {
+  it('reads incubate as one token with its counters', () => {
+    // "Incubate 3. (Create an Incubator token with three +1/+1 counters on it ...)"
+    expectLabel('Eyes of Gitaxias', { label: 'token-maker', amount: 1, tokenCount: 1 });
+    expectLabel('Eyes of Gitaxias', { label: 'counters', kind: 'incubate', amount: 3 });
+  });
+
+  it('reads support as one counter on each of several creatures', () => {
+    // "Support 2. (Put a +1/+1 counter on each of up to two target creatures.)"
+    expectLabel('Shoulder to Shoulder', {
+      label: 'counters',
+      kind: 'support',
+      amount: 1,
+      scope: 'several',
+    });
+  });
+});
+
+describe('rarer keywords from the table', () => {
+  const keywordRecords = (name: string, keyword: string) =>
+    cardEffects(card(name), GRAMMAR)
+      .abilities.flatMap((a) => a.keywordAbilities ?? [])
+      .filter((k) => k.keyword === keyword)
+      .flatMap((k) => k.sentences.flatMap((s) => s.effects.map((r) => r.verb)));
+
+  it('reads reconfigure and fortify as attaching the card', () => {
+    expect(keywordRecords('Acquisition Octopus', 'reconfigure')).toEqual(['attach']);
+    expect(keywordRecords('Darksteel Garrison', 'fortify')).toEqual(['attach']);
+  });
+
+  it('reads casualty as a sacrifice outlet that copies the spell', () => {
+    // "Casualty 1 (As you cast this spell, you may sacrifice a creature with power 1 or greater.
+    // When you do, copy this spell.)"
+    expectLabel('A Little Chat', { label: 'sacrifice-outlet', keyword: 'casualty' });
+    expectLabel('A Little Chat', { label: 'copy', kind: 'spell', keyword: 'casualty' });
+  });
+
+  it('reads afflict and extort as life the opponents lose', () => {
+    // "Afflict 3 (Whenever this creature becomes blocked, defending player loses 3 life.)"
+    expectLabel('Ammit Eternal', {
+      label: 'player-damage',
+      kind: 'life-loss',
+      amount: 3,
+      side: 'opponents',
+      keyword: 'afflict',
+    });
+    // "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1
+    // life and you gain that much life.)"
+    expectLabel('Crypt Ghast', { label: 'drain', repeatable: true, keyword: 'extort' });
+  });
+
+  it('repeats a paradigm spell', () => {
+    // "Paradigm (... you may cast a copy of it from exile without paying its mana cost at the
+    // beginning of each of your first main phases.)"
+    expectLabel('Decorum Dissertation', { label: 'card-advantage', repeatable: true });
+  });
+});
+
+describe('the label misreads still open', () => {
+  it('reads detain as tempo until your next turn', () => {
+    // "Detain target creature an opponent controls."
+    expectLabel('Inaction Injunction', {
+      label: 'tempo',
+      kind: 'attack-block',
+      side: 'opponents',
+      duration: 'next-turn',
+    });
+  });
+
+  it("reads an opponent's exile of their own as an edict and graveyard hate", () => {
+    // "target opponent exiles a nontoken creature they control, then they exile a nonland card
+    // from their graveyard."
+    expectLabel('Azula, Cunning Usurper', { label: 'edict', kind: 'exile', side: 'opponents' });
+    expectLabel('Azula, Cunning Usurper', { label: 'graveyard-hate', side: 'opponents' });
+  });
+
+  it('reads a keyword granted through a quoted ability on their creature as theirs', () => {
+    // "Enchanted creature has 'Cumulative upkeep {1}.'"
+    expectLabel('Mana Chains', {
+      label: 'edict',
+      side: 'opponents',
+      keyword: 'cumulative upkeep',
+      condition: /unless/,
+    });
+  });
+
+  it('reads an exile from your own graveyard as no graveyard hate', () => {
+    // "Whenever you discard a card, exile that card from your graveyard."
+    expectNo('Necropotence', 'graveyard-hate');
+    // "... target instant or sorcery card from an opponent's graveyard."
+    expectLabel('Spelltwine', { label: 'graveyard-hate', side: 'opponents' });
+  });
+
+  it('reads the top card of a library as one card', () => {
+    // "Look at the top card of target player's library. You may put that card into their
+    // graveyard."
+    expectLabel('Eye Spy', { label: 'mill', scope: 'one' });
+  });
+
+  it('reads the sacrifice of what a trigger names, if you choose, as an outlet', () => {
+    // "Whenever a Goblin or Orc you control deals combat damage to a player, you may sacrifice
+    // it."
+    expectLabel('Gorbag of Minas Morgul', {
+      label: 'sacrifice-outlet',
+      limits: ['subtype:Goblin|Orc'],
+    });
+    // "Whenever another Goblin you control becomes blocked, sacrifice it.": no choice.
+    const forced = labelsOf('Ib Halfheart, Goblin Tactician').filter(
+      (l) => l.label === 'sacrifice-outlet' && l.ability === 0,
+    );
+    expect(forced).toEqual([]);
+  });
+
+  it('reads "unless" on an untap as the condition of a drawback', () => {
+    // "Bombur doesn't untap during your untap step unless you have an enduring story."
+    expectLabel('Bombur, Gentle Dreamer', {
+      label: 'drawback',
+      kind: 'no-untap',
+      condition: /enduring story/,
+    });
+  });
+
+  it('repeats a prepared spell as often as the card becomes prepared', () => {
+    // "At the beginning of your end step, if two or more creatures died this turn, this creature
+    // becomes prepared."
+    expectLabel('Emeritus of Woe // Demonic Tutor', { label: 'tutor', repeatable: true });
+    // "This creature enters prepared."
+    expectLabel('Landscape Painter // Vibrant Idea', {
+      label: 'card-advantage',
+      repeatable: false,
+    });
+  });
+
+  it('reads a harm another player may choose for their own as no answer', () => {
+    // "Choose another target creature. Its controller may exile it with an aegis counter on it."
+    expectNo('Livio, Oathsworn Sentinel', 'removal');
+    // "any player may exile a card from their graveyard."
+    expectNo('Carrion Rats', 'graveyard-hate');
+    // "defending player may draw a card": a gain they take is still your drawback.
+    expectLabel('Harbor Guardian', { label: 'drawback', kind: 'opponent-gain' });
+  });
+});

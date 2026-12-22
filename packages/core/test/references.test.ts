@@ -293,7 +293,7 @@ const EXPECTED: Record<string, string[]> = {
   'Death Charmer': ['lose-life who=controller/any ref=trigger'],
   // linked: "the exiled card" points at the ability of the same card that exiles (rule 607).
   'Isochron Scepter': [
-    'exile o=card-in-hand/chosen/yours',
+    'exile o=card-in-hand/chosen/yours who=you',
     'copy o=card-in-exile/referenced/yours ref=linked@0:0.0',
     'cast-free o=card-in-exile/referenced/yours ref=previous@0.0 who=you',
   ],

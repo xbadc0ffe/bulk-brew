@@ -121,7 +121,7 @@
       "escape": 0
     },
     "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"],
-    "castRepeatedly": ["buyback", "retrace", "cipher"],
+    "castRepeatedly": ["buyback", "retrace", "cipher", "paradigm"],
     "harmKeywords": ["phasing"]
   },
   "labels": [
@@ -732,7 +732,7 @@
         },
         {
           "verbs": ["restrict"],
-          "detail": ["attack-block"],
+          "detail": ["attack-block", "detain"],
           "duration": ["end-of-turn", "combat", "next-turn", "saga"],
           "object": {
             "kinds": ["creature", "permanent"],
@@ -1644,6 +1644,16 @@
       "rules": [
         {
           "verbs": ["put-counters"],
+          "detail": ["support"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "support",
+            "scope": "several"
+          },
+          "note": "\"Support 2\": a +1/+1 counter on each of up to two other target creatures."
+        },
+        {
+          "verbs": ["put-counters"],
           "counter": ["+1/+1"],
           "side": ["yours", "both"]
         },
@@ -1659,6 +1669,15 @@
           "set": {
             "kind": "amass"
           }
+        },
+        {
+          "verbs": ["create-token"],
+          "detail": ["incubate"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "incubate"
+          },
+          "note": "\"Incubate 3\": an Incubator token with three +1/+1 counters, a 3/3 once it transforms."
         },
         {
           "verbs": ["explore"],
@@ -2336,6 +2355,17 @@
         {
           "verbs": ["copy"],
           "object": {
+            "select": ["self"]
+          },
+          "test": ["onOwnCast"],
+          "set": {
+            "kind": "spell"
+          },
+          "note": "Casualty's \"When you cast ~, ... copy this spell\": the card is a spell as it is cast."
+        },
+        {
+          "verbs": ["copy"],
+          "object": {
             "notKinds": ["spell", "ability"]
           },
           "set": {
@@ -2607,9 +2637,19 @@
           "verbs": ["exile", "tuck"],
           "object": {
             "kinds": ["card-in-graveyard"],
-            "whose": ["any", "opponent"],
+            "whose": ["opponent"],
             "notSelect": ["self"]
           }
+        },
+        {
+          "verbs": ["exile", "tuck"],
+          "object": {
+            "kinds": ["card-in-graveyard"],
+            "whose": ["any"],
+            "notSelect": ["self"]
+          },
+          "test": ["notYourGraveyard"],
+          "note": "Necropotence's \"exile that card from your graveyard\" is your own."
         }
       ],
       "tags": {
