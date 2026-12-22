@@ -2166,3 +2166,16 @@ describe('a sentence that acts as the card enters', () => {
     expectLabel('Worldheart Phoenix', { label: 'counters', repeatable: false });
   });
 });
+
+describe('what target player controls', () => {
+  it('goes to the side the label aims at', () => {
+    // "Put a +1/+1 counter on each creature target player controls."
+    expectLabel('Meadowboon', { label: 'counters', side: 'yours', limits: ['target-player'] });
+    // "Creatures target player controls get -1/-1 ... those creatures get -2/-2 ... instead."
+    expect(
+      labelsOf('Marsh Casualties')
+        .filter((l) => l.label === 'sweeper')
+        .every((l) => l.side === 'opponents'),
+    ).toBe(true);
+  });
+});

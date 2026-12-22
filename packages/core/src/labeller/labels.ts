@@ -1863,6 +1863,8 @@ function objectSide(o: EffectObject, aim: LabelAim): LabelSide {
   const whose = objectWhose(o);
   if (whose === 'yours') return 'yours';
   if (whose === 'opponent') return 'opponents';
+  // "Each creature target player controls": the caster picks the player the effect aims at.
+  if (objectLimits(o).includes('target-player')) return aimSide(aim);
   return objectSelect(o) === 'each' ? 'both' : aimSide(aim);
 }
 

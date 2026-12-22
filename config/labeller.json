@@ -815,7 +815,12 @@
         "whose": "opponent"
       },
       {
-        "re": "target player controls|that player controls|they control|its controller controls|each player controls|a player controls",
+        "re": "target player controls",
+        "whose": "any",
+        "limit": "target-player"
+      },
+      {
+        "re": "that player controls|they control|its controller controls|each player controls|a player controls",
         "whose": "any"
       },
       {
