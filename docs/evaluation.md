@@ -87,37 +87,40 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 
 A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving a new set made the same way; a pool kind is refused as a prefix. Reruns are byte-identical. Pools record the pack and config that made them, and the command warns on a mismatch.
 
-| Set   | Pools                                   | Made with                                                            | Use                |
-| ----- | --------------------------------------- | -------------------------------------------------------------------- | ------------------ |
-| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                                       | development        |
-| none  | `plain-11` to `plain-30`                | `review:pools`                                                       | held out, used     |
-| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                        | held out, used     |
-| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`             | held out, used     |
-| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                  | held out, used     |
-| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                                      | development        |
-| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                 | development        |
-| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                            | held out, used     |
-| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                            | held out, used     |
-| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                            | held out, used     |
-| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                            | rubric development |
-| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                            | calibration, used  |
-| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                            | held out, used     |
-| `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                            | held out, used     |
-| `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
-| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                            | calibration, used  |
-| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                            | calibration, used  |
-| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                            | held out, used     |
-| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
-| `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                            | held out, used     |
-| `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
-| `tc1` | 12 plain                                | `--seed-prefix tc1 --plain 12 --themes 0`                            | calibration, used  |
-| `tl1` | 12 plain, 18 theme, 6 tribe             | `--seed-prefix tl1 --plain 12 --themes 1 --rotate-themes --tribes 6` | held out, used     |
-| `tc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix tc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used  |
-| `pz1` | 12 plain                                | `--seed-prefix pz1 --plain 12 --themes 0`                            | calibration, used  |
-| `rn1` | 12 plain, 18 theme, 6 tribe             | `--seed-prefix rn1 --plain 12 --themes 1 --rotate-themes --tribes 6` | held out, used     |
-| `rn2` | 30 plain                                | `--seed-prefix rn2 --plain 30 --themes 0`                            | held out, used     |
-| `zc1` | 12 plain                                | `--seed-prefix zc1 --plain 12 --themes 0`                            | calibration, used  |
-| `zp1` | 12 plain                                | `--seed-prefix zp1 --plain 12 --themes 0`                            | held out, used     |
+| Set    | Pools                                   | Made with                                                             | Use                |
+| ------ | --------------------------------------- | --------------------------------------------------------------------- | ------------------ |
+| none   | `plain-01` to `plain-10`, theme, public | `review:pools`                                                        | development        |
+| none   | `plain-11` to `plain-30`                | `review:pools`                                                        | held out, used     |
+| `h1`   | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                         | held out, used     |
+| `h2`   | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`              | held out, used     |
+| `h3`   | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                   | held out, used     |
+| `d5a`  | 5 plain, in `data/review/pools/d5a/`    |                                                                       | development        |
+| `d5b`  | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                  | development        |
+| `cf1`  | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                             | held out, used     |
+| `lf1`  | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                             | held out, used     |
+| `sl1`  | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                             | held out, used     |
+| `ix1`  | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                             | rubric development |
+| `ix2`  | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                             | calibration, used  |
+| `rj1`  | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                             | held out, used     |
+| `nw1`  | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                             | held out, used     |
+| `nw2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used     |
+| `kc1`  | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                             | calibration, used  |
+| `kc2`  | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                             | calibration, used  |
+| `kp1`  | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                             | held out, used     |
+| `kt1`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used     |
+| `kp2`  | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                             | held out, used     |
+| `kt2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used     |
+| `tc1`  | 12 plain                                | `--seed-prefix tc1 --plain 12 --themes 0`                             | calibration, used  |
+| `tl1`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix tl1 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `tc1`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix tc1 --plain 6 --themes 1 --rotate-themes --tribes 6`   | calibration, used  |
+| `pz1`  | 12 plain                                | `--seed-prefix pz1 --plain 12 --themes 0`                             | calibration, used  |
+| `rn1`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix rn1 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `rn2`  | 30 plain                                | `--seed-prefix rn2 --plain 30 --themes 0`                             | held out, used     |
+| `thc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix thc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used  |
+| `thp1` | 12 plain, 36 theme, 8 tribe             | `--seed-prefix thp1 --plain 12 --themes 2 --rotate-themes --tribes 8` | held out, used     |
+| `thq1` | 6 plain, 18 theme                       | `--seed-prefix thq1 --plain 6 --themes 1 --rotate-themes --tribes 0`  | held out, used     |
+| `zc1`  | 12 plain                                | `--seed-prefix zc1 --plain 12 --themes 0`                             | calibration, used  |
+| `zp1`  | 12 plain                                | `--seed-prefix zp1 --plain 12 --themes 0`                             | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -139,7 +142,9 @@ A job adds `reason` (`bestfit`, `shape`, `viable`, `enriched`, `tribe`), `slice`
 
 ### Versions and the runner
 
-`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, the calibration rungs `diluted` and `weakened`, and the themed calibration rungs `hollow` and `unsupported`. `real` decks come from `review:anchors`.
+`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, the calibration rungs `diluted` and `weakened`, the themed calibration rungs `hollow` and `unsupported`, and `tags` (below). `real` decks come from `review:anchors`.
+
+`tags` is `head` with theme jobs back on their tag and text rules: the theme rules' `labels` blocks are left out and the bulk baseline's `read` block is computed again for the rules that remain, while roles, strength, card needs, and lands keep the reading. `REVIEW_TAGS_STYLES` names what goes back (`tokens,tribes`, or `aristocrats.payoff` for one side; every style when unset), and the deck notes record it, so give each choice its own `--out`. On the labelled pack it is the arm that judges theme jobs on the reading, and with one style named it rebuilds a request with that style's change undone. On a pack without the reading it builds the same decks as `head`.
 
 A version is a `BuilderVersion` (`version.ts`): a `BuildContext` in, a `BuiltDeck` out. It throws the core's `BuildError` to decline, and must give the same deck for the same pool, request, and seed, with no network and no clock. To add one, write `algos/<name>.ts` default-exporting a `BuilderVersion` whose `id` is the name, and add a line to `REGISTRY`.
 
@@ -232,6 +237,8 @@ Each request gives six same-request pairs. Gated, pooled over sizes, at least 70
 The batch gets the rubric's section for themed requests: test 7, Theme, counts the cards that serve the theme and asks whether its payoffs have what they need, with fail lines per size; `decent_of_style` is a decent deck that passes it, and in a pair a deck that passes it beats one that fails it. `review:packets --themed` gives a panel batch the same section. Batches without the flag never see it: `readRubric(false)` (`packets.ts`) cuts it out between its marker lines, leaving byte for byte the rubric `cq1` passed on (a test pins its hash), and every tool that pastes the rubric reads it through `readRubric`.
 
 It passed on `tc1` (batch `cal-tc1`, 120 judge calls, 12 of them second judges; 18 requests, 4 of them tribes at 100): random piles decent 0 of 18 and the builder's decks 15 of 18; head over hollow 18 of 18, head over unsupported 18 of 18, hollow over random 18 of 18, unsupported over random 16 of 18, head over weakened 18 of 18 (p 0.000008 for each 18 of 18, 0.001 for 16), and hollow over unsupported 15 of 18 (reported). Decent of their style: the builder's decks 12 of 18, hollow 3 of 18, unsupported 0 of 18. Second judges picked the same deck in 12 of 12 pairs, and judges picked A in 54 of 108. Of the six builder decks not judged decent of their style (landfall and enchantments at 40, Auras, tokens, and graveyard at 60, graveyard at 100), five failed test 7, mostly on payoffs, and one passed it but was not decent.
+
+It passed again on `thc1` (batch `cal-thc1`, 120 judge calls, 12 of them second judges; 18 requests), with theme jobs on the reading: random piles decent 0 of 18 and the builder's decks 18 of 18; head over hollow 17 of 18, head over unsupported 18 of 18, hollow over random 18 of 18, unsupported over random 17 of 18, head over weakened 18 of 18 (p 0.0001 or below for each), and hollow over unsupported 11 of 18 (reported). Decent of their style: the builder's decks 16 of 18, hollow 3 of 18, unsupported 0 of 18. Second judges picked the same deck in 11 of 12 pairs, and judges picked A in 48 of 108.
 
 What is calibrated now: best fit on plain pools at 100, 60, and 40 (`cq1`), and theme and tribe requests at 100, 60, and 40 judged with the themed section (`tc1`; tribes only at 100, where tribe requests exist). Not calibrated: 20-card decks of any kind, two-style requests (a style with a secondary), and theme styles the swap share skips.
 
@@ -468,4 +475,4 @@ data/review/checks/                      review:check results
 data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`.

@@ -146,10 +146,28 @@ describe('the bulk baseline', () => {
     const withReading = computeThemeBulk(read, CONFIG);
     expect(withReading.styles).toEqual(bulk.styles);
     expect(withReading.read?.reading).toBe('f1.gg.ll.ww');
-    // Tokens setup reads labels, and the token maker has none: over the reading it makes nothing.
+    // A side that reads labels gives the token maker, which has none, nothing over the reading
+    // (its own rule here, so the test holds whichever sides ship on the reading).
+    const tokens = CONFIG.themeRules.styles.tokens!;
+    const labelled = {
+      ...CONFIG,
+      themeRules: {
+        ...CONFIG.themeRules,
+        styles: {
+          ...CONFIG.themeRules.styles,
+          tokens: {
+            ...tokens,
+            labels: {
+              setup: [{ job: 'engine', weight: 2, labels: [{ anyLabels: ['token-maker'] }] }],
+            },
+          },
+        },
+      },
+    };
     expect(bulk.styles.tokens!.W.setupWeight).toBeGreaterThan(0);
-    expect(withReading.read!.styles.tokens!.W.setupWeight).toBe(0);
-    // Graveyard setup stays on its tag rules, so the looters loot in both.
+    expect(computeThemeBulk(read, labelled).read!.styles.tokens!.W.setupWeight).toBe(0);
+    expect(withReading.read!.styles.tokens).toEqual(bulk.styles.tokens);
+    // Sides on their tag rules, Tokens and Graveyard here, read the same in both.
     expect(withReading.read!.styles.graveyard).toEqual(bulk.styles.graveyard);
     expect(withReading.version).not.toBe(bulk.version);
   });

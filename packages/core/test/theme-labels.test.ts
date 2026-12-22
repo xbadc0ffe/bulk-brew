@@ -260,3 +260,42 @@ describe('the clause fields theme rules read', () => {
     expect(typalTypes(card({ name: 'Unread' }), CONFIG)).toEqual([]);
   });
 });
+
+describe('matchCard answers kept per card', () => {
+  it('gives a record the answer of its own reading, before and after it is tied to one', () => {
+    const engine = card({ name: 'Tied Later', tags: ['token-engine'], L: [0] });
+    const pack = {
+      schema: 2,
+      version: 'test',
+      builtAt: 'test',
+      cardCount: 1,
+      cards: [engine],
+      reading: { form: READING_FORM, grammar: 'g', labels: 'l', wants: 'w' },
+      labelTable: [{ l: 'pump' }],
+      wantTable: [],
+    };
+    // Not tied yet: the tag rules give the job.
+    expect(matchCard(engine, TOKENS, 60)).toMatchObject({ job: 'old engine' });
+    // The same record tied to a reading with no token label: no job, not the kept one.
+    new CardIndex(pack);
+    expect(matchCard(engine, TOKENS, 60)).toBeUndefined();
+  });
+
+  it('shares one frozen answer between callers and sizes of a style with no size-limited rule', () => {
+    const engine = read(card({ name: 'Shared' }), [ENGINE]);
+    const a = matchCard(engine, TOKENS, 60);
+    expect(matchCard(engine, TOKENS, 100)).toBe(a);
+    expect(Object.isFrozen(a)).toBe(true);
+    // A rule limited to one size still tells the sizes apart.
+    const sized = rulesOf({
+      ...STYLE,
+      labels: {
+        setup: [
+          { job: 'engine at 60', weight: 2, sizes: [60], labels: [{ anyLabels: ['token-maker'] }] },
+        ],
+      },
+    });
+    expect(matchCard(engine, sized, 60)).toMatchObject({ job: 'engine at 60' });
+    expect(matchCard(engine, sized, 100)).toBeUndefined();
+  });
+});

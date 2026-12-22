@@ -50,4 +50,4 @@ Read down the table with care:
 | 2026-12-22 | Theme jobs that passed the card check and the panel read the labeller's reading | 64 | 21.53 | 1.25 | 0.42 | 0.31 | 8.28 | 5.71 | | 0 |
 | 2026-12-22 | The labeller reads gates, way outs, and more sentence shapes | 64 | 21.56 | 1.2 | 0.42 | 0.31 | 8.3 | 5.71 | | 0 |
 
-The last row is the current baseline, `2026-12-22-4b1cf87.json`.
+The last row is the current baseline, `PENDING`.
