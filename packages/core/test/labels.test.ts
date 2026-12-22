@@ -1996,3 +1996,18 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     expectNo('Deduce', 'card-advantage');
   });
 });
+
+describe('labels joined from several records', () => {
+  const kindLabel = (name: string, label: string, kind: string): CardLabel =>
+    labelsOf(name).find((l) => l.label === label && l.kind === kind)!;
+
+  it('keep only the limits every record has', () => {
+    // "Exile up to one target Equipment attached to that creature. If that creature would die
+    // this turn, exile it instead.": the creature's exile is not limited to Equipment.
+    expect(kindLabel('Fiery Annihilation', 'removal', 'exile').limits).toEqual([]);
+    // "Skeletons you control and other Zombies you control get +1/+1": no creature is both.
+    expect(kindLabel('Death Baron', 'pump', 'stats').limits).toEqual([]);
+    // "2 damage to any target and 1 damage to any other target": the first may hit anything.
+    expect(kindLabel('Arc Trail', 'removal', 'burn').limits).toEqual([]);
+  });
+});

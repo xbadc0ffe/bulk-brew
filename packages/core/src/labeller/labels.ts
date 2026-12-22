@@ -3194,7 +3194,8 @@ function merge(labels: CardLabel[]): CardLabel[] {
     }
     m.records.push(...l.records);
     if (l.object) m.object = [...new Set([...(m.object ?? []), ...l.object])];
-    m.limits = [...new Set([...m.limits, ...l.limits])];
+    // The joined label reaches what any part reaches: only a limit every part has narrows it.
+    m.limits = m.limits.filter((x) => l.limits.includes(x));
     if (SCOPE_RANK[l.scope] > SCOPE_RANK[m.scope]) m.scope = l.scope;
     if (l.condition && l.condition !== m.condition)
       m.condition = m.condition ? `${m.condition}; ${l.condition}` : l.condition;
