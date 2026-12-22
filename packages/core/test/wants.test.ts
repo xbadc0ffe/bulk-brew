@@ -544,6 +544,16 @@ const EXPECTED: Record<string, string[]> = {
     'trigger damage needs you ~ self',
   ],
   'Anointed Procession': ['condition create-token needs you'],
+  // The kind of tokens a replacement watches for, whatever it makes instead; one that only doubles
+  // them; any player's; an opponent's wants nothing of yours.
+  Xorn: ['condition create-token needs you artifact[Treasure]'],
+  'Divine Visitation': ['condition create-token needs you creature'],
+  'Adrix and Nev, Twincasters': ['condition create-token needs you'],
+  'Primal Vigor': ['condition create-token needs any', 'condition put-counters needs any creature'],
+  'Halving Season': [],
+  // "If you would create a Clue, Food, or Treasure token": the piece cut at the comma names only
+  // a Clue, narrower than the card, so it stays unread.
+  'Academy Manufactor': ['condition unread'],
   'Ghired, Mirror of the Wilds': [
     'effect control needs you permanent',
     'effect control scales you creature each self',
@@ -927,6 +937,16 @@ describe('wants: makers of a want with a limit', () => {
     expect(
       cardMakes(card('Faithless Looting'), wantsOf('Sram, Senior Edificer')[0]!, GRAMMAR),
     ).toBe(false);
+  });
+
+  it('counts only makers of the kind of token a replacement watches for', () => {
+    const treasure = wantsOf('Xorn')[0]!;
+    expect(
+      records('Prosperous Innkeeper').some((r) => recordMakes(r, treasure, GRAMMAR, true)),
+    ).toBe(true);
+    expect(records('Thraben Inspector').some((r) => recordMakes(r, treasure, GRAMMAR, true))).toBe(
+      false,
+    );
   });
 
   it('marks the want made where another ability plays a card from exile', () => {

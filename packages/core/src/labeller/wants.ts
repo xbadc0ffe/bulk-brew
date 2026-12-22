@@ -942,14 +942,49 @@ function eventDrafts(ev: ReplacedEvent, cc: CardCtx): Draft[] {
     : (made ?? (thing && !isSelf(thing) ? WHOSE_WHO[thing.whose] : undefined));
   if (who === 'opponent') return [];
   const counter = ev.event === 'put-counters' ? counterOf(ev.words) : undefined;
+  // "If you would create one or more Treasure tokens": tokens of that kind.
+  const kind = ev.event === 'create-token' && !thing ? tokenKind(ev.words, cc) : undefined;
+  const object = thing ?? (kind && who === 'you' ? { ...kind, whose: 'yours' as const } : kind);
   return [
     {
       event: ev.event,
-      ...(thing ? { object: thing } : {}),
+      ...(object ? { object } : {}),
       ...(who ? { who } : {}),
       ...(counter ? { counter } : {}),
     },
   ];
+}
+
+/**
+ * The kind of token an event's words name ("one or more Treasure tokens under your control",
+ * "a Food token"); undefined for tokens of any kind.
+ */
+function tokenKind(words: string | undefined, cc: CardCtx): EffectObject | undefined {
+  const t = (words ?? '').replace(/\s+under (?:your|an opponent's) control$/i, '').trim();
+  const read = t ? readObject(t, cc)?.objects : undefined;
+  const o = read?.length === 1 ? read[0] : undefined;
+  if (!o || !o.limits.includes('token')) return undefined;
+  const kind =
+    o.kind !== 'permanent' || o.types?.length || o.limits.some((l) => /^(?:subtype|type):/.test(l));
+  return kind ? o : undefined;
+}
+
+/**
+ * The tokens a replacement's own words say would be created ("If one or more creature tokens
+ * would be created under your control"), whatever it makes instead; `who` is the side.
+ */
+function replacedTokens(text: string): { words: string; who: WantWho } | undefined {
+  const by = /^if (an effect|you|an opponent) would create (.+?)(?:,|$)/i.exec(text);
+  if (by) return { words: by[2]!, who: /opponent/i.test(by[1]!) ? 'opponent' : 'you' };
+  const made = /^if (.+?) would be created( under (?:your|an opponent's) control)?(?:,|$)/i.exec(
+    text,
+  );
+  if (!made) return undefined;
+  const side = made[2] ?? '';
+  return {
+    words: made[1]! + side,
+    who: /your control/i.test(side) ? 'you' : /opponent/i.test(side) ? 'opponent' : 'any',
+  };
 }
 
 /** The kind of counter an event's words name: "one or more +1/+1 counters", or "+1/+1" alone. */
@@ -1083,11 +1118,20 @@ function readConditions(cc: CardCtx, i: number, a: AbilityEffects): void {
  */
 function readReplacement(cc: CardCtx, i: number, r: EffectRecord): void {
   if (r.conditions?.some((c) => c.event)) return;
+  // "If one or more creature tokens would be created under your control, twice that many ...":
+  // the tokens it replaces are in its words, whatever it makes instead (Divine Visitation's
+  // Angels), also where the record only doubles them.
+  const tokens =
+    r.verb === 'create-token' || (r.verb === 'double' && r.detail === 'tokens')
+      ? replacedTokens(r.text)
+      : undefined;
+  if (tokens?.who === 'opponent') return;
+  const you = tokens ? tokens.who === 'you' : r.who === 'you';
   const ev: ReplacedEvent = {
-    event: r.verb,
-    ...(r.object ? { object: r.object } : {}),
-    ...(r.words ? { words: r.words } : {}),
-    ...(r.who === 'you'
+    event: tokens ? 'create-token' : r.verb,
+    ...(!tokens && r.object ? { object: r.object } : {}),
+    ...(tokens ? { words: tokens.words } : r.words ? { words: r.words } : {}),
+    ...(you
       ? {
           by: {
             kind: 'player',
@@ -1109,6 +1153,8 @@ function readReplacement(cc: CardCtx, i: number, r: EffectRecord): void {
       ability: i,
       from: 'condition',
       ...d,
+      // "If one or more tokens would be created": anyone's.
+      ...(tokens?.who === 'any' && !d.who ? { who: 'any' as const } : {}),
       strength: 'needs',
     });
 }

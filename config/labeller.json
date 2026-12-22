@@ -8237,6 +8237,55 @@
         "qualifier": "this-turn"
       },
       {
+        "re": "(?:an effect|you) would create (?:one or more|a|an) tokens?(?: under your control)?",
+        "event": "create-token",
+        "who": "you",
+        "strength": "needs",
+        "note": "A replacement of tokens you would create, where the effect layer left its sentence unread: it does nothing without them."
+      },
+      {
+        "re": "(?:an effect|you) would create (?:one or more |a |an )?{object} tokens?(?: under your control)?",
+        "event": "create-token",
+        "who": "you",
+        "whose": "yours",
+        "limits": ["token"],
+        "strength": "needs",
+        "note": "The word token after the kind: \"a Clue\" cut from \"a Clue, Food, or Treasure token\" is no kind of its own."
+      },
+      {
+        "re": "(?:one or more|a|an) tokens? would be created under your control",
+        "event": "create-token",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "re": "(?:one or more |a |an )?{object} tokens? would be created under your control",
+        "event": "create-token",
+        "who": "you",
+        "whose": "yours",
+        "limits": ["token"],
+        "strength": "needs"
+      },
+      {
+        "re": "(?:one or more|a|an) tokens? would be created",
+        "event": "create-token",
+        "who": "any",
+        "strength": "needs",
+        "note": "Tokens any player would create."
+      },
+      {
+        "re": "(?:one or more |a |an )?{object} tokens? would be created",
+        "event": "create-token",
+        "who": "any",
+        "limits": ["token"],
+        "strength": "needs"
+      },
+      {
+        "re": "an opponent would (?:create|put) .+",
+        "none": true,
+        "note": "A replacement of what an opponent would do (Halving Season): nothing of yours."
+      },
+      {
         "re": "you(?:'ve| have)? created {object} this turn",
         "event": "create-token",
         "who": "you",
@@ -9476,6 +9525,13 @@
       {
         "wants": ["exert"],
         "cardKeywords": ["exert"]
+      },
+      {
+        "wants": ["create-token"],
+        "verbs": ["create-token", "amass"],
+        "who": true,
+        "fit": "token",
+        "note": "Tokens of the kind a want names (Xorn's Treasure, Divine Visitation's creature tokens)."
       },
       {
         "wants": ["sacrifice"],
