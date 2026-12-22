@@ -722,6 +722,12 @@ const BRANCH_RIDERS = [
  */
 function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
   return recs.filter((r, i) => {
+    // Exiled and returned in the same ability, it comes back with its Aura (Flickerform).
+    if (/\bAura\b/.test(typeLine) && takesEnchanted(r))
+      return (
+        verbOf(r) !== 'exile' ||
+        !recs.slice(i + 1).some((x) => verbOf(x) === 'put-onto-battlefield')
+      );
     const o = objectOf(r);
     if (!o || !isSelf(o)) return false;
     const v = verbOf(r);
@@ -735,6 +741,20 @@ function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
       );
     });
   });
+}
+
+const AURA_SPENT = new Set(['sacrifice', 'force-sacrifice', 'destroy', 'exile', 'tuck', 'bounce']);
+
+/**
+ * "Destroy enchanted creature", "enchanted creature's controller sacrifices it": the Aura goes
+ * with what it enchants, so it is used up too (Parasitic Implant makes its Myr once).
+ */
+function takesEnchanted(r: EffectRecord): boolean {
+  const o = objectOf(r);
+  if (!o || !AURA_SPENT.has(verbOf(r))) return false;
+  if (objectSelect(o) === 'attached') return true;
+  const owner = whoRefObject(r);
+  return objectSelect(o) === 'referenced' && !!owner && objectSelect(owner) === 'attached';
 }
 
 /** A use of the card that may not happen: it has a condition or sits on a branch. */
@@ -844,6 +864,8 @@ interface Ctx {
   once?: Set<EffectRecord>;
   /** The card gives itself to an opponent as it enters (`givenAway`): its controller is that opponent. */
   givenAway?: boolean;
+  /** The ability works only while the card is in your graveyard: "~" there is the card in it. */
+  inGraveyard?: boolean;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -925,6 +947,9 @@ function cardNames(card: LabelCard): string[] {
     .filter((n, i, all) => n.length > 2 && all.indexOf(n) === i);
 }
 
+const IN_GRAVEYARD = /^(?:this card|~|this creature) is in your graveyard\b/;
+const ONLY_IN_GRAVEYARD = /\bonly if (?:this card|~|this creature) is in your graveyard\b/i;
+
 function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRules): Ctx[] {
   const abs = abilitiesOf(e);
   const names = cardNames(card);
@@ -969,6 +994,10 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     const theirTurn = [...sentencesOf(head), ...(p ? sentencesOf(a) : [])].some((s) =>
       THEIR_TURN.test(sentenceText(s)),
     );
+    // "If this card is in your graveyard", "Activate only if ~ is in your graveyard".
+    const inGraveyard =
+      IN_GRAVEYARD.test(condition?.text ?? '') ||
+      sentencesOf(head).some((s) => ONLY_IN_GRAVEYARD.test(sentenceText(s)));
     return {
       ability: i,
       face: faceOf(a),
@@ -985,14 +1014,16 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       // A transforming card's land back face is a land the card became, not one it was played as.
       landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
       ...(theirTurn ? { theirTurn } : {}),
+      ...(inGraveyard ? { inGraveyard } : {}),
     };
   });
-  // A die result row works as often as the ability that rolls the die.
+  // A die result row works as often as the ability that rolls the die, and from where it does.
   out.forEach((c, i) => {
     if (!dieRow(sentencesOf(abs[i]!))) return;
     for (let j = i - 1; j >= 0; j--)
       if (!dieRow(sentencesOf(abs[j]!))) {
         c.repeatable = out[j]!.repeatable;
+        if (out[j]!.inGraveyard) c.inGraveyard = true;
         break;
       }
   });
@@ -1992,6 +2023,8 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     returnOf(env.list, env.at, true) === undefined,
   /** "If that creature would die this turn, exile it instead" after what kills it (infosOf). */
   killsInstead: (i) => !!i.killsInstead,
+  /** Into another player's graveyard: "put that card into that player's graveyard", not "the rest into your graveyard". */
+  notYourGraveyard: (i) => !/\byour graveyard\b/i.test(recordText(i.rec)),
   /** Not what the trigger names ("Whenever a player casts a spell, that player exiles it"). */
   notTriggerObject: (i) => {
     const raw = objectOf(i.rec);
@@ -2039,9 +2072,10 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     const t = i.object?.types;
     return !(t && t.length > 0 && t.every((x) => x === 'land'));
   },
-  /** It comes from a graveyard: the card's zone, or a trigger on its dying. */
+  /** It comes from a graveyard: the card's zone, a trigger on its dying, or an ability that works there. */
   fromGraveyard: (i, ctx) =>
     (i.object !== undefined && objectKind(i.object) === 'card-in-graveyard') ||
+    !!ctx.inGraveyard ||
     /^~ (?:dies|is put into (?:a|your) graveyard)\b/.test(ctx.trigger?.normalized ?? ''),
   tokenCopy: (i) => !!tokenOf(i.rec)?.copyOf,
   /** Not the creature the same ability just took ("gain control ... It gains haste"). */
@@ -2150,6 +2184,10 @@ const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number 
   destination: (env) => {
     for (let i = env.at + 1; i < env.list.length; i++) {
       const rec = env.list[i]!.rec;
+      // "Search your library and graveyard for five cards and exile the rest": the rest are
+      // not what the search finds (Doomsday puts its five on top).
+      const ro = objectOf(rec);
+      if (ro && objectRef(ro)?.part === 'rest') continue;
       const v = verbOf(rec);
       const to = toOf(rec);
       if (v === 'put-into-hand') return { kind: 'hand', extra: i };
@@ -2564,6 +2602,18 @@ function cardCounts(
             list.slice(0, at).some((x) => verbOf(x.rec) === 'search') ? 'search' : 'look',
           );
         } else if (verb === 'return-from-graveyard' && toOf(info.rec) === 'hand' && o && !isSelf(o))
+          gain(objectCount(o), 'regrowth');
+        // "You may cast target instant or sorcery card from a graveyard": that card, as if
+        // returned to hand. A standing permission ("You may play lands from your graveyard") is not.
+        else if (
+          PLAY_VERBS.has(verb) &&
+          o &&
+          objectKind(o) === 'card-in-graveyard' &&
+          !isSelf(o) &&
+          objectSelect(o) !== 'each' &&
+          // "If this card is in your graveyard ..., you may cast it": the card itself.
+          !(ctx.inGraveyard && objectRef(objectOf(info.rec)!)?.rule === 'unresolved')
+        )
           gain(objectCount(o), 'regrowth');
         else if (
           verb === 'play-from-zone' &&

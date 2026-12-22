@@ -1126,6 +1126,13 @@
       "rules": [
         { "verbs": ["mill"] },
         {
+          "verbs": ["put-into-graveyard"],
+          "object": { "kinds": ["card-in-library"], "whose": ["any", "opponent"] },
+          "test": ["notYourGraveyard"],
+          "set": { "side": "opponents" },
+          "note": "\"Look at the top card of target player's library. You may put that card into that player's graveyard\" (Lurking Informant): another player's library, as a target player's is."
+        },
+        {
           "verbs": ["put-counters"],
           "counter": ["rad"],
           "noObject": true,
@@ -1436,6 +1443,11 @@
           "verbs": ["put-onto-battlefield"],
           "object": { "kinds": ["card"], "select": ["attached"] },
           "note": "An Aura can enchant a card only in a graveyard (Animate Dead)."
+        },
+        {
+          "verbs": ["land-to-battlefield"],
+          "object": { "kinds": ["card-in-graveyard"], "notSelect": ["self"] },
+          "note": "\"Put target land card from a graveyard onto the battlefield under your control\" (Restore)."
         }
       ],
       "tags": { "anyTags": ["reanimate"], "notTags": ["reanimate-self"], "related": ["recursion"] }

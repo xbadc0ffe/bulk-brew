@@ -1669,4 +1669,40 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     const lapse = labelsOf('Memory Lapse').filter((l) => l.label === 'counterspell');
     expect(lapse.map((l) => l.condition)).toEqual([undefined]);
   });
+  it('reads a card returning itself while it is in your graveyard as recursion', () => {
+    // "Whenever one or more creatures you control deal combat damage to a player, if this card
+    // is in your graveyard, you may pay {3}. If you do, return this card to your hand."
+    expectLabel('Pyrewild Shaman', { label: 'recursion', side: 'yours', repeatable: true });
+    expectLabel("Auntie's Snitch", { label: 'recursion', side: 'yours' });
+    // "{3}{G}: Roll a d20. Activate only if this card is in your graveyard." Its rows return it.
+    expectLabel('Loathsome Troll', { label: 'recursion', ability: 3 });
+  });
+
+  it('reads a card cast from a graveyard, or a land put from one, as using the graveyard', () => {
+    // "you may cast target instant or sorcery card with mana value X from a graveyard without
+    // paying its mana cost"
+    expectLabel('Halo Forager', { label: 'card-advantage', kind: 'regrowth', side: 'yours' });
+    // "Put target land card from a graveyard onto the battlefield under your control."
+    expectLabel('Restore', { label: 'reanimation', side: 'yours', object: ['land'] });
+  });
+
+  it("reads a card put from another player's library into their graveyard as mill", () => {
+    // "Look at the top card of target player's library. You may put that card into that
+    // player's graveyard."
+    expectLabel('Lurking Informant', { label: 'mill', side: 'opponents', repeatable: true });
+  });
+
+  it('reads where a search puts what it finds, not what it leaves', () => {
+    // "Search your library and graveyard for five cards and exile the rest. Put the chosen
+    // cards on top of your library in any order."
+    expectLabel('Doomsday', { label: 'tutor', kind: 'library-top' });
+    expectNo('Doomsday', 'removal');
+  });
+
+  it('reads an Aura that takes what it enchants as used up with it', () => {
+    // "At the beginning of your upkeep, enchanted creature's controller sacrifices it and you
+    // create a 1/1 colorless Phyrexian Myr artifact creature token."
+    expectLabel('Parasitic Implant', { label: 'token-maker', repeatable: false });
+    expectLabel('Parasitic Implant', { label: 'edict', repeatable: false });
+  });
 });
