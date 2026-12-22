@@ -2404,7 +2404,7 @@ function draftOf(
 ): Draft {
   const main = infos[0];
   const o = main?.object;
-  const limits = o ? [...objectLimits(o)] : [];
+  const limits = o ? [...objectLimits(o), ...altLimits(o)] : [];
   for (const i of infos)
     for (const t of riderTexts(i.rec, 'spend-only')) limits.push(`spend-only: ${t}`);
   const all = [
@@ -3179,6 +3179,44 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
   };
 }
 
+/** Limits whose alternatives join with "|", as the object reader writes them ("subtype:Elf|Wizard"). */
+const ALTERNATIVE_LIMIT = /^(subtype|color|type|supertype|keyword):(.+)$/;
+
+/**
+ * Two parts' limits joined: the label reaches what any part reaches, so only a limit both have
+ * narrows it, and the same kind of limit on both joins its alternatives (Death Baron's
+ * "Skeletons you control and other Zombies you control" is `subtype:Skeleton|Zombie`).
+ */
+function joinLimits(a: string[], b: string[]): string[] {
+  const out = a.filter((x) => b.includes(x));
+  const alternatives = (ls: string[]) =>
+    new Map(
+      ls.flatMap((x) => {
+        const m = ALTERNATIVE_LIMIT.exec(x);
+        return m && !out.includes(x) ? [[m[1]!, m[2]!.split('|')] as const] : [];
+      }),
+    );
+  const right = alternatives(b);
+  for (const [kind, values] of alternatives(a)) {
+    const more = right.get(kind);
+    if (more) out.push(`${kind}:${[...new Set([...values, ...more])].join('|')}`);
+  }
+  return out;
+}
+
+/**
+ * What an object's alternatives narrow it to, joined as two records' limits are ("Saproling
+ * creatures and other Treefolk creatures" is `subtype:Saproling|Treefolk`).
+ */
+function altLimits(o: EffectObject): string[] {
+  const alts = o.alts ?? [];
+  if (alts.length < 2) return [];
+  return alts
+    .map((a) => a.limits)
+    .reduce(joinLimits)
+    .filter((x) => !o.limits.includes(x));
+}
+
 /** Labels of one ability, cost, and kind that fall on the same side join into one. */
 function merge(labels: CardLabel[]): CardLabel[] {
   const out: CardLabel[] = [];
@@ -3194,8 +3232,7 @@ function merge(labels: CardLabel[]): CardLabel[] {
     }
     m.records.push(...l.records);
     if (l.object) m.object = [...new Set([...(m.object ?? []), ...l.object])];
-    // The joined label reaches what any part reaches: only a limit every part has narrows it.
-    m.limits = m.limits.filter((x) => l.limits.includes(x));
+    m.limits = joinLimits(m.limits, l.limits);
     if (SCOPE_RANK[l.scope] > SCOPE_RANK[m.scope]) m.scope = l.scope;
     if (l.condition && l.condition !== m.condition)
       m.condition = m.condition ? `${m.condition}; ${l.condition}` : l.condition;

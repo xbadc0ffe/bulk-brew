@@ -2001,12 +2001,16 @@ describe('labels joined from several records', () => {
   const kindLabel = (name: string, label: string, kind: string): CardLabel =>
     labelsOf(name).find((l) => l.label === label && l.kind === kind)!;
 
-  it('keep only the limits every record has', () => {
+  it('keep only the limits every record has, alternatives joined', () => {
     // "Exile up to one target Equipment attached to that creature. If that creature would die
     // this turn, exile it instead.": the creature's exile is not limited to Equipment.
     expect(kindLabel('Fiery Annihilation', 'removal', 'exile').limits).toEqual([]);
-    // "Skeletons you control and other Zombies you control get +1/+1": no creature is both.
-    expect(kindLabel('Death Baron', 'pump', 'stats').limits).toEqual([]);
+    // "Skeletons you control and other Zombies you control get +1/+1": either, not both.
+    expect(kindLabel('Death Baron', 'pump', 'stats').limits).toEqual(['subtype:Skeleton|Zombie']);
+    // "Saproling creatures and other Treefolk creatures get +1/+1": one object, two alternatives.
+    expect(kindLabel('Verdeloth the Ancient', 'pump', 'stats').limits).toEqual([
+      'subtype:Saproling|Treefolk',
+    ]);
     // "2 damage to any target and 1 damage to any other target": the first may hit anything.
     expect(kindLabel('Arc Trail', 'removal', 'burn').limits).toEqual([]);
   });
