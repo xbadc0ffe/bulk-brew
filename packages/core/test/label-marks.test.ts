@@ -201,3 +201,33 @@ describe('ways out and the breadth of a lock', () => {
     expect(lock?.condition).toBeUndefined();
   });
 });
+
+describe('combat rules the theme jobs asked for', () => {
+  it('reads "can\'t be blocked by more than one creature" as partial evasion', () => {
+    expect(labelsOf('Charging Rhino', 'evasion-grant')[0]?.kind).toBe('partial');
+  });
+
+  it("reads a forced attack of a creature that may be an opponent's as goad", () => {
+    expect(labelsOf('Courtly Provocateur', 'goad')[0]).toMatchObject({
+      kind: 'must-attack',
+      side: 'opponents',
+    });
+    expect(labelsOf('Alluring Siren', 'goad')[0]?.kind).toBe('must-attack');
+    expect(labelsOf('Goblin Diplomats', 'goad')[0]).toMatchObject({ scope: 'all', side: 'both' });
+    expect(labelsOf('Juggernaut', 'goad')).toEqual([]);
+    expect(labelsOf('Juggernaut', 'drawback')[0]?.kind).toBe('must-attack');
+  });
+});
+
+describe('limits and repeats the judges found', () => {
+  it('marks a target player who picks what is discarded', () => {
+    expect(labelsOf('Hymn to Tourach', 'discard')[0]?.limits).toEqual(['random', 'target-player']);
+  });
+
+  it('repeats a grant to every Sliver whose cost sacrifices its holder', () => {
+    expect(labelsOf('Mindlash Sliver', 'sacrifice-outlet')[0]?.repeatable).toBe(true);
+    expect(labelsOf('Mindlash Sliver', 'discard')[0]?.repeatable).toBe(true);
+    expect(labelsOf('Basal Sliver', 'ramp')).toEqual([]);
+    expect(labelsOf('Basal Sliver', 'ritual')[0]?.repeatable).toBe(true);
+  });
+});

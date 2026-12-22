@@ -1257,7 +1257,14 @@
         {
           "verbs": ["add-mana"],
           "repeatable": true,
-          "test": ["nonlandSource", "netMana", "notTheirTurn", "notTokenMana", "usefulMana"],
+          "test": [
+            "nonlandSource",
+            "netMana",
+            "notTheirTurn",
+            "notTokenMana",
+            "notSpentHolder",
+            "usefulMana"
+          ],
           "side": ["yours", "both"],
           "set": {
             "kind": "mana"
@@ -1352,6 +1359,13 @@
           "repeatable": false,
           "test": ["nonlandSource", "notTokenMana"],
           "side": ["yours", "both"]
+        },
+        {
+          "verbs": ["add-mana"],
+          "repeatable": true,
+          "test": ["nonlandSource", "spentHolder"],
+          "side": ["yours", "both"],
+          "note": "\"All Slivers have 'Sacrifice this permanent: Add {B}{B}'\" (Basal Sliver): mana once from each Sliver."
         },
         {
           "verbs": ["add-mana"],
@@ -2773,11 +2787,22 @@
     },
     {
       "label": "goad",
-      "definition": "Goads opposing creatures: they attack each combat, and not you if able.",
+      "definition": "Goads opposing creatures: they attack each combat, and not you if able. A creature that may be an opponent's made to attack if able is kind must-attack.",
       "aim": "harm",
       "rules": [
         {
           "verbs": ["goad"]
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["must-attack"],
+          "object": {
+            "whose": ["any", "opponent"]
+          },
+          "set": {
+            "kind": "must-attack"
+          },
+          "note": "\"Target creature attacks this turn if able\" (Courtly Provocateur, Incite), an Aura on an opposing creature (Lust for War): the goad theme's forced attacks."
         }
       ]
     },

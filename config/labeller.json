@@ -2985,7 +2985,7 @@
       "subject": "object",
       "re": "can't be blocked by more than one creature",
       "set": {
-        "detail": "be-blocked"
+        "detail": "blocked-only-by"
       }
     },
     {
@@ -5641,6 +5641,15 @@
       "set": {
         "detail": "must-attack",
         "duration": "combat"
+      }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? {who} this turn if able",
+      "set": {
+        "detail": "must-attack",
+        "duration": "end-of-turn"
       }
     },
     {

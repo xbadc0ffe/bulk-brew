@@ -1502,6 +1502,9 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     // Each token a repeatable ability makes brings its own copy, even one that sacrifices itself
     // (Tireless Tracker's Clues).
     if (outer.repeatable && made) return true;
+    // Given for good to every permanent of a kind, each holder brings its own too: Mindlash
+    // Sliver's "Sacrifice this permanent" works once per Sliver.
+    if (outer.repeatable && holderSpent({ granted: true, receiver, cost } as Ctx)) return true;
     if (spendsSelf(sentencesOf(g), '') || (cost?.cost.parts ?? []).some((p) => SELF_SPENT.has(p)))
       return false;
     return repeatableOf(shape, cost, grantedTriggerWord(g), trigger, sentencesOf(g));
@@ -2728,6 +2731,9 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   nonlandSource: (_i, ctx) => !ctx.landSource,
   /** The land card's own printed ability (a fetch land's search). */
   landSource: (_i, ctx) => !!ctx.landSource,
+  /** Not mana a holder of a grant to every permanent of a kind pays for with itself (Basal Sliver): a ritual each. */
+  notSpentHolder: (_i, ctx) => !holderSpent(ctx),
+  spentHolder: (_i, ctx) => holderSpent(ctx),
   /** Not a token sacrificing itself for mana (a Treasure, a Spawn): that is a mana token, and the card is not spent. */
   notTokenMana: (_i, ctx) =>
     !(ctx.madeToken && (ctx.cost?.cost.parts ?? []).includes('sacrifice-self')),
@@ -3212,7 +3218,14 @@ function draftOf(
   const limits = o ? [...objectLimits(o), ...altLimits(o)] : [];
   // "Target player mills three cards": the side is the aim's, and the caster may pick
   // themselves; the limit lets a reader that wants your own graveyard filled count it.
-  if (!o && main && whoOf(main.rec) === 'target-player') limits.push('target-player');
+  // So also where that player picks what it acts on: "Target player discards two cards at
+  // random" (Hymn to Tourach), "Target player sacrifices a creature".
+  if (
+    main &&
+    whoOf(main.rec) === 'target-player' &&
+    (!o || (objectSelect(o) !== 'target' && objectWhose(o) === 'any'))
+  )
+    limits.push('target-player');
   for (const i of infos)
     for (const t of riderTexts(i.rec, 'spend-only')) limits.push(`spend-only: ${t}`);
   const unless = wayOut(infos);
@@ -4564,6 +4577,22 @@ function merge(labels: CardLabel[]): CardLabel[] {
     if (!l.optional) delete m.optional;
   }
   return out;
+}
+
+/**
+ * A grant to every permanent of a kind whose cost sacrifices its holder, not the card by name:
+ * each holder brings its own (Mindlash Sliver's "Sacrifice this permanent").
+ */
+function holderSpent(ctx: Ctx): boolean {
+  const cost = ctx.cost?.cost;
+  return (
+    !!ctx.granted &&
+    !ctx.madeToken &&
+    ctx.receiver !== undefined &&
+    objectSelect(ctx.receiver) === 'each' &&
+    (cost?.parts ?? []).includes('sacrifice-self') &&
+    !(cost?.text ?? '').includes('~')
+  );
 }
 
 const comparePaths = (a: number[], b: number[]): number => {
