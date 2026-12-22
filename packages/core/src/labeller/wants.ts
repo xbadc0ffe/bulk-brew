@@ -612,6 +612,19 @@ function punishesActor(a: AbilityEffects | undefined, w: WantsGrammar): boolean 
   );
 }
 
+/**
+ * "Whenever a Goblin deals combat damage to a player, that player discards a card": "that player"
+ * is the player hit, not the Goblin's controller, so the harm pays when your Goblins hit an
+ * opponent. Not "to you", and not "its controller", who is the one that set it off.
+ */
+function harmsPlayerHit(want: CardWant, a: AbilityEffects): boolean {
+  if (want.event !== 'damage' || !want.qualifiers?.includes('to-player')) return false;
+  if (/\bto you\b/i.test(a.trigger?.normalized ?? '')) return false;
+  return recordsOf(a).every((r) =>
+    r.object?.kind === 'player' ? /^that player$/i.test(r.object.text) : r.who === 'that-player',
+  );
+}
+
 /** An ability whose every read record only harms its owner rewards nothing: its trigger is no want. */
 function purelyHarmful(a: AbilityEffects, w: WantsGrammar): boolean {
   if (a.sentences.some((s) => s.unread !== undefined)) return false;
@@ -1933,8 +1946,9 @@ function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
 /**
  * The permanents of yours whose abilities "spend this mana only to activate ..." names
  * ("abilities of Elementals", "an ability of an artifact source", "equip abilities"); undefined
- * for any ability or one of no kind read. The card's own mana ability makes the mana, so the card
- * is not one of them.
+ * for any ability or one of no kind read. The card's own mana ability makes the mana, so a card of
+ * that kind is not one of them (Smokebraider); a card of another kind needs no "another" (Eldrazi
+ * Temple is no Eldrazi).
  */
 function sourcesOf(words: string, cc: CardCtx): EffectObject | undefined {
   let w = words.trim();
@@ -1955,7 +1969,10 @@ function sourcesOf(words: string, cc: CardCtx): EffectObject | undefined {
   const o = read?.length === 1 ? read[0] : undefined;
   if (!o || o.whose !== 'yours' || o.kind === 'spell' || o.kind.startsWith('card')) return;
   if (o.kind === 'permanent' && !o.limits.length) return;
-  return { ...o, select: 'each', limits: [...o.limits, 'another'], text: words };
+  // The chosen type may be the card's own.
+  const kind = { ...o, limits: o.limits.filter((l) => l !== 'chosen-type') };
+  const other = fits(kind, cardThing(cc.card)) ? ['another'] : [];
+  return { ...o, select: 'each', limits: [...o.limits, ...other], text: words };
 }
 
 function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
@@ -2054,9 +2071,11 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       .slice(k + 1)
       .some((x) => x.riders?.some((y) => y.kind === 'if-you-dont') && harmsOwner(x, cc.w));
   recs.forEach((r, k) => {
-    const count = countDraft(r, cc.g, env) ?? partyCount(countWords(r), cc);
+    // "Costs {1} more for each card in your hand" wants the count low, which nothing supplies.
+    const raises = r.verb === 'cost-change' && r.detail === 'more';
+    const count = raises ? undefined : (countDraft(r, cc.g, env) ?? partyCount(countWords(r), cc));
     if (count) push(r, count, 'scales');
-    else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
+    else if (!raises) for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".
     // A stat greater than the count ("power greater than the number of cards in your hand") asks
     // the count to stay low, which nothing supplies: only the other comparisons are wants.
@@ -2787,6 +2806,21 @@ function allRecords(sentences: SentenceEffects[], out: EffectRecord[] = []): Eff
   return out;
 }
 
+/** Events that take an Aura's permanent away, and the Aura with it. */
+const AURA_GONE = new Set(['dies', 'leaves', 'put-into-graveyard', 'exile']);
+
+/**
+ * The ways of an object the card itself can be: "another Merfolk or an Island" leaves only "an
+ * Island", since the card is never "another" one. Undefined when no way is left.
+ */
+function ownWays(o: EffectObject): EffectObject | undefined {
+  if (o.limits.includes('another')) return undefined;
+  if (!o.alts?.length) return o;
+  const alts = o.alts.filter((a) => !a.limits.includes('another'));
+  if (!alts.length) return undefined;
+  return alts.length === o.alts.length ? o : { ...o, alts };
+}
+
 /** Mark the wants the card meets by itself: it is the object, it is the thing, or another ability makes it. */
 function markSelf(cc: CardCtx): void {
   const counters = countersOnSelf(cc);
@@ -2821,6 +2855,18 @@ function markSelf(cc: CardCtx): void {
       want.madeBy = [want.ability];
       continue;
     }
+    // "When enchanted creature dies" on an Aura: the Aura goes with it, so it fires once, as the
+    // card's own death would; the deck supplies only the creature to enchant, wanted apart.
+    if (
+      want.from === 'trigger' &&
+      !want.granted &&
+      AURA_GONE.has(want.event ?? '') &&
+      enchanted(want.object) &&
+      /\bAura\b/.test(cc.card.typeLine)
+    ) {
+      want.self = true;
+      continue;
+    }
     // "Whenever you attack" or "whenever a creature you control enters" on a creature: its own
     // attack or entering sets it off.
     if (takesInCard(cc, want)) {
@@ -2830,6 +2876,7 @@ function markSelf(cc: CardCtx): void {
     // "As long as you control an artifact" on an artifact; not a cost, paid before it is out, and
     // not after the card has left ("When ~ dies, put a counter on target creature you control"),
     // nor while it is elsewhere ("you may cast ~ from your graveyard as long as you control a Zombie").
+    const ways = want.object && ownWays(want.object);
     if (
       want.from !== 'cost' &&
       !gone(cc.e.abilities[want.ability]) &&
@@ -2838,64 +2885,114 @@ function markSelf(cc: CardCtx): void {
       !cc.departed.has(want) &&
       !want.spends &&
       want.state === 'control' &&
-      want.object &&
+      ways &&
       !want.atMost &&
       (want.threshold === undefined || want.threshold === 'each') &&
-      !want.object.limits.includes('another') &&
       // What an Aura or Equipment is attached to is never the card itself.
-      !want.object.limits.includes('attached') &&
-      cardMakes(cc.card, want, cc.g, counters)
+      !ways.limits.includes('attached') &&
+      cardMakes(cc.card, { ...want, object: ways }, cc.g, counters)
     ) {
       want.self = true;
+      // "Rats you control" on Pack Rat: a count it is one of, which its copies keep growing.
+      const more = want.threshold === 'each' ? makersOf(cc, want).by : [];
+      if (more.length) want.madeBy = more;
       continue;
     }
     // Bargain's sacrifice is paid before any ability of the card works.
     if (cc.casting.has(want)) continue;
-    const by = new Set<number>();
-    const own = cc.e.abilities[want.ability]!;
-    // Each instant and sorcery card in your graveyard: one discard or mill of any cards does not
-    // fill it with them; only a maker that checks its object against them does.
-    const strict =
-      want.state === 'graveyard' &&
-      typedWant(want) &&
-      (want.threshold === 'each' || (typeof want.threshold === 'number' && want.threshold > 1));
-    cc.e.abilities.forEach((a, j) => {
-      if (j === want.ability || apart(cc, own, a)) return;
-      // A spell's effects come after its costs are paid.
-      if (want.from === 'cost' && a.shape === 'spell') return;
-      // What the card makes once it has died comes too late for an ability it has while out
-      // (Nevinyrral's sweeper does not feed its own count of creatures that died).
-      if (gone(a) && !gone(own) && !offField(own)) return;
-      // An ability that needs the wanted thing to make it cannot start alone ("whenever equipped
-      // creature attacks, create a creature token" for "equipped creature").
-      if (circular(cc, want, j)) return;
-      // A maker whose unread trigger names the wanted kind may need it to start ("whenever this
-      // creature or another creature is returned to your hand" for creatures).
-      if (unreadNeeds(cc, want, j)) return;
-      // A keyword's own abilities make things too (fading's "enters with three fade counters"),
-      // each with its own timing (afterlife's tokens come once the card has died).
-      const keywordRecords = (a.keywordAbilities ?? []).flatMap((ka) => {
-        const b = abilityOf(ka, a, cc);
-        return gone(b) && !gone(own) && !offField(own) ? [] : allRecords(b.sentences);
-      });
-      const makes =
-        [...allRecords(a.sentences), ...keywordRecords].some(
-          (r) =>
-            (recordMakes(r, want, cc.g, strict) &&
-              (!onSelf || isSelf(r.object)) &&
-              // "Another target permanent": not the card that the record returns.
-              !(isSelf(r.object) && want.object?.limits.includes('another')) &&
-              alone(cc, r)) ||
-            selfSpending(r, want),
-        ) || costMakes(cc, want, j);
-      if (makes) by.add(j);
-    });
-    for (const j of keywordMakers(want, cc)) by.add(j);
-    if (by.size) {
+    const { by, starts } = makersOf(cc, want);
+    if (starts) {
       want.self = true;
-      want.madeBy = [...by].sort((x, y) => x - y);
+      want.madeBy = by;
     }
   }
+}
+
+/**
+ * Whether a want's own ability makes the kind it counts again and again: an activated ability or
+ * a trigger other than the card's own entering or leaving, whose effect makes more for its next
+ * use (Horn of Gondor's Humans).
+ */
+function remakesCount(want: CardWant, a: AbilityEffects): boolean {
+  if (want.from !== 'effect' || want.threshold !== 'each') return false;
+  return a.shape === 'activated' || (a.shape === 'triggered' && !entering(a) && !gone(a));
+}
+
+/** "Create X tokens, where X is the number of Humans you control": made only once there is one. */
+function fromCount(r: EffectRecord): boolean {
+  return !!r.amount?.each || /\bthe number of\b/i.test(r.amount?.text ?? '');
+}
+
+/** "Create a token that's a copy of ~": a token that is what the card is (Pack Rat's Rats). */
+function ownCopy(r: EffectRecord, card: CardRecord): EffectRecord {
+  const tk = r.token;
+  if (!tk?.copyOf || !isSelf(tk.copyOf) || tk.types.length) return r;
+  const t = cardThing(card);
+  return {
+    ...r,
+    token: { ...tk, types: t.types, subtypes: t.subtypes.filter((s) => s !== '*') },
+  };
+}
+
+/**
+ * The card's abilities that make a want (`madeBy`), and whether they make it from nothing: a
+ * maker that counts the kind it makes (Horn of Gondor's "X Humans") makes none until there is one.
+ */
+function makersOf(cc: CardCtx, want: CardWant): { by: number[]; starts: boolean } {
+  const onSelf = isSelf(want.object);
+  const by = new Set<number>();
+  let starts = false;
+  const own = cc.e.abilities[want.ability]!;
+  // Each instant and sorcery card in your graveyard: one discard or mill of any cards does not
+  // fill it with them; only a maker that checks its object against them does.
+  const strict =
+    want.state === 'graveyard' &&
+    typedWant(want) &&
+    (want.threshold === 'each' || (typeof want.threshold === 'number' && want.threshold > 1));
+  cc.e.abilities.forEach((a, j) => {
+    const self = j === want.ability;
+    if (self ? !remakesCount(want, a) : apart(cc, own, a)) return;
+    // A spell's effects come after its costs are paid.
+    if (want.from === 'cost' && a.shape === 'spell') return;
+    // What the card makes once it has died comes too late for an ability it has while out
+    // (Nevinyrral's sweeper does not feed its own count of creatures that died).
+    // Nor what it makes from the graveyard while out (Mist Dancer's encore copies come once the
+    // card is exiled).
+    const late = (b: AbilityEffects) =>
+      (gone(b) || (offField(b) && permanentCard(cc.card))) && !gone(own) && !offField(own);
+    if (late(a)) return;
+    // An ability that needs the wanted thing to make it cannot start alone ("whenever equipped
+    // creature attacks, create a creature token" for "equipped creature").
+    if (circular(cc, want, j)) return;
+    // A maker whose unread trigger names the wanted kind may need it to start ("whenever this
+    // creature or another creature is returned to your hand" for creatures).
+    if (unreadNeeds(cc, want, j)) return;
+    // A keyword's own abilities make things too (fading's "enters with three fade counters"),
+    // each with its own timing (afterlife's tokens come once the card has died).
+    const keywordRecords = (a.keywordAbilities ?? []).flatMap((ka) => {
+      const b = abilityOf(ka, a, cc);
+      return late(b) ? [] : allRecords(b.sentences);
+    });
+    const makers = [...allRecords(a.sentences), ...keywordRecords]
+      .map((r) => ownCopy(r, cc.card))
+      .filter(
+        (r) =>
+          (recordMakes(r, want, cc.g, strict) &&
+            (!onSelf || isSelf(r.object)) &&
+            // "Another target permanent": not the card that the record returns.
+            !(isSelf(r.object) && want.object && !ownWays(want.object)) &&
+            alone(cc, r)) ||
+          selfSpending(r, want),
+      );
+    if (!makers.length && (self || !costMakes(cc, want, j))) return;
+    by.add(j);
+    if (!self || makers.some((r) => !fromCount(r))) starts = true;
+  });
+  for (const j of keywordMakers(want, cc)) {
+    by.add(j);
+    starts = true;
+  }
+  return { by: [...by].sort((x, y) => x - y), starts };
 }
 
 /**
@@ -2931,12 +3028,13 @@ function takesInCard(cc: CardCtx, want: CardWant): boolean {
   // "Raid - When ~ enters, if you attacked this turn": the card was not out to attack.
   if (want.from === 'condition' && entering(a)) return false;
   // "Whenever you attack": a creature of yours; not "a player attacks you".
-  const o =
+  const named =
     want.object ??
     ((want.event === 'attack' || want.event === 'block') && want.who === 'you'
       ? ANY_CREATURE
       : undefined);
-  if (!o || isSelf(o) || o.whose === 'opponent' || o.limits.includes('another')) return false;
+  const o = named && ownWays(named);
+  if (!o || isSelf(o) || o.whose === 'opponent') return false;
   if (o.select === 'referenced' || o.select === 'attached') return false;
   // "A creature an opponent owns": you own the card.
   if (/\b(?:an opponent owns|you don't own)\b/i.test(o.text)) return false;
@@ -3244,6 +3342,31 @@ function readGranted(
       }
 }
 
+/**
+ * "(You may cast a legendary sorcery only if you control a legendary creature or planeswalker.)":
+ * the spell cannot be cast without one, as "Cast ~ only if" says on other cards, so it is needed.
+ * The reminder is no rules text, so the want stands at the start of the first ability.
+ */
+function readLegendarySpell(cc: CardCtx): void {
+  const m = /\(You may cast a legendary (?:sorcery|instant) only if (you control [^.)]+)\.\)/i.exec(
+    cc.card.text ?? '',
+  );
+  const first = cc.e.abilities[0];
+  if (!m || !first) return;
+  const read = readCondition(m[1]!, cc);
+  for (const h of read?.hits ?? [])
+    for (const { strength, ...d } of draftsOf(h, read!.qualifiers, cc.g))
+      cc.wants.push({
+        text: m[0],
+        start: first.start,
+        end: first.start,
+        ability: 0,
+        from: 'condition',
+        ...d,
+        strength: strength ?? 'needs',
+      });
+}
+
 // ---------------------------------------------------------------- entry
 
 const readingCache = new WeakMap<CardEffects, WeakMap<Grammar, WantReading>>();
@@ -3283,18 +3406,28 @@ export function readWants(card: CardRecord, effects: CardEffects, g: Grammar): W
     readGranted(cc, i, a, a.sentences);
   });
   for (const want of cc.wants) {
-    if (
-      want.from === 'trigger' &&
-      want.who === 'any' &&
-      punishesActor(effects.abilities[want.ability], cc.w)
-    )
-      want.who = 'opponent';
+    const a = effects.abilities[want.ability];
+    if (want.from === 'trigger' && want.who === 'any' && punishesActor(a, cc.w)) {
+      // The harm lands on the player hit: your creatures of the kind hitting an opponent.
+      if (harmsPlayerHit(want, a!)) {
+        want.who = 'you';
+        if (want.object?.whose === 'any') want.object = { ...want.object, whose: 'yours' };
+      } else want.who = 'opponent';
+    }
     if (want.who === 'opponent' || want.object?.whose === 'opponent') want.opponents = true;
     // "Whenever equipped creature dies": only what the card is attached to. The limit keeps that
     // when a reader drops how the object was chosen.
     const o = want.object;
     if (o?.select === 'attached' && !o.limits.includes('attached'))
       want.object = { ...o, limits: [...o.limits, 'attached'] };
+    // "Other Ninja and Rogue creatures": "other" heads every alternative, not the first alone.
+    const cur = want.object;
+    if (cur?.alts?.some((a) => a.limits.includes('another')) && /^other\b/i.test(cur.text))
+      want.object = {
+        ...cur,
+        limits: [...new Set([...cur.limits, 'another'])],
+        alts: cur.alts.map((a) => ({ ...a, limits: a.limits.filter((l) => l !== 'another') })),
+      };
   }
   // An Aura that enchants only a kind ("Enchant Giant you control", "Enchant Forest"): what it
   // enchants is of that kind, and one that helps it needs one of yours to be cast at all.
@@ -3332,6 +3465,7 @@ export function readWants(card: CardRecord, effects: CardEffects, g: Grammar): W
         strength: 'needs',
       });
   }
+  readLegendarySpell(cc);
   markSelf(cc);
   const out: WantReading = { pieces: cc.pieces, wants: cc.wants };
   byGrammar.set(g, out);
