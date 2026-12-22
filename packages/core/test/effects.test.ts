@@ -206,7 +206,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Fierce Guardianship': ['cast-free o=self/self/yours who=you opt', 'counter o=spell/target/any'],
   'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you'],
-  'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while'],
+  'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while d=add-types'],
   'Patchwork Banner': [
     'choose who=you',
     'pump o=creature/each/yours stats=+1/+1 dur=while',
@@ -280,8 +280,8 @@ const EXPECTED: Record<string, string[]> = {
   'Sleight of Mind': ['UNREAD'],
   'Arcane Adaptation': [
     'choose who=you',
-    'become-type o=creature/each/yours dur=while',
-    'become-type o=spell/each/yours dur=while + become-type o=card/each/yours dur=while',
+    'become-type o=creature/each/yours dur=while d=add-types',
+    'become-type o=spell/each/yours dur=while d=add-types + become-type o=card/each/yours dur=while d=add-types',
   ],
   'Swan Song': ['counter o=spell/target/any', 'create-token who=controller n=1 tok=1x2/2 Bird'],
   'Raise the Alarm': ['create-token who=you n=2 tok=2x1/1 Soldier'],
@@ -545,7 +545,7 @@ const EXPECTED: Record<string, string[]> = {
     'lose-abilities o=creature/attached/any dur=while + become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=1/1 dur=while',
   ],
   'Ensoul Artifact': [
-    'become-type o=artifact/attached/any dur=while + set-stats o=artifact/attached/any stats=5/5 dur=while',
+    'become-type o=artifact/attached/any dur=while d=add-types + set-stats o=artifact/attached/any stats=5/5 dur=while',
   ],
   Lignify: [
     'become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=0/4 dur=while + lose-abilities o=creature/attached/any dur=while',
@@ -585,7 +585,7 @@ const EXPECTED: Record<string, string[]> = {
   // "Commander creatures you own": creatures with the limit commander.
   'Candlekeep Sage': ['grant-ability o=creature/each/yours dur=while granted=1'],
   'Raised by Giants': [
-    'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while',
+    'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while d=add-types',
   ],
   // Damage prevented: from a source, to an object, or both, all of it or the next N.
   'Auriok Replica': ['prevent-damage o=player/you/yours src=source/chosen dur=end-of-turn d=all'],

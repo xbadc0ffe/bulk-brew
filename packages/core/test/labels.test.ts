@@ -2709,3 +2709,73 @@ describe('sides a combat foe or a redirect gives', () => {
     });
   });
 });
+
+describe('the parts of one ability on different conditions', () => {
+  it('keeps a sure part apart from a conditional one', () => {
+    // "Deals 1 damage to any target. If that land is a Mountain, this creature deals 2 damage
+    // instead."
+    expectLabel('Akoum Hellkite', { label: 'removal', kind: 'burn', amount: 1, condition: /^$/ });
+    expectLabel('Akoum Hellkite', {
+      label: 'removal',
+      kind: 'burn',
+      amount: 2,
+      condition: /Mountain/,
+    });
+    // "Return target creature to its owner's hand. Then return another target creature to its
+    // owner's hand unless its controller pays {1}."
+    expectLabel('Withdraw', { label: 'tempo', kind: 'bounce', condition: /^$/ });
+  });
+});
+
+describe('what rides along with a target', () => {
+  it('keeps permanents with the same name or a shared color on the target label', () => {
+    // "Return target nonland permanent and all other permanents with the same name ...".
+    const bounce = labelsOf('Echoing Truth').filter((l) => l.label === 'tempo');
+    expect(bounce.map((l) => l.scope)).toEqual(['one']);
+    // "Until end of turn, target creature and each other creature that shares a color with it
+    // gain 'This creature can't block.'": for a turn, no lock.
+    expectLabel('Incite Hysteria', { label: 'tempo', kind: 'block', duration: 'end-of-turn' });
+    expectNo('Incite Hysteria', 'lockdown', 'stax');
+  });
+});
+
+describe('creatures that cannot block one of yours', () => {
+  it('reads it as evasion for what they cannot block', () => {
+    // "Creatures with power less than the number of Islands you control can't block this
+    // creature."
+    expectLabel('Kraken of the Straits', {
+      label: 'evasion-grant',
+      kind: 'partial',
+      object: ['self'],
+      scope: 'one',
+    });
+    expectNo('Kraken of the Straits', 'stax');
+    // "... can't block creatures you control."
+    expectLabel('Champion of Lambholt', { label: 'evasion-grant', kind: 'partial', scope: 'all' });
+    expectNo('Champion of Lambholt', 'stax');
+    // "Enchanted creature can't block creatures you control": one creature, an answer.
+    expectLabel('Spectral Grasp', { label: 'lockdown', kind: 'block' });
+    expectNo('Spectral Grasp', 'evasion-grant');
+  });
+});
+
+describe('a type change that replaces the card types', () => {
+  it('reads an opposing permanent made a Clue or Treasure as an answer', () => {
+    // "Enchanted permanent is a colorless Clue artifact with '{2}, Sacrifice this artifact: Draw
+    // a card' and loses all other abilities."
+    expectLabel('In Too Deep', { label: 'lockdown', kind: 'attack-block', side: 'opponents' });
+    expectLabel('In Too Deep', { label: 'card-flow', side: 'opponents' });
+    // "... the chosen permanents become Treasure artifacts with '{T}, Sacrifice this artifact:
+    // Add one mana of any color' and lose all other abilities."
+    expectLabel('Kitesail Larcenist', { label: 'lockdown', kind: 'attack-block' });
+    expectLabel('Kitesail Larcenist', { label: 'ritual', side: 'opponents' });
+    expectNo('Kitesail Larcenist', 'sacrifice-outlet');
+    // "Enchanted permanent is a colorless Forest land."
+    expectLabel('Song of the Dryads', { label: 'lockdown', kind: 'attack-block' });
+  });
+
+  it('leaves a type added to the others alone', () => {
+    // "Target permanent becomes an artifact in addition to its other types until end of turn."
+    expectNo('Liquimetal Coating', 'lockdown', 'tempo');
+  });
+});

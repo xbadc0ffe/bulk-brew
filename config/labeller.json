@@ -3306,7 +3306,8 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "becomes? {types} in addition to its other types"
+      "re": "becomes? {types} in addition to its other types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -4218,12 +4219,14 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) {types} in addition to (?:its|their) other (?:creature |card |land )?types"
+      "re": "(?:is|are) {types} in addition to (?:its|their) other (?:creature |card |land )?types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) {types} in addition to (?:its|their) other colors and types"
+      "re": "(?:is|are) {types} in addition to (?:its|their) other colors and types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -4233,7 +4236,8 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) every basic land type in addition to (?:its|their) other types"
+      "re": "(?:is|are) every basic land type in addition to (?:its|their) other types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -4999,12 +5003,14 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "becomes? {types} that's still a land"
+      "re": "becomes? {types} that's still a land",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) {types} that's still a land"
+      "re": "(?:is|are) {types} that's still a land",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "exile",
@@ -5379,7 +5385,8 @@
     },
     {
       "verb": "become-type",
-      "re": "{object}'s {types} in addition to (?:its|their) other (?:creature |card )?types"
+      "re": "{object}'s {types} in addition to (?:its|their) other (?:creature |card )?types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -5393,7 +5400,8 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) the chosen (?:creature )?type in addition to (?:its|their) other types"
+      "re": "(?:is|are) the chosen (?:creature )?type in addition to (?:its|their) other types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -5415,6 +5423,7 @@
       "verb": "become-type",
       "subject": "object",
       "re": "(?:is|are) {types} with base power and toughness {stats} in addition to (?:its|their) other types",
+      "set": { "detail": "add-types" },
       "also": [{ "verb": "set-stats" }]
     },
     {
