@@ -1,5 +1,5 @@
 {
-  "version": "4",
+  "version": "5",
   "tags": [
     {
       "id": "removal",
@@ -96,6 +96,21 @@
       "id": "burn",
       "label": "Burn",
       "description": "Deals direct damage to creatures or players.",
+      "labels": [
+        {
+          "anyLabels": ["removal", "sweeper"],
+          "kinds": ["burn"],
+          "sides": ["opponents", "both"],
+          "notSameAbility": {
+            "anyLabels": ["fight"]
+          }
+        },
+        {
+          "anyLabels": ["player-damage"],
+          "kinds": ["damage"],
+          "sides": ["opponents", "both"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["burn-creature", "burn-player", "burn-any"]
@@ -107,40 +122,7 @@
       "label": "Card advantage",
       "description": "Gains you cards: draws two or more, keeps drawing, or gets back a card you choose.",
       "earnRoles": ["cardAdvantage"],
-      "labels": [
-        {
-          "anyLabels": ["card-advantage"],
-          "sides": ["yours"],
-          "kinds": ["draw", "impulse"],
-          "notCost": ["discard-self"]
-        },
-        {
-          "anyLabels": ["card-advantage"],
-          "sides": ["yours"],
-          "kinds": ["regrowth", "search"],
-          "objects": [
-            "creature",
-            "artifact",
-            "enchantment",
-            "instant",
-            "sorcery",
-            "planeswalker",
-            "battle",
-            "card",
-            "card-in-library",
-            "card-in-graveyard"
-          ],
-          "notLimits": ["^among$"],
-          "notCost": ["discard-self"]
-        },
-        {
-          "anyLabels": ["card-advantage"],
-          "sides": ["yours"],
-          "kinds": ["look", "regrowth", "search"],
-          "repeatable": true,
-          "notCost": ["discard-self"]
-        }
-      ],
+      "roleLabels": "cardAdvantage",
       "match": [
         {
           "anyTags": [
@@ -357,6 +339,29 @@
       "label": "Sacrifice",
       "description": "Sacrifices your own permanents for value, or pays off when they die.",
       "styles": ["aristocrats"],
+      "labels": [
+        {
+          "anyLabels": ["sacrifice-outlet"],
+          "sides": ["yours"]
+        },
+        {
+          "want": {
+            "spends": ["sacrifice"],
+            "who": ["you"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "want": {
+            "events": ["dies", "sacrifice"],
+            "kinds": ["creature", "permanent"],
+            "who": ["you", "any"],
+            "notLimits": ["^damaged-by-self$"],
+            "strengths": ["needs", "scales", "bonus"]
+          },
+          "excludeTypeLine": ["Aura", "Equipment"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["sacrifice-outlet"]
@@ -378,6 +383,12 @@
       "id": "mill",
       "label": "Mill",
       "description": "Puts cards from the opponent's library into the graveyard.",
+      "labels": [
+        {
+          "anyLabels": ["mill"],
+          "sides": ["opponents", "both"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["mill-opponent"]
@@ -388,6 +399,16 @@
       "id": "tutor",
       "label": "Tutor",
       "description": "Searches the library for a specific card.",
+      "labels": [
+        {
+          "anyLabels": ["tutor"],
+          "notKinds": ["graveyard", "exile"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyKeywords": ["Transfigure", "Wizardcycling", "Slivercycling", "Halflingcycling"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["tutor"],

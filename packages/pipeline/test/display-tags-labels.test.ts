@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { DisplayTagsConfig, LabelsConfig } from '@bulk-brew/core';
+import type { DisplayTagsConfig, LabelsConfig, WantsConfig } from '@bulk-brew/core';
 import { loadConfigDir, roleLabelProblems } from '../src/check-config.ts';
 import { ROOT } from '../src/corpus.ts';
 
@@ -13,6 +13,7 @@ const read = <T>(file: string) =>
   JSON.parse(readFileSync(path.join(ROOT, 'config', file), 'utf8')) as T;
 const LABELS = read<LabelsConfig>('labels.json');
 const DISPLAY_TAGS = read<DisplayTagsConfig>('display-tags.json');
+const WANTS = read<{ wants: WantsConfig }>('labeller.json').wants;
 
 describe('display tag label clauses', () => {
   it('name only labels and kinds labels.json has', () => {
@@ -30,6 +31,19 @@ describe('display tag label clauses', () => {
       `display-tags.${tags.tags[0]!.id}.labels[0].anyLabels: no label "removl" in labels.json`,
       `display-tags.${tags.tags[0]!.id}.labels[1]: no label in "tempo" has kind "bonce"`,
       `display-tags.${tags.tags[0]!.id}.labels[1].notSameAbility.anyLabels: no label "pmp" in labels.json`,
+    ]);
+  });
+
+  it('report want events and states the wants vocabulary does not have', () => {
+    expect(roleLabelProblems(CONFIG, LABELS, DISPLAY_TAGS, WANTS)).toEqual([]);
+    const tags = structuredClone(DISPLAY_TAGS);
+    tags.tags[0]!.labels = [
+      { want: { events: ['dies', 'dyes'] } },
+      { want: { states: ['graveyard', 'graveyards'] } },
+    ];
+    expect(roleLabelProblems(CONFIG, LABELS, tags, WANTS)).toEqual([
+      `display-tags.${tags.tags[0]!.id}.labels[0].want.events: no event "dyes" in the wants`,
+      `display-tags.${tags.tags[0]!.id}.labels[1].want.states: no state "graveyards" in the wants`,
     ]);
   });
 });

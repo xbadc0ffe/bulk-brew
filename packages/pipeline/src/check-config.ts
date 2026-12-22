@@ -79,13 +79,15 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
 
 /**
  * Label ids and kinds in the roles' label clauses, and the display tags' when
- * given, that labels.json does not have. A kind is checked only for a label
- * whose rules all set it by name.
+ * given, that labels.json does not have, and want events and states that the
+ * wants vocabulary (labeller.json `wants`) does not have, when given. A kind is
+ * checked only for a label whose rules all set it by name.
  */
 export function roleLabelProblems(
   config: BulkBrewConfig,
   labels: LabelsConfig,
   displayTags?: DisplayTagsConfig,
+  wants?: Pick<WantsConfig, 'events' | 'states'>,
 ): string[] {
   const known = new Map<string, Set<string> | undefined>();
   for (const l of labels.labels) {
@@ -106,6 +108,14 @@ export function roleLabelProblems(
         if (!(c.anyLabels ?? []).some((x) => known.get(x)?.has(k) ?? true))
           problems.push(`${where}: no label in "${c.anyLabels!.join(', ')}" has kind "${k}"`);
     }
+    // labellerProblems reports a wants vocabulary that is not there.
+    if (!wants?.events || !wants.states || !c.want) return;
+    for (const e of c.want.events ?? [])
+      if (!Object.hasOwn(wants.events, e))
+        problems.push(`${where}.want.events: no event "${e}" in the wants`);
+    for (const s of c.want.states ?? [])
+      if (!Object.hasOwn(wants.states, s))
+        problems.push(`${where}.want.states: no state "${s}" in the wants`);
   };
   const owners = [
     ...config.roles.roles.map((r) => ({ where: `roles.${r.id}`, labels: r.labels })),
@@ -117,6 +127,7 @@ export function roleLabelProblems(
       check(w, c);
       if (c.sameAbility) check(`${w}.sameAbility`, c.sameAbility);
       if (c.notSameAbility) check(`${w}.notSameAbility`, c.notSameAbility);
+      if (c.notSameCard) check(`${w}.notSameCard`, c.notSameCard);
     });
   return [...new Set(problems)];
 }
@@ -140,12 +151,13 @@ function main(): number {
   );
   // The labeller's files are not part of the builder's config or its version: only the pipeline reads them.
   const labeller = readLabellerFiles(CONFIG_DIR);
+  const g = labeller.grammar as LabellerConfig & { wants: WantsConfig };
   const problems = [
     ...validateConfig(config),
     ...validateDisplayTags(displayTags, config),
     ...validateSettings(settings),
     ...labellerProblems(labeller),
-    ...roleLabelProblems(config, labeller.labels as LabelsConfig, displayTags),
+    ...roleLabelProblems(config, labeller.labels as LabelsConfig, displayTags, g.wants),
   ];
   if (problems.length) {
     console.error(`config has ${problems.length} problem(s):`);
@@ -153,7 +165,6 @@ function main(): number {
     return 1;
   }
   console.log(`config ${configVersion(config)} is valid`);
-  const g = labeller.grammar as LabellerConfig & { wants: WantsConfig };
   console.log(
     `labeller config is valid: grammar ${g.version}, wants ${g.wants.version}, labels ${(labeller.labels as LabelsConfig).version}`,
   );

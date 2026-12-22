@@ -153,13 +153,15 @@ const CAP = 24;
 /** A filter's values as pills with counts; tapping one turns it on or off. */
 export function FacetGroup<T extends string | number>(props: {
   name: string;
+  /** The search box's placeholder, shown when the list is long ("Find a subtag"). */
+  find: string;
   options: Facet<T>[];
   selected: T[];
   onChange(next: T[]): void;
   /** Shown before a value's label, such as its mana symbol. */
   lead?(id: T): ReactNode;
 }) {
-  const { name, options, selected, onChange, lead } = props;
+  const { name, find, options, selected, onChange, lead } = props;
   const [q, setQ] = useState('');
   if (options.length === 0) return null;
   const long = options.length > CAP;
@@ -196,8 +198,8 @@ export function FacetGroup<T extends string | number>(props: {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={`Find a ${lower}`}
-          aria-label={`Find a ${lower}`}
+          placeholder={find}
+          aria-label={find}
           className={ui.field}
         />
       )}
@@ -274,6 +276,7 @@ export function FilterSheet(props: {
       <div className="flex flex-col gap-5">
         <FacetGroup
           name="Type"
+          find="Find a type"
           options={facets.types}
           selected={filters.types}
           onChange={(v) => set('types', v)}
@@ -314,18 +317,21 @@ export function FilterSheet(props: {
         </section>
         <FacetGroup
           name="Subtype"
+          find="Find a subtype"
           options={facets.subtypes}
           selected={filters.subtypes}
           onChange={(v) => set('subtypes', v)}
         />
         <FacetGroup
           name="Tags"
+          find="Find a tag"
           options={facets.tags}
           selected={filters.tags}
           onChange={(v) => set('tags', v)}
         />
         <FacetGroup
           name="Subtags"
+          find="Find a subtag"
           options={facets.subtags}
           selected={filters.subtags}
           onChange={(v) => set('subtags', v)}

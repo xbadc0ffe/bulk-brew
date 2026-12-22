@@ -56,6 +56,7 @@ export function DeckFilterSheet(props: {
       <div className="flex flex-col gap-5">
         <FacetGroup
           name="Colors"
+          find="Find a color"
           options={facets.colors}
           selected={props.colors}
           onChange={props.setColors}
@@ -63,12 +64,14 @@ export function DeckFilterSheet(props: {
         />
         <FacetGroup
           name="Size"
+          find="Find a size"
           options={facets.sizes}
           selected={props.sizes}
           onChange={props.setSizes}
         />
         <FacetGroup
           name="Archetype"
+          find="Find an archetype"
           options={facets.styles}
           selected={props.styles}
           onChange={props.setStyles}

@@ -27,6 +27,7 @@ import {
   cardIsRead,
   cardLabelEntries,
   cardMatches,
+  displayTagLabels,
   displayTagsFor,
   factsFor,
   labelClauseMatches,
@@ -291,7 +292,7 @@ function main(): number {
   const cards = pack.cards.filter((c) => !c.unset && cardIsRead(c));
   const splits: Drawn[] = [];
   for (const tag of display.tags) {
-    const clauses = tag.labels ?? verdicts?.tags[tag.id]?.candidate;
+    const clauses = displayTagLabels(tag, config) ?? verdicts?.tags[tag.id]?.candidate;
     if (!clauses || !tag.match) continue;
     const split = splitTag(cards, tag, clauses, index, config);
     splits.push({ split, tags: sample(tag.id, split.tags), labels: sample(tag.id, split.labels) });
@@ -354,7 +355,7 @@ function main(): number {
     const l = tally(id, 'labels', s.labels, verdicts);
     const pass = passes([t, l]);
     const v = verdicts?.tags[id];
-    const now = s.split.tag.labels ? 'labels' : 'tags';
+    const now = displayTagLabels(s.split.tag, config) ? 'labels' : 'tags';
     for (const [g, x] of [
       ['tags only', t],
       ['labels only', l],

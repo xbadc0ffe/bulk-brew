@@ -461,9 +461,10 @@ function FilterChip<T extends string | number>(props: {
   selected: T[];
   onToggle(id: T): void;
   onClear(): void;
-  searchable?: boolean;
+  /** A search box for long lists, with this placeholder ("Find a subtag"). */
+  search?: string;
 }) {
-  const { name, options, selected, onToggle, onClear, searchable } = props;
+  const { name, options, selected, onToggle, onClear, search } = props;
   const [q, setQ] = useState('');
   const chosen = options.filter((o) => selected.includes(o.id)).map((o) => o.label);
   const applied = selected.length > 0;
@@ -479,13 +480,13 @@ function FilterChip<T extends string | number>(props: {
       >
         {() => (
           <>
-            {searchable && (
+            {search && (
               <input
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={`Find a ${name.toLowerCase()}`}
-                aria-label={`Find a ${name.toLowerCase()}`}
+                placeholder={search}
+                aria-label={search}
                 className={`${ui.field} m-1 py-1`}
               />
             )}
@@ -951,7 +952,7 @@ function BulkList() {
                   selected={filters.subtypes}
                   onToggle={(id) => set('subtypes', toggle(filters.subtypes, id))}
                   onClear={() => set('subtypes', [])}
-                  searchable
+                  search="Find a subtype"
                 />
                 <ManaValueFilter
                   values={facets.manaValues}
@@ -976,7 +977,7 @@ function BulkList() {
                   selected={filters.subtags}
                   onToggle={(id) => set('subtags', toggle(filters.subtags, id))}
                   onClear={() => set('subtags', [])}
-                  searchable
+                  search="Find a subtag"
                 />
                 {filtered && (
                   <button
