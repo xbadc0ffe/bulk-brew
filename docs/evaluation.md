@@ -118,6 +118,7 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `rn2`  | 30 plain                                | `--seed-prefix rn2 --plain 30 --themes 0`                             | held out, used     |
 | `thc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix thc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used  |
 | `thp1` | 12 plain, 36 theme, 8 tribe             | `--seed-prefix thp1 --plain 12 --themes 2 --rotate-themes --tribes 8` | held out, used     |
+| `thq1` | 6 plain, 18 theme                       | `--seed-prefix thq1 --plain 6 --themes 1 --rotate-themes --tribes 0`  | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -462,4 +463,4 @@ data/review/checks/                      review:check results
 data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-thc1`, `thp1-themes`, `thp1-plain`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`.

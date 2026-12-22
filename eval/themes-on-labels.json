@@ -857,8 +857,8 @@
     },
     "counters-setup": {
       "seed": "themes-on-labels-2",
-      "decision": "labels",
-      "why": "",
+      "decision": "tags",
+      "why": "Passed the card check; taken back after two blind panels: `thp1-themes`, +1/+1 counters pairs 7 to 2 but decent of its style 8 of 9 against 9, and a fresh one, `thq1-counters`, pairs 5 to 7 and decent of its style 10 of 12 against 11. The spreader rule takes any repeatable counter, so it counts placers that only grow a creature of one color or type (Ring of Thune's white creature, Rakish Heir's Vampires); the labeller reads both limits. Leaving out every placer whose ability names a type was tried and drops too much (token and cost subtypes, as on Avenger of Zendikar and Greta, Sweettooth Scourge), so a fix needs the recipient's limit told apart from the rest.",
       "cards": {
         "fc728cd7-2b5b-45f3-896a-a45648bcb61d": {
           "name": "Baron Sengir",
@@ -1076,6 +1076,114 @@
           "answer": "arguable",
           "why": "Connive only on Villains, and the counter needs a nonland discard."
         }
+      },
+      "themeCandidate": {
+        "setup": [
+          {
+            "job": "spreader",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "mass placer",
+            "weight": 1.5,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "scopes": ["all", "several"],
+                "sides": ["yours"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "spreader shared with opponents",
+            "weight": 1,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "repeatable": true,
+                "sides": ["both"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "single placer",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "sides": ["yours"],
+                "notSameCard": {
+                  "anyLabels": ["removal", "sweeper"]
+                },
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "single placer on removal",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "sides": ["yours"],
+                "notObjects": ["self", "card-in-hand"]
+              }
+            ]
+          },
+          {
+            "job": "self-grower",
+            "weight": 1,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "repeatable": true,
+                "objects": ["self"]
+              }
+            ]
+          },
+          {
+            "job": "grows itself once",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["counters"],
+                "notKinds": ["amass", "connive", "move", "proliferate", "double"],
+                "objects": ["self"]
+              },
+              {
+                "anyLabels": ["counters"],
+                "kinds": ["connive"]
+              }
+            ]
+          },
+          {
+            "job": "enters with counters",
+            "weight": 0.5,
+            "keywords": ["Unleash", "Ravenous", "Devour", "Amplify"]
+          }
+        ]
       }
     },
     "counters-payoff": {
