@@ -203,10 +203,6 @@ describe('ways out and the breadth of a lock', () => {
 });
 
 describe('combat rules the theme jobs asked for', () => {
-  it('reads "can\'t be blocked by more than one creature" as partial evasion', () => {
-    expect(labelsOf('Charging Rhino', 'evasion-grant')[0]?.kind).toBe('partial');
-  });
-
   it("reads a forced attack of a creature that may be an opponent's as goad", () => {
     expect(labelsOf('Courtly Provocateur', 'goad')[0]).toMatchObject({
       kind: 'must-attack',

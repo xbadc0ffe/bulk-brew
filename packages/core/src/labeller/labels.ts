@@ -771,7 +771,7 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
       const word = /^pay (\w+) \{E\}$/i.exec(t)?.[1];
       const n = word ? countOf(word) : (t.match(/\{E\}/gi) ?? []).length;
       if (n !== undefined) energy = sum(energy, n);
-    } else if (/^[+−-]?\s?(?:\d+|x)$/i.test(t)) add('loyalty');
+    } else if (/^\[?[+−-]?\s?(?:\d+|x)\]?$/i.test(t)) add('loyalty');
     else if (/^sacrifice /i.test(t)) {
       const what = lower.slice('sacrifice '.length);
       if (isSelf(what)) add('sacrifice-self');
@@ -1001,8 +1001,13 @@ function onlyAsItEnters(sentences: SentenceEffects[]): boolean {
     !sentences.some((s) => /\bturn (?:this creature|~|it) face down\b/i.test(s.normalized)) &&
     sentences.every((s, i) => {
       const t = s.normalized.trim();
+      // "The same is true for first strike": copies of an earlier sentence act when it does.
+      const recs = recordsIn(s);
+      const copies =
+        recs.length > 0 &&
+        recs.every((r) => r.copyOf && r.copyOf.ability === undefined && r.copyOf.sentence < i);
       // The first sentence may be unread: its text still says when the ability acts.
-      return (i > 0 && FOLLOWS.test(t)) || AS_IT_ENTERS.test(t);
+      return (i > 0 && (FOLLOWS.test(t) || copies)) || AS_IT_ENTERS.test(t);
     })
   );
 }
@@ -1485,7 +1490,11 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   const cond = conditionOf(g);
   const notes = sentencesOf(g).flatMap(noteKinds);
   const speed: LabelSpeed | undefined =
-    shape === 'activated' ? (notes.includes('sorcery-speed') ? 'sorcery' : 'instant') : undefined;
+    shape === 'activated'
+      ? notes.includes('sorcery-speed') || (cost?.cost.parts ?? []).includes('loyalty')
+        ? 'sorcery'
+        : 'instant'
+      : undefined;
   const conditions = [
     outer.condition,
     ...(from.conditions ?? []),
@@ -1915,8 +1924,10 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           earlier.filter((x) => objectWhose(x) === whose),
         );
         if (objectSelect(mine) !== 'referenced') return mine;
+        // "If you cast a creature spell this way, it gains haste": the condition says whose.
+        if (ref === 'condition') return { ...resolvedObject(o, earlier), whose: o.whose };
       }
-      // "Addendum — ... put a +1/+1 counter on each of those creatures": a reference to a record
+      // "Addendum —... put a +1/+1 counter on each of those creatures": a reference to a record
       // of another ability (Unbreakable Formation's "Creatures you control").
       const at = objectRef(o)?.at;
       if (objectSelect(o) === 'referenced' && at?.ability !== undefined && opts.objectAt) {
@@ -3152,6 +3163,9 @@ function selfPresence(t: string, names: string[]): boolean {
 function labelConditions(i: Info, ctx: Pick<Ctx, 'names'>): string[] {
   return conditionTexts(i.rec).filter(
     (t) =>
+      // "The next time target creature would deal damage this turn": when the shield works, as
+      // a trigger says, and no condition (Awe Strike).
+      !/^next time /.test(t) &&
       (durationOf(i.rec) !== 'while' || !selfPresence(t, ctx.names)) &&
       !(i.killsInstead && /\bwould die\b/.test(t)) &&
       !i.asLimits?.includes(t),

@@ -324,9 +324,26 @@
         "select": "each"
       },
       {
+        "re": "a number of",
+        "select": "chosen",
+        "note": "\"Reveals a number of cards from their hand equal to ...\": how many is the template's amount."
+      },
+      {
         "re": "(?:one|two|three|four), (?:one|two|three|four|five), or {n} target",
         "select": "target",
         "upTo": true
+      },
+      {
+        "re": "(?:one|two|three|four), (?:one|two|three|four|five), or {n} other target",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
+        "re": "(?:one|two|three|four|five) or {n} other target",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
       },
       {
         "re": "(?:one|two|three|four|five) or {n} target",
@@ -385,6 +402,12 @@
         "re": "any number of target",
         "select": "target",
         "upTo": true
+      },
+      {
+        "re": "one or more target",
+        "select": "target",
+        "upTo": true,
+        "note": "\"One or more target creatures\": as many as you choose, at least one."
       },
       {
         "re": "any number of other",
@@ -616,7 +639,7 @@
         "select": "each"
       },
       {
-        "re": "(?:target opponent's|each opponent's|an opponent's) graveyard",
+        "re": "(?:target opponent's|each opponent's|an opponent's) graveyard|all opponents' graveyards|your opponents' graveyards",
         "kind": "card-in-graveyard",
         "select": "each",
         "whose": "opponent"
@@ -638,7 +661,45 @@
         "select": "referenced"
       },
       {
-        "re": "{n} or {n} targets|any number of targets|any number of other targets|up to {n} targets|{n} targets",
+        "re": "(?:each of )?(?:one|two|three|four|five) or {n} targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "(?:each of )?(?:one|two|three|four), (?:one|two|three|four|five), or {n} targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "(?:each of )?up to {n} other targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
+        "re": "(?:each of )?up to {n} targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "any number of other targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
+        "re": "any number of targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "(?:each of )?{n} targets",
         "kind": "any",
         "select": "target"
       },
@@ -658,11 +719,6 @@
         "select": "self"
       },
       {
-        "re": "{n}, {n}, or {n} targets",
-        "kind": "any",
-        "select": "target"
-      },
-      {
         "re": "the other|the others|the other one",
         "kind": "card",
         "select": "referenced"
@@ -671,11 +727,6 @@
         "re": "{n}",
         "kind": "card",
         "select": "referenced"
-      },
-      {
-        "re": "each of up to {n} targets|each of {n} targets",
-        "kind": "any",
-        "select": "target"
       }
     ],
     "players": [
@@ -750,6 +801,12 @@
         "who": "opponent",
         "whose": "opponent",
         "select": "chosen"
+      },
+      {
+        "re": "the player to your (?:right|left)",
+        "who": "opponent",
+        "whose": "opponent",
+        "select": "referenced"
       },
       {
         "re": "a player|any player",
@@ -879,7 +936,7 @@
         "limit": "target-player"
       },
       {
-        "re": "that player controls|they control|its controller controls|each player controls|a player controls",
+        "re": "that player controls|that player or that planeswalker's controller controls|they control|its controller controls|each player controls|a player controls|the active player controls",
         "whose": "any"
       },
       {
@@ -909,7 +966,7 @@
         "zone": "graveyard"
       },
       {
-        "re": "(?:in|from) (?:an opponent's|target opponent's|each opponent's) graveyard",
+        "re": "(?:in|from) (?:an opponent's|target opponent's|each opponent's) graveyard|(?:in|from) your opponents' graveyards|(?:in|from) opponents' graveyards",
         "zone": "graveyard",
         "whose": "opponent"
       },
@@ -1600,6 +1657,12 @@
         "rider": "when-you-do"
       },
       {
+        "re": "when(?:ever)? (?=you [^,]+ this way, ){condition}, {rest}",
+        "rider": "when-you-do",
+        "condition": "if",
+        "note": "\"When you discard a nonland card this way, ...\": a reflexive trigger, if what was done or found was that."
+      },
+      {
         "re": "until end of turn, {rest}",
         "duration": "end-of-turn"
       },
@@ -2268,7 +2331,7 @@
     {
       "verb": "draw",
       "subject": "player",
-      "re": "draws? cards equal to {quantity}"
+      "re": "draws? (?:a number of )?cards equal to {quantity}"
     },
     {
       "verb": "draw",
@@ -2297,7 +2360,7 @@
     {
       "verb": "discard",
       "subject": "player",
-      "re": "discards? cards equal to {quantity}"
+      "re": "discards? (?:a number of )?cards equal to {quantity}"
     },
     {
       "verb": "mill",
@@ -2307,7 +2370,7 @@
     {
       "verb": "mill",
       "subject": "player",
-      "re": "mills? cards equal to {quantity}"
+      "re": "mills? (?:a number of )?cards equal to {quantity}"
     },
     {
       "verb": "mill",
@@ -2459,6 +2522,11 @@
     {
       "verb": "reveal",
       "subject": "player",
+      "re": "reveals? {object} equal to {quantity}"
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
       "re": "reveals? cards from the top of (?:your library until you|their library until they) reveal {object}",
       "set": {
         "zone": "library"
@@ -2578,7 +2646,12 @@
     {
       "verb": "damage",
       "subject": "source",
-      "re": "deals? {amount} damage divided as you choose among {object}"
+      "re": "deals? {amount} damage divided (?:as you choose|evenly, rounded down,) among {object}"
+    },
+    {
+      "verb": "damage",
+      "subject": "source",
+      "re": "deals? damage equal to {quantity} divided as (?:you choose|its controller chooses) among {object}"
     },
     {
       "verb": "damage",
@@ -2983,9 +3056,9 @@
     {
       "verb": "restrict",
       "subject": "object",
-      "re": "can't be blocked by more than one creature",
+      "re": "can't be blocked by more than one creature(?: each combat)?",
       "set": {
-        "detail": "blocked-only-by"
+        "detail": "be-blocked-by-more-than-one"
       }
     },
     {
@@ -3896,6 +3969,14 @@
     },
     {
       "verb": "restrict",
+      "re": "activated abilities of {object} can't be activated",
+      "set": {
+        "detail": "activate"
+      },
+      "note": "\"Activated abilities of artifacts can't be activated\": as \"artifacts' activated abilities\"."
+    },
+    {
+      "verb": "restrict",
       "re": "its activated abilities can't be activated",
       "object": "it",
       "set": {
@@ -4112,6 +4193,14 @@
       }
     },
     {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "distributes? {counter} equal to {quantity} among {object}",
+      "set": {
+        "detail": "distribute"
+      }
+    },
+    {
       "verb": "redirect",
       "subject": "player",
       "re": "changes? the target of {object}",
@@ -4216,6 +4305,36 @@
       "set": {
         "detail": "must-block"
       }
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? or blocks? each combat if able",
+      "set": {
+        "detail": "must-attack"
+      },
+      "also": [{ "verb": "restrict", "set": { "detail": "must-block" } }],
+      "note": "Iron Golem: it attacks on its controller's turn and blocks on the others'."
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? or blocks? this turn if able",
+      "set": {
+        "detail": "must-attack",
+        "duration": "end-of-turn"
+      },
+      "also": [{ "verb": "restrict", "set": { "detail": "must-block", "duration": "end-of-turn" } }]
+    },
+    {
+      "verb": "restrict",
+      "subject": "object",
+      "re": "attacks? or blocks? this combat if able",
+      "set": {
+        "detail": "must-attack",
+        "duration": "combat"
+      },
+      "also": [{ "verb": "restrict", "set": { "detail": "must-block", "duration": "combat" } }]
     },
     {
       "verb": "restrict",
@@ -4538,7 +4657,7 @@
     {
       "verb": "restrict",
       "subject": "player",
-      "re": "(?:may )?cast spells this turn as though they had flash",
+      "re": "(?:may )?cast {object} this turn as though (?:it|they) had flash",
       "set": {
         "detail": "flash",
         "duration": "end-of-turn"
@@ -7740,6 +7859,13 @@
         "whose": "yours"
       },
       {
+        "re": "an opponent controls {object}",
+        "state": "control",
+        "who": "opponent",
+        "whose": "opponent",
+        "note": "A state trigger on what an opponent has (Hidden Predators)."
+      },
+      {
         "re": "{object} (?:becomes?|is) crewed",
         "event": "crew"
       },
@@ -8870,7 +8996,7 @@
         "note": "A die."
       },
       {
-        "re": "[+−-]?(?:\\d+|X)",
+        "re": "\\[?[+−-]?(?:\\d+|X)\\]?",
         "none": true,
         "note": "Loyalty."
       },
@@ -9480,6 +9606,7 @@
     ],
     "helpDetails": [
       "be-blocked",
+      "be-blocked-by-more-than-one",
       "be-countered",
       "flash",
       "blocked-only-by",
