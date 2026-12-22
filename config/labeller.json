@@ -1209,6 +1209,10 @@
         "limit": "targets-self"
       },
       {
+        "re": "from an? {text} source",
+        "limit": "source:{text}"
+      },
+      {
         "re": "with total mana value {n} or less",
         "limit": "total-mv<={n}"
       },
@@ -2457,7 +2461,7 @@
     {
       "verb": "put-into-hand",
       "subject": "player",
-      "re": "puts? {object} into (?:your|their|his or her|its owner's|their owner's) hands?",
+      "re": "puts? {object} into (?:your|their|his or her|its owner's|their owner's|their owners') hands?",
       "set": {
         "to": "hand"
       }
@@ -4293,7 +4297,8 @@
       "subject": "player",
       "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
       "set": {
-        "to": "library"
+        "to": "library",
+        "detail": "top-or-bottom"
       }
     },
     {

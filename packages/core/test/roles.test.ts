@@ -407,3 +407,14 @@ describe('the data version', () => {
     expect(new CardIndex({ ...pack(cards, false), schema: 1 }).dataVersion).toBe('2026-12-21');
   });
 });
+
+describe('the removal role on fights', () => {
+  it('takes a bite only at any creature, as a removal spell must hit', () => {
+    // "{T}: This creature deals damage equal to its power to target creature with flying."
+    const [archers, prey, contest] = readCards('Jagged-Scar Archers', 'Prey Upon', 'Grim Contest');
+    expect(cardHasRole(archers!, role('removal'))).toBe(false);
+    expect(cardHasRole(prey!, role('removal'))).toBe(true);
+    // Two creatures dealing damage to each other fight.
+    expect(cardHasRole(contest!, role('removal'))).toBe(true);
+  });
+});

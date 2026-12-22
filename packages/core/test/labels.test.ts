@@ -1561,4 +1561,112 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     expectNo('Thada Adel, Acquisitor', 'tutor');
     expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
   });
+  it('reads "exile it instead" after a harm that kills as removal of kind exile too', () => {
+    // "Target creature gets -13/-13 until end of turn. If that creature would die this turn,
+    // exile it instead."
+    expectLabel('Bleed Dry', { label: 'removal', kind: 'shrink' });
+    expectLabel('Bleed Dry', { label: 'removal', kind: 'exile', side: 'opponents' });
+    // The dying is what the ability does, so it is no condition.
+    const exiles = labelsOf('Bleed Dry').filter((l) => l.kind === 'exile');
+    expect(exiles.map((l) => l.condition)).toEqual([undefined]);
+    // "All creatures get -2/-2 until end of turn. If a creature would die this turn, exile it
+    // instead."
+    expectLabel('Flaying Tendrils', {
+      label: 'sweeper',
+      kind: 'exile',
+      side: 'both',
+      scope: 'all',
+    });
+    // "Lava Coil deals 4 damage to target creature. If that creature would die this turn,
+    // exile it instead."
+    expectLabel('Lava Coil', { label: 'removal', kind: 'exile' });
+    expectLabel('Lava Coil', { label: 'removal', kind: 'burn', amount: 4 });
+  });
+
+  it('reads an exile whose cards go back to hand as a bounce', () => {
+    // "Exile all creatures. ... Then put all cards exiled this way into their owners' hands."
+    expectNo('Worlds Within Worlds', 'sweeper', 'removal', 'card-advantage');
+    expectLabel('Worlds Within Worlds', { label: 'tempo', kind: 'bounce', scope: 'all' });
+  });
+
+  it("reads the permanent whose countered ability came from it as the source's types", () => {
+    // "counter target activated or triggered ability from an artifact or enchantment source.
+    // If a permanent's ability is countered this way, destroy that permanent."
+    expectLabel('Green Slime', { label: 'removal', object: ['artifact', 'enchantment'] });
+    expectNo('Green Slime', 'land-destruction');
+    expectLabel('Green Slime', { label: 'counterspell', side: 'opponents' });
+  });
+
+  it('keeps a permanent put on top of its library tempo, as the guideline says', () => {
+    expectLabel('Gone Missing', { label: 'tempo', kind: 'tuck-top' });
+    expectLabel('Temporal Spring', { label: 'tempo', kind: 'tuck-top' });
+    // "Put target permanent an opponent controls on top of its owner's library. That opponent
+    // may put an artifact, creature, enchantment, or land card from their hand onto the
+    // battlefield."
+    expectLabel('Metamorphose', { label: 'tempo', kind: 'tuck-top', side: 'opponents' });
+    expectNo('Metamorphose', 'ramp', 'removal');
+  });
+
+  it('reads an answer only to a creature attacking or blocking with that limit', () => {
+    // "When enchanted creature blocks, destroy it."
+    expectLabel('Dwindle', { label: 'removal', ability: 2, limits: ['blocking'] });
+    // "Prevent all damage target attacking or blocking creature would deal this turn. If that
+    // creature is black or red, destroy it."
+    expectLabel("Inquisitor's Snare", {
+      label: 'removal',
+      limits: ['attacking|blocking', 'color:B|R'],
+    });
+    // "Destroy target permanent if it's red."
+    expectLabel('Hydroblast', { label: 'removal', ability: 2, limits: ['color:R'] });
+    expectNo('Hydroblast', 'land-destruction');
+  });
+
+  it('reads a sacrifice that waits on an event the holder brings about as no edict', () => {
+    // "permanents your opponents control gain 'When this permanent deals damage to the player
+    // who cast Hellish Rebuke, sacrifice this permanent. You lose 2 life.'"
+    expectNo('Hellish Rebuke', 'edict');
+    // "has 'When this creature becomes the target of a spell or ability, sacrifice it.'"
+    expectNo('Dismiss into Dream', 'edict');
+    // At the beginning of the upkeep it comes by itself.
+    expectLabel('Pendrell Flux', { label: 'edict', side: 'opponents' });
+  });
+
+  it('reads two chosen creatures dealing damage to each other as a fight', () => {
+    // "Choose target creature you control and target creature an opponent controls. Each of
+    // those creatures deals damage equal to its toughness to the other."
+    expectNo('Grim Contest', 'removal');
+    expectLabel('Grim Contest', {
+      label: 'fight',
+      side: 'opponents',
+      needs: ['creature-you-control'],
+    });
+  });
+  it("reads the owner's choice of top or bottom of the library as tempo", () => {
+    // "Target creature's owner puts it on their choice of the top or bottom of their library."
+    expectLabel('Dire Downdraft', { label: 'tempo', kind: 'tuck-top', side: 'opponents' });
+    expectNo('Dire Downdraft', 'removal');
+  });
+
+  it('reads counters of a spell or ability, and a spell taken off the stack, as counterspells', () => {
+    // "Counter target spell, activated ability, or triggered ability."
+    expectLabel('Deny the Witch', { label: 'counterspell', side: 'opponents' });
+    // "Counter target spell or ability that targets a creature."
+    expectLabel('Diplomatic Escort', { label: 'counterspell', repeatable: true });
+    expectLabel('Not of This World', { label: 'counterspell', limits: ['targets-yours'] });
+    // Channel: "Counter target spell or ability unless its controller pays {3}."
+    expectLabel('Mirrorshell Crab', { label: 'counterspell', condition: /pays \{3\}/ });
+    // "For each spell and ability your opponents control, counter it unless its controller pays {4}."
+    expectLabel('Whirlwind Denial', { label: 'counterspell', side: 'opponents' });
+    // "Exile all other spells and counter all abilities."
+    expectLabel('Summary Dismissal', { label: 'counterspell', object: ['spell'] });
+    // "The owner of target spell or creature puts it on their choice of the top or bottom of
+    // their library."
+    expectLabel('Swat Away', { label: 'counterspell', side: 'opponents' });
+    expectLabel('Swat Away', { label: 'tempo', kind: 'tuck-top' });
+    expectLabel('Sudden Setback', { label: 'counterspell', side: 'opponents' });
+    // "Counter target spell. If that spell is countered this way, put it on top of its
+    // owner's library instead": one counter, with no condition of its own.
+    const lapse = labelsOf('Memory Lapse').filter((l) => l.label === 'counterspell');
+    expect(lapse.map((l) => l.condition)).toEqual([undefined]);
+  });
 });
