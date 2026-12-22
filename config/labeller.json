@@ -1213,6 +1213,10 @@
         "limit": "same-name"
       },
       {
+        "re": "with the same mana value as (?:~|that card|that spell|that permanent|it)",
+        "limit": "same-mv"
+      },
+      {
         "re": "from all graveyards|from graveyards",
         "zone": "graveyard"
       },
@@ -2109,7 +2113,27 @@
     {
       "verb": "mill",
       "subject": "player",
-      "re": "puts? the top {amount} cards? of (?:their|your|his or her) library into (?:their|your|his or her) graveyard"
+      "re": "puts? the top {amount} cards? of (?:their|your|his or her) library into (?:their|your|his or her|its owner's) graveyard"
+    },
+    {
+      "verb": "mill",
+      "subject": "player",
+      "re": "puts? the top card of (?:their|your|his or her) library into (?:their|your|his or her|its owner's) graveyard",
+      "set": {
+        "amount": 1
+      }
+    },
+    {
+      "verb": "mill",
+      "re": "put the top {amount} cards? of {who}'s library into (?:that player's|their|his or her|its owner's) graveyard",
+      "note": "The older wording of mill: the player whose library it is mills."
+    },
+    {
+      "verb": "mill",
+      "re": "put the top card of {who}'s library into (?:that player's|their|his or her|its owner's) graveyard",
+      "set": {
+        "amount": 1
+      }
     },
     {
       "verb": "search",
@@ -2492,6 +2516,15 @@
       "re": "pays? {amount} life",
       "set": {
         "detail": "life"
+      }
+    },
+    {
+      "verb": "pay",
+      "subject": "player",
+      "re": "pays? half (?:their|your|his or her) life, rounded (?:up|down)",
+      "set": {
+        "detail": "life",
+        "amount": "half their life"
       }
     },
     {
@@ -3023,6 +3056,14 @@
       "re": "regenerate {object}"
     },
     {
+      "verb": "regenerate",
+      "re": "remove all damage (?:from|marked on) {object}",
+      "set": {
+        "detail": "remove-damage"
+      },
+      "note": "Umbra armor, Pyramids: the damage removed instead of destroying it, as regeneration does."
+    },
+    {
       "verb": "extra-turn",
       "subject": "player",
       "re": "takes? an extra turn after this one"
@@ -3272,6 +3313,11 @@
       "re": "puts? {counter} on {object} equal to {quantity}"
     },
     {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "puts? {counter} equal to {quantity} on {object}"
+    },
+    {
       "verb": "remove-counters",
       "subject": "player",
       "re": "removes? {counter} from {object}"
@@ -3312,6 +3358,11 @@
       "verb": "put-counters",
       "subject": "player",
       "re": "gets? {counter}"
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "gets? {counter} equal to {quantity}"
     },
     {
       "verb": "prepare",
@@ -5471,6 +5522,24 @@
       "source": "Boggart Arsonists"
     },
     {
+      "keyword": "desertwalk",
+      "param": "none",
+      "has": true,
+      "source": "Hazezon, Shaper of Sand"
+    },
+    {
+      "keyword": "legendary landwalk",
+      "param": "none",
+      "has": true,
+      "source": "Ayumi, the Last Visitor"
+    },
+    {
+      "keyword": "nonbasic landwalk",
+      "param": "none",
+      "has": true,
+      "source": "Dryad Sophisticate"
+    },
+    {
       "keyword": "defender",
       "param": "none",
       "has": true,
@@ -5824,6 +5893,43 @@
       "param": "none",
       "text": "Whenever ~ attacks, put a +1/+1 counter on target attacking creature with lesser power.",
       "source": "Aurelia, Exemplar of Justice"
+    },
+    {
+      "keyword": "scavenge",
+      "param": "cost",
+      "text": "{param}, Exile ~ from your graveyard: Put a number of +1/+1 counters equal to ~'s power on target creature. Activate only as a sorcery.",
+      "source": "Dreg Mangler"
+    },
+    {
+      "keyword": "reinforce",
+      "param": "number-cost",
+      "text": "{cost}, Discard ~: Put {param} +1/+1 counters on target creature.",
+      "source": "Burrenton Bombardier"
+    },
+    {
+      "keyword": "transmute",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a card with the same mana value as ~, reveal it, put it into your hand, then shuffle. Activate only as a sorcery.",
+      "source": "Dimir House Guard"
+    },
+    {
+      "keyword": "recover",
+      "param": "cost",
+      "text": "When a creature is put into your graveyard from the battlefield, you may pay {param}. If you do, return ~ from your graveyard to your hand. Otherwise, exile ~.",
+      "source": "Grim Harvest"
+    },
+    {
+      "keyword": "awaken",
+      "param": "number-cost",
+      "text": "If you cast ~ for {cost}, put {param} +1/+1 counters on target land you control and it becomes a 0/0 Elemental creature with haste. It's still a land.",
+      "shape": "spell",
+      "source": "Ruinous Path"
+    },
+    {
+      "keyword": "umbra armor",
+      "param": "none",
+      "text": "If enchanted creature would be destroyed, instead remove all damage from it and destroy ~.",
+      "source": "Bear Umbra"
     },
     {
       "keyword": "enchant",

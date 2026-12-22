@@ -1245,3 +1245,105 @@ describe('determinism', () => {
       expect(JSON.stringify(labelsOf(n))).toBe(JSON.stringify(labelsOf(n)));
   });
 });
+
+describe('keywords from the table and the ways of milling', () => {
+  const keywordOf = (name: string, label: string) =>
+    labelsOf(name).find((l) => l.label === label)?.keyword;
+
+  it('reads scavenge, reinforce, and awaken as counters on a creature or land of yours', () => {
+    // "Scavenge {3}{B}{G} ({3}{B}{G}, Exile this card from your graveyard: Put a number of +1/+1
+    // counters equal to this card's power on target creature. Scavenge only as a sorcery.)"
+    expectLabel('Dreg Mangler', {
+      label: 'counters',
+      side: 'yours',
+      speed: 'sorcery',
+      repeatable: false,
+    });
+    expect(keywordOf('Dreg Mangler', 'counters')).toBe('scavenge');
+    // "Reinforce 2—{2}{G} ({2}{G}, Discard this card: Put two +1/+1 counters on target creature.)"
+    expectLabel('Fowl Strike', {
+      label: 'counters',
+      side: 'yours',
+      speed: 'instant',
+      repeatable: false,
+      amount: 2,
+    });
+    expect(keywordOf('Fowl Strike', 'counters')).toBe('reinforce');
+    // "Reinforce X—{X}{W}{W}": the X is the number of counters.
+    expectLabel('Swell of Courage', { label: 'counters', side: 'yours', amount: 'X' });
+    // "Awaken 4—{5}{B}{B} (If you cast this spell for {5}{B}{B}, also put four +1/+1 counters on
+    // target land you control and it becomes a 0/0 Elemental creature with haste.)"
+    expectLabel('Ruinous Path', {
+      label: 'counters',
+      side: 'yours',
+      amount: 4,
+      repeatable: false,
+      condition: /cast/,
+    });
+    expect(keywordOf('Ruinous Path', 'counters')).toBe('awaken');
+  });
+
+  it('reads transmute as a tutor at sorcery speed', () => {
+    // "Transmute {1}{B}{B} ({1}{B}{B}, Discard this card: Search your library for a card with the
+    // same mana value as this card, reveal it, put it into your hand, then shuffle.)"
+    expectLabel('Dimir House Guard', {
+      label: 'tutor',
+      side: 'yours',
+      speed: 'sorcery',
+      repeatable: false,
+      limits: ['same-mv'],
+    });
+    expect(keywordOf('Dimir House Guard', 'tutor')).toBe('transmute');
+  });
+
+  it('reads recover as the card returning to your hand, with a cost in mana or an act', () => {
+    // "Recover {2}{B} (... you may pay {2}{B}. If you do, return this card from your graveyard to
+    // your hand. Otherwise, exile this card.)"
+    expectLabel('Grim Harvest', { label: 'recursion', side: 'yours', repeatable: false });
+    expect(keywordOf('Grim Harvest', 'recursion')).toBe('recover');
+    // "Recover—Pay half your life, rounded up."
+    expectLabel("Garza's Assassin", { label: 'recursion', side: 'yours' });
+    expect(keywordOf("Garza's Assassin", 'recursion')).toBe('recover');
+  });
+
+  it('reads umbra armor as regeneration of the enchanted creature', () => {
+    // "Umbra armor (If enchanted creature would be destroyed, instead remove all damage from it and
+    // destroy this Aura.)"
+    expectLabel('Bear Umbra', { label: 'protection', kind: 'regenerate', side: 'yours' });
+    expect(keywordOf('Bear Umbra', 'protection')).toBe('umbra armor');
+    // "The next time target land would be destroyed this turn, remove all damage marked on it
+    // instead."
+    expectLabel('Pyramids', { label: 'protection', kind: 'regenerate', side: 'yours' });
+  });
+
+  it('reads cards revealed until one turns up and put into the graveyard as mill', () => {
+    // "target player reveals cards from the top of their library until they reveal a land card,
+    // then puts those cards into their graveyard."
+    expectLabel('Balustrade Spy', { label: 'mill', side: 'opponents', scope: 'one' });
+    // "Target opponent reveals cards ... until four land cards are revealed. That player puts all
+    // cards revealed this way into their graveyard."
+    expectLabel('Mind Funeral', { label: 'mill', side: 'opponents', speed: 'sorcery' });
+    // "{G}, {T}: Reveal cards ... until you reveal a basic land card. Put that card into your hand
+    // and all other cards revealed this way into your graveyard."
+    expectLabel('Hermit Druid', { label: 'mill', side: 'yours', repeatable: true });
+    // "Reveal the top four cards ... You may put ... into your hand. Put the rest into your
+    // graveyard.": cards chosen from stay a put into the graveyard.
+    expectNo('Vessel of Nascency', 'mill');
+  });
+
+  it('reads the older wording of mill', () => {
+    // "then puts the top card of their library into their graveyard".
+    expectLabel('Largepox', { label: 'mill', side: 'both', scope: 'all', amount: 1 });
+  });
+
+  it('reads rad counters on a player as mill on that player', () => {
+    // "When this creature enters, target player gets two rad counters."
+    expectLabel('Mirelurk Queen', { label: 'mill', side: 'opponents', amount: 2 });
+    // "When this creature dies, each opponent gets a number of rad counters equal to its power."
+    expectLabel('Feral Ghoul', { label: 'mill', side: 'opponents', scope: 'all' });
+    // "Whenever a land you control enters, you may get two rad counters."
+    expectLabel('Tato Farmer', { label: 'mill', side: 'yours', optional: true });
+    // "Whenever this creature attacks, each player gets two rad counters."
+    expectLabel('Screeching Scorchbeast', { label: 'mill', side: 'both', scope: 'all' });
+  });
+});

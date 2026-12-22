@@ -175,13 +175,22 @@ export interface TokenAbilityEntry {
 export interface KeywordAbilityEntry {
   /** The keyword as printed, in lower case ("cycling", "basic landcycling", "ward"). */
   keyword: string;
-  /** What follows it on the line: nothing, a number ("Bushido 2"), a cost, or words ("from red"). */
-  param: 'none' | 'number' | 'cost' | 'words';
+  /**
+   * What follows it on the line: nothing, a number ("Bushido 2"), a cost, words ("from red"),
+   * or a number and a cost after a dash ("Reinforce 2—{1}{G}").
+   */
+  param: 'none' | 'number' | 'cost' | 'words' | 'number-cost';
   /**
    * The ability it stands for, in the reader's words, or a list for several ("Modular": an
-   * enters replacement and a dies trigger); `{param}` is what follows the keyword.
+   * enters replacement and a dies trigger); `{param}` is what follows the keyword, and for
+   * `number-cost` the number, with `{cost}` the cost.
    */
   text?: string | string[];
+  /**
+   * The shape `text` with no cost or trigger is read with: `spell` for words that happen as the
+   * spell resolves (awaken), so they work once; a static ability when left out.
+   */
+  shape?: 'spell';
   /** A keyword the card simply has (flying, ward {2}): one `has-keyword` record. */
   has?: true;
   /** Why it stands for no record: a deck or type rule, or a way to pay this card's own cost. */
@@ -784,7 +793,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
 
 // ---------------------------------------------------------------- entry
 
-const KEYWORD_PARAMS = new Set(['none', 'number', 'cost', 'words']);
+const KEYWORD_PARAMS = new Set(['none', 'number', 'cost', 'words', 'number-cost']);
 
 function checkKeywordAbilities(list: unknown, verbs: Record<string, string> | undefined): string[] {
   if (!Array.isArray(list)) return ['"keywordAbilities" must be a list'];
@@ -800,7 +809,7 @@ function checkKeywordAbilities(list: unknown, verbs: Record<string, string> | un
     if (seen.has(k.keyword)) problems.push(`${at}: "${k.keyword}" is listed twice`);
     seen.add(k.keyword);
     if (typeof k.param !== 'string' || !KEYWORD_PARAMS.has(k.param))
-      problems.push(`${at}: "param" must be none, number, cost, or words`);
+      problems.push(`${at}: "param" must be none, number, cost, words, or number-cost`);
     const ways = [k.text !== undefined, k.has !== undefined, k.none !== undefined];
     if (ways.filter(Boolean).length !== 1)
       problems.push(`${at}: give exactly one of "text", "has", and "none"`);
@@ -812,13 +821,20 @@ function checkKeywordAbilities(list: unknown, verbs: Record<string, string> | un
       problems.push(`${at}: "text" must be the ability's words, or a list of abilities`);
     if (k.param === 'none' && texts.some((t) => typeof t === 'string' && t.includes('{param}')))
       problems.push(`${at}: "{param}" needs a "param"`);
+    if (
+      k.param !== 'number-cost' &&
+      texts.some((t) => typeof t === 'string' && t.includes('{cost}'))
+    )
+      problems.push(`${at}: "{cost}" needs the param number-cost`);
+    if (k.shape !== undefined && (k.shape !== 'spell' || k.text === undefined))
+      problems.push(`${at}: "shape" must be spell, beside a "text"`);
     if (k.has !== undefined && k.has !== true) problems.push(`${at}: "has" must be true`);
     if (k.none !== undefined && (typeof k.none !== 'string' || k.none.length < 8))
       problems.push(`${at}: "none" says in a line why it stands for no record`);
     if (typeof k.source !== 'string' || !k.source)
       problems.push(`${at}: "source" names a card whose reminder text says it`);
     for (const key of Object.keys(k))
-      if (!['keyword', 'param', 'text', 'has', 'none', 'source'].includes(key))
+      if (!['keyword', 'param', 'text', 'shape', 'has', 'none', 'source'].includes(key))
         problems.push(`${at}: unknown field "${key}"`);
   }
   return problems;

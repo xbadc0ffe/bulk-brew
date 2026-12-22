@@ -322,7 +322,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Old Stickfingers': [
     'reveal o=card-in-library/chosen/yours/n=X who=you',
-    'put-into-graveyard o=card-in-library/each/yours ref=previous@0.0 who=you to=graveyard + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
+    // Cards revealed until a card turns up and put into the graveyard are milled.
+    'mill o=card-in-library/each/yours ref=previous@0.0 who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0:rest to=library-bottom',
     'set-stats o=self/self/yours',
   ],
   // "All land cards revealed this way" is a part of what was revealed, so "the rest" skips it.
