@@ -179,7 +179,7 @@ const EXPECTED: Record<string, string[]> = {
     'cost counters needs you ~ self(0)',
     'effect control needs you creature self',
   ],
-  'Treasure Cruise': ['cost graveyard scales you card-in-graveyard each'],
+  'Treasure Cruise': ['cost graveyard scales you card-in-graveyard each spends:exile'],
   Frogmite: ['cost control scales you artifact each'],
   'Stoke the Flames': ['cost control scales you creature each'],
   'Monastery Swiftspear': ['trigger cast needs you spell'],
@@ -281,9 +281,10 @@ const EXPECTED: Record<string, string[]> = {
     'effect control scales you creature each self(1)',
     'trigger attack needs you ~ self',
   ],
+  // Its own attack sets off "whenever a creature attacks".
   'Patron of the Kitsune': [
     'cost control bonus you creature[Fox] spends:sacrifice',
-    'trigger attack needs any creature',
+    'trigger attack needs any creature self',
   ],
   // An instant that pumps attackers works on either side's attack: no want.
   'Army of Allah': [],
@@ -333,6 +334,79 @@ const EXPECTED: Record<string, string[]> = {
     'effect control needs you creature',
     'trigger dies needs you ~ self',
   ],
+  // An optional chain after a sure draw only adds; "up to two" sets no threshold.
+  "Sphinx's Approach": [
+    'effect graveyard bonus you card-in-graveyard >=4 spends:exile',
+    'effect library bonus you card-in-library(creature)[Sphinx]',
+  ],
+  'Another Chance': ['effect graveyard bonus you card-in-graveyard(creature)'],
+  // Becoming blocked comes from an opponent's blocker, not the card; a blocker or attacker of a
+  // kind is the opponents'.
+  "Takeno's Cavalry": ['trigger block needs you ~ self', 'trigger blocked needs you ~'],
+  'Ghost Hounds': [
+    'trigger attack needs opponent creature opp',
+    'trigger block needs opponent creature opp',
+  ],
+  // An event or target that takes in the card: its own attack meets it.
+  'Battlesong Berserker': [
+    'effect control needs you creature self',
+    'trigger attack needs you self',
+  ],
+  'Most Valuable Slayer': [
+    'effect control needs you creature self',
+    'trigger attack needs you self',
+  ],
+  // The card is neither a creature nor a Vehicle.
+  'Perilous Snare': [
+    'effect control needs you permanent(creature/artifact)',
+    'trigger enters needs you ~ self',
+  ],
+  // Cast from the graveyard: the card is not on the battlefield to be the Zombie.
+  Gravecrawler: ['condition control needs you creature[Zombie]'],
+  // Its damage to that spell's controller makes only an opponent's spell worth it.
+  'Bonecrusher Giant // Stomp': ['trigger target needs opponent ~ opp'],
+  // +3/-3 lowers toughness: a harm.
+  'Nameless Inversion': [],
+  // Damage your own red sources deal, not what they deal it to.
+  'Jaya, Venerated Firemage': ['condition damage needs you source'],
+  // Skipping a draw from an empty library is a shield.
+  'Living Conundrum': ['condition library needs you card-in-library <=0'],
+  'Dead Drop': ['cost graveyard scales you card-in-graveyard each spends:exile'],
+  // Ability 0 needs an artifact before it can put counters on one; the card is not one.
+  'Donatello, Mutant Mechanic': [
+    'condition counters needs you artifact',
+    'effect control needs you artifact',
+    'trigger dies needs you artifact',
+  ],
+  // Discover takes a nonland card from your library.
+  'Hidden Cataract': [
+    'cost control needs you ~ spends:sacrifice self',
+    'effect library needs you card-in-library',
+  ],
+  // A kind of card from your hand: imprint exiles it, a cheat puts it onto the battlefield.
+  'Prototype Portal': [
+    'effect hand needs you card-in-hand(artifact) spends:exile',
+    'trigger enters needs you ~ self',
+  ],
+  'Hunting Grounds': [
+    'condition graveyard needs you card-in-graveyard >=7',
+    'effect hand needs you card-in-hand(creature)',
+    'trigger cast needs opponent spell opp',
+  ],
+  // Energy an effect pays, made by its own enters trigger.
+  'Aether Poisoner': [
+    'effect counters needs you >=2 self(1)',
+    'trigger attack needs you ~ self',
+    'trigger enters needs you ~ self',
+  ],
+  // Its own creatures to return, two of them.
+  'Stormfront Riders': [
+    'effect control needs you creature >=2',
+    'trigger enters needs you ~ self',
+    'trigger unread',
+  ],
+  // "Modified" (counters, Equipment, Auras) is supplied by the deck, but no one state says it.
+  'Ian the Reckless': ['condition unread', 'trigger attack needs you ~ self'],
   // Spells of a kind that cost less scale with each one cast.
   'Goblin Warchief': [
     'effect cast scales you spell(creature)[Goblin] each',

@@ -81,6 +81,8 @@ export interface WantKeyword {
   cost?: boolean;
   /** The words after the keyword name a card ("Partner with Pir"): the object is that card. */
   named?: boolean;
+  /** What paying with the object does to it: delve exiles the cards it pays with. */
+  spends?: 'sacrifice' | 'discard' | 'exile' | 'tuck';
   /** A qualifier from `qualifiers` ("this-turn" for storm). */
   qualifier?: string;
   note?: string;
@@ -383,6 +385,11 @@ export function checkWants(data: unknown): string[] {
       problems.push(`${at}: give "event", "state", or "cost": true`);
     if (k.named !== undefined && (k.named !== true || k.object !== undefined || k.read))
       problems.push(`${at}: "named" is true, without "object" or "read"`);
+    if (
+      k.spends !== undefined &&
+      !['sacrifice', 'discard', 'exile', 'tuck'].includes(k.spends as string)
+    )
+      problems.push(`${at}: "spends" is sacrifice, discard, exile, or tuck`);
   }
   if (!isStrings(cfg.readKeywords)) problems.push('wants.readKeywords: must be a list of keywords');
   for (const k of cfg.readKeywords ?? [])

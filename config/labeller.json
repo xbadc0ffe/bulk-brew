@@ -6488,6 +6488,13 @@
         "whose": "yours"
       },
       {
+        "re": "~ blocks or becomes blocked by (?!a creature$|one or more creatures$){object}",
+        "event": ["attack", "block"],
+        "who": "opponent",
+        "whose": "opponent",
+        "note": "Blocking or blocked by a kind of creature: an opponent's creature of that kind attacks or blocks."
+      },
+      {
         "re": "{object} blocks? or becomes? blocked by {object}",
         "event": ["block", "blocked"]
       },
@@ -6930,9 +6937,10 @@
       },
       {
         "re": "~ becomes blocked by {object}",
-        "event": "blocked",
-        "object": "~",
-        "note": "What blocks it is the opponent's: the event is the card's own."
+        "event": "block",
+        "note": "What blocks it is an opponent's creature of that kind.",
+        "who": "opponent",
+        "whose": "opponent"
       }
     ],
     "conditions": [
@@ -8183,7 +8191,8 @@
         "state": "graveyard",
         "object": "a card in your graveyard",
         "who": "you",
-        "strength": "scales"
+        "strength": "scales",
+        "spends": "exile"
       },
       {
         "keyword": "emerge",
@@ -8518,7 +8527,6 @@
       "dies",
       "attack",
       "block",
-      "blocked",
       "cast",
       "play",
       "damage",
