@@ -1287,6 +1287,540 @@
           ]
         }
       ]
+    },
+    "c4-made": {
+      "seed": "c4-made-1",
+      "question": "self-made and adds-to-tokens: Does it depend on other cards in the deck making the named tokens? (self-made: no is right; adds-to-tokens: yes is right). nontoken: Would a deck whose creatures are mostly tokens, with few creature cards and no sacrifice outlets, give it what it waits on? (no: the rule is right)",
+      "judges": 1,
+      "cards": [
+        {
+          "name": "Zahur, Glory's Past",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Its Max speed payoff only counts nontoken creatures dying; sacrificing tokens for one surveil a turn is a small rider."
+            }
+          ]
+        },
+        {
+          "name": "Grim Haruspex",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It only draws when another nontoken creature dies; tokens dying do nothing and nothing sacrifices the few creature cards."
+            }
+          ]
+        },
+        {
+          "name": "Pawn of Ulamog",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers only on itself or nontoken creatures dying; token deaths give nothing."
+            }
+          ]
+        },
+        {
+          "name": "Goldspan Dragon",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Treasure every time it attacks, so it supplies what its mana boost uses."
+            }
+          ]
+        },
+        {
+          "name": "Homicide Investigator",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Investigates only when nontoken creatures die; a token deck with no sacrifice outlets rarely triggers it."
+            }
+          ]
+        },
+        {
+          "name": "Black Market Tycoon",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It taps to make its own Treasure; the upkeep damage is a drawback, not something it wants more of."
+            }
+          ]
+        },
+        {
+          "name": "Grand Nagus Zek",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Treasures from creatures dying; the size boost grows from those, not from other Treasure makers."
+            }
+          ]
+        },
+        {
+          "name": "Magus of the Bridge",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only nontoken creatures going to your graveyard make Zombies; tokens dying give nothing."
+            }
+          ]
+        },
+        {
+          "name": "Totentanz, Swarm Piper",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Rats come only from Totentanz or nontoken creatures dying; token deaths do not trigger it."
+            }
+          ]
+        },
+        {
+          "name": "Midnight Reaper",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Draws only when a nontoken creature you control dies; tokens dying give nothing."
+            }
+          ]
+        },
+        {
+          "name": "Scion of Opulence",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Treasure comes only from itself or nontoken Vampires dying; a token deck does not feed that."
+            }
+          ]
+        },
+        {
+          "name": "Smaug the Magnificent",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes a Treasure every upkeep on its own, which fuels its attack damage."
+            }
+          ]
+        },
+        {
+          "name": "Gadrak, the Crown-Scourge",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Treasures only for nontoken creatures that died; tokens dying give nothing, so it also struggles to reach four artifacts."
+            }
+          ]
+        },
+        {
+          "name": "Evin, Waterdeep Opportunist",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Treasures when creatures are sacrificed (its ward helps); what it leans on is sacrifice, not other Treasure makers."
+            }
+          ]
+        },
+        {
+          "name": "Ninja Pizza",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes a Food every turn itself and turns those Foods into mana; other Food makers are a bonus."
+            }
+          ]
+        },
+        {
+          "name": "Stridehangar Automaton",
+          "group": "adds-to-tokens",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "It does nothing beyond a 1/4 body unless other cards create artifact tokens for it to add Thopters to."
+            }
+          ]
+        },
+        {
+          "name": "Field of Souls",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only nontoken creatures dying make Spirits; tokens dying give nothing."
+            }
+          ]
+        },
+        {
+          "name": "Anax, Hardened in the Forge",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Satyrs come only from Anax or nontoken creatures dying; token deaths do not trigger it."
+            }
+          ]
+        },
+        {
+          "name": "Judith, the Scourge Diva",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The anthem helps tokens, but its death pings wait on nontoken creatures dying, which this deck rarely provides."
+            }
+          ]
+        },
+        {
+          "name": "Headless Rider",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers only on itself or nontoken Zombies dying; tokens give nothing."
+            }
+          ]
+        },
+        {
+          "name": "Vile Redeemer",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Counts only nontoken creatures that died this turn; a token deck with no sacrifice outlets gives it nothing."
+            }
+          ]
+        },
+        {
+          "name": "Merchant of Truth",
+          "group": "self-made",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Clues when nontoken creatures die, and the exalted applies to those; other Clue makers are a bonus."
+            }
+          ]
+        }
+      ]
+    },
+    "c5-own-kind": {
+      "seed": "c5-own-kind-7717",
+      "question": "Does it depend on other cards of the named creature type from the rest of the deck? (no: the narrowing is right; it was taken back)",
+      "judges": 1,
+      "cards": [
+        {
+          "name": "Kastral, the Windcrested",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Two of its three modes (put a Bird onto the battlefield, counters on each Bird) need other Birds; it is a Bird payoff, alone it is just a flier that draws."
+            }
+          ]
+        },
+        {
+          "name": "The Odd Acorn Gang",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The granted tap ability pumps another Squirrel, and is close to useless with only itself; it is a Squirrel lord."
+            }
+          ]
+        },
+        {
+          "name": "Asari Captain",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The attack bonus counts Samurai and Warriors; alone it gets only +1/+0, the card is built to scale with them."
+            }
+          ]
+        },
+        {
+          "name": "Iron Monger, Sadistic Tycoon",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It grows itself on every connive anyway; the counters on other Villains are a bonus, and its main need is connive."
+            }
+          ]
+        },
+        {
+          "name": "Akoum Battlesinger",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its trigger and pump both work on Allies; alone it only gives itself +1/+0 once."
+            }
+          ]
+        },
+        {
+          "name": "Dwynen, Gilt-Leaf Daen",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Other Elves get +1/+1 and the lifegain counts attacking Elves; a plain Elf lord."
+            }
+          ]
+        },
+        {
+          "name": "Path of Annihilation",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own two Eldrazi Spawn, which then tap for any color; more Eldrazi only add to ramp it already gives."
+            }
+          ]
+        },
+        {
+          "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The Siege makes its own Knight tokens for the emblem; Knights from the deck are not needed."
+            }
+          ]
+        },
+        {
+          "name": "Nazgûl",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "One copy is a fine deathtouch body that grows itself when tempted; the multi-copy Wraith growth is the design but not needed."
+            }
+          ]
+        },
+        {
+          "name": "Kaheera, the Orphanguard",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its lord bonus goes to other Beasts (among four other types); without those creature types it does nothing beyond a 3/2 vigilance."
+            }
+          ]
+        },
+        {
+          "name": "Indulgent Aristocrat",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The sacrifice ability puts counters on each Vampire; alone it is a weak sac outlet growing only itself."
+            }
+          ]
+        },
+        {
+          "name": "Adeliz, the Cinder Wind",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It pumps itself on each spell and works as a lone spells threat, but the team pump to Wizards is a lord bonus many build around."
+            }
+          ]
+        },
+        {
+          "name": "Spellstutter Sprite",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The counter only reaches mana value equal to Faeries you control; alone it counters only one-drops."
+            }
+          ]
+        },
+        {
+          "name": "Bladewing the Risen",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The enter ability needs a Dragon card in the graveyard and the pump is for Dragons."
+            }
+          ]
+        },
+        {
+          "name": "Goblin Pyromancer",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its only effect is a one-turn +3/+0 to Goblins; with no other Goblins it does almost nothing."
+            }
+          ]
+        },
+        {
+          "name": "The Archimandrite",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Draw needs three Advisors, Artificers or Monks and the pump goes to them; alone it is a 0/5 that gains some life."
+            }
+          ]
+        },
+        {
+          "name": "Smitten Swordmaster // Curry Favor",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The adventure drains for the number of Knights you control, and it is cast before the Swordmaster is out, so without Knights it does nothing."
+            }
+          ]
+        },
+        {
+          "name": "Soaring Thought-Thief",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It mills on its own attacks anyway; the Rogue +1/+0 and extra attackers are a modest lord bonus."
+            }
+          ]
+        },
+        {
+          "name": "Thieving Sprite",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It always forces a discard, counting itself; more Faeries only improve the choice."
+            }
+          ]
+        },
+        {
+          "name": "Joraga Treespeaker",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Its job is ramp at level 1; the level 5 Elf mana is a costly late upside."
+            }
+          ]
+        },
+        {
+          "name": "Moonstone Harbinger",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "It already has deathtouch, so its trigger is almost entirely a buff to other Bats."
+            }
+          ]
+        },
+        {
+          "name": "Wintermoor Commander",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Toughness counts Knights and the attack trigger needs another Knight; alone it is a 2/1 with a dead trigger."
+            }
+          ]
+        },
+        {
+          "name": "Thrull Champion",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A Thrull lord whose steal ability also targets Thrulls."
+            }
+          ]
+        },
+        {
+          "name": "Ishkanah, Grafwidow",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own three Spiders, which feed its drain ability."
+            }
+          ]
+        },
+        {
+          "name": "Village Watch // Village Reavers",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The card is mainly a hasty body that flips to a 5/5; granting haste to Wolves and Werewolves matters only in a tribal deck."
+            }
+          ]
+        },
+        {
+          "name": "Temmet, Naktamun's Will",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Alone it is a 4/4 menace looter that pumps itself on draws; the Zombie team pump is the build-around but not required."
+            }
+          ]
+        },
+        {
+          "name": "Congregation Gryff",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The saddled bonus counts itself, so it works alone at +1/+1; more Mounts make it much bigger."
+            }
+          ]
+        },
+        {
+          "name": "Vanguard of the Restless",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Both the anthem and the return from the graveyard need other Spirits."
+            }
+          ]
+        },
+        {
+          "name": "Jagged-Scar Archers",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its power and toughness equal Elves you control; alone it is a 1/1."
+            }
+          ]
+        },
+        {
+          "name": "Torgal, A Fine Hound",
+          "group": "dropped",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It is a mana dork whose Human bonus already counts itself; Dogs and Wolves only add counters."
+            }
+          ]
+        }
+      ]
     }
   }
 }

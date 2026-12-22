@@ -51,4 +51,4 @@ Read down the table with care:
 | 2026-12-22 | The labeller reads gates, way outs, and more sentence shapes | 64 | 21.56 | 1.2 | 0.42 | 0.31 | 8.3 | 5.71 | | 0 |
 | 2026-12-22 | Tokens, Aristocrats, Burn, Landfall, and +1/+1 counters jobs back on tags after the themed panel | 64 | 21.58 | 1.23 | 0.42 | 0.31 | 8.27 | 5.7 | | 0 |
 
-The last row is the current baseline, `2026-12-22-02b3f60.json`.
+The last row is the current baseline, `PENDING`.
