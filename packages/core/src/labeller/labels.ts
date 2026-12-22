@@ -2694,6 +2694,11 @@ function ruleDrafts(
           ...(bySource
             ? { object: objectTypes(bySource), limits: [...objectLimits(bySource)] }
             : {}),
+          // A fight's limits are the fought creature's, not the fighter's ("target attacking
+          // creature you control fights up to one target creature you don't control").
+          ...(sideInfo !== info && !bySource
+            ? { object: objectTypes(sideInfo.object!), limits: [...objectLimits(sideInfo.object!)] }
+            : {}),
           ...(r.keywordRe ? { keywordRe: r.keywordRe } : {}),
           ...(r.aim ? { aim: r.aim } : {}),
           ...(r.noGain ? { noGain: true } : {}),

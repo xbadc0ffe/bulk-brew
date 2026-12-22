@@ -2277,3 +2277,14 @@ describe('counters the +1/+1 counters check found wrong', () => {
     expectLabel('Fangren Firstborn', { label: 'counters', side: 'yours', scope: 'all' });
   });
 });
+
+describe("a fight's limits", () => {
+  it("are the fought creature's, not the fighter's", () => {
+    // "target attacking creature you control fights up to one target creature you don't control"
+    const g = labelsOf("Gimli's Reckless Might").find((x) => x.label === 'fight')!;
+    expect(g.limits).not.toContain('attacking');
+    // "choose up to one target creature you don't control with flying ... fight that creature"
+    const k = labelsOf('Kraul Harpooner').find((x) => x.label === 'fight')!;
+    expect(k.limits).toContain('keyword:flying');
+  });
+});
