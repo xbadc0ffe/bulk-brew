@@ -20,7 +20,7 @@ The labeller turns a card record into one `CardReading`.
 
 **1. Structure.** The whole card: faces, then abilities, each with its shape (keyword, static, triggered, activated, spell, Saga chapter, level, mode), and its parts: cost, trigger event, conditions, and effect sentences. Reminder text is removed and the card's own name reads as `~`. Built: `packages/core/src/labeller/structure.ts` (`cardStructure`), which the card needs reader reads on top of. Its known misreads are in `docs/todo.md`.
 
-**2. Effects.** Every effect sentence becomes one or more effect records, from a closed list of verbs:
+**2. Effects.** Built: `packages/core/src/labeller/effects.ts` (`cardEffects`), grammar in `config/labeller.json`, coverage in `eval/labels-coverage.md`; what is left is in `docs/todo.md`. Every effect sentence becomes one or more effect records, from a closed list of verbs:
 
 | Field      | Holds                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
