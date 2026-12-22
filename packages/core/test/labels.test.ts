@@ -2915,13 +2915,13 @@ describe('sides a combat foe or a redirect gives', () => {
     expectNo('Nessian Boar', 'tempo');
   });
 
-  it('reads damage to any creature dealt to you instead as protection for every creature', () => {
+  it('reads damage to any creature you may have dealt to you instead as protection for yours', () => {
     // "Until end of turn, if damage would be dealt to any creature, you may have that damage
-    // dealt to you instead."
+    // dealt to you instead": you choose each time, so you keep only your own creatures safe.
     expectLabel('Blood of the Martyr', {
       label: 'protection',
       kind: 'prevent',
-      side: 'both',
+      side: 'yours',
       scope: 'all',
     });
   });
@@ -3210,13 +3210,14 @@ describe('a player qualified by "who"', () => {
 });
 
 describe('a flip card', () => {
-  it('uses up the face that flips, as a transform does', () => {
+  it('uses up the face that flips only once it does', () => {
     // "{T}: This creature deals 1 damage to target creature that was dealt damage this turn. When
-    // that creature dies this turn, flip this creature."
+    // that creature dies this turn, flip this creature": the creature may not die, so the
+    // ability stays to use again.
     expectLabel('Initiate of Blood // Goka the Unjust', {
       label: 'removal',
       ability: 0,
-      repeatable: false,
+      repeatable: true,
     });
     // Goka's "{T}: Goka deals 4 damage to target creature that was dealt damage this turn."
     expectLabel('Initiate of Blood // Goka the Unjust', {

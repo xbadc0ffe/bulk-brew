@@ -317,9 +317,10 @@ describe('card score rules', () => {
     );
   });
 
-  it("reads a condition the label lacks from the reading's wants", () => {
+  it("counts an activation condition once, on the label and in the reading's wants", () => {
     const c = card('Bonecache Overseer');
-    expect(labelOf(c, 'card-advantage').condition).toBe(false);
+    // "Activate only if ...": the label carries it, as the wants do.
+    expect(labelOf(c, 'card-advantage').condition).toBe(true);
     const cond = SCORE.modifiers.condition.value;
     expect(
       valueWith(c, 'card-advantage', SCORE) /
