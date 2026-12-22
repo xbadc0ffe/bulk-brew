@@ -1963,21 +1963,44 @@ describe('calibration ladder rungs', () => {
     });
   });
 
-  it('dilutes: a third of the spell copies for random unused ones, lands kept, seeded', () => {
-    // Eight unused candidates of at least one copy each can always refill eight slots.
-    const many = ['s1', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'].map((id) => cand(id));
-    const d = diluteDeck(deck, many, factsOf, 1);
+  it('dilutes the weakened deck: a third of the rest for the next weakest, no answers, seeded', () => {
+    // c2 answers (removal), so it never comes in; c1 is the weakened rung's own pick.
+    const answer = (id: string) =>
+      ({
+        facts: { card: { id }, strength: strength[id], spell: true, roles: ['removal'] },
+        available: 4,
+      }) as unknown as Candidate;
+    const many = [
+      cand('s1'),
+      cand('c1'),
+      answer('c2'),
+      ...['c3', 'c4', 'c5', 'c6', 'c7', 'c8'].map((id) => cand(id)),
+    ];
+    const d = diluteDeck(deck, many, factsOf, 4, 1);
     expect(count(d)).toBe(count(deck));
     expect(qtyOf(d, 'land')).toBe(2);
+    expect(d.basics).toEqual(deck.basics);
     const ex = d.explanation as {
       removed: { id: string; qty: number }[];
       added: { id: string; qty: number }[];
     };
     const sum = (l: { qty: number }[]) => l.reduce((n, x) => n + x.qty, 0);
-    expect(sum(ex.removed)).toBe(8);
-    expect(sum(ex.added)).toBe(8);
-    for (const a of ex.added) expect(a.id).toMatch(/^c\d$/);
-    expect(diluteDeck(deck, many, factsOf, 1)).toEqual(d);
-    expect(diluteDeck(deck, many, factsOf, 2)).not.toEqual(d);
+    // The weakened rung's swap (s1 for c1), then a third of the 20 builder copies left: 7.
+    expect(ex.removed.find((x) => x.id === 's1')?.qty).toBe(4);
+    expect(sum(ex.removed)).toBe(11);
+    expect(sum(ex.added)).toBe(11);
+    // Weakest first after c1, skipping the answer: c8 and c7 (1 and 2) before the stronger ones.
+    expect(ex.added).toEqual([
+      { id: 'c1', qty: 4 },
+      { id: 'c8', qty: 4 },
+      { id: 'c7', qty: 3 },
+    ]);
+    // Every swap the weakened rung makes, the diluted rung makes too.
+    const w = weakenDeck(deck, many, factsOf, 4).explanation as typeof ex;
+    for (const x of w.removed)
+      expect(ex.removed.find((y) => y.id === x.id)!.qty).toBeGreaterThanOrEqual(x.qty);
+    for (const x of w.added) expect(ex.added).toContainEqual(x);
+    expect(diluteDeck(deck, many, factsOf, 4, 1)).toEqual(d);
+    expect(diluteDeck(deck, many, factsOf, 4, 2).explanation).not.toEqual(d.explanation);
   });
 });

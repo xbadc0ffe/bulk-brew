@@ -1,7 +1,8 @@
 // The calibration ladder's middle rungs: the current builder's deck made worse
 // by a known amount, so a judging instrument can be checked on an order it must
 // find (docs/evaluation.md, "Calibration"). Both keep the lands and the
-// commander and swap spells only, so mana and colors stay the builder's.
+// commander and swap spells only, so mana and colors stay the builder's; the
+// diluted rung is built on the weakened one, so their order is built in.
 
 import {
   buildDeck,
@@ -19,11 +20,22 @@ import { toBuildRequest, toBuiltDeck } from './head.ts';
 
 /** Copies the weakened rung swaps: three or four of the deck's best spells. */
 export const WEAKEN_COPIES: Record<ReviewSize, number> = { 100: 4, 60: 4, 40: 3, 20: 3 };
-/** Share of the spell copies the diluted rung swaps for random ones. */
+/** Share of the builder's spell copies left in the weakened deck that the diluted rung swaps out. */
 export const DILUTE_SHARE = 1 / 3;
+/** Roles that answer the opponent: a card holding one never dilutes a deck. */
+export const ANSWER_ROLES: readonly string[] = ['removal', 'sweeper', 'cheapInteraction'];
 
 /** What the rungs read about a card: whether it takes a spell slot, and its strength. */
 export type FactsOf = (id: string) => Pick<CardFacts, 'spell' | 'strength'> | undefined;
+
+/** Unused candidates, weakest first by the builder's own strength, then id. */
+function weakestFirst(candidates: readonly Candidate[], used: ReadonlySet<string>): Candidate[] {
+  return candidates
+    .filter((c) => !used.has(c.facts.card.id))
+    .sort(
+      (a, b) => a.facts.strength - b.facts.strength || (a.facts.card.id < b.facts.card.id ? -1 : 1),
+    );
+}
 
 type Card = BuiltDeck['cards'][number];
 
@@ -85,37 +97,50 @@ function swapped(
 }
 
 /**
- * Rung 1: a third of the spell copies, drawn at random, swapped for random
- * on-color candidates the deck does not run, each 1 to its allowed copies.
+ * Rung 1: the weakened rung's deck made worse again. Its swap of the best
+ * spells for the weakest unused cards stands, and then a third of the
+ * builder's spell copies left in it, drawn at random by the seed, go copy for
+ * copy for the next weakest unused on-color candidates that hold no answer
+ * role. Built on the weakened deck, it is that deck with more of its cards
+ * made weaker, so it sits below the weakened rung by construction; random
+ * candidates had often brought in real removal and beaten it.
  */
 export function diluteDeck(
   deck: BuiltDeck,
   candidates: readonly Candidate[],
   factsOf: FactsOf,
+  copies: number,
   seed: number,
 ): BuiltDeck {
+  const weak = weakenDeck(deck, candidates, factsOf, copies);
+  const ex = weak.explanation as { removed: Swap[]; added: Swap[] };
+  const removed = new Map(ex.removed.map((x) => [x.id, x.qty]));
+  const added = new Map(ex.added.map((x) => [x.id, x.qty]));
   const mine = spellCopies(deck, factsOf);
-  const slots = [...mine.keys()].sort().flatMap((id) => Array<string>(mine.get(id)!).fill(id));
-  const next = rng(hash32(`review:ladder:dilute:${seed}`));
-  shuffleInPlace(slots, next);
-  const unused = candidates
-    .filter((c) => !mine.has(c.facts.card.id))
-    .sort((a, b) => (a.facts.card.id < b.facts.card.id ? -1 : 1));
-  shuffleInPlace(unused, next);
-  const added = new Map<string, number>();
-  let left = Math.round(slots.length * DILUTE_SHARE);
-  for (const c of unused) {
+  const kept = [...mine.keys()]
+    .sort()
+    .flatMap((id) => Array<string>(mine.get(id)! - (removed.get(id) ?? 0)).fill(id));
+  shuffleInPlace(kept, rng(hash32(`review:ladder:dilute:${seed}`)));
+  const used = new Set([...mine.keys(), ...added.keys()]);
+  const fresh = weakestFirst(candidates, used).filter(
+    (c) => !(c.facts.roles ?? []).some((r) => ANSWER_ROLES.includes(r)),
+  );
+  let left = Math.round(kept.length * DILUTE_SHARE);
+  let moved = 0;
+  for (const c of fresh) {
     if (left <= 0) break;
-    const qty = Math.min(left, 1 + Math.floor(next() * Math.max(1, c.available)));
+    const qty = Math.min(left, c.available);
+    if (qty <= 0) continue;
     added.set(c.facts.card.id, qty);
     left -= qty;
+    moved += qty;
   }
   // As many copies leave as came in, so a pool too thin to refill keeps the rest.
-  const moved = [...added.values()].reduce((n, q) => n + q, 0);
-  const removed = new Map<string, number>();
-  for (const id of slots.slice(0, moved)) removed.set(id, (removed.get(id) ?? 0) + 1);
-  return swapped(deck, removed, added, 'ladder: random');
+  for (const id of kept.slice(0, moved)) removed.set(id, (removed.get(id) ?? 0) + 1);
+  return swapped(deck, removed, added, 'ladder: diluted');
 }
+
+type Swap = { id: string; qty: number };
 
 /**
  * Rung 2: the deck's strongest spells by the builder's own strength, best
@@ -131,11 +156,7 @@ export function weakenDeck(
   const mine = spellCopies(deck, factsOf);
   const strength = (id: string) => factsOf(id)?.strength ?? 0;
   const best = [...mine.keys()].sort((a, b) => strength(b) - strength(a) || (a < b ? -1 : 1));
-  const worst = candidates
-    .filter((c) => !mine.has(c.facts.card.id))
-    .sort(
-      (a, b) => a.facts.strength - b.facts.strength || (a.facts.card.id < b.facts.card.id ? -1 : 1),
-    );
+  const worst = weakestFirst(candidates, new Set(mine.keys()));
   let want = Math.min(
     copies,
     worst.reduce((n, c) => n + c.available, 0),
