@@ -333,6 +333,19 @@ const EXPECTED: Record<string, string[]> = {
     'effect control needs you creature',
     'trigger dies needs you ~ self',
   ],
+  // A kind of the enchanted or equipped creature: yours for a helping Aura or Equipment, nothing
+  // for a curse.
+  'Steel of the Godhead': [
+    'condition control needs you creature',
+    'condition control needs you creature',
+  ],
+  'Ray of Frost': ['trigger enters needs you ~ self'],
+  // The condition governs the trigger's whole effect.
+  'Ring of Valkas': [
+    'condition control needs you creature',
+    'effect control needs you creature',
+    'effect control needs you creature',
+  ],
   // Counters on the card itself come from elsewhere.
   'Ainok Artillerist': ['condition counters needs you ~'],
   // Abilities given in quotes: their wants are the holder's, marked granted.

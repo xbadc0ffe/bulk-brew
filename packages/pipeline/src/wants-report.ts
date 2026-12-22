@@ -22,6 +22,7 @@ import {
   parsePack,
   readWants,
   recordMakes,
+  typedWant,
   type BulkBrewConfig,
   type CardEffects,
   type CardRecord,
@@ -79,7 +80,7 @@ const SEED = 'wants-5150';
 const PRECISION_SEED = 'wants-precision-5150';
 const PRECISION = 150;
 const SAMPLE = 40;
-const TOP = 25;
+const TOP = 40;
 
 type Population = 'all' | 'nonUn' | 'bulk';
 const POPULATIONS: Population[] = ['all', 'nonUn', 'bulk'];
@@ -237,6 +238,7 @@ export function wantsReport(): { summary: string; workList: string } {
         add(`${pop}|${p.from}`, !p.unread);
         add(`${pop}|place:${p.place}`, !p.unread);
         if (p.from === 'cost' && !PLAIN_COST.test(p.normalized)) add(`${pop}|paid`, !p.unread);
+        if (p.granted) add(`${pop}|granted`, !p.unread);
       }
       if (p.unread !== undefined && !r.card.unset) {
         const key = `${p.place}\t${p.unread}`;
@@ -269,6 +271,7 @@ export function wantsReport(): { summary: string; workList: string } {
     'activation-condition',
     'activated-cost',
     'additional-cost',
+    'alternative-cost',
     'keyword-cost',
   ].filter((p) => places.has(p));
 
@@ -309,13 +312,14 @@ export function wantsReport(): { summary: string; workList: string } {
   const top = [...sigs.entries()]
     .sort((a, b) => b[1].cards.size - a[1].cards.size || (a[0] < b[0] ? -1 : 1))
     .slice(0, TOP);
+  // A label says nothing of a token's or object's kind, so it counts only for a want of no kind.
   const makerRows = top.map(([sig, s]) => {
-    const labels = new Set(makerLabels(s.want, g));
+    const labels = typedWant(s.want) ? new Set<string>() : new Set(makerLabels(s.want, g));
     let byRecords = 0;
     let byBeing = 0;
     for (const r of nonUn) {
       const recs = r.effects.abilities.flatMap((a) => records(a.sentences));
-      if (recs.some((x) => recordMakes(x, s.want, g)) || r.labels.some((l) => labels.has(l)))
+      if (recs.some((x) => recordMakes(x, s.want, g, true)) || r.labels.some((l) => labels.has(l)))
         byRecords++;
       if (cardMakes(r.card, s.want, g)) byBeing++;
     }
@@ -355,6 +359,7 @@ export function wantsReport(): { summary: string; workList: string } {
         covRow('all', 'All pieces'),
         ...FROMS.map((f) => covRow(f, `All ${f}s`)),
         covRow('paid', 'Costs other than mana, tapping, and loyalty'),
+        covRow('granted', 'In abilities given in quotes'),
         ...placeOrder.map((p) => covRow(`place:${p}`, p)),
       ],
     ),
@@ -382,7 +387,7 @@ export function wantsReport(): { summary: string; workList: string } {
     '',
     `## The ${TOP} most common wants and their makers`,
     '',
-    'Counted over cards without Un-sets; wants on the card\'s own object ("when ~ enters") are left out. Makers: cards with an effect record or a label that makes the want (by the `makers` rules), and cards that make it by what they are (a land card for a land entering).',
+    'Counted over cards without Un-sets; wants on the card\'s own object ("when ~ enters") are left out. Makers: cards with an effect record that makes the want by the `makers` rules, where for a want of a kind (a card type or subtype) the rule must check that the record\'s object or token is of that kind; a label counts only for a want of no kind (drawing, gaining life). Made by being it: cards that are the thing (a land card for a land entering).',
     '',
     table(
       ['Want', 'Cards that want it', 'Made by records or labels', 'Made by being it', ''],

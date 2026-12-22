@@ -625,10 +625,21 @@ function readTrigger(t: string, cc: Ctx): { hits: Hit[]; qualifiers: string[] } 
   return undefined;
 }
 
+/**
+ * "Barrowin attacks" on Barrowin of Clan Undurr: a short name the text layer left as words (each
+ * of them a word of the card's name) is the card itself.
+ */
+function shortName(t: string, cc: CardCtx): string {
+  const m = /^((?:[A-Z][\p{L}'-]*\s){0,2}[A-Z][\p{L}'-]*)(?=\s)/u.exec(t);
+  if (!m) return t;
+  const words = new Set(cc.card.name.split(/[\s,]+/));
+  return m[1]!.split(/\s/).every((x) => words.has(x)) ? `~${t.slice(m[1]!.length)}` : t;
+}
+
 function readTriggers(cc: CardCtx, i: number, a: AbilityEffects): void {
   if (!a.trigger) return;
   const part = a.trigger;
-  const read = readTrigger(part.normalized, cc);
+  const read = readTrigger(shortName(part.normalized, cc), cc);
   const harmful = purelyHarmful(a, cc.w);
   // "~ or another Elf you control enters": the card fires it alone, so each Elf adds to it.
   const selfAlt =
@@ -675,24 +686,38 @@ function referent(
     text,
   });
   if (/^the sacrificed\b/i.test(words)) return own('permanent', 'a permanent you control');
+  // "Enchanted creature", "equipped creature": what the card is attached to, on its side.
+  const att = /^(enchanted|equipped) (creature|permanent|land|artifact)\b/i.exec(words);
+  if (att) {
+    const whose: Whose =
+      att[1]!.toLowerCase() === 'equipped' || cc.aura === 'help'
+        ? 'yours'
+        : cc.aura === 'harm'
+          ? 'opponent'
+          : 'any';
+    return { ...own(att[2]!.toLowerCase(), words), whose, select: 'attached' };
+  }
   if (/^the discarded\b/i.test(words)) return own('card-in-hand', 'a card in your hand');
   const trig = a.trigger?.normalized ?? '';
   if (/^it\b/i.test(words) && /^~(?: |'s |$)/.test(trig)) return SELF;
   const recs = recordsOf(a);
   const at = carrying[0] ? recs.indexOf(carrying[0]) : -1;
   const before = at < 0 ? [] : [carrying[0]!, ...recs.slice(0, at).reverse()];
+  // An Equipment's creature is yours, and so is a helping Aura's.
+  const side = (o: EffectObject): EffectObject =>
+    equipped(o) || (enchanted(o) && cc.aura === 'help') ? { ...o, whose: 'yours' } : o;
   for (const r of before) {
     const o = r.object;
-    if (o && o.kind !== 'player' && o.select !== 'referenced') return o;
+    if (o && o.kind !== 'player' && o.select !== 'referenced') return side(o);
   }
-  const read = trig ? readTrigger(trig, cc) : undefined;
+  const read = trig ? readTrigger(shortName(trig, cc), cc) : undefined;
   for (const h of read?.hits ?? [])
     for (const d of draftsOf(h, [], cc.g))
-      if (d.object && d.object.kind !== 'player') return d.object;
+      if (d.object && d.object.kind !== 'player') return side(d.object);
   if (at < 0)
     for (const r of recs) {
       const o = r.object;
-      if (o && o.kind !== 'player' && o.select !== 'referenced') return o;
+      if (o && o.kind !== 'player' && o.select !== 'referenced') return side(o);
     }
   return undefined;
 }
@@ -717,12 +742,15 @@ function revealedFix(
     d.object &&
     !isSelf(d.object)
   ) {
+    // Anything else is what the ability itself puts counters on (Aquitect's Will's land).
     const r = referent('it', a, carrying, cc);
     if (r && isSelf(r)) return { ...d, object: SELF, who: 'you' };
-    if (r && r.whose === 'opponent') return undefined;
-    return d;
+    if (r && r.whose === 'yours' && PERMANENT_KINDS.has(r.kind)) return { ...d, object: r };
+    return undefined;
   }
   if (d.state !== 'revealed') return d;
+  // "If you put no cards into your hand this way", "if you revealed it this way": nothing named.
+  if (d.atMost || d.object?.select === 'referenced') return undefined;
   const words =
     /^(.*?)(?: is| was|'s| shares| isn't| wasn't| has| had)\b/i.exec(hitText)?.[1] ?? 'it';
   // A fact with no kind the reader can name ("if it's red"): nothing where it is about the card
@@ -732,15 +760,14 @@ function revealedFix(
     if (r && (isSelf(r) || r.whose !== 'yours')) return undefined;
     return { ...d, unread: '' };
   }
-  const bonus = (state: string, o: EffectObject | undefined): Draft => ({
-    ...d,
-    state,
-    ...(o ? { object: o } : {}),
-    who: 'you',
-    strength: 'bonus',
-  });
+  // What the ability turns up from your library is never more than a bonus.
   if (looksAtLibrary(a) && !/^the (?:sacrificed|discarded)\b/i.test(words))
-    return bonus('revealed', d.object && { ...d.object, whose: 'yours' });
+    return {
+      ...d,
+      object: { ...d.object, whose: 'yours' },
+      who: 'you',
+      strength: 'bonus',
+    };
   const r = referent(words, a, carrying, cc);
   if (!r || isSelf(r) || r.whose !== 'yours') return undefined;
   // The kind the fact names, in the place the referent is.
@@ -753,14 +780,16 @@ function revealedFix(
     ...(fact?.types ? { types: fact.types } : {}),
     text: fact?.text ?? r.text,
   });
-  if (r.kind === 'card-in-graveyard') return bonus('graveyard', as('card-in-graveyard'));
-  if (r.kind === 'card-in-hand') return bonus('hand', as('card-in-hand'));
+  // Of your own things, the condition's place in the ability gives the strength.
+  const own = (state: string, o: EffectObject): Draft => ({ ...d, state, object: o, who: 'you' });
+  if (r.kind === 'card-in-graveyard') return own('graveyard', as('card-in-graveyard'));
+  if (r.kind === 'card-in-hand') return own('hand', as('card-in-hand'));
   if (!PERMANENT_KINDS.has(r.kind)) return undefined;
   const kind =
-    fact && PERMANENT_KINDS.has(fact.kind)
+    fact && PERMANENT_KINDS.has(fact.kind) && fact.kind !== 'permanent'
       ? fact.kind
       : (fact?.types?.find((t) => PERMANENT_KINDS.has(t)) ?? r.kind);
-  return bonus('control', as(kind));
+  return own('control', as(kind));
 }
 
 // ---------------------------------------------------------------- conditions
@@ -1456,7 +1485,11 @@ function auraSide(card: CardRecord, e: CardEffects, w: WantsGrammar): 'help' | '
   if (!/\bAura\b/.test(card.typeLine)) return undefined;
   if (e.abilities.some((a) => a.keywords?.some((k) => /^enchant .*\byou control\b/i.test(k.text))))
     return 'help';
-  const on = e.abilities.flatMap(recordsOf).filter((r) => enchanted(r.object));
+  // "It" in an Aura's text is the enchanted permanent ("as long as enchanted creature is white,
+  // it gets +1/+1").
+  const on = e.abilities
+    .flatMap(recordsOf)
+    .filter((r) => enchanted(r.object) || r.object?.select === 'referenced');
   if (on.some((r) => (w.harmVerbs.has(r.verb) && r.verb !== 'restrict') || r.verb === 'shrink'))
     return 'harm';
   if (on.some((r) => r.verb === 'put-counters' && !helps(r, w))) return 'harm';
@@ -1989,12 +2022,32 @@ function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGra
   return true;
 }
 
-/** Whether an effect record makes what a want wants, by the grammar's maker rules. */
-export function recordMakes(r: EffectRecord, want: CardWant, g: Grammar): boolean {
+/**
+ * Whether a want names a kind of thing: a card type, a subtype, or a permanent kind narrower than
+ * "permanent". A maker of it must make that kind.
+ */
+export function typedWant(want: CardWant): boolean {
+  const o = want.object;
+  if (!o || isSelf(o)) return false;
+  if (o.types?.length || o.limits.some((l) => /^(?:subtype|type|not-type):/.test(l))) return true;
+  return PERMANENT_KINDS.has(o.kind) && o.kind !== 'permanent';
+}
+
+/**
+ * Whether an effect record makes what a want wants, by the grammar's maker rules. `strict`: for
+ * a want of a kind, only a rule that checks its record's object or token against it counts.
+ */
+export function recordMakes(r: EffectRecord, want: CardWant, g: Grammar, strict = false): boolean {
   const w = compileWants(g);
   const key = want.event ?? want.state;
   if (!key) return false;
-  return w.makers.some((rule) => rule.wants.includes(key) && ruleMakes(rule, r, want, w));
+  const typed = strict && typedWant(want);
+  return w.makers.some(
+    (rule) =>
+      rule.wants.includes(key) &&
+      (!typed || rule.fit === 'object' || rule.fit === 'token') &&
+      ruleMakes(rule, r, want, w),
+  );
 }
 
 const ANY_CREATURE: EffectObject = {
