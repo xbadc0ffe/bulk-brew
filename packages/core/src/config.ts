@@ -6,6 +6,7 @@ import { RARITIES, type CardType, type Color, type DeckSize, type Settings } fro
 import { checkCardNeeds, type CardNeedsConfig } from './card-needs.ts';
 import { checkWantsPairing } from './needs-wants.ts';
 import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
+import { checkCardScore, type CardScoreConfig } from './card-score.ts';
 import type { LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
 import type { WantFrom, WantStrength, WantWho } from './labeller/wants-grammar.ts';
 import {
@@ -710,11 +711,16 @@ export interface BulkBrewConfig {
   themeBulk?: ThemeBulkConfig;
   /** Plan profiles and tag data learned from real decks (config/learned/), when bundled. */
   learned?: LearnedConfig;
+  /**
+   * The card score on the reading (config/card-score.json, card-score.ts), when loaded. No
+   * builder reads it yet, so it is not part of the config version and the apps do not bundle it.
+   */
+  cardScore?: CardScoreConfig;
 }
 
 /** File name in config/ for each required bundle key. */
 export const CONFIG_FILES: Record<
-  Exclude<keyof BulkBrewConfig, 'learned' | 'themeBulk'>,
+  Exclude<keyof BulkBrewConfig, 'learned' | 'themeBulk' | 'cardScore'>,
   string
 > = {
   deckTemplates: 'deck-templates.json',
@@ -731,6 +737,9 @@ export const CONFIG_FILES: Record<
 
 /** The bulk baseline in config/, written by npm run theme:bulk; optional like the learned files. */
 export const THEME_BULK_FILE = 'theme-bulk.json';
+
+/** The card score's file in config/; optional, since no builder reads it yet. */
+export const CARD_SCORE_FILE = 'card-score.json';
 
 /** Files in config/learned/ for each part of the learned config. */
 export const LEARNED_FILES: Record<keyof LearnedConfig, string> = {
@@ -1834,6 +1843,7 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     );
 
   if (c.learned) problems.push(...validateLearnedConfig(c.learned, archetypeIds));
+  if (c.cardScore) problems.push(...checkCardScore(c.cardScore).map((p) => `cardScore: ${p}`));
 
   return problems;
 }

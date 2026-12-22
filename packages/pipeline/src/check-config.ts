@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CONFIG_FILES,
   LEARNED_FILES,
+  CARD_SCORE_FILE,
   THEME_BULK_FILE,
   cardHasRole,
   cardMatches,
@@ -74,6 +75,9 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
   // So is the bulk baseline, written by npm run theme:bulk.
   const bulk = path.join(dir, THEME_BULK_FILE);
   if (existsSync(bulk)) bundle.themeBulk = JSON.parse(readFileSync(bulk, 'utf8'));
+  // And the card score, which no builder reads yet (npm run score:compare).
+  const score = path.join(dir, CARD_SCORE_FILE);
+  if (existsSync(score)) bundle.cardScore = JSON.parse(readFileSync(score, 'utf8'));
   return bundle as unknown as BulkBrewConfig;
 }
 

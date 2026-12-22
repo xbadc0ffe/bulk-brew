@@ -33,6 +33,21 @@ Why these rules:
 
 The builder uses strength as the main tiebreak after theme hits, and the objective adds 0.3 per strength point per copy, so the local search swaps weak picks for strong ones when the curve and roles allow.
 
+## Card score on the reading
+
+A second card score, `cardScore` in `packages/core/src/card-score.ts` with `config/card-score.json`, built from the labeller's labels instead of tags and popularity. No builder reads it yet: decks are still built on card strength above.
+
+It answers one question: between two similar cards (two removal spells, two three-mana creatures), which is better? It does not compare across roles, and the builder must not need it to: the deck builder picks a theme and the jobs a deck needs, and the score only picks between cards that would fill the same slot. It is never a reason to play a card.
+
+The score is a sum of named parts, so every score can be read back:
+
+- Each label is worth a base value for its kind, scaled by its amount (damage by the share of bulk creatures it kills, cards by cards gained less cards spent, stats and tokens by the body rates), by whose side it lands on, by its scope, by how narrow its targets are, by a condition or an optional cost, by speed, by duration (until end of turn is a trick), by what it needs of yours (a fight needs a creature), and by repeat: an activated ability by its mana cost, a trigger by its event (every upkeep beats every attack, which beats a block the opponent decides).
+- Labels of one ability count once: a drain is not also lifegain, damage to any target is removal with a small extra for the face, a creature's own lifelink is its keyword.
+- The modes of a choice count the best ones whole and the rest a little; a spell's additional cost (sacrifice a creature) takes its price off; an "instead" upgrade adds only what it gains.
+- A creature adds its body (power weighs about twice toughness) and its keywords (evasion scaled by power); every card pays for its mana value, a creature more than a spell; colored pips cost a little; a card the labeller did not read whole gets a flat part for its unread text.
+
+It is deterministic and cheap: no popularity, no model, no network. On blind judges' picks between similar cards and on 17Lands win rates, `eval/score-compare.md` measures it against card strength on a half of the cards it was not fitted on.
+
 ## Deck score
 
 A score from 0 to 100 for a finished deck, used to rank styles against each other. Synergy leads; the rest is a minor tiebreak, because card strength and the shape checks cannot see how well a deck's cards work together.
