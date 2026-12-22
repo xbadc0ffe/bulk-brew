@@ -553,6 +553,15 @@ const EXPECTED: Record<string, string[]> = {
   Twincast: ['effect cast needs you spell(instant/sorcery)'],
   'Guidelight Optimizer': ['effect cast bonus you spell(artifact)'],
   'Automated Artificer': ['effect cast bonus you spell(artifact)'],
+  // Flash for spells of a kind, like a cost reduction for them, wants each of yours cast; flash
+  // for every spell names no kind.
+  'Quick Sliver': ['effect cast scales you spell(creature)[Sliver] each'],
+  'Shimmer Myr': ['effect cast scales you spell(artifact) each'],
+  "Yeva, Nature's Herald": ['effect cast scales you spell(creature) each'],
+  'Tidal Barracuda': [],
+  // Two kinds of spells read as one kind (blue and red) are no want.
+  'Gandalf the White': ['condition unread'],
+  'Sunscape Familiar': [],
   // Mana for spells or abilities of one kind does nothing without that kind: the spells are
   // needed, the sources' abilities a bonus; mana only for a kind's abilities needs its sources.
   Smokebraider: [
@@ -584,6 +593,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Najal, the Storm Runner': [
     'effect cast needs you spell(instant/sorcery)',
+    'effect cast scales you spell(sorcery) each',
     'trigger attack needs you ~ self',
   ],
   // A discard paid for a payoff, or as a keyword's cost, wants cards in hand to discard.

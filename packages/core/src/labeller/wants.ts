@@ -1849,6 +1849,20 @@ const A_CARD: EffectObject = {
   text: 'a card',
 };
 
+/**
+ * "Legendary spells and artifact spells", "blue spells and red spells": two kinds of spells read
+ * as one (legendary artifacts, spells both blue and red) where the object keeps no alternatives.
+ * Such an object is no want: it would name a narrower kind than the card does.
+ */
+function joinedKinds(o: EffectObject): boolean {
+  return (
+    /\bspells,? (?:and|or) (?:\S+ )+?spells\b/i.test(o.text) &&
+    !o.alts?.length &&
+    (o.types?.length ?? 0) < 2 &&
+    !o.limits.some((l) => l.includes('|'))
+  );
+}
+
 /** The spells a "spend this mana only to cast ..." names, as yours; undefined for anything else. */
 function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
   const read = readObject(words, cc)?.objects;
@@ -2167,9 +2181,28 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       r.detail === 'less' &&
       o.kind === 'spell' &&
       o.whose === 'yours' &&
-      (o.types?.length || o.limits.length)
+      (o.types?.length || o.limits.length) &&
+      !joinedKinds(o)
     ) {
       push(r, { event: 'cast', object: o, who: 'you', threshold: 'each' }, 'scales');
+      return;
+    }
+    // "You may cast Sliver spells as though they had flash", even for any player: each of yours
+    // cast, as a cost reduction for them is.
+    if (
+      r.verb === 'restrict' &&
+      r.detail === 'flash' &&
+      o.kind === 'spell' &&
+      o.select === 'each' &&
+      o.whose !== 'opponent' &&
+      (o.types?.length || o.limits.length) &&
+      !joinedKinds(o)
+    ) {
+      push(
+        r,
+        { event: 'cast', object: { ...o, whose: 'yours' }, who: 'you', threshold: 'each' },
+        'scales',
+      );
       return;
     }
     // "Other Elves you control get +1/+1": a lord wants more of what it boosts; "other attacking
