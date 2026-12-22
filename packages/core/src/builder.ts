@@ -15,6 +15,8 @@ import {
   curveProfileFor,
   forSize,
   minimumsFor,
+  quotasOnLabels,
+  resolveQuotas,
   roleOverridesFor,
   templateFor,
   type Archetype,
@@ -1385,14 +1387,18 @@ function contextFor(
     }
     if (v > 0) themeValue.set(c.facts.card.id, v);
   }
+  const onLabels = quotasOnLabels(config, index.pack.labeller !== undefined);
   const ctx: Ctx = {
     config,
     template,
     archetype,
     quotas: creditCommander(
       shape
-        ? { ...effectiveQuotas(template, archetype), ...(roleOverridesFor(shape, size) ?? {}) }
-        : effectiveQuotas(template, archetype),
+        ? {
+            ...effectiveQuotas(template, archetype, onLabels),
+            ...resolveQuotas(roleOverridesFor(shape, size) ?? {}, onLabels),
+          }
+        : effectiveQuotas(template, archetype, onLabels),
       commander ? factsFor(index, config, commander).roles : [],
       config.builderWeights.commander.roleCredit,
     ),

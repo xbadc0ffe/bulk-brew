@@ -15,6 +15,8 @@ import {
   curveProfileFor,
   factsFor,
   parsePack,
+  quotasOnLabels,
+  resolveQuotas,
   templateFor,
   type BulkBrewConfig,
   type CardRecord,
@@ -86,6 +88,7 @@ function templateValue(
   config: BulkBrewConfig,
   size: DeckSize,
   label: string,
+  onLabels: boolean,
 ): TemplateValue | undefined {
   const t = templateFor(config, size);
   const m = t.typeMix;
@@ -107,7 +110,7 @@ function templateValue(
   }
   const role = /^role (\w+)$/.exec(label);
   if (role) {
-    const q = t.roles[role[1]!];
+    const q = resolveQuotas(t.roles, onLabels)[role[1]!];
     if (q) return { text: `${q.min} min, ${q.target} target`, point: q.target };
   }
   return undefined;
@@ -195,6 +198,8 @@ function main(): number {
     parsePack(readFileSync(path.join(ROOT, 'data', 'packs', PACK_FILE), 'utf8')),
   );
   const config = loadConfigDir(path.join(ROOT, 'config'));
+  // The template's numbers for roles read as this pack and config read them.
+  const onLabels = quotasOnLabels(config, index.pack.labeller !== undefined);
   const corpus = loadCorpus();
   const covered = coveredTags(config);
   const coverText = (t: string) => covered.get(t)?.join(', ') ?? 'not covered';
@@ -267,7 +272,7 @@ function main(): number {
       const xs = g.decks.map((d) => st.get(shapes.get(d.id)!));
       const lo = quantile(xs, 0.25);
       const hi = quantile(xs, 0.75);
-      const tv = templateValue(config, g.size, st.label);
+      const tv = templateValue(config, g.size, st.label, onLabels);
       const flagText = outsideMiddle(tv, lo, hi);
       p(
         `| ${st.label} | ${round(median(xs))} [${round(lo)} to ${round(hi)}] | ${tv?.text ?? ''} | ${flagText} |`,

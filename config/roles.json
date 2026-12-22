@@ -1,5 +1,5 @@
 {
-  "version": "4",
+  "version": "5",
   "roles": [
     {
       "id": "removal",
@@ -72,6 +72,24 @@
           "kinds": ["look", "regrowth", "search"],
           "repeatable": true,
           "notCost": ["discard-self"]
+        }
+      ]
+    },
+    {
+      "id": "cardFlow",
+      "label": "Card flow",
+      "description": "Moves cards through your hand without gaining any: a cantrip, looting, or rummaging.",
+      "match": [
+        {
+          "anyTags": [
+            "cantrip",
+            "delayed-cantrip",
+            "loot",
+            "loot-to-library",
+            "loot-to-exile",
+            "rummage",
+            "rummage-to-library"
+          ]
         }
       ]
     },

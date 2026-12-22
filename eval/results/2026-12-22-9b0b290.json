@@ -1,10 +1,10 @@
 {
   "date": "2026-12-22",
-  "runAt": "2026-12-22T06:29:40.894Z",
-  "sha": "e481745",
+  "runAt": "2026-12-22T07:24:39.539Z",
+  "sha": "9b0b290",
   "dirty": false,
   "dataVersion": "2026-12-21.s2.l4-1-1",
-  "configVersion": "t6.c4.r4.a11.s9.l7.w13.k3.h11.n8.q1j1hkfd.p1ea5y7w.g1f0e8xl",
+  "configVersion": "t8.c4.r5.a13.s9.l7.w13.k3.h11.n9.q1j1hkfd.p1ea5y7w.g1f0e8xl",
   "styles": false,
   "poolFilter": null,
   "poolNames": [
@@ -26,17 +26,17 @@
       "failures": 0,
       "skipped": 12,
       "lands": 24.2,
-      "averageMv": 2.59,
-      "curveDeviation": 3.6,
+      "averageMv": 2.58,
+      "curveDeviation": 4,
       "rolesBelowMin": 0.4,
-      "synergyDensity": 0.25,
-      "filler": 15.6,
+      "synergyDensity": 0.26,
+      "filler": 15.8,
       "strength": 5.74,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 9
+      "ms": 11
     },
     "bulk-blue": {
       "decks": 5,
@@ -47,7 +47,7 @@
       "curveDeviation": 0,
       "rolesBelowMin": 0.4,
       "synergyDensity": 0.17,
-      "filler": 12,
+      "filler": 11.6,
       "strength": 6.02,
       "unsupported": 0,
       "themeShort": 0,
@@ -60,12 +60,12 @@
       "failures": 0,
       "skipped": 12,
       "lands": 23,
-      "averageMv": 2.97,
+      "averageMv": 2.84,
       "curveDeviation": 2.4,
-      "rolesBelowMin": 0.8,
-      "synergyDensity": 0.42,
-      "filler": 16.6,
-      "strength": 5.57,
+      "rolesBelowMin": 0.4,
+      "synergyDensity": 0.41,
+      "filler": 16.8,
+      "strength": 5.62,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
@@ -81,7 +81,7 @@
       "curveDeviation": 1.8,
       "rolesBelowMin": 0.8,
       "synergyDensity": 0.23,
-      "filler": 12.2,
+      "filler": 11,
       "strength": 5.64,
       "unsupported": 0,
       "themeShort": 0,
@@ -104,7 +104,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 3
+      "ms": 4
     },
     "elf-tribe": {
       "decks": 17,
@@ -115,7 +115,7 @@
       "curveDeviation": 0.06,
       "rolesBelowMin": 0,
       "synergyDensity": 0.3,
-      "filler": 2.94,
+      "filler": 2.53,
       "strength": 6.01,
       "unsupported": 0,
       "themeShort": 0,
@@ -127,13 +127,13 @@
       "decks": 8,
       "failures": 0,
       "skipped": 9,
-      "lands": 21.25,
-      "averageMv": 2.6,
-      "curveDeviation": 1.88,
-      "rolesBelowMin": 0.25,
+      "lands": 21.75,
+      "averageMv": 2.79,
+      "curveDeviation": 1.75,
+      "rolesBelowMin": 0.38,
       "synergyDensity": 0.4,
-      "filler": 8.25,
-      "strength": 5.63,
+      "filler": 7.38,
+      "strength": 5.66,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
@@ -145,12 +145,12 @@
       "failures": 0,
       "skipped": 12,
       "lands": 25,
-      "averageMv": 2.95,
-      "curveDeviation": 1.6,
+      "averageMv": 2.96,
+      "curveDeviation": 1.4,
       "rolesBelowMin": 0.8,
-      "synergyDensity": 0.18,
-      "filler": 11.6,
-      "strength": 5.66,
+      "synergyDensity": 0.17,
+      "filler": 11,
+      "strength": 5.58,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
@@ -165,48 +165,48 @@
       "averageMv": 2.84,
       "curveDeviation": 0,
       "rolesBelowMin": 0,
-      "synergyDensity": 0.18,
-      "filler": 5.33,
-      "strength": 4.81,
-      "unsupported": 0,
-      "themeShort": 0,
-      "uncastable": 0,
-      "sizeErrors": 0,
-      "ms": 2
-    },
-    "tiny-blue": {
-      "decks": 3,
-      "failures": 0,
-      "skipped": 12,
-      "lands": 16.67,
-      "averageMv": 2.37,
-      "curveDeviation": 4.33,
-      "rolesBelowMin": 0.67,
-      "synergyDensity": 0.16,
-      "filler": 10.33,
-      "strength": 5.14,
+      "synergyDensity": 0.2,
+      "filler": 5.67,
+      "strength": 4.78,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
       "ms": 1
     },
+    "tiny-blue": {
+      "decks": 3,
+      "failures": 0,
+      "skipped": 12,
+      "lands": 16.67,
+      "averageMv": 2.36,
+      "curveDeviation": 2.67,
+      "rolesBelowMin": 0.67,
+      "synergyDensity": 0.15,
+      "filler": 8.33,
+      "strength": 5.13,
+      "unsupported": 0,
+      "themeShort": 0,
+      "uncastable": 0,
+      "sizeErrors": 0,
+      "ms": 0
+    },
     "white-bulk": {
       "decks": 5,
       "failures": 0,
       "skipped": 12,
-      "lands": 25.6,
-      "averageMv": 3.14,
+      "lands": 25.4,
+      "averageMv": 3.04,
       "curveDeviation": 0,
       "rolesBelowMin": 0.4,
       "synergyDensity": 0.43,
-      "filler": 4.8,
+      "filler": 4.4,
       "strength": 6.78,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 19
+      "ms": 20
     }
   },
   "bySize": {
@@ -219,7 +219,7 @@
       "curveDeviation": 0.19,
       "rolesBelowMin": 0.06,
       "synergyDensity": 0.23,
-      "filler": 1.19,
+      "filler": 1.13,
       "strength": 6.16,
       "unsupported": 0,
       "themeShort": 0,
@@ -231,47 +231,47 @@
       "decks": 16,
       "failures": 0,
       "skipped": 39,
-      "lands": 16.19,
-      "averageMv": 2.84,
-      "curveDeviation": 0.56,
+      "lands": 16.31,
+      "averageMv": 2.89,
+      "curveDeviation": 0.31,
       "rolesBelowMin": 0.13,
       "synergyDensity": 0.27,
-      "filler": 4.06,
+      "filler": 3.69,
       "strength": 5.94,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 7
     },
     "60": {
       "decks": 16,
       "failures": 0,
       "skipped": 39,
       "lands": 23.88,
-      "averageMv": 2.88,
-      "curveDeviation": 1.13,
-      "rolesBelowMin": 0.13,
+      "averageMv": 2.83,
+      "curveDeviation": 1.06,
+      "rolesBelowMin": 0.19,
       "synergyDensity": 0.3,
-      "filler": 7.13,
-      "strength": 5.69,
+      "filler": 6.69,
+      "strength": 5.7,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 8
+      "ms": 9
     },
     "100": {
       "decks": 16,
       "failures": 0,
       "skipped": 0,
-      "lands": 37.69,
-      "averageMv": 3.33,
+      "lands": 37.75,
+      "averageMv": 3.34,
       "curveDeviation": 3.38,
-      "rolesBelowMin": 1.25,
+      "rolesBelowMin": 1.13,
       "synergyDensity": 0.39,
-      "filler": 21.94,
-      "strength": 5.35,
+      "filler": 20.94,
+      "strength": 5.34,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
@@ -283,18 +283,18 @@
     "decks": 64,
     "failures": 0,
     "skipped": 117,
-    "lands": 21.44,
-    "averageMv": 2.92,
-    "curveDeviation": 1.31,
-    "rolesBelowMin": 0.39,
+    "lands": 21.48,
+    "averageMv": 2.93,
+    "curveDeviation": 1.23,
+    "rolesBelowMin": 0.38,
     "synergyDensity": 0.3,
-    "filler": 8.58,
+    "filler": 8.11,
     "strength": 5.79,
     "unsupported": 0,
     "themeShort": 0,
     "uncastable": 0,
     "sizeErrors": 0,
-    "ms": 7
+    "ms": 8
   },
   "skips": [
     {
@@ -1008,7 +1008,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 17,
+      "ms": 24,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1055,7 +1055,12 @@
           "cardAdvantage": {
             "have": 3,
             "min": 0,
-            "target": 2
+            "target": 1
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 6,
@@ -1097,7 +1102,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 10,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1143,8 +1148,13 @@
           },
           "cardAdvantage": {
             "have": 3,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 2,
@@ -1168,7 +1178,7 @@
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 1,
+        "rolesBelowTarget": 2,
         "synergyPairs": 3,
         "synergyDensity": 0.108,
         "filler": 8,
@@ -1235,6 +1245,11 @@
             "min": 0,
             "target": 0
           },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 1,
             "min": 1,
@@ -1276,7 +1291,7 @@
       "commander": "Iron Monger, Sadistic Tycoon",
       "ok": true,
       "archetype": "midrange",
-      "ms": 9,
+      "ms": 8,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1288,12 +1303,12 @@
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.05,
+        "averageMv": 3.03,
         "curve": [
           0,
           10,
-          15,
-          17,
+          16,
+          16,
           9,
           8,
           3,
@@ -1309,7 +1324,7 @@
           6,
           4
         ],
-        "curveDeviation": 6,
+        "curveDeviation": 7,
         "creatureShare": 0.508,
         "instantSorceryShare": 0.302,
         "noncreaturePermanentShare": 0.19,
@@ -1326,9 +1341,14 @@
             "target": 8
           },
           "cardAdvantage": {
-            "have": 10,
-            "min": 8,
-            "target": 12
+            "have": 9,
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 6,
@@ -1352,11 +1372,11 @@
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 3,
-        "synergyPairs": 24,
-        "synergyDensity": 0.348,
+        "rolesBelowTarget": 2,
+        "synergyPairs": 25,
+        "synergyDensity": 0.363,
         "filler": 27,
-        "strength": 5.13,
+        "strength": 5.12,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -1371,7 +1391,7 @@
       "commander": "Swarm, Being of Bees",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1383,12 +1403,12 @@
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.05,
+        "averageMv": 3.03,
         "curve": [
           0,
           10,
-          15,
-          17,
+          16,
+          16,
           9,
           8,
           3,
@@ -1404,7 +1424,7 @@
           6,
           4
         ],
-        "curveDeviation": 6,
+        "curveDeviation": 7,
         "creatureShare": 0.508,
         "instantSorceryShare": 0.302,
         "noncreaturePermanentShare": 0.19,
@@ -1421,9 +1441,14 @@
             "target": 8
           },
           "cardAdvantage": {
-            "have": 10,
-            "min": 8,
-            "target": 12
+            "have": 9,
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 5,
@@ -1447,11 +1472,11 @@
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 3,
-        "synergyPairs": 25,
-        "synergyDensity": 0.363,
-        "filler": 27,
-        "strength": 5.13,
+        "rolesBelowTarget": 2,
+        "synergyPairs": 26,
+        "synergyDensity": 0.379,
+        "filler": 28,
+        "strength": 5.12,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -1511,8 +1536,13 @@
           },
           "cardAdvantage": {
             "have": 11,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 2,
@@ -1536,7 +1566,7 @@
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 1,
+        "rolesBelowTarget": 2,
         "synergyPairs": 5,
         "synergyDensity": 0.128,
         "filler": 6,
@@ -1554,7 +1584,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1600,8 +1630,13 @@
           },
           "cardAdvantage": {
             "have": 9,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 2,
@@ -1625,7 +1660,7 @@
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 1,
+        "rolesBelowTarget": 2,
         "synergyPairs": 0,
         "synergyDensity": 0,
         "filler": 3,
@@ -1691,6 +1726,11 @@
             "have": 6,
             "min": 0,
             "target": 1
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 1,
@@ -1767,8 +1807,8 @@
           4
         ],
         "curveDeviation": 0,
-        "creatureShare": 0.435,
-        "instantSorceryShare": 0.403,
+        "creatureShare": 0.452,
+        "instantSorceryShare": 0.387,
         "noncreaturePermanentShare": 0.161,
         "typeMixOk": true,
         "roles": {
@@ -1784,8 +1824,13 @@
           },
           "cardAdvantage": {
             "have": 13,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 1,
@@ -1812,7 +1857,7 @@
         "rolesBelowTarget": 3,
         "synergyPairs": 23,
         "synergyDensity": 0.347,
-        "filler": 26,
+        "filler": 24,
         "strength": 5.39,
         "unsupported": 0,
         "themeShort": false,
@@ -1828,7 +1873,7 @@
       "commander": "La Forge, Perceptive Engineer",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1878,9 +1923,14 @@
             "target": 8
           },
           "cardAdvantage": {
-            "have": 13,
-            "min": 8,
-            "target": 12
+            "have": 11,
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 4,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 1,
@@ -1898,17 +1948,17 @@
             "target": 3
           },
           "earlyCreature": {
-            "have": 5,
+            "have": 4,
             "min": 3,
             "target": 5
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 2,
+        "rolesBelowTarget": 3,
         "synergyPairs": 26,
         "synergyDensity": 0.392,
         "filler": 25,
-        "strength": 5.41,
+        "strength": 5.4,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -1921,7 +1971,7 @@
       "color": "G",
       "style": "best",
       "ok": true,
-      "archetype": "midrange",
+      "archetype": "aggro",
       "ms": 7,
       "metrics": {
         "total": 60,
@@ -1934,52 +1984,57 @@
         "landMin": 20,
         "landMax": 27,
         "landsInClamp": true,
-        "averageMv": 3.08,
+        "averageMv": 2.4,
         "curve": [
           0,
-          5,
-          12,
-          10,
-          6,
+          9,
+          14,
+          11,
           4,
           2,
-          1
+          0,
+          0
         ],
         "curveTargets": [
           0,
-          5,
-          12,
-          10,
-          6,
+          9,
+          14,
+          11,
           4,
           2,
-          1
+          0,
+          0
         ],
         "curveDeviation": 0,
-        "creatureShare": 0.675,
+        "creatureShare": 0.7,
         "instantSorceryShare": 0.225,
-        "noncreaturePermanentShare": 0.1,
+        "noncreaturePermanentShare": 0.075,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 6,
-            "min": 4,
-            "target": 7
+            "have": 8,
+            "min": 3,
+            "target": 5
           },
           "cardAdvantage": {
-            "have": 5,
-            "min": 2,
-            "target": 4
+            "have": 4,
+            "min": 0,
+            "target": 1
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 3,
-            "min": 2,
-            "target": 4
+            "min": 3,
+            "target": 6
           },
           "finisher": {
-            "have": 10,
-            "min": 2,
-            "target": 4
+            "have": 4,
+            "min": 1,
+            "target": 2
           },
           "ramp": {
             "have": 8,
@@ -1987,17 +2042,17 @@
             "target": 1
           },
           "earlyCreature": {
-            "have": 12,
-            "min": 4,
-            "target": 8
+            "have": 18,
+            "min": 10,
+            "target": 14
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 2,
-        "synergyPairs": 23,
-        "synergyDensity": 0.525,
-        "filler": 6,
-        "strength": 5.57,
+        "rolesBelowTarget": 1,
+        "synergyPairs": 20,
+        "synergyDensity": 0.47,
+        "filler": 7,
+        "strength": 5.83,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -2011,7 +2066,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 4,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2057,8 +2112,13 @@
           },
           "cardAdvantage": {
             "have": 2,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 2,
@@ -2149,6 +2209,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 1,
             "min": 1,
@@ -2190,7 +2255,7 @@
       "commander": "Bushmaster, Coiled Henchman",
       "ok": true,
       "archetype": "aggro",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2241,8 +2306,13 @@
           },
           "cardAdvantage": {
             "have": 6,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 0,
@@ -2265,8 +2335,8 @@
             "target": 5
           }
         },
-        "rolesBelowMin": 2,
-        "rolesBelowTarget": 4,
+        "rolesBelowMin": 1,
+        "rolesBelowTarget": 5,
         "synergyPairs": 30,
         "synergyDensity": 0.423,
         "filler": 35,
@@ -2285,7 +2355,7 @@
       "commander": "Nylea, God of the Hunt",
       "ok": true,
       "archetype": "aggro",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2336,8 +2406,13 @@
           },
           "cardAdvantage": {
             "have": 6,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 0,
@@ -2360,8 +2435,8 @@
             "target": 5
           }
         },
-        "rolesBelowMin": 2,
-        "rolesBelowTarget": 4,
+        "rolesBelowMin": 1,
+        "rolesBelowTarget": 5,
         "synergyPairs": 33,
         "synergyDensity": 0.464,
         "filler": 34,
@@ -2425,8 +2500,13 @@
           },
           "cardAdvantage": {
             "have": 2,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 8,
@@ -2453,7 +2533,7 @@
         "rolesBelowTarget": 3,
         "synergyPairs": 13,
         "synergyDensity": 0.289,
-        "filler": 2,
+        "filler": 1,
         "strength": 5.74,
         "unsupported": 0,
         "themeShort": false,
@@ -2514,8 +2594,13 @@
           },
           "cardAdvantage": {
             "have": 2,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 5,
@@ -2539,10 +2624,10 @@
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 2,
+        "rolesBelowTarget": 1,
         "synergyPairs": 6,
         "synergyDensity": 0.239,
-        "filler": 4,
+        "filler": 3,
         "strength": 6.11,
         "unsupported": 0,
         "themeShort": false,
@@ -2557,7 +2642,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 4,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2605,6 +2690,11 @@
             "have": 2,
             "min": 0,
             "target": 1
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 3,
@@ -2698,8 +2788,13 @@
           },
           "cardAdvantage": {
             "have": 5,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 3,
@@ -2726,7 +2821,7 @@
         "rolesBelowTarget": 3,
         "synergyPairs": 25,
         "synergyDensity": 0.329,
-        "filler": 28,
+        "filler": 26,
         "strength": 5.12,
         "unsupported": 0,
         "themeShort": false,
@@ -2793,8 +2888,13 @@
           },
           "cardAdvantage": {
             "have": 5,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 3,
@@ -2821,7 +2921,7 @@
         "rolesBelowTarget": 3,
         "synergyPairs": 23,
         "synergyDensity": 0.297,
-        "filler": 26,
+        "filler": 24,
         "strength": 5.14,
         "unsupported": 0,
         "themeShort": false,
@@ -2836,7 +2936,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 4,
+      "ms": 5,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -2883,7 +2983,12 @@
           "cardAdvantage": {
             "have": 5,
             "min": 0,
-            "target": 2
+            "target": 1
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 0,
@@ -2925,7 +3030,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 3,
+      "ms": 4,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2971,8 +3076,13 @@
           },
           "cardAdvantage": {
             "have": 3,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 0,
@@ -2996,7 +3106,7 @@
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 2,
+        "rolesBelowTarget": 3,
         "synergyPairs": 11,
         "synergyDensity": 0.413,
         "filler": 8,
@@ -3063,6 +3173,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 0,
             "min": 1,
@@ -3103,7 +3218,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 13,
+      "ms": 14,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3149,8 +3264,13 @@
           },
           "cardAdvantage": {
             "have": 5,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 5,
@@ -3177,7 +3297,7 @@
         "rolesBelowTarget": 0,
         "synergyPairs": 13,
         "synergyDensity": 0.331,
-        "filler": 6,
+        "filler": 3,
         "strength": 5.97,
         "unsupported": 0,
         "themeShort": false,
@@ -3192,7 +3312,7 @@
       "style": "best",
       "ok": true,
       "archetype": "control",
-      "ms": 8,
+      "ms": 7,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3227,8 +3347,8 @@
         ],
         "curveDeviation": 0,
         "creatureShare": 0.412,
-        "instantSorceryShare": 0.441,
-        "noncreaturePermanentShare": 0.147,
+        "instantSorceryShare": 0.471,
+        "noncreaturePermanentShare": 0.118,
         "typeMixOk": true,
         "roles": {
           "removal": {
@@ -3237,9 +3357,14 @@
             "target": 10
           },
           "cardAdvantage": {
-            "have": 12,
-            "min": 4,
-            "target": 7
+            "have": 11,
+            "min": 3,
+            "target": 5
+          },
+          "cardFlow": {
+            "have": 8,
+            "min": 1,
+            "target": 3
           },
           "cheapInteraction": {
             "have": 9,
@@ -3257,7 +3382,7 @@
             "target": 1
           },
           "earlyCreature": {
-            "have": 0,
+            "have": 1,
             "min": 0,
             "target": 2
           },
@@ -3272,7 +3397,7 @@
         "synergyPairs": 11,
         "synergyDensity": 0.318,
         "filler": 2,
-        "strength": 5.94,
+        "strength": 6,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -3286,7 +3411,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3332,8 +3457,13 @@
           },
           "cardAdvantage": {
             "have": 7,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 3,
@@ -3375,7 +3505,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3421,8 +3551,13 @@
           },
           "cardAdvantage": {
             "have": 7,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 5,
@@ -3510,8 +3645,13 @@
           },
           "cardAdvantage": {
             "have": 5,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 3,
@@ -3538,7 +3678,7 @@
         "rolesBelowTarget": 1,
         "synergyPairs": 21,
         "synergyDensity": 0.462,
-        "filler": 10,
+        "filler": 9,
         "strength": 5.87,
         "unsupported": 0,
         "themeShort": false,
@@ -3553,7 +3693,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 9,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3593,22 +3733,27 @@
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 7,
+            "have": 8,
             "min": 3,
             "target": 5
           },
           "cardAdvantage": {
-            "have": 5,
-            "min": 1,
-            "target": 3
+            "have": 4,
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
-            "have": 3,
+            "have": 4,
             "min": 1,
             "target": 3
           },
           "finisher": {
-            "have": 5,
+            "have": 6,
             "min": 2,
             "target": 3
           },
@@ -3618,17 +3763,17 @@
             "target": 0
           },
           "earlyCreature": {
-            "have": 7,
+            "have": 6,
             "min": 3,
             "target": 6
           }
         },
         "rolesBelowMin": 0,
         "rolesBelowTarget": 0,
-        "synergyPairs": 9,
-        "synergyDensity": 0.35,
+        "synergyPairs": 8,
+        "synergyDensity": 0.308,
         "filler": 2,
-        "strength": 6.16,
+        "strength": 6.15,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -3642,7 +3787,7 @@
       "style": "best",
       "ok": true,
       "archetype": "control",
-      "ms": 6,
+      "ms": 8,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3677,22 +3822,27 @@
         ],
         "curveDeviation": 0,
         "creatureShare": 0.455,
-        "instantSorceryShare": 0.364,
-        "noncreaturePermanentShare": 0.182,
+        "instantSorceryShare": 0.409,
+        "noncreaturePermanentShare": 0.136,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 7,
+            "have": 8,
             "min": 4,
             "target": 7
           },
           "cardAdvantage": {
-            "have": 9,
-            "min": 2,
-            "target": 4
+            "have": 8,
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 2
           },
           "cheapInteraction": {
-            "have": 4,
+            "have": 5,
             "min": 2,
             "target": 3
           },
@@ -3702,12 +3852,12 @@
             "target": 3
           },
           "ramp": {
-            "have": 1,
+            "have": 0,
             "min": 0,
             "target": 0
           },
           "earlyCreature": {
-            "have": 1,
+            "have": 0,
             "min": 0,
             "target": 2
           },
@@ -3719,10 +3869,10 @@
         },
         "rolesBelowMin": 0,
         "rolesBelowTarget": 1,
-        "synergyPairs": 7,
-        "synergyDensity": 0.3,
+        "synergyPairs": 5,
+        "synergyDensity": 0.218,
         "filler": 1,
-        "strength": 6.03,
+        "strength": 5.95,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -3736,7 +3886,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 9,
+      "ms": 8,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3782,8 +3932,13 @@
           },
           "cardAdvantage": {
             "have": 4,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 3,
@@ -3872,7 +4027,12 @@
           "cardAdvantage": {
             "have": 5,
             "min": 0,
-            "target": 1
+            "target": 0
+          },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 5,
@@ -3960,8 +4120,13 @@
           },
           "cardAdvantage": {
             "have": 4,
-            "min": 1,
-            "target": 3
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 3,
@@ -4003,7 +4168,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4051,6 +4216,11 @@
             "have": 3,
             "min": 0,
             "target": 1
+          },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 1,
@@ -4141,6 +4311,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 1,
             "min": 1,
@@ -4230,6 +4405,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 2,
             "min": 1,
@@ -4317,7 +4497,12 @@
           "cardAdvantage": {
             "have": 4,
             "min": 1,
-            "target": 2
+            "target": 1
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 2,
@@ -4349,7 +4534,7 @@
         "rolesBelowTarget": 0,
         "synergyPairs": 3,
         "synergyDensity": 0.233,
-        "filler": 1,
+        "filler": 0,
         "strength": 6.51,
         "unsupported": 0,
         "themeShort": false,
@@ -4413,6 +4598,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 2,
             "min": 1,
@@ -4454,7 +4644,7 @@
       "commander": "Abomination of Llanowar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 34,
+      "ms": 35,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4505,8 +4695,13 @@
           },
           "cardAdvantage": {
             "have": 13,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 3,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 3,
@@ -4533,7 +4728,7 @@
         "rolesBelowTarget": 1,
         "synergyPairs": 30,
         "synergyDensity": 0.429,
-        "filler": 5,
+        "filler": 4,
         "strength": 5.55,
         "unsupported": 0,
         "themeShort": false,
@@ -4549,7 +4744,7 @@
       "commander": "Harald, King of Skemfar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 26,
+      "ms": 27,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4600,8 +4795,13 @@
           },
           "cardAdvantage": {
             "have": 13,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 3,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 3,
@@ -4628,7 +4828,7 @@
         "rolesBelowTarget": 1,
         "synergyPairs": 30,
         "synergyDensity": 0.429,
-        "filler": 6,
+        "filler": 5,
         "strength": 5.52,
         "unsupported": 0,
         "themeShort": false,
@@ -4689,8 +4889,13 @@
           },
           "cardAdvantage": {
             "have": 13,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 3,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 5,
@@ -4731,65 +4936,70 @@
       "color": "R",
       "style": "best",
       "ok": true,
-      "archetype": "aggro",
-      "ms": 1,
+      "archetype": "midrange",
+      "ms": 2,
       "metrics": {
         "total": 60,
         "exactSize": true,
         "copyLimitOk": true,
         "colorLegal": true,
-        "spells": 37,
-        "lands": 23,
+        "spells": 36,
+        "lands": 24,
         "nonbasics": 0,
         "landMin": 20,
         "landMax": 27,
         "landsInClamp": true,
-        "averageMv": 2.16,
+        "averageMv": 2.75,
         "curve": [
           0,
+          6,
           11,
-          13,
-          10,
-          2,
-          1,
+          9,
+          6,
+          4,
           0,
           0
         ],
         "curveTargets": [
           0,
-          8,
-          13,
-          10,
-          3,
-          2,
+          4,
+          11,
+          9,
+          6,
+          4,
           1,
-          0
+          1
         ],
-        "curveDeviation": 2,
-        "creatureShare": 0.676,
-        "instantSorceryShare": 0.216,
-        "noncreaturePermanentShare": 0.108,
+        "curveDeviation": 1,
+        "creatureShare": 0.639,
+        "instantSorceryShare": 0.25,
+        "noncreaturePermanentShare": 0.111,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 8,
-            "min": 3,
-            "target": 5
+            "have": 9,
+            "min": 4,
+            "target": 7
           },
           "cardAdvantage": {
             "have": 0,
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 0,
             "min": 0,
-            "target": 2
+            "target": 1
           },
           "cheapInteraction": {
-            "have": 5,
-            "min": 3,
-            "target": 6
+            "have": 6,
+            "min": 2,
+            "target": 4
           },
           "finisher": {
-            "have": 3,
-            "min": 1,
-            "target": 2
+            "have": 8,
+            "min": 2,
+            "target": 4
           },
           "ramp": {
             "have": 0,
@@ -4797,17 +5007,17 @@
             "target": 1
           },
           "earlyCreature": {
-            "have": 14,
-            "min": 10,
-            "target": 14
+            "have": 8,
+            "min": 4,
+            "target": 8
           }
         },
-        "rolesBelowMin": 0,
+        "rolesBelowMin": 1,
         "rolesBelowTarget": 3,
-        "synergyPairs": 12,
-        "synergyDensity": 0.262,
-        "filler": 14,
-        "strength": 5.12,
+        "synergyPairs": 10,
+        "synergyDensity": 0.219,
+        "filler": 13,
+        "strength": 5.18,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -4820,65 +5030,70 @@
       "color": "B",
       "style": "best",
       "ok": true,
-      "archetype": "aggro",
+      "archetype": "midrange",
       "ms": 6,
       "metrics": {
         "total": 40,
         "exactSize": true,
         "copyLimitOk": true,
         "colorLegal": true,
-        "spells": 24,
-        "lands": 16,
+        "spells": 23,
+        "lands": 17,
         "nonbasics": 0,
         "landMin": 15,
         "landMax": 18,
         "landsInClamp": true,
-        "averageMv": 2.38,
+        "averageMv": 2.7,
         "curve": [
           0,
-          5,
-          9,
+          4,
           7,
+          6,
+          4,
           2,
-          1,
           0,
           0
         ],
         "curveTargets": [
           0,
-          5,
-          9,
+          3,
           7,
+          6,
+          4,
           2,
           1,
-          0,
           0
         ],
         "curveDeviation": 0,
-        "creatureShare": 0.708,
-        "instantSorceryShare": 0.25,
-        "noncreaturePermanentShare": 0.042,
+        "creatureShare": 0.609,
+        "instantSorceryShare": 0.261,
+        "noncreaturePermanentShare": 0.13,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 14,
-            "min": 2,
-            "target": 4
+            "have": 11,
+            "min": 3,
+            "target": 5
           },
           "cardAdvantage": {
-            "have": 6,
+            "have": 9,
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 3,
             "min": 0,
             "target": 1
           },
           "cheapInteraction": {
-            "have": 5,
-            "min": 2,
-            "target": 4
+            "have": 4,
+            "min": 1,
+            "target": 3
           },
           "finisher": {
-            "have": 2,
-            "min": 1,
-            "target": 2
+            "have": 3,
+            "min": 2,
+            "target": 3
           },
           "ramp": {
             "have": 0,
@@ -4886,17 +5101,17 @@
             "target": 0
           },
           "earlyCreature": {
-            "have": 9,
-            "min": 7,
-            "target": 9
+            "have": 7,
+            "min": 3,
+            "target": 6
           }
         },
         "rolesBelowMin": 0,
         "rolesBelowTarget": 0,
-        "synergyPairs": 11,
-        "synergyDensity": 0.417,
+        "synergyPairs": 10,
+        "synergyDensity": 0.391,
         "filler": 0,
-        "strength": 6.4,
+        "strength": 6.45,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -4909,65 +5124,70 @@
       "color": "R",
       "style": "best",
       "ok": true,
-      "archetype": "aggro",
+      "archetype": "midrange",
       "ms": 1,
       "metrics": {
         "total": 40,
         "exactSize": true,
         "copyLimitOk": true,
         "colorLegal": true,
-        "spells": 25,
-        "lands": 15,
+        "spells": 24,
+        "lands": 16,
         "nonbasics": 0,
         "landMin": 15,
         "landMax": 18,
         "landsInClamp": true,
-        "averageMv": 2.16,
+        "averageMv": 2.63,
         "curve": [
           0,
+          5,
           7,
-          9,
-          7,
+          6,
+          4,
           2,
-          0,
           0,
           0
         ],
         "curveTargets": [
           0,
-          6,
-          9,
+          3,
           7,
+          6,
+          4,
           2,
           1,
-          0,
-          0
+          1
         ],
-        "curveDeviation": 0,
-        "creatureShare": 0.72,
-        "instantSorceryShare": 0.2,
-        "noncreaturePermanentShare": 0.08,
+        "curveDeviation": 1,
+        "creatureShare": 0.625,
+        "instantSorceryShare": 0.208,
+        "noncreaturePermanentShare": 0.167,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 5,
-            "min": 2,
-            "target": 4
+            "have": 7,
+            "min": 3,
+            "target": 5
           },
           "cardAdvantage": {
+            "have": 0,
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
             "have": 0,
             "min": 0,
             "target": 1
           },
           "cheapInteraction": {
-            "have": 2,
-            "min": 2,
-            "target": 4
+            "have": 3,
+            "min": 1,
+            "target": 3
           },
           "finisher": {
-            "have": 2,
-            "min": 1,
-            "target": 2
+            "have": 4,
+            "min": 2,
+            "target": 3
           },
           "ramp": {
             "have": 0,
@@ -4975,17 +5195,17 @@
             "target": 0
           },
           "earlyCreature": {
-            "have": 11,
-            "min": 7,
-            "target": 9
+            "have": 8,
+            "min": 3,
+            "target": 6
           }
         },
         "rolesBelowMin": 0,
         "rolesBelowTarget": 2,
-        "synergyPairs": 8,
-        "synergyDensity": 0.264,
-        "filler": 9,
-        "strength": 5.21,
+        "synergyPairs": 9,
+        "synergyDensity": 0.313,
+        "filler": 7,
+        "strength": 5.34,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -5047,6 +5267,11 @@
             "have": 0,
             "min": 0,
             "target": 1
+          },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 2,
@@ -5137,6 +5362,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 1,
             "min": 1,
@@ -5178,7 +5408,7 @@
       "commander": "Lyzolda, the Blood Witch",
       "ok": true,
       "archetype": "aggro",
-      "ms": 7,
+      "ms": 8,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5229,8 +5459,13 @@
           },
           "cardAdvantage": {
             "have": 11,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 3,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 1,
@@ -5254,7 +5489,7 @@
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 3,
+        "rolesBelowTarget": 2,
         "synergyPairs": 33,
         "synergyDensity": 0.471,
         "filler": 20,
@@ -5279,37 +5514,37 @@
         "exactSize": true,
         "copyLimitOk": true,
         "colorLegal": true,
-        "spells": 63,
-        "lands": 37,
+        "spells": 62,
+        "lands": 38,
         "nonbasics": 0,
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.03,
+        "averageMv": 3.16,
         "curve": [
           0,
-          9,
-          15,
-          17,
+          8,
+          13,
+          18,
           12,
           8,
           1,
-          1
+          2
         ],
         "curveTargets": [
           0,
           5,
-          13,
+          12,
           15,
           12,
           8,
           6,
           4
         ],
-        "curveDeviation": 6,
-        "creatureShare": 0.714,
-        "instantSorceryShare": 0.206,
-        "noncreaturePermanentShare": 0.079,
+        "curveDeviation": 5,
+        "creatureShare": 0.71,
+        "instantSorceryShare": 0.21,
+        "noncreaturePermanentShare": 0.081,
         "typeMixOk": true,
         "roles": {
           "ramp": {
@@ -5318,14 +5553,19 @@
             "target": 8
           },
           "removal": {
-            "have": 25,
+            "have": 24,
             "min": 6,
             "target": 8
           },
           "cardAdvantage": {
-            "have": 12,
-            "min": 8,
-            "target": 12
+            "have": 11,
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 4,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 1,
@@ -5333,12 +5573,12 @@
             "target": 3
           },
           "commanderFinisher": {
-            "have": 5,
+            "have": 6,
             "min": 2,
             "target": 4
           },
           "cheapInteraction": {
-            "have": 7,
+            "have": 4,
             "min": 2,
             "target": 3
           },
@@ -5350,10 +5590,10 @@
         },
         "rolesBelowMin": 1,
         "rolesBelowTarget": 2,
-        "synergyPairs": 33,
-        "synergyDensity": 0.465,
-        "filler": 20,
-        "strength": 5.35,
+        "synergyPairs": 32,
+        "synergyDensity": 0.466,
+        "filler": 16,
+        "strength": 5.34,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -5413,8 +5653,13 @@
           },
           "cardAdvantage": {
             "have": 10,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 8,
@@ -5441,7 +5686,7 @@
         "rolesBelowTarget": 3,
         "synergyPairs": 6,
         "synergyDensity": 0.154,
-        "filler": 6,
+        "filler": 5,
         "strength": 5.75,
         "unsupported": 0,
         "themeShort": false,
@@ -5503,7 +5748,12 @@
           "cardAdvantage": {
             "have": 8,
             "min": 0,
-            "target": 1
+            "target": 0
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
             "have": 5,
@@ -5545,7 +5795,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 4,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5594,6 +5844,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 2,
             "min": 1,
@@ -5635,7 +5890,7 @@
       "commander": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5647,13 +5902,13 @@
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.24,
+        "averageMv": 3.29,
         "curve": [
           0,
-          9,
+          8,
           13,
           15,
-          12,
+          13,
           9,
           2,
           2
@@ -5668,9 +5923,9 @@
           6,
           4
         ],
-        "curveDeviation": 4,
-        "creatureShare": 0.468,
-        "instantSorceryShare": 0.339,
+        "curveDeviation": 3,
+        "creatureShare": 0.484,
+        "instantSorceryShare": 0.323,
         "noncreaturePermanentShare": 0.194,
         "typeMixOk": true,
         "roles": {
@@ -5686,8 +5941,13 @@
           },
           "cardAdvantage": {
             "have": 16,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 0,
@@ -5700,7 +5960,7 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 8,
+            "have": 7,
             "min": 2,
             "target": 3
           },
@@ -5712,10 +5972,10 @@
         },
         "rolesBelowMin": 2,
         "rolesBelowTarget": 3,
-        "synergyPairs": 16,
-        "synergyDensity": 0.245,
-        "filler": 25,
-        "strength": 5.11,
+        "synergyPairs": 15,
+        "synergyDensity": 0.229,
+        "filler": 22,
+        "strength": 5.1,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -5729,8 +5989,8 @@
       "style": "best",
       "commander": "Ms. Marvel, Kamala Khan",
       "ok": true,
-      "archetype": "midrange",
-      "ms": 4,
+      "archetype": "aggro",
+      "ms": 5,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5764,9 +6024,9 @@
           4
         ],
         "curveDeviation": 4,
-        "creatureShare": 0.468,
-        "instantSorceryShare": 0.339,
-        "noncreaturePermanentShare": 0.194,
+        "creatureShare": 0.71,
+        "instantSorceryShare": 0.145,
+        "noncreaturePermanentShare": 0.145,
         "typeMixOk": true,
         "roles": {
           "ramp": {
@@ -5775,14 +6035,19 @@
             "target": 8
           },
           "removal": {
-            "have": 9,
+            "have": 8,
             "min": 6,
             "target": 8
           },
           "cardAdvantage": {
-            "have": 16,
-            "min": 8,
-            "target": 12
+            "have": 13,
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 4,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 0,
@@ -5795,22 +6060,22 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 8,
+            "have": 4,
             "min": 2,
             "target": 3
           },
           "earlyCreature": {
-            "have": 11,
+            "have": 17,
             "min": 3,
             "target": 5
           }
         },
         "rolesBelowMin": 2,
         "rolesBelowTarget": 3,
-        "synergyPairs": 16,
-        "synergyDensity": 0.245,
-        "filler": 25,
-        "strength": 5.15,
+        "synergyPairs": 15,
+        "synergyDensity": 0.229,
+        "filler": 26,
+        "strength": 4.79,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -5824,7 +6089,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5870,8 +6135,13 @@
           },
           "cardAdvantage": {
             "have": 2,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 4,
@@ -5895,7 +6165,7 @@
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 2,
+        "rolesBelowTarget": 3,
         "synergyPairs": 12,
         "synergyDensity": 0.244,
         "filler": 10,
@@ -5913,7 +6183,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5948,27 +6218,32 @@
         ],
         "curveDeviation": 0,
         "creatureShare": 0.652,
-        "instantSorceryShare": 0.174,
-        "noncreaturePermanentShare": 0.174,
+        "instantSorceryShare": 0.261,
+        "noncreaturePermanentShare": 0.087,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 10,
+            "have": 8,
             "min": 3,
             "target": 5
           },
           "cardAdvantage": {
-            "have": 2,
-            "min": 1,
-            "target": 3
+            "have": 1,
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
-            "have": 5,
+            "have": 4,
             "min": 1,
             "target": 3
           },
           "finisher": {
-            "have": 3,
+            "have": 4,
             "min": 2,
             "target": 3
           },
@@ -5984,11 +6259,11 @@
           }
         },
         "rolesBelowMin": 0,
-        "rolesBelowTarget": 2,
-        "synergyPairs": 4,
-        "synergyDensity": 0.143,
-        "filler": 5,
-        "strength": 4.76,
+        "rolesBelowTarget": 3,
+        "synergyPairs": 5,
+        "synergyDensity": 0.187,
+        "filler": 6,
+        "strength": 4.67,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -6051,6 +6326,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 0,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 2,
             "min": 1,
@@ -6091,7 +6371,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 0,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6137,8 +6417,13 @@
           },
           "cardAdvantage": {
             "have": 5,
-            "min": 2,
-            "target": 4
+            "min": 1,
+            "target": 3
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 4,
@@ -6165,7 +6450,7 @@
         "rolesBelowTarget": 2,
         "synergyPairs": 4,
         "synergyDensity": 0.106,
-        "filler": 19,
+        "filler": 17,
         "strength": 4.88,
         "unsupported": 0,
         "themeShort": false,
@@ -6179,7 +6464,7 @@
       "color": "U",
       "style": "best",
       "ok": true,
-      "archetype": "midrange",
+      "archetype": "aggro",
       "ms": 1,
       "metrics": {
         "total": 40,
@@ -6192,52 +6477,57 @@
         "landMin": 15,
         "landMax": 18,
         "landsInClamp": true,
-        "averageMv": 2.29,
+        "averageMv": 2.25,
         "curve": [
           0,
-          7,
-          8,
           6,
+          9,
+          7,
           1,
-          2,
+          1,
           0,
           0
         ],
         "curveTargets": [
           0,
-          3,
+          5,
+          9,
           7,
-          6,
-          4,
           2,
           1,
-          1
+          0,
+          0
         ],
-        "curveDeviation": 5,
-        "creatureShare": 0.625,
+        "curveDeviation": 0,
+        "creatureShare": 0.583,
         "instantSorceryShare": 0.25,
-        "noncreaturePermanentShare": 0.125,
+        "noncreaturePermanentShare": 0.167,
         "typeMixOk": true,
         "roles": {
           "removal": {
             "have": 1,
-            "min": 3,
-            "target": 5
+            "min": 2,
+            "target": 4
           },
           "cardAdvantage": {
-            "have": 4,
-            "min": 1,
-            "target": 3
+            "have": 5,
+            "min": 0,
+            "target": 0
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
-            "have": 3,
-            "min": 1,
-            "target": 3
-          },
-          "finisher": {
             "have": 2,
             "min": 2,
-            "target": 3
+            "target": 4
+          },
+          "finisher": {
+            "have": 1,
+            "min": 1,
+            "target": 2
           },
           "ramp": {
             "have": 0,
@@ -6246,16 +6536,16 @@
           },
           "earlyCreature": {
             "have": 9,
-            "min": 3,
-            "target": 6
+            "min": 7,
+            "target": 9
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 2,
-        "synergyPairs": 4,
-        "synergyDensity": 0.15,
-        "filler": 10,
-        "strength": 5.09,
+        "rolesBelowTarget": 3,
+        "synergyPairs": 3,
+        "synergyDensity": 0.117,
+        "filler": 6,
+        "strength": 5.06,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -6269,7 +6559,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 0,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6318,6 +6608,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 3,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 2,
             "min": 1,
@@ -6357,65 +6652,70 @@
       "color": "W",
       "style": "best",
       "ok": true,
-      "archetype": "midrange",
+      "archetype": "aggro",
       "ms": 22,
       "metrics": {
         "total": 60,
         "exactSize": true,
         "copyLimitOk": true,
         "colorLegal": true,
-        "spells": 35,
-        "lands": 25,
+        "spells": 36,
+        "lands": 24,
         "nonbasics": 0,
         "landMin": 20,
         "landMax": 27,
         "landsInClamp": true,
-        "averageMv": 3,
+        "averageMv": 2.39,
         "curve": [
           0,
-          4,
-          11,
-          9,
-          6,
+          8,
+          13,
+          10,
           3,
-          1,
-          1
+          2,
+          0,
+          0
         ],
         "curveTargets": [
           0,
-          4,
-          11,
-          9,
-          6,
+          8,
+          13,
+          10,
           3,
-          1,
-          1
+          2,
+          0,
+          0
         ],
         "curveDeviation": 0,
-        "creatureShare": 0.686,
-        "instantSorceryShare": 0.114,
-        "noncreaturePermanentShare": 0.2,
+        "creatureShare": 0.722,
+        "instantSorceryShare": 0.139,
+        "noncreaturePermanentShare": 0.139,
         "typeMixOk": true,
         "roles": {
           "removal": {
-            "have": 18,
-            "min": 4,
-            "target": 7
+            "have": 16,
+            "min": 3,
+            "target": 5
           },
           "cardAdvantage": {
-            "have": 8,
-            "min": 2,
-            "target": 4
+            "have": 3,
+            "min": 0,
+            "target": 1
+          },
+          "cardFlow": {
+            "have": 5,
+            "min": 0,
+            "target": 0
           },
           "cheapInteraction": {
-            "have": 3,
-            "min": 2,
-            "target": 4
+            "have": 4,
+            "min": 3,
+            "target": 6
           },
           "finisher": {
-            "have": 8,
-            "min": 2,
-            "target": 4
+            "have": 3,
+            "min": 1,
+            "target": 2
           },
           "ramp": {
             "have": 0,
@@ -6423,17 +6723,17 @@
             "target": 1
           },
           "earlyCreature": {
-            "have": 10,
-            "min": 4,
-            "target": 8
+            "have": 17,
+            "min": 10,
+            "target": 14
           }
         },
         "rolesBelowMin": 0,
         "rolesBelowTarget": 2,
         "synergyPairs": 15,
-        "synergyDensity": 0.411,
-        "filler": 2,
-        "strength": 6.95,
+        "synergyDensity": 0.389,
+        "filler": 3,
+        "strength": 6.69,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -6447,7 +6747,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 18,
+      "ms": 20,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6492,9 +6792,14 @@
             "target": 5
           },
           "cardAdvantage": {
-            "have": 5,
-            "min": 1,
-            "target": 3
+            "have": 3,
+            "min": 0,
+            "target": 2
+          },
+          "cardFlow": {
+            "have": 4,
+            "min": 0,
+            "target": 1
           },
           "cheapInteraction": {
             "have": 3,
@@ -6512,7 +6817,7 @@
             "target": 0
           },
           "earlyCreature": {
-            "have": 6,
+            "have": 7,
             "min": 3,
             "target": 6
           }
@@ -6536,7 +6841,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 14,
+      "ms": 13,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6585,6 +6890,11 @@
             "min": 0,
             "target": 1
           },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 0
+          },
           "cheapInteraction": {
             "have": 1,
             "min": 1,
@@ -6625,8 +6935,8 @@
       "style": "best",
       "commander": "Danitha Capashen, Paragon",
       "ok": true,
-      "archetype": "aggro",
-      "ms": 21,
+      "archetype": "midrange",
+      "ms": 23,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6638,16 +6948,16 @@
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.57,
+        "averageMv": 3.64,
         "curve": [
           0,
           5,
           12,
-          16,
+          15,
           12,
           8,
           5,
-          3
+          4
         ],
         "curveTargets": [
           0,
@@ -6660,9 +6970,9 @@
           4
         ],
         "curveDeviation": 0,
-        "creatureShare": 0.705,
-        "instantSorceryShare": 0.131,
-        "noncreaturePermanentShare": 0.164,
+        "creatureShare": 0.459,
+        "instantSorceryShare": 0.279,
+        "noncreaturePermanentShare": 0.262,
         "typeMixOk": true,
         "roles": {
           "ramp": {
@@ -6671,17 +6981,22 @@
             "target": 8
           },
           "removal": {
-            "have": 20,
+            "have": 31,
             "min": 6,
             "target": 8
           },
           "cardAdvantage": {
-            "have": 14,
-            "min": 8,
-            "target": 12
+            "have": 9,
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 1,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
-            "have": 4,
+            "have": 6,
             "min": 1,
             "target": 3
           },
@@ -6691,12 +7006,12 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 3,
+            "have": 8,
             "min": 2,
             "target": 3
           },
           "earlyCreature": {
-            "have": 11,
+            "have": 6,
             "min": 3,
             "target": 5
           }
@@ -6704,9 +7019,9 @@
         "rolesBelowMin": 1,
         "rolesBelowTarget": 1,
         "synergyPairs": 31,
-        "synergyDensity": 0.492,
-        "filler": 11,
-        "strength": 6.28,
+        "synergyDensity": 0.484,
+        "filler": 8,
+        "strength": 6.53,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -6772,8 +7087,13 @@
           },
           "cardAdvantage": {
             "have": 14,
-            "min": 8,
-            "target": 12
+            "min": 6,
+            "target": 9
+          },
+          "cardFlow": {
+            "have": 2,
+            "min": 0,
+            "target": 1
           },
           "sweeper": {
             "have": 4,

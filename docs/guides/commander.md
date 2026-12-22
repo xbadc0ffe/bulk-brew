@@ -22,6 +22,7 @@ Partner, Background, and similar pairs, and colorless commanders, are not suppor
 | Lands             | 35  | 38     | The land formula starts at 38 and moves with the curve; a long game wants its land drops. |
 | Ramp              | 7   | 8      | Lands plus ramp near 45 to 47 keeps the deck casting its bigger spells on time.           |
 | Card advantage    | 8   | 12     | Multiplayer games run long; a deck that draws keeps up. Cantrips and looting count.       |
+| Card flow         | 0   | 1      | Where card advantage reads labels (cards gained, 6 and 9 there): cantrips and looting.    |
 | Removal           | 6   | 8      | Answers for the threats three opponents bring.                                            |
 | Sweepers          | 1   | 3      | Fewer in a go-wide deck, which loses more to its own sweepers.                            |
 | Finishers         | 2   | 4      | Overruns, extra combats, other ways to win, and threats big enough for 40 life.           |

@@ -577,7 +577,7 @@ describe('grow builder: plain shapes', () => {
     expect(aggro.deck.archetype).toBe('aggro');
     expect(aggro.deck.name).toBe('White Aggro 60');
     const min = CONFIG.archetypes.archetypes.find((a) => a.id === 'aggro')!.roleOverrides!['60']
-      .earlyCreature!.min;
+      .earlyCreature!.min!;
     expect(aggro.explanation.roles['earlyCreature']!.have).toBeGreaterThanOrEqual(min);
     expect(aggro.explanation.lands.averageMv).toBeLessThan(control.explanation.lands.averageMv);
     expect(total(aggro.deck)).toBe(60);

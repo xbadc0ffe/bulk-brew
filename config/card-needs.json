@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -1951,6 +1951,10 @@
         "clause": "\\b(?:destroy|exile) (?:all|each)\\b|\\bdeals? [^.]* damage to each (?:creature|other creature|nonland|opponent and each creature|player and each creature|creature and each)|\\b(?:all|each) (?:other )?(?:creatures?|nonland|permanents|non-\\w+ creatures?)[^.]*gets? -|\\breturn all [^.]* to (?:their|its) owners'? hands?|\\beach (?:player|opponent) sacrifices\\b|\\bput (?:a|an|\\w+) -1/-1 counters? on each\\b|\\beach (?:\\w+ )?creatures?\\b|\\bcreatures? (?:target opponent|your opponents|an opponent|target player) controls? get -|\\bcreatures get -|\\btime counters? on it to each"
       },
       "cardAdvantage": {
+        "clause": "\\bdraws? (?:a|an|one|two|three|four|five|six|seven|x|that many|cards?|\\w+ cards?|a card)\\b|\\binvestigate\\b|\\bconnives?\\b|(?<!don't )\\bput (?:it|that card|one of them|those cards|them|any number of them|a card|up to \\w+ of them|the rest|\\w+ of (?:them|those cards)|all \\w+ cards revealed this way)[^.]* into your hand|\\breturn [^.]* to your hand\\b|\\byou may (?:play|cast) (?:it|that card|them|those cards|cards exiled|the exiled card|one of them|spells|lands|the top card|that spell)|\\bexile the top [^.]*\\b(?:you may play|until)\\b|\\bseek\\b|\\bdiscover\\b|\\blearn\\b|\\bclue\\b|\\bdraw\\b|(?<!don't put it )\\binto your hand\\b|\\bplay (?:it|that card|them) this turn\\b|\\bcast (?:it|that card) this turn\\b|\\bblood token|\\b\\w*cycling\\b|\\bmonarch\\b|\\bshuffles? [^.]* draws?\\b",
+        "weakClause": "\\bsurveil\\b|\\bscry\\b|\\bmill\\b|\\blook at the top\\b|\\bexplores?\\b|\\bflashback\\b|\\bunearth\\b|\\bretrace\\b|\\bjump-start\\b|\\bbuyback\\b|\\bescape\\b|\\bembalm\\b|\\beternalize\\b|\\bencore\\b|\\bdisturb\\b|\\brebound\\b|\\bcasualty\\b|\\breveal [^.]*\\b(?:until|from among)\\b"
+      },
+      "cardFlow": {
         "clause": "\\bdraws? (?:a|an|one|two|three|four|five|six|seven|x|that many|cards?|\\w+ cards?|a card)\\b|\\binvestigate\\b|\\bconnives?\\b|(?<!don't )\\bput (?:it|that card|one of them|those cards|them|any number of them|a card|up to \\w+ of them|the rest|\\w+ of (?:them|those cards)|all \\w+ cards revealed this way)[^.]* into your hand|\\breturn [^.]* to your hand\\b|\\byou may (?:play|cast) (?:it|that card|them|those cards|cards exiled|the exiled card|one of them|spells|lands|the top card|that spell)|\\bexile the top [^.]*\\b(?:you may play|until)\\b|\\bseek\\b|\\bdiscover\\b|\\blearn\\b|\\bclue\\b|\\bdraw\\b|(?<!don't put it )\\binto your hand\\b|\\bplay (?:it|that card|them) this turn\\b|\\bcast (?:it|that card) this turn\\b|\\bblood token|\\b\\w*cycling\\b|\\bmonarch\\b|\\bshuffles? [^.]* draws?\\b",
         "weakClause": "\\bsurveil\\b|\\bscry\\b|\\bmill\\b|\\blook at the top\\b|\\bexplores?\\b|\\bflashback\\b|\\bunearth\\b|\\bretrace\\b|\\bjump-start\\b|\\bbuyback\\b|\\bescape\\b|\\bembalm\\b|\\beternalize\\b|\\bencore\\b|\\bdisturb\\b|\\brebound\\b|\\bcasualty\\b|\\breveal [^.]*\\b(?:until|from among)\\b"
       },

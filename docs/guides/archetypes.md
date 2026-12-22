@@ -10,11 +10,11 @@ Tagger tags are inherited: a card tagged `spot-removal` also carries `removal`, 
 
 ## Composition archetypes
 
-| Id       | Curve    | What changes                                                                                      |
-| -------- | -------- | ------------------------------------------------------------------------------------------------- |
-| aggro    | aggro    | 10 to 14 early creatures in 60, more cheap interaction, less card advantage, 60% to 80% creatures |
-| midrange | midrange | The template defaults                                                                             |
-| control  | control  | 6 to 10 removal, 1 to 2 sweepers, 4 to 7 card advantage, 25% to 50% creatures                     |
+| Id       | Curve    | What changes                                                                                                                                   |
+| -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| aggro    | aggro    | 10 to 14 early creatures in 60, more cheap interaction, less card advantage, 60% to 80% creatures                                              |
+| midrange | midrange | The template defaults                                                                                                                          |
+| control  | control  | 6 to 10 removal, 1 to 2 sweepers, 4 to 7 card advantage (3 to 5 plus 1 to 3 card flow where card advantage reads labels), 25% to 50% creatures |
 
 Midrange is the fallback when no synergy theme is viable.
 

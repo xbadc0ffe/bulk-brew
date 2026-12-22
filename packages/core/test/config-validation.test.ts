@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { validateConfig, type BulkBrewConfig } from '../src/config.ts';
+import {
+  quotasOnLabels,
+  resolveQuotas,
+  validateConfig,
+  type BulkBrewConfig,
+} from '../src/config.ts';
+import { effectiveQuotas } from '../src/scan.ts';
 import { CONFIG } from './config.test.ts';
 
 function clone(): BulkBrewConfig {
@@ -125,5 +131,66 @@ describe('validateConfig', () => {
     const c = clone();
     c.deckTemplates.templates['60']!.roles['notARole'] = { min: 1, target: 1 };
     expect(validateConfig(c).some((p) => p.includes('unknown role "notARole"'))).toBe(true);
+  });
+
+  it('checks quota entries: tag numbers in pairs, labels numbers well formed, no other keys', () => {
+    const roles60 = (c: BulkBrewConfig) => c.deckTemplates.templates['60']!.roles;
+    let c = clone();
+    roles60(c)['removal'] = { min: 3 };
+    expect(validateConfig(c)).toEqual([
+      'deckTemplates.60.roles.removal: min and target must be numbers, min at least 0',
+    ]);
+    c = clone();
+    roles60(c)['cardAdvantage'] = { min: 2, target: 4, labels: { min: 3, target: 1 } };
+    expect(validateConfig(c)).toEqual([
+      'deckTemplates.60.roles.cardAdvantage.labels: min 3 exceeds target 1',
+    ]);
+    c = clone();
+    roles60(c)['cardAdvantage'] = { min: 2, target: 4, label: { min: 1, target: 3 } } as never;
+    expect(validateConfig(c)).toContain('deckTemplates.60.roles.cardAdvantage: unknown keys label');
+  });
+
+  it('keeps an override to the packs its template entry gives numbers for', () => {
+    const c = clone();
+    const control = c.archetypes.archetypes.find((a) => a.id === 'control')!;
+    control.roleOverrides!['60']['cardAdvantage'] = { min: 4, target: 7 };
+    control.roleOverrides!['60']['cardFlow'] = { min: 1, target: 2, labels: { min: 2, target: 4 } };
+    expect(validateConfig(c)).toEqual([
+      'archetypes.control.roleOverrides.60.cardAdvantage: gives labels numbers only where the template does',
+      'archetypes.control.roleOverrides.60.cardFlow: gives tag numbers only where the template does',
+    ]);
+  });
+});
+
+describe('quotas by reading', () => {
+  const t60 = CONFIG.deckTemplates.templates['60']!;
+  const control = CONFIG.archetypes.archetypes.find((a) => a.id === 'control');
+
+  it('takes the labels numbers only on a pack the labeller read, while some role reads it', () => {
+    expect(quotasOnLabels(CONFIG, true)).toBe(true);
+    expect(quotasOnLabels(CONFIG, false)).toBe(false);
+    const onTags = clone();
+    for (const r of onTags.roles.roles) delete r.labels;
+    expect(quotasOnLabels(onTags, true)).toBe(false);
+  });
+
+  it('reads the labels numbers where an entry gives them', () => {
+    // Card flow gives only labels numbers, so it asks nothing of a pack read from tags alone.
+    expect(resolveQuotas(t60.roles, false)['cardAdvantage']).toEqual({ min: 2, target: 4 });
+    expect(resolveQuotas(t60.roles, false)['cardFlow']).toBeUndefined();
+    expect(resolveQuotas(t60.roles, true)['cardAdvantage']).toEqual(
+      t60.roles['cardAdvantage']!.labels,
+    );
+    expect(resolveQuotas(t60.roles, true)['cardFlow']).toEqual(t60.roles['cardFlow']!.labels);
+    // An entry with no labels numbers keeps its numbers on either pack.
+    expect(resolveQuotas(t60.roles, true)['removal']).toEqual(t60.roles['removal']);
+  });
+
+  it('applies the archetype overrides before reading them, in template key order', () => {
+    const q = effectiveQuotas(t60, control, true);
+    expect(q['cardAdvantage']).toEqual(control!.roleOverrides!['60']['cardAdvantage']!.labels);
+    // The template's roles first, then the ones only the override names.
+    expect(Object.keys(q).slice(0, Object.keys(t60.roles).length)).toEqual(Object.keys(t60.roles));
+    expect(effectiveQuotas(t60, control, false)['cardAdvantage']).toEqual({ min: 4, target: 7 });
   });
 });
