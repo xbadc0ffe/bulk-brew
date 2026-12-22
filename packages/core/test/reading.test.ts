@@ -317,13 +317,21 @@ describe('packs with and without the reading', () => {
     expect(b.cards.some((c) => c.labels || c.wants || c.unread)).toBe(false);
   });
 
-  it('builds the same decks from either, so a reader that ignores the fields loses nothing', () => {
+  it('builds the same decks from either when no role reads labels, so the fields alone change nothing', () => {
     const withFields = new CardIndex(parsePack(JSON.stringify(labelled)));
     const without = new CardIndex(parsePack(JSON.stringify(plain)));
+    // Roles are the one consumer of the reading (roles.test.ts); on tags they leave the decks as they were.
+    const onTags = {
+      ...CONFIG_BUNDLE,
+      roles: {
+        ...CONFIG_BUNDLE.roles,
+        roles: CONFIG_BUNDLE.roles.roles.map(({ labels: _, ...r }) => r),
+      },
+    };
     for (const size of [60, 40, 20] as const) {
       const request = { size, colors: ['W' as const], settings: SETTINGS, id: 'x', createdAt: 'x' };
-      const a = buildDeck(request, bigPool(), withFields, CONFIG_BUNDLE);
-      const b = buildDeck(request, bigPool(), without, CONFIG_BUNDLE);
+      const a = buildDeck(request, bigPool(), withFields, onTags);
+      const b = buildDeck(request, bigPool(), without, onTags);
       expect(a.deck.cards, `size ${size}`).toEqual(b.deck.cards);
       expect(a.deck.basics).toEqual(b.deck.basics);
       expect(a.explanation).toEqual(b.explanation);

@@ -9,6 +9,7 @@ import type { BulkBrewConfig } from './config.ts';
 import { cardStructure, splitAbility, type AbilityShape } from './labeller/structure.ts';
 import { escapeRe, keywordParts, sentences, splitTop } from './labeller/text.ts';
 import { cardMatches, creatureTypes, isCreature, typalTag } from './matchers.ts';
+import { cardHasRole, cardRoleIds, roleLimitsMv } from './roles.ts';
 import {
   matchCard,
   ruleMatches,
@@ -2364,7 +2365,7 @@ function creditGiven(
     return !!e && cardMatches(card, e.match);
   }
   const role = config.roles.roles.find((r) => r.id === credit);
-  return !!role && cardMatches(card, role.match);
+  return !!role && cardHasRole(card, role);
 }
 
 /** A drawback that only takes the body away ("isn't a creature", "can't block"). */
@@ -2458,7 +2459,7 @@ export function cardCredits(
   size: DeckSize = 60,
 ): string[] {
   const out: string[] = [];
-  for (const r of config.roles.roles) if (cardMatches(card, r.match)) out.push(r.id);
+  out.push(...cardRoleIds(card, config));
   for (const style of themeRulesFor(config).styles.values()) {
     const m = matchCard(card, style, size as ThemeSize);
     if (m && m.as !== 'excluded' && m.weight > 0) out.push(themeCredit(style.id, m.as));
@@ -3033,9 +3034,9 @@ export function creditEarned(
   const reading = creditNeeds(card, credit, config, supply.size);
   if (reading.kind === 'absent') return false;
   const role = config.roles.roles.find((r) => r.id === credit);
-  if (role && role.match.some((cl) => cl.maxMv !== undefined || cl.minMv !== undefined)) {
+  if (role && roleLimitsMv(role)) {
     const mv = effectiveManaValue(card, supply, config);
-    if (mv !== card.mv && !cardMatches({ ...card, mv }, role.match)) return false;
+    if (mv !== card.mv && !cardHasRole(card, role, mv)) return false;
   }
   // `assumed`: resources a caller counts elsewhere (a theme's own floors), taken as met.
   const ok = (r: NeedRef) =>

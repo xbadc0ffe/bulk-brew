@@ -10,6 +10,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Tuning a number against real decks            | `npm run corpus:eval`, train then test         | whether it fits real decks, not just the corpus |
 | A builder change that moves decks players see | the blind panel on new held-out pools          | whether it ships                                |
 | Beside the panel                              | `npm run review:check`, `npm run review:agree` | sanity gates, never a decent rate               |
+| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel   | whether the role reads labels                   |
 
 ## Principles
 
@@ -235,6 +236,16 @@ npm run review:agree -- [--sizes 60,40,20,100] [--commanders 2] <pool files...>
 ```
 
 On best fit's requests per pool, it checks that the scan, the Analyze pane, the Build page, and the builder name the same viable styles, that each can be built, and that each deck's views show the setup and payoff counts its builder counted. It prints counts and style ids only, so it can run on held-out pools, and exits 1 on any disagreement.
+
+## roles:compare
+
+```sh
+npm run roles:compare -- --packets   # blind packets in data/review/roles/packets/, key beside them
+npm run roles:compare -- --collect   # the judges' answers from data/review/roles/answers/ into eval/roles-on-labels.json
+npm run roles:compare                # counts and verdicts into eval/roles-on-labels.md
+```
+
+It needs a pack with the labeller's reading (`labels:apply`). For each role with label clauses in `config/roles.json`, every card falls on one side: both, tags only, or labels only, the labels read as a deck reads them (a card the labeller did not read whole keeps the tags' roles its labels miss). Each one-sided group gets a seeded sample of 30, commons and uncommons first. A fresh agent per role judges its packet blind, by the role's purpose and the card's text alone: does the card have the role? A yes on a tags-only card says the tags were right; a no says the labels are. A role reads labels only when the labels are right clearly more often (two to one) on both groups; otherwise its definition is fixed by principle and judged again, or it stays on tags with its judged clauses kept as `candidate` in the verdict file. The command exits 1 when a role on labels fails its sample. Then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, `shipped` on the commit before the move and the labelled pack.
 
 ## Card and deck diagnostics
 

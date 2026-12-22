@@ -1,10 +1,10 @@
 {
-  "version": "2",
+  "version": "4",
   "roles": [
     {
       "id": "removal",
       "label": "Removal",
-      "description": "Deals with one opposing creature or threat: destroy, exile, burn, pacify, bounce.",
+      "description": "Deals with one opposing creature or threat for good: destroy, exile, burn, a fight, an edict, a lock Aura, or taking control.",
       "match": [
         {
           "anyTags": ["removal-creature", "removal-planeswalker"],
@@ -16,12 +16,16 @@
       "id": "sweeper",
       "label": "Sweeper",
       "description": "Clears several creatures at once.",
-      "match": [{ "allTags": ["sweeper", "removal-creature"] }]
+      "match": [
+        {
+          "allTags": ["sweeper", "removal-creature"]
+        }
+      ]
     },
     {
       "id": "cardAdvantage",
       "label": "Card advantage",
-      "description": "Draws extra cards or keeps the hand full over time.",
+      "description": "Draws extra cards or keeps the hand full over time: more cards than it spends, not a cantrip or looting.",
       "match": [
         {
           "anyTags": [
@@ -34,6 +38,40 @@
             "loot",
             "rummage"
           ]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["draw", "impulse"],
+          "notCost": ["discard-self"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["regrowth", "search"],
+          "objects": [
+            "creature",
+            "artifact",
+            "enchantment",
+            "instant",
+            "sorcery",
+            "planeswalker",
+            "battle",
+            "card",
+            "card-in-library",
+            "card-in-graveyard"
+          ],
+          "notLimits": ["^among$"],
+          "notCost": ["discard-self"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["look", "regrowth", "search"],
+          "repeatable": true,
+          "notCost": ["discard-self"]
         }
       ]
     },
@@ -60,14 +98,20 @@
       "id": "finisher",
       "label": "Big threat",
       "description": "A threat the opponent must answer: a big body, a big flyer, or a planeswalker.",
-      "match": [{ "derived": "finisher" }]
+      "match": [
+        {
+          "derived": "finisher"
+        }
+      ]
     },
     {
       "id": "commanderFinisher",
       "label": "Finisher",
       "description": "Ends a Commander game: an overrun, an extra combat, another way to win, or a huge or evasive threat.",
       "match": [
-        { "derived": "commanderFinisher" },
+        {
+          "derived": "commanderFinisher"
+        },
         {
           "anyTags": ["overrun", "extra-combat-phase", "alternate-win-condition"],
           "excludeTypes": ["land"]
@@ -77,20 +121,45 @@
     {
       "id": "ramp",
       "label": "Ramp",
-      "description": "Mana creatures, mana rocks, and spells that fetch lands, costing three or less.",
-      "match": [{ "derived": "cheapManaSource" }]
+      "description": "Mana creatures, mana rocks, and spells that fetch lands, costing three or less: mana that lasts.",
+      "match": [
+        {
+          "derived": "cheapManaSource"
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["ramp"],
+          "kinds": ["mana", "land"],
+          "sides": ["yours"],
+          "notLimits": [
+            "^spend-only: (?!Spend this mana only to cast (a creature spell|creature spells)$)"
+          ],
+          "excludeTypes": ["land"],
+          "maxMv": 3
+        }
+      ]
     },
     {
       "id": "earlyCreature",
       "label": "Early creature",
       "description": "A creature costing one or two, so the deck has plays on the first turns.",
-      "match": [{ "types": ["creature"], "maxMv": 2 }]
+      "match": [
+        {
+          "types": ["creature"],
+          "maxMv": 2
+        }
+      ]
     },
     {
       "id": "evasiveThreat",
       "label": "Evasive threat",
       "description": "A creature that gets past blockers: flying, menace, and similar.",
-      "match": [{ "derived": "evasiveCreature" }]
+      "match": [
+        {
+          "derived": "evasiveCreature"
+        }
+      ]
     }
   ]
 }

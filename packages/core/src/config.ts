@@ -5,6 +5,7 @@
 import { RARITIES, type CardType, type Color, type DeckSize, type Settings } from './types.ts';
 import { checkCardNeeds, type CardNeedsConfig } from './card-needs.ts';
 import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
+import type { LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
 import {
   checkThemeBulk,
   checkThemeRules,
@@ -89,11 +90,47 @@ export interface MatcherClause {
 
 export type Matcher = MatcherClause[];
 
+/**
+ * One way a role holds on the labeller's reading of a card (CardRecord.labels,
+ * docs/guides/labels.md). The card fields of a MatcherClause hold as there;
+ * tags and the derived predicates, which read tags, are left out. With
+ * `anyLabels`, one label of the card must meet every label field given.
+ */
+export interface LabelClause extends Omit<
+  MatcherClause,
+  'anyTags' | 'allTags' | 'excludeTags' | 'derived'
+> {
+  /** The label is one of these (config/labels.json). */
+  anyLabels?: string[];
+  /** Its kind is one of these. */
+  kinds?: string[];
+  /** Its kind is none of these; a label with no kind passes. */
+  notKinds?: string[];
+  sides?: LabelSide[];
+  scopes?: LabelScope[];
+  /** Its speed is one of these; a label whose card says no speed fails. */
+  speeds?: LabelSpeed[];
+  repeatable?: boolean;
+  /** It acts on one of these kinds or card types; a label with no object fails. */
+  objects?: string[];
+  /** None of its limits matches one of these regular expressions. */
+  notLimits?: string[];
+  /** Its ability's cost has none of these parts (reading.ts COST_CODES: "discard-self", "life"). */
+  notCost?: string[];
+  /** Another label of the same ability meets this clause's label fields. */
+  sameAbility?: LabelClause;
+  /** No other label of the same ability meets this clause's label fields. */
+  notSameAbility?: LabelClause;
+}
+
 export interface RoleDef {
   id: string;
   label: string;
   description: string;
+  /** The role over tags: every card in a pack without the labeller's reading, and the fallback. */
   match: Matcher;
+  /** The role over the labeller's reading, when the pack carries it (roles.ts). */
+  labels?: LabelClause[];
 }
 
 export interface RolesConfig {
@@ -796,6 +833,111 @@ export function checkMatcher(where: string, m: unknown, problems: string[]): voi
   });
 }
 
+const LABEL_SIDES = new Set<string>(['yours', 'opponents', 'both']);
+const LABEL_SCOPES = new Set<string>(['one', 'several', 'all']);
+const LABEL_SPEEDS = new Set<string>(['instant', 'sorcery']);
+
+/** The label fields of a label clause, apart from `sameAbility` and `notSameAbility`. */
+const LABEL_LIST_KEYS = [
+  'anyLabels',
+  'kinds',
+  'notKinds',
+  'sides',
+  'scopes',
+  'speeds',
+  'objects',
+  'notLimits',
+  'notCost',
+] as const;
+
+function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
+  for (const k of LABEL_LIST_KEYS) {
+    const v = c[k];
+    if (
+      v !== undefined &&
+      (!Array.isArray(v) || v.length === 0 || v.some((x) => typeof x !== 'string'))
+    )
+      problems.push(`${w}.${k}: must be a non-empty list of strings`);
+  }
+  for (const [k, allowed] of [
+    ['sides', LABEL_SIDES],
+    ['scopes', LABEL_SCOPES],
+    ['speeds', LABEL_SPEEDS],
+  ] as const)
+    for (const x of c[k] ?? [])
+      if (!allowed.has(x)) problems.push(`${w}.${k}: unknown value "${x}"`);
+  for (const re of c.notLimits ?? []) {
+    try {
+      new RegExp(re);
+    } catch {
+      problems.push(`${w}.notLimits: bad regular expression "${re}"`);
+    }
+  }
+  if (c.repeatable !== undefined && typeof c.repeatable !== 'boolean')
+    problems.push(`${w}.repeatable: must be true or false`);
+}
+
+/**
+ * Problems in a role's label clauses (RoleDef.labels). Label ids and kinds are
+ * checked against config/labels.json by npm run config:check, which loads it.
+ */
+export function checkLabelMatcher(where: string, m: unknown, problems: string[]): void {
+  if (!Array.isArray(m) || m.length === 0) {
+    problems.push(`${where}: must be a non-empty list of clauses`);
+    return;
+  }
+  m.forEach((clause: unknown, i) => {
+    const w = `${where}[${i}]`;
+    if (!clause || typeof clause !== 'object') {
+      problems.push(`${w}: clause must be an object`);
+      return;
+    }
+    const c = clause as LabelClause;
+    const card: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(c)) {
+      if (
+        (LABEL_LIST_KEYS as readonly string[]).includes(k) ||
+        k === 'repeatable' ||
+        k === 'sameAbility' ||
+        k === 'notSameAbility'
+      )
+        continue;
+      if (['anyTags', 'allTags', 'excludeTags', 'derived'].includes(k))
+        problems.push(`${w}: "${k}" reads tags; a label clause may not`);
+      else card[k] = v;
+    }
+    const labelled = c.anyLabels !== undefined;
+    if (!labelled && LABEL_LIST_KEYS.some((k) => c[k] !== undefined))
+      problems.push(`${w}: label fields need "anyLabels"`);
+    for (const k of ['repeatable', 'sameAbility', 'notSameAbility'] as const)
+      if (!labelled && c[k] !== undefined) problems.push(`${w}: "${k}" needs "anyLabels"`);
+    if (Object.keys(card).length) {
+      const own: string[] = [];
+      checkMatcher(w, [card], own);
+      // A label is a positive condition, so exclusions alone are fine beside one.
+      problems.push(
+        ...own
+          .filter((p) => !(labelled && p.endsWith('clause needs a positive condition')))
+          .map((p) => p.replace(`${w}[0]`, w)),
+      );
+    } else if (!labelled) problems.push(`${w}: empty clause would match every card`);
+    checkLabelFields(w, c, problems);
+    for (const k of ['sameAbility', 'notSameAbility'] as const) {
+      const s = c[k];
+      if (s === undefined) continue;
+      if (!s || typeof s !== 'object' || s.anyLabels === undefined)
+        problems.push(`${w}.${k}: must be a clause with "anyLabels"`);
+      else {
+        const extra = Object.keys(s).filter(
+          (x) => !(LABEL_LIST_KEYS as readonly string[]).includes(x) && x !== 'repeatable',
+        );
+        if (extra.length) problems.push(`${w}.${k}: only label fields, not ${extra.join(', ')}`);
+        checkLabelFields(`${w}.${k}`, s, problems);
+      }
+    }
+  });
+}
+
 function checkQuotas(
   where: string,
   quotas: Record<string, RoleQuota> | undefined,
@@ -861,6 +1003,7 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     roleIds.add(r.id);
     if (!r.label) problems.push(`roles.${r.id}: label missing`);
     checkMatcher(`roles.${r.id}.match`, r.match, problems);
+    if (r.labels !== undefined) checkLabelMatcher(`roles.${r.id}.labels`, r.labels, problems);
   }
 
   const profileIds = new Set<string>();

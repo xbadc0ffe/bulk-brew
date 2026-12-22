@@ -10,6 +10,7 @@ export * from './resolve.ts';
 export * from './pool.ts';
 export * from './config.ts';
 export * from './matchers.ts';
+export * from './roles.ts';
 export * from './candidates.ts';
 export * from './scan.ts';
 export * from './lands.ts';

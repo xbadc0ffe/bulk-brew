@@ -10,7 +10,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  cardMatches,
+  CardIndex,
+  cardHasRole,
   cardNeeds,
   configVersion,
   creditNeeds,
@@ -118,6 +119,8 @@ function main(): number {
     return 1;
   }
   const pack = parsePack(readFileSync(PACK_PATH, 'utf8'));
+  // Indexing marks a labelled pack's cards read, so roles come from their labels as in a deck.
+  new CardIndex(pack);
   const cards = pack.cards;
 
   // Reading every card once, timed.
@@ -185,7 +188,7 @@ function main(): number {
     }
   }
 
-  // Credits: roles by the roles.json matchers, themes by the rules at 60 cards.
+  // Credits: roles as roles.json gives them (roles.ts), themes by the rules at 60 cards.
   const t1 = performance.now();
   const roleRows = new Map<string, Record<string, number>>();
   for (const role of config.roles.roles) roleRows.set(role.id, {});
@@ -195,7 +198,7 @@ function main(): number {
   for (const card of cards) {
     if (card.unset) continue;
     for (const role of config.roles.roles) {
-      if (!cardMatches(card, role.match)) continue;
+      if (!cardHasRole(card, role)) continue;
       const k = creditNeeds(card, role.id, config, 60).kind;
       const row = roleRows.get(role.id)!;
       row[k] = (row[k] ?? 0) + 1;
