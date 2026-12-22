@@ -205,7 +205,10 @@
           "removal-creature",
           "removal-planeswalker",
           "removal-artifact",
-          "removal-enchantment"
+          "removal-enchantment",
+          "removal-battle",
+          "removal-nonland",
+          "removal-permanent"
         ],
         "notTags": ["sweeper"],
         "related": ["sweeper", "tempo", "lockdown", "fight", "edict", "steal", "land-destruction"]
@@ -305,10 +308,7 @@
           "set": { "kind": "shrink" }
         }
       ],
-      "tags": {
-        "allTags": ["sweeper", "removal-creature"],
-        "related": ["removal", "tempo", "edict"]
-      }
+      "tags": { "anyTags": ["sweeper"], "related": ["removal", "tempo", "edict", "stax"] }
     },
     {
       "label": "tempo",
@@ -373,10 +373,7 @@
         {
           "verbs": ["freeze"],
           "notShapes": ["static"],
-          "object": {
-            "whose": ["any", "opponent"],
-            "notSelect": ["self", "each", "attached"]
-          },
+          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each", "attached"] },
           "set": { "kind": "freeze" }
         },
         {
@@ -392,7 +389,7 @@
         }
       ],
       "tags": {
-        "anyTags": ["removal-bounce", "tapper", "freeze"],
+        "anyTags": ["removal-bounce", "tapper", "freeze", "prevent-blocker"],
         "related": ["lockdown", "removal", "stax", "sweeper"]
       }
     },
@@ -426,7 +423,18 @@
           "set": { "kind": "freeze" }
         }
       ],
-      "tags": { "anyTags": ["lockdown", "pacifism"], "related": ["tempo", "removal", "stax"] }
+      "tags": {
+        "anyTags": [
+          "lockdown",
+          "pacifism",
+          "lockdown-creature",
+          "lockdown-artifact",
+          "lockdown-land",
+          "lockdown-permanent",
+          "lockdown-planeswalker"
+        ],
+        "related": ["tempo", "removal", "stax"]
+      }
     },
     {
       "label": "fight",
@@ -459,7 +467,7 @@
           "set": { "kind": "bite", "needs": ["creature-you-control"] }
         }
       ],
-      "tags": { "anyTags": ["removal-fight"], "related": ["removal"] }
+      "tags": { "anyTags": ["removal-fight", "one-sided-fight"], "related": ["removal"] }
     },
     {
       "label": "card-advantage",
@@ -467,16 +475,9 @@
       "aim": "help",
       "reader": "cardAdvantage",
       "tags": {
-        "anyTags": [
-          "draw-engine",
-          "repeatable-card-advantage",
-          "burst-draw",
-          "pure-draw",
-          "impulsive-draw"
-        ],
+        "anyTags": ["card-advantage"],
         "notTags": ["cantrip"],
-        "related": ["card-flow"],
-        "nearTags": ["regrowth", "tutor-to-hand", "card-advantage"]
+        "related": ["card-flow", "tutor", "recursion"]
       }
     },
     {
@@ -485,7 +486,7 @@
       "aim": "help",
       "reader": "cardFlow",
       "tags": {
-        "anyTags": ["cantrip", "loot", "rummage", "scry", "surveil"],
+        "anyTags": ["cantrip", "loot", "rummage", "scry", "surveil", "top-deck-manipulation"],
         "related": ["card-advantage"]
       }
     },
@@ -521,10 +522,18 @@
         }
       ],
       "tags": {
-        "anyTags": ["mana-dork", "mana-rock", "land-ramp", "tutor-land-to-battlefield"],
+        "anyTags": [
+          "mana-dork",
+          "mana-rock",
+          "land-ramp",
+          "tutor-land-to-battlefield",
+          "extra-land",
+          "multi-land-ramp",
+          "repeatable-powerstones"
+        ],
         "notTags": ["donate-mana", "donate-rampant-growth"],
         "related": ["ritual", "mana-token"],
-        "nearTags": ["ramp"]
+        "nearTags": ["ramp", "mana-producer"]
       }
     },
     {
@@ -540,9 +549,9 @@
         }
       ],
       "tags": {
-        "anyTags": ["ritual", "mana-egg"],
-        "related": ["ramp"],
-        "nearTags": ["ramp"]
+        "anyTags": ["ritual", "mana-egg", "mana-dork-egg", "ritual-untap"],
+        "related": ["ramp", "mana-token"],
+        "nearTags": ["ramp", "mana-producer"]
       }
     },
     {
@@ -551,7 +560,7 @@
       "aim": "help",
       "rules": [{ "verbs": ["create-token"], "test": ["manaToken"], "side": ["yours", "both"] }],
       "tags": {
-        "anyTags": ["repeatable-treasures"],
+        "anyTags": ["repeatable-treasures", "repeatable-gold"],
         "where": { "repeatable": true },
         "related": ["ramp", "ritual"]
       }
@@ -576,9 +585,8 @@
       "aim": "harm",
       "rules": [{ "verbs": ["mill"] }],
       "tags": {
-        "anyTags": ["mill-opponent"],
-        "where": { "side": ["opponents", "both"] },
-        "nearTags": ["mill-any"]
+        "anyTags": ["mill-opponent", "mill-each", "mill-any"],
+        "where": { "side": ["opponents", "both"] }
       }
     },
     {
@@ -597,7 +605,8 @@
       "tags": {
         "anyTags": ["lifegain"],
         "notTags": ["opponent-lifegain"],
-        "where": { "side": ["yours", "both"] }
+        "where": { "side": ["yours", "both"] },
+        "related": ["drain"]
       }
     },
     {
@@ -616,7 +625,7 @@
         { "verbs": ["lose-life"] }
       ],
       "tags": {
-        "anyTags": ["burn-player", "opponent-loses-life"],
+        "anyTags": ["burn-player", "opponent-loses-life", "burn-player-each"],
         "where": { "side": ["opponents", "both"] },
         "related": ["drain"]
       }
@@ -652,7 +661,25 @@
         }
       ],
       "tags": {
-        "anyTags": ["combat-trick", "anthem"],
+        "anyTags": [
+          "combat-trick",
+          "anthem",
+          "power-boost-to-all",
+          "toughness-boost-to-all",
+          "keyword-anthem",
+          "enlarge",
+          "gives-haste",
+          "gives-trample",
+          "gives-first-strike",
+          "gives-double-strike",
+          "gives-deathtouch",
+          "gives-vigilance",
+          "gives-reach",
+          "vanilla-aura",
+          "french-vanilla-aura",
+          "vanilla-equipment",
+          "french-vanilla-equipment"
+        ],
         "where": { "notSelf": true },
         "related": ["counters", "protection", "evasion-grant"]
       }
@@ -666,7 +693,15 @@
         { "verbs": ["proliferate"], "set": { "kind": "proliferate" } },
         { "verbs": ["amass"], "set": { "kind": "amass" } }
       ],
-      "tags": { "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters"] }
+      "tags": {
+        "anyTags": [
+          "gives-p1-p1-counters",
+          "gains-p1-p1-counters",
+          "gives-p1-p1-counters-to-all",
+          "repeatable-p1-p1-counters",
+          "repeatable-proliferate"
+        ]
+      }
     },
     {
       "label": "protection",
@@ -688,7 +723,20 @@
         }
       ],
       "tags": {
-        "anyTags": ["protects-creature", "protects-all", "gives-indestructible"],
+        "anyTags": [
+          "protects-creature",
+          "protects-all",
+          "protects-permanent",
+          "protects-artifact",
+          "protects-planeswalker",
+          "protects-enchantment",
+          "protects-land",
+          "gives-indestructible",
+          "gives-hexproof",
+          "gives-shroud",
+          "gives-protection",
+          "gives-ward"
+        ],
         "where": { "notSelf": true },
         "related": ["pump"]
       }
@@ -706,7 +754,16 @@
         }
       ],
       "tags": {
-        "anyTags": ["gives-evasion"],
+        "anyTags": [
+          "gives-evasion",
+          "gives-flying",
+          "gives-menace",
+          "gives-unblockable",
+          "gives-landwalk",
+          "gives-fear",
+          "gives-intimidate",
+          "gives-skulk"
+        ],
         "where": { "notSelf": true },
         "related": ["pump"]
       }
@@ -863,6 +920,7 @@
           "copy-planeswalker",
           "copy-nonland",
           "copy-token",
+          "copy-permanent-spell",
           "clone"
         ]
       }
@@ -955,7 +1013,19 @@
         },
         { "verbs": ["skip"], "side": ["opponents", "both"], "set": { "kind": "skip" } }
       ],
-      "tags": { "anyTags": ["tax"], "related": ["lockdown"] }
+      "tags": {
+        "anyTags": [
+          "cost-increaser",
+          "prevent-cast",
+          "silence",
+          "stasis",
+          "kismet-effect",
+          "tax-attack",
+          "tax-block",
+          "prevent-activation"
+        ],
+        "related": ["lockdown"]
+      }
     },
     {
       "label": "cost-reducer",

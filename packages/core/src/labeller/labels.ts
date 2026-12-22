@@ -702,7 +702,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, theirs: boolean): Ctx {
     partial: outer.partial,
     granted: true,
     landSource: false,
-    ...(outer.flip !== theirs ? { flip: true } : {}),
+    ...(!!outer.flip !== theirs ? { flip: true } : {}),
   };
 }
 
@@ -1126,34 +1126,31 @@ function unitKey(e: CardEffects, i: number): string {
   return `ability:${i}`;
 }
 
+/** One ability's context and records, as the card count reads it. */
+interface Member {
+  ctx: Ctx;
+  list: Info[];
+}
+
 interface Tally {
   gained: number;
   spent: number;
-  /** Where each gain, spend, or flow record is: [ability, index in its list]. */
-  found: { ability: number; at: number; kind: string; gain: boolean }[];
+  /** Where each gain, spend, or flow record is: [member, index in its list]. */
+  found: { member: number; at: number; kind: string; gain: boolean }[];
   sides: Set<LabelSide>;
 }
 
 /** Card advantage and card flow, read per unit by the count in the guideline. */
 function cardCounts(
-  e: CardEffects,
-  ctxs: Ctx[],
-  lists: Info[][],
+  units: Member[][],
   defs: { advantage?: CompiledLabel; flow?: CompiledLabel },
   rules: CompiledLabelRules,
 ): Draft[] {
-  const units = new Map<string, number[]>();
-  abilitiesOf(e).forEach((_a, i) => {
-    const k = unitKey(e, i);
-    units.set(k, [...(units.get(k) ?? []), i]);
-  });
   const out: Draft[] = [];
-  for (const members of units.values()) {
+  for (const members of units) {
     const mine: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
     const theirs: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
-    for (const ai of members) {
-      const list = lists[ai]!;
-      const ctx = ctxs[ai]!;
+    members.forEach(({ ctx, list }, mi) => {
       mine.spent += ctx.cost?.discards ?? 0;
       list.forEach((info, at) => {
         const side = sideOf(info, { aim: 'help', ctx, list, at, rules });
@@ -1162,7 +1159,7 @@ function cardCounts(
         const verb = verbOf(info.rec);
         const gain = (n: number, kind: string) => {
           t.gained += n;
-          t.found.push({ ability: ai, at, kind, gain: true });
+          t.found.push({ member: mi, at, kind, gain: true });
           t.sides.add(side);
         };
         if (verb === 'draw') gain(countValue(amountOf(info.rec)), 'draw');
@@ -1176,42 +1173,41 @@ function cardCounts(
         else if (
           verb === 'play-from-zone' &&
           o &&
-          /^card-in-(?:library|exile)$/.test(objectKind(o)) &&
-          objectWhose(o) !== 'opponent'
+          // A card exiled from a library ("until you exile a nonland card") is a "card".
+          /^card(?:-in-(?:library|exile))?$/.test(objectKind(o))
         )
           gain(objectCount(o), 'impulse');
         else if (verb === 'discard' && side !== 'opponents') {
           t.spent += countValue(amountOf(info.rec), o ? objectCount(o) : 1);
-          t.found.push({ ability: ai, at, kind: 'discard', gain: false });
+          t.found.push({ member: mi, at, kind: 'discard', gain: false });
         } else if (verb === 'tuck' && o && objectKind(o) === 'card-in-hand') {
           t.spent += objectCount(o);
-          t.found.push({ ability: ai, at, kind: 'put-back', gain: false });
+          t.found.push({ member: mi, at, kind: 'put-back', gain: false });
         } else if (
           verb === 'scry' ||
           verb === 'surveil' ||
           // Putting a searched card on top is where a tutor sends it, not flow.
           (verb === 'arrange' && !list.slice(0, at).some((x) => verbOf(x.rec) === 'search'))
         ) {
-          t.found.push({ ability: ai, at, kind: verb, gain: false });
+          t.found.push({ member: mi, at, kind: verb, gain: false });
           t.sides.add(side);
         }
       });
-    }
+    });
     const t = mine.found.some((f) => f.gain || f.kind !== 'discard') ? mine : theirs;
     if (!t.found.some((f) => f.gain || ['scry', 'surveil', 'arrange'].includes(f.kind))) continue;
     const first = t.found.find((f) => f.gain) ?? t.found.find((f) => f.kind !== 'discard')!;
-    const ctx = ctxs[first.ability]!;
+    const { ctx, list } = members[first.member]!;
     const net = t.gained - t.spent;
     const chosen = t.found.some((f) => f.gain && (f.kind === 'regrowth' || f.kind === 'search'));
     const advantage = t.gained > 0 && (net >= 2 || (net >= 1 && (ctx.repeatable || chosen)));
     const def = advantage ? defs.advantage : defs.flow;
     if (!def) continue;
-    const list = lists[first.ability]!;
-    const infos = t.found.filter((f) => f.ability === first.ability).map((f) => list[f.at]!);
+    const infos = t.found.filter((f) => f.member === first.member).map((f) => list[f.at]!);
     // The first gain leads, so its amount and object are the label's.
     infos.sort((a, b) => (a === list[first.at] ? -1 : b === list[first.at] ? 1 : 0));
     const side: LabelSide = t === theirs ? 'opponents' : t.sides.has('both') ? 'both' : 'yours';
-    const partial = members.some((m) => ctxs[m]!.partial);
+    const partial = members.some((m) => m.ctx.partial);
     out.push(
       draftOf(def, { ...ctx, partial }, infos, side, scopeOf(list[first.at]!, rules), {
         kind: first.kind,
@@ -1318,6 +1314,13 @@ export function cardLabels(
   const lists = abilitiesOf(effects).map((a) => infosOf(sentencesOf(a)));
   const drafts: Draft[] = [];
   const pathOf = new Map<Info, number[]>();
+  // A spell face's lines count their cards together; every other ability alone.
+  const byKey = new Map<string, Member[]>();
+  ctxs.forEach((ctx, i) => {
+    const k = unitKey(effects, i);
+    byKey.set(k, [...(byKey.get(k) ?? []), { ctx, list: lists[i]! }]);
+  });
+  const units = [...byKey.values()];
   const visit = (ctx: Ctx, list: Info[], depth: number) => {
     for (const def of rules.labels) {
       if (def.rules.length) drafts.push(...ruleDrafts(def, list, ctx, rules));
@@ -1334,7 +1337,9 @@ export function cardLabels(
       grantedOf(info.rec).forEach((g, gi) => {
         const inner = infosOf(sentencesOf(g));
         for (const x of inner) pathOf.set(x, [...(pathOf.get(info) ?? info.path), gi, ...x.path]);
-        visit(grantedContext(ctx, g, theirs), inner, depth + 1);
+        const gctx = grantedContext(ctx, g, theirs);
+        units.push([{ ctx: gctx, list: inner }]);
+        visit(gctx, inner, depth + 1);
       });
     }
   };
@@ -1344,9 +1349,7 @@ export function cardLabels(
   if (advantage || flow)
     drafts.push(
       ...cardCounts(
-        effects,
-        ctxs,
-        lists,
+        units,
         { ...(advantage ? { advantage } : {}), ...(flow ? { flow } : {}) },
         rules,
       ),

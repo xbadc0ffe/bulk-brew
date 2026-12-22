@@ -363,7 +363,12 @@ describe('mana', () => {
     expectLabel('Cultivate', { label: 'ramp', kind: 'land' });
     expectLabel('Explore', { label: 'ramp', kind: 'land-drop', ability: 0 });
     expectLabel('Wild Growth', { label: 'ramp', repeatable: true, trigger: /tapped for mana/ });
-    expectLabel('Cryptolith Rite', { label: 'ramp', granted: true, repeatable: true });
+    expectLabel('Cryptolith Rite', {
+      label: 'ramp',
+      granted: true,
+      repeatable: true,
+      side: 'yours',
+    });
     expectLabel('Sakura-Tribe Elder', {
       label: 'ramp',
       kind: 'land',
@@ -521,7 +526,12 @@ describe('creatures and combat', () => {
       repeatable: true,
       cost: ['mana', 'tap'],
     });
-    expectLabel("Elspeth, Sun's Champion", { label: 'evasion-grant', ability: 2, granted: true });
+    expectLabel("Elspeth, Sun's Champion", {
+      label: 'evasion-grant',
+      ability: 2,
+      granted: true,
+      side: 'yours',
+    });
   });
 });
 
