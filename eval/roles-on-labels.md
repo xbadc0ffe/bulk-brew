@@ -6,11 +6,11 @@ Written by `npm run roles:compare` from `config/roles.json` version 8 on data 20
 
 | Role             | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | ---------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal          | 3541 | 346                 | 1159      | 134         | 2318      | 906            | 43               |
+| removal          | 3539 | 344                 | 1161      | 134         | 2318      | 906            | 43               |
 | sweeper          | 723  | 137                 | 118       | 11          | 212       | 40             | 7                |
 | cardAdvantage    | 2998 | 427                 | 1984      | 679         | 1053      | 1483           | 433              |
 | cardFlow         | 1246 | 35                  | 155       | 558         | 969       | 88             | 384              |
-| cheapInteraction | 1848 | 135                 | 519       | 118         | 1649      | 446            | 99               |
+| cheapInteraction | 1849 | 134                 | 518       | 118         | 1650      | 445            | 99               |
 | ramp             | 706  | 28                  | 108       | 167         | 502       | 66             | 83               |
 
 ## Verdicts
