@@ -59,6 +59,7 @@ const LABEL_FIELDS = new Set([
   'notNeeds',
   'condition',
   'faces',
+  'keywords',
   'notKeywords',
   'sameAbility',
   'notSameAbility',
@@ -150,6 +151,7 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
   if (c.condition !== undefined && l.condition !== c.condition) return false;
   if (c.faces && !c.faces.includes(l.face ?? 0)) return false;
+  if (c.keywords && !l.keywords?.some((k) => c.keywords!.includes(k))) return false;
   if (c.notKeywords && l.keywords?.some((k) => c.notKeywords!.includes(k))) return false;
   if (c.limits) {
     const res = compile(c).limits;

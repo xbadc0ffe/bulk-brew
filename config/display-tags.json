@@ -295,24 +295,6 @@
       "id": "protection",
       "label": "Protection",
       "description": "Keeps creatures or other permanents safe.",
-      "labels": [
-        {
-          "anyLabels": ["protection"],
-          "sides": ["yours", "both"],
-          "objects": [
-            "creature",
-            "permanent",
-            "any",
-            "artifact",
-            "enchantment",
-            "planeswalker",
-            "land"
-          ]
-        },
-        {
-          "anyKeywords": ["Umbra armor"]
-        }
-      ],
       "match": [
         {
           "anyTags": ["protects-creature", "protects-all", "gives-indestructible"]
@@ -515,13 +497,35 @@
       "labels": [
         {
           "anyLabels": ["sacrifice-outlet"],
-          "sides": ["yours"]
+          "sides": ["yours"],
+          "notObjects": [
+            "land",
+            "forest",
+            "island",
+            "swamp",
+            "mountain",
+            "plains",
+            "desert",
+            "food",
+            "treasure",
+            "clue",
+            "blood token",
+            "+1/+1 counter"
+          ],
+          "notLimits": [
+            "^their-choice$",
+            "^subtype:(Food|Treasure|Clue|Blood|Powerstone|Map|Gold|Shard|Junk|Lander|Mutagen|Incubator|Forest|Island|Swamp|Mountain|Plains|Desert)$"
+          ]
         },
         {
           "want": {
             "spends": ["sacrifice"],
             "who": ["you"],
-            "strengths": ["needs", "scales", "bonus"]
+            "strengths": ["needs", "scales", "bonus"],
+            "kinds": ["creature", "permanent", "artifact", "enchantment", "planeswalker"],
+            "notLimits": [
+              "^subtype:(Food|Treasure|Clue|Blood|Powerstone|Map|Gold|Shard|Junk|Lander|Mutagen|Incubator|Forest|Island|Swamp|Mountain|Plains|Desert)$"
+            ]
           }
         },
         {
@@ -529,7 +533,11 @@
             "events": ["dies", "sacrifice"],
             "kinds": ["creature", "permanent"],
             "who": ["you", "any"],
-            "notLimits": ["^damaged-by-self$"],
+            "notLimits": [
+              "^damaged-by-self$",
+              "^(attached|equipped|attacking|blocking|face-down)$",
+              "^subtype:(Aura|Equipment|Aura\\|Equipment)$"
+            ],
             "strengths": ["needs", "scales", "bonus"]
           },
           "excludeTypeLine": ["Aura", "Equipment"]
@@ -645,12 +653,6 @@
       "id": "blink",
       "label": "Blink",
       "description": "Exiles a permanent and returns it to replay its enter effect.",
-      "labels": [
-        {
-          "anyLabels": ["blink"],
-          "sides": ["yours", "both"]
-        }
-      ],
       "match": [
         {
           "anyTags": ["flicker"]

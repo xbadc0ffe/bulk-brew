@@ -168,6 +168,8 @@ export interface LabelClause extends Omit<
   condition?: boolean;
   /** Its ability is printed on one of these faces (0 for the first). */
   faces?: number[];
+  /** It grants one of these keywords ("wither" on another creature). */
+  keywords?: string[];
   /** It grants none of these keywords; a label that grants none passes. */
   notKeywords?: string[];
   /** Another label of the same ability meets this clause's label fields. */
@@ -1041,6 +1043,7 @@ const LABEL_LIST_KEYS = [
   'durations',
   'stats',
   'notNeeds',
+  'keywords',
   'notKeywords',
 ] as const;
 

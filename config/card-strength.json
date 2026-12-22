@@ -506,6 +506,29 @@
     {
       "label": "repeatable card advantage",
       "value": 1.5,
+      "labels": [
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "repeatable": true,
+          "notCost": ["discard-self", "sacrifice-self"],
+          "notLimits": ["^named:"],
+          "excludeTypeLine": ["Saga"],
+          "notObjects": ["land"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "notCost": ["discard-self"],
+          "excludeTypeLine": ["Saga"],
+          "sameAbility": {
+            "anyLabels": ["token-maker"],
+            "sides": ["yours"],
+            "repeatable": true
+          },
+          "notObjects": ["land"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["draw-engine", "repeatable-card-advantage"]

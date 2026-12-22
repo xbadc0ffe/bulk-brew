@@ -286,6 +286,17 @@ describe('label clauses', () => {
     expect(labelClauseMatches(removal(), payable)).toBe(true);
   });
 
+  it('read the keywords a label grants', () => {
+    // Blight Sickle: "Equipped creature gets +1/+0 and has wither."
+    const sickle = withLabels(wrath!, [
+      { l: 'pump', k: 'keyword', o: ['creature'], w: ['wither'] },
+    ]);
+    const trick = withLabels(wrath!, [{ l: 'pump', o: ['creature'], s: '+2/+2' }]);
+    const grantsWither = { anyLabels: ['pump'], keywords: ['wither', 'infect'] };
+    expect(labelClauseMatches(sickle, grantsWither)).toBe(true);
+    expect(labelClauseMatches(trick, grantsWither)).toBe(false);
+  });
+
   it('count a label as conditional where its ability gives the card a keyword under a condition', () => {
     // Idol of False Gods: "As long as it has eight or more +1/+1 counters, it has
     // annihilator 2". The annihilator's edict carries no condition of its own.
@@ -389,6 +400,7 @@ describe('strength effects on the labeller reading', () => {
     'removal only for attackers or blockers',
     'artifact or enchantment removal',
     'counterspell',
+    'repeatable card advantage',
     'card draw',
     'cantrip or looting',
     'mana source',
