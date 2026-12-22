@@ -4373,7 +4373,7 @@
     {
       "verb": "tuck",
       "subject": "player",
-      "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
+      "re": "puts? {object} on (?:their|its owner's|your) choice of the top or bottom of (?:their|its owner's) library",
       "set": {
         "to": "library",
         "detail": "top-or-bottom"

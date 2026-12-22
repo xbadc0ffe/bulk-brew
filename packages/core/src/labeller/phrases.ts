@@ -965,7 +965,44 @@ export function parseMana(t: string, g: Grammar): ManaSpec | undefined {
 
 // ---------------------------------------------------------------- counters
 
-export function parseCounter(t: string, g: Grammar): { kind: string; amount: Amount } | undefined {
+/** "Your choice of": one of the keywords or counter kinds after it. */
+export const CHOICE = /^your choice of /i;
+
+/** A list of two or more items: "a, b, or c", "a or b". */
+function choiceList(t: string): string[] | undefined {
+  const items = t.split(/, or |, | or /);
+  return items.length > 1 && items.every(Boolean) ? items : undefined;
+}
+
+/** A counter kind a choice may name: +1/+1, a keyword, or one word. */
+function counterKind(k: string, g: Grammar): boolean {
+  return /^[+-]\d+\/[+-]\d+$|^[a-z]+$/i.test(k) || g.keyword.test(k);
+}
+
+/**
+ * "Your choice of a deathtouch counter or a lifelink counter", "your choice of a +1/+1, first
+ * strike, or trample counter": one counter of one of these kinds. The kinds differ, so the
+ * reading names none; the record's rider says it was a choice.
+ */
+function counterChoice(t: string, g: Grammar): string[] | undefined {
+  const m = CHOICE.exec(t);
+  if (!m) return undefined;
+  const body = t.slice(m[0].length);
+  // One article and one noun over the whole list.
+  const shared = /^an? (.+) counter$/i.exec(body);
+  const kinds =
+    shared && !/\bcounter\b/i.test(shared[1]!)
+      ? choiceList(shared[1]!)
+      : choiceList(body)?.map((x) => /^an? (.+) counter$/i.exec(x)?.[1] ?? '');
+  return kinds?.every((k) => counterKind(k, g)) ? kinds : undefined;
+}
+
+export function parseCounter(
+  t: string,
+  g: Grammar,
+): { kind?: string; amount: Amount; choice?: string[] } | undefined {
+  const choice = counterChoice(t, g);
+  if (choice) return { amount: { value: 1 }, choice };
   const m = new RegExp(
     `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
     'i',

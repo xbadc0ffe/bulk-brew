@@ -18,6 +18,7 @@ import type {
 } from './grammar.ts';
 import { matchSegments, type Capture } from './match.ts';
 import {
+  CHOICE,
   numberOf,
   parseAmount,
   parseBecome,
@@ -494,8 +495,13 @@ function readPlaceholder(
       }
       case 'stats':
         return parseStats(t);
-      case 'keywords':
-        return parseKeywords(t, g);
+      case 'keywords': {
+        // "Your choice of flying or lifelink": one of two or more keywords.
+        const choice = CHOICE.exec(t);
+        if (!choice) return parseKeywords(t, g);
+        const kws = parseKeywords(t.slice(choice[0].length), g);
+        return kws && kws.length > 1 ? kws : undefined;
+      }
       case 'mana':
         return parseMana(t, g);
       case 'counter':
@@ -1062,13 +1068,15 @@ function build(
         break;
       case 'keywords':
         base.keywords = val as string[];
+        if (CHOICE.test(text(c, cap.from, cap.to))) choice(base, cap);
         break;
       case 'mana':
         base.mana = val as ManaSpec;
         break;
       case 'counter': {
-        const cv = val as { kind: string; amount: Amount };
-        base.counter = cv.kind;
+        const cv = val as { kind?: string; amount: Amount; choice?: string[] };
+        if (cv.kind) base.counter = cv.kind;
+        if (cv.choice) choice(base, cap);
         base.amount = { ...cv.amount, ...(base.amount ?? {}) };
         break;
       }
@@ -1216,6 +1224,11 @@ function splitByRefine(d: Draft, g: Grammar): Draft[] {
     }
   }
   return [d];
+}
+
+/** "Your choice of ...": the record gives one of the keywords or counter kinds it names. */
+function choice(d: Draft, cap: { from: number; to: number }): void {
+  d.riders = [...(d.riders ?? []), { kind: 'choice', from: cap.from, to: cap.to }];
 }
 
 function applySet(d: Draft, set: Record<string, unknown> | undefined): void {

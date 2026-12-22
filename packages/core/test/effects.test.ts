@@ -520,6 +520,24 @@ const EXPECTED: Record<string, string[]> = {
     'put-counters o=self/self/yours who=you n=1 c=charge opt',
     'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt',
   ],
+  // "Your choice of" one keyword or counter kind: one record, with the rider `choice`.
+  "Alchemist's Gift": [
+    'pump o=creature/target/any stats=+1/+1 dur=end-of-turn + grant-keyword o=creature/target/any kw=deathtouch,lifelink dur=end-of-turn',
+  ],
+  'Boot Nipper': ['put-counters o=self/self/yours n=1 d=as-enters'],
+  'Orcish Medicine': [
+    'grant-keyword o=creature/target/any kw=lifelink dur=end-of-turn + protect o=creature/target/any kw=indestructible dur=end-of-turn',
+    'amass who=you n=1',
+  ],
+  'Lunar Avenger': ['grant-keyword o=self/self/yours kw=flying,first strike,haste dur=end-of-turn'],
+  'Owen Grady, Raptor Trainer': [
+    'UNREAD',
+    'put-counters o=creature/target/any who=you n=1',
+    'note:sorcery-speed',
+  ],
+  'Walking Sponge': [
+    'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
+  ],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -886,6 +904,19 @@ describe('counts', () => {
     const [witch] = records('Chittering Witch');
     expect(witch!.amount?.text).toBe('the number of opponents you have');
     expect(witch!.kept).toEqual(['amount']);
+  });
+
+  it('marks a choice of one keyword or counter kind with the rider "choice"', () => {
+    const kinds = (name: string) =>
+      records(name).map((r) => [r.verb, r.riders?.map((x) => x.kind) ?? []]);
+    expect(kinds("Alchemist's Gift")).toEqual([
+      ['pump', []],
+      ['grant-keyword', ['choice']],
+    ]);
+    expect(kinds('Boot Nipper')).toEqual([['put-counters', ['choice']]]);
+    // The counter kinds differ, so the record names none.
+    expect(records('Boot Nipper')[0]!.counter).toBeUndefined();
+    expect(kinds('Owen Grady, Raptor Trainer')[0]).toEqual(['put-counters', ['choice']]);
   });
 
   it('orders only the cards put into a library', () => {
