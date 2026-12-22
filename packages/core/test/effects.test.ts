@@ -1613,4 +1613,18 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
       counter: '+1/+1',
     });
   });
+
+  it('reads a delayed trigger for this combat and "either of" one of a group', () => {
+    // "Whenever that creature deals combat damage to a player this combat, this creature
+    // becomes prepared."
+    const prepared = recs('Stensian Sanguinist // Exsanguinate').find((r) => r.verb === 'prepare');
+    expect(prepared?.riders?.map((x) => x.kind)).toEqual(['delayed']);
+    // "Whenever either of those creatures deals combat damage to a player this combat, put a
+    // +1/+1 counter on it.": "it" is the one that dealt it, not the card drawn before.
+    const love = recs('Love on the Battlefield').find((r) => r.verb === 'put-counters');
+    expect(love?.object).toMatchObject({ kind: 'creature', select: 'referenced' });
+    // "Tap up to two target creatures. Put a stun counter on either of them."
+    const stun = recs('Wicked Slumber').filter((r) => r.verb === 'put-counters');
+    expect(stun.map((r) => r.object?.kind)).toEqual(['creature', 'creature']);
+  });
 });

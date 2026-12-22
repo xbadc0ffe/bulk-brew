@@ -457,7 +457,7 @@
         "select": "referenced"
       },
       {
-        "re": "each of (?:those|the)",
+        "re": "(?:each|either) of (?:those|the)",
         "select": "referenced"
       },
       {
@@ -473,7 +473,7 @@
         "whose": "yours"
       },
       {
-        "re": "it|them|him|her|each of them|both of them|one of them",
+        "re": "it|them|him|her|each of them|both of them|one of them|either of them",
         "kind": "object",
         "select": "referenced"
       },
@@ -1597,6 +1597,10 @@
       },
       {
         "re": "whenever {text} this turn, {rest}",
+        "rider": "delayed"
+      },
+      {
+        "re": "whenever {text} this combat, {rest}",
         "rider": "delayed"
       },
       {

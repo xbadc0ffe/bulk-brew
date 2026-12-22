@@ -253,6 +253,8 @@ export function plural(o: EffectObject): boolean {
     );
   if (/^(?:them|they|themselves|those|these|each of them|both of them|all of them)\b/i.test(o.text))
     return true;
+  // "Either of those creatures" is one of them.
+  if (/^either of\b/i.test(o.text)) return false;
   if (/\band\/or\b| and (?:a|an|target|up to|another)\b/i.test(o.text)) return true;
   if (/\beach (?:player|opponent)'s\b/i.test(o.text)) return true;
   if (o.select === 'each') return !/^the (?:top|bottom) card\b/i.test(o.text);
@@ -360,7 +362,7 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (/^(?:them|they)$/.test(t)) return { kind: 'pronoun', plural: true, loose };
   if (t === 'themselves') return { kind: 'pronoun', plural: true, reflexive: true };
   if (/^(?:each|both|all) of them$/.test(t)) return { kind: 'pronoun', plural: true };
-  if (/^one of (?:them|those|the)\b/.test(t)) return { kind: 'part', part: 'one' };
+  if (/^(?:one|either) of (?:them|those|the)\b/.test(t)) return { kind: 'part', part: 'one' };
   if (SOME_OF.test(t)) return { kind: 'part', part: 'some' };
   if (/^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t))
     return { kind: 'part', part: 'rest' };
