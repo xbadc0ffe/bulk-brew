@@ -50,7 +50,6 @@ const LABEL_FIELDS = new Set([
   'notNeeds',
   'condition',
   'faces',
-  'unaided',
   'notKeywords',
   'sameAbility',
   'notSameAbility',
@@ -215,16 +214,6 @@ function unconditional(l: ReadLabel, c: LabelClause, under: Set<number>): boolea
   return c.condition !== false || !under.has(l.ability);
 }
 
-/** Whether no want on the label's ability that needs or scales is met by other cards than this one. */
-function unaided(card: CardRecord, l: ReadLabel): boolean {
-  return !cardWantsOf(card).some(
-    (w) =>
-      w.ability === l.ability &&
-      (w.strength === 'needs' || w.strength === 'scales') &&
-      w.object?.kind !== 'self',
-  );
-}
-
 export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
   const k = compile(c);
   if (k.card && !clauseMatches(card, k.card)) return [];
@@ -240,7 +229,6 @@ export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
     (l) =>
       labelMeets(l, c) &&
       unconditional(l, c, under) &&
-      (!c.unaided || unaided(card, l)) &&
       (!c.sameAbility || beside(l, c.sameAbility)) &&
       (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
       (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),
@@ -263,7 +251,6 @@ export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
     (l) =>
       labelMeets(l, c) &&
       unconditional(l, c, under) &&
-      (!c.unaided || unaided(card, l)) &&
       (!c.sameAbility || beside(l, c.sameAbility)) &&
       (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
       (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),
