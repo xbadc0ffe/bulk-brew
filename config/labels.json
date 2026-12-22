@@ -121,7 +121,7 @@
       "escape": 0
     },
     "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"],
-    "castRepeatedly": ["buyback", "retrace", "cipher"],
+    "castRepeatedly": ["buyback", "retrace", "cipher", "paradigm"],
     "harmKeywords": ["phasing"]
   },
   "labels": [
@@ -581,7 +581,7 @@
             ],
             "whose": ["any", "opponent"],
             "notSelect": ["self"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["returnedToHand"],
           "set": {
@@ -603,7 +603,8 @@
               "land"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "bounce"
@@ -624,7 +625,8 @@
               "land"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "tuck-top"
@@ -645,7 +647,8 @@
               "land"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "tuck-top"
@@ -666,7 +669,8 @@
               "land"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "tap"
@@ -677,7 +681,8 @@
           "duration": ["next-untap", "saga"],
           "object": {
             "whose": ["any", "opponent"],
-            "notSelect": ["self", "each"]
+            "notSelect": ["self", "each"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "freeze"
@@ -690,7 +695,8 @@
           "duration": ["none", "next-untap", "saga"],
           "object": {
             "whose": ["any", "opponent"],
-            "notSelect": ["self", "each", "attached"]
+            "notSelect": ["self", "each", "attached"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "freeze"
@@ -703,7 +709,8 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "attack"
@@ -716,7 +723,8 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "block"
@@ -724,12 +732,13 @@
         },
         {
           "verbs": ["restrict"],
-          "detail": ["attack-block"],
+          "detail": ["attack-block", "detain"],
           "duration": ["end-of-turn", "combat", "next-turn", "saga"],
           "object": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "attack-block"
@@ -750,7 +759,8 @@
               "land"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "notWho": [
             "target-opponent",
@@ -771,7 +781,7 @@
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
             "notSelect": ["self"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["keepsToughness"],
           "set": {
@@ -794,7 +804,7 @@
             ],
             "whose": ["any", "opponent"],
             "notSelect": ["each", "self"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "set": {
             "kind": "exile"
@@ -808,7 +818,7 @@
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
             "notSelect": ["self"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["smallPower"],
           "set": {
@@ -906,6 +916,21 @@
             "kind": "attack-block"
           },
           "note": "\"Enchanted permanent is a colorless land ... and loses all other card types\" (Imprisoned in the Moon): no longer a creature, it can't attack or block."
+        },
+        {
+          "verbs": ["become-type"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["dropsCreature"],
+          "set": {
+            "kind": "attack-block"
+          },
+          "note": "\"Enchanted permanent is a colorless Clue artifact\" (In Too Deep): a new card type replaces the old ones unless it says \"in addition to its other types\", so it is no creature."
         },
         {
           "verbs": ["restrict"],
@@ -1620,6 +1645,16 @@
       "rules": [
         {
           "verbs": ["put-counters"],
+          "detail": ["support"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "support",
+            "scope": "several"
+          },
+          "note": "\"Support 2\": a +1/+1 counter on each of up to two other target creatures."
+        },
+        {
+          "verbs": ["put-counters"],
           "counter": ["+1/+1"],
           "side": ["yours", "both"]
         },
@@ -1635,6 +1670,15 @@
           "set": {
             "kind": "amass"
           }
+        },
+        {
+          "verbs": ["create-token"],
+          "detail": ["incubate"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "incubate"
+          },
+          "note": "\"Incubate 3\": an Incubator token with three +1/+1 counters, a 3/3 once it transforms."
         },
         {
           "verbs": ["explore"],
@@ -1958,6 +2002,22 @@
             "kind": "partial"
           },
           "note": "\"Can't be blocked by creatures with power 2 or greater\"."
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["block"],
+          "object": {
+            "select": ["each"]
+          },
+          "other": {
+            "whose": ["yours"]
+          },
+          "sideFrom": "other",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "partial"
+          },
+          "note": "\"Creatures with power less than this creature's power can't block it\" (Kraken of the Straits): the label is on what can't be blocked. One creature that can't block is an answer to it (tempo, lockdown)."
         },
         {
           "verbs": ["restrict"],
@@ -2296,6 +2356,17 @@
         {
           "verbs": ["copy"],
           "object": {
+            "select": ["self"]
+          },
+          "test": ["onOwnCast"],
+          "set": {
+            "kind": "spell"
+          },
+          "note": "Casualty's \"When you cast ~, ... copy this spell\": the card is a spell as it is cast."
+        },
+        {
+          "verbs": ["copy"],
+          "object": {
             "notKinds": ["spell", "ability"]
           },
           "set": {
@@ -2388,7 +2459,8 @@
         {
           "verbs": ["tax"],
           "object": {
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "tax"
@@ -2428,17 +2500,23 @@
           "object": {
             "kinds": ["creature", "permanent", "artifact", "land", "planeswalker", "enchantment"],
             "whose": ["any", "opponent"],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "restrict"
-          }
+          },
+          "notOther": {
+            "whose": ["yours"]
+          },
+          "note": "\"Creatures with power less than this creature's power can't block it\" is evasion for your own, not a lock (evasion-grant)."
         },
         {
           "verbs": ["freeze"],
           "object": {
             "whose": ["any", "opponent"],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "freeze"
@@ -2448,7 +2526,8 @@
           "verbs": ["enters-tapped"],
           "object": {
             "whose": ["any", "opponent"],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^same-name$", "^shares-"]
           },
           "set": {
             "kind": "enters-tapped"
@@ -2559,9 +2638,19 @@
           "verbs": ["exile", "tuck"],
           "object": {
             "kinds": ["card-in-graveyard"],
-            "whose": ["any", "opponent"],
+            "whose": ["opponent"],
             "notSelect": ["self"]
           }
+        },
+        {
+          "verbs": ["exile", "tuck"],
+          "object": {
+            "kinds": ["card-in-graveyard"],
+            "whose": ["any"],
+            "notSelect": ["self"]
+          },
+          "test": ["notYourGraveyard"],
+          "note": "Necropotence's \"exile that card from your graveyard\" is your own."
         }
       ],
       "tags": {

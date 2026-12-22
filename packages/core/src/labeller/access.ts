@@ -88,6 +88,8 @@ export const statsOf = (r: EffectRecord): string | undefined => r.stats;
 /** The keywords a record gives, also those of what it makes a permanent become ("a 4/4 creature with flying"). */
 export const keywordsOf = (r: EffectRecord): string[] =>
   r.becomes?.keywords?.length ? [...(r.keywords ?? []), ...r.becomes.keywords] : (r.keywords ?? []);
+/** The card types a type change gives ("is a colorless Clue artifact": artifact). */
+export const becomesTypesOf = (r: EffectRecord): string[] => r.becomes?.types ?? [];
 export const counterOf = (r: EffectRecord): string | undefined => r.counter;
 export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
 export const toOf = (r: EffectRecord): string | undefined => r.to;

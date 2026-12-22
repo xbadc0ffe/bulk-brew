@@ -2398,6 +2398,7 @@
       "subject": "player",
       "re": "incubates? {amount}",
       "set": {
+        "detail": "incubate",
         "token": {
           "count": {
             "value": 1
@@ -2444,7 +2445,7 @@
     {
       "verb": "exile",
       "subject": "player",
-      "re": "exiles {object}"
+      "re": "exiles? {object}"
     },
     {
       "verb": "damage",
@@ -3306,7 +3307,8 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "becomes? {types} in addition to its other types"
+      "re": "becomes? {types} in addition to its other types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -4000,8 +4002,10 @@
       "subject": "player",
       "re": "detains? {object}",
       "set": {
-        "detail": "detain"
-      }
+        "detail": "detain",
+        "duration": "next-turn"
+      },
+      "note": "Until your next turn, it can't attack or block and its activated abilities can't be activated."
     },
     {
       "verb": "gain-control",
@@ -4219,12 +4223,14 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) {types} in addition to (?:its|their) other (?:creature |card |land )?types"
+      "re": "(?:is|are) {types} in addition to (?:its|their) other (?:creature |card |land )?types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) {types} in addition to (?:its|their) other colors and types"
+      "re": "(?:is|are) {types} in addition to (?:its|their) other colors and types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -4234,7 +4240,8 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) every basic land type in addition to (?:its|their) other types"
+      "re": "(?:is|are) every basic land type in addition to (?:its|their) other types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -4348,7 +4355,7 @@
     },
     {
       "verb": "freeze",
-      "re": "{object} (?:don't|doesn't) untap during (?!.* if ){text}",
+      "re": "{object} (?:don't|doesn't) untap during (?!.* (?:if|unless) ){text}",
       "set": {
         "detail": "untap"
       }
@@ -5000,12 +5007,14 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "becomes? {types} that's still a land"
+      "re": "becomes? {types} that's still a land",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) {types} that's still a land"
+      "re": "(?:is|are) {types} that's still a land",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "exile",
@@ -5380,7 +5389,8 @@
     },
     {
       "verb": "become-type",
-      "re": "{object}'s {types} in addition to (?:its|their) other (?:creature |card )?types"
+      "re": "{object}'s {types} in addition to (?:its|their) other (?:creature |card )?types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -5394,7 +5404,8 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) the chosen (?:creature )?type in addition to (?:its|their) other types"
+      "re": "(?:is|are) the chosen (?:creature )?type in addition to (?:its|their) other types",
+      "set": { "detail": "add-types" }
     },
     {
       "verb": "become-type",
@@ -5416,6 +5427,7 @@
       "verb": "become-type",
       "subject": "object",
       "re": "(?:is|are) {types} with base power and toughness {stats} in addition to (?:its|their) other types",
+      "set": { "detail": "add-types" },
       "also": [{ "verb": "set-stats" }]
     },
     {
@@ -5899,6 +5911,42 @@
       "param": "cost",
       "text": "{param}: Attach ~ to target creature you control. Activate only as a sorcery.",
       "source": "+2 Mace"
+    },
+    {
+      "keyword": "reconfigure",
+      "param": "cost",
+      "text": "{param}: Attach ~ to target creature you control. Activate only as a sorcery.",
+      "source": "Acquisition Octopus"
+    },
+    {
+      "keyword": "fortify",
+      "param": "cost",
+      "text": "{param}: Attach ~ to target land you control. Activate only as a sorcery.",
+      "source": "Darksteel Garrison"
+    },
+    {
+      "keyword": "casualty",
+      "param": "number",
+      "text": "When you cast ~, you may sacrifice a creature with power {param} or greater. If you do, copy this spell.",
+      "source": "A Little Chat"
+    },
+    {
+      "keyword": "afflict",
+      "param": "number",
+      "text": "Whenever ~ becomes blocked, defending player loses {param} life.",
+      "source": "Ammit Eternal"
+    },
+    {
+      "keyword": "extort",
+      "param": "none",
+      "text": "Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.",
+      "source": "Crypt Ghast"
+    },
+    {
+      "keyword": "paradigm",
+      "param": "none",
+      "none": "Casts a copy of this card itself again each turn (the vocabulary's castRepeatedly); what it does is in its own lines.",
+      "source": "Decorum Dissertation"
     },
     {
       "keyword": "cycling",
