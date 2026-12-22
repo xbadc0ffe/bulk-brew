@@ -525,6 +525,25 @@ const EXPECTED: Record<string, string[]> = {
     'put-counters o=self/self/yours who=you n=1 c=charge opt',
     'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt',
   ],
+  // Compared with a count of what is no object, a sum, or a stat of a card the cost or an earlier
+  // clause named.
+  'Drown in the Loch': ['counter o=spell/target/any', 'destroy o=creature/target/any'],
+  'Sundering Archaic': [
+    'exile o=permanent/target/opponent',
+    'tuck o=card-in-graveyard/target/any to=library-bottom',
+  ],
+  Neoform: [
+    'search o=card-in-library/chosen/yours who=you + put-onto-battlefield o=card-in-library/referenced/yours who=you to=battlefield + put-counters o=creature/referenced/yours n=1 c=+1/+1 + shuffle who=you',
+  ],
+  'Rumbling Ruin': ['UNREAD', 'restrict o=creature/each/opponent dur=end-of-turn d=block'],
+  'Zar Ojanen, Scion of Efrava': ['put-counters o=creature/each/yours who=you n=1 c=+1/+1'],
+  'Grishnákh, Brash Instigator': [
+    'amass who=you n=2',
+    'gain-control o=creature/target/opponent who=you dur=end-of-turn',
+    'untap o=creature/referenced/opponent',
+    'grant-keyword o=creature/referenced/opponent kw=haste dur=end-of-turn',
+  ],
+  Pyromancy: ['damage o=any/target/any src=self/self n=text'],
   // "Your choice of" one keyword or counter kind: one record, with the rider `choice`.
   "Alchemist's Gift": [
     'pump o=creature/target/any stats=+1/+1 dur=end-of-turn + grant-keyword o=creature/target/any kw=deathtouch,lifelink dur=end-of-turn',
@@ -1173,6 +1192,61 @@ describe('counts', () => {
     expect(
       parseObject('target creature with power less than or equal to the moon', GRAMMAR),
     ).toBeUndefined();
+  });
+
+  it('keeps as words an amount that counts no object, or adds a number to one', () => {
+    const amount = (t: string) => parseObject(t, GRAMMAR)?.compare?.[0]?.amount;
+    // Drown in the Loch: a count of cards in a graveyard named by its controller.
+    expect(
+      amount(
+        "target spell with mana value less than or equal to the number of cards in its controller's graveyard",
+      )?.each,
+    ).toMatchObject({ kind: 'card-in-graveyard' });
+    // Sundering Archaic, Zar Ojanen: what is counted is no object, so the words stay.
+    expect(
+      amount(
+        'target nonland permanent an opponent controls with mana value less than or equal to the number of colors of mana spent to cast this creature',
+      ),
+    ).toEqual({
+      text: 'the number of colors of mana spent to cast this creature',
+    });
+    expect(
+      amount(
+        'each creature you control with toughness less than the number of basic land types among lands you control',
+      ),
+    ).toEqual({ text: 'the number of basic land types among lands you control' });
+    // Neoform: a number plus a stat is a sum no amount adds up.
+    expect(
+      amount(
+        "a creature card with mana value equal to 1 plus the sacrificed creature's mana value",
+      ),
+    ).toEqual({ text: "1 plus the sacrificed creature's mana value" });
+    // Rumbling Ruin: "that number" and "X" as the vocabulary and the number reader know them.
+    expect(
+      amount('creatures your opponents control with power less than or equal to that number'),
+    ).toEqual({ text: 'that number' });
+    expect(amount('target creature with mana value less than X')).toEqual({ value: 'X' });
+    // A count must still be words a clause can hold.
+    expect(
+      parseObject(
+        'target creature with power less than the number of cards, then draw a card',
+        GRAMMAR,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('reads the stat of a card the cost or an earlier clause named by what was done to it', () => {
+    // Pyromancy's cost discards the card; Grishnákh's Army is the one amass made.
+    const [pyro] = records('Pyromancy');
+    expect(pyro!.amount).toMatchObject({
+      stat: 'mana value',
+      of: { text: 'the discarded card', ref: { rule: 'cost' } },
+    });
+    const army = records('Grishnákh, Brash Instigator').find((r) => r.verb === 'gain-control');
+    expect(army!.object?.compare?.[0]?.amount).toMatchObject({
+      stat: 'power',
+      of: { limits: ['amassed', 'subtype:Army'] },
+    });
   });
 });
 

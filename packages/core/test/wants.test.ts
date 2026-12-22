@@ -292,9 +292,12 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // An instant that pumps attackers works on either side's attack: no want.
   'Army of Allah': [],
-  // Counts in an object's limits or in a sentence the effect layer left unread; its own cost
-  // (or another ability) puts the counters. Yisan's search sentence is unread by the effect layer.
-  'Yisan, the Wanderer Bard': ['effect counters scales you ~ each self(0)'],
+  // Counts in an object's limits; its own cost (or another ability) puts the counters. Yisan's
+  // search wants creature cards to find.
+  'Yisan, the Wanderer Bard': [
+    'effect counters scales you ~ each self(0)',
+    'effect library needs you card-in-library(creature)',
+  ],
   'Ratchet Bomb': [
     'cost control needs you ~ spends:sacrifice self',
     'effect counters scales you ~ each self(0)',

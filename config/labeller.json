@@ -272,6 +272,18 @@
         "limit": "sacrificed"
       },
       {
+        "re": "discarded",
+        "limit": "discarded"
+      },
+      {
+        "re": "exploited",
+        "limit": "exploited"
+      },
+      {
+        "re": "amassed",
+        "limit": "amassed"
+      },
+      {
         "re": "revealed",
         "limit": "revealed"
       },
@@ -850,7 +862,7 @@
         "whose": "yours"
       },
       {
-        "re": "(?:in|from) (?:a|their|that player's|target player's|its owner's|their owner's|each player's) graveyard",
+        "re": "(?:in|from) (?:a|their|that player's|target player's|its owner's|their owner's|its controller's|each player's) graveyard",
         "zone": "graveyard"
       },
       {
@@ -1434,7 +1446,10 @@
       "that damage",
       "your life total",
       "your devotion to {color}",
-      "the result"
+      "the result",
+      "that result",
+      "that number",
+      "the chosen number"
     ],
     "mana": [
       "{n} mana of any (?:one )?color",

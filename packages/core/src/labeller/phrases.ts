@@ -5,6 +5,7 @@
 // subtypes). Pure: no DOM, Node, or network.
 
 import type { CompiledWord, DeterminerEntry, Grammar, Select, Whose } from './grammar.ts';
+import { freeText } from './kept.ts';
 import { splitTop } from './text.ts';
 
 // ---------------------------------------------------------------- the model
@@ -208,7 +209,7 @@ const STATS = 'power|toughness|mana value|loyalty';
 /** The object a possessive names: "its" is "it", "their" is "them", "that creature's" is "that creature". */
 export function possessor(t: string, g: Grammar): EffectObject | undefined {
   const w = t.toLowerCase();
-  if (w === 'its' || w === 'his or her') return parseObject('it', g);
+  if (w === 'its' || w === 'his or her' || w === 'his' || w === 'her') return parseObject('it', g);
   if (w === 'their') return parseObject('them', g);
   const m = /^(.+?)(?:'s|s')$/.exec(t);
   return m ? parseObject(m[1]!, g) : undefined;
@@ -484,10 +485,25 @@ function qualifiers(t: string, pos: number, g: Grammar): Qualified | undefined {
   return out;
 }
 
-/** An amount a stat is compared with: a count, a stat of an object, or words the vocabulary holds. */
+/**
+ * An amount a stat is compared with: a number or X, a count, a stat of an object, or words the
+ * vocabulary holds. Kept as text: a count of what is no object ("the number of colors of mana
+ * spent to cast this spell", "the amount of life you gained this turn"), the greatest stat among
+ * a group, and a sum ("1 plus the sacrificed creature's mana value"), which no amount adds up.
+ */
 function amountOf(t: string, g: Grammar): Amount | undefined {
-  return parseStat(t, g) ?? parseCountOf(t, g) ?? (g.amounts.test(t) ? { text: t } : undefined);
+  const n = numberOf(t, g);
+  if (n !== undefined) return { value: n };
+  const sum = /^(\w+) plus (.+)$/i.exec(t);
+  if (sum && numberOf(sum[1]!, g) !== undefined && amountOf(sum[2]!, g)) return { text: t };
+  return (
+    parseStat(t, g) ??
+    parseCountOf(t, g) ??
+    (g.amounts.test(t) || (COUNTED.test(t) && freeText(t, g)) ? { text: t } : undefined)
+  );
 }
+
+const COUNTED = new RegExp(`^the (?:(?:number|amount) of|greatest (?:${STATS}) among) `, 'i');
 
 /**
  * "With mana value less than or equal to the number of lands you control from your hand": a
