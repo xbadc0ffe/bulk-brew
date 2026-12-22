@@ -865,6 +865,20 @@ function ownStep(
         step.objects.push({ rule: 'condition', named: o, now: o, weak: true });
       continue;
     }
+    // "If that mana is spent on a creature spell, it gains haste": the spell cast with it.
+    const spent = /^(?:any of )?(?:this|that) mana is spent (?:to cast|on) (.+)$/.exec(text);
+    if (spent) {
+      for (const o of objectsIn(spent[1]!, g, 'yours'))
+        if (o.kind === 'spell' && o.select !== 'referenced')
+          step.objects.push({
+            rule: 'condition',
+            named: { ...o, whose: 'yours' },
+            now: { ...o, whose: 'yours' },
+            weak: true,
+            cast: true,
+          });
+      continue;
+    }
     // "If damage would be dealt to a player", "If a creature would deal damage to an opponent".
     const to = /\bto (a player|an opponent|target player|each opponent|enchanted player)\b/.exec(
       text,
@@ -1768,7 +1782,9 @@ function walk(sentences: SentenceEffects[], ctx: Ctx, ability: number): void {
         prev.start === r.start &&
         prev.end === r.end &&
         prev.object &&
-        r.object
+        r.object &&
+        // Not one object with several counter kinds ("a +1/+1 counter and a reach counter on target creature").
+        prev.object.text !== r.object.text
       )
         list.push({ r, step });
       else list = [{ r, step }];

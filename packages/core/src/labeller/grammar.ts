@@ -713,7 +713,8 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
         // "Up to two target creatures each get +1/+1": "each" after a plural subject.
         // "~'s power ...": a possessive joins the subject with no space.
         const gap = /^(?:\(\?:'s|')/.test(first.src) && !may ? '' : ' (?:also )?(?:each )?';
-        const s = `${gap}${may ? 'may ' : ''}(?:${first.src})`;
+        // "Any number of target players may each search ...".
+        const s = `${gap}${may ? 'may (?:each )?' : ''}(?:${first.src})`;
         variants.push({
           segs: [{ ph: 'subject' }, literalSegment(s), ...segs.slice(1)],
           subject: true,

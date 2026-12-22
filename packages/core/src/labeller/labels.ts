@@ -720,7 +720,7 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
         // {C} is paid only with colorless mana, which basic lands do not make.
         if (b === 'C') add('colorless');
       }
-    } else if (/^[+−-]?\s?(?:\d+|x)$/i.test(t)) add('loyalty');
+    } else if (/^\[?[+−-]?\s?(?:\d+|x)\]?$/i.test(t)) add('loyalty');
     else if (/^sacrifice /i.test(t)) {
       const what = lower.slice('sacrifice '.length);
       if (isSelf(what)) add('sacrifice-self');
@@ -1378,7 +1378,11 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   const cond = conditionOf(g);
   const notes = sentencesOf(g).flatMap(noteKinds);
   const speed: LabelSpeed | undefined =
-    shape === 'activated' ? (notes.includes('sorcery-speed') ? 'sorcery' : 'instant') : undefined;
+    shape === 'activated'
+      ? notes.includes('sorcery-speed') || (cost?.cost.parts ?? []).includes('loyalty')
+        ? 'sorcery'
+        : 'instant'
+      : undefined;
   const conditions = [
     outer.condition,
     ...(from.conditions ?? []),

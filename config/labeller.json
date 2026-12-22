@@ -324,6 +324,11 @@
         "select": "each"
       },
       {
+        "re": "a number of",
+        "select": "chosen",
+        "note": "\"Reveals a number of cards from their hand equal to ...\": how many is the template's amount."
+      },
+      {
         "re": "(?:one|two|three|four), (?:one|two|three|four|five), or {n} target",
         "select": "target",
         "upTo": true
@@ -2316,7 +2321,7 @@
     {
       "verb": "draw",
       "subject": "player",
-      "re": "draws? cards equal to {quantity}"
+      "re": "draws? (?:a number of )?cards equal to {quantity}"
     },
     {
       "verb": "draw",
@@ -2345,7 +2350,7 @@
     {
       "verb": "discard",
       "subject": "player",
-      "re": "discards? cards equal to {quantity}"
+      "re": "discards? (?:a number of )?cards equal to {quantity}"
     },
     {
       "verb": "mill",
@@ -2355,7 +2360,7 @@
     {
       "verb": "mill",
       "subject": "player",
-      "re": "mills? cards equal to {quantity}"
+      "re": "mills? (?:a number of )?cards equal to {quantity}"
     },
     {
       "verb": "mill",
@@ -2503,6 +2508,11 @@
       "verb": "reveal",
       "subject": "player",
       "re": "reveals? {object}"
+    },
+    {
+      "verb": "reveal",
+      "subject": "player",
+      "re": "reveals? {object} equal to {quantity}"
     },
     {
       "verb": "reveal",
@@ -8954,7 +8964,7 @@
         "note": "A die."
       },
       {
-        "re": "[+−-]?(?:\\d+|X)",
+        "re": "\\[?[+−-]?(?:\\d+|X)\\]?",
         "none": true,
         "note": "Loyalty."
       },

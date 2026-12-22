@@ -328,3 +328,53 @@ describe('the lands and Hidden enchantments a fresh card check named', () => {
     expect(flash.duration?.kind).toBe('end-of-turn');
   });
 });
+
+describe('counts, players, and costs in other words', () => {
+  it('reads "a number of cards ... equal to" as that many', () => {
+    // "Target player reveals a number of cards from their hand equal to the number of Swamps you
+    // control. You choose one of them. That player discards that card."
+    const [reveal, choose] = records("Mire's Toll");
+    expect(reveal?.verb).toBe('reveal');
+    expect(reveal?.object?.kind).toBe('card-in-hand');
+    expect(reveal?.object?.select).toBe('chosen');
+    expect(reveal?.amount?.each?.limits).toEqual(['subtype:Swamp']);
+    expect(choose?.object?.kind).toBe('card-in-hand');
+    // "Target player discards a number of cards equal to the sacrificed creature's power."
+    const [discard] = records('Tormented Thoughts').filter((r) => r.verb === 'discard');
+    expect(discard?.amount?.text).toBe("the sacrificed creature's power");
+  });
+
+  it('reads "may each" after a subject', () => {
+    // "Any number of target players may each search their library for a basic land card ...".
+    expect(unread('Turtle Tracks')).toEqual([]);
+    const search = records('Turtle Tracks').find((r) => r.verb === 'search')!;
+    expect(search.who).toBe('target-player');
+    expect(search.optional).toBe(true);
+  });
+
+  it('reads a loyalty ability given in quotes, its cost in brackets', () => {
+    // 'Planeswalkers you control have "[+1]: Add {R}."'
+    const [grant] = records('Way of the Pyromancer').filter((r) => r.verb === 'grant-ability');
+    expect(grant?.granted?.[0]?.shape).toBe('activated');
+    const ramp = labels('Way of the Pyromancer').find((l) => l.label === 'ramp');
+    expect(ramp?.cost?.parts).toEqual(['loyalty']);
+    expect(ramp?.speed).toBe('sorcery');
+    expect(wants('Way of the Pyromancer').every((w) => w.unread === undefined)).toBe(true);
+  });
+});
+
+describe('references the reference step now finds', () => {
+  it('reads "it" after "if that mana is spent on a creature spell" as that spell', () => {
+    const grant = records('Generator Servant').find((r) => r.verb === 'grant-keyword')!;
+    expect(grant.object?.select).toBe('referenced');
+    expect(grant.object?.kind).toBe('spell');
+    expect(grant.object?.types).toEqual(['creature']);
+  });
+
+  it('reads "it" after a list of counters on one creature as that creature', () => {
+    // "Put a +1/+1 counter, a reach counter, and a deathtouch counter on target creature. Untap it."
+    const untap = records('Gift of the Viper').find((r) => r.verb === 'untap')!;
+    expect(untap.object?.kind).toBe('creature');
+    expect(untap.object?.ref?.rule).not.toBe('unresolved');
+  });
+});
