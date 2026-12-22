@@ -553,6 +553,13 @@ describe('creatures and combat', () => {
       granted: true,
       side: 'yours',
     });
+    // A permanent made a creature with flying gets evasion too.
+    expectLabel('Wind Zendikon', { label: 'evasion-grant', kind: 'keyword', side: 'yours' });
+    expectLabel('Halcyon Glaze', {
+      label: 'evasion-grant',
+      keywords: ['flying'],
+      duration: 'end-of-turn',
+    });
   });
 });
 

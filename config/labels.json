@@ -1934,6 +1934,18 @@
           }
         },
         {
+          "verbs": ["become-type"],
+          "keywordSet": "evasion",
+          "side": ["yours", "both"],
+          "object": {
+            "notLimits": ["^made-here$"]
+          },
+          "set": {
+            "kind": "keyword"
+          },
+          "note": "\"Enchanted land is a 2/2 blue Elemental creature with flying\" (Wind Zendikon), \"becomes a 4/4 Illusion creature with flying\" (Halcyon Glaze)."
+        },
+        {
           "verbs": ["restrict"],
           "detail": ["be-blocked"],
           "other": {},

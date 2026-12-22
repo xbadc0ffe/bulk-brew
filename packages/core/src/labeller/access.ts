@@ -82,7 +82,9 @@ export const whoOf = (r: EffectRecord): string | undefined => r.who;
 export const amountOf = (r: EffectRecord): Amount | undefined => r.amount;
 export const durationOf = (r: EffectRecord): string | undefined => r.duration?.kind;
 export const statsOf = (r: EffectRecord): string | undefined => r.stats;
-export const keywordsOf = (r: EffectRecord): string[] => r.keywords ?? [];
+/** The keywords a record gives, also those of what it makes a permanent become ("a 4/4 creature with flying"). */
+export const keywordsOf = (r: EffectRecord): string[] =>
+  r.becomes?.keywords?.length ? [...(r.keywords ?? []), ...r.becomes.keywords] : (r.keywords ?? []);
 export const counterOf = (r: EffectRecord): string | undefined => r.counter;
 export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
 export const toOf = (r: EffectRecord): string | undefined => r.to;
