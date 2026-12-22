@@ -10,6 +10,7 @@
       "lose-life",
       "add-mana",
       "create-token",
+      "manifest",
       "search",
       "extra-turn",
       "extra-combat",
@@ -1279,6 +1280,18 @@
           }
         },
         {
+          "verbs": ["put-onto-battlefield"],
+          "object": {
+            "kinds": ["card-in-library", "card-in-hand"]
+          },
+          "test": ["nonlandSource", "notTheirTurn", "mayBeLand"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "land"
+          },
+          "note": "\"Any number of land and/or legendary permanent cards\" (Kamahl's Druidic Vow), \"a creature or land card from your hand\": a land among what it may put. A plain \"permanent card\" names no land."
+        },
+        {
           "verbs": ["extra-land-drop"],
           "test": ["nonlandSource", "notTheirTurn"],
           "side": ["yours", "both"],
@@ -1631,6 +1644,13 @@
           "set": {
             "kindOf": "tokenKind"
           }
+        },
+        {
+          "verbs": ["manifest"],
+          "set": {
+            "kindOf": "faceDown"
+          },
+          "note": "Manifest and cloak put a card onto the battlefield face down as a 2/2 creature: a body, as a token is (Write into Being, Cryptic Coat)."
         }
       ],
       "tags": {
@@ -1966,10 +1986,22 @@
             "select": ["self"]
           },
           "side": ["yours", "both"],
+          "test": ["notTurnedToCounters"],
           "set": {
             "kind": "prevent"
           },
           "note": "Prevented or reduced, also in a replacement (\"If a source would deal damage to a creature you control, prevent 1 of that damage\"); not the card's own damage."
+        },
+        {
+          "verbs": ["redirect"],
+          "noObject": true,
+          "test": ["damageToAnyCreature", "yourChoice"],
+          "set": {
+            "kind": "prevent",
+            "side": "yours",
+            "scope": "all"
+          },
+          "note": "\"If damage would be dealt to any creature, you may have that damage dealt to you instead\" (Blood of the Martyr): you choose each time, so only your creatures are kept safe."
         },
         {
           "verbs": ["redirect"],
@@ -1993,7 +2025,7 @@
             "side": "both",
             "scope": "all"
           },
-          "note": "\"If damage would be dealt to any creature, you may have that damage dealt to you instead\" (Blood of the Martyr)."
+          "note": "\"If damage would be dealt to any creature, that damage is dealt to you instead\": every creature is kept safe."
         },
         {
           "verbs": ["prevent-damage"],
@@ -2325,7 +2357,7 @@
     },
     {
       "label": "sacrifice-outlet",
-      "definition": "Lets you sacrifice permanents other than the card itself, of your choosing: as a cost of an ability or spell, or as part of its effect. A card that sacrifices only itself, or \"sacrifice it at the next end step\" for what the same ability made or brought back, is no outlet.",
+      "definition": "Lets you sacrifice permanents other than the card itself, of your choosing: as a cost of an ability or spell, or as part of its effect. A card that sacrifices only itself, \"sacrifice it at the next end step\" for what the same ability made or brought back, or a trigger's plain \"sacrifice a creature\", which comes whether you want it or not, is no outlet.",
       "aim": "help",
       "rules": [
         {
@@ -2336,7 +2368,7 @@
           },
           "side": ["yours"],
           "notReferenced": true,
-          "test": ["notGivenToOpponent"]
+          "test": ["notGivenToOpponent", "chosenSacrifice"]
         }
       ],
       "reader": "costSacrifice",
@@ -2816,15 +2848,18 @@
           "object": {
             "kinds": ["card-in-graveyard"],
             "whose": ["opponent"],
-            "notSelect": ["self"]
-          }
+            "notSelect": ["self"],
+            "notLimits": ["^holder$"]
+          },
+          "note": "Not a quoted ability's \"exile it instead\" on the card it is on (Realmbreaker's land): that card is on the battlefield, not in a graveyard."
         },
         {
           "verbs": ["exile", "tuck"],
           "object": {
             "kinds": ["card-in-graveyard"],
             "whose": ["any"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^holder$"]
           },
           "test": ["notYourGraveyard"],
           "note": "Necropotence's \"exile that card from your graveyard\" is your own."
@@ -2883,6 +2918,38 @@
             "kind": "upkeep",
             "side": "yours"
           }
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "notDetail": ["blight", "as-enters"],
+          "object": {
+            "whose": ["yours"]
+          },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "yourUpkeep"],
+          "noGain": true,
+          "set": {
+            "kind": "upkeep",
+            "side": "yours"
+          },
+          "note": "\"At the beginning of your upkeep, put a -1/-1 counter on this creature\" (Magmaroth)"
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "notDetail": ["blight", "as-enters"],
+          "object": {
+            "whose": ["yours"]
+          },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": {
+            "kind": "minus-counters",
+            "side": "yours"
+          },
+          "note": "\"Whenever an opponent casts a spell, put a -1/-1 counter on this creature\" (Ammit Eternal)"
         },
         {
           "verbs": ["has-keyword"],

@@ -1197,14 +1197,17 @@ function build(
   }
   // A card in a zone the template names ("search your library for a card",
   // "discard a card"), or in "their library" when a player acts, is in the
-  // zone of the player who acts.
+  // zone of the player who acts. "You look at the top card of their library":
+  // "their" is never yours, so the reference step finds the player.
   const named = !/(?:'s|s') (?:library|hand|graveyard)/.test(text(c, from, to));
   const actors = (o: EffectObject) =>
     o.whose === 'any' &&
     o.kind.startsWith('card-in-') &&
     (t.set?.zone
       ? named
-      : t.subject === 'player' && /\btheir (?:library|hand|graveyard)\b/i.test(o.text));
+      : t.subject === 'player' &&
+        base.who !== 'you' &&
+        /\btheir (?:library|hand|graveyard)\b/i.test(o.text));
   if (objects?.some(actors)) {
     const whose: Whose | undefined =
       base.who === 'you' ? 'yours' : /opponent/.test(base.who ?? '') ? 'opponent' : undefined;
