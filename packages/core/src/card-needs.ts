@@ -8,8 +8,9 @@
 import type { BulkBrewConfig } from './config.ts';
 import { cardStructure, splitAbility, type AbilityShape } from './labeller/structure.ts';
 import { escapeRe, keywordParts, sentences, splitTop } from './labeller/text.ts';
-import { cardMatches, creatureTypes, isCreature, typalTag } from './matchers.ts';
+import { creatureTypes, isCreature, typalTag } from './matchers.ts';
 import { cardHasRole, cardRoleIds, roleLimitsMv } from './roles.ts';
+import { cardHasEffect } from './strength.ts';
 import {
   matchCard,
   ruleMatches,
@@ -2362,7 +2363,7 @@ function creditGiven(
   }
   if (credit.startsWith('strength:')) {
     const e = config.cardStrength.effects.find((x) => x.label === credit.slice(9));
-    return !!e && cardMatches(card, e.match);
+    return !!e && cardHasEffect(card, e);
   }
   const role = config.roles.roles.find((r) => r.id === credit);
   return !!role && cardHasRole(card, role);
@@ -2465,7 +2466,7 @@ export function cardCredits(
     if (m && m.as !== 'excluded' && m.weight > 0) out.push(themeCredit(style.id, m.as));
   }
   for (const e of config.cardStrength.effects)
-    if (cardMatches(card, e.match)) out.push(strengthCredit(e.label));
+    if (cardHasEffect(card, e)) out.push(strengthCredit(e.label));
   return out;
 }
 

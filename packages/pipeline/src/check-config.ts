@@ -78,8 +78,8 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
 }
 
 /**
- * Label ids and kinds in the roles' label clauses, and the display tags' when
- * given, that labels.json does not have. A kind is checked only for a label
+ * Label ids and kinds in the roles' and strength effects' label clauses, and
+ * the display tags' when given, that labels.json does not have. A kind is checked only for a label
  * whose rules all set it by name.
  */
 export function roleLabelProblems(
@@ -109,6 +109,10 @@ export function roleLabelProblems(
   };
   const owners = [
     ...config.roles.roles.map((r) => ({ where: `roles.${r.id}`, labels: r.labels })),
+    ...config.cardStrength.effects.map((e, i) => ({
+      where: `card-strength.effects[${i}]`,
+      labels: e.labels,
+    })),
     ...(displayTags?.tags ?? []).map((t) => ({ where: `display-tags.${t.id}`, labels: t.labels })),
   ];
   for (const o of owners)
@@ -117,6 +121,7 @@ export function roleLabelProblems(
       check(w, c);
       if (c.sameAbility) check(`${w}.sameAbility`, c.sameAbility);
       if (c.notSameAbility) check(`${w}.notSameAbility`, c.notSameAbility);
+      if (c.notSameCard) check(`${w}.notSameCard`, c.notSameCard);
     });
   return [...new Set(problems)];
 }

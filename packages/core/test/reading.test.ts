@@ -472,15 +472,19 @@ describe('packs with and without the reading', () => {
     });
   });
 
-  it('builds the same decks from either when no role reads labels, so the fields alone change nothing', () => {
+  it('builds the same decks from either when no role or strength effect reads labels, so the fields alone change nothing', () => {
     const withFields = new CardIndex(labelled());
     const without = new CardIndex(plain());
-    // Roles are the one consumer of the reading (roles.test.ts); on tags they leave the decks as they were.
+    // Roles and strength effects are the consumers of the reading (roles.test.ts); on tags they leave the decks as they were.
     const onTags = {
       ...CONFIG_BUNDLE,
       roles: {
         ...CONFIG_BUNDLE.roles,
         roles: CONFIG_BUNDLE.roles.roles.map(({ labels: _, ...r }) => r),
+      },
+      cardStrength: {
+        ...CONFIG_BUNDLE.cardStrength,
+        effects: CONFIG_BUNDLE.cardStrength.effects.map(({ labels: _, ...e }) => e),
       },
     };
     for (const size of [60, 40, 20] as const) {
