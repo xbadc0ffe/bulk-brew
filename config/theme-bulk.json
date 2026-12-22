@@ -1,5 +1,5 @@
 {
-  "version": "13nq4hp",
+  "version": "1sdh5g5",
   "dataVersion": "2026-12-21",
   "rulesVersion": "12",
   "styles": {
@@ -2345,102 +2345,102 @@
       },
       "auras": {
         "W": {
-          "setupUnits": 0.062182,
-          "setupWeight": 0.077429,
-          "repeatable": 0.012556,
-          "payoffUnits": 0.078027,
-          "payoffWeight": 0.08281
+          "setupUnits": 0.060389,
+          "setupWeight": 0.075037,
+          "repeatable": 0.016741,
+          "payoffUnits": 0.076981,
+          "payoffWeight": 0.081465
         },
         "U": {
-          "setupUnits": 0.033778,
-          "setupWeight": 0.040595,
-          "repeatable": 0.004338,
-          "payoffUnits": 0.09467,
-          "payoffWeight": 0.096529
+          "setupUnits": 0.031608,
+          "setupWeight": 0.037341,
+          "repeatable": 0.007127,
+          "payoffUnits": 0.105826,
+          "payoffWeight": 0.107685
         },
         "B": {
-          "setupUnits": 0.030377,
-          "setupWeight": 0.039338,
-          "repeatable": 0.00729,
+          "setupUnits": 0.029465,
+          "setupWeight": 0.037211,
+          "repeatable": 0.008809,
           "payoffUnits": 0.067436,
-          "payoffWeight": 0.068651
+          "payoffWeight": 0.068348
         },
         "R": {
-          "setupUnits": 0.043966,
-          "setupWeight": 0.058217,
-          "repeatable": 0.012432,
-          "payoffUnits": 0.022286,
-          "payoffWeight": 0.025925
+          "setupUnits": 0.040934,
+          "setupWeight": 0.054275,
+          "repeatable": 0.014251,
+          "payoffUnits": 0.02168,
+          "payoffWeight": 0.024712
         },
         "G": {
-          "setupUnits": 0.039546,
-          "setupWeight": 0.048743,
-          "repeatable": 0.005825,
-          "payoffUnits": 0.00981,
-          "payoffWeight": 0.012262
+          "setupUnits": 0.035561,
+          "setupWeight": 0.043378,
+          "repeatable": 0.00981,
+          "payoffUnits": 0.01073,
+          "payoffWeight": 0.013182
         },
         "M": {
           "setupUnits": 0.024502,
-          "setupWeight": 0.031394,
+          "setupWeight": 0.031138,
           "repeatable": 0.006636,
-          "payoffUnits": 0.078356,
-          "payoffWeight": 0.08193
+          "payoffUnits": 0.080398,
+          "payoffWeight": 0.08295
         },
         "C": {
-          "setupUnits": 0.128588,
-          "setupWeight": 0.256602,
-          "repeatable": 0.128014,
-          "payoffUnits": 0.020953,
-          "payoffWeight": 0.020953
+          "setupUnits": 0.122847,
+          "setupWeight": 0.245121,
+          "repeatable": 0.122273,
+          "payoffUnits": 0.022675,
+          "payoffWeight": 0.022675
         }
       },
       "bigCreatures": {
         "W": {
-          "setupUnits": 0.004484,
-          "setupWeight": 0.004484,
-          "repeatable": 0.002691,
+          "setupUnits": 0.005007,
+          "setupWeight": 0.005007,
+          "repeatable": 0.00299,
           "payoffUnits": 0.021525,
           "payoffWeight": 0.021525
         },
         "U": {
-          "setupUnits": 0.010846,
-          "setupWeight": 0.010846,
-          "repeatable": 0.009297,
+          "setupUnits": 0.009374,
+          "setupWeight": 0.009374,
+          "repeatable": 0.008057,
           "payoffUnits": 0.033623,
           "payoffWeight": 0.033623
         },
         "B": {
-          "setupUnits": 0.006987,
-          "setupWeight": 0.006987,
-          "repeatable": 0.003038,
+          "setupUnits": 0.007214,
+          "setupWeight": 0.007214,
+          "repeatable": 0.003341,
           "payoffUnits": 0.04192,
           "payoffWeight": 0.04192
         },
         "R": {
-          "setupUnits": 0.019027,
-          "setupWeight": 0.019027,
-          "repeatable": 0.011219,
+          "setupUnits": 0.016222,
+          "setupWeight": 0.016222,
+          "repeatable": 0.009703,
           "payoffUnits": 0.060643,
           "payoffWeight": 0.060643
         },
         "G": {
-          "setupUnits": 0.096796,
-          "setupWeight": 0.096796,
-          "repeatable": 0.091355,
+          "setupUnits": 0.083001,
+          "setupWeight": 0.083001,
+          "repeatable": 0.077866,
           "payoffUnits": 0.087523,
           "payoffWeight": 0.087523
         },
         "M": {
-          "setupUnits": 0.036115,
-          "setupWeight": 0.036115,
-          "repeatable": 0.03267,
+          "setupUnits": 0.023864,
+          "setupWeight": 0.023864,
+          "repeatable": 0.020929,
           "payoffUnits": 0.059342,
           "payoffWeight": 0.059342
         },
         "C": {
-          "setupUnits": 0.149828,
-          "setupWeight": 0.149828,
-          "repeatable": 0.135476,
+          "setupUnits": 0.148536,
+          "setupWeight": 0.148536,
+          "repeatable": 0.134328,
           "payoffUnits": 0.051521,
           "payoffWeight": 0.051521
         }
@@ -2753,53 +2753,53 @@
       },
       "graveyard": {
         "W": {
-          "setupUnits": 0.019283,
-          "setupWeight": 0.020179,
-          "repeatable": 0.008072,
+          "setupUnits": 0.018386,
+          "setupWeight": 0.018685,
+          "repeatable": 0.006876,
           "payoffUnits": 0.03139,
           "payoffWeight": 0.03139
         },
         "U": {
-          "setupUnits": 0.092966,
-          "setupWeight": 0.127983,
-          "repeatable": 0.004029,
-          "payoffUnits": 0.031143,
-          "payoffWeight": 0.031143
+          "setupUnits": 0.090641,
+          "setupWeight": 0.117911,
+          "repeatable": 0.044004,
+          "payoffUnits": 0.030834,
+          "payoffWeight": 0.030834
         },
         "B": {
-          "setupUnits": 0.073967,
-          "setupWeight": 0.079435,
-          "repeatable": 0.040097,
-          "payoffUnits": 0.093712,
-          "payoffWeight": 0.093712
+          "setupUnits": 0.067132,
+          "setupWeight": 0.070778,
+          "repeatable": 0.024909,
+          "payoffUnits": 0.09432,
+          "payoffWeight": 0.09432
         },
         "R": {
-          "setupUnits": 0.050182,
-          "setupWeight": 0.065494,
-          "repeatable": 0.014857,
-          "payoffUnits": 0.02926,
-          "payoffWeight": 0.02926
+          "setupUnits": 0.042602,
+          "setupWeight": 0.05185,
+          "repeatable": 0.018799,
+          "payoffUnits": 0.029715,
+          "payoffWeight": 0.029715
         },
         "G": {
-          "setupUnits": 0.032802,
-          "setupWeight": 0.036481,
-          "repeatable": 0.007051,
-          "payoffUnits": 0.043072,
-          "payoffWeight": 0.043072
+          "setupUnits": 0.033875,
+          "setupWeight": 0.035714,
+          "repeatable": 0.007664,
+          "payoffUnits": 0.041845,
+          "payoffWeight": 0.041845
         },
         "M": {
-          "setupUnits": 0.071975,
-          "setupWeight": 0.092394,
-          "repeatable": 0.016335,
-          "payoffUnits": 0.061511,
-          "payoffWeight": 0.061511
+          "setupUnits": 0.063042,
+          "setupWeight": 0.07657,
+          "repeatable": 0.028076,
+          "payoffUnits": 0.059214,
+          "payoffWeight": 0.059214
         },
         "C": {
-          "setupUnits": 0.040758,
-          "setupWeight": 0.056831,
-          "repeatable": 0.012055,
-          "payoffUnits": 0.014638,
-          "payoffWeight": 0.014638
+          "setupUnits": 0.036739,
+          "setupWeight": 0.047646,
+          "repeatable": 0.025258,
+          "payoffUnits": 0.013777,
+          "payoffWeight": 0.013777
         }
       },
       "groupHug": {

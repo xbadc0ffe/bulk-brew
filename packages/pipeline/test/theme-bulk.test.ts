@@ -146,9 +146,11 @@ describe('the bulk baseline', () => {
     const withReading = computeThemeBulk(read, CONFIG);
     expect(withReading.styles).toEqual(bulk.styles);
     expect(withReading.read?.reading).toBe('f1.gg.ll.ww');
-    // The looters' tags are no labels: over the reading they loot nothing.
-    expect(bulk.styles.graveyard!.U.setupWeight).toBeGreaterThan(0);
-    expect(withReading.read!.styles.graveyard!.U.setupWeight).toBe(0);
+    // Tokens setup reads labels, and the token maker has none: over the reading it makes nothing.
+    expect(bulk.styles.tokens!.W.setupWeight).toBeGreaterThan(0);
+    expect(withReading.read!.styles.tokens!.W.setupWeight).toBe(0);
+    // Graveyard setup stays on its tag rules, so the looters loot in both.
+    expect(withReading.read!.styles.graveyard).toEqual(bulk.styles.graveyard);
     expect(withReading.version).not.toBe(bulk.version);
   });
 
