@@ -74,7 +74,21 @@
         "haste",
         "infect",
         "wither",
-        "reach"
+        "reach",
+        "exalted",
+        "bushido.*",
+        "flanking",
+        "rampage.*",
+        "frenzy.*",
+        "provoke",
+        "battle cry",
+        "melee",
+        "afflict.*",
+        "poisonous.*",
+        "toxic.*",
+        "annihilator.*",
+        "myriad",
+        "banding"
       ],
       "protection": [
         "hexproof.*",
@@ -82,7 +96,8 @@
         "indestructible",
         "protection from .+",
         "ward.*",
-        "shield"
+        "shield",
+        "absorb.*"
       ],
       "lifelink": ["lifelink"]
     },
@@ -1061,7 +1076,7 @@
     },
     {
       "label": "pump",
-      "definition": "Your creatures get bigger (+N/+N) or gain a combat keyword (first strike, double strike, deathtouch, trample, vigilance, haste, reach, infect, wither). Duration says temporary (end of turn) or lasting; scope says one or the team.",
+      "definition": "Your creatures get bigger (+N/+N) or gain a combat keyword (first strike, double strike, deathtouch, trample, vigilance, haste, reach, infect, wither, or one that works in combat: exalted, bushido, flanking, rampage, frenzy, provoke, battle cry, melee, afflict, poisonous, toxic, annihilator, myriad, banding). Duration says temporary (end of turn) or lasting; scope says one or the team.",
       "aim": "help",
       "rules": [
         {
