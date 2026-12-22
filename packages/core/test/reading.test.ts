@@ -170,6 +170,7 @@ describe('the table form', () => {
         limits: [],
         condition: false,
         partial: false,
+        choice: false,
       },
     ]);
     // "Whenever you cast or copy an instant or sorcery spell, draw a card."
@@ -363,6 +364,7 @@ describe('the table form', () => {
         cost: ['tap', 'other'],
         condition: false,
         partial: false,
+        choice: false,
       },
     ]);
   });

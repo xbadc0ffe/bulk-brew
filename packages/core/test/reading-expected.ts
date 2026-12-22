@@ -15,6 +15,7 @@ export function expectedLabel(l: CardLabel): ReadLabel {
     limits: l.limits,
     condition: Boolean(l.condition),
     partial: l.partial === true,
+    choice: Boolean(l.choice),
   };
   if (l.speed) out.speed = l.speed;
   if (l.kind) out.kind = l.kind;

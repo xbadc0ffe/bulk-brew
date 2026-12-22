@@ -78,6 +78,8 @@ export const LABEL_FLAGS = {
   varies: 'v',
   condition: 'c',
   partial: 'p',
+  /** The caster's choice of an optional cost ("if it was kicked"); never also `condition`. */
+  choice: 'k',
 } as const;
 
 /** The letters of `PackWant.f`, written in this order. A letter left out means the default. */
@@ -142,6 +144,8 @@ export interface ReadLabel {
   condition: boolean;
   /** The same ability holds a sentence the labeller could not read. */
   partial: boolean;
+  /** It works only if the caster pays an optional cost: kicker, bargain, a gift (`CardLabel.choice`). */
+  choice: boolean;
   /** A pump's stats ("+2/+2"). */
   stats?: string;
   /** How long it lasts ("end-of-turn", "while"). */
@@ -242,6 +246,7 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (varies(amount)) f += F.varies;
   if (l.condition) f += F.condition;
   if (l.partial) f += F.partial;
+  if (l.choice) f += F.choice;
   const out: PackLabel = { l: l.label };
   if (l.kind) out.k = l.kind;
   if (l.object?.length) out.o = [...l.object];
@@ -469,6 +474,7 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
     limits: p.m ? [...p.m] : [],
     condition: f.includes(F.condition),
     partial: f.includes(F.partial),
+    choice: f.includes(F.choice),
   };
   if (f.includes(F.instant)) out.speed = 'instant';
   else if (f.includes(F.sorcery)) out.speed = 'sorcery';

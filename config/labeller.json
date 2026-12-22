@@ -1,5 +1,5 @@
 {
-  "version": "5",
+  "version": "6",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -5631,6 +5631,12 @@
       "param": "none",
       "text": "Whenever a creature you control attacks alone, that creature gets +1/+1 until end of turn.",
       "source": "Akrasan Squire"
+    },
+    {
+      "keyword": "annihilator",
+      "param": "number",
+      "text": "Whenever ~ attacks, defending player sacrifices {param} permanents of their choice.",
+      "source": "Ulamog's Crusher"
     },
     {
       "keyword": "flanking",

@@ -15,6 +15,7 @@ import {
   amountOf,
   amountValue,
   chaptersOf,
+  conditionEvents,
   conditionOf,
   conditionTexts,
   costOf,
@@ -49,6 +50,7 @@ import {
   objectWhose,
   otherOf,
   parentOf,
+  recordText,
   recordsIn,
   resolvedObject,
   riderTexts,
@@ -65,6 +67,7 @@ import {
   VARIABLE_COUNT,
   verbOf,
   whoOf,
+  whoRefObject,
   type Amount,
   type EffectObject,
   type PartText,
@@ -245,6 +248,11 @@ export interface CardLabel {
   limits: string[];
   /** The ability's or the record's conditions as printed. */
   condition?: string;
+  /**
+   * A condition that asks only whether the caster paid one of the card's own optional costs
+   * ("if it was kicked", "if the gift was promised"), as printed: a choice, not a condition.
+   */
+  choice?: string;
   amount?: Amount;
   /** A label's own sub-kind from its rule ("destroy", "burn", "bounce", "land"). */
   kind?: string;
@@ -753,6 +761,10 @@ interface Ctx {
   receiver?: EffectObject;
   /** For a keyword's ability: the keyword. */
   keyword?: string;
+  /** It works only on an opponent's turn ("Activate only during an opponent's upkeep"). */
+  theirTurn?: boolean;
+  /** A quoted ability of a token the card makes that triggers on the token dying or leaving. */
+  tokenDeath?: boolean;
 }
 
 /** One record with where it sits and its objects resolved. */
@@ -765,6 +777,10 @@ interface Info {
   /** A side or scope the card says elsewhere ("each player chooses ... a doom counter"). */
   side?: LabelSide;
   scope?: LabelScope;
+  /** A duration the card says elsewhere: `saga`, until the Saga it is on is sacrificed. */
+  duration?: string;
+  /** The object a "controller" or "owner" belongs to, resolved ("enchanted creature's controller"). */
+  owner?: EffectObject;
 }
 
 function faceTypeLine(card: LabelCard, face: number): string {
@@ -837,6 +853,9 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     else if (shape === 'triggered' && !spellFace && /^~ enters\b/.test(trigger?.normalized ?? ''))
       // A permanent's own enters trigger happens when it can be cast.
       speed = card.keywords.includes('Flash') ? 'instant' : 'sorcery';
+    const theirTurn = [...sentencesOf(head), ...(p ? sentencesOf(a) : [])].some((s) =>
+      THEIR_TURN.test(sentenceText(s)),
+    );
     return {
       ability: i,
       face: faceOf(a),
@@ -851,9 +870,14 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       granted: false,
       // A transforming card's land back face is a land the card became, not one it was played as.
       landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
+      ...(theirTurn ? { theirTurn } : {}),
     };
   });
 }
+
+/** Words that keep an ability to an opponent's turn: "Activate only during an opponent's upkeep". */
+const THEIR_TURN =
+  /\b(?:only during an opponent's|during each other player's|during each opponent's)\b/i;
 
 interface GrantedFrom {
   /** It is given to an opponent or their object. */
@@ -879,13 +903,18 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   const conditions = [outer.condition, cond ? `if ${cond.text}` : undefined].filter(
     (x): x is string => !!x,
   );
+  // "Create a Spawn token. It has 'Sacrifice this token: Add {C}.'": given to a token the same
+  // ability made, as if the token were made with it.
+  const made =
+    from.verb === 'create-token' ||
+    (receiver !== undefined && objectLimits(receiver).includes('made-here'));
   const grantedRepeatable = () => {
     // Given until end of turn by a one-shot, it works that turn only.
     if (!outer.repeatable && from.duration === 'end-of-turn') return false;
     if (spendsSelf(sentencesOf(g), '') || (cost?.cost.parts ?? []).some((p) => SELF_SPENT.has(p)))
       return false;
     // Each token a repeatable ability makes brings its own copy.
-    if (outer.repeatable && from.verb === 'create-token') return true;
+    if (outer.repeatable && made) return true;
     return repeatableOf(shape, cost, grantedTriggerWord(g), trigger);
   };
   return {
@@ -902,11 +931,17 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     granted: true,
     landSource: false,
     ...(outer.both || from.both ? { both: true } : !!outer.flip !== theirs ? { flip: true } : {}),
-    ...(from.verb === 'create-token' ? { madeToken: true } : {}),
-    ...(outer.repeatable && from.verb === 'create-token' ? { madeAgain: true } : {}),
+    ...(made ? { madeToken: true } : {}),
+    ...(outer.repeatable && made ? { madeAgain: true } : {}),
     ...(receiver ? { receiver } : {}),
+    ...(made && TOKEN_DEATH.test(trigger?.normalized ?? '') ? { tokenDeath: true } : {}),
+    ...(THEIR_TURN.test(sentencesOf(g).map(sentenceText).join(' ')) ? { theirTurn: true } : {}),
   };
 }
+
+/** A token's own trigger on dying or leaving: "When this token dies, it deals 1 damage to any target." */
+const TOKEN_DEATH =
+  /^(?:~|this (?:creature|token|artifact|permanent)) (?:dies|leaves the battlefield|is put into (?:a|your) graveyard)\b/;
 
 /** A keyword's ability: one of the card's own, read from the grammar's keyword table. */
 function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
@@ -946,11 +981,12 @@ function tokenObject(rec: EffectRecord): EffectObject | undefined {
   const t = tokenOf(rec);
   if (!t) return undefined;
   const who = whoOf(rec);
-  // "Investigate twice": the record's amount times the tokens each time.
+  // "Investigate twice": the record's amount times the tokens each time. In "create two Blood
+  // tokens" the amount is the count itself.
   const times = amountValue(amountOf(rec));
   const each = amountValue(t.count);
   const count =
-    typeof times === 'number' && typeof each === 'number' && times > 1
+    typeof times === 'number' && typeof each === 'number' && times > 1 && times !== each
       ? { value: times * each }
       : t.count;
   return {
@@ -971,6 +1007,8 @@ interface AttachedView {
   /** From the enchant line ("Enchant artifact or enchantment"): the types "enchanted permanent" may be. */
   types?: string[];
   limits?: string[];
+  /** The card takes control of it: what it then does to it helps its new controller. */
+  stolen?: true;
 }
 
 /** Counters the card puts on one object at a time, by kind: what "each permanent with a doom counter" is. */
@@ -1053,7 +1091,7 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
     // The effect layer writes both "this creature" and the card's own name as "~"; only
     // the name still means the card that gives the ability.
     const named = names.some((n) => sentenceText(s).includes(n));
-    const resolve = (raw: EffectObject) => {
+    const resolve = (raw: EffectObject, rec?: EffectRecord) => {
       if (receiver && isSelf(raw) && !named)
         // Marked, so rules can still tell "this creature" from another object.
         return { ...receiver, limits: [...objectLimits(receiver), 'holder'], text: raw.text };
@@ -1071,6 +1109,14 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         !/^(?:the other|another)\b/i.test(o.text)
       )
         o = withView(o, attached);
+      // "As long as enchanted permanent is a creature, it has base power and toughness 1/1."
+      else if (
+        attached &&
+        ref === 'condition' &&
+        rec &&
+        conditionTexts(rec).some((t) => ATTACHED_WORDS.test(t))
+      )
+        o = withView(o, attached);
       else if (ownTrigger && ref === 'trigger' && objectWhose(o) === 'any')
         o = { ...o, whose: 'yours' };
       return resolvedObject(o, earlier);
@@ -1080,7 +1126,7 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       const src = sourceOf(rec);
       const oth = otherOf(rec);
       const info: Info = { rec, path: [...prefix, si, ri] };
-      if (o) info.object = resolve(o);
+      if (o) info.object = resolve(o, rec);
       // "Tap target permanent. If it's an artifact, destroy it": the destroy acts on an artifact.
       const narrow = conditionTexts(rec)
         .map((c) =>
@@ -1090,7 +1136,18 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       if (narrow && o && info.object && objectSelect(o) === 'referenced')
         info.object = withView(info.object, { types: [narrow.toLowerCase()] });
       if (src) info.source = resolve(src);
+      // "The next time target creature would deal damage this turn, prevent that damage."
+      const by = conditionEvents(rec).find((e) => e.event === 'damage')?.by;
+      if (!src && by && verbOf(rec) === 'prevent-damage') info.source = resolve(by);
       if (oth) info.other = resolve(oth);
+      // "Choose target creature you control and target creature you don't control. Then those
+      // creatures fight each other": the two creatures chosen.
+      if (o && !oth && verbOf(rec) === 'fight' && objectSelect(o) === 'referenced') {
+        const pair = fightPair(out);
+        if (pair) [info.object, info.other] = pair;
+      }
+      const owner = whoRefObject(rec);
+      if (owner && objectSelect(owner) !== 'referenced') info.owner = resolve(owner);
       if (o && info.object) {
         const limits = objectLimits(info.object);
         // "Exile each permanent with the most votes": the one the vote chose.
@@ -1146,14 +1203,36 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
                     )
                 : undefined;
           // "Gets +2/+2 as long as it's a Vampire. Otherwise, it gets -2/-2": one or the other.
+          // "Gets +2/+0 ... deals 2 damage to that creature": more power does not keep it
+          // alive, so a harm right after is meant; one at the next end step is the price.
+          const powerOnly =
+            !!from &&
+            verbOf(from.rec) === 'pump' &&
+            /^\+(?:\d+|X|\*)\/\+?0$/.test(statsOf(from.rec) ?? '') &&
+            !hasRider(rec, 'delayed');
           if (
             from &&
             helps(from.rec, rules) &&
+            !powerOnly &&
             !conditionTexts(from.rec).length &&
             !hasRider(rec, 'otherwise')
           )
             info.object = { ...info.object, whose: 'yours' };
         }
+        // "You may cast that card ... it gains haste": a card you cast is yours.
+        if (
+          objectSelect(o) === 'referenced' &&
+          objectWhose(info.object) !== 'yours' &&
+          castByYou(out, objectRef(o)?.at, prefix.length)
+        )
+          info.object = { ...info.object, whose: 'yours' };
+        // A creature an Aura takes is yours: what the Aura then does to it helps you.
+        if (
+          attached?.stolen &&
+          objectSelect(info.object) === 'attached' &&
+          verbOf(rec) !== 'gain-control'
+        )
+          info.object = { ...info.object, whose: 'yours' };
       }
       out.push(info);
       for (const x of [info.object, info.other, tokenObject(rec)])
@@ -1162,6 +1241,48 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
   });
   return out;
 }
+
+/** The two creatures "those creatures fight each other" names: the last two targeted or chosen. */
+function fightPair(before: Info[]): [EffectObject, EffectObject] | undefined {
+  const picked = before
+    .filter((x) => {
+      const raw = objectOf(x.rec);
+      return (
+        raw &&
+        x.object &&
+        ['target', 'chosen'].includes(objectSelect(raw)) &&
+        objectTypes(x.object).includes('creature')
+      );
+    })
+    .map((x) => x.object!);
+  if (picked.length >= 2) return [picked[picked.length - 2]!, picked[picked.length - 1]!];
+  // "Choose two target creatures": one object, two of them.
+  const only = picked[0];
+  if (only && objectCount(only) >= 2) {
+    const { count: _c, upTo: _u, ...one } = only;
+    return [one, one];
+  }
+  return undefined;
+}
+
+/** The record `at` points to (or the last before) is a card you cast ("You may cast that card"). */
+function castByYou(
+  before: Info[],
+  at: { sentence: number; effect: number; ability?: number } | undefined,
+  n: number,
+): boolean {
+  const from =
+    at && at.ability === undefined
+      ? before.find((x) => x.path[n] === at.sentence && x.path[n + 1] === at.effect)
+      : undefined;
+  if (!from) return false;
+  if (CAST_VERBS.has(verbOf(from.rec))) return (whoOf(from.rec) ?? 'you') === 'you';
+  // "it gains haste" points at the cast, or at a record that points at it.
+  const up = objectOf(from.rec);
+  return !!up && objectSelect(up) === 'referenced' && castByYou(before, objectRef(up)?.at, n);
+}
+
+const CAST_VERBS = new Set(['cast-free']);
 
 // ---------------------------------------------------------------- side and scope
 
@@ -1186,9 +1307,11 @@ function objectSide(o: EffectObject, aim: LabelAim): LabelSide {
 }
 
 /** Who a trigger names, for "that player" with nothing before it ("each player's draw step"). */
-function triggerSide(trigger: PartText | undefined): LabelSide | undefined {
+function triggerSide(trigger: PartText | undefined, thatPlayer = false): LabelSide | undefined {
   const t = trigger?.normalized ?? '';
   if (/\bopponents?\b/i.test(t)) return 'opponents';
+  // "That player" after combat damage to a player is the player attacked: an opponent.
+  if (thatPlayer && /\bdeals combat damage to a player\b/i.test(t)) return 'opponents';
   if (/\b(?:each|a) player\b/i.test(t)) return 'both';
   if (/\byour?\b/i.test(t)) return 'yours';
   return undefined;
@@ -1211,10 +1334,17 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     for (let i = env.at - 1; i >= 0; i--) {
       const w = whoOf(env.list[i]!.rec);
       if (w && w !== 'you' && !REFERENCED_WHO.has(w)) return playerSide(w, { ...env, at: i });
+      // "Enchanted permanent's controller sacrifices ..., then that player loses 1 life."
+      const named = env.list[i]!.owner;
+      if (w && REFERENCED_WHO.has(w) && named && !isPlayerObject(named))
+        return objectSide(named, env.aim);
     }
-    return triggerSide(env.ctx.trigger) ?? aimSide(env.aim);
+    return triggerSide(env.ctx.trigger, true) ?? aimSide(env.aim);
   }
   if (who === 'controller' || who === 'owner') {
+    // "Enchanted creature's controller", "target creature's owner": the object the text names.
+    const named = env.list[env.at]?.owner;
+    if (named && !isPlayerObject(named)) return objectSide(named, env.aim);
     // The controller of the object the ability acted on last, as that record aimed it.
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
@@ -1249,6 +1379,9 @@ function sideOf(info: Info, env: SideEnv): LabelSide {
       return playerSide(who, env);
     return objectSide(o, env.aim);
   }
+  // "Enchanted artifact's controller", once the card says whose that artifact is.
+  if (o && isPlayerObject(o) && objectSelect(o) === 'attached' && objectWhose(o) !== 'any')
+    return objectSide(o, env.aim);
   if (o && isPlayerObject(o)) return playerSide(objectWho(o) ?? whoOf(info.rec), env);
   const who = whoOf(info.rec);
   if (who) return playerSide(who, env);
@@ -1321,7 +1454,7 @@ function matchRule(r: CompiledRule, info: Info, ctx: Ctx, test: TestEnv): boolea
   if (!has(r.to, toOf(rec)) || !hasNot(r.notTo, toOf(rec))) return false;
   if (!has(r.detail, detailOf(rec)) || !hasNot(r.notDetail, detailOf(rec))) return false;
   if (!has(r.counter, counterOf(rec))) return false;
-  if (r.duration && !r.duration.includes(durationOf(rec) ?? 'none')) return false;
+  if (r.duration && !r.duration.includes(info.duration ?? durationOf(rec) ?? 'none')) return false;
   if (r.keywordRe && !keywordsOf(rec).some((k) => r.keywordRe!.test(k))) return false;
   if (r.counterRe && !r.counterRe.test(counterOf(rec) ?? '')) return false;
   if (r.noObject && objectOf(rec)) return false;
@@ -1356,9 +1489,18 @@ function returnOf(list: Info[], at: number): number | undefined {
       (objectSelect(o) === 'referenced' || /^(?:it|them|that card|those cards)$/i.test(o.text)) &&
       !objectKind(o).startsWith('card-in-graveyard')
     )
-      return i;
+      // "If the gift wasn't promised, return that creature", "If you don't, return that card":
+      // a return on a branch the exile is not on may not come, so the exile stands.
+      return onBranch(x.rec, list[at]!.rec) ? undefined : i;
   }
   return undefined;
+}
+
+/** `rec` has a condition or a branch rider that `than` does not have. */
+function onBranch(rec: EffectRecord, than: EffectRecord): boolean {
+  const conds = new Set(conditionTexts(than));
+  if (conditionTexts(rec).some((c) => !conds.has(c))) return true;
+  return BRANCH_RIDERS.some((k) => hasRider(rec, k) && !hasRider(than, k));
 }
 
 /** A stat change that lowers toughness ("-2/-2", "+1/-1"). */
@@ -1405,6 +1547,11 @@ function inCombat(info: Info, ctx: Ctx): boolean {
 /** A token the record makes that you sacrifice for mana: by name, or by its own quoted ability. */
 function makesManaToken(rec: EffectRecord, rules: CompiledLabelRules): boolean {
   if ((tokenOf(rec)?.subtypes ?? []).some((s) => rules.manaTokens.has(s))) return true;
+  return sacrificesForMana(rec);
+}
+
+/** A quoted ability the record gives that sacrifices its holder to add mana. */
+function sacrificesForMana(rec: EffectRecord): boolean {
   return grantedOf(rec).some(
     (g) =>
       (readCost(costOf(g))?.cost.parts ?? []).includes('sacrifice-self') &&
@@ -1414,7 +1561,7 @@ function makesManaToken(rec: EffectRecord, rules: CompiledLabelRules): boolean {
 
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
   /** The exiled object does not come back in the same ability (that is a blink). */
-  notReturned: (_i, _c, env) => returnOf(env.list, env.at) === undefined,
+  notReturned: (i, _c, env) => returnOf(env.list, env.at) === undefined && i.duration !== 'saga',
   lowersToughness: (i) => lowersToughness(statsOf(i.rec)),
   /** Not the land card's own printed ability: every land makes mana. */
   nonlandSource: (_i, ctx) => !ctx.landSource,
@@ -1435,7 +1582,18 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   notReplacement: (i) =>
     detailOf(i.rec) !== 'replacement' &&
     !(hasRider(i.rec, 'instead') && conditionTexts(i.rec).some((t) => /\bwould\b/i.test(t))),
-  manaToken: (i, _c, env) => makesManaToken(i.rec, env.rules),
+  manaToken: (i, _c, env) =>
+    makesManaToken(i.rec, env.rules) ||
+    // "Create a Spawn token. It has 'Sacrifice this token: Add {C}.'"
+    env.list
+      .slice(env.at + 1)
+      .some(
+        (x) =>
+          verbOf(x.rec) === 'grant-ability' &&
+          !!x.object &&
+          objectLimits(x.object).includes('made-here') &&
+          sacrificesForMana(x.rec),
+      ),
   /** A search for something more than a land card. */
   notOnlyLand: (i) => {
     const t = i.object?.types;
@@ -1455,7 +1613,56 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
       env.list.slice(0, env.at).some((x) => verbOf(x.rec) === 'gain-control')
     );
   },
+  /** "+3/-3" on a creature that may be theirs: it loses at least as much toughness as it gains power. */
+  harmfulStats: (i) => harmfulStats(i),
+  notHarmfulStats: (i) => !harmfulStats(i),
+  /** A base toughness of 0 ("base power and toughness 0/0"). */
+  zeroToughness: (i) => /^(?:\d+|X|\*)\/0$/.test(statsOf(i.rec) ?? ''),
+  /** A base power of 0 or 1 that leaves the creature alive ("1/1", "0/1"). */
+  smallPower: (i) => {
+    const m = /^(\d+)\/(\d+)$/.exec(statsOf(i.rec) ?? '');
+    return !!m && Number(m[1]) <= 1 && Number(m[2]) > 0;
+  },
+  /** A quoted ability given to an opponent or their permanent: its "you" is that opponent. */
+  givenToOpponent: (_i, ctx) => !!ctx.flip,
+  notGivenToOpponent: (_i, ctx) => !ctx.flip,
+  /**
+   * Not a sacrifice the player may decline ("Each player may sacrifice a creature", "target
+   * opponent may sacrifice a permanent. If they don't, ..."): that player's choice, no edict.
+   * "You may have target opponent sacrifice" is yours to make.
+   */
+  notTheirOption: (i) =>
+    !isOptional(i.rec) || hasRider(i.rec, 'have') || /^you may\b/i.test(recordText(i.rec)),
+  /** Not a token's own trigger on dying ("When this token dies, it deals 1 damage"). */
+  notTokenDeath: (_i, ctx) => !ctx.tokenDeath,
+  /** Not an ability that works only on an opponent's turn: no more mana on yours. */
+  notTheirTurn: (_i, ctx) => !ctx.theirTurn,
+  /** A quoted "When this creature dies, return it to the battlefield": the creature comes back. */
+  diesReturn: (i, ctx) =>
+    ctx.granted &&
+    /^(?:~|this creature) dies\b/.test(ctx.trigger?.normalized ?? '') &&
+    (toOf(i.rec) ?? 'battlefield') === 'battlefield',
 };
+
+/**
+ * "+N/-M" on a creature that may be an opponent's, with M at least N: an answer (Auger Spree's
+ * +4/-4, Lash of Malice's +2/-2). More power than toughness lost is a pump (Riot Spikes' +2/-1).
+ */
+function harmfulStats(i: Info): boolean {
+  const m = /^\+(\d+|X)\/-(\d+|X)$/.exec(statsOf(i.rec) ?? '');
+  if (!m || !i.object || isSelf(i.object) || objectWhose(i.object) === 'yours') return false;
+  if (objectLimits(i.object).includes('holder')) return false;
+  const [n, t] = [m[1]!, m[2]!];
+  if (t === 'X') return true;
+  return n !== 'X' && Number(t) >= Number(n);
+}
+
+/** The toughness a stat change takes away ("+3/-3", "-2/-2"): what it can kill. */
+function toughnessLost(stats: string | undefined): Amount | undefined {
+  const m = /^[+-](?:\d+|X|\*)\/-(\d+|X)$/.exec(stats ?? '');
+  if (!m || m[1] === '0') return undefined;
+  return { value: m[1] === 'X' ? 'X' : Number(m[1]) };
+}
 
 /** Named ways a rule's `set.kindOf` reads the kind from the record. */
 const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number }> = {
@@ -1495,6 +1702,8 @@ interface Draft {
   object?: string[];
   limits: string[];
   conditions: string[];
+  /** Conditions that ask only whether the caster paid an optional cost (casterChoice). */
+  choices?: string[];
   kind?: string;
   needs?: string[];
   amount?: Amount;
@@ -1523,8 +1732,8 @@ function draftOf(
   const limits = o ? [...objectLimits(o)] : [];
   for (const i of infos)
     for (const t of riderTexts(i.rec, 'spend-only')) limits.push(`spend-only: ${t}`);
-  const conditions = [
-    ctx.condition,
+  const all = [
+    ...(ctx.condition ?? '').split('; '),
     // "For as long as this creature remains on the battlefield" is how long it lasts, not a condition.
     ...infos.flatMap((i) =>
       conditionTexts(i.rec).filter(
@@ -1532,6 +1741,8 @@ function draftOf(
       ),
     ),
   ].filter((x): x is string => !!x);
+  const conditions = all.filter((t) => !casterChoice(t, ctx.names));
+  const choices = all.filter((t) => casterChoice(t, ctx.names));
   const amount = main ? amountOf(main.rec) : undefined;
   return {
     def,
@@ -1542,9 +1753,25 @@ function draftOf(
     ...(o && !isPlayerObject(o) ? { object: objectTypes(o) } : {}),
     limits,
     conditions,
+    ...(choices.length ? { choices } : {}),
     ...(amount ? { amount } : {}),
     ...extra,
   };
+}
+
+/**
+ * A condition that asks only whether the caster paid one of the card's own optional costs:
+ * "if it was kicked", "if this spell was bargained", "if the gift was promised".
+ */
+function casterChoice(t: string, names: string[]): boolean {
+  const m =
+    /^if (it|this (?:spell|creature|card|permanent)|~|he|she|.+?) was (?:kicked(?: twice| with its .+ kicker)?|bargained)$/.exec(
+      t,
+    );
+  if (m) return /^(?:it|this \w+|~|he|she)$/.test(m[1]!) || names.includes(m[1]!);
+  return /^if (?:the gift (?:was|wasn't) promised|this spell's additional cost was paid|evidence was collected)$/.test(
+    t,
+  );
 }
 
 function ruleDrafts(
@@ -1559,19 +1786,32 @@ function ruleDrafts(
       const env: TestEnv = { list, at, rules };
       if (!matchRule(r, info, ctx, env)) continue;
       const aim = r.aim ?? def.aim;
+      // "Prevent all damage target creature would deal": the source is what the rule acts on.
+      const bySource = !info.object && r.source && info.source ? info.source : undefined;
       const sideInfo: Info =
-        r.sideFrom === 'other' && info.other ? { ...info, object: info.other } : info;
+        r.sideFrom === 'other' && info.other
+          ? { ...info, object: info.other }
+          : bySource
+            ? { ...info, object: bySource }
+            : info;
       const side = r.set?.side ?? sideOf(sideInfo, { aim, ctx, list, at, rules });
       if (r.side && !r.side.includes(side)) continue;
       const k = r.set?.kindOf ? KIND_OF[r.set.kindOf]!(env) : undefined;
       const infos = k?.extra !== undefined ? [info, list[k.extra]!] : [info];
       const kind = k?.kind ?? r.set?.kind;
+      // "-2/-2", "+3/-3": the toughness taken is how much it can kill.
+      const lost =
+        kind === 'shrink' && !amountOf(info.rec) ? toughnessLost(statsOf(info.rec)) : undefined;
       const needs =
         r.set?.needs ?? (aim === 'harm' && inCombat(info, ctx) ? ['combat'] : undefined);
       out.push(
         draftOf(def, ctx, infos, side, r.set?.scope ?? scopeOf(info, rules), {
           ...(kind ? { kind } : {}),
           ...(needs ? { needs } : {}),
+          ...(lost ? { amount: lost } : {}),
+          ...(bySource
+            ? { object: objectTypes(bySource), limits: [...objectLimits(bySource)] }
+            : {}),
           ...(r.keywordRe ? { keywordRe: r.keywordRe } : {}),
         }),
       );
@@ -1773,11 +2013,12 @@ function cardCounts(
     const mine: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
     const theirs: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
     members.forEach(({ ctx, list, times: again = 1, spends = 0 }, mi) => {
-      mine.spent += (ctx.cost?.discards ?? 0) * again + spends * (again - 1);
       // A one-shot grant to several creatures ("up to two target creatures each gain
-      // 'Whenever this creature deals combat damage ..., draw a card'") works once on each.
+      // 'Whenever this creature deals combat damage ..., draw a card'") works once on each,
+      // and so do two tokens made once: each Blood token discards and draws.
       const times =
         again * (ctx.granted && !ctx.repeatable && ctx.receiver ? groupSize(ctx.receiver) : 1);
+      mine.spent += (ctx.cost?.discards ?? 0) * times + spends * (again - 1);
       list.forEach((info, at) => {
         const side = sideOf(info, { aim: 'help', ctx, list, at, rules });
         const t = side === 'opponents' ? theirs : mine;
@@ -1821,7 +2062,13 @@ function cardCounts(
           t.spent += again * avoidableDiscard(conditions, n);
           // Its "unless" is the price's, not a condition on the cards gained.
           if (!conditions.length) t.found.push({ member: mi, at, kind: 'discard', gain: false });
-        } else if (verb === 'tuck' && o && objectKind(o) === 'card-in-hand') {
+        } else if (
+          (verb === 'tuck' || verb === 'exile') &&
+          o &&
+          objectKind(o) === 'card-in-hand' &&
+          objectWhose(o) !== 'opponent'
+        ) {
+          // "Then exile a card from your hand face down" spends it, as putting one back does.
           t.spent += again * objectCount(o);
           t.found.push({ member: mi, at, kind: 'put-back', gain: false });
         } else if (
@@ -1905,19 +2152,34 @@ function enchantView(text: string): AttachedView {
 function attachedWhose(
   abs: AbilityEffects[],
   rules: CompiledLabelRules,
-): 'yours' | 'theirs' | undefined {
+  aura = false,
+): 'yours' | 'theirs' | 'stolen' | undefined {
   let help = false;
+  let harm = false;
   for (const a of abs)
     for (const s of sentencesOf(a))
       for (const r of recordsIn(s)) {
         const v = verbOf(r);
         const other = otherOf(r);
         if (v === 'attach' && other && objectWhose(other) === 'opponent') return 'theirs';
+        if (aura && harmsHoldersController(r, a)) harm = true;
         const o = objectOf(r);
         if (!o || objectSelect(o) !== 'attached') continue;
+        if (v === 'gain-control') return 'stolen';
         if (AIMED_AT_THEIRS.has(v)) return 'theirs';
+        // An Aura whose own trigger takes what it is on off the battlefield is meant for theirs,
+        // whatever it gives first (Parallax Dementia).
+        if (aura && takesAway(r, a)) return 'theirs';
         // Animate Dead: "Return enchanted creature card to the battlefield under your control".
         if (v === 'put-onto-battlefield' || v === 'return-from-graveyard') return 'yours';
+        // "When this Aura enters, put X +1/+1 counters on enchanted permanent."
+        if (
+          v === 'put-counters' &&
+          counterOf(r) === '+1/+1' &&
+          shapeOf(a) === 'triggered' &&
+          /^~ enters\b/.test(triggerOf(a)?.normalized ?? '')
+        )
+          help = true;
         if (shapeOf(a) !== 'static' || conditionTexts(r).length || hasRider(r, 'otherwise'))
           continue;
         const stats = /^\+(?:\d+|X)\/\+(\d+|X)$/.exec(statsOf(r) ?? '');
@@ -1930,7 +2192,81 @@ function attachedWhose(
         )
           help = true;
       }
-  return help ? 'yours' : undefined;
+  return help ? 'yours' : harm ? 'theirs' : undefined;
+}
+
+/** Verbs that take a permanent off the battlefield for good. */
+const TAKE_AWAY = new Set(['destroy', 'exile', 'tuck', 'force-sacrifice']);
+
+/**
+ * A record of an Aura's own trigger that takes the enchanted permanent away for good: a destroy,
+ * exile, tuck, or "its controller sacrifices it", unconditional, on an event that is not the
+ * enchanted permanent's own (the Aura leaving, its upkeep). An ability you may activate
+ * (Redemption Arc's "{1}{W}: Exile enchanted creature") is an option, not the card's aim.
+ */
+function takesAway(r: EffectRecord, a: AbilityEffects): boolean {
+  if (!TAKE_AWAY.has(verbOf(r)) || conditionTexts(r).length) return false;
+  if (BRANCH_RIDERS.some((k) => hasRider(r, k))) return false;
+  if (shapeOf(a) !== 'triggered' || ATTACHED_WORDS.test(triggerOf(a)?.normalized ?? ''))
+    return false;
+  // An exile returned in the same ability is a blink.
+  return !sentencesOf(a)
+    .flatMap(recordsIn)
+    .some((x) => verbOf(x) === 'put-onto-battlefield');
+}
+
+/**
+ * A quoted ability an Aura gives the enchanted permanent that only harms its controller: "At the
+ * beginning of your upkeep, sacrifice a creature" (Inevitable End), "you lose 2 life" (Relic
+ * Bane), or damage the Aura deals to that controller (Gremlin Infestation).
+ */
+function harmsHoldersController(r: EffectRecord, a: AbilityEffects): boolean {
+  const o = objectOf(r);
+  if (verbOf(r) === 'damage' && o && isPlayerObject(o) && objectSelect(o) === 'attached')
+    return true;
+  if (verbOf(r) !== 'grant-ability' || !o || objectSelect(o) !== 'attached') return false;
+  if (shapeOf(a) !== 'static') return false;
+  const inner = grantedOf(r).flatMap((g) => sentencesOf(g).flatMap(recordsIn));
+  return inner.length > 0 && inner.every(harmsOwnController);
+}
+
+/** A record that harms the player whose ability it is: "you" sacrifice, lose life, or discard. */
+function harmsOwnController(r: EffectRecord): boolean {
+  const v = verbOf(r);
+  const o = objectOf(r);
+  // "Sacrifice that token at end of combat": a token the ability made is no loss.
+  if (v === 'sacrifice')
+    return !!o && !objectLimits(o).includes('made-here') && !/\btokens?\b/.test(o.text);
+  if (v === 'lose-life' || v === 'discard') return (whoOf(r) ?? 'you') === 'you';
+  if (v === 'damage') return !!o && (isSelf(o) || (isPlayerObject(o) && objectSelect(o) === 'you'));
+  return false;
+}
+
+/**
+ * On a Saga, what lasts "for as long as you control this Saga", or is exiled by one chapter and
+ * returned by a later one, lasts until the Saga is sacrificed after its last chapter: `saga`.
+ */
+function sagaDurations(e: CardEffects, card: LabelCard, lists: Info[][], names: string[]): void {
+  const abs = abilitiesOf(e);
+  abs.forEach((a, i) => {
+    if (!/\bSaga\b/.test(faceTypeLine(card, faceOf(a)))) return;
+    for (const info of lists[i]!) {
+      if (
+        durationOf(info.rec) === 'while' &&
+        conditionTexts(info.rec).some((t) => selfPresence(t, names))
+      )
+        info.duration = 'saga';
+      // "III — Return the exiled card to the battlefield": the exile of chapter I ends.
+      const o = objectOf(info.rec);
+      const at = o ? objectRef(o)?.at : undefined;
+      if (verbOf(info.rec) !== 'put-onto-battlefield' || at?.ability === undefined) continue;
+      if (at.ability >= i || shapeOf(abs[at.ability]!) !== 'chapter') continue;
+      const from = lists[at.ability]!.find(
+        (x) => x.path[0] === at.sentence && x.path[1] === at.effect && verbOf(x.rec) === 'exile',
+      );
+      if (from) from.duration = 'saga';
+    }
+  });
 }
 
 /** Each face's view of the permanent its Aura or Equipment is attached to. */
@@ -1962,7 +2298,9 @@ function attachedViews(
       .map((t) => /^Enchant (.+)$/i.exec(t)?.[1])
       .find((t) => t !== undefined);
     const v = line ? enchantView(line) : {};
-    if (!v.whose && attachedWhose(onFace, rules) === 'yours') v.whose = 'yours';
+    const whose = attachedWhose(onFace, rules, true);
+    if (whose === 'stolen') v.stolen = true;
+    else if (!v.whose && whose) v.whose = whose === 'yours' ? 'yours' : 'opponent';
     out.set(f, v);
   }
   return out;
@@ -2009,7 +2347,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
   const recs = d.infos.map((i) => i.rec);
   const first = recs[0];
   const token = d.def.label === 'token-maker' && first ? tokenOf(first) : undefined;
-  const duration = first ? durationOf(first) : undefined;
+  const duration = d.infos[0]?.duration ?? (first ? durationOf(first) : undefined);
   const stats = first ? statsOf(first) : undefined;
   const keywords = (first ? keywordsOf(first) : []).filter(
     (k) => !d.keywordRe || d.keywordRe.test(k),
@@ -2034,6 +2372,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
     ...(d.object ? { object: d.object } : {}),
     limits: d.limits,
     ...(d.conditions.length ? { condition: [...new Set(d.conditions)].join('; ') } : {}),
+    ...(d.choices?.length ? { choice: [...new Set(d.choices)].join('; ') } : {}),
     ...(d.amount ? { amount: d.amount } : {}),
     ...(d.kind ? { kind: d.kind } : {}),
     ...(d.needs ? { needs: d.needs } : {}),
@@ -2068,6 +2407,8 @@ function merge(labels: CardLabel[]): CardLabel[] {
     if (SCOPE_RANK[l.scope] > SCOPE_RANK[m.scope]) m.scope = l.scope;
     if (l.condition && l.condition !== m.condition)
       m.condition = m.condition ? `${m.condition}; ${l.condition}` : l.condition;
+    if (l.choice && l.choice !== m.choice)
+      m.choice = m.choice ? `${m.choice}; ${l.choice}` : l.choice;
     if (!l.optional) delete m.optional;
   }
   return out;
@@ -2106,6 +2447,7 @@ export function cardLabels(
     };
   };
   const lists = abs.map((a, i) => infosOf(sentencesOf(a), optsFor(ctxs[i]!)));
+  sagaDurations(effects, card, lists, names);
   const drafts: Draft[] = [];
   const pathOf = new Map<Info, number[]>();
   // A spell face's lines count their cards together; every other ability alone.
