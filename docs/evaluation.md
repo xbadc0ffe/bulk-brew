@@ -101,6 +101,10 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                           | held out, used     |
 | `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                           | held out, used     |
 | `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                           | calibration, used  |
+| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                           | calibration, used  |
+| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                           | held out, used     |
+| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -186,7 +190,7 @@ Both middle rungs keep the lands and the commander (`algos/ladder.ts`). The dilu
 
 The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
 
-The current rubric and pair packets passed on `ix2` (batch `cal-ix2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 13 of 18, real decks 14 of 18; diluted over random 18 of 18, weakened over diluted 17 of 18, the builder's deck over weakened 16 of 18 (p 0.001), weakest at 40 (4 of 6). Second judges picked the same deck in 7 of 8 pairs, and judges picked A in 34 of 72. Real decks beat the builder's 5 of 6 at 100 and 6 of 6 at 60 and lost 6 of 6 at 40, where judges named the builder's deeper removal and bigger threats against the draft decks.
+The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder.
 
 ### Sampling a batch
 
