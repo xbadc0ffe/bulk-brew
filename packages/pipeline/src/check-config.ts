@@ -207,7 +207,7 @@ display tag matches among ${mono.length} mono-color cards:`);
   }
 
   console.log(
-    `\nrole matches among ${mono.length} mono-color cards (${pack.labeller ? 'labels where a role has them' : 'tags: the pack has no labels'}):`,
+    `\nrole matches among ${mono.length} mono-color cards (${index.read ? 'labels where a role has them' : 'tags: the pack has no labels'}):`,
   );
   for (const role of config.roles.roles) {
     const counts: Record<string, number> = {};

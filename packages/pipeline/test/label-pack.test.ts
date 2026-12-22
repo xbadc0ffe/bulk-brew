@@ -6,7 +6,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parsePack, type CardRecord, type DataPack } from '@bulk-brew/core';
+import {
+  CardIndex,
+  cardLabelEntries,
+  parsePack,
+  READING_FORM,
+  type CardRecord,
+  type DataPack,
+} from '@bulk-brew/core';
 import { LABEL_CARD } from '../../core/test/label-cards.ts';
 import { buildPack } from '../src/build.ts';
 import { labelPack, loadPackReader } from '../src/label-pack.ts';
@@ -79,35 +86,47 @@ async function build(configDir = CONFIG): Promise<string> {
 
 /** A pack as the build wrote it before it labelled cards. */
 function unlabelled(text: string): string {
-  const { labeller: _labeller, cards, ...head } = JSON.parse(text) as DataPack;
+  const {
+    reading: _reading,
+    labelTable: _labelTable,
+    wantTable: _wantTable,
+    cards,
+    ...head
+  } = JSON.parse(text) as DataPack;
   return JSON.stringify({
     ...head,
-    cards: cards.map(({ labels: _l, wants: _w, unread: _u, ...card }) => card),
+    cards: cards.map(({ L: _l, W: _w, unread: _u, ...card }) => card),
   });
 }
 
 describe('the pack build labels every card', () => {
-  it('writes the reading and the labeller versions, before the cards', async () => {
+  it('writes the reading, its form and versions, and its tables, before the cards', async () => {
     const pack = parsePack(await build());
     expect(Object.keys(pack)).toEqual([
       'schema',
       'version',
       'builtAt',
       'cardCount',
-      'labeller',
+      'reading',
+      'labelTable',
+      'wantTable',
       'cards',
     ]);
     const grammar = JSON.parse(readFileSync(path.join(CONFIG, 'labeller.json'), 'utf8'));
     const labels = JSON.parse(readFileSync(path.join(CONFIG, 'labels.json'), 'utf8'));
-    expect(pack.labeller).toEqual({
+    expect(pack.reading).toEqual({
+      form: READING_FORM,
       grammar: grammar.version,
       labels: labels.version,
       wants: grammar.wants.version,
     });
+    expect(new CardIndex(pack).read).toBe(true);
     const murder = pack.cards.find((c) => c.name === 'Murder')!;
-    expect(murder.labels).toEqual([{ l: 'removal', k: 'destroy', o: ['creature'], f: 'Io' }]);
+    expect(cardLabelEntries(murder)).toEqual([
+      { l: 'removal', k: 'destroy', o: ['creature'], f: 'Io' },
+    ]);
     // The reading comes last on each card, after the fields the pack always had.
-    expect(Object.keys(murder).slice(-1)).toEqual(['labels']);
+    expect(Object.keys(murder).slice(-1)).toEqual(['L']);
   });
 
   it('labels:apply writes the same bytes as the build for the same cards, and again on its own output', async () => {
@@ -117,12 +136,18 @@ describe('the pack build labels every card', () => {
     expect(labelPackText(built, reader)).toBe(built);
     // A stale reading is replaced, not merged.
     const stale = JSON.parse(built) as DataPack;
-    stale.labeller = { grammar: '0', labels: '0', wants: '0' };
+    stale.reading = { form: 0, grammar: '0', labels: '0', wants: '0' };
+    stale.labelTable = [{ l: 'wincon' }];
     for (const c of stale.cards) {
-      c.labels = [{ l: 'wincon' }];
+      c.L = [0];
       c.unread = 3;
     }
     expect(labelPackText(JSON.stringify(stale), reader)).toBe(built);
+    // So is the inline form packs carried before the tables.
+    const inline = JSON.parse(unlabelled(built)) as DataPack & { labeller?: unknown };
+    inline.labeller = { grammar: '0', labels: '0', wants: '0' };
+    for (const c of inline.cards) Object.assign(c, { labels: [{ l: 'wincon' }], wants: [{}] });
+    expect(labelPackText(JSON.stringify(inline), reader)).toBe(built);
   });
 
   it('gives the same pack for the same raw files and config, but for the build time', async () => {

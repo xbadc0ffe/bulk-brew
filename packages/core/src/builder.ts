@@ -1387,7 +1387,7 @@ function contextFor(
     }
     if (v > 0) themeValue.set(c.facts.card.id, v);
   }
-  const onLabels = quotasOnLabels(config, index.pack.labeller !== undefined);
+  const onLabels = quotasOnLabels(config, index.read);
   const ctx: Ctx = {
     config,
     template,

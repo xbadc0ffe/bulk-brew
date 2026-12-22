@@ -21,8 +21,12 @@ import { findCard } from './review/card-facts.ts';
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const TEST_DIR = path.join(ROOT, 'packages', 'core', 'test');
 const EXPECTED_FILE = 'needs-expected.json';
-/** Fields a fixture may leave out by convention: a pack value it lacks is not drift. */
-const MAY_OMIT = new Set<string>(['flavorNames']);
+/**
+ * Fields a fixture may leave out by convention: a pack value it lacks is not
+ * drift. The labeller's reading is one: tests read cards with the labeller,
+ * and `L` and `W` point into the pack's own tables.
+ */
+const MAY_OMIT = new Set<string>(['flavorNames', 'L', 'W', 'unread']);
 
 export interface FixtureRecord {
   file: string;
@@ -120,8 +124,10 @@ async function main(): Promise<number> {
     let failed = false;
     for (const name of names) {
       const card = findCard(index, name);
-      if (card) console.log(JSON.stringify(card, null, 2));
-      else {
+      if (card) {
+        const { L: _l, W: _w, unread: _u, ...record } = card;
+        console.log(JSON.stringify(record, null, 2));
+      } else {
         const hint = suggestNames(index, name);
         console.error(
           `no card "${name}"${hint.length ? `; did you mean ${hint.join(', ')}?` : ''}`,

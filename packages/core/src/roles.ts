@@ -1,5 +1,5 @@
 // Which roles a card has (config/roles.json). A role reads the labeller's
-// reading where the pack carries it (CardRecord.labels, decoded in reading.ts)
+// reading where the pack carries it (CardRecord.L, decoded in reading.ts)
 // and the role gives label clauses; it reads the Tagger tags otherwise: in a
 // pack without the reading, and for a role with no label clauses. A card the
 // labeller did not read whole keeps what its labels give and takes the tags'
@@ -7,22 +7,8 @@
 
 import type { BulkBrewConfig, LabelClause, MatcherClause, RoleDef } from './config.ts';
 import { cardMatches, clauseMatches } from './matchers.ts';
-import { cardLabelsOf, cardReadWhole, type ReadLabel } from './reading.ts';
-import type { CardRecord, DataPack } from './types.ts';
-
-/** Cards of packs that carry the labeller's reading; filled as a CardIndex is made. */
-const readCards = new WeakSet<CardRecord>();
-
-/** Mark every card of a pack with a `labeller` header as read, so its roles come from labels. */
-export function markRead(pack: DataPack): void {
-  if (!pack.labeller) return;
-  for (const card of pack.cards) readCards.add(card);
-}
-
-/** Whether the card comes from a pack the labeller read: its missing labels mean "none". */
-export function cardIsRead(card: CardRecord): boolean {
-  return readCards.has(card);
-}
+import { cardIsRead, cardLabelsOf, cardReadWhole, type ReadLabel } from './reading.ts';
+import type { CardRecord } from './types.ts';
 
 /** The fields of a label clause that read a label, not the card. */
 const LABEL_FIELDS = new Set([

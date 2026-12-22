@@ -199,7 +199,7 @@ function main(): number {
   );
   const config = loadConfigDir(path.join(ROOT, 'config'));
   // The template's numbers for roles read as this pack and config read them.
-  const onLabels = quotasOnLabels(config, index.pack.labeller !== undefined);
+  const onLabels = quotasOnLabels(config, index.read);
   const corpus = loadCorpus();
   const covered = coveredTags(config);
   const coverText = (t: string) => covered.get(t)?.join(', ') ?? 'not covered';

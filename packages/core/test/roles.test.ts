@@ -11,11 +11,11 @@ import type { RoleDef } from '../src/config.ts';
 import { cardEffects, fullyRead } from '../src/labeller/effects.ts';
 import { compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
 import { cardLabels, compileLabels, type LabelsConfig } from '../src/labeller/labels.ts';
-import { cardWants } from '../src/labeller/wants.ts';
+import { readWants } from '../src/labeller/wants.ts';
 import { cardMatches } from '../src/matchers.ts';
 import { CardIndex } from '../src/pack.ts';
-import { encodeReading } from '../src/reading.ts';
-import { cardHasRole, cardIsRead, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
+import { cardIsRead, encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
+import { cardHasRole, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
 import type { CardRecord, DataPack, PackLabel } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { LABEL_CARD } from './label-cards.ts';
@@ -24,14 +24,30 @@ const NEEDS = cardNeeds as unknown as CardNeedsConfig;
 const LABELLER = labeller as unknown as LabellerConfig;
 const GRAMMAR = compileGrammar(LABELLER, NEEDS);
 const RULES = compileLabels(labelsConfig as unknown as LabelsConfig, LABELLER);
-const HEADER = { grammar: '4', labels: '1', wants: '1' };
+const HEADER = { form: READING_FORM, grammar: '4', labels: '1', wants: '1' };
 
-function readingOf(card: CardRecord): CardRecord {
-  const e = cardEffects(card, GRAMMAR);
+/** Every fixture card read by the labeller and encoded once, as a pack holds them. */
+const ENCODED = (() => {
+  const cards = Object.values(LABEL_CARD);
+  const enc = encodeReadings(
+    cards.map((card) => {
+      const e = cardEffects(card, GRAMMAR);
+      return {
+        labels: cardLabels(e, RULES, card),
+        wants: placedWants(readWants(card, e, GRAMMAR)),
+        effectsRead: fullyRead(e),
+      };
+    }),
+  );
   return {
-    ...card,
-    ...encodeReading(cardLabels(e, RULES, card), cardWants(card, e, GRAMMAR), fullyRead(e)),
+    tables: { labelTable: enc.labelTable, wantTable: enc.wantTable },
+    cards: new Map(cards.map((c, i) => [c.name, { ...c, ...enc.cards[i] }])),
   };
+})();
+
+/** A copy of the fixture card with its reading's references, read only once a labelled pack's index ties it to the tables. */
+function readingOf(card: CardRecord): CardRecord {
+  return { ...ENCODED.cards.get(card.name)! };
 }
 
 function pack(cards: CardRecord[], labelled: boolean): DataPack {
@@ -41,7 +57,7 @@ function pack(cards: CardRecord[], labelled: boolean): DataPack {
     builtAt: '2026-12-21T00:00:00Z',
     cardCount: cards.length,
     cards,
-    ...(labelled ? { labeller: HEADER } : {}),
+    ...(labelled ? { reading: HEADER, ...ENCODED.tables } : {}),
   };
 }
 
@@ -50,6 +66,22 @@ function readCards(...names: string[]): CardRecord[] {
   const cards = names.map((n) => readingOf(LABEL_CARD[n]!));
   new CardIndex(pack(cards, true));
   return cards;
+}
+
+/** A copy of the card read as having just these label entries, each with `a`, its ability, when not 0. */
+function withLabels(card: CardRecord, entries: (PackLabel & { a?: number })[]): CardRecord {
+  const L: number[] = [];
+  let at = 0;
+  entries.forEach(({ a = 0 }, i) => {
+    if (a !== at) L.push(-a - 1);
+    at = a;
+    L.push(i);
+  });
+  const { W: _w, ...rest } = card;
+  const out: CardRecord = { ...rest, L };
+  const labelTable = entries.map(({ a: _a, ...e }) => e);
+  new CardIndex({ ...pack([out], true), labelTable, wantTable: [] });
+  return out;
 }
 
 const role = (id: string): RoleDef => CONFIG.roles.roles.find((r) => r.id === id)!;
@@ -151,7 +183,7 @@ describe('a pack without the reading', () => {
     }
   });
 
-  it('ignores labels on a card whose pack has no labeller header', () => {
+  it('ignores the references on a card whose pack carries no reading', () => {
     const opt = readingOf(LABEL_CARD['Opt']!);
     new CardIndex(pack([opt], false));
     expect(cardHasRole(opt, role('cardAdvantage'))).toBe(true);
@@ -176,7 +208,7 @@ describe('label clauses', () => {
 
   it('read the cost mana, needs, condition, and face of a label', () => {
     const at = (l: Partial<PackLabel>): CardRecord =>
-      ({ ...wrath!, labels: [{ l: 'tempo', k: 'tap', f: 'ro', ...l }] }) as CardRecord;
+      withLabels(wrath!, [{ l: 'tempo', k: 'tap', f: 'ro', ...l }]);
     const tap = { anyLabels: ['tempo'] };
     // "{4}, {T}: Tap target creature" is no cheap tap; "{2}, {T}" is.
     expect(labelClauseMatches(at({ p: 'mt', c: 4 }), { ...tap, maxCostMana: 2 })).toBe(false);
@@ -190,11 +222,8 @@ describe('label clauses', () => {
   });
 
   it('read the amount of a label with minAmount', () => {
-    const at = (n?: number | string): CardRecord =>
-      ({
-        ...wrath!,
-        labels: [{ l: 'removal', k: 'burn', f: 'o', ...(n !== undefined ? { n } : {}) }],
-      }) as CardRecord;
+    const at = (n?: number | 'X'): CardRecord =>
+      withLabels(wrath!, [{ l: 'removal', k: 'burn', f: 'o', ...(n !== undefined ? { n } : {}) }]);
     const kill = { anyLabels: ['removal'], minAmount: 2 };
     // "Deals 1 damage to any target" kills little; 2, X, or no number passes.
     expect(labelClauseMatches(at(1), kill)).toBe(false);
@@ -205,7 +234,7 @@ describe('label clauses', () => {
 
   it('read the keywords a label grants with notKeywords', () => {
     const at = (w: string[]): CardRecord =>
-      ({ ...wrath!, labels: [{ l: 'pump', k: 'keyword', f: 'I', w }] }) as CardRecord;
+      withLabels(wrath!, [{ l: 'pump', k: 'keyword', f: 'I', w }]);
     const trick = { anyLabels: ['pump'], notKeywords: ['haste'] };
     // "Target creature gains haste until end of turn" is no combat trick; first strike is.
     expect(labelClauseMatches(at(['haste']), trick)).toBe(false);
@@ -217,13 +246,10 @@ describe('label clauses', () => {
 
   it('read every other label of the card with notSameCard', () => {
     // An Equipment that pumps your creature and taps a blocker when it attacks.
-    const bat = {
-      ...wrath!,
-      labels: [
-        { l: 'pump', k: 'stats', o: ['creature'], f: 'r' },
-        { l: 'tempo', k: 'tap', o: ['creature'], f: 'ro', a: 1 },
-      ],
-    } as CardRecord;
+    const bat = withLabels(wrath!, [
+      { l: 'pump', k: 'stats', o: ['creature'], f: 'r' },
+      { l: 'tempo', k: 'tap', o: ['creature'], f: 'ro', a: 1 },
+    ]);
     const answer = { anyLabels: ['tempo'], sides: ['opponents' as const] };
     const own = { anyLabels: ['pump'], sides: ['yours' as const], repeatable: true };
     expect(labelClauseMatches(bat, answer)).toBe(true);
@@ -240,9 +266,9 @@ describe('label clauses', () => {
 });
 
 describe('the data version', () => {
-  it('joins the labeller versions for a labelled pack, and stays as it was otherwise', () => {
+  it('joins the labeller versions and the form for a labelled pack, and stays as it was otherwise', () => {
     const cards = [{ ...LABEL_CARD['Murder']! }];
-    expect(new CardIndex(pack(cards, true)).dataVersion).toBe('2026-12-21.s2.l4-1-1');
+    expect(new CardIndex(pack(cards, true)).dataVersion).toBe('2026-12-21.s2.l4-1-1.f1');
     expect(new CardIndex(pack(cards, false)).dataVersion).toBe('2026-12-21.s2');
     expect(new CardIndex({ ...pack(cards, false), schema: 1 }).dataVersion).toBe('2026-12-21');
   });

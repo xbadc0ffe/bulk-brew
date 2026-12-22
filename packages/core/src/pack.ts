@@ -8,7 +8,7 @@ import {
 } from './types.ts';
 import { normalizeName, splitFaces } from './names.ts';
 import type { LearnedCards } from './learned.ts';
-import { markRead } from './roles.ts';
+import { resolveReading } from './reading.ts';
 
 export interface FindOptions {
   includeUnsets?: boolean;
@@ -16,6 +16,8 @@ export interface FindOptions {
 
 export class CardIndex {
   readonly pack: DataPack;
+  /** The pack carries the labeller's reading in a form this build reads, so roles read its labels (roles.ts). */
+  readonly read: boolean;
   private readonly byId = new Map<string, CardRecord>();
   /** Normalized full name -> ids, non-Un-set cards first. */
   private readonly byName = new Map<string, string[]>();
@@ -28,8 +30,7 @@ export class CardIndex {
 
   constructor(pack: DataPack) {
     this.pack = pack;
-    // Roles read the labeller's reading on these cards (roles.ts).
-    markRead(pack);
+    this.read = resolveReading(pack);
     for (const card of pack.cards) {
       this.byId.set(card.id, card);
       push(this.byName, normalizeName(card.name), card);
@@ -53,14 +54,14 @@ export class CardIndex {
   /**
    * What decks record as their data version. Schema 2 adds fields that change
    * builds, so a schema 2 pack of the same date is different data. A pack
-   * with the labeller's reading adds its versions (grammar, labels, wants),
-   * since roles read the labels: "2026-12-21.s2.l4-1-1".
+   * whose reading this build reads adds its versions (grammar, labels, wants)
+   * and its form, since roles read the labels: "2026-12-21.s2.l4-1-1.f1".
    */
   get dataVersion(): string {
     const p = this.pack;
     const base = p.schema === 1 ? p.version : `${p.version}.s${p.schema}`;
-    const l = p.labeller;
-    return l ? `${base}.l${l.grammar}-${l.labels}-${l.wants}` : base;
+    const r = p.reading;
+    return this.read && r ? `${base}.l${r.grammar}-${r.labels}-${r.wants}.f${r.form}` : base;
   }
 
   /** What decks record as their learned data version, when learned data is attached. */

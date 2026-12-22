@@ -1,23 +1,26 @@
-// Labels a data pack: every card gets the labeller's reading in the pack's
-// compact form (encodeReading in core), and the header the versions of the two
-// config files it was read with. `npm run data:build` and `npm run
-// labels:apply` both call labelPack, so the same cards and config give the
-// same bytes either way.
+// Labels a data pack: every card's reading goes into the pack's compact form
+// (encodeReadings in core: the label and want tables, each card's references),
+// and the header gets the form and the versions of the two config files it
+// was read with. `npm run data:build` and `npm run labels:apply` both call
+// labelPack, so the same cards and config give the same bytes either way.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   cardEffects,
   cardLabels,
-  cardWants,
   checkLabeller,
   checkLabels,
   compileGrammar,
   compileLabels,
   CONFIG_FILES,
-  encodeReading,
+  encodeReadings,
   fullyRead,
+  placedWants,
+  READING_FORM,
+  readWants,
   type CardNeedsConfig,
+  type CardReading,
   type CardRecord,
   type CompiledLabelRules,
   type DataPack,
@@ -80,22 +83,48 @@ export function loadPackReader(configDir: string): PackReader {
   };
 }
 
-/** One card with its reading: any old reading dropped, the new fields last. */
-export function labelCard(card: CardRecord, r: PackReader): CardRecord {
-  const { labels: _labels, wants: _wants, unread: _unread, ...plain } = card;
-  const effects = cardEffects(plain, r.grammar);
+/** One card as the labeller reads it. */
+export function cardReading(card: CardRecord, r: PackReader): CardReading {
+  const effects = cardEffects(card, r.grammar);
   return {
-    ...plain,
-    ...encodeReading(
-      cardLabels(effects, r.rules, plain),
-      cardWants(plain, effects, r.grammar),
-      fullyRead(effects),
-    ),
+    labels: cardLabels(effects, r.rules, card),
+    wants: placedWants(readWants(card, effects, r.grammar)),
+    effectsRead: fullyRead(effects),
   };
 }
 
-/** The pack with every card labelled and the labeller's versions in the header, before the cards. */
+/** A card's reading in this form and in the inline one packs carried before the tables. */
+const READING_KEYS = new Set(['L', 'W', 'unread', 'labels', 'wants']);
+
+/** A card without any reading, so a pack can be labelled again. */
+function plainCard(card: CardRecord): CardRecord {
+  // String keys only: an index's tie to the old tables (a symbol key, reading.ts) must not carry over.
+  return Object.fromEntries(
+    Object.entries(card).filter(([k]) => !READING_KEYS.has(k)),
+  ) as unknown as CardRecord;
+}
+
+/**
+ * The pack with every card labelled: the header's reading and the two tables
+ * before the cards, and each card's references last. Any earlier reading, in
+ * any form, is dropped first.
+ */
 export function labelPack(pack: DataPack, r: PackReader): DataPack {
-  const { labeller: _labeller, cards, ...head } = pack;
-  return { ...head, labeller: r.versions, cards: cards.map((c) => labelCard(c, r)) };
+  const {
+    reading: _reading,
+    labelTable: _labelTable,
+    wantTable: _wantTable,
+    labeller: _labeller,
+    cards,
+    ...head
+  } = pack as DataPack & { labeller?: unknown };
+  const plain = cards.map(plainCard);
+  const encoded = encodeReadings(plain.map((c) => cardReading(c, r)));
+  return {
+    ...head,
+    reading: { form: READING_FORM, ...r.versions },
+    labelTable: encoded.labelTable,
+    wantTable: encoded.wantTable,
+    cards: plain.map((c, i) => ({ ...c, ...encoded.cards[i] })),
+  };
 }

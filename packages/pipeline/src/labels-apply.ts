@@ -53,7 +53,7 @@ function main(): number {
     const pack = parsePack(out);
     const count = (f: (c: (typeof pack.cards)[number]) => unknown) => pack.cards.filter(f).length;
     console.log(
-      `${path.relative(ROOT, file)}: pack ${pack.version}, ${pack.cards.length} cards, ${count((c) => c.labels)} with labels, ${count((c) => c.wants)} with wants, ${count((c) => c.unread)} partly unread (in ${((Date.now() - started) / 1000).toFixed(1)}s)`,
+      `${path.relative(ROOT, file)}: pack ${pack.version}, ${pack.cards.length} cards, ${count((c) => c.L)} with labels, ${count((c) => c.W)} with wants, ${count((c) => c.unread)} partly unread (in ${((Date.now() - started) / 1000).toFixed(1)}s)`,
     );
   }
   const v = reader.versions;

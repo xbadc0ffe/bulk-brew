@@ -1,18 +1,45 @@
-// The labeller's reading as the data pack carries it: CardRecord.labels,
-// CardRecord.wants, and CardRecord.unread. The pipeline writes them with
-// encodeReading; consumers read them with cardLabelsOf and cardWantsOf. Short
-// keys, yes-or-no and small choices as letters in one flags string, defaults
-// left out, no text: what each ability makes and wants, never how the card
-// words it. The apps never run the labeller (its grammar is large and stays out
-// of the bundle), so this file imports only its types. The keys are on
-// PackLabel and PackWant (types.ts), the letters below; SPEC.md "Data pack"
-// describes the fields. A later change adds keys or letters and never gives an
-// old one a new meaning, so older readers stay right.
+// The labeller's reading as the data pack carries it. Each distinct label and
+// read want is written once, in the pack's `labelTable` and `wantTable`, most
+// used first; a card's `L` and `W` point into them with small numbers and say
+// which ability each entry belongs to, and `unread` says what went unread. An
+// entry has short keys, yes-or-no and small choices as letters in one flags
+// string, defaults left out, and no text: what each ability makes and wants,
+// never how the card words it. The pipeline writes it with encodeReadings; a
+// CardIndex ties each card to its pack's tables once (resolveReading), and
+// cardLabelsOf and cardWantsOf expand them. The apps never run the labeller
+// (its grammar is large and stays out of the bundle), so this file imports
+// only its types. The keys are on PackLabel and PackWant (types.ts), the
+// letters below; SPEC.md "Data pack" describes the form. A change that gives
+// a key or letter a new meaning raises READING_FORM, so an older reader treats
+// the pack as unlabelled instead of misreading it.
 
 import type { Whose } from './labeller/grammar.ts';
-import type { CardLabel, LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
-import type { CardWant, WantFrom, WantStrength, WantWho } from './labeller/wants.ts';
-import type { CardRecord, PackLabel, PackWant } from './types.ts';
+import type {
+  CardLabel,
+  LabelScope,
+  LabelSide,
+  LabelSpeed,
+  LabelToken,
+} from './labeller/labels.ts';
+import type {
+  CardWant,
+  PiecePlace,
+  WantFrom,
+  WantReading,
+  WantStrength,
+  WantWho,
+} from './labeller/wants.ts';
+import type {
+  CardRecord,
+  DataPack,
+  PackAlternative,
+  PackLabel,
+  PackToken,
+  PackWant,
+} from './types.ts';
+
+/** The form of the reading this build writes and reads: `DataPack.reading.form`. */
+export const READING_FORM = 1;
 
 /** One letter per cost part (COST_PARTS in labeller/labels.ts). */
 export const COST_CODES: Readonly<Record<string, string>> = {
@@ -47,7 +74,7 @@ export const LABEL_FLAGS = {
   /** Side; neither letter: yours. */
   opponents: 'o',
   both: 'b',
-  /** The amount varies with a count, a stat, or a quantity the text gives. */
+  /** The amount varies with a count, a stat, or a quantity the text gives; also `PackToken.f`. */
   varies: 'v',
   condition: 'c',
   partial: 'p',
@@ -73,7 +100,18 @@ export const WANT_FLAGS = {
   atMost: 'm',
   self: 'x',
   opponents: 'v',
+  granted: 'g',
 } as const;
+
+/** A token as a consumer reads it: `LabelToken` without its colors, keywords, name, or text. */
+export interface ReadToken {
+  types: string[];
+  subtypes: string[];
+  power?: string;
+  toughness?: string;
+  /** How many: a number or X, and whether it varies with a count, a stat, or the text. */
+  count: { value?: number | 'X'; varies?: true };
+}
 
 /** A label as a consumer reads it: `CardLabel` without its text, record paths, or details. */
 export interface ReadLabel {
@@ -104,26 +142,72 @@ export interface ReadLabel {
   condition: boolean;
   /** The same ability holds a sentence the labeller could not read. */
   partial: boolean;
+  /** A pump's stats ("+2/+2"). */
+  stats?: string;
+  /** How long it lasts ("end-of-turn", "while"). */
+  duration?: string;
+  /** Cards into your hand and out of it. */
+  cards?: { gained: number; spent: number };
+  /** The token it makes. */
+  token?: ReadToken;
 }
 
-/** A want as a consumer reads it: `CardWant` without its text, qualifiers, or makers. */
+/** A want's object as a consumer reads it: `EffectObject` without how it is chosen or its text. */
+export interface ReadWantObject {
+  kind: string;
+  types?: string[];
+  /** The subtypes its limits and alternatives name, any one of them ("Elf"). */
+  subtypes?: string[];
+  whose: Whose;
+  /** Every limit, the subtypes' included ("subtype:Elf", "another", "power<=2"). */
+  limits: string[];
+  /** Alternatives with limits of their own ("a creature or Vehicle"). */
+  alts?: { type: string; limits: string[]; whose?: Whose }[];
+  /** How many the text names ("two target creatures"). */
+  count?: number | 'X';
+}
+
+/** A want as a consumer reads it: `CardWant` without its text. */
 export interface ReadWant {
   ability: number;
   from: WantFrom;
   event?: string;
   state?: string;
-  object?: { kind: string; types?: string[]; subtypes?: string[]; whose: Whose };
+  object?: ReadWantObject;
   /** Who does it or holds the state; absent when the text names nobody. */
   who?: WantWho;
   threshold?: number | 'each';
   atMost: boolean;
   /** The kind of counter ("+1/+1"). */
   counter?: string;
+  /** A color the state names (devotion). */
+  color?: string;
+  /** Qualifiers ("this-turn", "first-each-turn"). */
+  qualifiers?: string[];
+  /** A cost or effect pays with the object ("sacrifice", "exile"): the want is the thing spent. */
+  spends?: string;
   strength: WantStrength;
   /** The card meets it by itself. */
   self: boolean;
+  /** The card's other abilities that make it. */
+  madeBy?: number[];
   /** It wants something of the opponents. */
   opponents: boolean;
+  /** It belongs to an ability the card gives in quotes to another permanent, a token, or you. */
+  granted: boolean;
+  /** Where in the ability it stands; absent for an effect's want and a keyword's. */
+  place?: PiecePlace;
+}
+
+/** A want with the place of the piece it was read from, which `CardWant` does not hold. */
+export type PlacedWant = CardWant & { place?: PiecePlace };
+
+/** One card's reading as the labeller gives it, for encodeReadings. */
+export interface CardReading {
+  labels: readonly CardLabel[];
+  wants: readonly PlacedWant[];
+  /** Every effect sentence was read. */
+  effectsRead: boolean;
 }
 
 function costCode(part: string): string {
@@ -132,15 +216,21 @@ function costCode(part: string): string {
   return code;
 }
 
-/** The subtypes an object names, its alternatives' included: "a Swamp or a Mountain". */
-function subtypesOf(o: NonNullable<CardWant['object']>): string[] {
-  const limits = [...o.limits, ...(o.alts ?? []).flatMap((a) => a.limits)];
-  const out: string[] = [];
-  for (const l of limits)
-    if (l.startsWith('subtype:') && !out.includes(l.slice(8))) out.push(l.slice(8));
+const varies = (a: { each?: unknown; stat?: unknown; text?: unknown } | undefined): boolean =>
+  !!a && !!(a.each || a.stat || a.text);
+
+function encodeToken(t: LabelToken): PackToken {
+  const out: PackToken = {};
+  if (t.types.length) out.t = [...t.types];
+  if (t.subtypes.length) out.b = [...t.subtypes];
+  if (t.power !== undefined) out.p = t.power;
+  if (t.toughness !== undefined) out.h = t.toughness;
+  if (t.count.value !== undefined) out.n = t.count.value;
+  if (varies(t.count)) out.f = LABEL_FLAGS.varies;
   return out;
 }
 
+/** A label as a label table entry: everything the form keeps but its ability. */
 export function encodeLabel(l: CardLabel): PackLabel {
   const F = LABEL_FLAGS;
   const amount = l.amount;
@@ -149,10 +239,9 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (l.speed) f += l.speed === 'instant' ? F.instant : F.sorcery;
   if (l.scope !== 'one') f += l.scope === 'several' ? F.several : F.all;
   if (l.side !== 'yours') f += l.side === 'opponents' ? F.opponents : F.both;
-  if (amount && (amount.each || amount.stat || amount.text)) f += F.varies;
+  if (varies(amount)) f += F.varies;
   if (l.condition) f += F.condition;
   if (l.partial) f += F.partial;
-  // This key order gzips about half a percent of the pack smaller than others tried.
   const out: PackLabel = { l: l.label };
   if (l.kind) out.k = l.kind;
   if (l.object?.length) out.o = [...l.object];
@@ -164,12 +253,15 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (l.needs?.length) out.d = [...l.needs];
   if (l.keywords?.length) out.w = [...l.keywords];
   if (l.face) out.e = l.face;
-  if (l.ability) out.a = l.ability;
+  if (l.stats) out.s = l.stats;
+  if (l.duration) out.u = l.duration;
+  if (l.cards) out.g = [l.cards.gained, l.cards.spent];
+  if (l.token) out.t = encodeToken(l.token);
   return out;
 }
 
-/** A want in the pack's form; undefined for an unread one, which `unread` on the card stands for. */
-export function encodeWant(w: CardWant): PackWant | undefined {
+/** A read want as a want table entry, without its ability; undefined for an unread one, which `unread` on the card stands for. */
+export function encodeWant(w: PlacedWant): PackWant | undefined {
   if (w.unread !== undefined) return undefined;
   const F = WANT_FLAGS;
   const o = w.object;
@@ -182,38 +274,180 @@ export function encodeWant(w: CardWant): PackWant | undefined {
   if (w.atMost) f += F.atMost;
   if (w.self) f += F.self;
   if (w.opponents) f += F.opponents;
+  if (w.granted) f += F.granted;
   const out: PackWant = {};
   if (w.event) out.e = w.event;
   if (w.state) out.s = w.state;
   if (o) {
     out.o = o.kind;
     if (o.types?.length) out.t = [...o.types];
-    const subtypes = subtypesOf(o);
-    if (subtypes.length) out.b = subtypes;
+    if (o.limits.length) out.m = [...o.limits];
+    if (o.alts?.length)
+      out.x = o.alts.map((a) => {
+        const alt: PackAlternative = { t: a.type };
+        if (a.limits.length) alt.m = [...a.limits];
+        if (a.whose) alt.w = a.whose;
+        return alt;
+      });
+    if (o.count?.value !== undefined) out.h = o.count.value;
   }
   if (f) out.f = f;
   if (w.threshold !== undefined) out.n = w.threshold;
   if (w.counter) out.k = w.counter;
-  if (w.ability) out.a = w.ability;
+  if (w.color) out.c = w.color;
+  if (w.qualifiers?.length) out.q = [...w.qualifiers];
+  if (w.spends) out.p = w.spends;
+  if (w.madeBy?.length) out.y = [...w.madeBy];
+  if (w.place) out.w = w.place;
   return out;
 }
 
+/** Each want of a reading with the place of the piece it came from; an effect's want and a keyword's have none. */
+export function placedWants(reading: WantReading): PlacedWant[] {
+  return reading.wants.map((w) => {
+    // A piece and the wants read from it share the ability, the side, and the span.
+    const piece =
+      w.from === 'effect'
+        ? undefined
+        : reading.pieces.find(
+            (p) =>
+              p.ability === w.ability &&
+              p.from === w.from &&
+              p.start === w.start &&
+              p.end === w.end,
+          );
+    return piece ? { ...w, place: piece.place } : w;
+  });
+}
+
+/** Distinct entries by their JSON, then renumbered most used first, ties in order of first use. */
+function interner<T>() {
+  const keys = new Map<string, number>();
+  const entries: T[] = [];
+  const uses: number[] = [];
+  return {
+    add(e: T): number {
+      const key = JSON.stringify(e);
+      let i = keys.get(key);
+      if (i === undefined) {
+        i = entries.length;
+        keys.set(key, i);
+        entries.push(e);
+        uses.push(0);
+      }
+      uses[i]!++;
+      return i;
+    },
+    /** The table, and each first-use number's place in it. */
+    finish(): { table: T[]; at: number[] } {
+      const order = entries.map((_, i) => i).sort((a, b) => uses[b]! - uses[a]! || a - b);
+      const at: number[] = [];
+      order.forEach((old, n) => (at[old] = n));
+      return { table: order.map((i) => entries[i]!), at };
+    },
+  };
+}
+
+/** References in a card's order: a negative number -(a + 1) before the first entry of each ability a other than the one before it (0 at the start). */
+function refsOf(items: readonly { ref: number; ability: number }[], at: number[]): number[] {
+  const out: number[] = [];
+  let ability = 0;
+  for (const x of items) {
+    if (x.ability !== ability) {
+      out.push(-x.ability - 1);
+      ability = x.ability;
+    }
+    out.push(at[x.ref]!);
+  }
+  return out;
+}
+
+/** Every reading of a pack, in its card order, as the pack's two tables and each card's `L`, `W`, and `unread`. The same readings give the same bytes. */
+export function encodeReadings(readings: readonly CardReading[]): {
+  labelTable: PackLabel[];
+  wantTable: PackWant[];
+  cards: Pick<CardRecord, 'L' | 'W' | 'unread'>[];
+} {
+  const labels = interner<PackLabel>();
+  const wants = interner<PackWant>();
+  const read = readings.map((r) => ({
+    labels: r.labels.map((l) => ({ ref: labels.add(encodeLabel(l)), ability: l.ability })),
+    wants: r.wants.flatMap((w) => {
+      const e = encodeWant(w);
+      return e ? [{ ref: wants.add(e), ability: w.ability }] : [];
+    }),
+    unread: (r.effectsRead ? 0 : 1) | (r.wants.some((w) => w.unread !== undefined) ? 2 : 0),
+  }));
+  const lt = labels.finish();
+  const wt = wants.finish();
+  return {
+    labelTable: lt.table,
+    wantTable: wt.table,
+    cards: read.map((r) => {
+      const out: Pick<CardRecord, 'L' | 'W' | 'unread'> = {};
+      if (r.labels.length) out.L = refsOf(r.labels, lt.at);
+      if (r.wants.length) out.W = refsOf(r.wants, wt.at);
+      if (r.unread) out.unread = r.unread;
+      return out;
+    }),
+  };
+}
+
+// ---------------------------------------------------------------- reading
+
+interface Tables {
+  labels: readonly PackLabel[];
+  wants: readonly PackWant[];
+}
+
+// Each card of a resolved pack holds its pack's tables under this key. A symbol
+// key survives a spread copy ({ ...card, mv }) and stays out of JSON.
+const TABLES = Symbol('reading tables');
+type Tied = { [TABLES]?: Tables };
+
+/** Whether every reference is an index of the table or an ability switch. */
+function refsFit(refs: unknown, size: number): boolean {
+  return (
+    refs === undefined ||
+    (Array.isArray(refs) && refs.every((n) => Number.isInteger(n) && (n as number) < size))
+  );
+}
+
 /**
- * The fields a card record gets from the labeller's reading of it, each left
- * out when empty: its labels, its read wants, and `unread` when an effect
- * sentence (1), a want's trigger, condition, or cost (2), or both (3) went unread.
+ * Ties every card of the pack to its tables, once, so cardLabelsOf and
+ * cardWantsOf can expand them; true when it did. A pack without a reading,
+ * in a form this build does not read, or with a reference outside its tables
+ * reads as unlabelled, never misread. Costs one property per card; the
+ * tables themselves are the parsed pack's.
  */
-export function encodeReading(
-  labels: readonly CardLabel[],
-  wants: readonly CardWant[],
-  effectsRead: boolean,
-): Pick<CardRecord, 'labels' | 'wants' | 'unread'> {
-  const out: Pick<CardRecord, 'labels' | 'wants' | 'unread'> = {};
-  if (labels.length) out.labels = labels.map(encodeLabel);
-  const read = wants.flatMap((w) => encodeWant(w) ?? []);
-  if (read.length) out.wants = read;
-  const unread = (effectsRead ? 0 : 1) | (wants.some((w) => w.unread !== undefined) ? 2 : 0);
-  if (unread) out.unread = unread;
+export function resolveReading(pack: DataPack): boolean {
+  const labels = pack.labelTable ?? [];
+  const wants = pack.wantTable ?? [];
+  if (pack.reading?.form !== READING_FORM || !Array.isArray(labels) || !Array.isArray(wants))
+    return false;
+  if (!pack.cards.every((c) => refsFit(c.L, labels.length) && refsFit(c.W, wants.length)))
+    return false;
+  const tables: Tables = { labels, wants };
+  for (const card of pack.cards) (card as Tied)[TABLES] = tables;
+  return true;
+}
+
+/** Whether the card comes from a pack whose reading this build reads: its missing labels then mean "none". */
+export function cardIsRead(card: object): boolean {
+  return (card as Tied)[TABLES] !== undefined;
+}
+
+function expand<T, R>(
+  refs: readonly number[] | undefined,
+  table: readonly T[],
+  read: (entry: T, ability: number) => R,
+): R[] {
+  const out: R[] = [];
+  let ability = 0;
+  for (const n of refs ?? []) {
+    if (n < 0) ability = -n - 1;
+    else out.push(read(table[n]!, ability));
+  }
   return out;
 }
 
@@ -223,80 +457,133 @@ function costParts(code: string): string[] {
   return [...code].map((ch) => parts.find((p) => COST_CODES[p] === ch) ?? 'other');
 }
 
-/** A card's labels from the pack, expanded; empty for a card with none or an unlabelled pack. */
-export function cardLabelsOf(card: Pick<CardRecord, 'labels'>): ReadLabel[] {
+function readLabel(p: PackLabel, ability: number): ReadLabel {
   const F = LABEL_FLAGS;
-  return (card.labels ?? []).map((p) => {
-    const f = p.f ?? '';
-    const out: ReadLabel = {
-      label: p.l,
-      ability: p.a ?? 0,
-      repeatable: f.includes(F.repeatable),
-      scope: f.includes(F.several) ? 'several' : f.includes(F.all) ? 'all' : 'one',
-      side: f.includes(F.opponents) ? 'opponents' : f.includes(F.both) ? 'both' : 'yours',
-      limits: p.m ? [...p.m] : [],
-      condition: f.includes(F.condition),
-      partial: f.includes(F.partial),
+  const f = p.f ?? '';
+  const out: ReadLabel = {
+    label: p.l,
+    ability,
+    repeatable: f.includes(F.repeatable),
+    scope: f.includes(F.several) ? 'several' : f.includes(F.all) ? 'all' : 'one',
+    side: f.includes(F.opponents) ? 'opponents' : f.includes(F.both) ? 'both' : 'yours',
+    limits: p.m ? [...p.m] : [],
+    condition: f.includes(F.condition),
+    partial: f.includes(F.partial),
+  };
+  if (f.includes(F.instant)) out.speed = 'instant';
+  else if (f.includes(F.sorcery)) out.speed = 'sorcery';
+  if (p.k !== undefined) out.kind = p.k;
+  if (p.o) out.object = [...p.o];
+  if (p.n !== undefined || f.includes(F.varies)) {
+    out.amount = {};
+    if (p.n !== undefined) out.amount.value = p.n;
+    if (f.includes(F.varies)) out.amount.varies = true;
+  }
+  if (p.p) out.cost = costParts(p.p);
+  if (p.c) out.costMana = p.c;
+  if (p.d) out.needs = [...p.d];
+  if (p.w) out.keywords = [...p.w];
+  if (p.e) out.face = p.e;
+  if (p.s !== undefined) out.stats = p.s;
+  if (p.u !== undefined) out.duration = p.u;
+  if (p.g) out.cards = { gained: p.g[0], spent: p.g[1] };
+  if (p.t) {
+    const t = p.t;
+    const token: ReadToken = {
+      types: t.t ? [...t.t] : [],
+      subtypes: t.b ? [...t.b] : [],
+      count: {},
     };
-    if (f.includes(F.instant)) out.speed = 'instant';
-    else if (f.includes(F.sorcery)) out.speed = 'sorcery';
-    if (p.k !== undefined) out.kind = p.k;
-    if (p.o) out.object = [...p.o];
-    if (p.n !== undefined || f.includes(F.varies)) {
-      out.amount = {};
-      if (p.n !== undefined) out.amount.value = p.n;
-      if (f.includes(F.varies)) out.amount.varies = true;
-    }
-    if (p.p) out.cost = costParts(p.p);
-    if (p.c) out.costMana = p.c;
-    if (p.d) out.needs = [...p.d];
-    if (p.w) out.keywords = [...p.w];
-    if (p.e) out.face = p.e;
-    return out;
-  });
+    if (t.p !== undefined) token.power = t.p;
+    if (t.h !== undefined) token.toughness = t.h;
+    if (t.n !== undefined) token.count.value = t.n;
+    if (t.f?.includes(F.varies)) token.count.varies = true;
+    out.token = token;
+  }
+  return out;
 }
 
-/** A card's read wants from the pack, expanded; empty for a card with none or an unlabelled pack. */
-export function cardWantsOf(card: Pick<CardRecord, 'wants'>): ReadWant[] {
+const whoseOf = (w: string | undefined): Whose | undefined =>
+  w === 'yours' || w === 'opponent' || w === 'any' ? w : undefined;
+
+function readWant(p: PackWant, ability: number): ReadWant {
   const F = WANT_FLAGS;
-  return (card.wants ?? []).map((p) => {
-    const f = p.f ?? '';
-    const has = (letter: string) => f.includes(letter);
-    const out: ReadWant = {
-      ability: p.a ?? 0,
-      from: has(F.condition)
-        ? 'condition'
-        : has(F.cost)
-          ? 'cost'
-          : has(F.effect)
-            ? 'effect'
-            : 'trigger',
-      atMost: has(F.atMost),
-      strength: has(F.scales)
-        ? 'scales'
-        : has(F.bonus)
-          ? 'bonus'
-          : has(F.drawback)
-            ? 'drawback'
-            : 'needs',
-      self: has(F.self),
-      opponents: has(F.opponents),
-    };
-    if (p.e !== undefined) out.event = p.e;
-    if (p.s !== undefined) out.state = p.s;
-    if (p.o !== undefined) {
-      const whose = has(F.objectOpponents) ? 'opponent' : has(F.objectAnyones) ? 'any' : 'yours';
-      out.object = { kind: p.o, whose };
-      if (p.t) out.object.types = [...p.t];
-      if (p.b) out.object.subtypes = [...p.b];
-    }
-    if (has(F.whoOpponent)) out.who = 'opponent';
-    else if (has(F.whoAny)) out.who = 'any';
-    else if (!has(F.whoNobody)) out.who = 'you';
-    if (p.n !== undefined) out.threshold = p.n;
-    if (p.k !== undefined) out.counter = p.k;
-    return out;
-  });
+  const f = p.f ?? '';
+  const has = (letter: string) => f.includes(letter);
+  const out: ReadWant = {
+    ability,
+    from: has(F.condition)
+      ? 'condition'
+      : has(F.cost)
+        ? 'cost'
+        : has(F.effect)
+          ? 'effect'
+          : 'trigger',
+    atMost: has(F.atMost),
+    strength: has(F.scales)
+      ? 'scales'
+      : has(F.bonus)
+        ? 'bonus'
+        : has(F.drawback)
+          ? 'drawback'
+          : 'needs',
+    self: has(F.self),
+    opponents: has(F.opponents),
+    granted: has(F.granted),
+  };
+  if (p.e !== undefined) out.event = p.e;
+  if (p.s !== undefined) out.state = p.s;
+  if (p.o !== undefined) {
+    const whose = has(F.objectOpponents) ? 'opponent' : has(F.objectAnyones) ? 'any' : 'yours';
+    const o: ReadWantObject = { kind: p.o, whose, limits: p.m ? [...p.m] : [] };
+    if (p.t) o.types = [...p.t];
+    if (p.x)
+      o.alts = p.x.map((a) => {
+        const alt: NonNullable<ReadWantObject['alts']>[number] = {
+          type: a.t,
+          limits: a.m ? [...a.m] : [],
+        };
+        const w = whoseOf(a.w);
+        if (w) alt.whose = w;
+        return alt;
+      });
+    // "A Swamp or a Mountain": the subtypes of the object and its alternatives, each once.
+    const subtypes: string[] = [];
+    for (const l of [...o.limits, ...(o.alts ?? []).flatMap((a) => a.limits)])
+      if (l.startsWith('subtype:') && !subtypes.includes(l.slice(8))) subtypes.push(l.slice(8));
+    if (subtypes.length) o.subtypes = subtypes;
+    if (p.h !== undefined) o.count = p.h;
+    out.object = o;
+  }
+  if (has(F.whoOpponent)) out.who = 'opponent';
+  else if (has(F.whoAny)) out.who = 'any';
+  else if (!has(F.whoNobody)) out.who = 'you';
+  if (p.n !== undefined) out.threshold = p.n;
+  if (p.k !== undefined) out.counter = p.k;
+  if (p.c !== undefined) out.color = p.c;
+  if (p.q) out.qualifiers = [...p.q];
+  if (p.p !== undefined) out.spends = p.p;
+  if (p.y) out.madeBy = [...p.y];
+  if (p.w !== undefined) out.place = p.w as PiecePlace;
+  return out;
+}
+
+/** A card's label table entries as the pack holds them, each with `a`, its ability, when not 0: a short form for printing. */
+export function cardLabelEntries(card: Pick<CardRecord, 'L'>): (PackLabel & { a?: number })[] {
+  const t = (card as Tied)[TABLES];
+  return t ? expand(card.L, t.labels, (e, ability) => (ability ? { ...e, a: ability } : e)) : [];
+}
+
+/** A card's labels, expanded; empty for a card with none or from a pack whose reading this build does not read. */
+export function cardLabelsOf(card: Pick<CardRecord, 'L'>): ReadLabel[] {
+  const t = (card as Tied)[TABLES];
+  return t ? expand(card.L, t.labels, readLabel) : [];
+}
+
+/** A card's read wants, expanded; empty for a card with none or from a pack whose reading this build does not read. */
+export function cardWantsOf(card: Pick<CardRecord, 'W'>): ReadWant[] {
+  const t = (card as Tied)[TABLES];
+  return t ? expand(card.W, t.wants, readWant) : [];
 }
 
 /** Whether the labeller read the card whole: its effect sentences, and its wants' triggers, conditions, and costs. */

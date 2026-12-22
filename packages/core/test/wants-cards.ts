@@ -4909,32 +4909,6 @@ const RECORDS: CardRecord[] = [
     toughness: '3',
     rank: 32373,
     rarity: 'uncommon',
-    labels: [
-      {
-        l: 'card-advantage',
-        k: 'search',
-        o: ['card-in-library'],
-        f: 'S',
-        m: ['named:~'],
-        a: 1,
-      },
-      {
-        l: 'tutor',
-        k: 'hand',
-        o: ['card-in-library'],
-        f: 'S',
-        m: ['named:~'],
-        a: 1,
-      },
-    ],
-    wants: [
-      {
-        e: 'enters',
-        o: 'self',
-        f: 'x',
-        a: 1,
-      },
-    ],
   },
 ];
 

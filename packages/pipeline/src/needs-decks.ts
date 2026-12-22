@@ -76,7 +76,7 @@ function roleCoverage(
   const quotas = effectiveQuotas(
     templateFor(config, deck.size),
     archetype,
-    quotasOnLabels(config, index.pack.labeller !== undefined),
+    quotasOnLabels(config, index.read),
   );
   const credits = deckCredits(deck, index, config);
   const earned = new Map<string, number>();

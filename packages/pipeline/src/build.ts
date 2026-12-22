@@ -141,8 +141,8 @@ export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
     reader,
   );
   const labelled = {
-    labels: pack.cards.filter((c) => c.labels).length,
-    wants: pack.cards.filter((c) => c.wants).length,
+    labels: pack.cards.filter((c) => c.L).length,
+    wants: pack.cards.filter((c) => c.W).length,
     unread: pack.cards.filter((c) => c.unread).length,
     ms: Date.now() - t0,
   };
