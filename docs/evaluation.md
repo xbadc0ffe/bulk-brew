@@ -14,6 +14,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel    | whether the role reads labels                   |
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
+| Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
 
 ## Principles
 
@@ -83,21 +84,23 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 
 A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving a new set made the same way; a pool kind is refused as a prefix. Reruns are byte-identical. Pools record the pack and config that made them, and the command warns on a mismatch.
 
-| Set   | Pools                                   | Made with                                                | Use                |
-| ----- | --------------------------------------- | -------------------------------------------------------- | ------------------ |
-| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                           | development        |
-| none  | `plain-11` to `plain-30`                | `review:pools`                                           | held out, used     |
-| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                            | held out, used     |
-| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes` | held out, used     |
-| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`      | held out, used     |
-| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                          | development        |
-| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`     | development        |
-| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                | held out, used     |
-| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                | held out, used     |
-| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                | held out, used     |
-| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                | rubric development |
-| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                | calibration, used  |
-| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                | held out, used     |
+| Set   | Pools                                   | Made with                                                           | Use                |
+| ----- | --------------------------------------- | ------------------------------------------------------------------- | ------------------ |
+| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                                      | development        |
+| none  | `plain-11` to `plain-30`                | `review:pools`                                                      | held out, used     |
+| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                       | held out, used     |
+| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`            | held out, used     |
+| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                 | held out, used     |
+| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                                     | development        |
+| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                | development        |
+| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                           | held out, used     |
+| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                           | held out, used     |
+| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                           | held out, used     |
+| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                           | rubric development |
+| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                           | calibration, used  |
+| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                           | held out, used     |
+| `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                           | held out, used     |
+| `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -318,7 +321,18 @@ npm run strength:compare -- --packets --effects card-draw,recursion --seed <new 
 
 The same method as `roles:compare`, for the effects in `config/card-strength.json`: each effect with label clauses (or a `candidate` in the verdict file) against its tag matcher, over the cards the score reads effects on (lands left out but modal double-faced ones). Effects go by id, the label with every run of other characters a dash (`repeatable-1-1-counters`). The judge reads what the effect is meant to capture in the score (`PURPOSES` in `strength-compare.ts`) and answers whether the card has it; the same two-to-one rule on both groups decides. The page also compares each card's score with the effects on labels against the same config with every effect on tags: the spread of changes, each kind of move (the effects lost and gained), the 40 largest moves each way among commons and uncommons, and the rank correlation within each mana value and card type. A large move should be the labels right and the tags wrong; any other is a misread or a bad clause. Strength reaches the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
 
-`roles:compare`, `display-tags:compare`, and `strength:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
+## needs:compare
+
+```sh
+npm run needs:compare -- --packets   # blind packets and their key in data/review/needs-wants/
+npm run needs:compare -- --collect   # the judges' answers into eval/needs-on-wants.json
+npm run needs:compare                # counts and verdicts into eval/needs-on-wants.md
+npm run needs:compare -- --packets --items need-death,supply-discard --seed <new seed>   # judge items again on a fresh sample
+```
+
+The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
+
+`roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
 ## Card and deck diagnostics
 
@@ -360,4 +374,4 @@ data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`.
