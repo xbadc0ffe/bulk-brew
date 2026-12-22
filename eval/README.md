@@ -31,8 +31,6 @@ npm run corpus:eval -- --sizes 100 --split train   # one size, the training spli
 npm run corpus:eval -- --noise-dir test-bulk  # the owner's bulk as the noise instead of random cards
 npm run corpus:eval -- --rescore <results.json>   # an earlier run's builds measured with the current styles
 npm run corpus:learn                          # data/corpus/report.md: suggestions for config
-npm run corpus:panel -- --a <old.json> --b <new.json>   # paired review packets from two results files
-npm run corpus:panel -- --tally <panel dir>   # share of pairs the newer build wins
 ```
 
 `--sources` (default precon, draft, local), `--since` (default 2015), `--limit`, and `--noise` are in the script header. Read the eval summary per size: `recall` (share of the deck's spells our build used), `style match` (our style is one the deck meets), `classic score`, `classic ref score`, and `classic ref ahead` (the classic deck score of our build and of the deck's own build, and the share where the deck's own scores at least as high, over builds that carry one; `-` for grow builds), and the ours/reference pairs for lands, average mana value, creatures, card strength, and popularity rank. Tune on the train split and confirm on the test split; a change that only helps train is fitting the corpus, not building better decks. Preconstructed decks are a floor, not a ceiling: a build that beats them on strength is fine, one that misses their plan is not.
@@ -45,13 +43,12 @@ The plan measures (`packages/pipeline/src/plans.ts`) judge whether builds look l
 - **Plan of a reference deck** compares its theme copies with what random bulk of the same color make-up would hold, so a color's natural themes (tokens in white, burn in red) do not read as a plan by color alone.
 - **Plan recall:** with a reference deck shuffled into bulk, the share of its theme cards for its plan that the build used.
 - **Style match** deltas are paired: decks that gained or lost a style match against the previous run.
-- **Review panel:** `corpus:panel` pairs builds of the same decks from two results files, hides which is which, and writes packets for fresh agent reviewers, who rate each build against `rubric.md` and the profile of its plan and write a verdicts file beside the packet. `--tally` reports the share the newer version wins. It shows each build's style, so it is a sanity check beside the numbers, not the blind panel.
 
 ## What is where
 
 - `pools/`: fixed pools as decklist text. `white-bulk.txt` is a real ManaBox export; the others are generated from the data pack with a fixed seed. Each file starts with comment lines saying what it exercises.
 - `panel-rubric.md`: the blind panel's rubric. `review:packets` pastes it into every judge prompt and `review:collate` enforces its answer shape, so change its wording only together with `packages/pipeline/src/review/collate.ts`.
-- `rubric.md`: the older six-axis rubric for scoring a deck by hand; `corpus:panel` still cites it.
+- `rubric.md`: the older six-axis rubric for scoring a deck by hand.
 - `needs-coverage.md`: the card needs reader's coverage over the pack, written by `npm run needs:report`.
 - `results/`: the committed baseline, written only by `npm run eval -- --baseline`. Every other run goes to the gitignored `data/eval/`. Files are named by date and git commit, with `-dirty` when the working tree had uncommitted changes and a numeric suffix instead of overwriting. Deltas compare against the baseline, per deck size, over pools present in both runs; a `--styles` or `--colors` run compares against the latest earlier full local run (no `--pools` filter) with the same settings. A size the earlier run did not build shows no deltas.
 

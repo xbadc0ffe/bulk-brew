@@ -57,7 +57,7 @@ It reports recall, plan recall (the share of the deck's theme cards the build us
 
 **Train and test.** One deck in five is the test split (`splitOf` in `corpus.ts`). Tune on `--split train`; keep a change only if `--split test` is not worse, and record both per size in the commit body. Draft win correlations are under 0.07 either way, so they are tiebreakers, never reasons for a big change.
 
-**corpus:panel** (`--a <old.json> --b <new.json>`, then `--tally <dir>`) pairs builds of the same real decks from two results files for fresh agents. It shows each build's style label and its plan's real-deck profile and cites `eval/rubric.md`, so it is a secondary check, not the blind panel.
+No judge reads corpus builds. A pool that hides a real deck rewards recovering that deck, which the numbers above already measure; judges compare versions on plain bulk, the real task, in the blind panel below.
 
 **sources:fit** prints how far real multi-color decks fall short of each candidate `landRules.colors.sourceCover`, per size and split, and the strictest cover at which the median train deck is short in no color. `--dev` lists what the configured covers move on the development pools.
 
