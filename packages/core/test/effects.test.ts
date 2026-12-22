@@ -576,6 +576,17 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/any/up-to/n=4 who=you + exile o=card-in-library/referenced/any',
     'shuffle who=that-player',
   ],
+  // Cleave: the words in brackets read, as the spell cast for its mana cost.
+  'Fierce Retribution': ['destroy o=creature/target/any'],
+  'Dread Fugue': [
+    'reveal o=card-in-hand/each/any who=target-player',
+    'choose o=card-in-hand/chosen/any who=you',
+    'discard o=card-in-hand/referenced/any who=that-player',
+  ],
+  'Lantern Flare': [
+    'damage o=permanent/target/any src=self/self n=X + gain-life who=you n=X',
+    'note:x-is',
+  ],
   "Jester's Cap": [
     'search o=card-in-library/chosen/any/n=3 who=you + exile o=card-in-library/referenced/any',
     'shuffle who=that-player',
@@ -1103,6 +1114,30 @@ describe('prevention and combat words', () => {
     expect(cost!.conditions?.map((c) => [c.kind, c.text])).toEqual([
       ['during', 'during your turn'],
     ]);
+  });
+});
+
+describe('cleave', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+
+  it('reads the words in square brackets, and points at the printed words with them', () => {
+    const [destroy] = records('Fierce Retribution');
+    expect(destroy!.object?.limits).toEqual(['attacking']);
+    expect(destroy!.text).toBe('Destroy target [attacking] creature');
+    const choose = records('Dread Fugue').find((r) => r.verb === 'choose');
+    expect(choose!.object?.limits).toContain('mv<=2');
+  });
+
+  it('keeps square brackets that are no cleave words', () => {
+    // Without the keyword, brackets are other text (a loyalty cost in a quote): left as printed.
+    const card = {
+      ...effectsCard('Lightning Bolt'),
+      name: 'Rule Test',
+      keywords: [],
+      text: 'Destroy target [attacking] creature.',
+    };
+    expect(cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects).toEqual([]);
   });
 });
 

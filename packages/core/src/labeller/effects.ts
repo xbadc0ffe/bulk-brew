@@ -1428,9 +1428,10 @@ function readPart(
   selfNoun: RegExp,
   ability: number,
   sentence: number,
+  cleave: boolean,
 ): SentenceEffects {
-  const s = part.normalized;
-  const norm = normalizeText(part.text, names, selfNoun);
+  const norm = normalizeText(part.text, names, selfNoun, cleave);
+  const s = cleave ? norm.text : part.normalized;
   const exact = norm.text === s;
   const m: Mapper = {
     span(a, b) {
@@ -1504,13 +1505,16 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   const selfNoun = selfNounPattern(g.structure);
   // Sunburst gives a creature +1/+1 counters and anything else charge counters.
   const creature = /\bCreature\b/.test(card.typeLine);
+  // Cleave: the words in square brackets are read, as the spell cast for its mana cost; the
+  // cleaved spell is not read.
+  const cleave = card.keywords.includes('Cleave');
   // A spell's paragraph before this one, which a "deals 3 damage instead" may refer back to.
   let paragraph: { ability: number; sentences: SentenceEffects[] } | undefined;
   const abilities = st.abilities.map((a, ai): AbilityEffects => {
     const sentences = copySame(
       a.sentences
         .flatMap((p) => splitAfterQuote(p, names, selfNoun))
-        .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si)),
+        .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si, cleave)),
       g,
       a.shape === 'spell' ? paragraph : undefined,
     );
@@ -1586,7 +1590,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   // References are resolved once every ability is read (a spell's paragraphs,
   // a mode's header, and linked abilities look across abilities); verbs are
   // refined after, since a refine rule may depend on what a reference was.
-  resolveReferences(abilities, g, (t) => normalizeText(t, names, selfNoun).text);
+  resolveReferences(abilities, g, (t) => normalizeText(t, names, selfNoun, cleave).text);
   for (const a of abilities) {
     refineAll(a.sentences, g);
     for (const k of a.keywordAbilities ?? []) refineAll(k.sentences, g);
