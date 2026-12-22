@@ -445,6 +445,26 @@ export interface LandRulesConfig {
     /** Largest share of the land count that may enter tapped (fetch lands included), by number of deck colors. */
     tappedMaxShare: Record<string, number>;
   };
+  /**
+   * Land rules on the labeller's reading: clauses that stand in for a tag read
+   * on a pack with the reading, as roles' label clauses do (`cardMeets`); a card
+   * the labeller did not read whole keeps what its tags give. Each moved after
+   * a blind card-level check (`npm run lands:compare`).
+   */
+  labels?: {
+    /**
+     * Nonland mana sources for the land count's credits (`landFormula.credits`), in
+     * place of `manaSourceKind`'s tags: `land` credits as land ramp, `mana` as a
+     * dork on a creature and a rock otherwise.
+     */
+    manaSource?: { land: LabelClause[]; mana: LabelClause[] };
+    /** A multi-color deck's utility land (`nonbasic.utility`), in place of the `utility-land` tag. */
+    utility?: LabelClause[];
+    /** A one-color deck's land drawback (`mono.drawback`), in place of `mono.drawbackTags`. */
+    drawback?: LabelClause[];
+    /** By style id, in place of that style's `mono.planTags`. */
+    plan?: Record<string, LabelClause[]>;
+  };
 }
 
 export interface BuilderWeightsConfig {
@@ -1110,6 +1130,19 @@ function checkSupplyLabels(where: string, m: unknown, problems: string[]): void 
     });
 }
 
+/** The land rules' label clause lists, each with where it sits. */
+export function landLabelClauses(lr: LandRulesConfig): [string, LabelClause[]][] {
+  const l = lr.labels;
+  const out: [string, LabelClause[]][] = [];
+  if (l?.manaSource?.land) out.push(['landRules.labels.manaSource.land', l.manaSource.land]);
+  if (l?.manaSource?.mana) out.push(['landRules.labels.manaSource.mana', l.manaSource.mana]);
+  if (l?.utility) out.push(['landRules.labels.utility', l.utility]);
+  if (l?.drawback) out.push(['landRules.labels.drawback', l.drawback]);
+  for (const [style, m] of Object.entries(l?.plan ?? {}))
+    out.push([`landRules.labels.plan.${style}`, m]);
+  return out;
+}
+
 /**
  * Problems in a role's label clauses (RoleDef.labels). Label ids and kinds, and
  * want events and states, are checked against config/labels.json and
@@ -1502,6 +1535,13 @@ export function validateConfig(c: BulkBrewConfig): string[] {
   }
   if (typeof lr.mdfc?.landFaceCountsAsLand !== 'boolean')
     problems.push('landRules.mdfc.landFaceCountsAsLand: must be true or false');
+  for (const [where, m] of landLabelClauses(lr)) checkLabelMatcher(where, m, problems);
+  for (const style of Object.keys(lr.labels?.plan ?? {}))
+    if (!Object.hasOwn(lr.mono?.planTags ?? {}, style))
+      problems.push(`landRules.labels.plan.${style}: no such style in mono.planTags`);
+  const ms = lr.labels?.manaSource;
+  if (ms !== undefined && (!ms || typeof ms !== 'object' || !ms.land || !ms.mana))
+    problems.push('landRules.labels.manaSource: needs "land" and "mana" clause lists');
 
   const bw = c.builderWeights;
   for (const k of [

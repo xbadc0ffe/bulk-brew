@@ -1,0 +1,830 @@
+{
+  "seed": "lands-on-labels-1",
+  "sampleSize": 30,
+  "dataVersion": "2026-12-21.s2.l8-5-3.f1",
+  "items": {
+    "manaSource": {
+      "decision": "labels",
+      "why": "Labels right 25 to 2 on the tags-only group (rituals, mana tokens, creatures that sacrifice themselves for mana, and land swaps such as Crop Rotation earn no credit) and 18 to 8 on the labels-only group (land Auras, creatures that tap for mana in odd ways, and searches for a basic land the tags missed). The misses: two searches for a basic land whose label carries no search limit (Dance of the Tumbleweeds, Final Frontier), lands put from your hand by cards that name a basic (Firebrand Ranger, Gaea's Touch), mana that lasts a few turns (Song of Freyalise) or is only stored (Iceberg), and narrow charge or upkeep mana (Petalmane Baku, Snowfall).",
+      "cards": {
+        "1c4cf7c9-9dc5-49da-8d43-1ecd41c74ad3": {
+          "name": "Conduit of Storms // Conduit of Emrakul",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It adds mana every turn but only when it attacks, which a 2/3 cannot always do safely."
+        },
+        "08d1940a-ddc6-4b6d-b6c9-9d2aa470b906": {
+          "name": "Fire Sages",
+          "group": "tags",
+          "answer": "no",
+          "why": "Firebending mana appears only on attack and lasts only until end of combat, so it rarely casts spells."
+        },
+        "21f1c6d7-8289-44b2-b88f-c09e202be200": {
+          "name": "Fertilid",
+          "group": "labels",
+          "answer": "yes",
+          "why": "For three mana it can twice put a basic land from your library onto the battlefield."
+        },
+        "28b46183-c62f-47b1-9fee-3ba148202cab": {
+          "name": "Crop Rotation",
+          "group": "tags",
+          "answer": "no",
+          "why": "It sacrifices a land to fetch one, so your land count does not grow."
+        },
+        "e8ebf5cb-3a26-4bbd-812b-414c129e4bb7": {
+          "name": "Abstruse Interference",
+          "group": "tags",
+          "answer": "no",
+          "why": "The Scion gives one-shot mana by sacrificing itself."
+        },
+        "9ce5cc2f-e223-4c3b-adc1-c0109fd31762": {
+          "name": "Weirding Wood",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land taps for two mana every turn, at three mana."
+        },
+        "95630a83-3699-4340-b3e5-17e81db1b82f": {
+          "name": "Hydro-Channeler",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for instants and sorceries, a narrow use."
+        },
+        "bc7b6508-6522-4772-93b0-3985e7e75048": {
+          "name": "Llanowar Mentor",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It makes lasting mana Elves, but each one costs a card and a mana, so it is slow card-for-mana trading."
+        },
+        "1c586d8a-9d1a-48a7-bb3e-9b2c0c329f8d": {
+          "name": "Journey of Discovery",
+          "group": "tags",
+          "answer": "no",
+          "why": "It puts lands into your hand or lets you play extra lands, which needs more lands, not fewer."
+        },
+        "338619f2-bb33-4988-bafe-7460f86acef8": {
+          "name": "La Forge, Perceptive Engineer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for artifact spells."
+        },
+        "18e7ba0d-88a5-466b-9228-d3f5aae8f83e": {
+          "name": "Basal Sliver",
+          "group": "tags",
+          "answer": "no",
+          "why": "Slivers sacrifice themselves for one-shot mana."
+        },
+        "740aa9d9-91a9-431e-8bf9-1344e5273e27": {
+          "name": "Twists and Turns // Mycoid Maze",
+          "group": "labels",
+          "answer": "no",
+          "why": "Explore at best puts a land in hand, and it only becomes a land once you already have seven."
+        },
+        "600e1093-5619-49b3-b193-bd263e4fde33": {
+          "name": "Automated Artificer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for abilities and artifact spells."
+        },
+        "2158c73d-421b-4c94-af06-dd89cb8d3126": {
+          "name": "Jeong Jeong, the Deserter",
+          "group": "tags",
+          "answer": "no",
+          "why": "Firebending mana appears only on attack and lasts only until end of combat."
+        },
+        "c4525b1c-5c3d-494e-b660-ba5a5a28f621": {
+          "name": "Grafted Growth",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land taps for two mana every turn, at three mana."
+        },
+        "871c4b27-990a-4947-b962-8a6d0bfd85ad": {
+          "name": "Unblinking Observer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for instants, sorceries, and disturb costs."
+        },
+        "cf14d4e5-5965-45ad-97f7-26facf2884b5": {
+          "name": "Fertile Ground",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land adds an extra mana every time it is tapped, at two mana."
+        },
+        "09381494-393d-4ddf-b79f-7c0ae5dce912": {
+          "name": "Verdant Haven",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land adds an extra mana every time it is tapped, at three mana."
+        },
+        "9eb7f301-b9b6-48c3-9dad-e7df9cc15355": {
+          "name": "Civic Gardener",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It untaps a land for extra mana each turn, but only when the 2/2 attacks."
+        },
+        "e970f2df-90cb-45b8-8ae5-71b762908925": {
+          "name": "Smokebraider",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for Elementals, a narrow tribal use."
+        },
+        "8834d3c9-cdb5-423b-bc78-94a94add5e74": {
+          "name": "New Horizons",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land taps for two mana every turn, at three mana."
+        },
+        "7e3085d8-9d46-41e0-ad9d-54c44d9ef267": {
+          "name": "Freya Crescent",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for Equipment spells and equip costs."
+        },
+        "ddd053ea-5b91-4def-a003-2e297a170d99": {
+          "name": "Gaea's Touch",
+          "group": "labels",
+          "answer": "no",
+          "why": "It puts Forests from hand and sacrifices itself for one-shot mana."
+        },
+        "26f7e903-2a00-4878-b8b7-d5abe35c9526": {
+          "name": "Final Frontier",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It puts a basic land from your library onto the battlefield, and can be recast from the graveyard."
+        },
+        "917652c7-ac12-4cd7-ab2d-f2260a620d02": {
+          "name": "Utopia Vow",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "On your own creature it makes a mana source, but its usual use is Pacifism, which gives the opponent the mana."
+        },
+        "00d8efa6-a2d9-4249-8da7-b45173675329": {
+          "name": "Utopia Sprawl",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted Forest adds an extra mana every time it is tapped, for one mana."
+        },
+        "a06a35a9-a23e-4a0a-90bc-84e7a52d2cef": {
+          "name": "Oaken Siren",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for artifact spells and artifact abilities."
+        },
+        "042c01ec-9f1f-432b-bea9-d64d822cd91e": {
+          "name": "The Emperor of Palamecia // The Lord Master of Hell",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Noncreature-only mana is broad in a spells deck, but the description does not settle that restriction."
+        },
+        "f792f40d-1d37-4854-98da-e4020c6a44d4": {
+          "name": "Blood Vassal",
+          "group": "tags",
+          "answer": "no",
+          "why": "It sacrifices itself for one-shot mana."
+        },
+        "b5eb72bb-897f-4911-a797-3153c31df3e0": {
+          "name": "Goldhound",
+          "group": "tags",
+          "answer": "no",
+          "why": "It sacrifices itself for one-shot mana."
+        },
+        "43a86d36-9653-4498-a533-8b30b919cdbf": {
+          "name": "Gift of Paradise",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land taps for two mana every turn, at three mana."
+        },
+        "cff3fba2-9c5d-4e98-9ff0-0cc0b3bc8dbe": {
+          "name": "Iceberg",
+          "group": "labels",
+          "answer": "no",
+          "why": "It only stores mana you already paid, with no net gain."
+        },
+        "d1edb950-a118-4b4d-a0ef-9a6683d74c9f": {
+          "name": "Purple Dragon Punks",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for artifact spells and abilities."
+        },
+        "f73f8eca-55fe-418f-a244-29ef82cfc47c": {
+          "name": "Petalmane Baku",
+          "group": "labels",
+          "answer": "no",
+          "why": "It needs Spirit or Arcane spells to charge, which a typical deck rarely has."
+        },
+        "81c223a5-5ff2-43e5-bd0b-25c4f72b2150": {
+          "name": "Multani's Harmony",
+          "group": "labels",
+          "answer": "yes",
+          "why": "For one mana it turns one of your creatures into a lasting mana source of any color."
+        },
+        "a75bf714-ed3e-4403-a009-3a81f430bc64": {
+          "name": "Satyr Hedonist",
+          "group": "tags",
+          "answer": "no",
+          "why": "It sacrifices itself for one-shot mana."
+        },
+        "f2c408f6-3994-4a90-a9f5-f248eb976017": {
+          "name": "Sheltered Aerie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land taps for two mana every turn, at three mana."
+        },
+        "bd7c328e-0380-46f8-bb85-7bf4e201b7ac": {
+          "name": "Sidequest: Catch a Fish // Cooking Campsite",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It eventually becomes an extra land, but only once it hits an artifact or creature on top, which is slow and uncertain."
+        },
+        "06600efe-1718-4cc1-b1c0-59c82e2efd73": {
+          "name": "Soldevi Machinist",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for artifact abilities."
+        },
+        "860eb9eb-c318-4eae-9b54-088f667115ec": {
+          "name": "Find the Path",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land taps for two green every turn, at three mana."
+        },
+        "5ffed544-1656-4753-ac8f-ad8fb4442c7f": {
+          "name": "Snowfall",
+          "group": "labels",
+          "answer": "no",
+          "why": "Its extra mana is only for cumulative upkeep."
+        },
+        "8d6b94d5-bb53-4941-8c6b-7ebef764c1ce": {
+          "name": "Elvish Guidance",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It is strong ramp in an Elf deck but adds nothing in a green deck without Elves."
+        },
+        "4ceb49f3-a997-468d-9653-8ca5ceb2bcfb": {
+          "name": "Firebrand Ranger",
+          "group": "labels",
+          "answer": "no",
+          "why": "It puts lands from your hand, which needs more lands, not fewer."
+        },
+        "7579f57d-c76e-4703-a030-34fb7160cb23": {
+          "name": "Wolfwillow Haven",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land adds an extra green every time it is tapped, at two mana."
+        },
+        "706ae742-1807-44b7-a4fa-f2e26f61519a": {
+          "name": "Wild Growth",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land adds an extra green every time it is tapped, for one mana."
+        },
+        "2ded4b02-7aa4-46a1-b10f-8480eb942cd4": {
+          "name": "Tundra Tank",
+          "group": "tags",
+          "answer": "no",
+          "why": "Firebending mana appears only on attack and lasts only until end of combat."
+        },
+        "171a3ac4-0c9c-46ac-b273-089d566cca05": {
+          "name": "Altar of the Lost",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for flashback spells from the graveyard."
+        },
+        "68c4f86f-ff12-44a6-8f18-f2ee9753b2cd": {
+          "name": "Tavern Scoundrel",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes one-shot Treasures on coin flips and eats your permanents."
+        },
+        "93e336e3-2be7-4581-8ab3-9bea422d81c3": {
+          "name": "Cargo Ship",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for artifact spells and artifact abilities."
+        },
+        "7c57d4aa-d221-4b36-a544-9fa89d63ffbe": {
+          "name": "Dance of the Tumbleweeds",
+          "group": "tags",
+          "answer": "yes",
+          "why": "For three mana it puts a basic land from your library onto the battlefield untapped."
+        },
+        "c552bd73-ce75-40fd-9d80-9e90b6f45274": {
+          "name": "Flamebraider",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for Elementals, a narrow tribal use."
+        },
+        "e6ccebf4-f4f0-404f-a634-4d751ef9c8aa": {
+          "name": "Overgrowth",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land adds two extra green every time it is tapped, at three mana."
+        },
+        "e75bec5c-538d-44ce-a6c7-85580d04fac8": {
+          "name": "Chandra's Embercat",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for Elemental spells and Chandra planeswalkers."
+        },
+        "287cd5e8-51e2-42a4-a139-c112ff89706d": {
+          "name": "Adarkar Unicorn",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana is only for cumulative upkeep."
+        },
+        "fc3e48c9-e303-435c-bdb1-7dc7881a9858": {
+          "name": "Karametra's Favor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It replaces itself and turns one of your creatures into a lasting mana source."
+        },
+        "f7b2606c-42b8-46d6-bcaa-8d4506b348eb": {
+          "name": "Restorative Technique",
+          "group": "labels",
+          "answer": "yes",
+          "why": "You target yourself to put a basic land from your library onto the battlefield."
+        },
+        "c63402b2-1f8c-4004-82d8-48ea26bfe3fc": {
+          "name": "Shimmerwilds Growth",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Enchanted land adds an extra mana every time it is tapped, at two mana."
+        },
+        "9fe1f3ef-2c30-4ccc-9a67-5349e98e2502": {
+          "name": "Song of Freyalise",
+          "group": "labels",
+          "answer": "no",
+          "why": "Its mana lasts only for two turns before the Saga ends, so it is not lasting."
+        },
+        "f2ffc999-609f-4424-8d40-ebc042357a40": {
+          "name": "Powerstone Engineer",
+          "group": "labels",
+          "answer": "no",
+          "why": "The Powerstone appears only on death and its mana cannot cast nonartifact spells."
+        },
+        "04f2c320-dfcc-440a-9e24-3c2083d74e7c": {
+          "name": "Jiang Yanggu, Wildcrafter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It turns your creatures with +1/+1 counters into mana sources for as long as it stays."
+        }
+      }
+    },
+    "utility": {
+      "decision": "tags",
+      "why": "Tags right 15 to 5 on the tags-only group: the reading gives no label to much of what a land does beyond mana (becoming a creature, discover, putting a card on top of the library, preventing damage to you, granting banding), and the candidate also left out life gained once as a land enters, which the purpose counts. Labels right 22 to 3 on the labels-only group, so the labeller finds utilities the tag misses (creature lands' own flying, the Restless lands, sacrifice outlets). Counting the life gain would still leave the tags-only group short, so there was no second round; it stays on tags.",
+      "candidate": [
+        {
+          "anyLabels": [
+            "removal",
+            "sweeper",
+            "tempo",
+            "lockdown",
+            "fight",
+            "card-flow",
+            "ramp",
+            "ritual",
+            "mana-token",
+            "counterspell",
+            "discard",
+            "mill",
+            "drain",
+            "token-maker",
+            "pump",
+            "counters",
+            "minus-counters",
+            "protection",
+            "evasion-grant",
+            "creature-type",
+            "reanimation",
+            "recursion",
+            "tutor",
+            "edict",
+            "steal",
+            "copy",
+            "blink",
+            "land-destruction",
+            "stax",
+            "cost-reducer",
+            "wincon",
+            "extra-turn",
+            "extra-combat",
+            "goad",
+            "graveyard-hate"
+          ]
+        },
+        {
+          "anyLabels": ["player-damage"],
+          "sides": ["opponents", "both"]
+        },
+        {
+          "anyLabels": ["lifegain"],
+          "repeatable": true
+        },
+        {
+          "anyLabels": ["sacrifice-outlet"],
+          "notObjects": ["land"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "notKinds": ["search"]
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "kinds": ["search"],
+          "notObjects": ["land"]
+        }
+      ],
+      "cards": {
+        "cf620c66-7db1-4db8-ae56-ee4bc2f77d74": {
+          "name": "Moonring Island",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It can look at the top card of a library, which a basic land cannot do, even if the condition makes it weak."
+        },
+        "7bf6cb04-a987-4f8f-a070-7ba801ab01ac": {
+          "name": "Glade of the Pump Spells",
+          "group": "labels",
+          "answer": "yes",
+          "why": "As it enters it gives a creature +2/+2 and trample."
+        },
+        "02679a2e-303d-412f-87d8-0a37a8ca259c": {
+          "name": "Blighted Woodland",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only extra ability searches for lands, which the description excludes."
+        },
+        "4b9922b9-c5b5-467e-8a5b-1e45e862194d": {
+          "name": "Cathedral of Serra",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It grants an ability, but banding with other legendary creatures almost never matters in a typical game."
+        },
+        "0ca4e80e-c19c-4b74-b531-c5a4dc5a8ba9": {
+          "name": "Restless Spire",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature and scries when it attacks."
+        },
+        "92c9aad6-35ec-425d-be7d-393328992820": {
+          "name": "Glimmerpost",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It gains life as it enters, at least 1 for itself."
+        },
+        "d410027b-1c22-461e-939d-06a2c851352e": {
+          "name": "Unholy Citadel",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It grants an ability, but banding with other legendary creatures almost never matters in a typical game."
+        },
+        "232bd88c-ecdb-43dd-b34a-d381cb3bedf2": {
+          "name": "Adventurer's Inn",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It gains 2 life as it enters."
+        },
+        "495214b5-2eab-4fe4-8879-a30a57a67163": {
+          "name": "Unstable Frontier",
+          "group": "tags",
+          "answer": "no",
+          "why": "Changing a land's basic type is just mana fixing, not a separate effect."
+        },
+        "927979d7-9b5c-4448-aef0-baf2907a89f1": {
+          "name": "Hidden Cataract",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Sacrificing it discovers 4, giving a free spell or a card."
+        },
+        "c071257a-63e7-48d0-a677-0b396a09b624": {
+          "name": "Restless Prairie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature and pumps your other creatures when it attacks."
+        },
+        "22d0a848-2126-48f0-9050-38daaf93b1d0": {
+          "name": "Agna Qel'a",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It can loot, drawing then discarding a card."
+        },
+        "7a30316b-dcd5-4a4b-b959-eecde7ca92e7": {
+          "name": "Branch of Vitu-Ghazi",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can be cast face down as a 2/2 ward creature, but turning it up only gives mana, so players would split."
+        },
+        "0ee0b090-3f1e-49d6-bcad-91e0cf1d12ae": {
+          "name": "Madblind Mountain",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Shuffling your library is something a basic cannot do, but it rarely matters without top-of-library tricks."
+        },
+        "4c0f4a63-586a-4dde-9621-b0dd9118b2e5": {
+          "name": "Restless Ridgeline",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature and pumps and untaps another attacker."
+        },
+        "1e4146d2-cfa0-4f5e-9761-3c83519b90c3": {
+          "name": "Cave of the Frost Dragon",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a flying creature."
+        },
+        "c23e5b80-08d2-4e24-9908-fe2aa4f30f6f": {
+          "name": "Reliquary Tower",
+          "group": "tags",
+          "answer": "no",
+          "why": "No maximum hand size is excluded by the description."
+        },
+        "2ac2b815-2d72-48e6-b43a-18884a74bf95": {
+          "name": "Skycoach Waypoint",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It does something only for creatures with prepare spells, so it depends on the deck."
+        },
+        "bdf476e5-1d57-4b17-b45b-d52fd75aadeb": {
+          "name": "Lake of the Dead",
+          "group": "labels",
+          "answer": "no",
+          "why": "It only sacrifices lands for more mana, which the description excludes."
+        },
+        "1b3fb20a-e090-4286-9c03-6b71c27c45be": {
+          "name": "Mortuary Mire",
+          "group": "tags",
+          "answer": "yes",
+          "why": "As it enters it returns a creature card from the graveyard to the top of the library."
+        },
+        "e19d5071-4ea1-4883-b067-a21e553f96e0": {
+          "name": "Hidden Courtyard",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Sacrificing it discovers 4, giving a free spell or a card."
+        },
+        "73e7a2ad-d11c-4867-b97d-f971809da778": {
+          "name": "Glacial Chasm",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It prevents all damage to you, a strong defensive effect beyond mana."
+        },
+        "bf29b215-d4f5-4641-97ef-b65d4c463e72": {
+          "name": "Adventurers' Guildhouse",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It grants an ability, but banding with other legendary creatures almost never matters in a typical game."
+        },
+        "8d38194e-b607-4ff4-9c19-0e8636d463bf": {
+          "name": "Raging Ravine",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature that grows when it attacks."
+        },
+        "4034bec6-e3c7-4d3f-81df-7c903977a606": {
+          "name": "Nomad Stadium",
+          "group": "tags",
+          "answer": "yes",
+          "why": "With threshold it can be sacrificed to gain 4 life."
+        },
+        "3b7e7a11-bf59-413d-8796-640d17c2c1c6": {
+          "name": "Nephalia Academy",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It protects against opponents' discard, but that only matters against discard effects."
+        },
+        "8b3726f1-20b8-42ec-8f9b-b361515c3f05": {
+          "name": "Restless Fortress",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature that drains 2 when it attacks."
+        },
+        "696e7ddb-bdc7-40ee-bc5c-59e98f4a7401": {
+          "name": "Restless Vents",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a menace creature that loots when it attacks."
+        },
+        "f451b8f0-1ff5-4e8d-9f30-9352d83ed687": {
+          "name": "Den of the Bugbear",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature that makes Goblin tokens when it attacks."
+        },
+        "d33c3fbb-8306-4c2d-b0dd-88f12639da94": {
+          "name": "Grove of the Burnwillows",
+          "group": "labels",
+          "answer": "no",
+          "why": "It only makes mana, and the opponent's life gain is a harm to you."
+        },
+        "2cc075da-f79b-4050-84eb-2c1b9a30260c": {
+          "name": "Hexhaven Dueling Arena",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It does something only for creatures with prepare spells, so it depends on the deck."
+        },
+        "c6de0ee9-785d-4cd8-8a7f-5bb715763131": {
+          "name": "Nantuko Monastery",
+          "group": "tags",
+          "answer": "yes",
+          "why": "With threshold it becomes a 4/4 first strike creature."
+        },
+        "f3bf22cf-0a6f-4fb6-ba82-63ce290308d6": {
+          "name": "Spawning Pool",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a regenerating creature."
+        },
+        "f3658894-3d3d-4cd4-b0ac-c53e1d08747c": {
+          "name": "Stalking Stones",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It becomes a 3/3 creature permanently."
+        },
+        "6db442e5-fbcc-4456-a4c5-bea1aee3fc8e": {
+          "name": "Radiant Fountain",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It gains 2 life as it enters."
+        },
+        "cc78776b-822b-4f11-8982-0805a25a9d36": {
+          "name": "Crypt of the Eternals",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It gains 1 life as it enters, beyond its mana filtering."
+        },
+        "7e16595f-bdeb-422e-b99a-bfc0ed52e9f8": {
+          "name": "Restless Cottage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature that makes Food and exiles a graveyard card when it attacks."
+        },
+        "7b587921-00d3-42c0-b295-b62310173390": {
+          "name": "Wrenn and One",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes Squirrel tokens and can give a mana emblem."
+        },
+        "df20f85b-5f81-4ee4-8487-55d90109ac36": {
+          "name": "Restless Reef",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a deathtouch creature that mills four when it attacks."
+        },
+        "f2000fb8-39c6-4ad6-a020-5245faaa1eba": {
+          "name": "Fire Nation Palace",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It grants an ability, but that ability only makes mana, so players would split."
+        },
+        "3763de30-28e1-4689-a71c-07d2fea3a466": {
+          "name": "Zoetic Cavern",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can be cast face down as a 2/2 creature, but face up it is only a colorless land."
+        },
+        "250cb58b-2924-4dff-92fe-ac0ebbbeb218": {
+          "name": "Creeping Tar Pit",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes an unblockable creature."
+        },
+        "9575d7ce-f26d-4b90-87a3-6329e9799572": {
+          "name": "Abandoned Air Temple",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It puts a +1/+1 counter on each creature you control."
+        },
+        "6c8f276e-4e7b-4974-ab02-9356cc0ffb2b": {
+          "name": "Witch's Cottage",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Entering untapped returns a creature card to the top of the library."
+        },
+        "b8d7a2fb-ffc7-4f1f-8121-a7cc6b5e8fcb": {
+          "name": "Under-Construction Skyscraper",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Its scry needs level 8, which a typical game rarely reaches; below that it only fixes mana."
+        },
+        "0c25f6b1-8fb3-4406-9605-0282d2dbbcec": {
+          "name": "Faerie Conclave",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a flying creature."
+        },
+        "d565cd3d-68d4-4039-9e45-7e69e31d0ffb": {
+          "name": "Ugin's Labyrinth",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It returns a card to hand, but only the card it exiled itself for extra mana."
+        },
+        "340de307-982a-4b26-9dc0-99113dc766cd": {
+          "name": "Lavaclaw Reaches",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature with a firebreathing pump."
+        },
+        "91320daf-f69c-4350-b0fc-4bb37a6904b1": {
+          "name": "Restless Anchorage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a flying creature that makes a Map token when it attacks."
+        },
+        "cfd60d1f-9832-4408-b84e-0fd3018b015b": {
+          "name": "Forbidden Orchard",
+          "group": "labels",
+          "answer": "no",
+          "why": "It only makes mana, and giving opponents tokens is a harm to you."
+        },
+        "b3c7b46f-c9ab-40ca-b50b-a4e0d0bd9be8": {
+          "name": "Restless Bivouac",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a creature that puts a +1/+1 counter on a creature when it attacks."
+        },
+        "f4b47eff-88b0-49c0-b92a-286d083652f8": {
+          "name": "Value Town // Take a Trip to...",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The land itself only makes mana; the card draw and damage come from its adventure spell face."
+        },
+        "af147bb6-aa46-4fc9-af96-de3740c19fd5": {
+          "name": "Mountain Stronghold",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It grants an ability, but banding with other legendary creatures almost never matters in a typical game."
+        },
+        "876ac6f6-74de-4666-84c6-83d81f054723": {
+          "name": "Celestial Colonnade",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It becomes a flying, vigilant 4/4 creature."
+        },
+        "b3dbb16f-fa8f-4406-bcf3-e647e4337619": {
+          "name": "Kabira Crossroads",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It gains 2 life as it enters."
+        },
+        "f780ee53-62b0-4c32-b5b7-047651f48e5f": {
+          "name": "Hidden Necropolis",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Sacrificing it discovers 4, giving a free spell or a card."
+        },
+        "d9a10971-f32b-4978-952d-fed0a5bc9e36": {
+          "name": "Krosan Verge",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only extra ability searches for lands, which the description excludes."
+        },
+        "bb9ce416-eef1-49e8-89a0-2b6837505070": {
+          "name": "Realm of Koh",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes Spirit creature tokens."
+        },
+        "1861e642-21d5-4232-89f3-b5557f2946c1": {
+          "name": "Phyrexian Tower",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Its effect is mana, but being a free creature sacrifice outlet has real value in some decks."
+        },
+        "a949c96c-362c-45a3-bd5c-ce5ce153ee9e": {
+          "name": "Terrain Generator",
+          "group": "tags",
+          "answer": "no",
+          "why": "Putting a basic land from hand into play is only extra mana, like the excluded land search."
+        }
+      }
+    },
+    "plan.graveyard": {
+      "decision": "labels",
+      "why": "Labels and tags agree on every nonbasic land in the pack (50, one of them by fallback): self-mill, mill of a target player, surveil, and explore. No one-sided card to judge, so it passes on agreement.",
+      "cards": {}
+    },
+    "plan.flyers": {
+      "decision": "tags",
+      "why": "Both tags-only cards (Sejiri Steppe, Tower of the Magistrate: protection from a color or from artifacts) were judged arguable, so the labels never come out right; there is no labels-only card. Stays on tags.",
+      "candidate": [
+        {
+          "anyLabels": ["evasion-grant"],
+          "notObjects": ["self"]
+        }
+      ],
+      "cards": {
+        "3dfbf95e-a91b-429c-96e2-95ac777e7027": {
+          "name": "Sejiri Steppe",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Protection from a chosen color does stop blockers of that color, but it is a one-time effect when the land enters, used mostly to save a creature."
+        },
+        "ac08fae8-208c-4602-8d39-9bfd29b53a5e": {
+          "name": "Tower of the Magistrate",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It is repeatable, but protection from artifacts only stops artifact creatures from blocking, so it is mostly protection with narrow evasion."
+        }
+      }
+    }
+  }
+}

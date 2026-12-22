@@ -13,10 +13,10 @@ import {
   isLand,
   commanderCopies,
   isMdfcLand,
-  manaSourceKind,
   needsCommander,
   type ManaSourceKind,
 } from './matchers.ts';
+import { manaSourceOf } from './lands.ts';
 import type { CardIndex } from './pack.ts';
 import { cardRoleIds } from './roles.ts';
 import {
@@ -131,7 +131,7 @@ export function computeFacts(card: CardRecord, config: BulkBrewConfig): CardFact
     bucket: land && !mdfcLand ? -1 : bucketOf(card.mv),
     strength: cardStrength(card, config.cardStrength).score,
   };
-  const source = manaSourceKind(card);
+  const source = manaSourceOf(card, config);
   if (source) facts.manaSource = source;
   return facts;
 }

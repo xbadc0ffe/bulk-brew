@@ -48,6 +48,7 @@
     "labels:diff": "node packages/pipeline/src/labels-diff.ts",
     "labels:apply": "node packages/pipeline/src/labels-apply.ts",
     "roles:compare": "node packages/pipeline/src/roles-compare.ts",
+    "lands:compare": "node packages/pipeline/src/lands-compare.ts",
     "display-tags:compare": "node packages/pipeline/src/display-tags-compare.ts",
     "strength:compare": "node packages/pipeline/src/strength-compare.ts",
     "needs:compare": "node packages/pipeline/src/needs-compare.ts",

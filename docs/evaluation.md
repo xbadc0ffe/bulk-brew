@@ -15,6 +15,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
 | Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
+| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana    | whether the rule reads labels                   |
 
 ## Principles
 
@@ -339,6 +340,17 @@ npm run needs:compare -- --packets --items need-death,supply-discard --seed <new
 The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The need packets state the rule of what a need is (`docs/builder.md`, "What a need is"): ordinary play (creatures dying, a draw each turn, a land, casting creature spells, attacking) is no need unless the card asks for more of it, and a lord's own copy does not supply its kind. Two readings that name resources a deck counts alike ("cast:tribe:Elf" and "tribe:Elf") agree. The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
 
 `roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
+
+## lands:compare
+
+```sh
+npm run lands:compare -- --packets   # blind packets in data/review/lands/packets/, key beside them
+npm run lands:compare -- --collect   # the judges' answers into eval/lands-on-labels.json
+npm run lands:compare                # counts and verdicts into eval/lands-on-labels.md
+npm run lands:compare -- --packets --items utility --seed <new seed>   # judge a rule again on a fresh sample
+```
+
+The same method as `roles:compare`, for the land rules' label clauses (`landRules.labels`, or a `candidate` in the verdict file): the land count's mana sources over nonland cards, and the nonbasic land rules over nonbasic lands. The judge reads what the rule is for (`purpose` in `lands-compare.ts`) and answers whether the card fits it; the same two-to-one rule on both groups decides. The page also lists every land rule tag read that has no label to compare and why. Land choices are hard for a blind deck panel to judge, so a move is proved instead by `npm run eval` on the labelled and the unlabelled pack (the unlabelled pack must not move a deck) and by building held-out plain pools both ways, the land rules on tags (`landRules.labels` left out) and as configured: no deck may come out shorter of a color's sources than its spells want (`sourceCheck` in `review/check.ts`, the core's `colorWants`), printed as counts only.
 
 ## Card and deck diagnostics
 
