@@ -188,9 +188,6 @@ export function roleLabelProblems(
   config.cardNeeds.wants?.ordinary?.forEach((want, i) =>
     check(`card-needs.wants.ordinary[${i}]`, { want }),
   );
-  config.cardNeeds.wants?.riders?.forEach((want, i) =>
-    check(`card-needs.wants.riders[${i}]`, { want }),
-  );
   config.cardNeeds.wants?.soft?.forEach((s, i) =>
     check(`card-needs.wants.soft[${i}]`, { want: s.want }),
   );

@@ -17,9 +17,7 @@ import {
   makesItsOwn,
   needFamilyOf,
   needsOnWants,
-  ownKindScales,
   supplyOnWants,
-  wantIsRider,
   wantNeeds,
   type WantsPairing,
 } from '../src/needs-wants.ts';
@@ -90,8 +88,6 @@ const NAMES = [
   'Pawn of Ulamog',
   'Spellstutter Sprite',
   'Stridehangar Automaton',
-  'Indulgent Aristocrat',
-  'Festerhide Boar',
   'Ulvenwald Mysteries',
   'Horn of Gondor',
 ];
@@ -150,18 +146,6 @@ describe('needs from wants', () => {
     expect(ordinary.some((c) => c.events?.includes('dies'))).toBe(false);
   });
 
-  it('leave out a death that is a rider on a card with a job of its own', () => {
-    // Morbid counters on a trampler: the body holds the job.
-    const boar = card('Festerhide Boar');
-    expect(needs(boar)).toEqual([]);
-    const morbid = cardWantsOf(boar).find((w) => w.event === 'dies')!;
-    expect(wantIsRider(boar, morbid, cardWantsOf(boar), cardLabelsOf(boar), CONFIG)).toBe(true);
-    // Without the rider clause it needs deaths again.
-    const plain = clone(CONFIG);
-    delete plain.cardNeeds.wants!.riders;
-    expect(wantNeeds(boar, plain).map((n) => n.ref.anyOf.join('|'))).toEqual(['death']);
-  });
-
   it('let many creatures meet a death need that only scales', () => {
     // "This creature or another creature dies": it fires on its own death and pays per death.
     expect(needs(card('Blood Artist'))).toEqual(['death:death|creatures']);
@@ -195,20 +179,9 @@ describe('needs from wants', () => {
     expect(sliverRefs.map((r) => [r.kind, r.self])).toEqual([['need', false]]);
   });
 
-  it('let a count of its own kind scale on a card with a job of its own', () => {
-    // Flash and flying hold a job; the Faeries only grow what it counters.
-    const sprite = card('Spellstutter Sprite');
-    expect(needs(sprite)).toEqual([]);
-    const counted = cardWantsOf(sprite).find((w) => w.state === 'control')!;
-    expect(ownKindScales(sprite, counted, cardWantsOf(sprite), cardLabelsOf(sprite), CONFIG)).toBe(
-      true,
-    );
-    // Lifelink beside a sacrifice outlet whose counters go on Vampires.
-    expect(needs(card('Indulgent Aristocrat'))).not.toContain('tribe:tribe:Vampire');
-    // Its other abilities asked nothing of it: the Sliver's grant is all it does.
-    const gem = card('Gemhide Sliver');
-    const grant = cardWantsOf(gem).find((w) => w.state === 'control')!;
-    expect(ownKindScales(gem, grant, cardWantsOf(gem), cardLabelsOf(gem), CONFIG)).toBe(false);
+  it('keep a count of its own kind a need beside other abilities', () => {
+    // Its counter reaches only as far as its Faeries: the count is its job, flying or not.
+    expect(needs(card('Spellstutter Sprite'))).toEqual(['tribe:tribe:Faerie']);
   });
 
   it('meet a count of a kind the card keeps making itself', () => {
@@ -360,7 +333,6 @@ describe('pairing validation', () => {
         w.supply[1]!.labels[0]!.minSpent = 'one' as never;
         w.ordinary = [{ events: ['dies'], from: ['effect'], maxThreshold: 0 }];
         w.soft = [{ want: { events: ['dies'] }, or: ['{object}'] }];
-        w.riders = [];
       }),
     ).toEqual([
       'cardNeeds: wants.families[0].needs: must be "wants" or "text"',
@@ -369,7 +341,6 @@ describe('pairing validation', () => {
       'cardNeeds: wants.pairs[1].want.events: must be a non-empty list of strings',
       'cardNeeds: wants.ordinary[0].maxThreshold: must be a whole number of at least 1',
       'cardNeeds: wants.ordinary[0].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]',
-      'cardNeeds: wants.riders: must be a non-empty list',
       'cardNeeds: wants.soft[0].or: must be a non-empty list of resource ids',
       'cardNeeds: wants.supply[0].labels[0]: label fields need "anyLabels"',
       'cardNeeds: wants.supply[0].labels[0]: empty clause would match every card',

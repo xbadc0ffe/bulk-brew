@@ -2480,14 +2480,6 @@
         "maxThreshold": 1
       }
     ],
-    "riders": [
-      {
-        "events": ["dies"],
-        "types": ["creature"],
-        "from": ["trigger", "condition"],
-        "maxThreshold": 1
-      }
-    ],
     "soft": [
       {
         "want": {

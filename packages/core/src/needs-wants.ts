@@ -12,7 +12,6 @@
 
 import type { BulkBrewConfig, LabelClause, WantClause } from './config.ts';
 import type { CardAbility, CardNeeds, NeedPlace, NeedRef } from './card-needs.ts';
-import { cardStructure } from './labeller/structure.ts';
 import {
   cardIsRead,
   cardLabelsOf,
@@ -104,12 +103,6 @@ export interface WantsPairing {
    * clause here is met by its own resource or by the clause's `or`.
    */
   soft?: SoftNeed[];
-  /**
-   * Want clauses that are riders on a card holding a job without them: a want
-   * meeting one keeps only its pair's `{object}` entries when another ability
-   * of the card does something on its own (`wantIsRider`).
-   */
-  riders?: WantClause[];
 }
 
 // ---------------------------------------------------------------- validation
@@ -127,11 +120,7 @@ export function checkWantsPairing(
   if (!p || typeof p !== 'object' || Array.isArray(p)) return ['wants: must be an object'];
   const w = p as WantsPairing;
   for (const k of Object.keys(w))
-    if (
-      !['strengths', 'families', 'pairs', 'supply', 'ordinary', 'soft', 'riders', 'note'].includes(
-        k,
-      )
-    )
+    if (!['strengths', 'families', 'pairs', 'supply', 'ordinary', 'soft', 'note'].includes(k))
       problems.push(`wants: unknown key "${k}"`);
   if (
     !Array.isArray(w.strengths) ||
@@ -198,11 +187,6 @@ export function checkWantsPairing(
             `wants.ordinary[${i}].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]`,
           );
       });
-  }
-  if (w.riders !== undefined) {
-    if (!Array.isArray(w.riders) || w.riders.length === 0)
-      problems.push('wants.riders: must be a non-empty list');
-    else w.riders.forEach((x, i) => checkWant(`wants.riders[${i}]`, x, problems));
   }
   if (w.soft !== undefined) {
     if (!Array.isArray(w.soft) || w.soft.length === 0)
@@ -532,106 +516,6 @@ export function makesItsOwn(
   });
 }
 
-/** The kinds an object names: its subtypes, else its card types. */
-function kindsOf(o: ReadWantObject): string[] {
-  if (o.subtypes?.length) return o.subtypes.map((s) => `sub:${s}`);
-  const subs = o.limits.filter((l) => l.startsWith('subtype:'));
-  if (subs.length) return subs.flatMap((l) => l.slice(8).split('|')).map((s) => `sub:${s}`);
-  return (o.types?.length ? o.types : [o.kind]).map((t) => `type:${t}`);
-}
-
-/**
- * Whether a count the card is one of only scales what the card does: a want
- * it meets by itself that grows with each of a kind ("Faeries you control" on
- * a Faerie, Horn of Gondor's Humans after its own first one), on a card that
- * holds a job without the count (`holdsJob`): another ability of the card
- * that names nothing of the kind (Spellstutter Sprite's flying, Indulgent
- * Aristocrat's lifelink, Nazgûl's deathtouch). Where the count is all the card
- * does (a Sliver's grant to every Sliver, Firefist Adept's X damage), it is
- * the card's job, and the card wants others of its kind (docs/builder.md,
- * "What a need is").
- */
-export function ownKindScales(
-  card: CardRecord,
-  w: ReadWant,
-  wants: readonly ReadWant[],
-  labels: readonly ReadLabel[],
-  config: BulkBrewConfig,
-): boolean {
-  const o = w.object;
-  if (!w.self || !o || o.kind === 'self' || o.limits.includes('another')) return false;
-  if (w.strength !== 'scales' && w.threshold !== 'each') return false;
-  const kinds = new Set(kindsOf(o));
-  // An ability naming the kind (an anthem over it, a trigger on it) is no job without it.
-  return holdsJob(card, w.ability, wants, labels, config, (x) =>
-    x.object ? kindsOf(x.object).some((k) => kinds.has(k)) : false,
-  );
-}
-
-/**
- * Whether another ability than `ability` holds a job on its own: it asks the
- * deck for nothing, is not fed by that ability (Ulvenwald Mysteries' Clues),
- * meets no `tied` want, and keeps doing something: it has a repeatable label,
- * or it is a keyword of a creature's body other than defender and flash. A
- * one-time token on entering (Bastion of Remembrance) is no lasting job.
- */
-function holdsJob(
-  card: CardRecord,
-  ability: number,
-  wants: readonly ReadWant[],
-  labels: readonly ReadLabel[],
-  config: BulkBrewConfig,
-  tied: (x: ReadWant) => boolean,
-): boolean {
-  const keywords = config.cardNeeds.vocabulary.creatureKeywords
-    .map((k) => k.toLowerCase())
-    // Defender and flash only shape a body; a body is a job only on a creature.
-    .filter((k) => k !== 'defender' && k !== 'flash');
-  const creature = card.types.includes('creature');
-  const keywordJob = (text: string) => {
-    const t = text.toLowerCase();
-    return keywords.some((k) => t === k || t.startsWith(`${k} `));
-  };
-  return cardStructure(card, config).abilities.some((a, j) => {
-    if (j === ability) return false;
-    const its = wants.filter((x) => x.ability === j);
-    if (its.some((x) => tied(x) || x.madeBy?.includes(ability))) return false;
-    if (
-      its.some(
-        (x) =>
-          ['needs', 'scales'].includes(x.strength) &&
-          !x.self &&
-          !x.opponents &&
-          !wantIsOrdinary(x, config),
-      )
-    )
-      return false;
-    return (
-      labels.some((l) => l.ability === j && l.repeatable) ||
-      (creature && (a.keywords ?? []).some((k) => keywordJob(k.text)))
-    );
-  });
-}
-
-/**
- * Whether a want is a rider (`wants.riders`): a want meeting a rider clause on
- * a card that holds a job without it ("Morbid" counters on a trampler, a draw
- * on Harvester of Souls beside deathtouch). Its event is then no need; what it
- * names still is. A card whose job is the want (Grim Haruspex, Ulvenwald
- * Mysteries, Gate to the Afterlife) still needs it.
- */
-export function wantIsRider(
-  card: CardRecord,
-  w: ReadWant,
-  wants: readonly ReadWant[],
-  labels: readonly ReadLabel[],
-  config: BulkBrewConfig,
-): boolean {
-  const riders = config.cardNeeds.wants?.riders ?? [];
-  if (!riders.some((c) => wantClauseMatches(w, withSelf(c)))) return false;
-  return holdsJob(card, w.ability, wants, labels, config, () => false);
-}
-
 /**
  * What else meets a need that only scales (`wants.soft`): a want that grows
  * with each one (strength `scales`: "this creature or another creature dies",
@@ -695,12 +579,8 @@ export function wantNeeds(card: CardRecord, config: BulkBrewConfig): WantNeed[] 
   for (const w of wants) {
     const pair = wantPair(w, config);
     if (!pair || makesItsOwn(w, labels, wants)) continue;
-    if (ownKindScales(card, w, wants, labels, config)) continue;
     // Ordinary play or the card itself gives the event; only the objects it names are asked of the deck.
-    const eventGiven =
-      wantIsOrdinary(w, config) ||
-      ownSacrifice(w, wants) ||
-      wantIsRider(card, w, wants, labels, config);
+    const eventGiven = wantIsOrdinary(w, config) || ownSacrifice(w, wants);
     const or = softAlternatives(w, config);
     pair.needs.forEach((t, slot) => {
       if (eventGiven && !t.includes('{object}')) return;
