@@ -1,0 +1,722 @@
+// The label layer: expectations written from each card's printed text (the
+// guideline for every label is in docs/guides/labels.md), never from the
+// layer's own output.
+import { describe, expect, it } from 'vitest';
+import cardNeeds from '../../../config/card-needs.json';
+import labeller from '../../../config/labeller.json';
+import labelsConfig from '../../../config/labels.json';
+import type { CardNeedsConfig } from '../src/card-needs.ts';
+import { cardEffects, fullyRead } from '../src/labeller/effects.ts';
+import { compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
+import {
+  cardLabels,
+  checkLabels,
+  compileLabels,
+  type CardLabel,
+  type LabelsConfig,
+} from '../src/labeller/labels.ts';
+import type { CardRecord } from '../src/types.ts';
+import { EFFECTS_CARD } from './effects-cards.ts';
+import { LABEL_CARD } from './label-cards.ts';
+
+const NEEDS = cardNeeds as unknown as CardNeedsConfig;
+const LABELLER = labeller as unknown as LabellerConfig;
+const GRAMMAR = compileGrammar(LABELLER, NEEDS);
+const CONFIG = labelsConfig as unknown as LabelsConfig;
+const RULES = compileLabels(CONFIG, LABELLER);
+
+function card(name: string): CardRecord {
+  const c = LABEL_CARD[name] ?? EFFECTS_CARD[name];
+  if (!c) throw new Error(`no fixture record for ${name}`);
+  return c;
+}
+
+function labelsOf(name: string): CardLabel[] {
+  const c = card(name);
+  return cardLabels(cardEffects(c, GRAMMAR), RULES, c);
+}
+
+/** What a test asks of one label; every field given must hold. */
+interface Want {
+  label: string;
+  ability?: number;
+  repeatable?: boolean;
+  /** null: no speed is given. */
+  speed?: 'instant' | 'sorcery' | null;
+  scope?: 'one' | 'several' | 'all';
+  side?: 'yours' | 'opponents' | 'both';
+  kind?: string;
+  /** Every one of these is among the label's object types. */
+  object?: string[];
+  /** Every one of these is among the label's limits. */
+  limits?: string[];
+  /** Every one of these is among the cost's parts. */
+  cost?: string[];
+  condition?: RegExp;
+  trigger?: RegExp;
+  amount?: number | 'X';
+  needs?: string[];
+  duration?: string;
+  stats?: string;
+  keywords?: string[];
+  tokenCount?: number;
+  cards?: [number, number];
+  optional?: boolean;
+  granted?: boolean;
+  partial?: boolean;
+}
+
+function fits(l: CardLabel, w: Want): string[] {
+  const bad: string[] = [];
+  const eq = (k: string, a: unknown, b: unknown) => {
+    if (b !== undefined && a !== b) bad.push(`${k}=${String(a)}`);
+  };
+  eq('ability', l.ability, w.ability);
+  eq('repeatable', l.repeatable, w.repeatable);
+  if (w.speed !== undefined && (l.speed ?? null) !== w.speed) bad.push(`speed=${l.speed}`);
+  eq('scope', l.scope, w.scope);
+  eq('side', l.side, w.side);
+  eq('kind', l.kind, w.kind);
+  for (const o of w.object ?? [])
+    if (!l.object?.includes(o)) bad.push(`object=${l.object?.join(',')}`);
+  for (const x of w.limits ?? [])
+    if (!l.limits.includes(x)) bad.push(`limits=${l.limits.join(',')}`);
+  for (const p of w.cost ?? [])
+    if (!l.cost?.parts.includes(p)) bad.push(`cost=${l.cost?.parts.join(',')}`);
+  if (w.condition && !w.condition.test(l.condition ?? '')) bad.push(`condition=${l.condition}`);
+  if (w.trigger && !w.trigger.test(l.trigger ?? '')) bad.push(`trigger=${l.trigger}`);
+  eq('amount', l.amount?.value, w.amount);
+  if (w.needs && JSON.stringify(l.needs) !== JSON.stringify(w.needs))
+    bad.push(`needs=${l.needs?.join(',')}`);
+  eq('duration', l.duration, w.duration);
+  eq('stats', l.stats, w.stats);
+  for (const k of w.keywords ?? [])
+    if (!l.keywords?.includes(k)) bad.push(`keywords=${l.keywords?.join(',')}`);
+  eq('tokenCount', l.token?.count.value, w.tokenCount);
+  if (w.cards && (l.cards?.gained !== w.cards[0] || l.cards?.spent !== w.cards[1]))
+    bad.push(`cards=${JSON.stringify(l.cards)}`);
+  eq('optional', !!l.optional, w.optional);
+  eq('granted', !!l.granted, w.granted);
+  eq('partial', !!l.partial, w.partial);
+  return bad;
+}
+
+function expectLabel(name: string, w: Want): void {
+  const ls = labelsOf(name);
+  const same = ls.filter((l) => l.label === w.label);
+  const misses = same.map((l) => fits(l, w));
+  if (!misses.some((m) => m.length === 0))
+    throw new Error(
+      `${name}: no ${w.label} label fits ${JSON.stringify(w)}; ` +
+        (same.length
+          ? `found ${misses.map((m, i) => `#${same[i]!.ability} [${m.join(' ')}]`).join('; ')}`
+          : `labels: ${ls.map((l) => `${l.label}#${l.ability}`).join(', ') || 'none'}`),
+    );
+}
+
+function expectNo(name: string, ...labels: string[]): void {
+  const have = labelsOf(name).map((l) => l.label);
+  for (const l of labels) expect(have, `${name} must not be ${l}`).not.toContain(l);
+}
+
+describe('labels config', () => {
+  it('is valid and names only verbs the grammar has', () => {
+    expect(checkLabels(labelsConfig, LABELLER)).toEqual([]);
+  });
+
+  it('reports a rule with an unknown verb, predicate, or label', () => {
+    const bad = JSON.parse(JSON.stringify(labelsConfig)) as LabelsConfig;
+    bad.labels[0]!.rules![0]!.verbs = ['obliterate'];
+    bad.labels[0]!.rules![0]!.test = ['noSuchTest'];
+    bad.labels.push({ ...bad.labels[1]! });
+    const problems = checkLabels(bad, LABELLER).join('\n');
+    expect(problems).toMatch(/obliterate/);
+    expect(problems).toMatch(/noSuchTest/);
+    expect(problems).toMatch(/twice/);
+  });
+
+  it('gives every label a plain one-line definition with no em-dashes', () => {
+    for (const l of CONFIG.labels) {
+      expect(l.definition.length, l.label).toBeGreaterThan(20);
+      expect(l.definition, l.label).not.toMatch(/—/);
+    }
+  });
+});
+
+describe('removal', () => {
+  it('destroy, exile, burn, and shrink aimed at an opposing permanent', () => {
+    expectLabel('Murder', {
+      label: 'removal',
+      ability: 0,
+      kind: 'destroy',
+      repeatable: false,
+      speed: 'instant',
+      scope: 'one',
+      side: 'opponents',
+      object: ['creature'],
+    });
+    expectLabel('Lightning Bolt', { label: 'removal', kind: 'burn', amount: 3 });
+    expectLabel('Flametongue Kavu', {
+      label: 'removal',
+      kind: 'burn',
+      amount: 4,
+      repeatable: false,
+      speed: 'sorcery',
+      trigger: /enters/,
+    });
+    expectLabel('Swords to Plowshares', { label: 'removal', kind: 'exile' });
+    expectLabel('Disfigure', {
+      label: 'removal',
+      kind: 'shrink',
+      stats: '-2/-2',
+      duration: 'end-of-turn',
+    });
+    expectLabel('Journey to Nowhere', {
+      label: 'removal',
+      ability: 0,
+      kind: 'exile',
+      repeatable: false,
+    });
+    expectLabel('Vindicate', { label: 'removal', kind: 'destroy', object: ['permanent'] });
+    expectLabel('Mogg Fanatic', {
+      label: 'removal',
+      kind: 'burn',
+      repeatable: false,
+      cost: ['sacrifice-self'],
+    });
+  });
+
+  it('keeps a limit or a condition rather than judging it', () => {
+    expectLabel('Doom Blade', { label: 'removal', limits: ['not-color:B'] });
+    expectLabel('Red Elemental Blast', { label: 'removal', ability: 2, limits: ['color:U'] });
+    expectLabel('Hydroblast', { label: 'removal', ability: 2, condition: /red/ });
+  });
+
+  it('is repeatable on a permanent with a tap cost', () => {
+    expectLabel('Prodigal Pyromancer', {
+      label: 'removal',
+      kind: 'burn',
+      repeatable: true,
+      speed: 'instant',
+      cost: ['tap'],
+    });
+  });
+
+  it('is not bounce, fight, an edict, a steal, a lock, or your own permanent', () => {
+    expectNo('Unsummon', 'removal');
+    expectNo('Prey Upon', 'removal');
+    expectNo('Ram Through', 'removal');
+    expectNo('Diabolic Edict', 'removal');
+    expectNo('Control Magic', 'removal');
+    expectNo('Pacifism', 'removal', 'tempo');
+    expectNo('Cloudshift', 'removal');
+    expectNo('Restoration Angel', 'removal');
+    expectNo('Kor Skyfisher', 'removal', 'tempo');
+    // -1/-0 lowers no toughness.
+    expectNo('Animate Dead', 'removal');
+  });
+});
+
+describe('sweeper', () => {
+  it('scope all with its side', () => {
+    expectLabel('Wrath of God', { label: 'sweeper', kind: 'destroy', scope: 'all', side: 'both' });
+    expectLabel('Day of Black Sun', { label: 'sweeper', side: 'both', scope: 'all' });
+    expectLabel("In Garruk's Wake", {
+      label: 'sweeper',
+      side: 'opponents',
+      object: ['creature', 'planeswalker'],
+    });
+    expectLabel('Pyroclasm', { label: 'sweeper', kind: 'burn', amount: 2, side: 'both' });
+    expectLabel('Massacre Wurm', {
+      label: 'sweeper',
+      ability: 0,
+      kind: 'shrink',
+      side: 'opponents',
+      repeatable: false,
+    });
+    expectLabel('Pestilence', {
+      label: 'sweeper',
+      ability: 1,
+      kind: 'burn',
+      side: 'both',
+      repeatable: true,
+      cost: ['mana'],
+    });
+    expectLabel("Elspeth, Sun's Champion", {
+      label: 'sweeper',
+      ability: 1,
+      limits: ['power>=4'],
+      cost: ['loyalty'],
+    });
+  });
+
+  it('is not spot removal as well', () => {
+    expectNo('Wrath of God', 'removal');
+    expectNo('Day of Black Sun', 'removal');
+    expectNo('Armageddon', 'sweeper');
+  });
+});
+
+describe('tempo and lockdown', () => {
+  it('bounce, tap, and freeze', () => {
+    expectLabel('Unsummon', { label: 'tempo', kind: 'bounce', side: 'opponents' });
+    expectLabel('Frost Breath', { label: 'tempo', kind: 'tap', scope: 'several' });
+    expectLabel('Icy Manipulator', {
+      label: 'tempo',
+      kind: 'tap',
+      repeatable: true,
+      cost: ['mana', 'tap'],
+      object: ['artifact', 'creature', 'land'],
+    });
+    expectLabel('Mystic Confluence', { label: 'tempo', ability: 2, kind: 'bounce' });
+  });
+
+  it('a lasting lock is lockdown', () => {
+    expectLabel('Pacifism', { label: 'lockdown', ability: 1, repeatable: true });
+    expectLabel('Arrest', { label: 'lockdown' });
+  });
+
+  it('returning your own permanent is no tempo', () => {
+    expectNo('Kor Skyfisher', 'tempo');
+  });
+});
+
+describe('fight', () => {
+  it('needs a creature of your own', () => {
+    expectLabel('Prey Upon', { label: 'fight', needs: ['creature-you-control'], speed: 'sorcery' });
+    expectLabel('Ram Through', { label: 'fight', needs: ['creature-you-control'] });
+    expectLabel('Go for Blood', { label: 'fight', needs: ['creature-you-control'] });
+  });
+});
+
+describe('card advantage and card flow', () => {
+  it('draw two or more, a repeatable draw, regrowth, and a search to hand', () => {
+    expectLabel('Divination', {
+      label: 'card-advantage',
+      kind: 'draw',
+      cards: [2, 0],
+      repeatable: false,
+      speed: 'sorcery',
+    });
+    expectLabel('Phyrexian Arena', {
+      label: 'card-advantage',
+      repeatable: true,
+      trigger: /upkeep/,
+    });
+    expectLabel('Mulldrifter', { label: 'card-advantage', ability: 1, repeatable: false });
+    expectLabel("Night's Whisper", { label: 'card-advantage' });
+    expectLabel('Gravedigger', { label: 'card-advantage', kind: 'regrowth', optional: true });
+    expectLabel('Demonic Tutor', { label: 'card-advantage', kind: 'search' });
+    expectLabel('Light Up the Stage', { label: 'card-advantage', kind: 'impulse', ability: 1 });
+    expectLabel('Village Rites', { label: 'card-advantage', ability: 1 });
+    expectLabel('Cultivate', { label: 'card-advantage', kind: 'search' });
+  });
+
+  it('a symmetric draw keeps its label with side both', () => {
+    expectLabel('Rites of Flourishing', {
+      label: 'card-advantage',
+      ability: 0,
+      side: 'both',
+      repeatable: true,
+      partial: false,
+    });
+  });
+
+  it('a cantrip, looting, rummaging, and scry are card flow', () => {
+    expectLabel('Opt', { label: 'card-flow' });
+    expectLabel('Faithless Looting', { label: 'card-flow', cards: [2, 2] });
+    expectLabel('Merfolk Looter', { label: 'card-flow', repeatable: true, cost: ['tap'] });
+    expectLabel('Elvish Visionary', { label: 'card-flow', ability: 0 });
+    expectLabel('Brainstorm', { label: 'card-flow' });
+    expectLabel('Viscera Seer', { label: 'card-flow', kind: 'scry' });
+    expectLabel('Big Score', { label: 'card-flow' });
+    expectLabel('Cathartic Reunion', { label: 'card-flow', cards: [3, 2] });
+    expectLabel('Explore', { label: 'card-flow', ability: 1 });
+    expectLabel('Mystic Confluence', { label: 'card-flow', ability: 3 });
+    expectLabel('Charming Prince', { label: 'card-flow', ability: 1, kind: 'scry' });
+    expectLabel('Mind Stone', { label: 'card-flow', ability: 1, repeatable: false });
+  });
+
+  it('one card for one card is not card advantage', () => {
+    expectNo('Opt', 'card-advantage');
+    expectNo('Faithless Looting', 'card-advantage');
+    expectNo('Merfolk Looter', 'card-advantage');
+    expectNo('Elvish Visionary', 'card-advantage');
+    expectNo('Brainstorm', 'card-advantage');
+    expectNo('Cathartic Reunion', 'card-advantage');
+    expectNo('Mind Stone', 'card-advantage');
+    expectNo('Vampiric Tutor', 'card-advantage');
+  });
+});
+
+describe('mana', () => {
+  it('lasting mana is ramp', () => {
+    expectLabel('Llanowar Elves', { label: 'ramp', kind: 'mana', repeatable: true, cost: ['tap'] });
+    expectLabel('Sol Ring', { label: 'ramp', kind: 'mana' });
+    expectLabel('Azorius Signet', { label: 'ramp', cost: ['mana', 'tap'] });
+    expectLabel('Rampant Growth', {
+      label: 'ramp',
+      kind: 'land',
+      repeatable: false,
+      speed: 'sorcery',
+    });
+    expectLabel('Cultivate', { label: 'ramp', kind: 'land' });
+    expectLabel('Explore', { label: 'ramp', kind: 'land-drop', ability: 0 });
+    expectLabel('Wild Growth', { label: 'ramp', repeatable: true, trigger: /tapped for mana/ });
+    expectLabel('Cryptolith Rite', {
+      label: 'ramp',
+      granted: true,
+      repeatable: true,
+      side: 'yours',
+    });
+    expectLabel('Sakura-Tribe Elder', {
+      label: 'ramp',
+      kind: 'land',
+      repeatable: false,
+      cost: ['sacrifice-self'],
+    });
+    expectLabel('Mind Stone', { label: 'ramp', ability: 0 });
+  });
+
+  it('one-shot mana is a ritual, and Treasure is a mana token', () => {
+    expectLabel('Dark Ritual', { label: 'ritual', speed: 'instant', repeatable: false });
+    expectLabel('Lotus Petal', { label: 'ritual', repeatable: false, cost: ['sacrifice-self'] });
+    expectLabel('Big Score', { label: 'mana-token', amount: 2 });
+    expectLabel('Smothering Tithe', {
+      label: 'mana-token',
+      repeatable: true,
+      condition: /doesn't/,
+    });
+  });
+
+  it('a filter, a land, and a self-sacrificing fetch land are not ramp', () => {
+    expectNo('Prismite', 'ramp', 'ritual');
+    expectNo('Evolving Wilds', 'ramp');
+    expectNo('Command Tower', 'ramp');
+    expectNo("Rogue's Passage", 'ramp');
+    expectNo('Bojuka Bog', 'ramp');
+    expectNo('Dark Ritual', 'ramp');
+    expectNo('Lotus Petal', 'ramp');
+    expectNo('Rites of Flourishing', 'ramp');
+  });
+});
+
+describe('the stack, hands, and libraries', () => {
+  it('counterspells', () => {
+    expectLabel('Counterspell', { label: 'counterspell', speed: 'instant', object: ['spell'] });
+    expectLabel('Mystic Confluence', { label: 'counterspell', ability: 1, condition: /unless/ });
+    expectLabel('Red Elemental Blast', { label: 'counterspell', ability: 1, limits: ['color:U'] });
+  });
+
+  it("discard of an opponent's hand", () => {
+    expectLabel('Mind Rot', { label: 'discard', side: 'opponents', amount: 2 });
+    expectLabel('Thoughtseize', { label: 'discard', side: 'opponents' });
+    expectLabel('Liliana of the Veil', {
+      label: 'discard',
+      ability: 0,
+      side: 'both',
+      speed: 'sorcery',
+      cost: ['loyalty'],
+      repeatable: true,
+    });
+  });
+
+  it('mill on either side', () => {
+    expectLabel('Tome Scour', { label: 'mill', side: 'opponents', amount: 5 });
+    expectLabel("Stitcher's Supplier", { label: 'mill', side: 'yours', repeatable: false });
+  });
+
+  it('tutors name where the card goes', () => {
+    expectLabel('Demonic Tutor', { label: 'tutor', kind: 'hand' });
+    expectLabel('Vampiric Tutor', { label: 'tutor', kind: 'library-top' });
+    expectLabel('Entomb', { label: 'tutor', kind: 'graveyard' });
+    expectNo('Rampant Growth', 'tutor');
+    expectNo('Cultivate', 'tutor');
+  });
+});
+
+describe('life', () => {
+  it('lifegain keeps who gains it', () => {
+    expectLabel('Soul Warden', { label: 'lifegain', repeatable: true, side: 'yours' });
+    expectLabel('Swords to Plowshares', { label: 'lifegain', side: 'opponents' });
+    expectLabel('Charming Prince', { label: 'lifegain', ability: 2, amount: 3 });
+    expectLabel('Approach of the Second Sun', { label: 'lifegain', amount: 7 });
+  });
+
+  it('drain is a loss for them and a gain for you in one ability', () => {
+    expectLabel('Zulaport Cutthroat', { label: 'drain', repeatable: true });
+    expectLabel('Zulaport Cutthroat', { label: 'player-damage', side: 'opponents' });
+    expectNo("Night's Whisper", 'drain');
+    expectNo('Phyrexian Arena', 'drain');
+  });
+
+  it('player damage and life loss keep their side', () => {
+    expectLabel('Lightning Bolt', { label: 'player-damage', side: 'opponents' });
+    expectLabel('Pestilence', { label: 'player-damage', ability: 1, side: 'both' });
+    expectLabel('Massacre Wurm', { label: 'player-damage', ability: 1, side: 'opponents' });
+    expectLabel("Night's Whisper", { label: 'player-damage', side: 'yours' });
+    expectLabel('Thoughtseize', { label: 'player-damage', side: 'yours' });
+  });
+});
+
+describe('creatures and combat', () => {
+  it('token makers carry the token', () => {
+    expectLabel('Raise the Alarm', {
+      label: 'token-maker',
+      kind: 'creature',
+      tokenCount: 2,
+      speed: 'instant',
+    });
+    expectLabel('Bitterblossom', { label: 'token-maker', repeatable: true, kind: 'creature' });
+    expectLabel("Elspeth, Sun's Champion", {
+      label: 'token-maker',
+      ability: 0,
+      tokenCount: 3,
+      speed: 'sorcery',
+    });
+    expectLabel('Big Score', { label: 'token-maker', kind: 'noncreature' });
+  });
+
+  it('pump: temporary or lasting, one or the team', () => {
+    expectLabel('Giant Growth', {
+      label: 'pump',
+      kind: 'stats',
+      scope: 'one',
+      side: 'yours',
+      duration: 'end-of-turn',
+      stats: '+3/+3',
+    });
+    expectLabel('Glorious Anthem', {
+      label: 'pump',
+      scope: 'all',
+      duration: 'while',
+      repeatable: true,
+    });
+    expectLabel('Overrun', { label: 'pump', kind: 'stats', scope: 'all', duration: 'end-of-turn' });
+    expectLabel('Overrun', { label: 'pump', kind: 'keyword', keywords: ['trample'] });
+    expectLabel("Elspeth, Sun's Champion", {
+      label: 'pump',
+      ability: 2,
+      granted: true,
+      scope: 'all',
+    });
+    expectLabel('Lightning Greaves', { label: 'pump', kind: 'keyword', keywords: ['haste'] });
+  });
+
+  it('+1/+1 counters on your own creatures', () => {
+    expectLabel('Travel Preparations', { label: 'counters', scope: 'several', side: 'yours' });
+    expectLabel("Ajani's Pridemate", { label: 'counters', repeatable: true, object: ['self'] });
+    expectLabel('Carrion Feeder', { label: 'counters', object: ['self'] });
+    expectNo('Hardened Scales', 'counters');
+    expectNo('Glorious Anthem', 'counters');
+  });
+
+  it('protection and evasion for your own', () => {
+    expectLabel('Heroic Intervention', {
+      label: 'protection',
+      scope: 'all',
+      side: 'yours',
+      duration: 'end-of-turn',
+    });
+    expectLabel('Lightning Greaves', { label: 'protection', repeatable: true });
+    expectLabel('Jump', { label: 'evasion-grant', duration: 'end-of-turn' });
+    expectLabel("Rogue's Passage", {
+      label: 'evasion-grant',
+      ability: 1,
+      repeatable: true,
+      cost: ['mana', 'tap'],
+    });
+    expectLabel("Elspeth, Sun's Champion", {
+      label: 'evasion-grant',
+      ability: 2,
+      granted: true,
+      side: 'yours',
+    });
+  });
+});
+
+describe('graveyards', () => {
+  it('reanimation brings back another card; recursion brings back the card itself', () => {
+    expectLabel('Reanimate', { label: 'reanimation', speed: 'sorcery' });
+    expectLabel('Zombify', { label: 'reanimation' });
+    expectLabel('Reassembling Skeleton', {
+      label: 'recursion',
+      repeatable: true,
+      cost: ['mana'],
+    });
+    expectNo('Reassembling Skeleton', 'reanimation');
+    expectNo('Gravedigger', 'reanimation', 'recursion');
+  });
+
+  it('a reading with an unread sentence in the same ability is partial', () => {
+    expectLabel('Animate Dead', { label: 'reanimation', partial: true });
+    expect(fullyRead(cardEffects(card('Animate Dead'), GRAMMAR))).toBe(false);
+    expect(fullyRead(cardEffects(card('Murder'), GRAMMAR))).toBe(true);
+    expect(labelsOf('Murder').every((l) => !l.partial)).toBe(true);
+  });
+
+  it('graveyard hate exiles a graveyard', () => {
+    expectLabel('Bojuka Bog', { label: 'graveyard-hate', repeatable: false });
+  });
+});
+
+describe('sacrifice', () => {
+  it('an outlet sacrifices something other than itself', () => {
+    expectLabel('Viscera Seer', {
+      label: 'sacrifice-outlet',
+      repeatable: true,
+      cost: ['sacrifice'],
+      object: ['creature'],
+    });
+    expectLabel('Carrion Feeder', { label: 'sacrifice-outlet', repeatable: true });
+    expectLabel('Village Rites', { label: 'sacrifice-outlet', ability: 0, repeatable: false });
+    expectNo('Sakura-Tribe Elder', 'sacrifice-outlet');
+    expectNo('Mogg Fanatic', 'sacrifice-outlet');
+    expectNo('Lotus Petal', 'sacrifice-outlet');
+  });
+
+  it('an edict makes another player sacrifice', () => {
+    expectLabel('Diabolic Edict', { label: 'edict', side: 'opponents' });
+    expectLabel('Fleshbag Marauder', { label: 'edict', side: 'both', repeatable: false });
+    expectLabel('Liliana of the Veil', { label: 'edict', ability: 1, side: 'opponents' });
+  });
+});
+
+describe('control, copies, and blinks', () => {
+  it('steal keeps how long', () => {
+    expectLabel('Control Magic', { label: 'steal', duration: 'while' });
+    expectLabel('Act of Treason', { label: 'steal', duration: 'end-of-turn' });
+  });
+
+  it('copy', () => {
+    expectLabel('Twincast', { label: 'copy', kind: 'spell' });
+    expectLabel('Dualcaster Mage', { label: 'copy', kind: 'spell', speed: 'instant' });
+  });
+
+  it('blink exiles your own permanent and returns it', () => {
+    expectLabel('Cloudshift', { label: 'blink', side: 'yours' });
+    expectLabel('Ephemerate', { label: 'blink' });
+    expectLabel('Restoration Angel', { label: 'blink', optional: true, speed: 'instant' });
+    expectLabel('Charming Prince', { label: 'blink', ability: 3 });
+  });
+});
+
+describe('lands, rules, and the game', () => {
+  it('land destruction', () => {
+    expectLabel('Stone Rain', { label: 'land-destruction', scope: 'one' });
+    expectLabel('Armageddon', { label: 'land-destruction', scope: 'all', side: 'both' });
+    expectLabel('Vindicate', { label: 'land-destruction' });
+    expectNo('Stone Rain', 'removal');
+  });
+
+  it('stax holds back every player or the opponents', () => {
+    expectLabel('Thalia, Guardian of Thraben', { label: 'stax', kind: 'cost', side: 'both' });
+    expectLabel('Ghostly Prison', { label: 'stax', kind: 'tax' });
+    expectLabel('Rule of Law', { label: 'stax', side: 'both' });
+  });
+
+  it('cost reducers for your own spells', () => {
+    expectLabel('Foundry Inspector', { label: 'cost-reducer', repeatable: true, side: 'yours' });
+    expectNo('Thalia, Guardian of Thraben', 'cost-reducer');
+  });
+
+  it('win the game, extra turns, extra combats, goad', () => {
+    expectLabel('Laboratory Maniac', { label: 'wincon', condition: /library/ });
+    expectLabel('Approach of the Second Sun', { label: 'wincon', condition: /cast/ });
+    expectLabel('Time Warp', { label: 'extra-turn', side: 'yours' });
+    expectLabel('Relentless Assault', { label: 'extra-combat' });
+    expectLabel('Disrupt Decorum', { label: 'goad', scope: 'all', side: 'opponents' });
+  });
+});
+
+// Rules fixed after the hand check against Scryfall tags; expectations from the printed text.
+describe('rules from the tag comparison', () => {
+  it('a replacement changes another event and is no answer or life gain', () => {
+    expectNo('Rest in Peace', 'removal', 'sweeper');
+    expectLabel('Rest in Peace', { label: 'graveyard-hate', scope: 'all' });
+    expectNo('Honor Troll', 'lifegain');
+  });
+
+  it('explore and clash look at the top card', () => {
+    expectLabel('Merfolk Branchwalker', { label: 'counters', kind: 'explore' });
+    expectLabel('Merfolk Branchwalker', { label: 'card-flow', kind: 'explore' });
+    expectLabel('Broken Ambitions', { label: 'card-flow', kind: 'clash' });
+  });
+
+  it('a quoted ability given to a group works on each of them', () => {
+    expectLabel('Armor Sliver', {
+      label: 'pump',
+      scope: 'all',
+      granted: true,
+      repeatable: true,
+      limits: ['subtype:Sliver'],
+    });
+    expectLabel('Mindlash Sliver', { label: 'sacrifice-outlet', scope: 'all', granted: true });
+  });
+
+  it('a fog protects every creature; prevention is protection', () => {
+    expectLabel('Lull', { label: 'protection', kind: 'prevent', side: 'both', scope: 'all' });
+  });
+
+  it('a drain needs your gain and their loss', () => {
+    expectNo('Collapsing Borders', 'drain');
+  });
+
+  it('how often: chapters, power-up, "when and whenever", one-shot grants, spent selves', () => {
+    expectLabel('Summon: Knights of Round', {
+      label: 'token-maker',
+      repeatable: true,
+      tokenCount: 3,
+    });
+    expectLabel('Summon: Knights of Round', { label: 'pump', repeatable: false });
+    expectLabel('Ultron Drone', { label: 'token-maker', repeatable: false });
+    expectLabel('Rendmaw, Creaking Nest', { label: 'token-maker', repeatable: true, side: 'both' });
+    expectLabel('Launch the Fleet', { label: 'token-maker', repeatable: false, granted: true });
+    expectLabel("Trickster's Talisman", {
+      label: 'token-maker',
+      kind: 'copy',
+      repeatable: false,
+      granted: true,
+    });
+    expectLabel('Splinter Twin', { label: 'token-maker', kind: 'copy', repeatable: true });
+    expectLabel('Venomous Brutalizer', {
+      label: 'counters',
+      kind: 'proliferate',
+      scope: 'several',
+      repeatable: false,
+    });
+  });
+
+  it('removing what the ability made is no answer and no outlet', () => {
+    expectNo('Splinter Twin', 'removal');
+    expectNo('Kindred Charge', 'removal', 'sacrifice-outlet');
+    expectLabel('Kindred Charge', { label: 'token-maker', kind: 'copy' });
+    expectNo('Fatal Frenzy', 'sacrifice-outlet');
+  });
+
+  it('costs read as alternatives; a discard you may avoid costs nothing', () => {
+    expectLabel('Final Payment', { label: 'sacrifice-outlet', cost: ['sacrifice'] });
+    expectLabel('Final Payment', { label: 'removal', kind: 'destroy' });
+    expectLabel('Chart a Course', { label: 'card-advantage', cards: [2, 0] });
+  });
+
+  it('keyword counters, Lander tokens, mana a land makes anyway', () => {
+    expectLabel('Void Beckoner', { label: 'pump', kind: 'counter' });
+    expectLabel('Dauntless Scrapbot', { label: 'ramp', kind: 'land' });
+    expectLabel('Dauntless Scrapbot', { label: 'graveyard-hate', side: 'opponents' });
+    expectNo('Abundant Growth', 'ramp');
+    expectLabel('Abundant Growth', { label: 'card-flow', cards: [1, 0] });
+  });
+
+  it('a colored permanent is no land', () => {
+    expectLabel('Celestial Purge', { label: 'removal', kind: 'exile' });
+    expectNo('Celestial Purge', 'land-destruction');
+  });
+});
+
+describe('determinism', () => {
+  it('the same card gives the same labels', () => {
+    for (const n of ['Charming Prince', 'Pestilence', "Elspeth, Sun's Champion"])
+      expect(JSON.stringify(labelsOf(n))).toBe(JSON.stringify(labelsOf(n)));
+  });
+});

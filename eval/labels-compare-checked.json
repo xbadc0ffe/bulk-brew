@@ -1,0 +1,1665 @@
+{
+  "seed": "labels-compare-1",
+  "labels": {
+    "card-advantage": {
+      "ours": {
+        "Demonic Collusion": {
+          "verdict": "definition",
+          "note": "A search to hand is chosen card advantage by our count; the tag family covers draws and leaves searches to tutor."
+        },
+        "Emeritus of Woe // Demonic Tutor": {
+          "verdict": "definition",
+          "note": "Demonic Tutor puts any card into hand, chosen card advantage for us; the tag family leaves searches to tutor."
+        },
+        "Eye of Vecna": {
+          "verdict": "ours",
+          "note": "The upkeep draw is repeatable. The card has the card-advantage tag, but the comparison drops it for cantrip."
+        },
+        "Goblin Guide": {
+          "verdict": "tag",
+          "note": "rule: put-into-hand takes its side from the card's owner field ('their library' read as any player, each), so side both; only the defending player gains, side opponents, scope one."
+        },
+        "Ignite the Beacon": {
+          "verdict": "definition",
+          "note": "Two planeswalkers to hand nets two by our count; Scryfall files even multi-card searches under tutor."
+        },
+        "Kayla's Command": {
+          "verdict": "definition",
+          "note": "One mode searches a Plains into hand, a chosen gain for us; Scryfall files it under tutor-land."
+        },
+        "Kellan, the Fae-Blooded // Birthright Boon": {
+          "verdict": "definition",
+          "note": "Birthright Boon searches an Aura or Equipment into hand; our count includes searches, the tag family does not."
+        },
+        "Many Partings": {
+          "verdict": "definition",
+          "note": "A basic land to hand is chosen card advantage for us; the tag family excludes land searches."
+        },
+        "Mardu Monument": {
+          "verdict": "definition",
+          "note": "Enter trigger searches a basic land into hand, a chosen gain for us; the tag family excludes searches."
+        },
+        "Norin, Swift Survivalist": {
+          "verdict": "tag",
+          "note": "rule: play-from-zone counts any exiled card as gained; here it is your own blocked creature from the battlefield, so no card is gained."
+        },
+        "Pilgrim of the Ages": {
+          "verdict": "definition",
+          "note": "Enter trigger searches a Plains into hand, a chosen gain for us; Scryfall files it under tutor-land."
+        },
+        "Renegade Map": {
+          "verdict": "definition",
+          "note": "A basic land search to hand is a chosen gain for us; Scryfall files land searches under tutor-land."
+        },
+        "Renowned Weaponsmith": {
+          "verdict": "definition",
+          "note": "Repeatable search for named cards into hand; our count includes searches, the tag family leaves them to tutor."
+        },
+        "Sanar, Unfinished Genius // Wild Idea": {
+          "verdict": "definition",
+          "note": "Wild Idea searches an instant or sorcery into hand; the tag family leaves searches to tutor."
+        },
+        "Seek the Horizon": {
+          "verdict": "definition",
+          "note": "Three basic lands to hand nets three by our count; Scryfall files land searches under tutor, not card-advantage."
+        },
+        "Selfie Preservation": {
+          "verdict": "definition",
+          "note": "Without a tree the basic land goes to hand, a chosen gain for us; Scryfall files it under tutor-land."
+        },
+        "Shrine Steward": {
+          "verdict": "definition",
+          "note": "Searches an Aura or Shrine into hand; our count includes searches, the tag family does not."
+        },
+        "Soldevi Heretic": {
+          "verdict": "definition",
+          "note": "Label is side opponents: an opponent may draw on each activation. The tag means your own card advantage."
+        },
+        "Spirit of the Season": {
+          "verdict": "definition",
+          "note": "In spring a basic land goes to hand, a chosen gain for us; the tag family excludes searches."
+        },
+        "World Map": {
+          "verdict": "definition",
+          "note": "Both abilities search a land into hand, chosen gains for us; the tag family excludes land searches."
+        }
+      },
+      "theirs": {
+        "Airship Crash": {
+          "verdict": "definition",
+          "note": "Cycling is a once draw of one, card flow by our definition; the keyword line is unread, so no label."
+        },
+        "Brainstone": {
+          "verdict": "definition",
+          "note": "Draw three, put two back nets one card once, card flow for us; the tag counts any draw."
+        },
+        "Civilized Scholar // Homicidal Brute": {
+          "verdict": "definition",
+          "note": "Repeatable loot nets zero, card flow for us; Scryfall's card-advantage family includes loots."
+        },
+        "Constable Odo": {
+          "verdict": "definition",
+          "note": "Investigate makes Clue tokens, not cards in hand; each Clue is a once draw of one at most."
+        },
+        "Disciple of Grace": {
+          "verdict": "definition",
+          "note": "Cycling is a once draw of one, card flow by our definition; the keyword line gives us no label at all."
+        },
+        "Drifting Meadow": {
+          "verdict": "definition",
+          "note": "Cycling is a once draw of one, card flow by our definition; the keyword line is unread, so no label."
+        },
+        "Flamewar, Brash Veteran // Flamewar, Streetwise Operative": {
+          "verdict": "definition",
+          "note": "Front face trades your hand for the banked intel cards, net unknown per ability; the gain spans both faces."
+        },
+        "Hearth Elemental // Stoke Genius": {
+          "verdict": "definition",
+          "note": "Discard your hand, then draw two; our count spends the hand, so flow. The tag counts any draw."
+        },
+        "Howler's Heavy": {
+          "verdict": "definition",
+          "note": "Cycling is a once draw of one, card flow by our definition; the keyword line is unread, so no label."
+        },
+        "Ingenuity Engine": {
+          "verdict": "definition",
+          "note": "Cascade gives one free card once, card flow by our count; its keyword line is also unread."
+        },
+        "Kyoshi Village": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, card flow by our count; the tag counts any draw."
+        },
+        "Mental Discipline": {
+          "verdict": "definition",
+          "note": "Discard one to draw one nets zero, card flow even though repeatable; the tag counts any draw."
+        },
+        "Murder of Crows": {
+          "verdict": "definition",
+          "note": "Draw then discard nets zero, card flow for us; Scryfall's card-advantage family includes loots."
+        },
+        "Reckless Racer": {
+          "verdict": "definition",
+          "note": "Rummage nets zero cards, card flow by our definition; the tag family includes every draw."
+        },
+        "Sold Out": {
+          "verdict": "definition",
+          "note": "A conditional Clue token puts no card into hand; its draw would be a once draw of one at most."
+        },
+        "Soratami Cloudskater": {
+          "verdict": "definition",
+          "note": "Repeatable loot nets zero; a land returned as a cost is not a gained card. The tag includes loots."
+        },
+        "Sphinx of Lost Truths": {
+          "verdict": "tag",
+          "note": "rule: a discard under a condition ('if it wasn't kicked') is always counted as spent; kicked, the trigger nets three cards, card advantage."
+        },
+        "Violent Echoes": {
+          "verdict": "tag",
+          "note": "reader: 'empower Jace X' is read only as loyalty counters; the Jace token it makes, with a repeatable '[-3]: Draw a card', is not recorded."
+        },
+        "Vohar, Vodalian Desecrator": {
+          "verdict": "definition",
+          "note": "Repeatable loot nets zero, card flow by our count; Scryfall's card-advantage family includes every loot."
+        },
+        "Wild Guess": {
+          "verdict": "definition",
+          "note": "Discard one to draw two nets one card once, card flow for us; the tag counts any draw."
+        }
+      }
+    },
+    "card-flow": {
+      "ours": {
+        "Botanical Plaza": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, our card flow; Scryfall files it under draw, not cantrip."
+        },
+        "Commune with Spirits": {
+          "verdict": "definition",
+          "note": "Look at four, take one, a once gain of one, card flow for us; Scryfall calls it impulse."
+        },
+        "Dimir Cluestone": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, our card flow; Scryfall files it under draw, not cantrip."
+        },
+        "Dusk Urchins": {
+          "verdict": "tag",
+          "note": "reader: 'draw a card for each -1/-1 counter on it' is read as amount 1 with the for-each left as text; a variable count is card advantage."
+        },
+        "Eclipsed Boggart": {
+          "verdict": "definition",
+          "note": "Look at four, take one, a once gain of one, card flow for us; Scryfall calls it impulse."
+        },
+        "Exultant Cultist": {
+          "verdict": "definition",
+          "note": "Death trigger draws one once, card flow by our count; Scryfall files it under draw, not cantrip."
+        },
+        "Gert and Old Lace, Runaways": {
+          "verdict": "definition",
+          "note": "Discard one to fetch a basic land into hand nets zero, card flow for us; Scryfall tags it tutor-land, not rummage."
+        },
+        "Lifespark Spellbomb": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, our card flow; Scryfall files it under draw, not cantrip."
+        },
+        "Limestone Golem": {
+          "verdict": "definition",
+          "note": "Self-sacrifice to draw one is a once draw of one; Scryfall files it under draw and group hug, not cantrip."
+        },
+        "Mardu Banner": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, our card flow; Scryfall files it under draw, not cantrip."
+        },
+        "Potatoes": {
+          "verdict": "definition",
+          "note": "Stew mode draws one on a self-sacrifice, a once draw of one; the tag family has no tag for it."
+        },
+        "Psychic Theft": {
+          "verdict": "definition",
+          "note": "Takes one card from a hand to cast this turn, a once gain of one; no tag in the family covers it."
+        },
+        "Silundi Vision // Silundi Isle": {
+          "verdict": "definition",
+          "note": "Look at six, take one instant or sorcery, a once gain of one; Scryfall calls this impulse, not loot or scry."
+        },
+        "Spock, Always Your Friend": {
+          "verdict": "definition",
+          "note": "Look at four, take one, a once gain of one, card flow for us; Scryfall calls it impulse."
+        },
+        "Surveilling Sprite": {
+          "verdict": "definition",
+          "note": "Death trigger draws one once, card flow by our count; Scryfall files it under draw, not cantrip."
+        },
+        "The Autonomous Furnace": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, our card flow; Scryfall files it under draw, not cantrip."
+        },
+        "The Fair Basilica": {
+          "verdict": "definition",
+          "note": "Sacrifice to draw one is a once draw of one, our card flow; Scryfall files it under draw, not cantrip."
+        },
+        "Tidal Courier": {
+          "verdict": "tag",
+          "note": "rule: 'all Merfolk cards revealed this way' counts as one card; an open count should be variable (two), card advantage. Side both is also wrong."
+        },
+        "Venture Forth": {
+          "verdict": "tag",
+          "note": "rule: putting the rest on the bottom in a random order makes card flow on its own; it orders nothing and gains no card."
+        },
+        "Zimone's Experiment": {
+          "verdict": "tag",
+          "note": "rule: 'all creature cards revealed this way' counts as one card; it refers to up to two, so by the up-to count it is card advantage. Side both is also wrong."
+        }
+      },
+      "theirs": {
+        "April, Reporter of the Weird": {
+          "verdict": "definition",
+          "note": "Draw that many, discard one nets one or more on a repeatable trigger, card advantage by our count."
+        },
+        "Broken Ambitions": {
+          "verdict": "tag",
+          "note": "rule: clash (reveal your top card, keep it on top or put it on the bottom) is a scry 1; the clash reveal record is not counted."
+        },
+        "Cabaretti Ascendancy": {
+          "verdict": "definition",
+          "note": "Repeatable look that may take a card nets one, so card advantage carries the bottoming."
+        },
+        "Careful Consideration": {
+          "verdict": "definition",
+          "note": "The main-phase line nets two, so card advantage carries it; the instant-speed loot line alone nets one."
+        },
+        "Cruel Truths": {
+          "verdict": "definition",
+          "note": "Surveil 2 and draw two in one spell nets two, so card advantage carries the spell."
+        },
+        "Doomsday": {
+          "verdict": "definition",
+          "note": "Search, then stack five cards on top, is a tutor to the library top, carried by our tutor label."
+        },
+        "Emissary of Sunrise": {
+          "verdict": "tag",
+          "note": "rule: explore (land to hand, else keep or mill the card) is read as an explore record, but the card count ignores that verb."
+        },
+        "Forerunner of the Empire": {
+          "verdict": "definition",
+          "note": "A searched card put on top is where a tutor sends it; our tutor label carries it, not card flow."
+        },
+        "Giant Harbinger": {
+          "verdict": "definition",
+          "note": "A search to the top of the library is a tutor by design, carried by our tutor label."
+        },
+        "Petals of Insight": {
+          "verdict": "definition",
+          "note": "Look and bottom plus draw three in one ability nets three, so card advantage carries the ability."
+        },
+        "River Herald Scout": {
+          "verdict": "tag",
+          "note": "rule: explore (land to hand, else keep or mill the card) is read as an explore record, but the card count ignores that verb."
+        },
+        "Sauron, the Dark Lord": {
+          "verdict": "definition",
+          "note": "Discard your hand to draw four nets about three on a repeatable trigger, card advantage for us."
+        },
+        "Sift": {
+          "verdict": "definition",
+          "note": "Draw three, discard one nets two, card advantage by our count; the loot tag is right too."
+        },
+        "Teferi's Imp": {
+          "verdict": "definition",
+          "note": "Discard and draw sit in separate triggers; counted per ability, the draw trigger is repeatable card advantage."
+        },
+        "The Biblioplex": {
+          "verdict": "definition",
+          "note": "Repeatable look that may take a card nets one, so card advantage carries the surveil-like part."
+        },
+        "Uro, Titan of Nature's Wrath": {
+          "verdict": "definition",
+          "note": "The draw sits on an enters-or-attacks trigger, repeatable, so card advantage rather than a once cantrip."
+        },
+        "Vengeful Pharaoh": {
+          "verdict": "definition",
+          "note": "Puts itself from the graveyard on top of the library; neither card flow nor recursion covers that, by design."
+        },
+        "Vraska's Final Mercy": {
+          "verdict": "tag",
+          "note": "reader: 'empower Jace 6' is read only as loyalty counters; the Jace token with '[-1]: Surveil 1' is not recorded."
+        },
+        "Waterbending Lesson": {
+          "verdict": "definition",
+          "note": "Draw three, discard at most one nets two, so our card advantage carries it; the loot tag is right too."
+        },
+        "Way of the Paradox": {
+          "verdict": "tag",
+          "note": "reader: 'empower Jace 5' is read only as loyalty counters; the Jace token with '[-1]: Surveil 1' is not recorded."
+        }
+      }
+    },
+    "counters": {
+      "ours": {
+        "Ate-o'-Clock": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell, copied by replicate but still once; only repeatable proliferate is tagged."
+        },
+        "Blightbelly Rat": {
+          "verdict": "definition",
+          "note": "Death trigger proliferate, once; the tag family marks only repeatable proliferate."
+        },
+        "Bloom Hulk": {
+          "verdict": "definition",
+          "note": "Enters trigger proliferate, once; the tag family marks only repeatable proliferate."
+        },
+        "Brokers Confluence": {
+          "verdict": "definition",
+          "note": "Proliferate mode, up to three times, still one spell; only repeatable proliferate is tagged."
+        },
+        "Cankerbloom": {
+          "verdict": "definition",
+          "note": "Self-sacrificing proliferate mode is once; the tag family marks only repeatable proliferate."
+        },
+        "Contagious Vorrac": {
+          "verdict": "definition",
+          "note": "Conditional enters trigger proliferate, once; only repeatable proliferate is tagged."
+        },
+        "Experimental Augury": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; no compared tag marks one-shot proliferate."
+        },
+        "Glistening Sphere": {
+          "verdict": "definition",
+          "note": "Enters trigger proliferate, once; Scryfall's compared tags mark only repeatable proliferate."
+        },
+        "Gulping Scraptrap": {
+          "verdict": "definition",
+          "note": "Proliferate on its enter and death triggers, each once; only repeatable proliferate is tagged."
+        },
+        "More of That Strange Oil...": {
+          "verdict": "definition",
+          "note": "Proliferate mode on a spell, once; the tag family marks only repeatable proliferate."
+        },
+        "Mutational Advantage": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; no compared tag marks one-shot proliferate."
+        },
+        "Proud Pack-Rhino": {
+          "verdict": "definition",
+          "note": "Proliferate mode of an enters trigger, once; only repeatable proliferate is tagged. Shield counter mode rightly not counted."
+        },
+        "Serum Snare": {
+          "verdict": "definition",
+          "note": "Conditional proliferate on a spell fits our definition; the compared tags mark only repeatable proliferate."
+        },
+        "Smell Fear": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; no compared tag marks one-shot proliferate."
+        },
+        "Steady Progress": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; no compared tag marks one-shot proliferate."
+        },
+        "Sterling Supplier": {
+          "verdict": "ours",
+          "note": "Enters trigger puts a +1/+1 counter on another creature you control; gives-p1-p1-counters is missing."
+        },
+        "Tezzeret's Gambit": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; no compared tag marks one-shot proliferate."
+        },
+        "Unnatural Restoration": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; no compared tag marks one-shot proliferate."
+        },
+        "Vat Emergence": {
+          "verdict": "definition",
+          "note": "Proliferate on a spell fits our definition; the only compared proliferate tag is repeatable-proliferate."
+        },
+        "Venomous Brutalizer": {
+          "verdict": "definition",
+          "note": "Paid proliferate on entering, once; the tag family marks only repeatable proliferate."
+        }
+      },
+      "theirs": {
+        "Amalia Benavides Aguirre": {
+          "verdict": "tag",
+          "note": "rule: explore is not counted, though it puts a +1/+1 counter on the creature when a nonland is revealed."
+        },
+        "Barging Sergeant": {
+          "verdict": "tag",
+          "note": "keyword: Mentor puts a +1/+1 counter on an attacking creature of yours on each attack."
+        },
+        "Break Ties": {
+          "verdict": "tag",
+          "note": "keyword: Reinforce 1 puts a +1/+1 counter on target creature, discarded from hand."
+        },
+        "Caprichrome": {
+          "verdict": "tag",
+          "note": "keyword: Devour artifact 1 makes it enter with a +1/+1 counter per artifact sacrificed."
+        },
+        "Clinging Anemones": {
+          "verdict": "tag",
+          "note": "keyword: Evolve puts a +1/+1 counter on itself whenever a bigger creature of yours enters."
+        },
+        "Cloudfin Raptor": {
+          "verdict": "tag",
+          "note": "keyword: Evolve puts a +1/+1 counter on itself whenever a bigger creature of yours enters."
+        },
+        "Dreg Mangler": {
+          "verdict": "tag",
+          "note": "keyword: Scavenge puts +1/+1 counters equal to its power on target creature, from the graveyard."
+        },
+        "Explore the Underdark": {
+          "verdict": "definition",
+          "note": "The counters come from the Undercity's Forge room through the initiative, not from the card's own text."
+        },
+        "Gleeful Arsonist": {
+          "verdict": "tag",
+          "note": "keyword: Undying returns it with a +1/+1 counter; the counter rides on the recursion."
+        },
+        "Golden-Scale Aeronaut": {
+          "verdict": "tag",
+          "note": "keyword: Backup 1 puts a +1/+1 counter on target creature when it enters."
+        },
+        "Ixalli's Diviner": {
+          "verdict": "tag",
+          "note": "rule: explore is not counted; its enters trigger puts a +1/+1 counter on itself when a nonland is revealed."
+        },
+        "Kilnmouth Dragon": {
+          "verdict": "tag",
+          "note": "keyword: Amplify 3 makes it enter with +1/+1 counters for each Dragon revealed."
+        },
+        "Michelangelo, Mutant BFF": {
+          "verdict": "definition",
+          "note": "The counter is the Mutagen token's own ability; token-maker carries it, as with Clue and Food."
+        },
+        "Novijen Sages": {
+          "verdict": "tag",
+          "note": "keyword: Graft 4 makes it enter with four +1/+1 counters and move them onto entering creatures."
+        },
+        "Sentinel of the Nameless City": {
+          "verdict": "definition",
+          "note": "The counter comes through a Map token's explore; token-maker carries Map tokens, whose ability we do not follow."
+        },
+        "Stormbound Geist": {
+          "verdict": "tag",
+          "note": "keyword: Undying returns it with a +1/+1 counter; the counter rides on the recursion."
+        },
+        "Terrus Wurm": {
+          "verdict": "tag",
+          "note": "keyword: Scavenge puts +1/+1 counters equal to its power on target creature, from the graveyard."
+        },
+        "Truefire Captain": {
+          "verdict": "tag",
+          "note": "keyword: Mentor puts a +1/+1 counter on an attacking creature of yours on each attack."
+        },
+        "Voldaren Thrillseeker": {
+          "verdict": "tag",
+          "note": "keyword: Backup 2 puts two +1/+1 counters on target creature when it enters."
+        },
+        "Wojek Bodyguard": {
+          "verdict": "tag",
+          "note": "keyword: Mentor puts a +1/+1 counter on an attacking creature of yours on each attack."
+        }
+      }
+    },
+    "lifegain": {
+      "ours": {
+        "A.I.M. Labs": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Ajani, Inspiring Leader": {
+          "verdict": "definition",
+          "note": "Plus two gains you 2 life; the mapping drops it for the opponent-lifegain tag its minus three earns."
+        },
+        "Alhammarret's Archive": {
+          "verdict": "tag",
+          "note": "rule: a replacement that doubles life you would gain is labelled as a gain; it gains nothing alone."
+        },
+        "Angel of Vitality": {
+          "verdict": "tag",
+          "note": "rule: a replacement that adds 1 to life you would gain is labelled as a gain; it is no source."
+        },
+        "Bajor": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Boon Reflection": {
+          "verdict": "tag",
+          "note": "rule: a replacement that doubles life you would gain is labelled as a gain; it gains nothing alone."
+        },
+        "Collapsing Borders": {
+          "verdict": "definition",
+          "note": "Each player, you included, gains life on their upkeep; tagged lifegain but dropped by the opponent-lifegain exclusion."
+        },
+        "Fisk Tower": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Foot Headquarters": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Honor Troll": {
+          "verdict": "tag",
+          "note": "rule: a replacement that adds 1 to life you would gain is labelled as a gain; it is no source."
+        },
+        "Illegitimate Business": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Jungle Hollow": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Laquatus's Champion": {
+          "verdict": "tag",
+          "note": "rule: \"that player\" names the target of the earlier ability, usually an opponent, but its side falls back to yours."
+        },
+        "Leyline of Hope": {
+          "verdict": "tag",
+          "note": "rule: a replacement that adds 1 to life you would gain is labelled as a gain; it is no source."
+        },
+        "Pestilent Cauldron // Restorative Burst": {
+          "verdict": "definition",
+          "note": "Pests and Restorative Burst gain you life; the mapping drops it because each player gaining earns opponent-lifegain."
+        },
+        "Qo'noS": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Romulus": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Subterranean Cavern": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Swiftwater Cliffs": {
+          "verdict": "ours",
+          "note": "Gains you 1 life on entering; Scryfall leaves the gain land cycle without the lifegain tag."
+        },
+        "Wedding Ring": {
+          "verdict": "definition",
+          "note": "You gain life on each trigger; the mapping drops it because it is also tagged opponent-lifegain."
+        }
+      },
+      "theirs": {
+        "Ambitious Farmhand // Seasoned Cathar": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink on the back face, Seasoned Cathar; keyword line only."
+        },
+        "Archfiend's Vessel": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Baneslayer Angel": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Black Panther, Claws of Bast": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Captain America, Steve Rogers": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Fell the Pheasant": {
+          "verdict": "definition",
+          "note": "Makes a Food; the gain is the token's own ability, which token-maker carries, as with Clue."
+        },
+        "Foggy Swamp Spirit Keeper": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Gift of the Woods": {
+          "verdict": "tag",
+          "note": "reader: in \"it gets +0/+3 until end of turn and you gain 1 life\" the gain was swallowed into the until condition; no gain-life record."
+        },
+        "Haazda Marshal": {
+          "verdict": "tag",
+          "note": "rule: a token created with lifelink is not counted; the rule matches only granted lifelink, not the token's keywords."
+        },
+        "Jukai Naturalist": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Kwia Vigorbloom": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Lifening Elemental": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink on its keyword line, also spliced onto spells; no records."
+        },
+        "Madame Vastra": {
+          "verdict": "definition",
+          "note": "Makes a Food on a death trigger; the gain is the token's own ability, left to token-maker."
+        },
+        "Sage of the Skies": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Shelinda, Yevon Acolyte": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Sickbay Orderly": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "Thanos, Death's Consort": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        },
+        "The Art of Tea": {
+          "verdict": "definition",
+          "note": "Makes a Food; the gain is the token's own ability, which token-maker carries, as with Clue."
+        },
+        "The Kingpin of Crime": {
+          "verdict": "tag",
+          "note": "keyword: Extort drains 1 for each spell you cast; keyword line only, so drain misses it too."
+        },
+        "Vampire Cutthroat": {
+          "verdict": "tag",
+          "note": "keyword: Lifelink sits on its keyword line, which has no records."
+        }
+      }
+    },
+    "protection": {
+      "ours": {
+        "Conservator": {
+          "verdict": "tag",
+          "note": "rule: prevents 2 damage to you; player-only prevention is counted though the definition names permanents."
+        },
+        "Consulate Surveillance": {
+          "verdict": "tag",
+          "note": "rule: prevents one source's damage to you; player-only prevention is counted though the definition names permanents."
+        },
+        "Deep Wood": {
+          "verdict": "tag",
+          "note": "rule: the prevent-damage rule accepts damage prevented to you (a player); the definition covers your permanents only."
+        },
+        "Dream Fighter": {
+          "verdict": "tag",
+          "note": "trigger: the other creature phased out is the one in combat with it, normally an opponent's; read as any, so side yours. Its self-phasing alone is excluded."
+        },
+        "Ebony Horse": {
+          "verdict": "ours",
+          "note": "Prevents all combat damage to your attacking creature, saving it each turn; protects-creature fits and is missing."
+        },
+        "Gilded Light": {
+          "verdict": "tag",
+          "note": "rule: you gain shroud until end of turn; player protection is counted though the definition names permanents."
+        },
+        "Glacial Chasm": {
+          "verdict": "tag",
+          "note": "rule: all damage to you prevented; player-only prevention is counted though the definition names permanents."
+        },
+        "Heavy Fog": {
+          "verdict": "tag",
+          "note": "rule: prevents attackers' damage to you only; player-only prevention is counted though the definition names permanents."
+        },
+        "Ivory Mask": {
+          "verdict": "tag",
+          "note": "rule: player shroud ('You have shroud') counts as protection, though the definition covers your permanents, not you."
+        },
+        "Leyline of Sanctity": {
+          "verdict": "tag",
+          "note": "rule: player hexproof counts as protection, though the definition covers your permanents, not you."
+        },
+        "Mossbridge Troll": {
+          "verdict": "tag",
+          "note": "reader: 'If this creature would be destroyed, regenerate it.' reads 'it' as another creature (whose any), not self, so notSelf keeps it."
+        },
+        "Out of Time": {
+          "verdict": "tag",
+          "note": "rule: phasing out every creature until it leaves is a temporary sweeper on both sides; any phase-out is taken as protection."
+        },
+        "Palliation Accord": {
+          "verdict": "tag",
+          "note": "rule: prevents 1 damage to you per counter; player-only prevention is counted though the definition names permanents."
+        },
+        "Samite Ministration": {
+          "verdict": "tag",
+          "note": "rule: damage prevented to you only; the prevent rule takes a player object though the definition names permanents."
+        },
+        "Scarecrow": {
+          "verdict": "tag",
+          "note": "rule: prevents flyers' damage to you only; player-only prevention is counted though the definition names permanents."
+        },
+        "Seht's Tiger": {
+          "verdict": "tag",
+          "note": "rule: you gain protection from a color; player protection is counted though the definition names permanents."
+        },
+        "Selfless Squire": {
+          "verdict": "tag",
+          "note": "rule: a fog for you only (all damage to you prevented); player-only prevention is counted."
+        },
+        "Soratami Cloud Chariot": {
+          "verdict": "ours",
+          "note": "Repeatable: prevents combat damage to and by your creature; protects-creature fits, Scryfall tags only damage-prevention."
+        },
+        "Spirit of the Hearth": {
+          "verdict": "tag",
+          "note": "rule: player hexproof counts as protection, though the definition covers your permanents, not you."
+        },
+        "Statecraft": {
+          "verdict": "ours",
+          "note": "Your creatures never take combat damage; protects-creature and protects-all fit, Scryfall tags only damage-prevention."
+        }
+      },
+      "theirs": {
+        "Bind // Liberate": {
+          "verdict": "definition",
+          "note": "Liberate blinks your creature to save it; our blink label carries that, our protection list leaves out flicker."
+        },
+        "Cryptek": {
+          "verdict": "definition",
+          "note": "Returns your artifact creature when it dies, a cheat-death; reanimation is that meaning, not protection."
+        },
+        "Daring Fiendbonder": {
+          "verdict": "tag",
+          "note": "rule: an indestructible counter grants indestructible, but put-counters with keyword counters is not matched by protection."
+        },
+        "Dawnstrider": {
+          "verdict": "tag",
+          "note": "rule: a repeatable global fog with no recipient; the prevent rule needs an object whose yours."
+        },
+        "Diamond City": {
+          "verdict": "tag",
+          "note": "rule: moving a shield counter onto a creature protects it, but shield and keyword counters are never read as protection."
+        },
+        "Equinox": {
+          "verdict": "definition",
+          "note": "Counters a spell that would destroy your land; our counterspell label carries it."
+        },
+        "Frontline Strategist": {
+          "verdict": "tag",
+          "note": "rule: a fog naming only the sources (non-Soldiers) has no recipient and is missed; the reader also records those sources as the object."
+        },
+        "Hofri Ghostforge": {
+          "verdict": "definition",
+          "note": "Dying creatures come back as token copies, a cheat-death; token-maker and copy carry it."
+        },
+        "Hydromorph Guardian": {
+          "verdict": "definition",
+          "note": "Counters a spell that targets your creature; our counterspell label carries it."
+        },
+        "Kitsune Palliator": {
+          "verdict": "tag",
+          "note": "rule: 'each creature and each player' (whose any, side both) fails the prevent rule's whose-yours check."
+        },
+        "Koll, the Forgemaster": {
+          "verdict": "definition",
+          "note": "Returns dying enchanted or equipped creatures to hand, a cheat-death; card-advantage carries it."
+        },
+        "Life Matrix": {
+          "verdict": "tag",
+          "note": "rule: in a granted quoted ability 'this creature' is the creature that gets it; the label keeps object self, so notSelf drops it."
+        },
+        "Lull": {
+          "verdict": "tag",
+          "note": "rule: 'Prevent all combat damage' has no recipient and the prevent rule needs an object whose yours, so fogs that also spare your creatures are missed."
+        },
+        "Mishra, Tamer of Mak Fawa": {
+          "verdict": "tag",
+          "note": "rule: ward granted to permanents you control keeps object self and scope one from the quoted ability, so notSelf drops a team ward."
+        },
+        "Pause for Reflection": {
+          "verdict": "tag",
+          "note": "rule: a global fog with no recipient; the prevent rule needs an object whose yours."
+        },
+        "Savage Silhouette": {
+          "verdict": "tag",
+          "note": "rule: the Aura's granted '{1}{G}: Regenerate this creature.' keeps object self, so notSelf drops it."
+        },
+        "Soldevi Heretic": {
+          "verdict": "tag",
+          "note": "rule: prevention on 'target creature' (whose any) fails the prevent rule's whose-yours check; pump uses side instead and would count it."
+        },
+        "Spore Cloud": {
+          "verdict": "tag",
+          "note": "rule: a global fog with no recipient is missed; its tapping and freezing are carried by tempo and stax."
+        },
+        "Teferi's Time Twist": {
+          "verdict": "definition",
+          "note": "Blinks your permanent to dodge removal; our blink label carries it, protection leaves out flicker."
+        },
+        "Yomiji, Who Bars the Way": {
+          "verdict": "definition",
+          "note": "Returns dying legendary permanents to hand, a cheat-death; card-advantage carries it, not a protection meaning of ours."
+        }
+      }
+    },
+    "pump": {
+      "ours": {
+        "Anaba Ancestor": {
+          "verdict": "definition",
+          "note": "{T}: another Minotaur gets +1/+1; a tap-ability pump on a permanent has no compared tag."
+        },
+        "Applied Aeronautics": {
+          "verdict": "definition",
+          "note": "Crank trigger gives +1/+0 and flying; a Contraption trigger is no combat-trick or anthem; only gives-flying is tagged."
+        },
+        "Astral Wingspan": {
+          "verdict": "definition",
+          "note": "Aura +2/+2 and flying with an enters draw: not french-vanilla-aura; only gives-flying is tagged."
+        },
+        "Baseball Bat": {
+          "verdict": "definition",
+          "note": "Equipment +1/+1 with an attack trigger: not vanilla-equipment, and no compared tag covers it."
+        },
+        "Captive Flame": {
+          "verdict": "definition",
+          "note": "{R}: target creature gets +1/+0, repeatable; Scryfall tags firebreathing, which is not compared."
+        },
+        "Cardboard Carapace": {
+          "verdict": "ours",
+          "note": "An Aura whose only line is a +1/+1 boost per copy: a vanilla Aura like Endless Scream, left untagged."
+        },
+        "Crystal Fragments // Summon: Alexander": {
+          "verdict": "definition",
+          "note": "Equipment +1/+1 with a transform ability: not vanilla-equipment, and no compared tag covers it."
+        },
+        "Dark Privilege": {
+          "verdict": "definition",
+          "note": "Aura +1/+1 with a regenerate ability: not vanilla-aura, and no compared tag covers small Aura boosts."
+        },
+        "Duskana, the Rage Mother": {
+          "verdict": "ours",
+          "note": "Every attacking base 2/2 gets +3/+3, a team boost; Scryfall tags the same pattern power-boost-to-all on Anthem of Rakdos."
+        },
+        "Gruul Guildmage": {
+          "verdict": "definition",
+          "note": "{3}{G}: target creature gets +2/+2; Scryfall tags shade-pump, which the compared family leaves out."
+        },
+        "Hammer of Ruin": {
+          "verdict": "definition",
+          "note": "Equipment +2/+0 plus a trigger: not vanilla-equipment, too small for enlarge; no compared tag fits."
+        },
+        "Hurska Sweet-Tooth": {
+          "verdict": "definition",
+          "note": "Triggered +X/+X to a target creature; Scryfall has no compared tag for triggered pumps on permanents."
+        },
+        "Killian's Confidence": {
+          "verdict": "definition",
+          "note": "Sorcery +1/+1 cantrip: sorcery speed keeps it off combat-trick, and +1/+1 is too small for enlarge."
+        },
+        "Krovikan Elementalist": {
+          "verdict": "definition",
+          "note": "{2}{R}: target creature gets +1/+0, repeatable; Scryfall tags firebreathing, which is not compared."
+        },
+        "Lantern Bearer // Lanterns' Lift": {
+          "verdict": "definition",
+          "note": "Aura gives +1/+1 and flying; the disturb exile line keeps it off french-vanilla-aura, only gives-flying is tagged."
+        },
+        "Mightform Harmonizer": {
+          "verdict": "definition",
+          "note": "Landfall doubles your creature's power; Scryfall tags power-doubler, which the compared family leaves out."
+        },
+        "Pia Nalaar": {
+          "verdict": "definition",
+          "note": "Repeatable activated +1/+0 to an artifact creature; Scryfall tags it firebreathing, which the compared family leaves out."
+        },
+        "Prosperity Tycoon": {
+          "verdict": "definition",
+          "note": "Its Mercenary token's sorcery-speed tap pumps another creature; no compared tag covers a token's pump ability."
+        },
+        "Stonehands": {
+          "verdict": "definition",
+          "note": "Aura +0/+2 with a firebreathing line: not vanilla-aura, and firebreathing is not a compared tag."
+        },
+        "Wingspan Stride": {
+          "verdict": "definition",
+          "note": "Aura +1/+1 and flying with a self-bounce ability: not french-vanilla-aura; only gives-flying is tagged."
+        }
+      },
+      "theirs": {
+        "Avalanche Caller": {
+          "verdict": "definition",
+          "note": "Haste comes with animating a land into a 4/4; pump boosts creatures, animation is outside it."
+        },
+        "Break Ties": {
+          "verdict": "definition",
+          "note": "Reinforce puts a +1/+1 counter, a counters meaning; combat-trick covers it, pump does not."
+        },
+        "Faerie Duelist": {
+          "verdict": "definition",
+          "note": "Shrinks an opposing creature by -2/-0; combat-trick is right, pump covers only your creatures."
+        },
+        "Guard Duty": {
+          "verdict": "definition",
+          "note": "French-vanilla Aura granting defender, a drawback meant for an opposing creature; not a combat keyword we count."
+        },
+        "K-9, Mark I": {
+          "verdict": "definition",
+          "note": "Gives ward and unblockability: protection and evasion-grant carry these; keyword-anthem is broader."
+        },
+        "Loran's Escape": {
+          "verdict": "definition",
+          "note": "Hexproof and indestructible trick: our protection label carries it; combat-trick spans more than pump."
+        },
+        "Loxodon Partisan": {
+          "verdict": "tag",
+          "note": "keyword: Battle cry gives each other attacking creature +1/+0, a team pump; the keyword line has no records."
+        },
+        "Olivia, Opulent Outlaw": {
+          "verdict": "definition",
+          "note": "Two +1/+1 counters on each creature: our counters label carries it; pump means +N/+N effects and keywords."
+        },
+        "Ridgescale Tusker": {
+          "verdict": "definition",
+          "note": "A +1/+1 counter on each other creature: carried by our counters label."
+        },
+        "Rogue Class": {
+          "verdict": "definition",
+          "note": "Creatures you control have menace: an evasion keyword, carried by our evasion-grant label."
+        },
+        "Saiba Cryptomancer": {
+          "verdict": "definition",
+          "note": "Backup gives a +1/+1 counter and hexproof: counters and protection meanings, not pump."
+        },
+        "Shields Up!": {
+          "verdict": "definition",
+          "note": "Hexproof, indestructible and a +1/+1 counter: protection and counters carry it, not pump."
+        },
+        "Silverquill Charm": {
+          "verdict": "definition",
+          "note": "The trick mode puts two +1/+1 counters: our counters label carries it; combat-trick spans more."
+        },
+        "Smelt-Ward Ignus": {
+          "verdict": "definition",
+          "note": "Haste goes to a creature stolen until end of turn; steal carries it and notStolen excludes it on purpose."
+        },
+        "Solemn Doomguide": {
+          "verdict": "definition",
+          "note": "Haste comes from granted unearth, a temporary reanimation; not a boost to a creature in play."
+        },
+        "Spectacular Spider-Man": {
+          "verdict": "definition",
+          "note": "The team trick is hexproof and indestructible, carried by our protection label; the flying is self."
+        },
+        "Swooping Pteranodon": {
+          "verdict": "definition",
+          "note": "Flying and haste go to a stolen creature; steal carries it and notStolen excludes it on purpose."
+        },
+        "United Front": {
+          "verdict": "definition",
+          "note": "A +1/+1 counter on each creature you control: carried by our counters label."
+        },
+        "Void Beckoner": {
+          "verdict": "tag",
+          "note": "rule: a keyword counter (deathtouch, first strike, trample, vigilance, reach) on your creature grants that keyword, but put-counters is never read as a keyword grant."
+        },
+        "Workshop Elders": {
+          "verdict": "definition",
+          "note": "Gives artifact creatures flying, carried by evasion-grant; the rest is counters. No combat keyword."
+        }
+      }
+    },
+    "ramp": {
+      "ours": {
+        "Abundant Growth": {
+          "verdict": "tag",
+          "note": "rule: a land granted '{T}: Add one mana of any color' makes no more mana than before; fixing, not ramp."
+        },
+        "Black Market": {
+          "verdict": "definition",
+          "note": "Adds B per charge counter every first main phase, lasting mana; an enchantment, so no dork or rock tag."
+        },
+        "Crypt Ghast": {
+          "verdict": "definition",
+          "note": "Doubles Swamp mana; Scryfall calls it mana-increaser, not mana-dork, and mana-increaser is not compared."
+        },
+        "Electro, Assaulting Battery": {
+          "verdict": "definition",
+          "note": "Adds R on each instant or sorcery, repeatable; Scryfall gives cast-trigger mana creatures no mana-dork tag."
+        },
+        "Exploratory Mission": {
+          "verdict": "definition",
+          "note": "Repeatable landfall RR once five quest counters are on it; an enchantment, outside dork and rock tags."
+        },
+        "Fertile Ground": {
+          "verdict": "definition",
+          "note": "Aura adds one extra mana per tap; Scryfall tags it mana-increaser, which the comparison leaves out."
+        },
+        "Grafted Growth": {
+          "verdict": "definition",
+          "note": "Aura gives a land a two-mana ability, one extra mana a turn; compared tags cover only dorks, rocks, land ramp."
+        },
+        "Greenhouse // Rickety Gazebo": {
+          "verdict": "tag",
+          "note": "rule: lands you control granted '{T}: Add one mana of any color' gain fixing only, no extra mana."
+        },
+        "Llanowar Mentor": {
+          "verdict": "definition",
+          "note": "Makes Llanowar Elves tokens that tap for G; the Mentor itself taps for nothing, so no mana-dork tag."
+        },
+        "Magus of the Vineyard": {
+          "verdict": "definition",
+          "note": "Every player gets GG each turn, side both is right; the donate-mana notTag removes it from the comparison."
+        },
+        "Mana Flare": {
+          "verdict": "definition",
+          "note": "Symmetric land doubler, side both right; Scryfall's mana-increaser tag is outside the compared set."
+        },
+        "Path of Annihilation": {
+          "verdict": "definition",
+          "note": "Turns your Eldrazi, Spawn included, into mana creatures; the enchantment itself is no dork or rock."
+        },
+        "Ramos, Dragon Engine": {
+          "verdict": "ours",
+          "note": "Repeatable ten-mana ability on an artifact creature; Scryfall tags like counter-fed creatures (Crystalline Crawler) mana-dork."
+        },
+        "Rodeo Pyromancers": {
+          "verdict": "definition",
+          "note": "RR on your first spell each turn, repeatable; Scryfall gives cast-trigger mana no dork tag."
+        },
+        "Snowfall": {
+          "verdict": "definition",
+          "note": "Extra U per Island, spend-only limit kept; mana-increaser not compared. Side should be both (any Island)."
+        },
+        "Sorcerer Class": {
+          "verdict": "definition",
+          "note": "Level 2 makes your creatures tap for restricted U or R; an enchantment, outside dork, rock, land-ramp tags."
+        },
+        "Utopia Vow": {
+          "verdict": "tag",
+          "note": "rule: granted mana goes to the enchanted creature's controller; used as a pacifism that is the opponent, not you."
+        },
+        "Vorinclex, Voice of Hunger": {
+          "verdict": "definition",
+          "note": "Doubles your land mana; Scryfall tags it mana-increaser, which the comparison leaves out."
+        },
+        "Weirding Wood": {
+          "verdict": "definition",
+          "note": "Aura gives a land a two-mana ability, one extra mana a turn; no dork, rock or land-ramp tag fits."
+        },
+        "Winter's Night": {
+          "verdict": "definition",
+          "note": "Symmetric extra mana from snow lands, side both right; Scryfall's mana-increaser is not compared. Freeze makes it bursty."
+        }
+      },
+      "theirs": {
+        "Angel of Indemnity": {
+          "verdict": "definition",
+          "note": "Returns any permanent card with mana value 4 or less; a land is incidental, reanimation carries it."
+        },
+        "Arbor Elf": {
+          "verdict": "tag",
+          "note": "rule: '{T}: Untap target Forest' is a mana dork in effect; untapping your land is not counted as mana."
+        },
+        "Arguel's Blood Fast // Temple of Aclazotz": {
+          "verdict": "tag",
+          "note": "rule: a nonland card that transforms into a land is an extra land; landSource is read per face."
+        },
+        "Civic Gardener": {
+          "verdict": "tag",
+          "note": "rule: its attack trigger untaps a land, one extra mana after combat; untapping a land is not counted."
+        },
+        "Court of Ardenvale": {
+          "verdict": "definition",
+          "note": "Returns any permanent card with mana value 3 or less; a land is incidental, reanimation carries it."
+        },
+        "Dauntless Scrapbot": {
+          "verdict": "tag",
+          "note": "rule: a Lander token fetches a basic land onto the battlefield; the ramp token rule lists only Powerstone."
+        },
+        "Escape Tunnel": {
+          "verdict": "definition",
+          "note": "A land that fetches a land replaces itself; ramp counts only nonland cards by design."
+        },
+        "Flood of Tears": {
+          "verdict": "definition",
+          "note": "Puts a permanent card from hand as a sweeper bonus; a land is incidental, not a land effect."
+        },
+        "Glacier Godmaw": {
+          "verdict": "tag",
+          "note": "rule: a Lander token is delayed land ramp; the ramp token rule lists only Powerstone."
+        },
+        "Hope Tender": {
+          "verdict": "tag",
+          "note": "rule: untapping lands is mana but the rule reads only add-mana; the exert ability nets one extra mana."
+        },
+        "Jolene, Plundering Pugilist": {
+          "verdict": "definition",
+          "note": "Treasure maker; mana-token carries it, not ramp."
+        },
+        "Juniper Order Druid": {
+          "verdict": "tag",
+          "note": "rule: '{T}: Untap target land' is one extra mana a turn; untapping a land is not counted."
+        },
+        "Kellogg, Dangerous Mind": {
+          "verdict": "definition",
+          "note": "Treasure maker; our mana-token label carries it, and ramp leaves Treasures out by design."
+        },
+        "Luke Cage, Hero for Hire": {
+          "verdict": "definition",
+          "note": "A Treasure every turn; mana-token carries it, not ramp."
+        },
+        "Matter Reshaper": {
+          "verdict": "definition",
+          "note": "Puts any permanent card with mana value 3 or less; a land is incidental, card advantage carries it."
+        },
+        "North Pole Patrol": {
+          "verdict": "tag",
+          "note": "rule: '{T}: Untap another target permanent you control' untaps a land or rock; untap is not counted as mana."
+        },
+        "Ragnarok, Divine Deliverance": {
+          "verdict": "definition",
+          "note": "Returns any nonlegendary permanent card; a land is incidental, our reanimation label carries it."
+        },
+        "Redemption Choir": {
+          "verdict": "definition",
+          "note": "Returns any permanent card with mana value 3 or less; a land is incidental, reanimation carries it."
+        },
+        "Shire Terrace": {
+          "verdict": "definition",
+          "note": "A land that fetches a basic replaces itself; ramp counts only nonland cards by design."
+        },
+        "Vault Robber": {
+          "verdict": "definition",
+          "note": "Makes a Treasure for {1}, net zero mana; mana-token carries it."
+        }
+      }
+    },
+    "removal": {
+      "ours": {
+        "Acid Web Spider": {
+          "verdict": "ours",
+          "note": "Destroys target Equipment, an opposing artifact; Scryfall tags removal-equipment, which the compared list leaves out."
+        },
+        "Biting Tether": {
+          "verdict": "tag",
+          "note": "rule: the upkeep -1/-1 counter lands on a creature this Aura made yours; the steal label already carries the answer."
+        },
+        "Burn Down the House": {
+          "verdict": "definition",
+          "note": "The Devil tokens' death ping (1 damage to any target) fits ours; the sweeper tag drops its removal-creature tag."
+        },
+        "Consuming Rage": {
+          "verdict": "tag",
+          "note": "trigger: 'that creature' is the attacking Minotaur, your own; with the trigger subject unread the side defaults to opponents."
+        },
+        "Creepy Doll": {
+          "verdict": "definition",
+          "note": "A won coin flip destroys a creature it damaged in combat; Scryfall files this as old-damage-deathtouch, not removal."
+        },
+        "Divine Deflection": {
+          "verdict": "ours",
+          "note": "Deals the prevented damage to any target, so it can kill an opposing creature; Scryfall files it only as redirection."
+        },
+        "Geth, Thane of Contracts": {
+          "verdict": "tag",
+          "note": "rule: the granted replacement 'if this creature would leave, exile it instead' sits on your own reanimated creature, read as removal."
+        },
+        "Gnashing of Teeth": {
+          "verdict": "definition",
+          "note": "Mode one is spot removal (-5/-5); its removal-creature tag is dropped because the other mode is tagged sweeper."
+        },
+        "Hallowed Moonlight": {
+          "verdict": "tag",
+          "note": "rule: the replacement 'if a creature would enter and it wasn't cast, exile it instead' is read as removal; nothing on the battlefield is removed."
+        },
+        "Hour of Need": {
+          "verdict": "definition",
+          "note": "Exiles any number of target creatures, removal (several) by ours; Scryfall also tags it sweeper, which drops it."
+        },
+        "Kindred Charge": {
+          "verdict": "tag",
+          "note": "reader: 'Exile them at the beginning of the next end step' means your own token copies; the record has whose any, so side opponents."
+        },
+        "Kraul Whipcracker": {
+          "verdict": "ours",
+          "note": "Destroys an opponent's token; Scryfall tags removal-token, which the compared tag list leaves out."
+        },
+        "Monstrous Onslaught": {
+          "verdict": "definition",
+          "note": "Damage divided among any number of targets is removal (several) by ours; Scryfall calls it a one-sided sweeper."
+        },
+        "Mount Doom": {
+          "verdict": "tag",
+          "note": "reader: 'Choose up to two creatures, then destroy the rest' reads 'the rest' as the two chosen; it destroys all others, a sweeper."
+        },
+        "Nissa's Chosen": {
+          "verdict": "tag",
+          "note": "rule: the self replacement 'if this creature would die, put it on the bottom instead' is read as removal of an opposing creature."
+        },
+        "Plague Fiend": {
+          "verdict": "definition",
+          "note": "Destroys a creature it damages in combat unless paid; Scryfall files this as old-damage-deathtouch, not removal."
+        },
+        "Rest in Peace": {
+          "verdict": "tag",
+          "note": "rule: a replacement ('if a card would be put into a graveyard, exile it instead') is read as removal; nothing leaves the battlefield by it."
+        },
+        "Serpentine Basilisk": {
+          "verdict": "definition",
+          "note": "Destroys each creature it damages in combat; Scryfall files this as old-damage-deathtouch, not removal."
+        },
+        "Soul-Scar Mage": {
+          "verdict": "tag",
+          "note": "rule: a replacement turning your noncombat damage into -1/-1 counters is read as removal; the card itself removes nothing."
+        },
+        "Ultimate Magic: Meteor": {
+          "verdict": "definition",
+          "note": "Destroys a chosen artifact or land per opponent, which fits ours; its removal-artifact tag is dropped by the sweeper exclusion."
+        }
+      },
+      "theirs": {
+        "Braids, Cabal Minion": {
+          "verdict": "definition",
+          "note": "Each player sacrifices a permanent of their choice each upkeep; our edict label carries forced sacrifice."
+        },
+        "Capture Sphere": {
+          "verdict": "definition",
+          "note": "Taps the creature and keeps it from untapping; our tempo and lockdown labels carry it."
+        },
+        "Consuming Vortex": {
+          "verdict": "definition",
+          "note": "Returns a creature to hand; our tempo label carries bounce."
+        },
+        "Deny Reality": {
+          "verdict": "definition",
+          "note": "Returns a permanent to its owner's hand; our tempo label carries bounce."
+        },
+        "Devouring Tendrils": {
+          "verdict": "definition",
+          "note": "A bite from your creature; our fight label carries it."
+        },
+        "Disappear": {
+          "verdict": "definition",
+          "note": "Returns the enchanted creature to hand; our tempo label carries bounce."
+        },
+        "Earth-Cult Elemental": {
+          "verdict": "definition",
+          "note": "Players sacrifice permanents of their choice; our edict label carries forced sacrifice."
+        },
+        "King Crab": {
+          "verdict": "definition",
+          "note": "Puts a green creature on top of its library; our tempo label carries that."
+        },
+        "Largepox": {
+          "verdict": "definition",
+          "note": "Each player sacrifices one permanent of each type; our edict label carries forced sacrifice."
+        },
+        "Lethal Vapors": {
+          "verdict": "tag",
+          "note": "trigger: in 'Whenever a creature enters, destroy it', 'it' is the trigger's subject, read as kind object, so no rule matches."
+        },
+        "Mage Duel": {
+          "verdict": "definition",
+          "note": "Your creature fights an opposing one; our fight label carries removal that needs your own creature."
+        },
+        "Malfegor": {
+          "verdict": "definition",
+          "note": "Opponents sacrifice creatures of their choice; our edict label carries forced sacrifice."
+        },
+        "Marble Titan": {
+          "verdict": "definition",
+          "note": "A symmetric rule that big creatures don't untap; our stax label carries it, nothing leaves the battlefield."
+        },
+        "Mystic Confluence": {
+          "verdict": "definition",
+          "note": "Its answer is a bounce to hand; our tempo label carries bounce."
+        },
+        "Perforating Artist": {
+          "verdict": "definition",
+          "note": "The sacrifice is one option of a punisher the opponent picks; not removal or edict by ours, player-damage carries it."
+        },
+        "Quarrel": {
+          "verdict": "definition",
+          "note": "Your creature deals damage equal to its power (a bite); our fight label carries it."
+        },
+        "Revenge of the Drowned": {
+          "verdict": "definition",
+          "note": "The owner picks top or bottom, so not for good: tempo's meaning. The reader drops the target, so tempo is missing too."
+        },
+        "Selective Snare": {
+          "verdict": "definition",
+          "note": "Returns creatures to their owner's hand; our tempo label carries bounce."
+        },
+        "Unlucky Drop": {
+          "verdict": "definition",
+          "note": "The owner picks top or bottom, so not for good: tempo's meaning. The reader drops the target, so tempo is missing too."
+        },
+        "Vow of Wildness": {
+          "verdict": "definition",
+          "note": "Stops the creature attacking you while the Aura stays; our lockdown label carries it."
+        }
+      }
+    },
+    "sacrifice-outlet": {
+      "ours": {
+        "Blastoneuron": {
+          "verdict": "tag",
+          "note": "rule: 'Sacrifice it at the beginning of the next end step' cleans up the token it made; no outlet."
+        },
+        "Cadric, Soul Kindler": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the token copy it made is a cleanup, not an outlet."
+        },
+        "Chrome Dome": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the token copy it made is a cleanup, not an outlet."
+        },
+        "Colfenor's Urn": {
+          "verdict": "tag",
+          "note": "reader: 'sacrifice it' (it = this artifact, from the condition) is read as an unresolved object, not self."
+        },
+        "Deadly Designs": {
+          "verdict": "tag",
+          "note": "reader: 'sacrifice it' (it = this enchantment, named in the trigger) is read as an unresolved object, not self."
+        },
+        "Emperor of Bones": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the creature it put onto the battlefield is a cleanup, not an outlet."
+        },
+        "Fatal Frenzy": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the creature it pumped is a fixed drawback, not an outlet."
+        },
+        "Force Bubble": {
+          "verdict": "tag",
+          "note": "reader: 'sacrifice it' (it = this enchantment, named in the trigger) is read as an unresolved object, not self."
+        },
+        "Hazoret's Favor": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the creature it pumped; the object is fixed, so no outlet."
+        },
+        "Horned Stoneseeker": {
+          "verdict": "ours",
+          "note": "Leaves trigger makes you sacrifice a Powerstone you choose; Scryfall tags the same pattern on Alpine Guide."
+        },
+        "Killer Instinct": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the creature it put onto the battlefield is a cleanup, not an outlet."
+        },
+        "Mindslaver Toolkit": {
+          "verdict": "ours",
+          "note": "'You sacrifice X permanents' of your choice, repeatable at instant speed; a real outlet the tag misses."
+        },
+        "Planebound Accomplice": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the planeswalker it put onto the battlefield is a cleanup, not an outlet."
+        },
+        "Purphoros's Intervention": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the Elemental token it made is a cleanup, not an outlet."
+        },
+        "Saheeli, Radiant Creator": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the token copy it made is a cleanup, not an outlet."
+        },
+        "Serrated Arrows": {
+          "verdict": "tag",
+          "note": "reader: 'sacrifice it' (it = this artifact, from the intervening if) is read as an unresolved object, not self."
+        },
+        "Subversive Acolyte": {
+          "verdict": "ours",
+          "note": "Granted trigger sacrifices that many permanents of your choice; forced, like ETB sacrifices Scryfall tags as outlets."
+        },
+        "Tears of Rage": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the creatures the spell pumped is a fixed drawback; nothing is chosen to sacrifice."
+        },
+        "The Jolly Balloon Man": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the Balloon token copy it made is a cleanup, not an outlet."
+        },
+        "Wake the Dead": {
+          "verdict": "tag",
+          "note": "rule: delayed sacrifice of the creatures it returned is a cleanup, not an outlet."
+        }
+      },
+      "theirs": {
+        "A Little Chat": {
+          "verdict": "tag",
+          "note": "keyword: Casualty 1, an optional sacrifice of a creature as you cast, is kept as a keyword only."
+        },
+        "Abundant Maw": {
+          "verdict": "tag",
+          "note": "keyword: Emerge sacrifices a creature as an alternative cost; kept as a keyword only."
+        },
+        "Anowon, the Ruin Sage": {
+          "verdict": "definition",
+          "note": "Each player sacrifices a non-Vampire creature; edict with side both carries it."
+        },
+        "Back for Seconds": {
+          "verdict": "tag",
+          "note": "keyword: Bargain is an optional sacrifice of an artifact, enchantment or token; kept as a keyword only."
+        },
+        "Carnage, Crimson Chaos": {
+          "verdict": "ours",
+          "note": "Its only sacrifice is the returned creature's granted self-sacrifice; Mayhem casts from the graveyard. No outlet."
+        },
+        "Cut of the Profits": {
+          "verdict": "tag",
+          "note": "keyword: Casualty 3, an optional sacrifice of a creature as you cast, is kept as a keyword only."
+        },
+        "Despotic Scepter": {
+          "verdict": "definition",
+          "note": "Destroys your own permanent at will, an outlet for dies triggers; our label counts only sacrifice."
+        },
+        "Final Payment": {
+          "verdict": "tag",
+          "note": "rule: the cost reader takes 'pay 5 life or sacrifice a creature or enchantment' as a life payment only."
+        },
+        "Marrow Chomper": {
+          "verdict": "tag",
+          "note": "keyword: Devour 2 sacrifices any number of creatures as it enters; kept as a keyword only."
+        },
+        "Mindlash Sliver": {
+          "verdict": "tag",
+          "note": "rule: 'Sacrifice this permanent' granted to all Slivers lets you sacrifice other permanents; counted as self only."
+        },
+        "Molder Slug": {
+          "verdict": "definition",
+          "note": "Each player sacrifices an artifact on their upkeep; edict with side both carries it."
+        },
+        "Rakshasa Gravecaller": {
+          "verdict": "tag",
+          "note": "keyword: Exploit sacrifices a creature when it enters; kept as a keyword only."
+        },
+        "Rankle, Master of Pranks": {
+          "verdict": "definition",
+          "note": "Each player sacrifices a creature; our edict label with side both carries the symmetric sacrifice."
+        },
+        "Razing Snidd": {
+          "verdict": "definition",
+          "note": "Each player sacrifices a land; edict with side both carries it."
+        },
+        "Tar Fiend": {
+          "verdict": "tag",
+          "note": "keyword: Devour 2 sacrifices any number of creatures as it enters; kept as a keyword only."
+        },
+        "Territorial Dispute": {
+          "verdict": "tag",
+          "note": "reader: 'sacrifice this enchantment unless you sacrifice a land' keeps the land sacrifice as condition text, no record."
+        },
+        "Thorn-Thrash Viashino": {
+          "verdict": "tag",
+          "note": "keyword: Devour 2 sacrifices any number of creatures as it enters; kept as a keyword only."
+        },
+        "Torch the Tower": {
+          "verdict": "tag",
+          "note": "keyword: Bargain is an optional sacrifice of an artifact, enchantment or token; kept as a keyword only."
+        },
+        "Vayne's Treachery": {
+          "verdict": "tag",
+          "note": "keyword: its Kicker cost, sacrifice an artifact or creature, is kept only as the Kicker keyword."
+        },
+        "Wretched Gryff": {
+          "verdict": "tag",
+          "note": "keyword: Emerge sacrifices a creature as an alternative cost; kept as a keyword only."
+        }
+      }
+    },
+    "token-maker": {
+      "ours": {
+        "Ajani Goldmane": {
+          "verdict": "definition",
+          "note": "Every loyalty ability is repeatable by ours, the -6 ultimate too; Scryfall sees a one-time ultimate."
+        },
+        "Akim, the Soaring Wind": {
+          "verdict": "ours",
+          "note": "Makes a 1/1 flying Bird each turn you make tokens, repeatable; Scryfall files it only as token-increaser."
+        },
+        "Arteeoh, Dread Scavenger": {
+          "verdict": "ours",
+          "note": "Each combat hit can make a token copy, a 1/1 Squirrel creature; repeatable, the tag misses it (kind is wrong)."
+        },
+        "Balloon Stand": {
+          "verdict": "ours",
+          "note": "Each visit can make a 1/1 flying Balloon; repeatable token making the tag misses."
+        },
+        "Caribou Range": {
+          "verdict": "ours",
+          "note": "Gives the land '{W}{W}, {T}: Create a 0/1 Caribou', a repeatable token maker the tag misses."
+        },
+        "Doom Foretold": {
+          "verdict": "tag",
+          "note": "rule: the Knight comes in the branch that also sacrifices the enchantment, so once; repeatable reads self-sacrifice only in a cost."
+        },
+        "Draconautics Engineer": {
+          "verdict": "tag",
+          "note": "rule: an Exhaust ability can be activated only once (its reminder text), but it is labelled repeatable."
+        },
+        "Extricator of Sin // Extricator of Flesh": {
+          "verdict": "ours",
+          "note": "The back face makes a 3/2 Eldrazi Horror per activation; a repeatable token maker the tag misses."
+        },
+        "Furnace Reins": {
+          "verdict": "tag",
+          "note": "rule: a sorcery grants the Treasure trigger until end of turn, so once in practice; labelled repeatable from 'Whenever'."
+        },
+        "Launch the Fleet": {
+          "verdict": "tag",
+          "note": "rule: a sorcery grants the attack trigger until end of turn, so once in practice; labelled repeatable from 'Whenever'."
+        },
+        "Mirrormind Crown": {
+          "verdict": "tag",
+          "note": "rule: it only swaps tokens you would create for copies ('instead'), adding none; the copy label carries it."
+        },
+        "Myrkul, Lord of Bones": {
+          "verdict": "ours",
+          "note": "A 'Whenever' death trigger makes an enchantment token copy each time; a repeatable token maker the tag misses."
+        },
+        "Namora, the Sea Queen": {
+          "verdict": "tag",
+          "note": "rule: a Power-up ability can be activated only once (its reminder text), but it is labelled repeatable."
+        },
+        "Pet Avengers": {
+          "verdict": "tag",
+          "note": "rule: a Power-up ability can be activated only once (its reminder text), but it is labelled repeatable."
+        },
+        "Phelddagrif": {
+          "verdict": "definition",
+          "note": "Repeatedly gives Hippo tokens to an opponent (side opponents); Scryfall tags that donate-token, not a generator."
+        },
+        "Sidequest: Catch a Fish // Cooking Campsite": {
+          "verdict": "tag",
+          "note": "rule: the Food comes with the card transforming itself, so once; repeatable reads only the 'At' trigger word."
+        },
+        "The Master of Cuisine": {
+          "verdict": "ours",
+          "note": "Makes a Food token on every attack; a repeatable token maker the tag misses."
+        },
+        "Transmogrifying Wand": {
+          "verdict": "definition",
+          "note": "Repeatedly makes Ox tokens for the destroyed creature's controller (side opponents); Scryfall calls that donate-token."
+        },
+        "Trickster's Talisman": {
+          "verdict": "tag",
+          "note": "rule: the granted trigger sacrifices the Talisman to make the copy, so once; repeatable reads self-sacrifice only in a cost."
+        },
+        "Ultron Drone": {
+          "verdict": "tag",
+          "note": "rule: a Power-up ability can be activated only once (its reminder text), but it is labelled repeatable."
+        }
+      },
+      "theirs": {
+        "Barad-dûr": {
+          "verdict": "definition",
+          "note": "Amass belongs to our counters label; the Army token is made only when you have none."
+        },
+        "Call of the Nightwing": {
+          "verdict": "definition",
+          "note": "A spell is once by ours; Cipher recasting it on each combat hit lives in a keyword."
+        },
+        "City of Death": {
+          "verdict": "tag",
+          "note": "rule: 'II, III, IV, V, VI' copy a token on five chapters, but a chapter ability is always labelled once."
+        },
+        "Ekthi, Contaminator Priest": {
+          "verdict": "tag",
+          "note": "keyword: granted living weapon makes a Germ token as each Equipment enters; the keyword has no records."
+        },
+        "Gríma Wormtongue": {
+          "verdict": "definition",
+          "note": "Amass belongs to our counters label; the Army token is made only when you have none."
+        },
+        "Heaven Sent": {
+          "verdict": "tag",
+          "note": "rule: the Investigate on chapters I and II runs twice, but a chapter ability is always labelled once."
+        },
+        "Inspired Skypainter // Maestro's Gift": {
+          "verdict": "definition",
+          "note": "The tokens come from the spell face, once by ours; the repeat runs through the prepared mechanic."
+        },
+        "Inspirited Vanguard": {
+          "verdict": "tag",
+          "note": "reader: 'it endures 2' becomes +1/+1 counters only; endure also offers a 2/2 Spirit token, on each attack."
+        },
+        "Ivora, Insatiable Heir": {
+          "verdict": "tag",
+          "note": "rule: 'When Ivora enters and whenever it deals combat damage...' is taken as a When trigger, so once."
+        },
+        "Lazotep Chancellor": {
+          "verdict": "definition",
+          "note": "Amass belongs to our counters label; the Army token is made only when you have none."
+        },
+        "Mass of Mysteries": {
+          "verdict": "tag",
+          "note": "keyword: granting myriad each turn makes token copies on each attack; the keyword has no records."
+        },
+        "Rendmaw, Creaking Nest": {
+          "verdict": "tag",
+          "note": "rule: 'When Rendmaw enters and whenever you play a card...' is taken as a When trigger, so once."
+        },
+        "Robot Chicken": {
+          "verdict": "tag",
+          "note": "reader: 'put a 0/1 colorless Egg artifact creature token onto the battlefield' becomes put-onto-battlefield, not create-token."
+        },
+        "Sprout Swarm": {
+          "verdict": "definition",
+          "note": "A spell is once by ours; Scryfall counts Buyback as making it repeatable."
+        },
+        "Squirrel Sanctuary": {
+          "verdict": "definition",
+          "note": "Its enters trigger makes one Squirrel; the repeat needs bouncing and recasting it, once by ours."
+        },
+        "Stadium Headliner": {
+          "verdict": "tag",
+          "note": "keyword: Mobilize 1 makes an attacking Warrior token on each attack; the keyword has no records."
+        },
+        "Summon: Knights of Round": {
+          "verdict": "tag",
+          "note": "rule: 'I, II, III, IV' make Knights on four chapters, but a chapter ability is always labelled once."
+        },
+        "The Queen of Dale": {
+          "verdict": "tag",
+          "note": "reader: 'you recruit' gives draw and discard but drops the reminder's conditional 1/1 Human Soldier token."
+        },
+        "Warden of the Grove": {
+          "verdict": "tag",
+          "note": "reader: 'it endures X' becomes +1/+1 counters only; endure also offers an X/X Spirit token."
+        },
+        "Wurmcalling": {
+          "verdict": "definition",
+          "note": "A spell is once by ours; Scryfall counts Buyback as making it repeatable."
+        }
+      }
+    }
+  }
+}

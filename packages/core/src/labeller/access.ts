@@ -1,0 +1,191 @@
+// How the label layer (labeller/labels.ts) reads the effect layer's output.
+// Every read of an effect record, object, or ability goes through these
+// helpers, so a change to the record shape (labeller/effects.ts,
+// labeller/phrases.ts) is adapted here and nowhere else. Pure: no DOM, Node,
+// or network.
+
+import type { AbilityShape } from './structure.ts';
+import type {
+  AbilityEffects,
+  CardEffects,
+  EffectRecord,
+  GrantedAbility,
+  SentenceEffects,
+} from './effects.ts';
+import type { Amount, EffectObject, TokenSpec } from './phrases.ts';
+
+export type { Amount, EffectObject, TokenSpec };
+
+/** A number the text leaves open (X, "that many", "for each ...") counts as this many. */
+export const VARIABLE_COUNT = 2;
+
+// ---------------------------------------------------------------- abilities
+
+export const abilitiesOf = (e: CardEffects): AbilityEffects[] => e.abilities;
+export const cardText = (e: CardEffects): string => e.text;
+export const shapeOf = (a: AbilityEffects): AbilityShape => a.shape;
+export const parentOf = (a: AbilityEffects): number | undefined => a.parent;
+export const faceOf = (a: AbilityEffects): number => a.face;
+export const sentencesOf = (a: AbilityEffects | GrantedAbility): SentenceEffects[] => a.sentences;
+export const recordsIn = (s: SentenceEffects): EffectRecord[] => s.effects;
+export const sentenceText = (s: SentenceEffects): string => s.text;
+export const isUnread = (s: SentenceEffects): boolean => s.unread !== undefined;
+export const noteKinds = (s: SentenceEffects): string[] => (s.notes ?? []).map((n) => n.kind);
+export const chaptersOf = (a: AbilityEffects): number[] | undefined => a.chapters;
+export const abilityWordOf = (a: AbilityEffects): string | undefined => a.abilityWord;
+
+/** A printed part of an ability (cost, trigger, condition): as printed, and as read ("~" for the card). */
+export interface PartText {
+  text: string;
+  normalized: string;
+}
+
+function part(p: { text: string; normalized?: string } | undefined): PartText | undefined {
+  return p ? { text: p.text, normalized: p.normalized ?? p.text } : undefined;
+}
+
+export const costOf = (a: AbilityEffects | GrantedAbility): PartText | undefined => part(a.cost);
+export const triggerOf = (a: AbilityEffects | GrantedAbility): PartText | undefined =>
+  part(a.trigger);
+export const conditionOf = (a: AbilityEffects | GrantedAbility): PartText | undefined =>
+  part(a.condition);
+
+/** The word that opens a printed triggered ability: When, Whenever, or At. */
+export function triggerWord(e: CardEffects, a: AbilityEffects): string | undefined {
+  if (!a.trigger) return undefined;
+  const before = e.text.slice(a.start, a.trigger.start);
+  return /\b(When|Whenever|At)\s*$/i.exec(before)?.[1]?.toLowerCase();
+}
+
+/** The same for a quoted ability, whose text holds its own opening word. */
+export function grantedTriggerWord(g: GrantedAbility): string | undefined {
+  if (!g.trigger) return undefined;
+  return /^"?\s*(When|Whenever|At)\b/i.exec(g.text)?.[1]?.toLowerCase();
+}
+
+export const grantedShape = (g: GrantedAbility): AbilityShape => g.shape;
+
+// ---------------------------------------------------------------- records
+
+export const verbOf = (r: EffectRecord): string => r.verb;
+export const objectOf = (r: EffectRecord): EffectObject | undefined => r.object;
+export const sourceOf = (r: EffectRecord): EffectObject | undefined => r.source;
+export const otherOf = (r: EffectRecord): EffectObject | undefined => r.other;
+export const whoOf = (r: EffectRecord): string | undefined => r.who;
+export const amountOf = (r: EffectRecord): Amount | undefined => r.amount;
+export const durationOf = (r: EffectRecord): string | undefined => r.duration?.kind;
+export const statsOf = (r: EffectRecord): string | undefined => r.stats;
+export const keywordsOf = (r: EffectRecord): string[] => r.keywords ?? [];
+export const counterOf = (r: EffectRecord): string | undefined => r.counter;
+export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
+export const toOf = (r: EffectRecord): string | undefined => r.to;
+export const detailOf = (r: EffectRecord): string | undefined => r.detail;
+export const isOptional = (r: EffectRecord): boolean => !!r.optional;
+export const grantedOf = (r: EffectRecord): GrantedAbility[] => r.granted ?? [];
+export const hasRider = (r: EffectRecord, kind: string): boolean =>
+  (r.riders ?? []).some((x) => x.kind === kind);
+
+/** The record's conditions as "kind text" ("if it's red", "unless its controller pays {3}"). */
+export function conditionTexts(r: EffectRecord): string[] {
+  return (r.conditions ?? []).map((c) => `${c.kind.replace(/-/g, ' ')} ${c.text}`.trim());
+}
+
+export function riderTexts(r: EffectRecord, kind: string): string[] {
+  return (r.riders ?? []).filter((x) => x.kind === kind).map((x) => x.text);
+}
+
+/** Mana a record adds, counted: the largest of its alternatives ("{W} or {U}" is one). */
+export function manaAdded(r: EffectRecord): number | undefined {
+  const m = r.mana;
+  if (!m) return undefined;
+  if (m.symbols?.length)
+    return Math.max(...m.symbols.map((s) => manaSymbols(s).reduce((n, x) => n + x, 0)));
+  if (m.any) {
+    const v = amountValue(r.amount);
+    return typeof v === 'number' ? v : v === undefined ? 1 : VARIABLE_COUNT;
+  }
+  return undefined;
+}
+
+/** Each mana symbol in a text as an amount: {2} is 2, {W} and {W/U} are 1; {T}, {Q}, {E}, {X} are 0. */
+export function manaSymbols(text: string): number[] {
+  return (text.match(/\{[^}]+\}/g) ?? []).map((s) => {
+    const b = s.slice(1, -1).toUpperCase();
+    if (/^\d+$/.test(b)) return Number(b);
+    if (/^(?:T|Q|E|X|Y|Z|TK|CHAOS|A)$/.test(b)) return 0;
+    return 1;
+  });
+}
+
+// ---------------------------------------------------------------- objects
+
+export const objectKind = (o: EffectObject): string => o.kind;
+/** The card types an object may be, or its kind when it names none. */
+export const objectTypes = (o: EffectObject): string[] => (o.types?.length ? o.types : [o.kind]);
+export const objectWhose = (o: EffectObject): string => o.whose;
+export const objectSelect = (o: EffectObject): string => o.select;
+export const objectLimits = (o: EffectObject): string[] => o.limits;
+export const objectWho = (o: EffectObject): string | undefined => o.who;
+export const isPlayerObject = (o: EffectObject): boolean => o.kind === 'player';
+export const isSelf = (o: EffectObject): boolean => o.select === 'self' || o.kind === 'self';
+
+/** How many objects: a number, or VARIABLE_COUNT for "up to X", "any number". */
+export function objectCount(o: EffectObject): number {
+  const v = amountValue(o.count);
+  if (typeof v === 'number') return v;
+  if (v !== undefined) return VARIABLE_COUNT;
+  // "Up to one" carries no count; "up to" alone may be any number.
+  return o.upTo && !o.count && !/\bup to (?:one|an?)\b/i.test(o.text) ? VARIABLE_COUNT : 1;
+}
+
+/** A reference to one object ("it", "the other", "that card") rather than to a group. */
+const singular = (text: string): boolean =>
+  !/\b(?:them|they|those|these|rest|each|all)\b|s$/i.test(text.trim());
+
+/**
+ * The object a reference stands for. The effect layer reads "those creatures"
+ * and "that card" as referenced objects and does not always carry over how the
+ * object it points at was chosen, so look back through the ability's earlier
+ * objects for the last one it can mean, and read its selection, count, owner,
+ * and limits from there.
+ */
+export function resolvedObject(o: EffectObject, earlier: EffectObject[]): EffectObject {
+  if (o.select !== 'referenced') return o;
+  for (let i = earlier.length - 1; i >= 0; i--) {
+    const a = earlier[i]!;
+    if (a.select === 'referenced' || a.kind === 'player') continue;
+    const fits =
+      a.kind === o.kind ||
+      o.kind === 'object' ||
+      o.kind === 'card' ||
+      o.kind === 'permanent' ||
+      (a.types ?? []).some((t) => objectTypes(o).includes(t));
+    if (!fits) continue;
+    const { count: _c, upTo: _u, ...one } = a;
+    return {
+      ...(singular(o.text) ? one : a),
+      ...(a.whose === 'any' && o.whose !== 'any' ? { whose: o.whose } : {}),
+      limits: [...new Set([...a.limits, ...o.limits])],
+      text: o.text,
+    };
+  }
+  return o;
+}
+
+// ---------------------------------------------------------------- amounts
+
+/** A plain number, X, a variable amount ("that many", "for each ..."), or undefined for none. */
+export function amountValue(a: Amount | undefined): number | 'X' | 'variable' | undefined {
+  if (!a) return undefined;
+  if (a.each) return 'variable';
+  if (typeof a.value === 'number' || a.value === 'X') return a.value;
+  if (a.text !== undefined) return /^an? (?:additional|extra)$/i.test(a.text) ? 1 : 'variable';
+  return undefined;
+}
+
+/** An amount as a count: a number as it is, an open one as VARIABLE_COUNT, none as `fallback`. */
+export function countValue(a: Amount | undefined, fallback = 1): number {
+  const v = amountValue(a);
+  if (typeof v === 'number') return v;
+  return v === undefined ? fallback : VARIABLE_COUNT;
+}
