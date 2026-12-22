@@ -136,9 +136,9 @@ describe('validateConfig', () => {
   it('checks quota entries: tag numbers in pairs, labels numbers well formed, no other keys', () => {
     const roles60 = (c: BulkBrewConfig) => c.deckTemplates.templates['60']!.roles;
     let c = clone();
-    roles60(c)['removal'] = { min: 3 };
+    roles60(c)['finisher'] = { min: 3 };
     expect(validateConfig(c)).toEqual([
-      'deckTemplates.60.roles.removal: min and target must be numbers, min at least 0',
+      'deckTemplates.60.roles.finisher: min and target must be numbers, min at least 0',
     ]);
     c = clone();
     roles60(c)['cardAdvantage'] = { min: 2, target: 4, labels: { min: 3, target: 1 } };
@@ -182,8 +182,9 @@ describe('quotas by reading', () => {
       t60.roles['cardAdvantage']!.labels,
     );
     expect(resolveQuotas(t60.roles, true)['cardFlow']).toEqual(t60.roles['cardFlow']!.labels);
+    expect(resolveQuotas(t60.roles, true)['removal']).toEqual(t60.roles['removal']!.labels);
     // An entry with no labels numbers keeps its numbers on either pack.
-    expect(resolveQuotas(t60.roles, true)['removal']).toEqual(t60.roles['removal']);
+    expect(resolveQuotas(t60.roles, true)['finisher']).toEqual(t60.roles['finisher']);
   });
 
   it('applies the archetype overrides before reading them, in template key order', () => {

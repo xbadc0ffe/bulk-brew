@@ -54,11 +54,31 @@ function readCards(...names: string[]): CardRecord[] {
 
 const role = (id: string): RoleDef => CONFIG.roles.roles.find((r) => r.id === id)!;
 /** The roles roles.json reads from labels; the others stay on tags (eval/roles-on-labels.md). */
-const ON_LABELS = ['cardAdvantage', 'ramp'];
+const ON_LABELS = ['removal', 'sweeper', 'cardAdvantage', 'cheapInteraction', 'ramp'];
 
 describe('roles on the labeller reading', () => {
   it('gives the roles on labels by their label clauses', () => {
     const want: Record<string, string[]> = {
+      Murder: ['removal'],
+      'Doom Blade': ['removal', 'cheapInteraction'],
+      // A lock Aura, a fight, an edict, and taking control for good are removal.
+      Pacifism: ['removal', 'cheapInteraction'],
+      'Prey Upon': ['removal', 'cheapInteraction'],
+      'Diabolic Edict': ['removal', 'cheapInteraction'],
+      'Control Magic': ['removal'],
+      // A pinger used at will kills small creatures; one damage once does not.
+      'Prodigal Pyromancer': ['removal'],
+      'Mogg Fanatic': [],
+      // Bounce is tempo: cheap interaction, not removal; a one-turn steal is neither.
+      Unsummon: ['cheapInteraction'],
+      'Act of Treason': [],
+      // A hoser of one color earns no role.
+      'Celestial Purge': [],
+      'Wrath of God': ['sweeper'],
+      Pyroclasm: ['sweeper'],
+      // Overloaded bounce is tempo, not a sweeper.
+      'Cyclonic Rift': ['cheapInteraction'],
+      'Giant Growth': ['cheapInteraction'],
       Divination: ['cardAdvantage'],
       Gravedigger: ['cardAdvantage'],
       'Demonic Tutor': ['cardAdvantage'],
@@ -89,6 +109,12 @@ describe('roles on the labeller reading', () => {
       expect(cardHasRole(card, role('cardAdvantage')), card.name).toBe(false);
       // Card flow, on tags, keeps them: a labelled pack's quotas ask for it instead.
       expect(cardHasRole(card, role('cardFlow')), card.name).toBe(true);
+    }
+    // The tags call bounce and a hoser removal; the labels do not.
+    const [unsummon, purge] = readCards('Unsummon', 'Celestial Purge');
+    for (const card of [unsummon!, purge!]) {
+      expect(cardMatches(card, role('removal').match), card.name).toBe(true);
+      expect(cardHasRole(card, role('removal')), card.name).toBe(false);
     }
   });
 
