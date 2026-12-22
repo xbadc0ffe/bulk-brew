@@ -8,7 +8,7 @@ import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { buildPack, PACK_FILE } from './build.ts';
+import { APP_PUBLIC_DIRS, buildPack, PACK_FILE } from './build.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -18,15 +18,13 @@ function arg(name: string, fallback: string): string {
   return v ?? fallback;
 }
 
-/** Vite serves public/ as-is, so the app gets a copy of the pack for local dev. */
-const APP_PUBLIC_DIRS = ['apps/web/public/data'];
-
 async function main(): Promise<number> {
   const started = Date.now();
   const opts = {
     rawDir: path.resolve(ROOT, arg('raw', 'data/raw')),
     outDir: path.resolve(ROOT, arg('out', 'data/packs')),
     overlayPath: path.resolve(ROOT, arg('overlay', 'config/tag-overlay.json')),
+    configDir: path.resolve(ROOT, 'config'),
     repo: arg('repo', 'xbadc0ffe/bulk-brew'),
     log: (m: string) => console.log(`  ${m}`),
   };
@@ -45,6 +43,10 @@ async function main(): Promise<number> {
   const mb = (report.manifest.bytes / 1e6).toFixed(2);
   console.log(
     `pack ${report.version}: ${report.cardCount} cards (${report.skipped} skipped, ${report.unset} un-set, ${report.taggedCards} tagged)`,
+  );
+  const l = report.labelled;
+  console.log(
+    `  labelled in ${(l.ms / 1000).toFixed(1)}s: ${l.labels} cards with labels, ${l.wants} with wants, ${l.unread} partly unread`,
   );
   console.log(
     `  ${path.relative(ROOT, report.gzPath)} ${mb} MB gz, sha256 ${report.manifest.sha256.slice(0, 12)}`,

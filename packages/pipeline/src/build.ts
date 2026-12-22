@@ -18,11 +18,14 @@ import { isPlayable, toCardRecord } from './transform.ts';
 import { buildTagMap } from './tags.ts';
 import { applyOverlay, type TagOverlay } from './overlay.ts';
 import { flavorNamesFor, readPrintings } from './printings.ts';
+import { labelPack, loadPackReader } from './label-pack.ts';
 
 export interface BuildOptions {
   rawDir: string;
   outDir: string;
   overlayPath: string;
+  /** The config folder: the labeller reads config/labeller.json and config/labels.json. */
+  configDir: string;
   /** GitHub "owner/repo" used to form the release asset URL in the manifest. */
   repo: string;
   /** Pack version (YYYY-MM-DD). Defaults to the oracle_cards date from bulk-meta.json, else today. */
@@ -36,6 +39,8 @@ export interface BuildReport {
   skipped: number;
   unset: number;
   taggedCards: number;
+  /** Cards with labels, cards with wants, and cards the labeller left partly unread. */
+  labelled: { labels: number; wants: number; unread: number; ms: number };
   overlayUnknown: string[];
   packPath: string;
   gzPath: string;
@@ -44,6 +49,9 @@ export interface BuildReport {
 
 /** Name the pack is installed and served under, whatever its schema. */
 export const PACK_FILE = 'cards.json';
+
+/** Vite serves public/ as-is, so the app gets a copy of the pack for local dev. */
+export const APP_PUBLIC_DIRS = ['apps/web/public/data'];
 
 /** Release asset name. It carries the schema so packs of different schemas never collide. */
 export const RELEASE_ASSET = `cards.v${DATA_SCHEMA_VERSION}.json.gz`;
@@ -63,6 +71,8 @@ async function resolveVersion(rawDir: string, explicit?: string): Promise<string
 export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
   const log = opts.log ?? (() => {});
   const version = await resolveVersion(opts.rawDir, opts.version);
+  // First, so a broken labeller config stops the build before the long reads.
+  const reader = loadPackReader(opts.configDir);
 
   log('reading tags');
   const tags = await readAll<TaggerTag>(path.join(opts.rawDir, 'oracle_tags.jsonl.gz'));
@@ -118,12 +128,23 @@ export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
   }
   cards.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1));
 
-  const pack: DataPack = {
-    schema: DATA_SCHEMA_VERSION,
-    version,
-    builtAt: new Date().toISOString(),
-    cardCount: cards.length,
-    cards,
+  log('labelling cards');
+  const t0 = Date.now();
+  const pack: DataPack = labelPack(
+    {
+      schema: DATA_SCHEMA_VERSION,
+      version,
+      builtAt: new Date().toISOString(),
+      cardCount: cards.length,
+      cards,
+    },
+    reader,
+  );
+  const labelled = {
+    labels: pack.cards.filter((c) => c.labels).length,
+    wants: pack.cards.filter((c) => c.wants).length,
+    unread: pack.cards.filter((c) => c.unread).length,
+    ms: Date.now() - t0,
   };
 
   log('writing pack');
@@ -154,6 +175,7 @@ export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
     skipped,
     unset,
     taggedCards,
+    labelled,
     overlayUnknown: overlayReport.unknownNames,
     packPath,
     gzPath,
