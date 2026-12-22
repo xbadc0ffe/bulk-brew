@@ -47,7 +47,7 @@ The plan measures (`packages/pipeline/src/plans.ts`) judge whether builds look l
 ## What is where
 
 - `pools/`: fixed pools as decklist text. `white-bulk.txt` is a real ManaBox export; the others are generated from the data pack with a fixed seed. Each file starts with comment lines saying what it exercises.
-- `panel-rubric.md`: the blind panel's rubric. `review:packets` pastes it into every judge prompt and `review:collate` enforces its answer shape, so change its wording only together with `packages/pipeline/src/review/collate.ts`.
+- `panel-rubric.md`: the blind panel's rubric. `review:packets` pastes it into every judge prompt, the section between its `themed` marker lines only for `--themed` batches, and `review:collate` enforces its answer shape, so change its wording only together with `packages/pipeline/src/review/collate.ts`.
 - `rubric.md`: the older six-axis rubric for scoring a deck by hand.
 - `needs-coverage.md`: the card needs reader's coverage over the pack, written by `npm run needs:report`.
 - `results/`: the committed baseline, written only by `npm run eval -- --baseline`. Every other run goes to the gitignored `data/eval/`. Files are named by date and git commit, with `-dirty` when the working tree had uncommitted changes and a numeric suffix instead of overwriting. Deltas compare against the baseline, per deck size, over pools present in both runs; a `--styles` or `--colors` run compares against the latest earlier full local run (no `--pools` filter) with the same settings. A size the earlier run did not build shows no deltas.

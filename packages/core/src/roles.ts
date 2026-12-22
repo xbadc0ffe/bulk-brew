@@ -41,6 +41,10 @@ const LABEL_FIELDS = new Set([
   'limits',
   'notLimits',
   'notCost',
+  'costs',
+  'tokenTypes',
+  'tokenSubtypes',
+  'tokenKeywords',
   'durations',
   'stats',
   'maxCostMana',
@@ -48,6 +52,7 @@ const LABEL_FIELDS = new Set([
   'maxAmount',
   'minSpent',
   'varies',
+  'amountX',
   'notNeeds',
   'condition',
   'faces',
@@ -56,6 +61,8 @@ const LABEL_FIELDS = new Set([
   'notSameAbility',
   'notSameCard',
   'want',
+  'abilityWant',
+  'notAbilityWant',
 ]);
 
 interface CompiledClause {
@@ -107,11 +114,18 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
     if (st === undefined || !compile(c).stats.some((re) => re.test(st))) return false;
   }
   if (c.notCost && l.cost?.some((p) => c.notCost!.includes(p))) return false;
+  if (c.costs && !l.cost?.some((p) => c.costs!.includes(p))) return false;
+  if (c.tokenTypes && !l.token?.types?.some((t) => c.tokenTypes!.includes(t))) return false;
+  if (c.tokenSubtypes && !l.token?.subtypes?.some((t) => c.tokenSubtypes!.includes(t)))
+    return false;
+  if (c.tokenKeywords && !l.token?.keywords?.some((k) => c.tokenKeywords!.includes(k)))
+    return false;
   if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
   const n = l.amount?.value;
   if (c.minAmount !== undefined && typeof n === 'number' && n < c.minAmount) return false;
   if (c.maxAmount !== undefined && (typeof n !== 'number' || n > c.maxAmount)) return false;
   if (c.varies !== undefined && !!l.amount?.varies !== c.varies) return false;
+  if (c.amountX !== undefined && (n === 'X' && !l.amount?.varies) !== c.amountX) return false;
   if (c.minSpent !== undefined && (l.cards?.spent ?? 0) < c.minSpent) return false;
   if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
   if (c.condition !== undefined && l.condition !== c.condition) return false;
@@ -156,6 +170,7 @@ function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegE
   const every = (test: (way: { type: string; limits: string[] }) => boolean) =>
     ways.length > 0 && ways.every(test);
   if (c.types && !every((x) => c.types!.includes(x.type))) return false;
+  if (c.anyTypes && !ways.some((x) => c.anyTypes!.includes(x.type))) return false;
   const subtypesOf = (x: { limits: string[] }) =>
     x.limits.filter((l) => l.startsWith('subtype:')).map((l) => l.slice(8).split('|'));
   if (
@@ -171,11 +186,14 @@ function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegE
   if (c.strengths && !c.strengths.includes(w.strength)) return false;
   if (c.who && (w.who === undefined || !c.who.includes(w.who))) return false;
   if (c.from && !c.from.includes(w.from)) return false;
+  if (c.atMost !== undefined && !!w.atMost !== c.atMost) return false;
   if (c.spends && (w.spends === undefined || !c.spends.includes(w.spends))) return false;
   if (
     c.maxThreshold !== undefined &&
     (w.threshold === 'each' || (w.threshold ?? 1) > c.maxThreshold)
   )
+    return false;
+  if (c.minThreshold !== undefined && w.threshold !== 'each' && (w.threshold ?? 1) < c.minThreshold)
     return false;
   return true;
 }
@@ -221,6 +239,17 @@ function unconditional(l: ReadLabel, c: LabelClause, under: Set<number>): boolea
   return c.condition !== false || !under.has(l.ability);
 }
 
+/** Whether a label's own ability has a want meeting `abilityWant` and none meeting `notAbilityWant`. */
+function abilityFed(card: CardRecord, c: LabelClause): (l: ReadLabel) => boolean {
+  const yes = c.abilityWant;
+  const no = c.notAbilityWant;
+  if (!yes && !no) return () => true;
+  const wants = cardWantsOf(card);
+  const meets = (l: ReadLabel, d: WantClause) =>
+    wants.some((w) => w.ability === l.ability && wantClauseMatches(w, d));
+  return (l) => (!yes || meets(l, yes)) && (!no || !meets(l, no));
+}
+
 export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
   const k = compile(c);
   if (k.card && !clauseMatches(card, k.card)) return [];
@@ -232,10 +261,12 @@ export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
   const under = grantedUnder(labels);
   const beside = (l: ReadLabel, d: LabelClause) =>
     labels.some((m) => m !== l && m.ability === l.ability && labelMeets(m, d));
+  const fed = abilityFed(card, c);
   return labels.filter(
     (l) =>
       labelMeets(l, c) &&
       unconditional(l, c, under) &&
+      fed(l) &&
       (!c.sameAbility || beside(l, c.sameAbility)) &&
       (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
       (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),
@@ -254,10 +285,12 @@ export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
   const under = grantedUnder(labels);
   const beside = (l: ReadLabel, d: LabelClause) =>
     labels.some((m) => m !== l && m.ability === l.ability && labelMeets(m, d));
+  const fed = abilityFed(card, c);
   return labels.some(
     (l) =>
       labelMeets(l, c) &&
       unconditional(l, c, under) &&
+      fed(l) &&
       (!c.sameAbility || beside(l, c.sameAbility)) &&
       (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
       (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),

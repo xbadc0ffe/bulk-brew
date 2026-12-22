@@ -32,6 +32,42 @@ export const KEYS_DIR = path.join(ROOT, 'data', 'review', 'keys');
 export const JUDGMENTS_DIR = path.join(ROOT, 'data', 'review', 'judgments');
 export const RUBRIC_FILE = path.join(ROOT, 'eval', 'panel-rubric.md');
 
+/** The rubric's themed-requests section sits between these lines, each followed by a blank line. */
+export const THEMED_START = '<!-- themed:start -->';
+export const THEMED_END = '<!-- themed:end -->';
+
+/**
+ * The rubric a batch's judges get. Plain batches get the file with the themed
+ * section cut out, byte for byte the rubric the plain calibration passed on;
+ * themed batches (--themed) get the section without its marker lines.
+ */
+export function rubricFor(text: string, themed: boolean): string {
+  const start = text.indexOf(`${THEMED_START}\n\n`);
+  const end = text.indexOf(`${THEMED_END}\n\n`);
+  if (start < 0 || end < start || text.indexOf(THEMED_START, start + 1) >= 0)
+    throw new Error(
+      `the rubric needs one "${THEMED_START}" line before one "${THEMED_END}" line, each followed by a blank line`,
+    );
+  const body = text.slice(start + THEMED_START.length + 2, end);
+  const tail = text.slice(end + THEMED_END.length + 2);
+  return text.slice(0, start) + (themed ? body : '') + tail;
+}
+
+/** eval/panel-rubric.md as a plain or a themed batch carries it. */
+export function readRubric(themed = false, file: string = RUBRIC_FILE): string {
+  return rubricFor(readFileSync(file, 'utf8'), themed);
+}
+
+/** A requested style that is a theme or a tribe: not best fit and not a plain shape. */
+export function isThemedStyle(
+  style: string | undefined,
+  archetypes: readonly { id: string; kind: string }[],
+): boolean {
+  if (style === undefined) return false;
+  if (style.startsWith('tribal:')) return true;
+  return archetypes.some((a) => a.id === style && a.kind === 'synergy');
+}
+
 /** Versions whose decks have known answers; every one found joins a batch. */
 export const ANCHOR_VERSIONS: readonly string[] = ['random', 'real'];
 
@@ -210,7 +246,9 @@ export interface BatchOptions {
   /** Anchor decks per anchor version and size, drawn seeded; 0 leaves anchors to the plan. */
   anchors: number;
   /** A calibration ladder's scope (review:calibrate); its packets are the ladder's pairs. */
-  ladder?: { prefix?: string; sizes: number[]; perSize: number };
+  ladder?: { prefix?: string; sizes: number[]; perSize: number; themed?: boolean };
+  /** The judges got the rubric's themed-requests section (--themed). */
+  themed?: boolean;
 }
 
 export interface BatchKey {
@@ -1410,7 +1448,7 @@ export function writeBatch(
 
 const USAGE = `Usage: npm run review:packets -- --batch <name> (--quota <n> | --plan <plan.json>)
   [--decks data/review/decks] [--also <folder or glob>]... [--seed 1]
-  [--two-judges 0.25] [--anchors 25 | --no-anchors] [--out data/review/packets] [--force]`;
+  [--two-judges 0.25] [--anchors 25 | --no-anchors] [--themed] [--out data/review/packets] [--force]`;
 
 /** A plan file, checked as the command checks it; exported for dry runs of a plan. */
 export function readPlan(file: string): PlanEntry[] {
@@ -1510,7 +1548,14 @@ function main(): number {
   }
   const { decks, skipped } = readDecks(files);
   const ctx = loadReviewContext();
-  const rubric = readFileSync(RUBRIC_FILE, 'utf8');
+  const themed = flag('themed');
+  let rubric: string;
+  try {
+    rubric = readRubric(themed);
+  } catch (err) {
+    console.error((err as Error).message);
+    return 1;
+  }
   const b = makeBatch({
     batch,
     decks,
@@ -1529,6 +1574,20 @@ function main(): number {
     anchors,
   });
   b.key.notes.push(...skipped.map((s) => `skipped ${s}`));
+  if (themed) b.key.options.themed = true;
+  else {
+    // Plain batches keep the rubric plain calibration passed on; say when a themed request goes without test 7.
+    const shown = Object.values(b.key.packets).filter(
+      (e) =>
+        !e.duplicateOf &&
+        typeof e.styleShown === 'string' &&
+        isThemedStyle(e.styleShown, ctx.config.archetypes.archetypes),
+    ).length;
+    if (shown)
+      b.key.notes.push(
+        `${shown} packets show a themed request without the theme test; pass --themed to give judges it`,
+      );
+  }
   let where: { dir: string; keyFile: string };
   try {
     const out = arg('out');

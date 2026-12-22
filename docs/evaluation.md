@@ -4,19 +4,20 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 
 ## What to run when
 
-| Change                                        | Run                                             | Decides                                         |
-| --------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
-| Any builder or config change                  | `npm run eval`                                  | regressions; a new baseline when a metric moves |
-| Tuning a number against real decks            | `npm run corpus:eval`, train then test          | whether it fits real decks, not just the corpus |
-| A builder change that moves decks players see | the blind panel on new held-out pools           | whether it ships                                |
-| Beside the panel                              | `npm run review:check`, `npm run review:agree`  | sanity gates, never a decent rate               |
-| A change to the rubric, packets, or judges    | `npm run review:calibrate`                      | whether the panel can be trusted                |
-| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel    | whether the role reads labels                   |
-| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
-| Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
-| Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
-| A change to the card score on the reading     | `npm run score:compare`                         | whether it ranks similar cards better           |
-| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana    | whether the rule reads labels                   |
+| Change                                        | Run                                              | Decides                                         |
+| --------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
+| Any builder or config change                  | `npm run eval`                                   | regressions; a new baseline when a metric moves |
+| Tuning a number against real decks            | `npm run corpus:eval`, train then test           | whether it fits real decks, not just the corpus |
+| A builder change that moves decks players see | the blind panel on new held-out pools            | whether it ships                                |
+| Beside the panel                              | `npm run review:check`, `npm run review:agree`   | sanity gates, never a decent rate               |
+| A change to the rubric, packets, or judges    | `npm run review:calibrate`, plain and `--themed` | whether the panel can be trusted                |
+| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel     | whether the role reads labels                   |
+| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval        | whether the tag reads labels                    |
+| Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel  | whether the effect reads labels                 |
+| Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel     | whether a family's needs or supply move         |
+| A change to the card score on the reading     | `npm run score:compare`                          | whether it ranks similar cards better           |
+| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana     | whether the rule reads labels                   |
+| Moving a theme job from tags to labels        | `npm run themes:compare`, then eval and panel    | whether a style's setup or payoff reads labels  |
 
 ## Principles
 
@@ -69,7 +70,7 @@ A builder change that moves decks a player sees ships on the panel: fresh agents
 1. Make held-out pools with a new seed prefix (`review:pools`).
 2. Write the requests every version gets (`review:requests`).
 3. Build every version on them (`review:build`), and the real decks (`review:anchors`) once.
-4. Calibrate (`review:calibrate`) when the rubric, the packet format, or the judges' model has changed since the last passing calibration.
+4. Calibrate (`review:calibrate`, and with `--themed` for a panel of theme or tribe requests) when the rubric, the packet format, or the judges' model has changed since the last passing calibration.
 5. Draw a batch from a sampling plan with pair entries (`review:packets`), and judge it.
 6. Collate (`review:collate`) and read the rows the ship rule names.
 
@@ -86,29 +87,37 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 
 A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving a new set made the same way; a pool kind is refused as a prefix. Reruns are byte-identical. Pools record the pack and config that made them, and the command warns on a mismatch.
 
-| Set   | Pools                                   | Made with                                                           | Use                |
-| ----- | --------------------------------------- | ------------------------------------------------------------------- | ------------------ |
-| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                                      | development        |
-| none  | `plain-11` to `plain-30`                | `review:pools`                                                      | held out, used     |
-| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                       | held out, used     |
-| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`            | held out, used     |
-| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                 | held out, used     |
-| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                                     | development        |
-| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                | development        |
-| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                           | held out, used     |
-| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                           | held out, used     |
-| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                           | held out, used     |
-| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                           | rubric development |
-| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                           | calibration, used  |
-| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                           | held out, used     |
-| `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                           | held out, used     |
-| `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
-| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                           | calibration, used  |
-| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                           | calibration, used  |
-| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                           | held out, used     |
-| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
-| `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                           | held out, used     |
-| `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| Set   | Pools                                   | Made with                                                            | Use                |
+| ----- | --------------------------------------- | -------------------------------------------------------------------- | ------------------ |
+| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                                       | development        |
+| none  | `plain-11` to `plain-30`                | `review:pools`                                                       | held out, used     |
+| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                        | held out, used     |
+| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`             | held out, used     |
+| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                  | held out, used     |
+| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                                      | development        |
+| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                 | development        |
+| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                            | held out, used     |
+| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                            | held out, used     |
+| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                            | held out, used     |
+| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                            | rubric development |
+| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                            | calibration, used  |
+| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                            | held out, used     |
+| `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                            | held out, used     |
+| `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                            | calibration, used  |
+| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                            | calibration, used  |
+| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                            | held out, used     |
+| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                            | held out, used     |
+| `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `tc1` | 12 plain                                | `--seed-prefix tc1 --plain 12 --themes 0`                            | calibration, used  |
+| `tl1` | 12 plain, 18 theme, 6 tribe             | `--seed-prefix tl1 --plain 12 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| `tc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix tc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used  |
+| `pz1` | 12 plain                                | `--seed-prefix pz1 --plain 12 --themes 0`                            | calibration, used  |
+| `rn1` | 12 plain, 18 theme, 6 tribe             | `--seed-prefix rn1 --plain 12 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| `rn2` | 30 plain                                | `--seed-prefix rn2 --plain 30 --themes 0`                            | held out, used     |
+| `zc1` | 12 plain                                | `--seed-prefix zc1 --plain 12 --themes 0`                            | calibration, used  |
+| `zp1` | 12 plain                                | `--seed-prefix zp1 --plain 12 --themes 0`                            | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -130,7 +139,7 @@ A job adds `reason` (`bestfit`, `shape`, `viable`, `enriched`, `tribe`), `slice`
 
 ### Versions and the runner
 
-`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, and the calibration rungs `diluted` and `weakened`. `real` decks come from `review:anchors`.
+`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, the calibration rungs `diluted` and `weakened`, and the themed calibration rungs `hollow` and `unsupported`. `real` decks come from `review:anchors`.
 
 A version is a `BuilderVersion` (`version.ts`): a `BuildContext` in, a `BuiltDeck` out. It throws the core's `BuildError` to decline, and must give the same deck for the same pool, request, and seed, with no network and no clock. To add one, write `algos/<name>.ts` default-exporting a `BuilderVersion` whose `id` is the name, and add a line to `REGISTRY`.
 
@@ -194,7 +203,37 @@ Both middle rungs keep the lands and the commander (`algos/ladder.ts`). The dilu
 
 The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
 
-The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72.
+The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. The current judges passed again on `tc1` (batch `cal-tc1`, 56 judge calls, 8 of them second judges) at 100 and 60 only, since that run had no 40-card draft decks for the real rung: random piles decent 0 of 12, the builder's decks 11 of 12, real decks 11 of 12; each known rung over the one below 12 of 12 (p 0.0005); real decks over the builder's 11 of 12. Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 26 of 48. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72. It passed on `zc1` (80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 13 of 18, real decks 13 of 18; diluted over random, weakened over diluted, and the builder's deck over weakened 17 of 18 each, and real decks over the builder's 12 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 30 of 72.
+
+At 20 cards the ladder did not pass (`pz1`, batch `cal-pz1`, 6 requests, 28 judge calls, 4 of them second judges): random piles decent 0 of 6, the builder's decks 4 of 6, real decks (Jumpstart packets) 6 of 6; diluted over random 5 of 6 and weakened over diluted 5 of 6 (p 0.22 each, both misses slight), the builder's deck over weakened 6 of 6, real decks over the builder's 5 of 6; second judges picked the same deck in 4 of 4 pairs. The order held in 16 of the 18 gated pairs, but with one size a line has only its 6 pairs and passes only at 6 of 6, so 20-card decks stay uncalibrated until a 20-card ladder with more requests passes.
+
+### Themed calibration
+
+```sh
+npm run review:requests -- --prefix <p> --pools theme,tribe --sizes 100,60,40 --versions head --out data/review/jobs-<p>
+npm run review:calibrate -- --themed --batch cal-<p> --jobs data/review/jobs-<p> --prefix <p> [--per-size 6] [--sizes 100,60,40] [--seed 1] [--two-judges 0.125]
+npm run review:calibrate -- --check cal-<p>
+```
+
+A themed request can fail in a way best fit cannot: good cards that do not play the theme asked for. `--themed` checks that judges see it, on a ladder of its own from theme and tribe requests (the builder's deck in the requested style; tribe and theme requests taking turns, spread over pools and colors, 6 per size):
+
+| Rung | Version       | Deck                                                                                                                   |
+| ---- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 0    | `random`      | a random legal pile in the colors, standing as an answer to the requested style                                        |
+| 1    | `unsupported` | the builder's deck with every copy of its theme setup swapped for an unused on-color card the theme rules do not match |
+| 1    | `hollow`      | the same, for its theme payoffs                                                                                        |
+| 2    | `weakened`    | as in the plain ladder                                                                                                 |
+| 3    | `head`        | the builder's deck                                                                                                     |
+
+Setup and payoff are the theme rules' own sides (`matchCard`, riders left alone). Each replacement has the same mana value bucket, is a creature exactly when the card it replaces is, holds an answer role only where that card did, and is nearest in strength; the commander, the lands, and copies with no replacement stay (`algos/themed-ladder.ts`). So the swaps keep curve, creature count, answers, and card strength, and take away only the theme: on `tc1` the hollow and unsupported decks' mean spell strength stayed within half a point of the builder's. A request whose swap moves fewer than an eighth of its spell copies is skipped (a style whose cards the rules read almost all as one side), as is one the builder declines or builds in another style; the notes count them.
+
+Each request gives six same-request pairs. Gated, pooled over sizes, at least 70% to the first with sign test p below 0.05: head over hollow, head over unsupported, hollow over random, unsupported over random, and head over weakened. Hollow against unsupported is reported, not gated: which of the two a deck misses more is not a known order. `--check` also gates answered packets (90%), random piles decent (at most 25%), and the builder's decks decent (at least two in three), and reports decent of their style: the builder's decks at least two in three, hollow and unsupported decks at most a quarter. A themed calibration is about 120 judge calls.
+
+The batch gets the rubric's section for themed requests: test 7, Theme, counts the cards that serve the theme and asks whether its payoffs have what they need, with fail lines per size; `decent_of_style` is a decent deck that passes it, and in a pair a deck that passes it beats one that fails it. `review:packets --themed` gives a panel batch the same section. Batches without the flag never see it: `readRubric(false)` (`packets.ts`) cuts it out between its marker lines, leaving byte for byte the rubric `cq1` passed on (a test pins its hash), and every tool that pastes the rubric reads it through `readRubric`.
+
+It passed on `tc1` (batch `cal-tc1`, 120 judge calls, 12 of them second judges; 18 requests, 4 of them tribes at 100): random piles decent 0 of 18 and the builder's decks 15 of 18; head over hollow 18 of 18, head over unsupported 18 of 18, hollow over random 18 of 18, unsupported over random 16 of 18, head over weakened 18 of 18 (p 0.000008 for each 18 of 18, 0.001 for 16), and hollow over unsupported 15 of 18 (reported). Decent of their style: the builder's decks 12 of 18, hollow 3 of 18, unsupported 0 of 18. Second judges picked the same deck in 12 of 12 pairs, and judges picked A in 54 of 108. Of the six builder decks not judged decent of their style (landfall and enchantments at 40, Auras, tokens, and graveyard at 60, graveyard at 100), five failed test 7, mostly on payoffs, and one passed it but was not decent.
+
+What is calibrated now: best fit on plain pools at 100, 60, and 40 (`cq1`), and theme and tribe requests at 100, 60, and 40 judged with the themed section (`tc1`; tribes only at 100, where tribe requests exist). Not calibrated: 20-card decks of any kind, two-style requests (a style with a secondary), and theme styles the swap share skips.
 
 ### Sampling a batch
 
@@ -202,7 +241,7 @@ The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 8
 npm run review:packets -- --batch <name> --plan data/review/plans/<name>.json --decks "data/review/decks/*/h3-*.json" --two-judges 0.125 --no-anchors
 ```
 
-Flags: `--batch` (judges see it, so name no version in it), `--quota <n>` or `--plan <file>`, `--decks` and a repeatable `--also`, `--seed 1`, `--two-judges 0.25` (the share of singles and of pairs copied for a second judge), `--anchors 25` or `--no-anchors`, and `--force` to replace a batch.
+Flags: `--batch` (judges see it, so name no version in it), `--quota <n>` or `--plan <file>`, `--decks` and a repeatable `--also`, `--seed 1`, `--two-judges 0.25` (the share of singles and of pairs copied for a second judge), `--anchors 25` or `--no-anchors`, `--themed` to give the judges the rubric's section for themed requests (for a batch of theme and tribe requests; never mix best fit into such a batch), and `--force` to replace a batch.
 
 A plan is a JSON array of entries. Each needs `version` and `count`, and narrows with `size`, `kinds`, `styles` (`bestfit` for best fit), `poolPrefix`, and `substituted`. These fields steer it:
 
@@ -241,7 +280,7 @@ A single packet shows the size, the deck's colors, the requested style in the co
 
 The rubric runs six tests with stated fail lines (mana, curve, answers, a way to win, cards to cut, plan); a deck is decent when it fails none. In a pair the judge runs them on both decks, picks the better one with no tie, and says whether the margin is `clear` or `slight`. A judge uses about 55,000 to 70,000 tokens on a 40- or 60-card pair and more on a 100-card one; a panel of about 75 pairs is about 5 million tokens.
 
-`eval/panel-rubric.md` is pasted whole into every prompt, and `collate.ts` enforces its answer shapes, failure values, and consistency rules: change its wording only together with `collate.ts`, and calibrate again after any change.
+`eval/panel-rubric.md` is pasted into every prompt, its themed section only in `--themed` batches, and `collate.ts` enforces its answer shapes, failure values, and consistency rules: change its wording only together with `collate.ts`, and calibrate again after any change.
 
 ### Collating
 
@@ -261,12 +300,12 @@ A change ships at a size when, on held-out best-fit requests where its deck diff
 
 - **Not worse:** the shipped build does not win significantly, at that size or pooled: no row where it wins more than half the pairs with p below 0.05. Each side's decent rate is read beside it, within the noise below.
 - **Better**, when a change claims it (a new style, a fix meant to improve decks): the new build wins with p below 0.05 pooled over sizes.
-- **Requested themed styles:** the same pair rules on themed requests, plus decent of its style at least as often.
+- **Requested themed styles:** the same pair rules on themed requests in a `--themed` batch, with a themed calibration that passed, plus decent of its style at least as often.
 - A size or request kind that fails stays on its present path; the sizes that pass ship.
 
-What a panel can show: whether judges reading the rubric prefer one build to another on the same requests, when the preference is large. At 24 pairs per size the sign test needs 18 to 6 (75%) for p below 0.05; at 60 pairs pooled, about 39 to 21 (65%). Calibration shows the judges order decks a fixed amount apart: a random pile, the builder's deck with its 3 or 4 best spells gone and a third of the rest random cards that answer nothing, and the builder's deck with only its 3 or 4 best spells gone.
+What a panel can show: whether judges reading the rubric prefer one build to another on the same requests, when the preference is large. At 24 pairs per size the sign test needs 18 to 6 (75%) for p below 0.05; at 60 pairs pooled, about 39 to 21 (65%). Calibration shows the judges order decks a fixed amount apart: a random pile, the builder's deck with its 3 or 4 best spells gone and a third of the rest random cards that answer nothing, and the builder's deck with only its 3 or 4 best spells gone; and on themed requests, the builder's deck with its theme payoffs or its theme setup swapped for off-theme cards of the same cost and strength.
 
-What it cannot show: a small difference (a true 55% preference needs about 800 pairs for an even chance of p below 0.05); how decks play, since no games are played and judges read printed text only; anything outside what calibration covered (best fit on plain pools at 100, 60, and 40; themed and tribe requests and 20-card decks are uncalibrated); and errors the judges share. Every judge is the same model with the same rubric, so two judges agreeing shows the answers are stable, not that they are right, and a blind spot of that model (a card it misreads, a plan it overrates) lands on every packet alike. A panel is evidence beside `npm run eval`, never a replacement for it.
+What it cannot show: a small difference (a true 55% preference needs about 800 pairs for an even chance of p below 0.05); how decks play, since no games are played and judges read printed text only; anything outside what calibration covered (under Themed calibration: 20-card decks and two-style requests are uncalibrated); and errors the judges share. Every judge is the same model with the same rubric, so two judges agreeing shows the answers are stable, not that they are right, and a blind spot of that model (a card it misreads, a plan it overrates) lands on every packet alike. A panel is evidence beside `npm run eval`, never a replacement for it.
 
 Noise on a decent rate: about 20 points at 40 judged decks per cell, 25 to 30 at about 20, 35 to 40 at about 12.
 
@@ -340,21 +379,42 @@ npm run needs:compare -- --packets --items need-death,supply-discard --seed <new
 
 The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The need packets state the rule of what a need is (`docs/builder.md`, "What a need is"): ordinary play (creatures dying, a draw each turn, a land, casting creature spells, attacking) is no need unless the card asks for more of it, and a lord's own copy does not supply its kind. Two readings that name resources a deck counts alike ("cast:tribe:Elf" and "tribe:Elf") agree. The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
 
-`roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
+## themes:compare
+
+```sh
+npm run themes:compare -- --packets   # blind packets in data/review/themes/packets/, key beside them
+npm run themes:compare -- --collect   # the judges' answers into eval/themes-on-labels.json
+npm run themes:compare                # counts and verdicts into eval/themes-on-labels.md
+npm run themes:compare -- --packets --jobs tokens-payoff,spells-setup --seed <new seed>   # judge jobs again on a fresh sample
+```
+
+The same method as `roles:compare`, for the theme jobs in `config/theme-rules.json`: each style's setup and payoff side (`<style>-<side>`, the tribe template as `tribes`) with rules over the reading (its own `labels`, or a `themeCandidate` in the verdict file) against its tag and text rules, over the read cards of the labelled pack outside the Un-sets, at 60 or at 100 cards, each form with its own exclude rules. A tribe card is on a side when it is for any creature type it names. The judge reads the job's purpose (`PURPOSES` in `themes-compare.ts`, from `docs/builder.md` "Per style") and answers whether the card does it; the same two-to-one rule on both groups decides. A failing side gets its rules fixed by principle and a fresh seed, at most two rounds, or keeps its tag and text rules, with its candidate and the reason in the verdict file. Theme jobs reach the builder and the bulk baseline, so then run `npm run theme:bulk`, `npm run eval` on the labelled and the unlabelled pack, and the blind panel with themed and tribe requests.
+
+`roles:compare`, `display-tags:compare`, `strength:compare`, `needs:compare`, and `themes:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
 ## score:compare
 
 ```sh
 npm run score:compare                 # eval/score-compare.md from the committed evidence
-npm run score:compare -- --design     # the design half only, on the console, with the pairs the new score gets wrong
-npm run score:compare -- --fit        # the fit on the design half, on the console
+npm run score:compare -- --design     # every round's design half, on the console, with the pairs the new score gets wrong
+npm run score:compare -- --fit        # the fit on the design halves, on the console
+npm run score:compare -- --unread     # the mean worth of a read ability by kind and rarity, for unread.values
 npm run score:compare -- --winrates   # eval/score-winrates.json from the 17Lands game data (corpus:fetch -- --drafts <sets>)
-npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <batch>   # build the judged pairs (main, second, sanity)
+npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <batch> [--round <n>]   # build the judged pairs (main, second, weak spots, sanity)
 ```
 
-Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design half.
+Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. A role is scored in the role view, a creature slot in the body view. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design halves.
 
-The evidence: `eval/score-pairs.json`, seeded pairs of commons and uncommons judged blind by fresh agents from the cards' text with names hidden and no score shown ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"), a fifth answered again by a second judge who sees each pair the other way round; and `eval/score-winrates.json`, each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half. The page shows agreement (pairs ordered as the evidence orders them) per group and mana value on both halves, the held-out head to head with a sign test, the sanity panel (new held-out pairs where the two scores disagree, judged blind after the score was frozen), the 40 largest rank changes within a group with each score's largest parts, and the held-out pairs a judge called clear that the new score gets wrong. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one number at a time by a few multiples, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value. Nothing here reaches the builder, so `npm run eval` shows no deltas.
+The evidence comes in rounds (`ROUNDS` in `score-compare.ts`; `--round <n>` builds and collects one), each a fresh sample judged once:
+
+- **Round 1** (`eval/score-pairs.json`): 400 seeded pairs of commons and uncommons, plus a sanity panel of held-out pairs where the first version and strength disagreed.
+- **Round 2** (`eval/score-pairs-2.json`): 400 more pairs with no card round 1 judged, plus 120 weak-spot pairs (`WEAK_SPOTS` in `score-evidence.ts`): a creature against a spell of its role, an X spell against a fixed-cost spell of its role, and two removal cards of one mana value that differ in terms.
+
+Judges are fresh agents, 20 pairs to a packet, who see the cards' text with names hidden and no score ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"); a fifth of each round is answered again by a second judge who sees each pair the other way round. `eval/score-winrates.json` holds each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half.
+
+The page leads with the newest round's held-out half, the clean test: agreement (pairs ordered as the evidence orders them) per group for the new score, today's strength, and today's without popularity, with sign tests head to head, then the weak spots and the split by mana value. Earlier rounds' held-out halves follow, marked as seen, then the design halves, the sanity panel, the 40 largest rank changes within a group with each score's largest parts, and the clean held-out pairs a judge called clear that the new score gets wrong. A held-out half is measured once, after the score is final; the next change needs a new round. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one of 14 numbers at a time by a few multiples, on judges and win rates of the design halves weighted equally, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value.
+
+The builder reads the score only with `builder.withinSlot` on (off). To measure the switch: `npm run eval` with it off must show no deltas, and `review:build -- --compare shipped` against the commit before must show every deck the same on the labelled pack and on one without the reading. With it on in a scratch run, `npm run eval` gives the per-size deltas, and a panel pairs head (on) against shipped (the same commit, off) on fresh pools, as above.
 
 ## lands:compare
 
@@ -405,7 +465,7 @@ data/review/keys/<batch>.json            answer keys, never read by a judge
 data/review/judgments/<batch>/<id>.json  one answer per packet
 data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
-data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity)
+data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`.

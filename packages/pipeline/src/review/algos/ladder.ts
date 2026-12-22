@@ -53,7 +53,7 @@ export function spellCandidates(
 }
 
 /** The deck's swappable copies: spells other than the commander, by id. */
-function spellCopies(deck: BuiltDeck, factsOf: FactsOf): Map<string, number> {
+export function spellCopies(deck: BuiltDeck, factsOf: FactsOf): Map<string, number> {
   const out = new Map<string, number>();
   for (const c of deck.cards)
     if (c.id !== deck.commander && factsOf(c.id)?.spell)
@@ -69,7 +69,7 @@ function shuffleInPlace<T>(items: T[], next: () => number): void {
 }
 
 /** The deck with `removed` copies taken out and `added` put in; the swap is in the explanation. */
-function swapped(
+export function swapped(
   deck: BuiltDeck,
   removed: ReadonlyMap<string, number>,
   added: ReadonlyMap<string, number>,

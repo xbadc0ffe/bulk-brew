@@ -1,6 +1,6 @@
 // The blind card-level check that moves a consumer of Scryfall tags to the
 // labeller's labels (docs/evaluation.md), shared by roles:compare,
-// display-tags:compare, and strength:compare. Each consumer splits the
+// display-tags:compare, strength:compare, and themes:compare. Each consumer splits the
 // labelled pack into the cards an item (a role, a display tag, a strength
 // effect) has by tags only, by labels only, and by both; this module draws
 // each one-sided group's seeded sample of SAMPLE_SIZE cards, commons and
@@ -12,7 +12,12 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { cardLabelEntries, type CardRecord, type LabelClause } from '@bulk-brew/core';
+import {
+  cardLabelEntries,
+  type CardRecord,
+  type LabelClause,
+  type ThemeLabelRules,
+} from '@bulk-brew/core';
 import { ROOT } from './corpus.ts';
 
 export const SAMPLE_SIZE = 30;
@@ -37,6 +42,8 @@ export interface ItemVerdicts {
   why: string;
   /** For an item left on tags: the label clauses it was judged with. */
   candidate?: LabelClause[];
+  /** For a theme job left on tags: the rules over the reading it was judged with (themes-compare.ts). */
+  themeCandidate?: ThemeLabelRules;
   /** By oracle id. */
   cards: Record<string, JudgedCard>;
 }
@@ -384,6 +391,7 @@ export class LabelCheck {
         why: prev?.why ?? '',
         cards: reseeded ? {} : { ...(prev?.cards ?? {}) },
         ...(prev?.candidate ? { candidate: prev.candidate } : {}),
+        ...(prev?.themeCandidate ? { themeCandidate: prev.themeCandidate } : {}),
       };
       const names = new Map([...s.tags, ...s.labels].map((c) => [c.id, c.name]));
       for (const [n, { id: cardId, group }] of Object.entries(key)) {

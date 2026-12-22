@@ -124,6 +124,14 @@ export interface LabelClause extends Omit<
   notLimits?: string[];
   /** Its ability's cost has none of these parts (reading.ts COST_CODES: "discard-self", "life"). */
   notCost?: string[];
+  /** Its ability's cost has one of these parts; a label with no cost fails. */
+  costs?: string[];
+  /** It makes a token of one of these card types ("artifact"); a label with no token fails. */
+  tokenTypes?: string[];
+  /** It makes a token with one of these subtypes ("Treasure", "Elf"); a label with no token fails. */
+  tokenSubtypes?: string[];
+  /** It makes a token with one of these keywords, lower case ("lifelink"); a label with no token fails. */
+  tokenKeywords?: string[];
   /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
   durations?: string[];
   /** Its stats match one of these regular expressions ("^[0-9X]+/[0-9X]+$": base power and toughness set, not changed); a label with no stats fails. */
@@ -138,6 +146,8 @@ export interface LabelClause extends Omit<
   minSpent?: number;
   /** Its amount varies with a count, a stat, or the text (true: "a token for each creature") or not. */
   varies?: boolean;
+  /** Its amount is the X a player chooses ("X damage", true) or not (false). */
+  amountX?: boolean;
   /** It needs none of these of your own to work ("combat"). */
   notNeeds?: string[];
   /** It has (true) or lacks (false) a condition; a keyword the card gives itself under a condition lends its labels that condition. */
@@ -154,6 +164,10 @@ export interface LabelClause extends Omit<
   notSameCard?: LabelClause;
   /** One want of the card meets every field of this (docs/guides/wants.md): what the card rewards. */
   want?: WantClause;
+  /** A want of the label's own ability meets this: what that ability is fed by. */
+  abilityWant?: WantClause;
+  /** No want of the label's own ability meets this. */
+  notAbilityWant?: WantClause;
 }
 
 /**
@@ -175,6 +189,8 @@ export interface WantClause {
    * sorcery spell" needs both listed; "a creature or a token" is no token).
    */
   types?: string[];
+  /** One way its object is met is one of these card types ("an instant, sorcery, or Wizard spell" meets instant). */
+  anyTypes?: string[];
   /** Each way its object is met names only subtypes from these ("a Treasure or Food token"). */
   subtypes?: string[];
   /** Each way its object is met has a limit matching one of these regular expressions ("^token$"). */
@@ -192,10 +208,14 @@ export interface WantClause {
   spends?: string[];
   /** It asks for at most this many ("your second card each turn" is 2); "each" never meets it. */
   maxThreshold?: number;
+  /** It asks for at least this many at once ("tap two untapped creatures" is 2); "each" meets it. */
+  minThreshold?: number;
   /** Also a want the card meets by itself (default: it does not count). */
   self?: boolean;
   /** Also a want of the opponents (default: it does not count). */
   opponents?: boolean;
+  /** Its threshold is a most ("5 or less life", true) or not (false). */
+  atMost?: boolean;
 }
 
 export interface RoleDef {
@@ -732,8 +752,9 @@ export interface BulkBrewConfig {
   /** Plan profiles and tag data learned from real decks (config/learned/), when bundled. */
   learned?: LearnedConfig;
   /**
-   * The card score on the reading (config/card-score.json, card-score.ts), when loaded. No
-   * builder reads it yet, so it is not part of the config version and the apps do not bundle it.
+   * The card score on the reading (config/card-score.json, card-score.ts), when loaded. The
+   * builder reads it only when its switch is on, so only then is it part of the config
+   * version. The apps do not bundle it.
    */
   cardScore?: CardScoreConfig;
 }
@@ -758,7 +779,7 @@ export const CONFIG_FILES: Record<
 /** The bulk baseline in config/, written by npm run theme:bulk; optional like the learned files. */
 export const THEME_BULK_FILE = 'theme-bulk.json';
 
-/** The card score's file in config/; optional, since no builder reads it yet. */
+/** The card score's file in config/; optional, since builds read it only with its switch on. */
 export const CARD_SCORE_FILE = 'card-score.json';
 
 /** Files in config/learned/ for each part of the learned config. */
@@ -783,6 +804,8 @@ export function configVersion(c: BulkBrewConfig): string {
     `n${c.cardNeeds.version}`,
     ...(c.themeBulk ? [`q${c.themeBulk.version}`] : []),
     ...learned,
+    // Builds read the card score only with its switch on.
+    ...(c.cardScore?.builder?.withinSlot ? [`v${c.cardScore.version}`] : []),
   ].join('.');
 }
 
@@ -997,11 +1020,18 @@ const LABEL_LIST_KEYS = [
   'limits',
   'notLimits',
   'notCost',
+  'costs',
+  'tokenTypes',
+  'tokenSubtypes',
+  'tokenKeywords',
   'durations',
   'stats',
   'notNeeds',
   'notKeywords',
 ] as const;
+
+/** The label clause fields that hold a want of the label's own ability. */
+const ABILITY_WANT_KEYS = ['abilityWant', 'notAbilityWant'] as const;
 
 /** The label clause fields that hold a clause over the card's other labels. */
 const BESIDE_KEYS = ['sameAbility', 'notSameAbility', 'notSameCard'] as const;
@@ -1011,6 +1041,7 @@ const LABEL_OTHER_KEYS = [
   'repeatable',
   'condition',
   'varies',
+  'amountX',
   'maxCostMana',
   'minAmount',
   'maxAmount',
@@ -1042,7 +1073,7 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
         problems.push(`${w}.${k}: bad regular expression "${re}"`);
       }
     }
-  for (const k of ['repeatable', 'condition', 'varies'] as const)
+  for (const k of ['repeatable', 'condition', 'varies', 'amountX'] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
   for (const k of ['maxCostMana', 'minAmount', 'maxAmount', 'minSpent'] as const)
@@ -1059,6 +1090,7 @@ const WANT_LIST_KEYS = [
   'states',
   'kinds',
   'types',
+  'anyTypes',
   'subtypes',
   'limits',
   'notLimits',
@@ -1086,14 +1118,12 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
   for (const k of Object.keys(want))
     if (
       !(WANT_LIST_KEYS as readonly string[]).includes(k) &&
-      !['self', 'opponents', 'maxThreshold'].includes(k)
+      !['self', 'opponents', 'maxThreshold', 'minThreshold', 'atMost'].includes(k)
     )
       problems.push(`${w}: unknown key "${k}"`);
-  if (
-    want.maxThreshold !== undefined &&
-    (!Number.isInteger(want.maxThreshold) || want.maxThreshold < 1)
-  )
-    problems.push(`${w}.maxThreshold: must be a whole number of at least 1`);
+  for (const k of ['maxThreshold', 'minThreshold'] as const)
+    if (want[k] !== undefined && (!Number.isInteger(want[k]) || want[k] < 1))
+      problems.push(`${w}.${k}: must be a whole number of at least 1`);
   for (const k of WANT_LIST_KEYS) {
     const v = want[k];
     if (v === undefined) continue;
@@ -1113,7 +1143,7 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
         problems.push(`${w}.${k}: bad regular expression "${re}"`);
       }
     }
-  for (const k of ['self', 'opponents'] as const)
+  for (const k of ['self', 'opponents', 'atMost'] as const)
     if (want[k] !== undefined && typeof want[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
   // Without one of these the clause would take any want at all.
@@ -1122,6 +1152,7 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
     'states',
     'kinds',
     'types',
+    'anyTypes',
     'subtypes',
     'limits',
     'counters',
@@ -1178,6 +1209,7 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
         (LABEL_LIST_KEYS as readonly string[]).includes(k) ||
         (LABEL_OTHER_KEYS as readonly string[]).includes(k) ||
         (BESIDE_KEYS as readonly string[]).includes(k) ||
+        (ABILITY_WANT_KEYS as readonly string[]).includes(k) ||
         k === 'want'
       )
         continue;
@@ -1188,7 +1220,7 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
     const labelled = c.anyLabels !== undefined;
     if (!labelled && LABEL_LIST_KEYS.some((k) => c[k] !== undefined))
       problems.push(`${w}: label fields need "anyLabels"`);
-    for (const k of [...LABEL_OTHER_KEYS, ...BESIDE_KEYS] as const)
+    for (const k of [...LABEL_OTHER_KEYS, ...BESIDE_KEYS, ...ABILITY_WANT_KEYS] as const)
       if (!labelled && c[k] !== undefined) problems.push(`${w}: "${k}" needs "anyLabels"`);
     // A label or a want is a positive condition, so exclusions alone are fine beside one.
     const positive = labelled || c.want !== undefined;
@@ -1203,6 +1235,8 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
     } else if (!positive) problems.push(`${w}: empty clause would match every card`);
     checkLabelFields(w, c, problems);
     if (c.want !== undefined) checkWantClause(`${w}.want`, c.want, problems);
+    for (const k of ABILITY_WANT_KEYS)
+      if (c[k] !== undefined) checkWantClause(`${w}.${k}`, c[k], problems);
     for (const k of BESIDE_KEYS) {
       const s = c[k];
       if (s === undefined) continue;
@@ -1852,7 +1886,7 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     effectLabels.add(e.label);
   }
 
-  problems.push(...checkThemeRules(c.themeRules).map((p) => `themeRules: ${p}`));
+  problems.push(...checkThemeRules(c.themeRules, checkLabelMatcher).map((p) => `themeRules: ${p}`));
   const themed = c.archetypes.archetypes.filter((a) => a.kind === 'synergy').map((a) => a.id);
   const ruled =
     c.themeRules.styles && typeof c.themeRules.styles === 'object'
