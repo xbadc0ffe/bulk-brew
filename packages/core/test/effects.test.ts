@@ -1625,6 +1625,23 @@ describe('precision sample rules', () => {
     ]);
   });
 
+  it('stops a leading "may" at a later clause with a subject of its own', () => {
+    // Arlinn, the Pack's Hope: the counters are not the caster's choice.
+    const rs = records(
+      'Until your next turn, you may cast creature spells as though they had flash, and each creature you control enters with an additional +1/+1 counter on it.',
+    );
+    expect(rs.map((r) => `${r.verb}${r.optional ? ' opt' : ''}`)).toEqual([
+      'restrict opt',
+      'put-counters',
+    ]);
+    // A clause with no subject of its own shares the "may".
+    expect(
+      records('You may sacrifice a creature, draw a card, and each opponent loses 1 life.').map(
+        (r) => `${r.verb}${r.optional ? ' opt' : ''}`,
+      ),
+    ).toEqual(['sacrifice opt', 'draw opt', 'lose-life']);
+  });
+
   it('gives a static permission no "may", and a library position no life after the library', () => {
     expect(lines('You may cast this card from your graveyard.', 'Arcbound Bruiser')).toEqual([
       'play-from-zone o=card-in-graveyard/self/yours who=you',

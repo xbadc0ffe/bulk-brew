@@ -250,6 +250,8 @@ interface Draft {
   whoOf?: EffectObject;
   /** The player is named in this clause (as its subject or elsewhere), not carried over from the clause before. */
   whoHere?: 'subject' | 'other';
+  /** The clause names its own subject ("and each opponent loses 1 life"). */
+  ownSubject?: true;
   amount?: Amount;
   duration?: Duration;
   optional?: true;
@@ -782,6 +784,10 @@ function readRidered(
                 r.r.rider === 'where-x' ||
                 (durationOnly && c.g.continuous.has(d.verb));
         if (durationOnly && trail && !read.recs.some(applies)) continue;
+        // "You may draw a card, and each opponent loses 1 life": a leading "may" stops at a later
+        // clause with a subject of its own.
+        const own = (d: Draft) =>
+          !!r.r.optional && !trail && !!d.ownSubject && d.from > restCap.from;
         // "Return it to the battlefield with a +1/+1 counter on it": the counters go on what the last clause moved.
         const counted =
           r.r.rider === 'with-counters' ? read.recs.filter(applies).at(-1) : undefined;
@@ -791,7 +797,7 @@ function readRidered(
               ? d === counted
                 ? withCounters(c, d, r.r, caps, span)
                 : [d]
-              : [applies(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
+              : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
           ),
           subject: read.subject,
         };
@@ -997,6 +1003,7 @@ function build(
   let whoCond: Qualifier | undefined;
   const sub = caps.find((x) => x.ph === 'subject');
   if (sub) {
+    base.ownSubject = true;
     if (t.subject === 'player') {
       const p = sub.value as QualifiedPlayer;
       base.who = p.who;
@@ -1346,6 +1353,7 @@ function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): Ef
     whoHere,
     keptRider,
     durationSet: _set,
+    ownSubject: _own,
     ...rest
   } = d;
   const out: EffectRecord = { ...m.span(from, to), ...rest, ability, sentence } as EffectRecord;
