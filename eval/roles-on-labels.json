@@ -5,8 +5,8 @@
   "roles": {
     "removal": {
       "seed": "roles-on-labels-3",
-      "decision": "tags",
-      "why": "Stays on tags (this round does not switch roles), but its candidate now passes. On a fresh sample (`roles-on-labels-2`) after the reading fixes, the labels-only group failed 15 to 10: a sweeper or a symmetric edict a player can pay to avoid read as removal (Wildfire Howl, Killing Wave, Fade Away), a 1-damage ping from a token or a single -1/-1 counter (Tibalt, Rakish Instigator, Bile-Vial Boggart), a destroy that \"if it's an artifact\" limits (Topple the Statue), and Saga answers that end with the Saga (Time of Ice, The Princess Takes Flight). The candidate was then fixed as definitions (no card with a sweeper label, burn or shrink of 1 only on an ability used at will, no edict with a condition) and the reader narrows \"if it's an artifact\". On a second fresh sample (`roles-on-labels-3`) it passes 21 to 1 on tags only and 18 to 4 on labels only. Still misread: Saga answers, an optional symmetric sacrifice (Distract the Hydra), and an exile edict that lasts a while (Swallow the Hero Whole).",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`roles-on-labels-3`), 21 to 1 on the tags-only group (bounce, one damage, an answer only to flyers, to one color, or to players) and 18 to 4 on the labels-only group (taking control for good, a lock Aura, a sacrifice that deals damage equal to its power). It passed only on its second fresh sample: on `roles-on-labels-2` the labels-only group failed 15 to 10, and the clauses were then fixed as definitions (no card with a sweeper label, burn or shrink of 1 only on an ability used at will, no edict with a condition) and the reader narrows \"if it's an artifact\". Its labels-only group among commons and uncommons is small (46 cards). Still misread: Saga answers, an optional symmetric sacrifice (Distract the Hydra), and an exile edict that lasts a while (Swallow the Hero Whole).",
       "cards": {
         "a3fdb633-7fe9-4e72-a3a3-aa17b6f17864": {
           "name": "Commander Sofia Daguerre",
@@ -368,122 +368,12 @@
           "answer": "yes",
           "why": "Takes control for good of a creature with power 3 or less, which is most creatures."
         }
-      },
-      "candidate": [
-        {
-          "anyLabels": ["removal"],
-          "sides": ["opponents"],
-          "scopes": ["one", "several"],
-          "objects": ["creature", "permanent", "any"],
-          "notNeeds": ["combat"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ],
-          "notKinds": ["burn", "shrink"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        },
-        {
-          "anyLabels": ["removal"],
-          "sides": ["opponents"],
-          "scopes": ["one", "several"],
-          "objects": ["creature", "permanent", "any"],
-          "notNeeds": ["combat"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ],
-          "kinds": ["burn", "shrink"],
-          "minAmount": 2,
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        },
-        {
-          "anyLabels": ["removal"],
-          "sides": ["opponents"],
-          "scopes": ["one", "several"],
-          "objects": ["creature", "permanent", "any"],
-          "notNeeds": ["combat"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ],
-          "kinds": ["burn", "shrink"],
-          "repeatable": true,
-          "speeds": ["instant", "sorcery"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        },
-        {
-          "anyLabels": ["fight"],
-          "sides": ["opponents"],
-          "objects": ["creature", "any", "self"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        },
-        {
-          "anyLabels": ["edict"],
-          "sides": ["opponents", "both"],
-          "objects": ["creature", "permanent"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "condition": false,
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        },
-        {
-          "anyLabels": ["lockdown"],
-          "sides": ["opponents"],
-          "kinds": ["attack-block", "freeze"],
-          "condition": false,
-          "objects": ["creature", "permanent"],
-          "notSameAbility": {
-            "anyLabels": ["pump"],
-            "sides": ["yours"]
-          },
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        },
-        {
-          "anyLabels": ["steal"],
-          "sides": ["opponents"],
-          "kinds": ["while", "lasting"],
-          "condition": false,
-          "objects": ["creature", "permanent"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
-        }
-      ]
+      }
     },
     "sweeper": {
       "seed": "roles-on-labels-2",
-      "decision": "tags",
-      "why": "Stays on tags (this round does not switch roles), but its candidate now passes. After votes, counters put on one chosen permanent at a time, overload, a target shared by a list of alternatives (All Will Be One), and combat-only damage were fixed in the reading, and \"shares a creature type\" was left out as a narrow limit, a fresh sample (`roles-on-labels-2`) passes 26 to 1 on tags only and 7 to 0 on labels only (the whole group of 11). The tags were right on Rollick of Abandon, whose +2/-2 to every creature reads as a pump.",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`roles-on-labels-2`), after counters put on one chosen permanent at a time, overload, a target shared by a list of alternatives, and combat-only damage were fixed in the reading and \"shares a creature type\" was left out as a narrow limit, 26 to 1 on the tags-only group (sweepers of flyers, of one color, of one creature type, or of tokens) and 7 to 0 on the labels-only group, which is the whole group of 11 cards (damage to every attacking or blocking creature). The tags were right on Rollick of Abandon, whose +2/-2 to every creature reads as a pump.",
       "cards": {
         "50bf5af6-50d7-4dea-936e-508e24db0a03": {
           "name": "Squallmonger",
@@ -731,26 +621,7 @@
           "answer": "no",
           "why": "Usually bounces the one or two creatures it froze; temporary and not a board clear."
         }
-      },
-      "candidate": [
-        {
-          "anyLabels": ["sweeper"],
-          "sides": ["opponents", "both"],
-          "objects": ["creature", "permanent", "any"],
-          "notNeeds": ["combat"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^same-name$",
-            "^chosen-type$",
-            "^named:",
-            "^not-type:creature$",
-            "^shares-type$"
-          ]
-        }
-      ]
+      }
     },
     "cardAdvantage": {
       "decision": "labels",
@@ -943,7 +814,7 @@
           "why": "Returns up to two creature cards from the graveyard for one card."
         },
         "a25ba5cc-6ff8-4215-b70d-7e86e15e3c1a": {
-          "name": "\u00d3in the Brave",
+          "name": "Óin the Brave",
           "group": "tags",
           "answer": "no",
           "why": "Its repeatable ability discards to draw, which is rummaging."
@@ -1506,8 +1377,8 @@
     },
     "cheapInteraction": {
       "seed": "roles-on-labels-2",
-      "decision": "tags",
-      "why": "Stays on tags (this round does not switch roles), but its candidate now passes. With the cost's mana and the face on each label, Auras and Equipment for your own creature read as yours, and -N/-0 read as weaken, the candidate was fixed as definitions: an ability of at most two mana on the front face, no card that pumps your own creature for good, no haste-only trick, a one-shot instant-speed pump from a noncreature card (Seal of Strength), and instant blinks and saves. A fresh sample (`roles-on-labels-2`) passes 17 to 4 on tags only and 22 to 4 on labels only. Still missed: setting base power and toughness (Diminish, Utter Insignificance), preventing an attacker's damage (Warning), and a pump with damage to the same creature (Burning Cloak, read as your own); still over-read: a trample-only trick, a counterspell for kicked spells only, an X cost with no minimum (Reality Spasm).",
+      "decision": "labels",
+      "why": "Moves to labels. With the cost's mana and the face on each label, Auras and Equipment for your own creature read as yours, and -N/-0 read as weaken, the clauses were fixed as definitions: an ability of at most two mana on the front face, no card that pumps your own creature for good, no haste-only trick, a one-shot instant-speed pump from a noncreature card (Seal of Strength), and instant blinks and saves. On a fresh sample (`roles-on-labels-2`), 17 to 4 on the tags-only group (hosers of one color, answers only to artifacts or players, slow Equipment and Auras for your own creature) and 22 to 4 on the labels-only group (cheap taps and can't-block effects, lock Auras). Still missed: setting base power and toughness (Diminish, Utter Insignificance), preventing an attacker's damage (Warning), and a pump with damage to the same creature (Burning Cloak, read as your own); still over-read: a trample-only trick, a counterspell for kicked spells only, an X cost with no minimum (Reality Spasm).",
       "cards": {
         "b8ce3f84-2053-4d16-ab3d-e552bd8d0e8c": {
           "name": "Vigorous Charge",
@@ -1869,99 +1740,7 @@
           "answer": "arguable",
           "why": "Cheap removal, but only against flying creatures, which may count as a narrow kind."
         }
-      },
-      "candidate": [
-        {
-          "anyLabels": ["removal", "fight", "edict"],
-          "sides": ["opponents"],
-          "objects": ["creature", "permanent", "any", "self"],
-          "notNeeds": ["combat"],
-          "maxCostMana": 2,
-          "faces": [0],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ],
-          "excludeTypes": ["creature", "land"],
-          "maxMv": 2,
-          "notSameCard": {
-            "anyLabels": ["pump", "counters"],
-            "sides": ["yours"],
-            "repeatable": true,
-            "condition": false
-          }
-        },
-        {
-          "anyLabels": ["tempo", "lockdown"],
-          "sides": ["opponents"],
-          "objects": ["creature", "permanent", "any", "self"],
-          "notNeeds": ["combat"],
-          "maxCostMana": 2,
-          "faces": [0],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ],
-          "notSameAbility": {
-            "anyLabels": ["pump"],
-            "sides": ["yours"],
-            "condition": false
-          },
-          "excludeTypes": ["creature", "land"],
-          "maxMv": 2,
-          "notSameCard": {
-            "anyLabels": ["pump", "counters"],
-            "sides": ["yours"],
-            "repeatable": true,
-            "condition": false
-          }
-        },
-        {
-          "anyLabels": ["counterspell"],
-          "sides": ["opponents"],
-          "maxCostMana": 2,
-          "faces": [0],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "excludeTypes": ["creature", "land"],
-          "maxMv": 2
-        },
-        {
-          "anyLabels": ["pump", "counters", "protection"],
-          "sides": ["yours"],
-          "speeds": ["instant"],
-          "anyTypes": ["instant"],
-          "maxMv": 2,
-          "objects": ["creature", "self", "any", "permanent"],
-          "notKeywords": ["haste"],
-          "notLimits": ["^made-here$"]
-        },
-        {
-          "anyLabels": ["pump", "counters", "protection"],
-          "sides": ["yours"],
-          "speeds": ["instant"],
-          "repeatable": false,
-          "notKeywords": ["haste"],
-          "maxCostMana": 2,
-          "faces": [0],
-          "excludeTypes": ["creature", "land", "instant"],
-          "maxMv": 2,
-          "objects": ["creature", "self", "any", "permanent"],
-          "notLimits": ["^made-here$"]
-        },
-        {
-          "anyLabels": ["blink", "reanimation"],
-          "sides": ["yours"],
-          "objects": ["creature", "self", "any", "permanent", "card-in-graveyard"],
-          "anyTypes": ["instant"],
-          "maxMv": 2
-        }
-      ]
+      }
     },
     "finisher": {
       "decision": "tags",

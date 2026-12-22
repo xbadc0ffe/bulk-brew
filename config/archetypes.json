@@ -1,5 +1,5 @@
 {
-  "version": "13",
+  "version": "14",
   "archetypes": [
     {
       "kind": "composition",
@@ -12,7 +12,7 @@
         "60": {
           "earlyCreature": { "min": 10, "target": 14 },
           "cheapInteraction": { "min": 3, "target": 6 },
-          "removal": { "min": 3, "target": 5 },
+          "removal": { "min": 3, "target": 5, "labels": { "min": 2, "target": 4 } },
           "cardAdvantage": { "min": 0, "target": 2, "labels": { "min": 0, "target": 1 } },
           "cardFlow": { "labels": { "min": 0, "target": 0 } },
           "finisher": { "min": 1, "target": 2 }
@@ -20,7 +20,7 @@
         "40": {
           "earlyCreature": { "min": 7, "target": 9 },
           "cheapInteraction": { "min": 2, "target": 4 },
-          "removal": { "min": 2, "target": 4 },
+          "removal": { "min": 2, "target": 4, "labels": { "min": 1, "target": 3 } },
           "cardAdvantage": { "min": 0, "target": 1, "labels": { "min": 0, "target": 0 } },
           "cardFlow": { "labels": { "min": 0, "target": 0 } },
           "finisher": { "min": 1, "target": 2 }
@@ -28,7 +28,7 @@
         "20": {
           "earlyCreature": { "min": 4, "target": 5 },
           "cheapInteraction": { "min": 1, "target": 2 },
-          "removal": { "min": 1, "target": 2 },
+          "removal": { "min": 1, "target": 2, "labels": { "min": 0, "target": 2 } },
           "cardAdvantage": { "min": 0, "target": 0, "labels": { "min": 0, "target": 0 } },
           "finisher": { "min": 0, "target": 1 }
         }
@@ -50,7 +50,7 @@
       "typeMixOverrides": { "creatureMin": 0.25, "creatureMax": 0.5, "instantSorceryMin": 0.25 },
       "roleOverrides": {
         "60": {
-          "removal": { "min": 6, "target": 10 },
+          "removal": { "min": 6, "target": 10, "labels": { "min": 5, "target": 9 } },
           "sweeper": { "min": 1, "target": 2 },
           "cardAdvantage": { "min": 4, "target": 7, "labels": { "min": 3, "target": 5 } },
           "cardFlow": { "labels": { "min": 1, "target": 3 } },
@@ -59,7 +59,7 @@
           "earlyCreature": { "min": 0, "target": 2 }
         },
         "40": {
-          "removal": { "min": 4, "target": 7 },
+          "removal": { "min": 4, "target": 7, "labels": { "min": 3, "target": 6 } },
           "sweeper": { "min": 0, "target": 1 },
           "cardAdvantage": { "min": 2, "target": 4, "labels": { "min": 1, "target": 3 } },
           "cardFlow": { "labels": { "min": 0, "target": 2 } },
@@ -68,7 +68,7 @@
           "earlyCreature": { "min": 0, "target": 2 }
         },
         "20": {
-          "removal": { "min": 2, "target": 3 },
+          "removal": { "min": 2, "target": 3, "labels": { "min": 2, "target": 3 } },
           "sweeper": { "min": 0, "target": 0 },
           "cardAdvantage": { "min": 1, "target": 2, "labels": { "min": 1, "target": 1 } },
           "cardFlow": { "labels": { "min": 0, "target": 1 } },
