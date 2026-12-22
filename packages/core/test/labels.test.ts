@@ -2345,3 +2345,32 @@ describe('an ability that gives the card to an opponent', () => {
     expectLabel('Wishclaw Talisman', { label: 'card-advantage', repeatable: false });
   });
 });
+
+describe('cards exiled with the card itself', () => {
+  it('are used once when the exile that fills the pile happens once', () => {
+    // "When this enchantment enters, exile the top seven cards of your library face down. ...
+    // you may play lands and cast spells from among those cards": seven cards, once.
+    expectLabel("Colfenor's Plans", {
+      label: 'card-advantage',
+      kind: 'impulse',
+      repeatable: false,
+      cards: [7, 0],
+    });
+    // "Exile up to one target creature card from your graveyard" fills a pile of one.
+    expectLabel('Nyla, Shirshu Sleuth', { label: 'card-flow', kind: 'look', repeatable: false });
+  });
+
+  it('repeat when the pile is taken one card at a time', () => {
+    // "Search your library for any number of Plains cards, exile them" then one each upkeep.
+    expectLabel('Endless Horizons', { label: 'card-advantage', repeatable: true });
+  });
+});
+
+describe('a cost that removes counters the card only enters with', () => {
+  it('can be paid as often as it has them', () => {
+    // "Enters with a javelin counter on it" and "Remove a javelin counter from this creature": one ping.
+    expectLabel('Icatian Javelineers', { label: 'removal', repeatable: false });
+    // "A +1/+1 counter on it for each creature card in your graveyard" is no fixed count.
+    expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
+  });
+});

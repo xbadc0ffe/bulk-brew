@@ -81,6 +81,7 @@ import type {
   KeywordAbility,
   SentenceEffects,
 } from './effects.ts';
+import { plural } from './references.ts';
 import type { AbilityShape } from './structure.ts';
 
 // ---------------------------------------------------------------- the format
@@ -901,6 +902,8 @@ interface Ctx {
   mode?: boolean;
   /** The card has an enters trigger of its own, which returning it to hand lets it use again. */
   ownEnters?: boolean;
+  /** How many cards the once-filled pile of cards "exiled with ~" holds, when printed. */
+  pile?: number;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -979,6 +982,31 @@ function repeatableOf(
   }
 }
 
+const REMOVE_OWN =
+  /\bremove (a|an|one|two|three|four|five|\d+) (\S+) counters? from (?:~|this (?:creature|artifact|enchantment|permanent|land))\b/i;
+
+/**
+ * How often a cost that removes the card's own counters can be paid, when the card gets those
+ * counters only as it enters: "enters with a -1/-1 counter" and "Remove a -1/-1 counter from this
+ * creature" is once (Flitterwing Nuisance); three wish counters are three times. Undefined when
+ * the card gets them some other way too.
+ */
+function counterUses(costText: string, recs: EffectRecord[]): number | undefined {
+  const m = REMOVE_OWN.exec(costText);
+  if (!m) return undefined;
+  const per = COUNT_WORDS[m[1]!.toLowerCase()] ?? Number(m[1]);
+  const kind = m[2]!.toLowerCase();
+  const puts = recs.filter((r) => r.verb === 'put-counters' && r.counter?.toLowerCase() === kind);
+  if (puts.length === 0 || puts.some((r) => r.detail !== 'as-enters')) return undefined;
+  let total = 0;
+  for (const r of puts) {
+    // "A page counter on it for each person who has signed it" is no fixed count.
+    if (!plainAmount(r.amount) || typeof r.amount!.value !== 'number') return undefined;
+    total += r.amount!.value;
+  }
+  return Math.floor(total / per);
+}
+
 /** A record on the card itself, as printed or by reference. */
 function isSelfRecord(r: EffectRecord): boolean {
   const o = objectOf(r);
@@ -1010,6 +1038,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
   const ownEnters = abs.some(
     (a) => shapeOf(a) === 'triggered' && /^~ enters\b/.test(triggerOf(a)?.normalized ?? ''),
   );
+  const cardRecs = abs.flatMap((a) => sentencesOf(a).flatMap(recordsIn));
   const out = abs.map((a, i): Ctx => {
     const p = parentOf(a) !== undefined ? abs[parentOf(a)!] : undefined;
     const head = p ?? a;
@@ -1037,6 +1066,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       // "−8: ..." on a planeswalker that starts with 5: an ultimate, used once if ever.
       const minus = /^[−-]\s?(\d+)$/.exec(cost?.cost.text.trim() ?? '');
       if (minus && Number(minus[1]) > Number(card.loyalty ?? Infinity)) return false;
+      if (shape === 'activated' && counterUses(cost?.cost.text ?? '', cardRecs) === 1) return false;
       return repeatableOf(shape, cost, word, trigger, own);
     };
     let speed: LabelSpeed | undefined;
@@ -1077,6 +1107,32 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(shapeOf(a) === 'mode' && p ? { mode: true } : {}),
       ...(ownEnters ? { ownEnters } : {}),
     };
+  });
+  // Cards "exiled with ~" come only from the card's own exiles. When those happen once, so does
+  // what takes the whole pile ("You may cast cards exiled with Azula") or the one card in it
+  // (Nyla's "return target card exiled with Nyla"); one card at a time from a bigger pile repeats
+  // (Endless Horizons' Plains).
+  const fills = abs.map((a) =>
+    sentencesOf(a)
+      .flatMap(recordsIn)
+      .filter((r) => r.verb === 'exile' && !isSelfRecord(r)),
+  );
+  out.forEach((c, i) => {
+    const uses = sentencesOf(abs[i]!)
+      .flatMap(recordsIn)
+      .filter((r) => objectOf(r)?.limits.includes('exiled-with-self'));
+    if (uses.length === 0 || !c.repeatable || fills[i]!.length > 0) return;
+    const linked = uses.map((r) => objectOf(r)?.ref?.at?.ability).filter((x) => x !== undefined);
+    const from = linked.length ? linked : fills.flatMap((f, j) => (f.length ? [j] : []));
+    if (from.length === 0 || from.some((j) => out[j]!.repeatable)) return;
+    const pile = from.flatMap((j) => fills[j]!);
+    const oneCard = pile.length === 1 && !pile[0]!.amount && !plural(objectOf(pile[0]!)!);
+    const whole = uses.every((r) => plural(objectOf(r)!));
+    if (!oneCard && !whole) return;
+    c.once = new Set([...(c.once ?? []), ...uses]);
+    // Taken whole, the pile is as many cards as its exiles printed: Colfenor's Plans' seven.
+    if (whole && pile.every((r) => !r.amount && objectOf(r)!.count))
+      c.pile = pile.reduce((n, r) => n + objectCount(objectOf(r)!), 0);
   });
   // A die result row works as often as the ability that rolls the die, and from where it does.
   out.forEach((c, i) => {
@@ -3012,7 +3068,12 @@ function cardCounts(
           !(isSelf(o) && !ctx.granted) &&
           !exiledPermanent(info, list)
         )
-          gain(objectCount(o), 'impulse');
+          gain(
+            ctx.pile !== undefined && objectOf(info.rec)!.limits.includes('exiled-with-self')
+              ? ctx.pile
+              : objectCount(o),
+            'impulse',
+          );
         // "You may play lands and cast spells from the top of your library": its top card.
         else if (verb === 'play-from-zone' && fromOf(info.rec) === 'library') gain(1, 'impulse');
         // The monarch draws a card at each of its end steps: an open number of cards.
@@ -3505,7 +3566,6 @@ function exiledPermanent(info: Info, list: Info[]): boolean {
   );
 }
 
-/** Labels of one ability, cost, and kind that fall on the same side join into one. */
 /** A fixed count, not "for each opponent" or X. */
 const plainAmount = (a: CardLabel['amount']): boolean => !!a && !a.text && !a.each && !a.stat;
 
@@ -3513,6 +3573,7 @@ const plainAmount = (a: CardLabel['amount']): boolean => !!a && !a.text && !a.ea
 const sameSentence = (a: number[] | undefined, b: number[] | undefined): boolean =>
   !!a && !!b && a.length === b.length && a.slice(0, -1).every((x, i) => x === b[i]);
 
+/** Labels of one ability, cost, and kind that fall on the same side join into one. */
 function merge(labels: CardLabel[]): CardLabel[] {
   const out: CardLabel[] = [];
   const byKey = new Map<string, CardLabel>();
