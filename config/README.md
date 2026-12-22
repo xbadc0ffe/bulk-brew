@@ -12,7 +12,7 @@ Versioned data files that hold every judgment call the builder makes. Logic live
 | `synergy-rules.json`     | Enabler and payoff matcher pairs with weights.                                                                                                                                                                                                                                        |
 | `land-rules.json`        | Basic land names, nonbasic scoring (one color and multi-color), how conditional tapped lands enter, land caps.                                                                                                                                                                        |
 | `builder-weights.json`   | The grow builder's and the plan picker's constants (`grow`, `picker`), Build page options, commander and secondary style rules, learned data and combo weights, and the classic builder's objective, tiebreaks, local search, deck score, best fit counts, and castability penalties. |
-| `card-strength.json`     | Card strength score weights: popularity, stats, keywords, effects, removal quality, cost, pips.                                                                                                                                                                                       |
+| `card-strength.json`     | Card strength score weights: popularity, stats, keywords, effects (on tags, or labels where an effect has them: "Card strength" below), removal quality, cost, pips.                                                                                                                  |
 | `theme-rules.json`       | Setup and payoff jobs per themed style and per creature type (tribes), the false friends, and the minimums a decent deck needs.                                                                                                                                                       |
 | `theme-bulk.json`        | Computed: each themed style's mean setup and payoff per bulk card of each color class. Never edited by hand.                                                                                                                                                                          |
 | `card-needs.json`        | What each ability of a card depends on, read from its rules text: vocabulary, templates, credit clauses, supply.                                                                                                                                                                      |
@@ -199,7 +199,10 @@ A label clause takes the card fields of a matcher clause (`anyKeywords`, `types`
 | `speeds`         | Has one of these speeds (`instant`, `sorcery`); a static or triggered ability, which has none, fails.                                                                         |
 | `repeatable`     | Is repeatable (`true`) or one-shot (`false`).                                                                                                                                 |
 | `objects`        | Acts on one of these (a card type, `any`, `self`, `card-in-library`, ...); a label with no object fails.                                                                      |
+| `notObjects`     | Acts on none of these ("artifact or creature" fails `creature`); a label with no object passes.                                                                               |
+| `limits`         | Has a limit matching one of these regular expressions (`^attacking`); a label with no limits fails.                                                                           |
 | `notLimits`      | Has no limit matching one of these regular expressions (a hoser's `color:U`, `keyword:flying`).                                                                               |
+| `durations`      | Lasts one of these (`while`: as long as the card stays; `end-of-turn`); a label with no duration fails.                                                                       |
 | `notCost`        | Comes from an ability whose cost has none of these parts (`discard-self` for cycling, `tap`).                                                                                 |
 | `sameAbility`    | Shares its ability with another label meeting this clause's label fields (an overrun: a team pump and a keyword grant).                                                       |
 | `notSameAbility` | Shares its ability with no other label meeting them (a "can't block" that comes with a pump on the same creature is an Aura for your own creature, not an answer to theirs).  |
@@ -207,6 +210,8 @@ A label clause takes the card fields of a matcher clause (`anyKeywords`, `types`
 | `condition`      | Has a condition (`true`) or none (`false`).                                                                                                                                   |
 | `maxCostMana`    | Comes from an ability whose cost has at most this much mana ("{4}, {T}" is 4); a spell's has none.                                                                            |
 | `minAmount`      | Has an amount of at least this where the amount is a number (`2`: "1 damage" fails, X passes).                                                                                |
+| `maxAmount`      | Has an amount that is a number no more than this (`1`: "draw a card" passes; 2, X, or no amount fails).                                                                       |
+| `varies`         | Has an amount that varies with a count, a stat, or the text (`true`: "a token for each creature") or not (`false`).                                                           |
 | `faces`          | Is printed on one of these faces (0 the front): `[0]` leaves out a back face's ability.                                                                                       |
 | `notKeywords`    | Grants none of these keywords (`haste`: a haste spell is no combat trick); a label that grants none passes.                                                                   |
 | `notSameCard`    | No other label of the card meets these label fields (a card that pumps your own creature for good, an Aura or Equipment, is not an answer to theirs through another ability). |
@@ -223,7 +228,13 @@ Card advantage's, removal's, and cheap interaction's (at 100) `labels` numbers a
 
 An override replaces the template's entry for its role whole, so it must give `labels` exactly where the template entry does, and tag numbers exactly where it does; validation checks both, and that `min` is at most `target`.
 
-Any edit bumps the file's `version`. `npm run roles:compare` prints, per role with `labels`, the cards that have it by tags only, by labels only, and by both, and writes `eval/roles-on-labels.md` from the blind verdicts in `eval/roles-on-labels.json` (`docs/evaluation.md`).
+Any edit bumps the file's `version`. Card strength's effects read the same clauses (below). `npm run roles:compare` prints, per role with `labels`, the cards that have it by tags only, by labels only, and by both, and writes `eval/roles-on-labels.md` from the blind verdicts in `eval/roles-on-labels.json` (`docs/evaluation.md`).
+
+## Card strength
+
+`card-strength.json` holds the numbers `cardStrength` in `packages/core/src/strength.ts` adds up (`docs/guides/card-strength.md`). Each entry of `effects` has `label` (unique: card needs credits it as `strength:<label>`), `value`, `match` (a matcher over tags), and may have `labels`, label clauses as a role's (above), read the same way through `cardHasEffect`: the labels on a pack with the reading, `match` on a pack without it, and `match` as well for a card the labeller did not read whole. The effect cap applies to the sum either way.
+
+Removal, sweeper, artifact or enchantment removal, card draw, cantrip or looting, mana source, recursion, and the stats-only Aura or Equipment have `labels`, each after the blind card-level check the roles had (`eval/strength-on-labels.md`, `npm run strength:compare`). The other effects stay on `match`; the clauses each was judged with are its `candidate` in `eval/strength-on-labels.json`, with the reason it stayed. Drawback has none: the labeller does not label a card's own drawbacks. Any edit bumps the file's `version`.
 
 ## Display tags
 

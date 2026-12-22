@@ -4,14 +4,15 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 
 ## What to run when
 
-| Change                                        | Run                                            | Decides                                         |
-| --------------------------------------------- | ---------------------------------------------- | ----------------------------------------------- |
-| Any builder or config change                  | `npm run eval`                                 | regressions; a new baseline when a metric moves |
-| Tuning a number against real decks            | `npm run corpus:eval`, train then test         | whether it fits real decks, not just the corpus |
-| A builder change that moves decks players see | the blind panel on new held-out pools          | whether it ships                                |
-| Beside the panel                              | `npm run review:check`, `npm run review:agree` | sanity gates, never a decent rate               |
-| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel   | whether the role reads labels                   |
-| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval      | whether the tag reads labels                    |
+| Change                                        | Run                                             | Decides                                         |
+| --------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Any builder or config change                  | `npm run eval`                                  | regressions; a new baseline when a metric moves |
+| Tuning a number against real decks            | `npm run corpus:eval`, train then test          | whether it fits real decks, not just the corpus |
+| A builder change that moves decks players see | the blind panel on new held-out pools           | whether it ships                                |
+| Beside the panel                              | `npm run review:check`, `npm run review:agree`  | sanity gates, never a decent rate               |
+| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel    | whether the role reads labels                   |
+| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
+| Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
 
 ## Principles
 
@@ -92,6 +93,7 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`     | development    |
 | `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                | held out, used |
 | `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                | held out, used |
+| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                | held out, used |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -146,7 +148,7 @@ git -C ../bulk-brew-shipped checkout --detach <commit>
 - **Real decks** (`npm run review:anchors`, version `real`): 40 one-commander Commander precons over release years, 40 60-card precons over kinds, 60 draft decks with 7 or more wins in at most 9 games over sets, 30 Jumpstart packets over products, each size seeded with `hash32('review:real:' + size)`. Never the owner's lists, two-commander precons, or 40-card precons. Colors below 100 come from the pips the spells must pay. They should pass.
 - **Hand-built decks** in `data/review/decks/hand/` can join a batch through `--also` as an upper reference.
 
-Judge the anchors first. Most random piles must fail and most real decks pass; if not, fix the rubric before trusting any other table. Panels so far judged random piles decent 0% to 33% of the time and real decks 92% to 100%.
+Judge the anchors first. Most random piles must fail and most real decks pass; if not, fix the rubric before trusting any other table. Panels so far judged random piles decent 0% to 33% of the time and real decks 92% to 100%, except `sl1`, whose judges passed 7 of 12 random piles, plain creature piles with some removal, as loose decks.
 
 ### Sampling a batch
 
@@ -262,6 +264,19 @@ npm run display-tags:compare -- --packets --tags removal,tutor --seed <new seed>
 ```
 
 The same method as `roles:compare`, for the short tags in `config/display-tags.json`: each tag with label clauses (or a `candidate` in the verdict file) and a matcher, read alone, with its roles and styles counted on both sides. The judge reads what the tag is meant to tell a player looking at the card (`PURPOSES` in `display-tags-compare.ts`) and answers whether the card should show it. The same two-to-one rule on both groups decides. Display tags never reach the builder, so `npm run eval` on the labelled and the unlabelled pack must show no deltas; there is no panel.
+
+## strength:compare
+
+```sh
+npm run strength:compare -- --packets   # blind packets in data/review/strength/packets/, key beside them
+npm run strength:compare -- --collect   # the judges' answers into eval/strength-on-labels.json
+npm run strength:compare                # counts, verdicts, and score moves into eval/strength-on-labels.md
+npm run strength:compare -- --packets --effects card-draw,recursion --seed <new seed>   # judge effects again on a fresh sample
+```
+
+The same method as `roles:compare`, for the effects in `config/card-strength.json`: each effect with label clauses (or a `candidate` in the verdict file) against its tag matcher, over the cards the score reads effects on (lands left out but modal double-faced ones). Effects go by id, the label with every run of other characters a dash (`repeatable-1-1-counters`). The judge reads what the effect is meant to capture in the score (`PURPOSES` in `strength-compare.ts`) and answers whether the card has it; the same two-to-one rule on both groups decides. The page also compares each card's score with the effects on labels against the same config with every effect on tags: the spread of changes, each kind of move (the effects lost and gained), the 40 largest moves each way among commons and uncommons, and the rank correlation within each mana value and card type. A large move should be the labels right and the tags wrong; any other is a misread or a bad clause. Strength reaches the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
+
+`roles:compare`, `display-tags:compare`, and `strength:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
 ## Card and deck diagnostics
 
