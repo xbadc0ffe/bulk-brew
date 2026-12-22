@@ -1118,8 +1118,16 @@
         "limit": "greatest-power"
       },
       {
-        "re": "that share a creature type|that shares a creature type with (?:it|~)",
+        "re": "that shares? a creature type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)|that share a creature type",
         "limit": "shares-type"
+      },
+      {
+        "re": "that shares? a color with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
+        "limit": "shares-color"
+      },
+      {
+        "re": "that shares? a card type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
+        "limit": "shares-card-type"
       },
       {
         "re": "that isn't ~|that aren't ~",

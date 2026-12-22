@@ -371,6 +371,10 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
   if (!t || t !== t.trim()) return undefined;
   const ref = reference(t, g);
   if (ref) return ref;
+  // "Enchanted creature and other creatures that share a creature type with it": a reference
+  // and another noun phrase are two recipients, which `parseObjects` reads apart.
+  const and = / and /.exec(t);
+  if (and && reference(t.slice(0, and.index), g)) return undefined;
   const p = parsePlayer(t, g);
   if (p)
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };

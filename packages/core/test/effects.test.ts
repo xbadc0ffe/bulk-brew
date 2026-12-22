@@ -555,6 +555,20 @@ const EXPECTED: Record<string, string[]> = {
     'tap o=creature/attached/any + remove-counters o=creature/referenced/any who=you n=text c=any',
     'UNREAD',
   ],
+  // "That shares a color with it": a limit naming what is shared, not with what.
+  'Cleansing Beam': [
+    'damage o=creature/target/any src=self/self n=2 + damage o=creature/each/any src=self/self n=2',
+  ],
+  // A reference and a group joined by "and" are two recipients; the qualifier is the group's.
+  'Crown of Vigor': [
+    'pump o=creature/attached/any stats=+1/+1 dur=while',
+    'pump o=creature/attached/any stats=+1/+1 dur=end-of-turn + pump o=creature/each/any stats=+1/+1 dur=end-of-turn',
+  ],
+  "Martyr's Bond": ['force-sacrifice o=permanent/chosen/opponent who=each-opponent'],
+  'Mistform Warchief': [
+    'cost-change o=spell/each/yours m={1} dur=while d=less',
+    'become-type o=self/self/yours dur=end-of-turn',
+  ],
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
@@ -1000,6 +1014,17 @@ describe('counts', () => {
       ['permanent', ['mv<=3']],
       ['card-in-graveyard', []],
     ]);
+    // What an object shares with another: a color, a creature type, or a card type.
+    expect(parseObject('each other creature that shares a color with it', GRAMMAR)?.limits).toEqual(
+      ['another', 'shares-color'],
+    );
+    expect(
+      parseObject('creatures that share a creature type with the sacrificed creature', GRAMMAR)
+        ?.limits,
+    ).toEqual(['shares-type']);
+    expect(
+      parseObject('a permanent that shares a card type with the chosen card', GRAMMAR)?.limits,
+    ).toEqual(['shares-card-type']);
     // An amount no reader reads leaves the object unread.
     expect(
       parseObject('target creature with power less than or equal to the moon', GRAMMAR),
