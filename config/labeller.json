@@ -6672,7 +6672,8 @@
       "unlock": "A player unlocks a door of a Room.",
       "exert": "A player exerts a creature as it attacks.",
       "choose-modes": "A player chooses one or more modes for a spell or ability (facing a dilemma).",
-      "tuck": "A card is put on the top or bottom of its owner's library."
+      "tuck": "A card is put on the top or bottom of its owner's library.",
+      "countered": "A spell or ability is countered."
     },
     "states": {
       "control": "A player controls permanents: one, a number of them, or none.",
@@ -6822,6 +6823,13 @@
       }
     ],
     "triggers": [
+      {
+        "re": "a spell you(?:'ve)? cast is countered",
+        "event": "countered",
+        "who": "opponent",
+        "object": "a spell you control",
+        "note": "Multani's Presence: what an opponent's counterspell does to your spells."
+      },
       {
         "re": "the beginning of (?:the |the Horde's |your |each |each player's |each opponent's |each other player's |enchanted player's |that player's |target player's |the chosen player's |your next |the next |its controller's |each of your |each of your opponents' )?(?:first |second |precombat |postcombat |next |final )?(?:upkeep|end step|draw step|main phases?|combat|cleanup step|turn|end of combat step|declare blockers step|declare attackers step)(?: on (?:your|each|each opponent's|their|its controller's) turn)?(?: of (?:enchanted creature's|enchanted enchantment's|enchanted permanent's|enchanted artifact's|enchanted land's|equipped creature's) controller| of each player)?",
         "none": true,
@@ -7477,6 +7485,12 @@
       }
     ],
     "conditions": [
+      {
+        "re": "{object} was countered by a spell or ability an opponent controlled",
+        "event": "countered",
+        "who": "opponent",
+        "note": "Summoning Trap's alternative cost."
+      },
       {
         "re": "(?:during|only during) (?:your|an opponent's|each opponent's|each of your|their|any|each|the|that player's) (?:turns?|upkeep(?: step)?|draw step|end step|combat|main phase|declare attackers step|declare blockers step|end of combat step)(?:,? before (?:attackers are declared|the end step|combat))?|during turns other than yours|during combat(?: after blockers are declared)?|during your turn before attackers are declared",
         "none": true,
@@ -9135,6 +9149,7 @@
       "replicate",
       "level up",
       "vanishing",
+      "fading",
       "offspring"
     ],
     "boostVerbs": [
@@ -9404,10 +9419,18 @@
       },
       {
         "wants": ["hand"],
-        "verbs": ["draw", "put-into-hand", "return-from-graveyard"],
+        "verbs": ["draw", "put-into-hand"],
         "who": true,
         "atMost": false,
         "labels": ["card-advantage"]
+      },
+      {
+        "wants": ["hand"],
+        "verbs": ["return-from-graveyard"],
+        "to": ["hand"],
+        "who": true,
+        "atMost": false,
+        "note": "A card returned to your hand; unearth and reanimation return it to the battlefield."
       },
       {
         "wants": ["hand"],

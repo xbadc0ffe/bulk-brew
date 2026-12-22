@@ -551,6 +551,10 @@ const EXPECTED: Record<string, string[]> = {
   'Adrix and Nev, Twincasters': ['condition create-token needs you'],
   'Primal Vigor': ['condition create-token needs any', 'condition put-counters needs any creature'],
   'Halving Season': [],
+  // An opponent countering your spells.
+  "Multani's Presence": ['trigger countered needs opponent spell opp'],
+  // Metalcraft that stops the opponent's blockers is a bonus, not a drawback.
+  'Concussive Bolt': ['condition control bonus you artifact >=3'],
   // "If you would create a Clue, Food, or Treasure token": the piece cut at the comma names only
   // a Clue, narrower than the card, so it stays unread.
   'Academy Manufactor': ['condition unread'],
@@ -889,7 +893,12 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
   });
 });
 
-describe('wants: makers of a want with a limit', () => {
+describe('wants: makers by limit, token kind, and keyword ability', () => {
+  const one = (name: string, test: (w: CardWant) => boolean) => {
+    const ws = wantsOf(name).filter(test);
+    expect(ws).toHaveLength(1);
+    return ws[0]!;
+  };
   /** Every record of a card, granted and keyword abilities' records included. */
   const records = (name: string): EffectRecord[] => {
     const out: EffectRecord[] = [];
@@ -947,6 +956,18 @@ describe('wants: makers of a want with a limit', () => {
     expect(records('Thraben Inspector').some((r) => recordMakes(r, treasure, GRAMMAR, true))).toBe(
       false,
     );
+  });
+
+  it("reads a keyword's own abilities as makers, each with its own timing", () => {
+    // Fading puts the fade counters these use; living weapon's Germ is what the Equipment equips.
+    expect(one('Parallax Wave', (x) => x.from === 'cost').madeBy).toEqual([0]);
+    expect(one('Rusting Golem', (x) => x.state === 'counters').madeBy).toEqual([0]);
+    expect(one('Batterskull', (x) => x.state === 'control').madeBy).toEqual([0]);
+    // Unearth returns the card to the battlefield: no card in hand, and not "another" permanent.
+    expect(one('Scrapwork Mutt', (x) => x.state === 'hand').self).toBeUndefined();
+    expect(one('Fatestitcher', (x) => x.state === 'control').self).toBeUndefined();
+    // Counters it enters with are on itself, not on another creature.
+    expect(one('Grakmaw, Skyclave Ravager', (x) => x.state === 'counters').self).toBeUndefined();
   });
 
   it('marks the want made where another ability plays a card from exile', () => {

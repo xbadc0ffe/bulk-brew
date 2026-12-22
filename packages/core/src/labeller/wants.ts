@@ -1159,9 +1159,12 @@ function readReplacement(cc: CardCtx, i: number, r: EffectRecord): void {
     });
 }
 
-/** Words of an unread sentence that harm the card's owner when its condition fails. */
+/**
+ * Words of an unread sentence that harm the card's owner when its condition fails. A restriction
+ * harms only on the card or your own things: "creatures that player controls can't block" helps.
+ */
 const HARM_WORDS =
-  /\b(?:isn't a creature|can't attack|can't block|can't attack or block|doesn't untap|enters tapped|sacrifice ~|you lose|deals? \d+ damage to you|discard)/i;
+  /(?:(?:~|\bit|\bcreatures you control|\bpermanents you control) (?:isn't a creature|can't attack|can't block|can't attack or block|doesn't untap|enters tapped)|\bsacrifice ~|\byou lose|\bdeals? \d+ damage to you|\bdiscard)/i;
 
 /**
  * The condition of a sentence the effect layer leaves unread ("If there are two or more instant
@@ -2856,10 +2859,20 @@ function markSelf(cc: CardCtx): void {
       // A maker whose unread trigger names the wanted kind may need it to start ("whenever this
       // creature or another creature is returned to your hand" for creatures).
       if (unreadNeeds(cc, want, j)) return;
+      // A keyword's own abilities make things too (fading's "enters with three fade counters"),
+      // each with its own timing (afterlife's tokens come once the card has died).
+      const keywordRecords = (a.keywordAbilities ?? []).flatMap((ka) => {
+        const b = abilityOf(ka, a, cc);
+        return gone(b) && !gone(own) && !offField(own) ? [] : allRecords(b.sentences);
+      });
       const makes =
-        allRecords(a.sentences).some(
+        [...allRecords(a.sentences), ...keywordRecords].some(
           (r) =>
-            (recordMakes(r, want, cc.g, strict) && (!onSelf || isSelf(r.object)) && alone(cc, r)) ||
+            (recordMakes(r, want, cc.g, strict) &&
+              (!onSelf || isSelf(r.object)) &&
+              // "Another target permanent": not the card that the record returns.
+              !(isSelf(r.object) && want.object?.limits.includes('another')) &&
+              alone(cc, r)) ||
             selfSpending(r, want),
         ) || costMakes(cc, want, j);
       if (makes) by.add(j);
