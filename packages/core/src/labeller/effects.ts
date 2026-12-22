@@ -538,7 +538,8 @@ function readQuotes(c: Ctx, a: number, b: number): GrantedDraft[] | undefined {
 function readQuote(c: Ctx, a: number, b: number): GrantedDraft | undefined {
   if (c.depth > 2 || c.s[a] !== '"' || c.s[b - 1] !== '"') return undefined;
   const from = a + 1;
-  const inner = c.s.slice(from, b - 1);
+  // 'has "Whenever ..., draw a card," and is a Rogue': the list's comma sits inside the quote.
+  const inner = c.s.slice(from, b - 1).replace(/,$/, '');
   const parts = abilityTextParts(inner, 'static');
   if (!parts.sentences.length) return undefined;
   const sentences: SentenceDraft[] = [];

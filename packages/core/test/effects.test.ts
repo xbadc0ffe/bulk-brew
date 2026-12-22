@@ -616,6 +616,11 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/yours who=you opt + reveal o=card-in-library/referenced/yours who=you opt + put-into-hand o=card-in-library/referenced/yours who=you to=hand opt',
     'shuffle who=you',
   ],
+  // A comma just inside a quoted ability's closing quote belongs to the list around it.
+  "Thief's Knife": [
+    'pump o=creature/attached/any stats=+1/+1 dur=while + grant-ability o=creature/attached/any dur=while granted=1 + become-type o=creature/attached/any dur=while',
+  ],
+  'Tend the Pests': ['create-token who=you n=Xxpower tok=Xx1/1 Pest granted=1'],
   // Spells cast from among the cards exiled with the card, free this turn.
   'Kaho, Minamo Historian': [
     'search o=card-in-library/chosen/yours/up-to/n=3 who=you + exile o=card-in-library/referenced/yours + shuffle who=you',
