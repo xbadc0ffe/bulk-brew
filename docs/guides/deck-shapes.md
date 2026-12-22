@@ -44,14 +44,17 @@ Preconstructed 60-card decks are about 64% creatures and draft decks about 61%, 
 
 Jobs a deck must cover regardless of theme. Each has a minimum the builder treats as a hard shortfall and a target the classic builder tries to reach (the grow builder fills to the minimums and leaves the rest to the curve). Definitions live in `config/roles.json`; counts for the midrange baseline:
 
-| Role             | 60 min / target | 40 min / target | 20 min / target | What counts                                                  |
-| ---------------- | --------------- | --------------- | --------------- | ------------------------------------------------------------ |
-| removal          | 4 / 7           | 3 / 5           | 1 / 2           | Spot removal, creature removal, planeswalker removal         |
-| cardAdvantage    | 2 / 4           | 1 / 3           | 0 / 1           | Draw, cantrips, loot and rummage, draw engines               |
-| cheapInteraction | 2 / 4           | 1 / 3           | 1 / 2           | Tricks, protection, counters, cheap removal at two or less   |
-| finisher         | 2 / 4           | 2 / 3           | 1 / 2           | Big threats: big bodies, big flyers, planeswalkers (derived) |
-| ramp             | 0 / 1           | 0 / 0           | 0 / 0           | Dorks, rocks, land fetchers costing three or less            |
-| earlyCreature    | 4 / 8           | 3 / 6           | 2 / 3           | Creatures costing one or two                                 |
+| Role             | 60 min / target | 40 min / target | 20 min / target | What counts                                                   |
+| ---------------- | --------------- | --------------- | --------------- | ------------------------------------------------------------- |
+| removal          | 4 / 7           | 3 / 5           | 1 / 2           | Spot removal, creature removal, planeswalker removal          |
+| cardAdvantage    | 2 / 4           | 1 / 3           | 0 / 1           | Draw, cantrips, loot and rummage, draw engines                |
+| cardFlow         | none            | none            | none            | Cantrips, loot and rummage, where card advantage reads labels |
+| cheapInteraction | 2 / 4           | 1 / 3           | 1 / 2           | Tricks, protection, counters, cheap removal at two or less    |
+| finisher         | 2 / 4           | 2 / 3           | 1 / 2           | Big threats: big bodies, big flyers, planeswalkers (derived)  |
+| ramp             | 0 / 1           | 0 / 0           | 0 / 0           | Dorks, rocks, land fetchers costing three or less             |
+| earlyCreature    | 4 / 8           | 3 / 6           | 2 / 3           | Creatures costing one or two                                  |
+
+Where the roles read the labeller's labels, card advantage means cards gained (draw two or more, a draw engine, regrowth, a search for a nonland card), and the cantrips and looters go to card flow. There the quotas are card advantage 1 / 3, 0 / 2, and 0 / 1, and card flow 0 / 1, 0 / 1, and 0 / 0: the numbers above read at the same percentile of real decks (`config/README.md`, "Role quotas").
 
 Real 60, 40, and 20-card decks play almost no ramp (a median of none), so the templates ask for at most one and the Ramp style for more. A sweeper role exists but only control asks for it. Evasive threat is defined for the flyers theme and future quotas.
 
