@@ -39,5 +39,6 @@ Read down the table with care:
 | 2026-12-22 | Card advantage quotas on labels, and card flow for cantrips and looters | 64    | 21.48 | 1.23            | 0.38                | 0.3             | 8.11   | 5.79     |       | 0           |
 | 2026-12-22 | Label fixes for removal, steals, and land untaps; connive, learn, and the monarch counted | 64    | 21.48 | 1.23            | 0.33                | 0.3             | 8.03   | 5.78     |       | 0           |
 | 2026-12-22 | Removal, sweeper, and cheap interaction read the labeller's labels  | 64    | 21.41 | 1.2             | 0.42                | 0.3             | 9.27   | 5.77     |       | 0           |
+| 2026-12-22 | Label fixes, and card flow reads the labeller's labels              | 64    | 21.41 | 1.2             | 0.42                | 0.3             | 8.64   | 5.79     |       | 0           |
 
-The last row is the current baseline, `2026-12-22-c5921fe.json`.
+The last row is the current baseline, `2026-12-22-4669465.json`.
