@@ -2,10 +2,13 @@
 // labeller's own records: what cardLabelsOf and cardWantsOf must give back.
 // Shared by the core round trip on fixture cards and the pipeline's on the pack.
 import type { CardLabel } from '../src/labeller/labels.ts';
-import type { PlacedWant, ReadLabel, ReadWant } from '../src/reading.ts';
+import { labelTrigger, type PlacedWant, type ReadLabel, type ReadWant } from '../src/reading.ts';
 
-/** What a consumer should get back for a label: every kept field, read from the record itself. */
-export function expectedLabel(l: CardLabel): ReadLabel {
+/**
+ * What a consumer should get back for a label: every kept field, read from the record itself,
+ * and its trigger from the card's wants.
+ */
+export function expectedLabel(l: CardLabel, wants: readonly PlacedWant[] = []): ReadLabel {
   const out: ReadLabel = {
     label: l.label,
     ability: l.ability,
@@ -30,6 +33,12 @@ export function expectedLabel(l: CardLabel): ReadLabel {
   if (l.cost?.parts.length) out.cost = l.cost.parts;
   if (l.cost?.mana) out.costMana = l.cost.mana;
   if (l.cost?.life !== undefined) out.costLife = l.cost.life;
+  if (l.cost?.energy !== undefined) out.costEnergy = l.cost.energy;
+  if (l.cost?.counters !== undefined) out.costCounters = l.cost.counters;
+  if (l.uses !== undefined) out.uses = l.uses;
+  const trigger = labelTrigger(l, wants);
+  if (trigger) out.trigger = trigger;
+  if (l.granted) out.granted = true;
   if (l.unless) out.unless = l.unless.mana !== undefined ? { mana: l.unless.mana } : {};
   if (l.needs?.length) out.needs = l.needs;
   if (l.keywords?.length) out.keywords = l.keywords;
@@ -51,6 +60,8 @@ export function expectedLabel(l: CardLabel): ReadLabel {
       ...(t.toughness !== undefined ? { toughness: t.toughness } : {}),
       ...(t.colors?.length ? { colors: t.colors } : {}),
       ...(t.keywords?.length ? { keywords: t.keywords } : {}),
+      ...(t.temporary ? { temporary: true as const } : {}),
+      ...(t.most !== undefined ? { most: t.most } : {}),
     };
   }
   return out;

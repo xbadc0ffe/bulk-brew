@@ -193,7 +193,7 @@ describe.skipIf(!CURRENT)('the local pack', () => {
       const card = pack.cards[i]!;
       const r = cardReading(card, reader);
       const read = r.wants.filter((w) => w.unread === undefined);
-      expect(cardLabelsOf(card), card.name).toEqual(r.labels.map(expectedLabel));
+      expect(cardLabelsOf(card), card.name).toEqual(r.labels.map((l) => expectedLabel(l, r.wants)));
       expect(cardWantsOf(card), card.name).toEqual(read.map(expectedWant));
       expect(cardReadWhole(card), card.name).toEqual({
         effects: r.effectsRead,

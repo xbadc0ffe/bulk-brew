@@ -29,9 +29,11 @@ import {
   encodeLabel,
   encodeReadings,
   encodeWant,
+  labelTrigger,
   LABEL_FLAGS,
   placedWants,
   READING_FORM,
+  TOKEN_FLAGS,
   WANT_FLAGS,
   type CardReading,
   type PlacedWant,
@@ -88,7 +90,7 @@ describe('the table form', () => {
     let wants = 0;
     pack.cards.forEach((card, i) => {
       const r = readings[i]!;
-      expect(cardLabelsOf(card), card.name).toEqual(r.labels.map(expectedLabel));
+      expect(cardLabelsOf(card), card.name).toEqual(r.labels.map((l) => expectedLabel(l, r.wants)));
       expect(cardWantsOf(card), card.name).toEqual(
         r.wants.filter((w) => w.unread === undefined).map(expectedWant),
       );
@@ -136,9 +138,15 @@ describe('the table form', () => {
     const wantAt = new Map<string, number>();
     for (const r of readings) {
       for (const l of r.labels) {
-        const key = JSON.stringify(expectedLabel({ ...l, ability: 0 }));
+        const trigger = labelTrigger(l, r.wants);
+        const key = JSON.stringify(
+          expectedLabel(
+            { ...l, ability: 0 },
+            r.wants.filter((w) => w.ability === l.ability).map((w) => ({ ...w, ability: 0 })),
+          ),
+        );
         const i = enc.labelTable.findIndex(
-          (e) => JSON.stringify(e) === JSON.stringify(encodeLabel(l)),
+          (e) => JSON.stringify(e) === JSON.stringify(encodeLabel(l, trigger)),
         );
         expect(labelAt.get(key) ?? i).toBe(i);
         labelAt.set(key, i);
@@ -183,7 +191,7 @@ describe('the table form', () => {
     ]);
     // "Whenever you cast or copy an instant or sorcery spell, draw a card."
     expect(cardLabelEntries(archmage)).toEqual([
-      { l: 'card-advantage', k: 'draw', n: 1, f: 'r', g: [1, 0] },
+      { l: 'card-advantage', k: 'draw', n: 1, f: 'r', g: [1, 0], r: ['cast', 'copy'] },
     ]);
     expect(cardWantsOf(archmage)[0]).toEqual({
       ability: 0,
@@ -345,10 +353,109 @@ describe('the table form', () => {
     // Abilities 2, 0, 5, 2: each change of ability is written once, as -(ability + 1).
     expect(card.L!.filter((n) => n < 0)).toEqual([-3, -1, -6, -3]);
     expect(card.W!.filter((n) => n < 0)).toEqual([-4, -2, -4, -1]);
-    expect(cardLabelsOf(card)).toEqual(labels.map(expectedLabel));
+    expect(cardLabelsOf(card)).toEqual(labels.map((l) => expectedLabel(l, wants)));
     expect(cardWantsOf(card)).toEqual(wants.slice(0, 4).map(expectedWant));
     expect(cardReadWhole(card)).toEqual({ effects: true, wants: false });
     expect(cardWantsOf(card)[0]!.object!.subtypes).toEqual(['Elf', 'Forest']);
+  });
+
+  it('round-trips the trigger, uses, grant, built-up costs, and token marks', () => {
+    const base = { records: [[0, 0]], scope: 'one' as const, side: 'yours' as const, limits: [] };
+    const watched: CardLabel = {
+      ...base,
+      label: 'card-advantage',
+      ability: 1,
+      repeatable: true,
+      trigger: 'you attack with one or more creatures with counters on them',
+      granted: true,
+    };
+    const upkeep: CardLabel = {
+      ...base,
+      label: 'token-maker',
+      ability: 2,
+      repeatable: true,
+      trigger: 'the beginning of your upkeep',
+      token: {
+        count: { value: 1 },
+        types: ['creature'],
+        subtypes: ['Snake'],
+        temporary: true,
+        most: 1,
+      },
+    };
+    const own: CardLabel = {
+      ...base,
+      label: 'ritual',
+      ability: 3,
+      repeatable: true,
+      trigger: 'this creature attacks',
+    };
+    const built: CardLabel = {
+      ...base,
+      label: 'token-maker',
+      ability: 4,
+      repeatable: true,
+      uses: 2,
+      cost: { text: '', parts: ['energy', 'counters'], energy: 8, counters: 'X' },
+    };
+    const want = {
+      text: '',
+      start: 0,
+      end: 0,
+      strength: 'needs' as const,
+      from: 'trigger' as const,
+    };
+    const object = { kind: 'creature', whose: 'yours' as const, select: 'each' as const, text: '' };
+    const wants: PlacedWant[] = [
+      {
+        ...want,
+        ability: 1,
+        event: 'attack',
+        object: { ...object, limits: ['counter:any'] },
+        granted: true,
+      },
+      {
+        ...want,
+        ability: 1,
+        event: 'enters',
+        object: { ...object, limits: ['another'] },
+        granted: true,
+      },
+      // Not the label's: the printed side of the same ability.
+      { ...want, ability: 1, event: 'dies', object: { ...object, limits: [] } },
+      {
+        ...want,
+        ability: 3,
+        event: 'attack',
+        self: true,
+        object: { ...object, kind: 'self', limits: [] },
+      },
+    ];
+    expect(labelTrigger(watched, wants)).toEqual({
+      events: ['attack', 'enters'],
+      narrow: true,
+      own: false,
+    });
+    expect(labelTrigger(upkeep, wants)).toEqual({ events: ['step'], narrow: false, own: false });
+    expect(labelTrigger(own, wants)).toEqual({ events: ['attack'], narrow: false, own: true });
+    expect(labelTrigger(built, wants)).toBeUndefined();
+    expect(encodeLabel(watched, labelTrigger(watched, wants))).toMatchObject({
+      f: 'rgn',
+      r: ['attack', 'enters'],
+    });
+    expect(encodeLabel(upkeep, labelTrigger(upkeep, wants)).t).toMatchObject({ f: 't', m: 1 });
+    expect(encodeLabel(built)).toMatchObject({ h: 2, q: 8, b: 'X', p: 'ec' });
+
+    const labels = [watched, upkeep, own, built];
+    const [card] = shipped([LABEL_CARD['Murder']!], [{ labels, wants, effectsRead: true }])
+      .cards as [CardRecord];
+    expect(cardLabelsOf(card)).toEqual(labels.map((l) => expectedLabel(l, wants)));
+    expect(cardLabelsOf(card)[0]).toMatchObject({
+      granted: true,
+      trigger: { events: ['attack', 'enters'], narrow: true, own: false },
+    });
+    expect(cardLabelsOf(card)[1]!.token).toMatchObject({ temporary: true, most: 1 });
+    expect(cardLabelsOf(card)[3]).toMatchObject({ uses: 2, costEnergy: 8, costCounters: 'X' });
   });
 
   it('numbers entries most used first, so the same readings give the same tables', () => {
@@ -357,7 +464,9 @@ describe('the table form', () => {
     const a = encodeReadings(readings);
     expect(encodeReadings(readings)).toEqual(a);
     // Each label's entry, written once: counting per entry over every label is slow.
-    const written = readings.flatMap((r) => r.labels).map((l) => JSON.stringify(encodeLabel(l)));
+    const written = readings.flatMap((r) =>
+      r.labels.map((l) => JSON.stringify(encodeLabel(l, labelTrigger(l, r.wants)))),
+    );
     const uses = (i: number) => {
       const entry = JSON.stringify(a.labelTable[i]);
       return written.filter((w) => w === entry).length;
@@ -369,7 +478,7 @@ describe('the table form', () => {
 
   it('gives every cost part and flag its own letter', () => {
     expect(Object.keys(COST_CODES).sort()).toEqual([...COST_PARTS].sort());
-    for (const table of [COST_CODES, LABEL_FLAGS, WANT_FLAGS]) {
+    for (const table of [COST_CODES, LABEL_FLAGS, WANT_FLAGS, TOKEN_FLAGS]) {
       const letters = Object.values(table);
       expect(new Set(letters).size).toBe(letters.length);
       for (const l of letters) expect(l).toMatch(/^[A-Za-z]$/);

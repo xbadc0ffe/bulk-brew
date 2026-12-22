@@ -343,7 +343,9 @@ describe('card score rules', () => {
   it("reads mana a trigger adds as a burst, and a back face's repeat once", () => {
     const c = card('Kessig Naturalist // Lord of the Ulvenwald');
     const attack = SCORE.triggers.find((r) => new RegExp(r.pattern, 'i').test('~ attacks'))!;
-    expect(part(c, 'ramp (mana)')).toBeCloseTo(SCORE.labels['ritual']!.value * attack.factor, 2);
+    // The reading itself calls it a ritual now: the same worth, once for the two faces.
+    expect(part(c, 'ritual')).toBeCloseTo(SCORE.labels['ritual']!.value * attack.factor, 2);
+    expect(part(c, 'ramp (mana)')).toBe(0);
   });
 
   it('needs a creature to carry what an Equipment gives', () => {

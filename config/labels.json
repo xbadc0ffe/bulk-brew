@@ -672,9 +672,56 @@
             "notSelect": ["self"],
             "notLimits": ["^same-name$", "^shares-"]
           },
+          "test": ["stunned"],
+          "set": {
+            "kind": "freeze"
+          },
+          "note": "\"Tap target creature and put three stun counters on it\" (Freeze in Place): it stays tapped for turns."
+        },
+        {
+          "verbs": ["tap"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
+          },
           "set": {
             "kind": "tap"
           }
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["stun"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"],
+            "notLimits": ["^same-name$", "^shares-"]
+          },
+          "test": ["notAfterTap"],
+          "set": {
+            "kind": "freeze"
+          },
+          "note": "Stun counters on a permanent it did not tap first (Aerith Rescue Mission, Cryogen Relic): each one is an untap step it misses."
         },
         {
           "verbs": ["freeze"],
@@ -1278,6 +1325,24 @@
       }
     },
     {
+      "label": "fetch",
+      "definition": "A land's own ability that puts a land card from your library onto the battlefield (Evolving Wilds, Polluted Delta): it finds a color, and is no ramp unless it finds more than one land.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["land-to-battlefield"],
+          "object": {
+            "kinds": ["card-in-library"]
+          },
+          "test": ["landSource", "notTheirTurn"],
+          "side": ["yours", "both"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["fetchland"]
+      }
+    },
+    {
       "label": "ritual",
       "definition": "Mana once: a spell or a one-shot ability (one that sacrifices or exiles the card) that adds mana, from a card that is not a land, or a trigger that adds mana at a moment you do not choose for your main phase (an attack, an upkeep, combat damage), or untaps lands once or at such a moment. A token that sacrifices itself for mana is a mana token instead.",
       "aim": "help",
@@ -1657,6 +1722,16 @@
         {
           "verbs": ["put-counters"],
           "counter": ["+1/+1"],
+          "side": ["yours", "both"],
+          "test": ["costRemovesSame"],
+          "set": {
+            "kind": "move"
+          },
+          "note": "\"Remove a +1/+1 counter from this creature: Put a +1/+1 counter on target creature\" (Spike Rogue): the counter moves, no more are made."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["+1/+1"],
           "side": ["yours", "both"]
         },
         {
@@ -1761,6 +1836,47 @@
       ],
       "tags": {
         "anyTags": ["gains-m1-m1-counters"]
+      }
+    },
+    {
+      "label": "energy",
+      "definition": "You get energy ({E}), a resource that stays until an ability of yours pays it. Paying energy is a cost part, not this label.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["put-counters"],
+          "counter": ["energy"],
+          "side": ["yours", "both"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["energy-generator"]
+      }
+    },
+    {
+      "label": "lure",
+      "definition": "Makes your creature draw blocks: all creatures able to block it do so (kind lure), or it must be blocked if able (kind must-be-blocked). Forcing an opponent's creature to block is not this.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["restrict"],
+          "detail": ["lure"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "lure"
+          }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["must-be-blocked"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "must-be-blocked"
+          }
+        }
+      ],
+      "tags": {
+        "anyTags": ["lure", "force-blocker"]
       }
     },
     {

@@ -181,6 +181,18 @@ export interface PackLabel {
   g?: [number, number];
   /** The token it makes. */
   t?: PackToken;
+  /**
+   * The events the ability's trigger watches for, as its wants name them ("enters", "attack";
+   * "step" for the beginning of a step or end of combat, "other" for one no want reads); absent
+   * when the ability has no trigger. Flags `n` and `x` say more (LABEL_FLAGS in reading.ts).
+   */
+  r?: string[];
+  /** How many times a repeatable ability works where the card fixes it (two Saga chapters). */
+  h?: number;
+  /** Energy its cost pays ("Pay eight {E}" is 8), a number or X; absent for none. */
+  q?: number | 'X';
+  /** Counters its cost removes ("Remove three quest counters" is 3; all of them is X); absent for none. */
+  b?: number | 'X';
 }
 
 /** A token a label's ability makes, as the label table carries it. */
@@ -194,8 +206,10 @@ export interface PackToken {
   h?: string;
   /** How many: a number or X. */
   n?: number | 'X';
-  /** "v" when how many varies with a count, a stat, or the text. */
+  /** Flags (TOKEN_FLAGS in reading.ts): "v" when how many varies, "t" when the same ability takes it away again. */
   f?: string;
+  /** The most the ability keeps at once: it makes one only while you control fewer of its kind. */
+  m?: number;
   /** Color letters as printed, "C" for colorless ("W", "BR"); absent when the text gives none. */
   c?: string;
   /** Keywords as printed, lower case ("lifelink", "changeling"). */

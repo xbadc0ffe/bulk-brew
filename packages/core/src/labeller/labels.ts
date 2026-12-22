@@ -245,10 +245,23 @@ export interface LabelCost {
   mana?: number;
   /** The life it pays ("Pay 50 life"), a number or X; absent for none or a life total it names in words. */
   life?: number | 'X';
+  /** The energy it pays ("Pay eight {E}" is 8), a cost built up over turns; absent for none. */
+  energy?: number | 'X';
+  /** The counters it removes ("Remove three quest counters" is 3; all of them or X is X); absent for none. */
+  counters?: number | 'X';
 }
 
 /** A token a label's ability makes, as the record reads it. */
-export type LabelToken = Omit<TokenSpec, 'text' | 'copyOf'> & { copy?: true };
+export type LabelToken = Omit<TokenSpec, 'text' | 'copyOf'> & {
+  copy?: true;
+  /** The same ability takes it away again (sacrificed or exiled at end of combat or turn). */
+  temporary?: true;
+  /**
+   * The most the ability keeps at once: it makes one only while you control fewer of its kind
+   * ("if you control no Snakes" is 1, "fewer than two Devil tokens" 2).
+   */
+  most?: number;
+};
 
 export interface CardLabel {
   label: string;
@@ -264,6 +277,11 @@ export interface CardLabel {
   records: number[][];
   /** On a permanent and usable more than once; false for a spell, an enters or dies trigger, a self-sacrifice. */
   repeatable: boolean;
+  /**
+   * How many times a repeatable ability works, where the card fixes it: a Saga chapter line by
+   * the chapters it names, a cost by the counters the card enters with. Absent when open.
+   */
+  uses?: number;
   /** Instant or sorcery speed, where the card says; left out otherwise. */
   speed?: LabelSpeed;
   cost?: LabelCost;
@@ -686,6 +704,19 @@ const COUNT_WORDS: Record<string, number> = {
   four: 4,
   five: 5,
 };
+/** Number words a cost may spell out ("Pay eight {E}", "Remove ten charge counters"). */
+const COST_COUNT_WORDS: Record<string, number> = {
+  ...COUNT_WORDS,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  twenty: 20,
+  fifty: 50,
+};
 const SELF_WORDS =
   /^(?:~|(?:this (?:card|creature|artifact|enchantment|land|permanent|token|aura|equipment|vehicle|planeswalker|spell)|it)\b)/;
 
@@ -699,9 +730,17 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
   const sacrifices: string[] = [];
   let discards = 0;
   let life: number | 'X' | undefined;
+  let energy: number | 'X' | undefined;
+  let counters: number | 'X' | undefined;
   const add = (x: string) => {
     if (!parts.includes(x)) parts.push(x);
   };
+  const sum = (a: number | 'X' | undefined, b: number | 'X'): number | 'X' =>
+    typeof a === 'number' && typeof b === 'number' ? a + b : a === undefined ? b : 'X';
+  const countOf = (w: string): number | 'X' | undefined =>
+    /^(?:x|all|any number of)$/i.test(w)
+      ? 'X'
+      : (COST_COUNT_WORDS[w.toLowerCase()] ?? (/^\d+$/.test(w) ? Number(w) : undefined));
   // A part may offer alternatives ("pay 5 life or sacrifice a creature") or join two acts
   // ("Remove three quest counters from this enchantment and sacrifice it"): each is read.
   const pieces = p.normalized
@@ -717,9 +756,16 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
       for (const s of t.match(/\{[^}]+\}/g) ?? []) {
         const b = s.slice(1, -1).toUpperCase();
         add(b === 'T' ? 'tap' : b === 'Q' ? 'untap' : b === 'E' ? 'energy' : 'mana');
+        if (b === 'E') energy = sum(energy, 1);
         // {C} is paid only with colorless mana, which basic lands do not make.
         if (b === 'C') add('colorless');
       }
+    } else if (/^pay (?:(\w+) )?(?:\{E\})+$/i.test(t)) {
+      // "Pay {E}{E}", "Pay eight {E}": energy, gathered over turns.
+      add('energy');
+      const word = /^pay (\w+) \{E\}$/i.exec(t)?.[1];
+      const n = word ? countOf(word) : (t.match(/\{E\}/gi) ?? []).length;
+      if (n !== undefined) energy = sum(energy, n);
     } else if (/^[+−-]?\s?(?:\d+|x)$/i.test(t)) add('loyalty');
     else if (/^sacrifice /i.test(t)) {
       const what = lower.slice('sacrifice '.length);
@@ -750,8 +796,13 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
     } else if (/^pay \{/i.test(t)) add('mana');
     else if (/^exile /i.test(t))
       add(SELF_WORDS.test(lower.slice('exile '.length)) ? 'exile-self' : 'exile');
-    else if (/^(?:remove|put) .*counters?\b/i.test(t)) add('counters');
-    else if (
+    else if (/^(?:remove|put) .*counters?\b/i.test(t)) {
+      add('counters');
+      // "Remove three quest counters from ~", "Remove all aim counters": what the card built up.
+      const word = /^remove (a|an|one|\w+|any number of)\b/i.exec(t)?.[1];
+      const n = word ? (/^an?$/i.test(word) ? 1 : countOf(word)) : undefined;
+      if (n !== undefined) counters = sum(counters, n);
+    } else if (
       /^tap (?:an?|one|two|three|four|five|x|\d+|any number of) (?:other )?untapped\b/i.test(t)
     )
       add('tap-other');
@@ -766,6 +817,8 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
       parts,
       ...(mana ? { mana } : {}),
       ...(life !== undefined ? { life } : {}),
+      ...(energy !== undefined ? { energy } : {}),
+      ...(counters !== undefined ? { counters } : {}),
     },
     sacrifices,
     discards,
@@ -1003,6 +1056,8 @@ interface Ctx {
   ownEnters?: boolean;
   /** How many cards the once-filled pile of cards "exiled with ~" holds, when printed. */
   pile?: number;
+  /** How many times a repeatable ability works where the card fixes it (CardLabel.uses). */
+  uses?: number;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -1209,6 +1264,18 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
         return false;
       return repeatableOf(shape, cost, word, trigger, own);
     };
+    // A Saga chapter line runs once per chapter it names; a cost that removes counters the card
+    // gets only as it enters can be paid as often as they last (three wish counters, three uses).
+    const usesHere = (): number | undefined => {
+      if (shape === 'chapter') {
+        const n = (chaptersOf(a) ?? chaptersOf(head) ?? []).length;
+        return n > 1 ? n : undefined;
+      }
+      if (shape !== 'activated') return undefined;
+      const n = counterUses(cost?.cost.text ?? '', cardRecs);
+      return n !== undefined && n > 1 ? n : undefined;
+    };
+    const uses = usesHere();
     let speed: LabelSpeed | undefined;
     if (shape === 'spell' || shape === 'additionalCost') speed = spellSpeed(typeLine);
     else if (shape === 'activated')
@@ -1243,6 +1310,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(condition ? { condition: `if ${condition.text}` } : {}),
       ...(gated ? { choice: `at level ${level}` } : {}),
       repeatable: repeatableHere(),
+      ...(uses !== undefined ? { uses } : {}),
       ...(speed ? { speed } : {}),
       partial: sentencesOf(a).some(isUnread),
       granted: false,
@@ -1289,6 +1357,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       if (!dieRow(sentencesOf(abs[j]!))) {
         const roll = out[j]!;
         c.repeatable = roll.repeatable;
+        if (roll.uses !== undefined) c.uses = roll.uses;
         if (roll.inGraveyard) c.inGraveyard = true;
         if (!c.cost && roll.cost) c.cost = roll.cost;
         if (!c.speed && roll.speed) c.speed = roll.speed;
@@ -1470,9 +1539,18 @@ const USEFUL_MANA_TRIGGER = new RegExp(
   ].join('|'),
 );
 
-/** Mana with no trigger, a trigger at a useful time, or kept as steps end (Karn, Legacy Reforged). */
+/** A trigger on an attack, a block, or combat damage: it comes only when a creature fights. */
+const COMBAT_MANA_TRIGGER = /\battacks?\b|\bblocks?\b|\bbecomes blocked\b|\bcombat damage\b/;
+
+/**
+ * Mana with no trigger, a trigger at a useful time, or kept as steps end (Karn, Legacy Reforged).
+ * Mana an attack or combat damage brings is a burst each time the creature fights, even when it
+ * lasts the turn (Kessig Naturalist), and a Saga's chapters add it on a few turns only.
+ */
 function usefulMana(i: Info, ctx: Ctx): boolean {
+  if (ctx.shape === 'chapter') return false;
   const trigger = ctx.trigger?.normalized;
+  if (trigger && COMBAT_MANA_TRIGGER.test(trigger)) return false;
   return !trigger || USEFUL_MANA_TRIGGER.test(trigger) || hasRider(i.rec, 'mana-persists');
 }
 
@@ -1833,7 +1911,8 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         info.asLimits = [...(info.asLimits ?? []), narrow[0]];
       }
       // "Destroy target permanent if it's red", "If that creature is black or red, destroy it":
-      // only an object of those colors.
+      // only an object of those colors. So for a help to a permanent: "put a +1/+1 counter on
+      // equipped creature if it's white" grows only a white creature (Ring of Thune).
       const colorText = conditionTexts(rec)
         .map((c) => COLOR_CONDITION.exec(c))
         .find(Boolean);
@@ -1845,8 +1924,10 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         colors &&
         o &&
         info.object &&
-        rules?.harmVerbs.has(verbOf(rec)) &&
-        ['referenced', 'target'].includes(objectSelect(o))
+        ((rules?.harmVerbs.has(verbOf(rec)) &&
+          ['referenced', 'target'].includes(objectSelect(o))) ||
+          (['referenced', 'target', 'attached'].includes(objectSelect(o)) &&
+            !/^(?:card|spell|ability)/.test(objectKind(info.object))))
       ) {
         info.object = withView(info.object, { limits: [`color:${colors.join('|')}`] });
         info.asLimits = [...(info.asLimits ?? []), colorText![0]];
@@ -2568,6 +2649,8 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   lowersToughness: (i) => lowersToughness(statsOf(i.rec)),
   /** Not the land card's own printed ability: every land makes mana. */
   nonlandSource: (_i, ctx) => !ctx.landSource,
+  /** The land card's own printed ability (a fetch land's search). */
+  landSource: (_i, ctx) => !!ctx.landSource,
   /** Not a token sacrificing itself for mana (a Treasure, a Spawn): that is a mana token, and the card is not spent. */
   notTokenMana: (_i, ctx) =>
     !(ctx.madeToken && (ctx.cost?.cost.parts ?? []).includes('sacrifice-self')),
@@ -2671,6 +2754,33 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   givenToOpponent: (_i, ctx) => !!ctx.flip,
   /** A trigger at a step ("At the beginning of your upkeep"): it comes by itself, every turn. */
   atStep: (_i, ctx) => /^the beginning of\b/.test(ctx.trigger?.normalized ?? ''),
+  /**
+   * The same ability puts stun counters on what it taps ("Tap target creature an opponent
+   * controls and put three stun counters on it"): it stays tapped for turns, a freeze.
+   */
+  stunned: (i, _c, env) =>
+    env.list
+      .slice(env.at + 1)
+      .some(
+        (x) => verbOf(x.rec) === 'put-counters' && x.rec.counter === 'stun' && pointsAt(x.rec, i),
+      ),
+  notStunned: (i, c, env) => !RECORD_TESTS.stunned!(i, c, env),
+  /** Stun counters on what the same ability tapped first: that tap's label says the freeze. */
+  notAfterTap: (i, _c, env) =>
+    !env.list.slice(0, env.at).some((x) => verbOf(x.rec) === 'tap' && pointsAt(i.rec, x)),
+  /**
+   * The cost removes the kind of counter the ability puts ("Remove a +1/+1 counter from this
+   * creature: Put a +1/+1 counter on target creature", Spike Rogue): the counter moves.
+   */
+  costRemovesSame: (i, ctx) => {
+    const kind = i.rec.counter;
+    if (!kind) return false;
+    const m = /\bremove (?:a|an|one|two|three|\w+) (\S+) counters? from\b/i.exec(
+      ctx.cost?.cost.text ?? '',
+    );
+    return !!m && m[1]!.toLowerCase() === kind.toLowerCase();
+  },
+  notCostRemovesSame: (i, c, env) => !RECORD_TESTS.costRemovesSame!(i, c, env),
   notGivenToOpponent: (_i, ctx) => !ctx.flip,
   /**
    * Not a sacrifice the player may decline ("Each player may sacrifice a creature", "target
@@ -3986,7 +4096,75 @@ function amassToken(rec: EffectRecord): LabelToken | undefined {
   };
 }
 
-function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLabel {
+/** Verbs that take a token away again: what the same ability does to its tokens later. */
+const UNMAKE_VERBS = new Set([
+  'sacrifice',
+  'force-sacrifice',
+  'exile',
+  'destroy',
+  'bounce',
+  'tuck',
+]);
+
+/**
+ * The same ability takes the tokens it made away again ("Sacrifice that token at end of combat",
+ * "Exile them at the beginning of the next end step"): they last a turn at most.
+ */
+function temporaryTokens(maker: Info, list: Info[]): boolean {
+  const at = list.indexOf(maker);
+  if (at < 0) return false;
+  return list.slice(at + 1).some((x) => {
+    const o = x.object;
+    if (!o || !UNMAKE_VERBS.has(verbOf(x.rec)) || conditionTexts(x.rec).length) return false;
+    if (objectLimits(o).includes('made-here')) return true;
+    // "That token gains haste. Exile it": a reference to the token through the records between.
+    const points = (r: EffectRecord, to: Info): boolean => {
+      const ref = objectRef(objectOf(r) ?? o)?.at;
+      if (!ref || ref.ability !== undefined) return false;
+      const n = to.path.length;
+      return to.path[n - 2] === ref.sentence && to.path[n - 1] === ref.effect;
+    };
+    if (points(x.rec, maker)) return true;
+    const via = list.find((y) => y !== x && points(x.rec, y));
+    return !!via && points(via.rec, maker);
+  });
+}
+
+/** "If you control no Snakes", "if you don't control a Glimmer creature", "fewer than two Devil tokens". */
+const NONE_OF =
+  /^if you (?:control no|don't control an?|do not control an?|control fewer than (\w+)) (.+)$/i;
+
+/**
+ * The most tokens a maker keeps at once: it makes them only while you control fewer of their kind
+ * than a number (Ophiomancer's "if you control no Snakes" is 1). The kind must be the token's: a
+ * subtype, a keyword, or creatures for a creature token.
+ */
+function mostKept(t: TokenSpec, conditions: string[]): number | undefined {
+  for (const c of conditions) {
+    const m = NONE_OF.exec(c.trim());
+    if (!m) continue;
+    const words = m[2]!
+      .toLowerCase()
+      .replace(/\btokens?\b/g, '')
+      .split(/[\s,]+/);
+    const kinds = [
+      ...t.subtypes.flatMap((s) => [s.toLowerCase(), `${s.toLowerCase()}s`]),
+      ...(t.keywords ?? []).map((k) => k.toLowerCase()),
+      ...(t.types.includes('creature') ? ['creature', 'creatures'] : []),
+    ];
+    if (!words.some((w) => kinds.includes(w))) continue;
+    const n = m[1] ? (COUNT_WORDS[m[1].toLowerCase()] ?? Number(m[1])) : 1;
+    if (Number.isInteger(n) && n > 0) return n;
+  }
+  return undefined;
+}
+
+function finish(
+  d: Draft,
+  pathOf: Map<Info, number[]>,
+  card: LabelCard,
+  listOf?: Map<Info, Info[]>,
+): CardLabel {
   const recs = d.infos.map((i) => i.rec);
   const first = recs[0];
   const token = d.def.label === 'token-maker' && first ? tokenOf(first) : undefined;
@@ -3999,9 +4177,13 @@ function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLab
   let lt: LabelToken | undefined;
   if (token) {
     const { text: _t, copyOf, ...rest } = token;
+    const list = d.infos[0] ? listOf?.get(d.infos[0]) : undefined;
+    const most = mostKept(token, d.conditions);
     lt = {
       ...rest,
       ...(copyOf ? { ...copyTypes(token, card, ctx), copy: true as const } : {}),
+      ...(list && temporaryTokens(d.infos[0]!, list) ? { temporary: true as const } : {}),
+      ...(most !== undefined ? { most } : {}),
     };
   } else if (first && verbOf(first) === 'amass') lt = amassToken(first);
   return {
@@ -4010,6 +4192,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLab
     ...(ctx.face ? { face: ctx.face } : {}),
     records: d.infos.map((i) => pathOf.get(i) ?? i.path),
     repeatable: labelRepeats(ctx, recs),
+    ...(ctx.uses !== undefined && labelRepeats(ctx, recs) ? { uses: ctx.uses } : {}),
     ...(ctx.speed ? { speed: ctx.speed } : {}),
     ...(ctx.cost ? { cost: ctx.cost.cost } : {}),
     ...(ctx.trigger ? { trigger: ctx.trigger.text } : {}),
@@ -4168,6 +4351,8 @@ function merge(labels: CardLabel[]): CardLabel[] {
       m.amount = { ...m.amount!, value: a + b };
     m.records.push(...l.records);
     if (l.object) m.object = [...new Set([...(m.object ?? []), ...l.object])];
+    // "Gains trample if it's red, and gains vigilance if it's white": both keywords are given.
+    if (l.keywords) m.keywords = [...new Set([...(m.keywords ?? []), ...l.keywords])];
     m.limits = joinLimits(m.limits, l.limits);
     if (SCOPE_RANK[l.scope] > SCOPE_RANK[m.scope]) m.scope = l.scope;
     if (l.choice && l.choice !== m.choice)
@@ -4358,7 +4543,7 @@ export function cardLabels(
       ),
     );
   const order = new Map(rules.labels.map((l) => [l.label, l.index]));
-  const labels = merge(withoutGain(drafts, listOf).map((d) => finish(d, pathOf, card)));
+  const labels = merge(withoutGain(drafts, listOf).map((d) => finish(d, pathOf, card, listOf)));
   return labels.sort(
     (a, b) =>
       a.ability - b.ability ||
