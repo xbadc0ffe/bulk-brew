@@ -8,20 +8,20 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55389 | 88.99% | 34239 | 28767      | 84.02% |
-| Without Un-sets                        | 58948     | 53594 | 90.92% | 32913 | 28365      | 86.18% |
-| Commons and uncommons, without Un-sets | 31673     | 30200 | 95.35% | 20744 | 19418      | 93.61% |
+| Whole pack                             | 62239     | 55453 | 89.10% | 34239 | 28813      | 84.15% |
+| Without Un-sets                        | 58948     | 53656 | 91.02% | 32913 | 28411      | 86.32% |
+| Commons and uncommons, without Un-sets | 31673     | 30215 | 95.40% | 20744 | 19430      | 93.67% |
 
 ## By ability shape
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 90.37%     | 91.85%          | 95.88%                |
-| activated      | 14604     | 92.66%     | 93.88%          | 96.82%                |
-| spell          | 12768     | 88.77%     | 90.26%          | 94.84%                |
-| static         | 10706     | 81.21%     | 85.20%          | 92.89%                |
+| triggered      | 20854     | 90.47%     | 91.96%          | 95.96%                |
+| activated      | 14604     | 92.70%     | 93.92%          | 96.82%                |
+| spell          | 12768     | 88.90%     | 90.39%          | 94.88%                |
+| static         | 10706     | 81.38%     | 85.39%          | 92.95%                |
 | mode           | 2405      | 90.48%     | 93.15%          | 95.89%                |
-| chapter        | 847       | 89.14%     | 89.68%          | 95.32%                |
+| chapter        | 847       | 89.26%     | 89.81%          | 95.32%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
 | additionalCost | 0         | -          | -               | -                     |
 | keyword        | 0         | -          | -               | -                     |
@@ -33,17 +33,17 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
 | pump                  | 4699       | 3327                  |
-| put-counters          | 4139       | 2112                  |
-| create-token          | 3839       | 1650                  |
-| draw                  | 3731       | 1982                  |
-| grant-keyword         | 3527       | 2191                  |
+| put-counters          | 4140       | 2112                  |
+| create-token          | 3841       | 1652                  |
+| draw                  | 3734       | 1983                  |
+| grant-keyword         | 3543       | 2195                  |
 | damage                | 3317       | 2032                  |
 | add-mana              | 2651       | 1479                  |
 | exile                 | 2390       | 899                   |
 | restrict              | 2218       | 1411                  |
-| gain-life             | 1821       | 1222                  |
+| gain-life             | 1822       | 1223                  |
 | destroy               | 1804       | 1142                  |
-| return-from-graveyard | 1452       | 761                   |
+| return-from-graveyard | 1454       | 761                   |
 | reveal                | 1184       | 602                   |
 | discard               | 1173       | 727                   |
 | lose-life             | 1130       | 600                   |
@@ -57,14 +57,14 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | put-onto-battlefield  | 793        | 206                   |
 | tap                   | 781        | 573                   |
 | protect               | 774        | 381                   |
-| untap                 | 720        | 405                   |
+| untap                 | 721        | 406                   |
 | shrink                | 695        | 541                   |
-| become-type           | 669        | 343                   |
+| become-type           | 685        | 345                   |
 | look                  | 622        | 316                   |
 | cost-change           | 617        | 330                   |
 | grant-ability         | 595        | 350                   |
 | pay                   | 573        | 264                   |
-| mill                  | 566        | 311                   |
+| mill                  | 567        | 311                   |
 | counter               | 524        | 368                   |
 | play-from-zone        | 492        | 124                   |
 | prevent-damage        | 486        | 320                   |
@@ -81,8 +81,8 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | cast-free             | 304        | 43                    |
 | regenerate            | 271        | 215                   |
 | surveil               | 250        | 170                   |
+| put-into-graveyard    | 227        | 109                   |
 | attach                | 226        | 139                   |
-| put-into-graveyard    | 226        | 109                   |
 | random                | 185        | 69                    |
 | remove-counters       | 185        | 82                    |
 | fight                 | 146        | 77                    |
@@ -109,6 +109,7 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | extra-combat          | 39         | 0                     |
 | extra-land-drop       | 39         | 12                    |
 | explore               | 37         | 23                    |
+| repeat                | 34         | 5                     |
 | learn                 | 21         | 16                    |
 | set-life              | 21         | 1                     |
 | tax                   | 15         | 8                     |
@@ -123,7 +124,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | Shape                                                                                                                                                                                    | Cards | Commons and uncommons | Examples                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------- | -------------------------------------------------------------------------------------- |
 | Ready to run                                                                                                                                                                             | 8     | 0                     | The Bear Force Pilot Runner; The Bus Runner; The Caffeinated Runner                    |
-| The same is true for creature spells you control and creature cards you own that aren't on the battlefield.                                                                              | 7     | 1                     | Arcane Adaptation; Biotransference; Conspiracy                                         |
 | Poison Tolerance +N                                                                                                                                                                      | 6     | 0                     | Burn the Phyresis; Drake with Set's Mechanic; Long-Term Phyresis Study                 |
 | it assembles a TYPE.                                                                                                                                                                     | 6     | 0                     | Garbage Elemental; Joyride Rigger; Overt Operative                                     |
 | The Horde casts that card.                                                                                                                                                               | 5     | 5                     | Altar of Mogis; Massacre Totem; Plundered Statue                                       |
@@ -137,7 +137,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | ~ becomes a TYPE TYPE with base power and toughness N/N.                                                                                                                                 | 5     | 0                     | Ascendant Spirit; Evolved Sleeper; Figure of Destiny                                   |
 | ~ costs {M} less to cast this way, where X is the greatest mana value of a commander you own on the battlefield or in the command zone.                                                  | 5     | 0                     | Visions of Dominance; Visions of Dread; Visions of Duplicity                           |
 | ~ gets +N/+N or +N/+N until end of turn.                                                                                                                                                 | 5     | 0                     | Brightling; Endling; Greater Morphling                                                 |
-| Each opponent attacking that player does the same.                                                                                                                                       | 4     | 4                     | Curse of Disturbance; Curse of Opulence; Curse of Verbosity                            |
 | Reveal ~ as you draft it and note how many cards you've drafted this draft round, including ~.                                                                                           | 4     | 4                     | Custodi Peacekeeper; Garbage Fire; Lurking Automaton                                   |
 | You choose a nonland card from that player's graveyard or hand and exile it.                                                                                                             | 4     | 3                     | Covetous Urge; Memory Leak; Never Happened                                             |
 | Lands you control enter untapped.                                                                                                                                                        | 4     | 2                     | Horizon Explorer; Spelunking; The Wandering Minstrel                                   |
@@ -162,7 +161,9 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | When ~ leaves the battlefield, that creature's controller sacrifices it.                                                                                                                 | 3     | 3                     | Animate Dead; Dance of the Dead; Necromancy                                            |
 | While an opponent is choosing targets as part of casting a spell they control or activating an ability they control, that player must choose at least N TYPE on the battlefield if able. | 3     | 3                     | Coalition Flag; Coalition Honor Guard; Standard Bearer                                 |
 | Any player may have ~ deal N damage to them.                                                                                                                                             | 3     | 2                     | Book Burning; Breaking Point; Browbeat                                                 |
+| Exile any number of target players' graveyards.                                                                                                                                          | 3     | 2                     | Stonespeaker Crystal; The Death of Gwen Stacy; Thraben Charm                           |
+| If you do, return ~ from your graveyard to the battlefield tapped and attacking.                                                                                                         | 3     | 2                     | Interceptor, Shadow's Hound; Persistent Marshstalker; Warcry Phoenix                   |
 
 ## Speed and determinism
 
-Reading: 206 ms per 1,000 cards (7.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `88589fc57924896a`.
+Reading: 217 ms per 1,000 cards (7.4 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `63c3eaa36d881720`.

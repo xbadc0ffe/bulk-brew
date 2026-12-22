@@ -83,7 +83,9 @@
     "sticker": "Puts a sticker on a permanent (an Unfinity mechanic).",
     "end-turn": "Ends the turn: spells and abilities on the stack are exiled and the game moves to the cleanup step.",
     "set-life": "A player's life total becomes a given number.",
-    "emblem": "A player gets an emblem, a permanent ability in the command zone."
+    "emblem": "A player gets an emblem, a permanent ability in the command zone.",
+    "same": "Does what an earlier record of the ability does, for other keywords, objects, or players (\"The same is true for first strike\"); the reader replaces it with copies of that record, so no record keeps this verb.",
+    "repeat": "Does the ability's earlier effects again: once, a number of times, any number of times, or until a condition."
   },
   "continuous": [
     "pump",
@@ -652,6 +654,12 @@
         "select": "each"
       },
       {
+        "re": "each opponent attacking (?:that|enchanted) player",
+        "who": "each-attacking-opponent",
+        "whose": "opponent",
+        "select": "each"
+      },
+      {
         "re": "each opponent|each of your opponents|your opponents|all opponents|opponents",
         "who": "each-opponent",
         "whose": "opponent",
@@ -794,6 +802,11 @@
       {
         "re": "target player controls|that player controls|they control|its controller controls|each player controls|a player controls",
         "whose": "any"
+      },
+      {
+        "re": "you own that aren't on the battlefield",
+        "whose": "yours",
+        "limit": "not-on-battlefield"
       },
       {
         "re": "you own",
@@ -1254,7 +1267,7 @@
       "ward (?:\\{[^}]+\\})+",
       "ward—.+",
       "(?:plains|island|swamp|mountain|forest|desert|nonbasic land|legendary land|snow land|land)walk",
-      "protection from (?:the color of your choice|each color|everything|all colors|multicolored|monocolored|colorless|creatures|artifacts|enchantments|instants|sorceries|planeswalkers|(?:white|blue|black|red|green)(?: and from (?:white|blue|black|red|green))*|(?:non-?)?[A-Z][\\w'-]+s?|the chosen (?:color|player|type)|mana value \\d+ or (?:less|greater)|creatures of the chosen type|each of your opponents|the colors of (?:your|their) choice)",
+      "protection from (?:the color of your choice|each color|any color|everything|all colors|multicolored|monocolored|colorless|creatures|artifacts|enchantments|instants|sorceries|planeswalkers|(?:white|blue|black|red|green)(?: and from (?:white|blue|black|red|green))*|(?:non-?)?[A-Z][\\w'-]+s?|the chosen (?:color|player|type)|mana value \\d+ or (?:less|greater)|creatures of the chosen type|each of your opponents|the colors of (?:your|their) choice)",
       "enchant (?:creature|permanent|land|artifact|enchantment|planeswalker|player|opponent)",
       "suspend",
       "equip(?: [\\w-]+)? (?:\\{[^}]+\\})+",
@@ -1271,6 +1284,7 @@
       "scavenge(?: (?:\\{[^}]+\\})+)?",
       "bands with other [\\w ]+",
       "landwalk of the chosen type",
+      "protection",
       "all creature types",
       "kicker (?:\\{[^}]+\\})+(?: and/or (?:\\{[^}]+\\})+)?",
       "sticker kicker (?:\\{[^}]+\\})+",
@@ -4942,6 +4956,64 @@
       "re": "(?:may )?votes? an additional time",
       "set": {
         "detail": "additional"
+      }
+    },
+    {
+      "verb": "same",
+      "re": "the same is true for {keywords}",
+      "note": "Refers back: copies of the earlier record with these keywords"
+    },
+    {
+      "verb": "same",
+      "re": "the same is true for {object}"
+    },
+    {
+      "verb": "same",
+      "re": "(?:then )?do the same for {keywords}"
+    },
+    {
+      "verb": "same",
+      "re": "(?:then )?do the same for {object}"
+    },
+    {
+      "verb": "same",
+      "re": "repeat this process for {keywords}"
+    },
+    {
+      "verb": "same",
+      "subject": "player",
+      "re": "does the same"
+    },
+    {
+      "verb": "same",
+      "re": "(?:then )?does the same for {object}",
+      "continuation": true
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process",
+      "note": "The ability's earlier effects again"
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process once",
+      "set": {
+        "amount": 1
+      }
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process {amount} more times?"
+    },
+    {
+      "verb": "repeat",
+      "subject": "player",
+      "re": "repeats? this process (?:any number of times|as many times as (?:you|they) choose)",
+      "set": {
+        "detail": "any-number"
       }
     }
   ],

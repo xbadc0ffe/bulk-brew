@@ -272,7 +272,11 @@ const EXPECTED: Record<string, string[]> = {
   'Altar of Mogis': ['UNREAD', 'UNREAD', 'UNREAD'],
   'Pithing Needle': ['choose who=you', 'UNREAD'],
   'Sleight of Mind': ['UNREAD'],
-  'Arcane Adaptation': ['choose who=you', 'become-type o=creature/each/yours dur=while', 'UNREAD'],
+  'Arcane Adaptation': [
+    'choose who=you',
+    'become-type o=creature/each/yours dur=while',
+    'become-type o=spell/each/yours dur=while + become-type o=card/each/yours dur=while',
+  ],
   'Swan Song': ['counter o=spell/target/any', 'create-token who=controller n=1 tok=1x2/2 Bird'],
   'Raise the Alarm': ['create-token who=you n=2 tok=2x1/1 Soldier'],
   Ultima: ['destroy o=permanent/each/any', 'end-turn who=you'],
@@ -321,6 +325,30 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=spell/referenced/yours',
   ],
   'Torbran, Thane of Red Fell': ['damage src=source/referenced n=2 d=plus'],
+  'Concerted Effort': [
+    'grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
+    'grant-keyword o=creature/each/yours kw=fear,first strike,double strike,landwalk,protection,trample,vigilance dur=end-of-turn',
+  ],
+  'Curse of Opulence': [
+    'create-token who=you n=1 tok=1xGold',
+    'create-token who=each-attacking-opponent n=1 tok=1xGold',
+  ],
+  Conspiracy: [
+    'choose who=you',
+    'become-type o=creature/each/yours dur=while',
+    'become-type o=spell/each/yours dur=while + become-type o=card/each/yours dur=while',
+  ],
+  'Primal Surge': [
+    'exile o=card-in-library/each/yours',
+    'put-onto-battlefield o=card-in-exile/referenced/yours who=you to=battlefield opt',
+    'repeat who=you',
+  ],
+  'Another Round': [
+    'exile o=creature/chosen/yours/up-to + put-onto-battlefield o=card-in-exile/referenced/yours to=battlefield',
+    'repeat who=you n=X',
+  ],
+  // The sentence it refers back to is unread, so it is too.
+  'Ward of Bones': ['UNREAD', 'UNREAD', 'UNREAD'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -691,6 +719,22 @@ describe('replacements', () => {
     expect(side(cond?.event?.by)).toBe('spell/chosen/any[instant,sorcery]');
     expect(side(cond?.event?.object)).toBe('player/you/yours');
     expect(aegis!.kept).toBeUndefined();
+  });
+
+  it('marks a copy with the record it repeats', () => {
+    const copies = read('Conspiracy').abilities[1]!.sentences[1]!.effects;
+    expect(copies.map((r) => r.copyOf)).toEqual([
+      { sentence: 0, effect: 0 },
+      { sentence: 0, effect: 0 },
+    ]);
+    expect(copies.map((r) => r.text)).toEqual([
+      "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
+      "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
+    ]);
+    // The copy keeps the condition of the record it repeats, as written.
+    const [, effort] = records('Concerted Effort');
+    expect(effort!.conditions?.map((c) => c.text)).toEqual(['a creature you control has flying']);
+    expect(effort!.copyOf).toEqual({ sentence: 0, effect: 0 });
   });
 
   it('marks a replacement without a condition', () => {

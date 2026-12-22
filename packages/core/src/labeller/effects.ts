@@ -130,6 +130,12 @@ export interface EffectRecord extends Span {
   kept?: string[];
   /** A replacement effect: it happens instead of the event its condition watches for. */
   replacement?: true;
+  /**
+   * A copy of an earlier record of the ability that this one's sentence refers back to ("The
+   * same is true for first strike"): where that record is. The copy has the keywords, object,
+   * or player its own sentence names, and that record's conditions as they are written.
+   */
+  copyOf?: { sentence: number; effect: number };
   granted?: GrantedAbility[];
   conditions?: EffectCondition[];
   riders?: EffectRider[];
@@ -1225,9 +1231,12 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   const names = selfNames(card);
   const selfNoun = selfNounPattern(g.structure);
   const abilities = st.abilities.map((a, ai): AbilityEffects => {
-    const sentences = a.sentences
-      .flatMap((p) => splitAfterQuote(p, names, selfNoun))
-      .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si));
+    const sentences = copySame(
+      a.sentences
+        .flatMap((p) => splitAfterQuote(p, names, selfNoun))
+        .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si)),
+      g,
+    );
     // "Spend this mana only ...": the note joins the ability's last record before it.
     let last: EffectRecord | undefined;
     for (const s of sentences) {
@@ -1283,6 +1292,83 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   out = { text: st.text, abilities };
   byGrammar.set(g, out);
   return out;
+}
+
+/**
+ * "The same is true for first strike", "then do the same for Aura cards", "Each opponent
+ * attacking that player does the same": a `same` record becomes copies of what it refers back
+ * to (the records before it in its sentence, else the nearest earlier sentence's), with the
+ * keywords, object, or player it names. A sentence with one that cannot be copied is unread.
+ */
+function copySame(sentences: SentenceEffects[], g: Grammar): SentenceEffects[] {
+  const out: SentenceEffects[] = [];
+  for (const [si, s] of sentences.entries()) {
+    if (!s.effects.some((r) => r.verb === 'same')) {
+      out.push(s);
+      continue;
+    }
+    const effects: EffectRecord[] = [];
+    // Records of this sentence a `same` may refer back to, by their place in `effects`.
+    const plain: [EffectRecord, number][] = [];
+    let ok = true;
+    for (const r of s.effects) {
+      if (r.verb !== 'same') {
+        plain.push([r, effects.length]);
+        effects.push(r);
+        continue;
+      }
+      // What it refers back to: earlier in its sentence, else the nearest earlier sentence.
+      let at = si;
+      let from = plain.slice();
+      while (!from.length && at > 0 && out[at - 1]!.unread === undefined) {
+        at--;
+        from = out[at]!.effects.map((x, ei): [EffectRecord, number] => [x, ei]);
+      }
+      const copies = from.flatMap(([x, ei]) => {
+        const c = sameAs(r, x);
+        return c ? [{ ...c, copyOf: { sentence: at, effect: ei } }] : [];
+      });
+      // One object stands for one: "the same is true for spells" after two records is unclear.
+      if (!copies.length || (r.object && copies.length > 1)) ok = false;
+      effects.push(...copies);
+    }
+    out.push(ok ? { ...s, effects } : { ...s, effects: [], unread: unreadShape(s.normalized, g) });
+  }
+  return out;
+}
+
+/** A copy of `x` with what the `same` record `r` names, or undefined when `x` has no such part. */
+function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
+  const own = { text: r.text, start: r.start, end: r.end };
+  const merged = {
+    ...(r.optional || x.optional ? { optional: true as const } : {}),
+    ...(r.conditions || x.conditions
+      ? { conditions: [...(r.conditions ?? []), ...(x.conditions ?? [])] }
+      : {}),
+    ...(r.riders || x.riders ? { riders: [...(r.riders ?? []), ...(x.riders ?? [])] } : {}),
+  };
+  if (r.keywords) return x.keywords ? { ...x, ...own, ...merged, keywords: r.keywords } : undefined;
+  if (r.object) {
+    const o = x.object;
+    if (!o || o.kind === 'player' || r.object.select === 'referenced') return undefined;
+    const cardish = (k: string) => k === 'card' || k.startsWith('card-in-');
+    // "Return all non-Aura enchantment cards from your graveyard ..., then do the same for Aura
+    // cards": the cards keep the zone and side. Cards from a set ("revealed this way") would need
+    // the set too, so those are not copied.
+    if (cardish(o.kind) && !cardish(r.object.kind)) return undefined;
+    if (cardish(o.kind) && o.limits.some((l) => l === 'this-way' || l === 'among'))
+      return undefined;
+    const object =
+      cardish(o.kind) && r.object.kind === 'card'
+        ? { ...r.object, kind: o.kind, whose: r.object.whose === 'any' ? o.whose : r.object.whose }
+        : r.object;
+    return { ...x, ...own, ...merged, object };
+  }
+  if (r.who) {
+    const { whoRef: _w, ...rest } = x;
+    return { ...rest, ...own, ...merged, who: r.who, ...(r.whoRef ? { whoRef: r.whoRef } : {}) };
+  }
+  return undefined;
 }
 
 function refineAll(sentences: SentenceEffects[], g: Grammar): void {
