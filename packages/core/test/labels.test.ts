@@ -990,10 +990,10 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
 
   it('untapping a land you control each turn is ramp', () => {
     // "{T}: Untap target Forest."
-    expectLabel('Arbor Elf', { label: 'ramp', kind: 'mana', repeatable: true, side: 'yours' });
-    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Arbor Elf', { label: 'ramp', kind: 'untap', repeatable: true, side: 'yours' });
+    expectLabel('Voyaging Satyr', { label: 'ramp', kind: 'untap', repeatable: true });
     // "Draw three cards, then discard three cards. Untap up to three lands." Once: a ritual.
-    expectLabel('Frantic Search', { label: 'ritual', side: 'yours' });
+    expectLabel('Frantic Search', { label: 'ritual', kind: 'untap', side: 'yours' });
     expectNo('Frantic Search', 'ramp');
   });
 
@@ -1175,7 +1175,7 @@ describe('rules from the second role check', () => {
 
   it("reads untapping a permanent each turn as ramp, but not on an opponent's turn", () => {
     // "{T}: Untap another target permanent." A land among them: its mana again.
-    expectLabel('Vizier of Tumbling Sands', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Vizier of Tumbling Sands', { label: 'ramp', kind: 'untap', repeatable: true });
     // "Untap target basic land. Activate only during an opponent's upkeep."
     expectNo('Trade Caravan', 'ramp');
   });
@@ -1639,5 +1639,141 @@ describe('clauses joined by "or"', () => {
     // "unless that permanent's controller or that player pays {2}" is one condition: the
     // sentence stays unread rather than split into a sure 4 damage and a payment.
     expect(labelsOf('Rhystic Lightning').some((l) => l.amount?.value === 4)).toBe(false);
+  });
+});
+
+describe('lockdown, damage shields, and untaps from the label fixes', () => {
+  it('reads an Aura that prevents the damage of its creature as lockdown, whatever else it gives', () => {
+    // "Enchanted creature has shadow" is no help beside "Prevent all damage ... dealt by enchanted creature".
+    expectLabel('Temporal Isolation', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    expectNo('Temporal Isolation', 'evasion-grant');
+    expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    // Damage to and by it: a shield on your own creature.
+    expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
+  });
+
+  it('reads a Saga chapter that prevents the damage of a creature while the Saga stays as tempo', () => {
+    expectLabel("Old Fat Spider Can't See Me", {
+      label: 'tempo',
+      kind: 'prevent',
+      side: 'opponents',
+      duration: 'saga',
+    });
+  });
+
+  it('reads damage to your permanents prevented, reduced, or sent elsewhere as protection', () => {
+    // "If a source would deal damage to a creature you control, prevent 1 of that damage".
+    expectLabel('Lashknife Barrier', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'yours',
+      scope: 'all',
+      object: ['creature'],
+    });
+    expectLabel('Daunting Defender', { label: 'protection', kind: 'prevent', scope: 'all' });
+    expectLabel('Phantom Centaur', { label: 'protection', kind: 'prevent', object: ['self'] });
+    // "The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead".
+    expectLabel('Ward of Piety', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectLabel('Charm Peddler', { label: 'protection', kind: 'prevent', object: ['creature'] });
+    expectLabel('Kor Chant', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectLabel('Mirrorwood Treefolk', { label: 'protection', kind: 'prevent', object: ['self'] });
+    // "Would cause a source to deal damage to that creature".
+    expectLabel('Silhouette', { label: 'protection', kind: 'prevent', object: ['creature'] });
+    // The damage the card's own creature would deal is no shield.
+    expectNo('Weeping Angel', 'protection');
+    // Sent to the controller of an opposing creature: no shield for you.
+    expectNo('Treacherous Link', 'protection');
+  });
+
+  it('reads damage some sources would deal prevented as a fog for those sources', () => {
+    // "Prevent all combat damage that would be dealt this turn by creatures with power 4 or greater".
+    expectLabel('Thwart the Enemy', { label: 'protection', kind: 'prevent', scope: 'all' });
+    expectLabel('Harmless Assault', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'both',
+      scope: 'all',
+    });
+  });
+
+  it('keeps a shield for you, the player, out of protection', () => {
+    expectNo('Circle of Protection: Red', 'protection');
+    expectNo('Eye for an Eye', 'protection');
+  });
+
+  it('does not read the damage a replacement changes as player damage', () => {
+    // "Instead that source deals that much damage to you and Eye for an Eye deals that much damage
+    // to that source's controller": only the second is the card's damage.
+    expectLabel('Eye for an Eye', { label: 'player-damage', kind: 'damage', side: 'opponents' });
+    expect(labelsOf('Eye for an Eye').filter((l) => l.label === 'player-damage')).toHaveLength(1);
+    expectNo('Forethought Amulet', 'player-damage');
+    expectNo('Divine Presence', 'player-damage');
+  });
+
+  it('reads an Aura that returns its creature when it dies as protection, not reanimation', () => {
+    // "When enchanted creature dies, return that card to the battlefield under your control".
+    for (const name of ['False Demise', 'Unholy Indenture', 'Necrogen Communion']) {
+      expectLabel(name, { label: 'protection', kind: 'return', side: 'yours', limits: ['holder'] });
+      expectNo(name, 'reanimation');
+    }
+    // A creature the Aura took returns to its owner: no shield for you.
+    expectNo('Abduction', 'protection');
+  });
+
+  it('reads a counter of what targets your permanent as protection, not a counterspell', () => {
+    // "Whenever this creature becomes the target of a spell an opponent controls, counter that
+    // spell unless its controller discards a card".
+    for (const name of ['Reality Smasher', 'Frost Titan']) {
+      expectLabel(name, { label: 'protection', kind: 'protect', side: 'yours', object: ['self'] });
+      expectNo(name, 'counterspell');
+    }
+    expectLabel('Diffusion Sliver', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      scope: 'all',
+      limits: ['subtype:Sliver'],
+    });
+    // Given to "Creatures you control" in quotes.
+    expectLabel('Kira, Great Glass-Spinner', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      granted: true,
+    });
+    expectNo('Kira, Great Glass-Spinner', 'counterspell');
+    // "Whenever you become the target": the player, not a permanent.
+    expectNo('Amulet of Safekeeping', 'protection', 'counterspell');
+  });
+
+  it('reads the ward a Royal Role gives as protection on the creature it is on', () => {
+    expectLabel('Besotted Knight // Betroth the Beast', {
+      label: 'protection',
+      kind: 'protect',
+      side: 'yours',
+      keywords: ['ward {1}'],
+      granted: true,
+    });
+  });
+
+  it('reads an untap of your lands as ramp only when it nets mana for your main phase', () => {
+    // Activated: "{T}: Untap all Forests and all green creatures. Activate only once each turn."
+    expectLabel('Patron of the Orochi', { label: 'ramp', kind: 'untap', repeatable: true });
+    expectLabel('Garruk Wildspeaker', { label: 'ramp', kind: 'untap', cost: ['loyalty'] });
+    // A trigger you control at a useful time: "Whenever you attack, untap each land you control".
+    expectLabel('Shriekwood Devourer', { label: 'ramp', kind: 'untap', side: 'yours' });
+    expectLabel('Tiller Engine', { label: 'ramp', kind: 'untap' });
+    // At your end step, on combat damage, or later the same turn: mana for that moment only.
+    for (const name of [
+      'Wilderness Reclamation',
+      "Nature's Will",
+      'Innocuous Researcher',
+      'Teferi, Hero of Dominaria',
+    ]) {
+      expectLabel(name, { label: 'ritual', kind: 'untap', side: 'yours' });
+      expectNo(name, 'ramp');
+    }
+    // Once: "When this creature enters, untap up to five lands".
+    expectLabel('Peregrine Drake', { label: 'ritual', kind: 'untap', repeatable: false });
   });
 });

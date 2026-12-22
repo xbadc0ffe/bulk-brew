@@ -1445,7 +1445,7 @@
     "ramp": {
       "seed": "display-tags-on-labels-3",
       "decision": "tags",
-      "why": "Labels were right 30 to 0 on the tags-only side but only 5 to 3 on the labels-only side, the whole group of 15 (7 arguable). Most of that group untaps lands you have (Wilderness Reclamation, Nature's Will, Innocuous Researcher, Avatar Kyoshi), which the reading gives as mana kind with a land object; a clause cannot leave out one object while keeping mana with none, so no fix was judged. Audacious Swap is read as ramp though its land may go to an opponent.",
+      "why": "Labels were right 30 to 0 on the tags-only side but only 5 to 3 on the labels-only side, the whole group of 15 (7 arguable). Most of that group untaps lands you have (Wilderness Reclamation, Nature's Will, Innocuous Researcher, Avatar Kyoshi). Untaps have their own kind now: ramp kind untap holds only untaps that reliably net mana in your main phase (Garruk, Curse Breaker's +2, Shriekwood Devourer's attack), and an untap at your end step, on combat damage, or on a condition is ritual kind untap (Wilderness Reclamation, Nature's Will, Innocuous Researcher), so the candidate keeps untap. Avatar Kyoshi's untap of the land it animates still reads as ramp kind untap. Audacious Swap is read as ramp though its land may go to an opponent.",
       "cards": {
         "e05c6c80-a91a-45e0-b991-0014fd5a6472": {
           "name": "Blood Pet",
@@ -1721,7 +1721,7 @@
       "candidate": [
         {
           "anyLabels": ["ramp"],
-          "kinds": ["mana", "land", "land-drop"],
+          "kinds": ["mana", "land", "land-drop", "untap"],
           "sides": ["yours"],
           "excludeTypes": ["land"]
         },

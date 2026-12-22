@@ -635,14 +635,14 @@
         },
         {
           "verbs": ["prevent-damage"],
-          "duration": ["end-of-turn", "combat", "next-turn"],
+          "duration": ["end-of-turn", "combat", "next-turn", "saga"],
           "source": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
             "select": ["target", "attached"]
           },
           "set": { "kind": "prevent" },
-          "note": "\"Prevent all combat damage that would be dealt by target attacking creature this turn\".",
+          "note": "\"Prevent all combat damage that would be dealt by target attacking creature this turn\"; a Saga's \"for as long as this Saga remains on the battlefield\" too.",
           "noObject": true
         }
       ],
@@ -916,19 +916,19 @@
           "verbs": ["untap"],
           "object": { "kinds": ["land"] },
           "repeatable": true,
-          "test": ["nonlandSource", "netUntap", "notTheirTurn"],
+          "test": ["nonlandSource", "netUntap", "notTheirTurn", "reliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "mana" },
-          "note": "\"{T}: Untap target Forest\": the land makes its mana again each turn."
+          "set": { "kind": "untap" },
+          "note": "\"{T}: Untap target Forest\": the land makes its mana again each turn, in your main phase."
         },
         {
           "verbs": ["untap"],
           "object": { "types": ["permanent"], "notLimits": ["^not-type:land$", "^holder$"] },
           "shapes": ["activated"],
           "repeatable": true,
-          "test": ["nonlandSource", "netUntap", "notTheirTurn"],
+          "test": ["nonlandSource", "netUntap", "notTheirTurn", "reliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "mana" },
+          "set": { "kind": "untap" },
           "note": "\"{T}: Untap another target permanent\": a land among them makes its mana again each turn."
         }
       ],
@@ -962,10 +962,10 @@
         {
           "verbs": ["untap"],
           "object": { "kinds": ["land"] },
-          "repeatable": false,
-          "test": ["nonlandSource", "netUntap"],
+          "test": ["nonlandSource", "netUntap", "notTheirTurn", "notReliableUntap"],
           "side": ["yours", "both"],
-          "note": "\"Untap up to three lands\" once."
+          "set": { "kind": "untap" },
+          "note": "\"Untap up to three lands\" once, or at a moment you do not choose (\"At the beginning of your end step, untap all lands you control\")."
         }
       ],
       "tags": {
@@ -1053,6 +1053,7 @@
         {
           "verbs": ["damage"],
           "object": { "kinds": ["player", "any"] },
+          "test": ["notReplacedDamage"],
           "set": { "kind": "damage" }
         },
         { "verbs": ["lose-life"], "set": { "kind": "life-loss" } }
@@ -1205,6 +1206,14 @@
           "object": { "notLimits": ["^made-here$"] }
         },
         {
+          "verbs": ["counter"],
+          "test": ["wardTrigger"],
+          "object": { "notKinds": ["player"] },
+          "side": ["yours", "both"],
+          "set": { "kind": "protect" },
+          "note": "Ward in other words: \"Whenever this creature becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}\"."
+        },
+        {
           "verbs": ["regenerate"],
           "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
           "side": ["yours", "both"],
@@ -1213,15 +1222,54 @@
         {
           "verbs": ["prevent-damage"],
           "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "notSource": { "select": ["self"] },
           "side": ["yours", "both"],
-          "set": { "kind": "prevent" }
+          "set": { "kind": "prevent" },
+          "note": "Prevented or reduced, also in a replacement (\"If a source would deal damage to a creature you control, prevent 1 of that damage\"); not the card's own damage."
+        },
+        {
+          "verbs": ["redirect"],
+          "notDetail": ["change-target"],
+          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "side": ["yours", "both"],
+          "set": { "kind": "prevent" },
+          "note": "\"The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead\"."
         },
         {
           "verbs": ["prevent-damage"],
           "noObject": true,
+          "test": ["fogLike"],
           "set": { "kind": "prevent", "side": "both", "scope": "all" },
           "note": "A fog (\"prevent all combat damage\") keeps every creature safe.",
           "detail": ["combat"]
+        },
+        {
+          "verbs": ["prevent-damage"],
+          "noObject": true,
+          "test": ["fogLike"],
+          "source": { "select": ["each"], "whose": ["any"] },
+          "set": { "kind": "prevent", "side": "both", "scope": "all" },
+          "note": "A fog for some sources: \"Prevent all combat damage that would be dealt this turn by attacking creatures\"."
+        },
+        {
+          "verbs": ["prevent-damage"],
+          "noObject": true,
+          "test": ["fogLike"],
+          "source": { "select": ["each"], "whose": ["opponent"] },
+          "set": { "kind": "prevent", "side": "yours", "scope": "all" },
+          "note": "\"Prevent all damage that would be dealt this turn by creatures your opponents control\"."
+        },
+        {
+          "verbs": ["prevent-damage"],
+          "noObject": true,
+          "test": ["fogLike"],
+          "source": {
+            "kinds": ["spell", "source"],
+            "whose": ["any", "opponent"],
+            "select": ["target", "chosen"]
+          },
+          "set": { "kind": "prevent", "side": "yours" },
+          "note": "\"Prevent all damage target instant or sorcery spell would deal this turn\", \"Prevent all damage a source of your choice would deal this turn\"."
         },
         {
           "verbs": ["return-from-graveyard", "put-onto-battlefield"],
@@ -1229,7 +1277,7 @@
           "test": ["diesReturn"],
           "side": ["yours", "both"],
           "set": { "kind": "return" },
-          "note": "\"Target creature gains 'When this creature dies, return it to the battlefield'\".",
+          "note": "\"Target creature gains 'When this creature dies, return it to the battlefield'\"; an Aura's \"When enchanted creature dies, return that card to the battlefield\".",
           "notWho": ["that-player", "target-opponent", "each-opponent", "opponent"]
         }
       ],

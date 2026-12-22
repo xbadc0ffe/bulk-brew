@@ -1070,6 +1070,64 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
 
 const UNTIL_LEAVES = /^until (?:~|this \w+) leaves the battlefield$/;
 const MOVE_VERBS = new Set(['put-into-hand', 'put-onto-battlefield', 'land-to-battlefield']);
+/** Verbs that keep damage from what it would be dealt to: prevented, reduced, or sent elsewhere. */
+const SHIELD_VERBS = new Set(['prevent-damage', 'redirect']);
+/** An Aura's or Equipment's trigger on the death of what it is on. */
+const DIES_ATTACHED = /^(?:enchanted|equipped) creature dies\b/;
+const MOVE_BACK = new Set(['return-from-graveyard', 'put-onto-battlefield']);
+/**
+ * Triggers you control that come at a time when untapped lands still make mana for a main phase:
+ * your own cast, your land entering, your attack, the start of your combat or main phase.
+ */
+const USEFUL_UNTAP_TRIGGER = new RegExp(
+  [
+    '\\byou cast\\b',
+    '\\blands? you control enters?\\b',
+    '^(?:~|this creature|equipped creature|enchanted creature) attacks\\b',
+    '^you attack\\b',
+    '\\bthe beginning of (?:combat on your turn|your (?:precombat |first )?main phase)\\b',
+  ].join('|'),
+);
+
+/**
+ * A repeatable untap that reliably nets mana you can use in your main phase: an activated ability
+ * with no delayed part (Arbor Elf, Garruk Wildspeaker's +1), or a trigger you control at a useful
+ * time (Bear Umbra's attack). One at your end step, on combat damage, at an upkeep, on a
+ * condition, or once is not (Wilderness Reclamation, Nature's Will, Frantic Search).
+ */
+function reliableUntap(i: Info, ctx: Ctx): boolean {
+  if (!labelRepeats(ctx, [i.rec]) || ctx.theirTurn) return false;
+  if (hasRider(i.rec, 'delayed') || conditionTexts(i.rec).length || ctx.condition) return false;
+  const trigger = ctx.trigger?.normalized;
+  return trigger ? USEFUL_UNTAP_TRIGGER.test(trigger) : !!ctx.cost;
+}
+
+/** A trigger on a permanent becoming a target: what a ward-like counter keeps safe. */
+const WARD_TRIGGER = /^(.+?) becomes? the target of (?:a|an) (?:spell|ability)\b/;
+const WARD_KINDS = 'creature|permanent|artifact|enchantment|land|planeswalker';
+
+/**
+ * The permanent a ward-like trigger names, as an object: "this creature", "enchanted creature",
+ * "a Sliver creature you control", "you or another permanent you control". None for "you" alone
+ * (Amulet of Safekeeping), which keeps the player safe.
+ */
+function wardSubject(trigger: string): EffectObject | undefined {
+  const who = WARD_TRIGGER.exec(trigger)?.[1];
+  if (!who) return undefined;
+  if (new RegExp(`^(?:~|this (?:${WARD_KINDS}))$`).test(who))
+    return { kind: 'self', whose: 'yours', select: 'self', limits: [], text: who };
+  const on = new RegExp(`^(?:enchanted|equipped) (${WARD_KINDS})$`).exec(who);
+  if (on) return { kind: on[1]!, whose: 'any', select: 'attached', limits: [], text: who };
+  const m = new RegExp(
+    `^(?:you or )?(another|an?) (?:([A-Z][a-z]+) )?(${WARD_KINDS}) you control$`,
+  ).exec(who);
+  if (!m) return undefined;
+  const limits = [...(m[1] === 'another' ? ['another'] : []), ...(m[2] ? [`subtype:${m[2]}`] : [])];
+  return { kind: m[3]!, whose: 'yours', select: 'each', limits, text: who };
+}
+
+/** A condition naming damage about to be dealt: "a source of your choice would deal damage to you". */
+const REPLACED_DAMAGE = /\bwould deal\b.*\bdamage\b|\bdamage would be dealt\b/;
 
 /** An amount read from the card's own power or toughness. */
 function selfStat(rec: EffectRecord): boolean {
@@ -1304,6 +1362,25 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       const oth = otherOf(rec);
       const info: Info = { rec, path: [...prefix, si, ri] };
       if (o) info.object = resolve(o, rec);
+      // "When enchanted creature dies, return that card to the battlefield": the creature the
+      // Aura or Equipment was on comes back, as a quoted "When this creature dies" would.
+      if (
+        info.object &&
+        attached &&
+        !attached.stolen &&
+        DIES_ATTACHED.test(trigger) &&
+        objectRef(o!)?.rule === 'trigger' &&
+        (toOf(rec) ?? 'battlefield') === 'battlefield' &&
+        MOVE_BACK.has(verbOf(rec))
+      )
+        info.object = { ...info.object, limits: [...objectLimits(info.object), 'holder'] };
+      // "Whenever this creature becomes the target of a spell an opponent controls, counter that
+      // spell": ward in other words, acting on the permanent it keeps safe.
+      const kept =
+        verbOf(rec) === 'counter' && o && objectRef(o)?.rule === 'trigger'
+          ? wardSubject(trigger)
+          : undefined;
+      if (kept) info.object = resolve(kept, rec);
       // "Tap target permanent. If it's an artifact, destroy it": the destroy acts on an artifact.
       const narrow = conditionTexts(rec)
         .map((c) =>
@@ -1314,8 +1391,15 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         info.object = withView(info.object, { types: [narrow.toLowerCase()] });
       if (src) info.source = resolve(src);
       // "The next time target creature would deal damage this turn, prevent that damage."
-      const by = conditionEvents(rec).find((e) => e.event === 'damage')?.by;
+      const hit = conditionEvents(rec).find((e) => e.event === 'damage');
+      const by = hit?.by;
       if (!src && by && verbOf(rec) === 'prevent-damage') info.source = resolve(by);
+      // "If a source would deal damage to a creature you control, prevent 1 of that damage": what
+      // the damage would be dealt to is what is kept safe. An event's "a creature" is any of them.
+      if (!o && hit?.object && SHIELD_VERBS.has(verbOf(rec)) && !isPlayerObject(hit.object)) {
+        const on = resolve(hit.object, rec);
+        info.object = objectSelect(on) === 'chosen' ? { ...on, select: 'each' } : on;
+      }
       if (oth) info.other = resolve(oth);
       // "Choose target creature you control and target creature you don't control. Then those
       // creatures fight each other": the two creatures chosen.
@@ -1412,7 +1496,8 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           info.object = { ...info.object, whose: 'yours' };
       }
       out.push(info);
-      for (const x of [info.object, info.other, tokenObject(rec)])
+      // What a shield keeps safe is the event's object, not one the record names for later words.
+      for (const x of [o ? info.object : undefined, info.other, tokenObject(rec)])
         if (x && !isPlayerObject(x)) earlier.push(x);
     });
   });
@@ -1525,7 +1610,8 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     // The controller of the object the ability acted on last, as that record aimed it.
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
-      if (!prev.object || isPlayerObject(prev.object)) continue;
+      // A shield's object is what the damage would be dealt to, not a permanent it acts on.
+      if (!prev.object || isPlayerObject(prev.object) || !objectOf(prev.rec)) continue;
       // "Its controller searches their library": that player's own acts name no new object.
       if (whoOf(prev.rec) === who) continue;
       const aim: LabelAim = env.rules.harmVerbs.has(verbOf(prev.rec)) ? 'harm' : 'help';
@@ -1759,6 +1845,10 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     costMana(ctx) + (ctx.receiver && objectTypes(ctx.receiver).includes('land') ? 1 : 0),
   /** Untaps more lands than the mana its cost spends: each land makes its mana again. */
   netUntap: (i, ctx) => (i.object ? groupSize(i.object) : 1) > costMana(ctx),
+  /** An untap that nets mana for your main phase each turn (see reliableUntap). */
+  reliableUntap: (i, ctx) => reliableUntap(i, ctx),
+  /** An untap at a moment you do not choose, or once: mana for that moment. */
+  notReliableUntap: (i, ctx) => !reliableUntap(i, ctx),
   keepsToughness: (i) => keepsToughness(statsOf(i.rec)),
   /**
    * Not a replacement ("If a card would be put into a graveyard, exile it instead"): it
@@ -1843,10 +1933,38 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   notTokenDeath: (_i, ctx) => !ctx.tokenDeath,
   /** Not an ability that works only on an opponent's turn: no more mana on yours. */
   notTheirTurn: (_i, ctx) => !ctx.theirTurn,
-  /** A quoted "When this creature dies, return it to the battlefield": the creature comes back. */
+  /**
+   * Prevents damage without naming what it would be dealt to: a fog, by all or some sources. A
+   * shield for a player ("would deal damage to you") is none.
+   */
+  fogLike: (i) => !i.object && !conditionEvents(i.rec).some((e) => e.object),
+  /**
+   * Not the damage a replacement changes: in "the next time a source would deal damage to you,
+   * instead that source deals that much damage to you" the source's damage is the event's own
+   * (Eye for an Eye, Forethought Amulet); the card's own new damage stays (Eye for an Eye's to
+   * that source's controller).
+   */
+  notReplacedDamage: (i) => {
+    const src = sourceOf(i.rec);
+    return !(
+      !!src &&
+      objectSelect(src) === 'referenced' &&
+      hasRider(i.rec, 'instead') &&
+      conditionTexts(i.rec).some((t) => REPLACED_DAMAGE.test(t))
+    );
+  },
+  /** A counter of the spell or ability that targets a permanent the trigger names: ward in other words. */
+  wardTrigger: (i, ctx) => {
+    const o = objectOf(i.rec);
+    return !!o && objectRef(o)?.rule === 'trigger' && !!wardSubject(ctx.trigger?.normalized ?? '');
+  },
+  /**
+   * A quoted "When this creature dies, return it to the battlefield", or an Aura's "When enchanted
+   * creature dies, return that card to the battlefield": the creature comes back.
+   */
   diesReturn: (i, ctx) =>
-    ctx.granted &&
-    /^(?:~|this creature) dies\b/.test(ctx.trigger?.normalized ?? '') &&
+    ((ctx.granted && /^(?:~|this creature) dies\b/.test(ctx.trigger?.normalized ?? '')) ||
+      DIES_ATTACHED.test(ctx.trigger?.normalized ?? '')) &&
     (toOf(i.rec) ?? 'battlefield') === 'battlefield',
 };
 
@@ -1998,8 +2116,10 @@ function ruleDrafts(
       const env: TestEnv = { list, at, rules };
       if (!matchRule(r, info, ctx, env)) continue;
       const aim = r.aim ?? def.aim;
-      // "Prevent all damage target creature would deal": the source is what the rule acts on.
-      const bySource = !info.object && r.source && info.source ? info.source : undefined;
+      // "Prevent all damage target creature would deal": the source is what an answer acts on. A
+      // shield's object stays what it keeps safe.
+      const bySource =
+        aim === 'harm' && !objectOf(info.rec) && r.source && info.source ? info.source : undefined;
       const sideInfo: Info =
         r.sideFrom === 'other' && info.other
           ? { ...info, object: info.other }
@@ -2440,6 +2560,9 @@ function attachedWhose(
         const other = otherOf(r);
         if (v === 'attach' && other && objectWhose(other) === 'opponent') return 'theirs';
         if (aura && harmsHoldersController(r, a)) harm = true;
+        // "Prevent all damage that would be dealt by enchanted creature" silences what it is on,
+        // whatever it gives besides (Temporal Isolation's shadow).
+        if (aura && preventsItsDamage(r, a)) return 'theirs';
         const o = objectOf(r);
         if (!o || objectSelect(o) !== 'attached') continue;
         if (v === 'gain-control') return 'stolen';
@@ -2493,6 +2616,24 @@ function takesAway(r: EffectRecord, a: AbilityEffects): boolean {
 }
 
 /**
+ * An Aura's static, unconditional "Prevent all damage that would be dealt by enchanted creature":
+ * the damage of what it is on, not damage to it (Gaseous Form's "to and dealt by" is a shield).
+ */
+function preventsItsDamage(r: EffectRecord, a: AbilityEffects): boolean {
+  const src = sourceOf(r);
+  return (
+    verbOf(r) === 'prevent-damage' &&
+    shapeOf(a) === 'static' &&
+    !objectOf(r) &&
+    !!src &&
+    objectSelect(src) === 'attached' &&
+    !conditionTexts(r).length &&
+    !conditionEvents(r).some((e) => e.object) &&
+    !hasRider(r, 'otherwise')
+  );
+}
+
+/**
  * A quoted ability an Aura gives the enchanted permanent that only harms its controller: "At the
  * beginning of your upkeep, sacrifice a creature" (Inevitable End), "you lose 2 life" (Relic
  * Bane), or damage the Aura deals to that controller (Gremlin Infestation).
@@ -2500,6 +2641,17 @@ function takesAway(r: EffectRecord, a: AbilityEffects): boolean {
 function harmsHoldersController(r: EffectRecord, a: AbilityEffects): boolean {
   const o = objectOf(r);
   if (verbOf(r) === 'damage' && o && isPlayerObject(o) && objectSelect(o) === 'attached')
+    return true;
+  // "All damage that would be dealt to enchanted creature is dealt to its controller instead".
+  const to = otherOf(r);
+  if (
+    verbOf(r) === 'redirect' &&
+    o &&
+    objectSelect(o) === 'attached' &&
+    to &&
+    isPlayerObject(to) &&
+    objectWho(to) === 'controller'
+  )
     return true;
   if (verbOf(r) !== 'grant-ability' || !o || objectSelect(o) !== 'attached') return false;
   if (shapeOf(a) !== 'static') return false;
