@@ -203,6 +203,8 @@ A label clause takes the card fields of a matcher clause (`anyKeywords`, `types`
 | `sameAbility`    | Shares its ability with another label meeting this clause's label fields (an overrun: a team pump and a keyword grant).                                                      |
 | `notSameAbility` | Shares its ability with no other label meeting them (a "can't block" that comes with a pump on the same creature is an Aura for your own creature, not an answer to theirs). |
 
+Card advantage and ramp have `labels`. Removal, sweeper, and cheap interaction stay on `match` because they failed the blind card-level check; the clauses they were judged with are kept in `eval/roles-on-labels.json`. The finishers and the evasive threat stay on `match` because a label cannot tell full evasion from partial or temporary evasion, and the early creature reads no tags.
+
 Any edit bumps the file's `version`. `npm run roles:compare` prints, per role with `labels`, the cards that have it by tags only, by labels only, and by both, and writes `eval/roles-on-labels.md` from the blind verdicts in `eval/roles-on-labels.json` (`docs/evaluation.md`).
 
 ## Wants
