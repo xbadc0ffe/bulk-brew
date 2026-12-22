@@ -6741,7 +6741,8 @@
       "unlock": "A player unlocks a door of a Room.",
       "exert": "A player exerts a creature as it attacks.",
       "choose-modes": "A player chooses one or more modes for a spell or ability (facing a dilemma).",
-      "tuck": "A card is put on the top or bottom of its owner's library."
+      "tuck": "A card is put on the top or bottom of its owner's library.",
+      "countered": "A spell or ability is countered."
     },
     "states": {
       "control": "A player controls permanents: one, a number of them, or none.",
@@ -6891,6 +6892,13 @@
       }
     ],
     "triggers": [
+      {
+        "re": "a spell you(?:'ve)? cast is countered",
+        "event": "countered",
+        "who": "opponent",
+        "object": "a spell you control",
+        "note": "Multani's Presence: what an opponent's counterspell does to your spells."
+      },
       {
         "re": "the beginning of (?:the |the Horde's |your |each |each player's |each opponent's |each other player's |enchanted player's |that player's |target player's |the chosen player's |your next |the next |its controller's |each of your |each of your opponents' )?(?:first |second |precombat |postcombat |next |final )?(?:upkeep|end step|draw step|main phases?|combat|cleanup step|turn|end of combat step|declare blockers step|declare attackers step)(?: on (?:your|each|each opponent's|their|its controller's) turn)?(?: of (?:enchanted creature's|enchanted enchantment's|enchanted permanent's|enchanted artifact's|enchanted land's|equipped creature's) controller| of each player)?",
         "none": true,
@@ -7062,6 +7070,11 @@
       {
         "re": "{object} attacks? or blocks?",
         "event": ["attack", "block"]
+      },
+      {
+        "re": "{object} attacks? the player with the most life or tied for most life",
+        "event": "attack",
+        "note": "Dethrone's trigger: which opponent to attack is a choice, so only the attack is wanted."
       },
       {
         "re": "~ and at least {n} other creatures? attacks?",
@@ -7546,6 +7559,22 @@
       }
     ],
     "conditions": [
+      {
+        "re": "no opponent has more life than that player",
+        "none": true,
+        "note": "After \"attacks a player\": which opponent to attack is a choice, not a deck want."
+      },
+      {
+        "re": "you pay its upkeep cost for each age counter on it",
+        "none": true,
+        "note": "Cumulative upkeep in quotes or granted: the holder pays mana, which no card makes."
+      },
+      {
+        "re": "{object} was countered by a spell or ability an opponent controlled",
+        "event": "countered",
+        "who": "opponent",
+        "note": "Summoning Trap's alternative cost."
+      },
       {
         "re": "(?:during|only during) (?:your|an opponent's|each opponent's|each of your|their|any|each|the|that player's) (?:turns?|upkeep(?: step)?|draw step|end step|combat|main phase|declare attackers step|declare blockers step|end of combat step)(?:,? before (?:attackers are declared|the end step|combat))?|during turns other than yours|during combat(?: after blockers are declared)?|during your turn before attackers are declared",
         "none": true,
@@ -8304,6 +8333,55 @@
         "event": "create-token",
         "who": "you",
         "qualifier": "this-turn"
+      },
+      {
+        "re": "(?:an effect|you) would create (?:one or more|a|an) tokens?(?: under your control)?",
+        "event": "create-token",
+        "who": "you",
+        "strength": "needs",
+        "note": "A replacement of tokens you would create, where the effect layer left its sentence unread: it does nothing without them."
+      },
+      {
+        "re": "(?:an effect|you) would create (?:one or more |a |an )?{object} tokens?(?: under your control)?",
+        "event": "create-token",
+        "who": "you",
+        "whose": "yours",
+        "limits": ["token"],
+        "strength": "needs",
+        "note": "The word token after the kind: \"a Clue\" cut from \"a Clue, Food, or Treasure token\" is no kind of its own."
+      },
+      {
+        "re": "(?:one or more|a|an) tokens? would be created under your control",
+        "event": "create-token",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "re": "(?:one or more |a |an )?{object} tokens? would be created under your control",
+        "event": "create-token",
+        "who": "you",
+        "whose": "yours",
+        "limits": ["token"],
+        "strength": "needs"
+      },
+      {
+        "re": "(?:one or more|a|an) tokens? would be created",
+        "event": "create-token",
+        "who": "any",
+        "strength": "needs",
+        "note": "Tokens any player would create."
+      },
+      {
+        "re": "(?:one or more |a |an )?{object} tokens? would be created",
+        "event": "create-token",
+        "who": "any",
+        "limits": ["token"],
+        "strength": "needs"
+      },
+      {
+        "re": "an opponent would (?:create|put) .+",
+        "none": true,
+        "note": "A replacement of what an opponent would do (Halving Season): nothing of yours."
       },
       {
         "re": "you(?:'ve| have)? created {object} this turn",
@@ -9155,6 +9233,7 @@
       "replicate",
       "level up",
       "vanishing",
+      "fading",
       "offspring"
     ],
     "boostVerbs": [
@@ -9424,10 +9503,18 @@
       },
       {
         "wants": ["hand"],
-        "verbs": ["draw", "put-into-hand", "return-from-graveyard"],
+        "verbs": ["draw", "put-into-hand"],
         "who": true,
         "atMost": false,
         "labels": ["card-advantage"]
+      },
+      {
+        "wants": ["hand"],
+        "verbs": ["return-from-graveyard"],
+        "to": ["hand"],
+        "who": true,
+        "atMost": false,
+        "note": "A card returned to your hand; unearth and reanimation return it to the battlefield."
       },
       {
         "wants": ["hand"],
@@ -9547,9 +9634,45 @@
         "cardKeywords": ["exert"]
       },
       {
+        "wants": ["create-token"],
+        "verbs": ["create-token", "amass"],
+        "who": true,
+        "fit": "token",
+        "note": "Tokens of the kind a want names (Xorn's Treasure, Divine Visitation's creature tokens)."
+      },
+      {
         "wants": ["sacrifice"],
         "cardKeywords": ["exploit"],
         "note": "Exploit sacrifices a creature, the card itself if need be."
+      },
+      {
+        "wants": ["cast"],
+        "verbs": ["play-from-zone", "cast-free", "alternative-cost"],
+        "who": true,
+        "fit": "object",
+        "limits": ["not-from-hand"],
+        "note": "Playing or casting a card from exile, a graveyard, or a library casts a spell from anywhere other than your hand; one from your hand does not."
+      },
+      {
+        "wants": ["cast"],
+        "cardKeywords": [
+          "flashback",
+          "jump-start",
+          "retrace",
+          "rebound",
+          "escape",
+          "disturb",
+          "foretell",
+          "aftermath",
+          "plot",
+          "suspend",
+          "madness",
+          "harmonize",
+          "mayhem",
+          "warp"
+        ],
+        "limits": ["not-from-hand"],
+        "note": "Keywords that cast the card itself from a graveyard or from exile."
       }
     ]
   }

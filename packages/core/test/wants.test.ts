@@ -8,7 +8,14 @@ import type { CardNeedsConfig } from '../src/card-needs.ts';
 import { cardEffects } from '../src/labeller/effects.ts';
 import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
 import type { EffectObject } from '../src/labeller/phrases.ts';
-import { cardWants, readWants, type CardWant } from '../src/labeller/wants.ts';
+import type { EffectRecord, SentenceEffects } from '../src/labeller/effects.ts';
+import {
+  cardMakes,
+  cardWants,
+  readWants,
+  recordMakes,
+  type CardWant,
+} from '../src/labeller/wants.ts';
 import { checkWants } from '../src/labeller/wants-grammar.ts';
 import type { CardRecord } from '../src/types.ts';
 import { WANT_CARD } from './wants-cards.ts';
@@ -262,6 +269,35 @@ const EXPECTED: Record<string, string[]> = {
   // A helping Aura wants a creature of yours to enchant; a harming one wants nothing of yours,
   // and what its creature does is an opponent's.
   Rancor: ['effect control needs you creature', 'trigger dies needs you ~ self'],
+  // An Aura that enchants only a kind of yours needs one to be cast; one that animates, frees, or
+  // adds mana to what it enchants helps it. "Enchant creature an opponent controls" harms it.
+  "Giant's Grasp": ['effect control needs you creature[Giant]', 'trigger enters needs you ~ self'],
+  'Chained to the Rocks': [
+    'effect control needs you land[Mountain]',
+    'trigger enters needs you ~ self',
+  ],
+  'Hardlight Containment': ['effect control needs you artifact', 'trigger enters needs you ~ self'],
+  'Utopia Sprawl': ['effect control needs you land[Forest]', 'trigger tap needs you land[Forest]'],
+  'Awaken the Ancient': ['effect control needs you land[Mountain]'],
+  'Animate Wall': ['effect control needs you creature[Wall]'],
+  'Genju of the Cedars': [
+    'effect control needs you land[Forest]',
+    'trigger put-into-graveyard needs you land[Forest]',
+  ],
+  'Spreading Algae': [
+    'trigger dies needs you ~ self',
+    'trigger tap needs opponent land[Swamp] opp',
+  ],
+  Betrayal: ['trigger tap needs opponent creature opp'],
+  // An upkeep sacrifice it gives harms what it enchants; an Aura never enchants itself; one that
+  // takes what it enchants wants none of yours.
+  'Coral Net': [],
+  "Curator's Ward": [
+    'condition unread',
+    'effect control needs you permanent',
+    'trigger leaves needs you permanent',
+  ],
+  'Frenzied Fugue': ['trigger enters needs you ~ self'],
   Pacifism: [],
   'Nettling Curse': [
     'trigger attack needs opponent creature opp',
@@ -508,6 +544,25 @@ const EXPECTED: Record<string, string[]> = {
     'trigger damage needs you ~ self',
   ],
   'Anointed Procession': ['condition create-token needs you'],
+  // The kind of tokens a replacement watches for, whatever it makes instead; one that only doubles
+  // them; any player's; an opponent's wants nothing of yours.
+  Xorn: ['condition create-token needs you artifact[Treasure]'],
+  'Divine Visitation': ['condition create-token needs you creature'],
+  'Adrix and Nev, Twincasters': ['condition create-token needs you'],
+  'Primal Vigor': ['condition create-token needs any', 'condition put-counters needs any creature'],
+  'Halving Season': [],
+  // An opponent countering your spells.
+  "Multani's Presence": ['trigger countered needs opponent spell opp'],
+  // Metalcraft that stops the opponent's blockers is a bonus, not a drawback.
+  'Concussive Bolt': ['condition control bonus you artifact >=3'],
+  // Which opponent to attack is a choice: only the attack is wanted.
+  'Undercover Butler': ['trigger attack needs you ~ self'],
+  'Guild Artisan': ['effect control scales you creature each', 'trigger attack needs you ~ self'],
+  // A granted cumulative upkeep is paid with mana.
+  'Balduvian Shaman': [],
+  // "If you would create a Clue, Food, or Treasure token": the piece cut at the comma names only
+  // a Clue, narrower than the card, so it stays unread.
+  'Academy Manufactor': ['condition unread'],
   'Ghired, Mirror of the Wilds': [
     'effect control needs you permanent',
     'effect control scales you creature each self',
@@ -516,6 +571,36 @@ const EXPECTED: Record<string, string[]> = {
   // Copying a target spell, mana spent only on spells, and the next spell cast want spells.
   Twincast: ['effect cast needs you spell(instant/sorcery)'],
   'Guidelight Optimizer': ['effect cast bonus you spell(artifact)'],
+  'Automated Artificer': ['effect cast bonus you spell(artifact)'],
+  // Flash for spells of a kind, like a cost reduction for them, wants each of yours cast; flash
+  // for every spell names no kind.
+  'Quick Sliver': ['effect cast scales you spell(creature)[Sliver] each'],
+  'Shimmer Myr': ['effect cast scales you spell(artifact) each'],
+  "Yeva, Nature's Herald": ['effect cast scales you spell(creature) each'],
+  'Tidal Barracuda': [],
+  // Two kinds of spells read as one kind (blue and red) are no want.
+  'Gandalf the White': ['condition unread'],
+  'Sunscape Familiar': [],
+  // Mana for spells or abilities of one kind does nothing without that kind: the spells are
+  // needed, the sources' abilities a bonus; mana only for a kind's abilities needs its sources.
+  Smokebraider: [
+    'effect cast needs you spell(creature)[Elemental]',
+    'effect control bonus you creature[Elemental]',
+  ],
+  'Woodland Weavemaster': [
+    'effect cast needs you spell(creature)[Elf]',
+    'effect control bonus you creature[Elf]',
+    'trigger enters needs you creature[Elf]',
+  ],
+  'Freya Crescent': [
+    'effect cast needs you spell(artifact)[Equipment]',
+    'effect control bonus you artifact[Equipment]',
+  ],
+  'Soldevi Machinist': ['effect control needs you artifact'],
+  // Mana that may also foretell, or go to spells the reader cannot name, makes the rest a bonus.
+  'Karfell Harbinger': ['effect cast bonus you spell(instant/sorcery)'],
+  'Brotherhood Headquarters': ['effect control bonus you creature[Assassin]'],
+  'Sunken Citadel': ['effect control needs you land'],
   'Cormela, Glamour Thief': [
     'effect cast needs you spell(instant/sorcery)',
     'effect graveyard needs you card-in-graveyard(instant/sorcery)',
@@ -527,6 +612,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Najal, the Storm Runner': [
     'effect cast needs you spell(instant/sorcery)',
+    'effect cast scales you spell(sorcery) each',
     'trigger attack needs you ~ self',
   ],
   // A discard paid for a payoff, or as a keyword's cost, wants cards in hand to discard.
@@ -769,6 +855,15 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
     // Rancor's "When Rancor is put into a graveyard" is the card's own event.
     const own = one('Rancor', (x) => x.event === 'dies');
     expect(own.object!.limits).not.toContain('attached');
+    // What the Aura enchants is of the enchant line's kind, and on its side.
+    expect(one('Wurmweaver Coil', (x) => x.from === 'effect').object!.limits).toContain('color:G');
+    const plague = one('Krovikan Plague', (x) => x.from === 'cost' && !x.self);
+    expect([plague.who, plague.object!.whose, plague.opponents]).toEqual([
+      'you',
+      'yours',
+      undefined,
+    ]);
+    expect(plague.object!.limits).toContain('not-subtype:Wall');
   });
 
   it('keeps the token and kicked limits of what it wants', () => {
@@ -800,5 +895,92 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
     for (const name of ['Hardened Scales', 'Corpsejack Menace'])
       expect(one(name, (x) => x.event === 'put-counters').counter).toBe('+1/+1');
     expect(one('Optimization Annex', (x) => x.event === 'put-counters').counter).toBe('charge');
+  });
+});
+
+describe('wants: makers by limit, token kind, and keyword ability', () => {
+  const one = (name: string, test: (w: CardWant) => boolean) => {
+    const ws = wantsOf(name).filter(test);
+    expect(ws).toHaveLength(1);
+    return ws[0]!;
+  };
+  /** Every record of a card, granted and keyword abilities' records included. */
+  const records = (name: string): EffectRecord[] => {
+    const out: EffectRecord[] = [];
+    const walk = (ss: SentenceEffects[]) => {
+      for (const s of ss)
+        for (const r of s.effects) {
+          out.push(r);
+          for (const ga of r.granted ?? []) walk(ga.sentences);
+        }
+    };
+    for (const a of cardEffects(card(name), GRAMMAR).abilities) {
+      walk(a.sentences);
+      for (const k of a.keywordAbilities ?? []) walk(k.sentences);
+    }
+    return out;
+  };
+  const makes = (name: string, want: CardWant) =>
+    records(name).some((r) => recordMakes(r, want, GRAMMAR, true)) ||
+    cardMakes(card(name), want, GRAMMAR);
+  const trader = () => wantsOf('Savvy Trader').find((w) => w.event === 'cast')!;
+
+  it('reads spells cast from anywhere other than your hand', () => {
+    const w = trader();
+    expect(w.object!.limits).toContain('not-from-hand');
+    expect([w.strength, w.who, w.threshold]).toEqual(['scales', 'you', 'each']);
+  });
+
+  it('counts only makers that cast or play from another zone', () => {
+    const w = trader();
+    // Cards played from exile, spells cast from the top of the library, flashback, madness.
+    for (const name of [
+      'Light Up the Stage',
+      'Future Sight',
+      'Faithless Looting',
+      'Grave Scrabbler',
+    ])
+      expect(makes(name, w), name).toBe(true);
+    // Spells from your hand, lands from a graveyard, and a spell card being itself do not.
+    for (const name of ['Omniscience', 'Crucible of Worlds', 'Nadir Kraken'])
+      expect(makes(name, w), name).toBe(false);
+    // A plain cast want is still made by any spell card.
+    const plain = { ...w, object: { ...w.object!, limits: [] } };
+    expect(cardMakes(card('Nadir Kraken'), plain, GRAMMAR)).toBe(true);
+    // Flashback makes only the limit: a sorcery with flashback casts no Aura or Equipment spell.
+    expect(
+      cardMakes(card('Faithless Looting'), wantsOf('Sram, Senior Edificer')[0]!, GRAMMAR),
+    ).toBe(false);
+  });
+
+  it('counts only makers of the kind of token a replacement watches for', () => {
+    const treasure = wantsOf('Xorn')[0]!;
+    expect(
+      records('Prosperous Innkeeper').some((r) => recordMakes(r, treasure, GRAMMAR, true)),
+    ).toBe(true);
+    expect(records('Thraben Inspector').some((r) => recordMakes(r, treasure, GRAMMAR, true))).toBe(
+      false,
+    );
+  });
+
+  it("reads a keyword's own abilities as makers, each with its own timing", () => {
+    // Fading puts the fade counters these use; living weapon's Germ is what the Equipment equips.
+    expect(one('Parallax Wave', (x) => x.from === 'cost').madeBy).toEqual([0]);
+    expect(one('Rusting Golem', (x) => x.state === 'counters').madeBy).toEqual([0]);
+    expect(one('Batterskull', (x) => x.state === 'control').madeBy).toEqual([0]);
+    // Unearth returns the card to the battlefield: no card in hand, and not "another" permanent.
+    expect(one('Scrapwork Mutt', (x) => x.state === 'hand').self).toBeUndefined();
+    expect(one('Fatestitcher', (x) => x.state === 'control').self).toBeUndefined();
+    // Counters it enters with are on itself, not on another creature.
+    expect(one('Grakmaw, Skyclave Ravager', (x) => x.state === 'counters').self).toBeUndefined();
+  });
+
+  it('marks the want made where another ability plays a card from exile', () => {
+    // Savvy Trader exiles a permanent card from your graveyard and lets you play it.
+    expect(trader().madeBy).toEqual([0]);
+    // Foretelling Sage of the Beyond casts it before its cost reduction works; a foretold
+    // Impending Flux counts itself among the spells cast from anywhere other than your hand.
+    expect(wantsOf('Sage of the Beyond').find((w) => w.event === 'cast')!.self).toBeUndefined();
+    expect(wantsOf('Impending Flux').find((w) => w.event === 'cast')!.madeBy).toEqual([1]);
   });
 });

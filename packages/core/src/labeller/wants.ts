@@ -942,14 +942,49 @@ function eventDrafts(ev: ReplacedEvent, cc: CardCtx): Draft[] {
     : (made ?? (thing && !isSelf(thing) ? WHOSE_WHO[thing.whose] : undefined));
   if (who === 'opponent') return [];
   const counter = ev.event === 'put-counters' ? counterOf(ev.words) : undefined;
+  // "If you would create one or more Treasure tokens": tokens of that kind.
+  const kind = ev.event === 'create-token' && !thing ? tokenKind(ev.words, cc) : undefined;
+  const object = thing ?? (kind && who === 'you' ? { ...kind, whose: 'yours' as const } : kind);
   return [
     {
       event: ev.event,
-      ...(thing ? { object: thing } : {}),
+      ...(object ? { object } : {}),
       ...(who ? { who } : {}),
       ...(counter ? { counter } : {}),
     },
   ];
+}
+
+/**
+ * The kind of token an event's words name ("one or more Treasure tokens under your control",
+ * "a Food token"); undefined for tokens of any kind.
+ */
+function tokenKind(words: string | undefined, cc: CardCtx): EffectObject | undefined {
+  const t = (words ?? '').replace(/\s+under (?:your|an opponent's) control$/i, '').trim();
+  const read = t ? readObject(t, cc)?.objects : undefined;
+  const o = read?.length === 1 ? read[0] : undefined;
+  if (!o || !o.limits.includes('token')) return undefined;
+  const kind =
+    o.kind !== 'permanent' || o.types?.length || o.limits.some((l) => /^(?:subtype|type):/.test(l));
+  return kind ? o : undefined;
+}
+
+/**
+ * The tokens a replacement's own words say would be created ("If one or more creature tokens
+ * would be created under your control"), whatever it makes instead; `who` is the side.
+ */
+function replacedTokens(text: string): { words: string; who: WantWho } | undefined {
+  const by = /^if (an effect|you|an opponent) would create (.+?)(?:,|$)/i.exec(text);
+  if (by) return { words: by[2]!, who: /opponent/i.test(by[1]!) ? 'opponent' : 'you' };
+  const made = /^if (.+?) would be created( under (?:your|an opponent's) control)?(?:,|$)/i.exec(
+    text,
+  );
+  if (!made) return undefined;
+  const side = made[2] ?? '';
+  return {
+    words: made[1]! + side,
+    who: /your control/i.test(side) ? 'you' : /opponent/i.test(side) ? 'opponent' : 'any',
+  };
 }
 
 /** The kind of counter an event's words name: "one or more +1/+1 counters", or "+1/+1" alone. */
@@ -1083,11 +1118,20 @@ function readConditions(cc: CardCtx, i: number, a: AbilityEffects): void {
  */
 function readReplacement(cc: CardCtx, i: number, r: EffectRecord): void {
   if (r.conditions?.some((c) => c.event)) return;
+  // "If one or more creature tokens would be created under your control, twice that many ...":
+  // the tokens it replaces are in its words, whatever it makes instead (Divine Visitation's
+  // Angels), also where the record only doubles them.
+  const tokens =
+    r.verb === 'create-token' || (r.verb === 'double' && r.detail === 'tokens')
+      ? replacedTokens(r.text)
+      : undefined;
+  if (tokens?.who === 'opponent') return;
+  const you = tokens ? tokens.who === 'you' : r.who === 'you';
   const ev: ReplacedEvent = {
-    event: r.verb,
-    ...(r.object ? { object: r.object } : {}),
-    ...(r.words ? { words: r.words } : {}),
-    ...(r.who === 'you'
+    event: tokens ? 'create-token' : r.verb,
+    ...(!tokens && r.object ? { object: r.object } : {}),
+    ...(tokens ? { words: tokens.words } : r.words ? { words: r.words } : {}),
+    ...(you
       ? {
           by: {
             kind: 'player',
@@ -1109,13 +1153,18 @@ function readReplacement(cc: CardCtx, i: number, r: EffectRecord): void {
       ability: i,
       from: 'condition',
       ...d,
+      // "If one or more tokens would be created": anyone's.
+      ...(tokens?.who === 'any' && !d.who ? { who: 'any' as const } : {}),
       strength: 'needs',
     });
 }
 
-/** Words of an unread sentence that harm the card's owner when its condition fails. */
+/**
+ * Words of an unread sentence that harm the card's owner when its condition fails. A restriction
+ * harms only on the card or your own things: "creatures that player controls can't block" helps.
+ */
 const HARM_WORDS =
-  /\b(?:isn't a creature|can't attack|can't block|can't attack or block|doesn't untap|enters tapped|sacrifice ~|you lose|deals? \d+ damage to you|discard)/i;
+  /(?:(?:~|\bit|\bcreatures you control|\bpermanents you control) (?:isn't a creature|can't attack|can't block|can't attack or block|doesn't untap|enters tapped)|\bsacrifice ~|\byou lose|\bdeals? \d+ damage to you|\bdiscard)/i;
 
 /**
  * The condition of a sentence the effect layer leaves unread ("If there are two or more instant
@@ -1646,26 +1695,106 @@ function removalStats(stats: string | undefined): boolean {
   return Number(m[1]) <= Number(m[2]);
 }
 
+/** An Aura's enchant line ("Enchant Giant you control"): its ability, words, and span. */
+interface EnchantLine {
+  ability: number;
+  words: string;
+  text: string;
+  start: number;
+  end: number;
+}
+
+/** The enchant line of an Aura, whether the structure kept it as a keyword line or a sentence. */
+function enchantLine(card: CardRecord, e: CardEffects): EnchantLine | undefined {
+  if (!/\bAura\b/.test(card.typeLine)) return undefined;
+  for (const [i, a] of e.abilities.entries()) {
+    const text = e.text.slice(a.start, a.end);
+    const m = /^enchant ([^(\n]+?)\s*(?:\(|\n|$)/i.exec(text);
+    if (m) return { ability: i, words: m[1]!, text: text.trim(), start: a.start, end: a.end };
+  }
+  return undefined;
+}
+
 /**
  * Whether an Aura helps what it enchants: "Enchant creature you control", or what it does to the
- * enchanted permanent only boosts it. One that harms it (a harm other than a restriction, or only
- * restrictions: Pacifism) goes on an opponent's creature and wants nothing of yours.
+ * enchanted permanent only boosts it, animates it, lets it attack, or adds to its mana. One that
+ * harms it (a harm other than a restriction, or only restrictions: Pacifism), or says "Enchant
+ * creature an opponent controls", goes on an opponent's permanent and wants nothing of yours.
  */
 function auraSide(card: CardRecord, e: CardEffects, w: WantsGrammar): 'help' | 'harm' | undefined {
   if (!/\bAura\b/.test(card.typeLine)) return undefined;
-  if (e.abilities.some((a) => a.keywords?.some((k) => /^enchant .*\byou control\b/i.test(k.text))))
-    return 'help';
+  const line = enchantLine(card, e)?.words ?? '';
+  if (/\b(?:an opponent controls|you don't control)\b/i.test(line)) return 'harm';
+  if (/\byou control\b/i.test(line)) return 'help';
   // "It" in an Aura's text is the enchanted permanent ("as long as enchanted creature is white,
   // it gets +1/+1").
-  const on = e.abilities
-    .flatMap(recordsOf)
-    .filter((r) => enchanted(r.object) || r.object?.select === 'referenced');
-  if (on.some((r) => (w.harmVerbs.has(r.verb) && r.verb !== 'restrict') || r.verb === 'shrink'))
+  const recs = e.abilities.flatMap(recordsOf);
+  const on = recs.filter((r) => enchanted(r.object) || r.object?.select === 'referenced');
+  // An Aura that takes what it enchants (Frenzied Fugue untaps it too) is on neither side.
+  if (on.some((r) => r.verb === 'gain-control')) return undefined;
+  // "It has 'At the beginning of your upkeep, sacrifice this permanent unless you pay its mana
+  // cost'": an ability that only harms its holder is a harm.
+  const harmfulGrant = (r: EffectRecord) =>
+    r.verb === 'grant-ability' &&
+    !!r.granted?.length &&
+    r.granted.every((ga) => {
+      const gr = ga.sentences.flatMap((x) => x.effects);
+      return (
+        !ga.sentences.some((x) => x.unread !== undefined) &&
+        gr.length > 0 &&
+        gr.every((x) => harmsOwner(x, w))
+      );
+    });
+  if (
+    on.some(
+      (r) =>
+        (w.harmVerbs.has(r.verb) && r.verb !== 'restrict') ||
+        r.verb === 'shrink' ||
+        harmfulGrant(r),
+    )
+  )
     return 'harm';
   if (on.some((r) => r.verb === 'put-counters' && !helps(r, w))) return 'harm';
   if (on.some((r) => helps(r, w))) return 'help';
+  // "Enchanted Mountain is a 7/7 red Giant creature", "Enchanted Wall can attack as though it
+  // didn't have defender", "its controller adds an additional {G}".
+  if (
+    on.some(
+      (r) =>
+        (r.verb === 'become-type' &&
+          r.object?.kind !== 'creature' &&
+          !!r.becomes?.types.includes('creature')) ||
+        (r.verb === 'change-rule' && r.detail === 'ignore-defender'),
+    ) ||
+    recs.some((r) => r.verb === 'add-mana' && r.who === 'controller')
+  )
+    return 'help';
   if (on.length && on.every((r) => r.verb === 'restrict')) return 'harm';
   return undefined;
+}
+
+/** What an Aura's enchant line names, where it is a kind of permanent ("Giant you control"). */
+function enchantKind(line: EnchantLine, cc: CardCtx): EffectObject | undefined {
+  const read = readObject(line.words, cc)?.objects;
+  const o = read?.length === 1 ? read[0] : undefined;
+  if (!o || !(PERMANENT_KINDS.has(o.kind) || o.kind === 'permanent')) return undefined;
+  return o;
+}
+
+/** "Enchanted permanent" of an Aura that enchants only artifacts you control is an artifact. */
+function narrowEnchanted(o: EffectObject, kind: EffectObject): EffectObject {
+  const extra = kind.limits.filter(
+    (l) => /^(?:not-)?(?:subtype|supertype|color|type):/.test(l) && !o.limits.includes(l),
+  );
+  if (o.kind === 'permanent' && !o.types?.length && !o.alts?.length)
+    return {
+      ...o,
+      kind: kind.kind,
+      ...(kind.types ? { types: kind.types } : {}),
+      ...(kind.alts ? { alts: kind.alts } : {}),
+      limits: [...o.limits, ...extra],
+    };
+  return o.kind === kind.kind && extra.length ? { ...o, limits: [...o.limits, ...extra] } : o;
 }
 
 /** Record `who` values that name an opponent. */
@@ -1769,11 +1898,53 @@ const A_CARD: EffectObject = {
   text: 'a card',
 };
 
+/**
+ * "Legendary spells and artifact spells", "blue spells and red spells": two kinds of spells read
+ * as one (legendary artifacts, spells both blue and red) where the object keeps no alternatives.
+ * Such an object is no want: it would name a narrower kind than the card does.
+ */
+function joinedKinds(o: EffectObject): boolean {
+  return (
+    /\bspells,? (?:and|or) (?:\S+ )+?spells\b/i.test(o.text) &&
+    !o.alts?.length &&
+    (o.types?.length ?? 0) < 2 &&
+    !o.limits.some((l) => l.includes('|'))
+  );
+}
+
 /** The spells a "spend this mana only to cast ..." names, as yours; undefined for anything else. */
 function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
   const read = readObject(words, cc)?.objects;
   const o = read?.length === 1 ? read[0] : undefined;
   return o?.kind === 'spell' ? { ...o, whose: 'yours' } : undefined;
+}
+
+/**
+ * The permanents of yours whose abilities "spend this mana only to activate ..." names
+ * ("abilities of Elementals", "an ability of an artifact source", "equip abilities"); undefined
+ * for any ability or one of no kind read. The card's own mana ability makes the mana, so the card
+ * is not one of them.
+ */
+function sourcesOf(words: string, cc: CardCtx): EffectObject | undefined {
+  let w = words.trim();
+  if (/^(?:an? )?equip abilit(?:y|ies)$/i.test(w)) w = 'Equipment';
+  else {
+    const m = /^(?:an? )?abilit(?:y|ies) of (.+)$/i.exec(w);
+    if (!m) return undefined;
+    w = m[1]!;
+  }
+  // "Elemental sources" are Elementals, "a source of the chosen type" a permanent of it.
+  const plural = /\bsources\b/i.test(w);
+  w = w
+    .replace(/^(an? )source\b/i, '$1permanent')
+    .replace(/ sources?\b/i, '')
+    .trim();
+  if (plural && !/^(?:an?|the) /i.test(w)) w = `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
+  const read = readObject(`${w} you control`, cc)?.objects;
+  const o = read?.length === 1 ? read[0] : undefined;
+  if (!o || o.whose !== 'yours' || o.kind === 'spell' || o.kind.startsWith('card')) return;
+  if (o.kind === 'permanent' && !o.limits.length) return;
+  return { ...o, select: 'each', limits: [...o.limits, 'another'], text: words };
 }
 
 function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
@@ -1952,15 +2123,29 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
           : undefined;
     if (copied && yours)
       push(r, { state: 'control', object: copied, who: 'you' }, mainStrength(r, k));
-    // "Spend this mana only to cast an artifact spell": spells of that kind; where the mana may
-    // also go to abilities, they are a bonus.
+    // "Spend this mana only to cast an artifact spell": spells of that kind. Where the mana may
+    // also go elsewhere (any ability, a foretell), they are a bonus; where only to abilities of a
+    // kind ("or activate abilities of Elementals"), the mana does nothing without that kind, so
+    // the spells stay needed and the sources are a bonus. Mana only for a kind's abilities needs
+    // its sources.
     const spendOnly = r.verb === 'add-mana' && r.riders?.find((y) => y.kind === 'spend-only');
     if (spendOnly) {
-      const m = /\bonly to cast (.+?)(?: or (?:to )?activate\b.*)?$/i.exec(spendOnly.text);
-      const spell = m && spellOf(m[1]!, cc);
-      const abilities = /\bor (?:to )?activate\b/i.test(spendOnly.text);
+      const body = /\bonly (?:to )?(.+)$/i.exec(spendOnly.text)?.[1] ?? '';
+      const uses = body.split(/,? (?:or|and) (?:to )?(?=(?:cast|activate|foretell|pay|turn)\b)/i);
+      const cast = uses.map((h) => /^cast (.+)$/i.exec(h)?.[1]).find((h) => h);
+      const act = uses.map((h) => /^activate (.+)$/i.exec(h)?.[1]).find((h) => h);
+      const spell = cast && spellOf(cast, cc);
+      const sources = act && sourcesOf(act, cc);
+      // Uses other than the spells and a kind's abilities.
+      const elsewhere = uses.length - (cast ? 1 : 0) - (sources ? 1 : 0) > 0;
       if (spell)
-        push(r, { event: 'cast', object: spell, who: 'you' }, abilities ? 'bonus' : 'needs');
+        push(r, { event: 'cast', object: spell, who: 'you' }, elsewhere ? 'bonus' : 'needs');
+      if (sources)
+        push(
+          r,
+          { state: 'control', object: sources, who: 'you' },
+          uses.length > 1 ? 'bonus' : 'needs',
+        );
     }
     // "When you next cast an instant or sorcery spell this turn, copy that spell": the spell; the
     // delayed trigger does nothing without it.
@@ -2045,9 +2230,28 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       r.detail === 'less' &&
       o.kind === 'spell' &&
       o.whose === 'yours' &&
-      (o.types?.length || o.limits.length)
+      (o.types?.length || o.limits.length) &&
+      !joinedKinds(o)
     ) {
       push(r, { event: 'cast', object: o, who: 'you', threshold: 'each' }, 'scales');
+      return;
+    }
+    // "You may cast Sliver spells as though they had flash", even for any player: each of yours
+    // cast, as a cost reduction for them is.
+    if (
+      r.verb === 'restrict' &&
+      r.detail === 'flash' &&
+      o.kind === 'spell' &&
+      o.select === 'each' &&
+      o.whose !== 'opponent' &&
+      (o.types?.length || o.limits.length) &&
+      !joinedKinds(o)
+    ) {
+      push(
+        r,
+        { event: 'cast', object: { ...o, whose: 'yours' }, who: 'you', threshold: 'each' },
+        'scales',
+      );
       return;
     }
     // "Other Elves you control get +1/+1": a lord wants more of what it boosts; "other attacking
@@ -2250,6 +2454,8 @@ interface Thing {
   mv?: number;
   /** Counter kinds the card puts on itself (graft, "enters with a +1/+1 counter"). */
   counters?: string[];
+  /** The zone a record plays or casts it from (exile, graveyard, library, hand), where known. */
+  zone?: string;
 }
 
 function limitHolds(l: string, t: Thing): boolean {
@@ -2300,6 +2506,9 @@ function limitHolds(l: string, t: Thing): boolean {
         t.supertypes.includes('legendary') ||
         t.subtypes.includes('Saga')
       );
+    // A card is cast from its hand unless a record says where else it comes from.
+    case 'not-from-hand':
+      return !!t.zone && t.zone !== 'hand';
     default: {
       const m = /^(power|toughness|mv)(<=|>=|=)(\d+)$/.exec(l);
       if (!m) return false;
@@ -2360,6 +2569,30 @@ function tokenThing(r: EffectRecord): Thing | undefined {
   };
 }
 
+/** The zone an object's cards are in: its kind's, or the one its words name ("from your hand"). */
+function zoneOf(o: EffectObject): string | undefined {
+  const kind = /^card-in-(\w+)$/.exec(o.kind)?.[1];
+  if (kind) return kind;
+  if (o.limits.includes('top')) return 'library';
+  const m =
+    /\bfrom (?:the top of )?(?:your|their|its owner's|that player's|a|an opponent's|each opponent's) (hand|graveyard|library)\b|\bfrom (exile)\b/i.exec(
+      o.text,
+    );
+  return (m?.[1] ?? m?.[2])?.toLowerCase();
+}
+
+/**
+ * What a record acts on, as a thing, with the zone it plays or casts from: the record's own
+ * ("from the top of your library" with no object) or its object's.
+ */
+function recordThing(r: EffectRecord): Thing {
+  const zone = r.from ?? (r.object ? zoneOf(r.object) : undefined);
+  const base: Thing = r.object
+    ? objectThing(r.object)
+    : { types: [], subtypes: [], colors: [], supertypes: [], keywords: [], token: false };
+  return { ...base, ...(zone ? { zone } : {}) };
+}
+
 /** An object a record moves, as a thing (types and limits it names). */
 function objectThing(o: EffectObject): Thing {
   const types = o.types?.length
@@ -2400,6 +2633,7 @@ function counterNamed(text: string, counter: string): boolean {
 /** Whether a maker rule's record makes the want. */
 function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGrammar): boolean {
   if (!rule.verbs?.includes(r.verb)) return false;
+  if (!limitsFit(rule, want)) return false;
   if (rule.atMost !== undefined && rule.atMost !== !!want.atMost) return false;
   if (rule.who && !sideFits(r, want, w)) return false;
   if (rule.keywords && !(r.keywords ?? []).some((k) => rule.keywords!.includes(k))) return false;
@@ -2413,10 +2647,14 @@ function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGra
     if (o && !isSelf(o) && !fits(o, t)) return false;
     if (o && o.whose === 'opponent') return false;
   } else if (rule.fit === 'object') {
-    if (!r.object || r.object.kind === 'player') return false;
+    // "Play lands and cast spells from the top of your library": no object, but a zone, which
+    // stands for any card there where the rule makes a zone's limit.
+    if (!r.object && !(rule.limits && r.from)) return false;
+    if (r.object?.kind === 'player') return false;
     if (o && !isSelf(o)) {
-      if (o.whose !== 'any' && r.object.whose !== 'any' && r.object.whose !== o.whose) return false;
-      if (!fits(o, objectThing(r.object))) return false;
+      if (r.object && o.whose !== 'any' && r.object.whose !== 'any' && r.object.whose !== o.whose)
+        return false;
+      if (!fits(o, recordThing(r))) return false;
     }
   } else if (rule.fit === 'counter') {
     if (want.counter && r.counter && r.counter !== 'any' && r.counter !== want.counter)
@@ -2425,6 +2663,11 @@ function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGra
     if (want.counter && !r.counter && !counterNamed(r.text, want.counter)) return false;
   }
   return true;
+}
+
+/** A rule that makes only some limits counts only for a want whose object has one of them. */
+function limitsFit(rule: MakerRule, want: CardWant): boolean {
+  return !rule.limits || rule.limits.some((l) => want.object?.limits.includes(l));
 }
 
 /**
@@ -2480,7 +2723,7 @@ export function cardMakes(
   const o = want.object ?? (key === 'attack' || key === 'block' ? ANY_CREATURE : undefined);
   const keywords = card.keywords.map((k) => k.toLowerCase());
   for (const rule of w.makers) {
-    if (!rule.wants.includes(key)) continue;
+    if (!rule.wants.includes(key) || !limitsFit(rule, want)) continue;
     if (rule.cardKeywords?.some((k) => keywords.includes(k))) return true;
     if (!rule.card) continue;
     // Devotion: the colored symbols in a permanent's mana cost.
@@ -2513,6 +2756,7 @@ export function makerLabels(want: CardWant, g: Grammar): string[] {
           (rule) =>
             rule.labels &&
             rule.wants.includes(key) &&
+            limitsFit(rule, want) &&
             (rule.atMost === undefined || rule.atMost === !!want.atMost),
         )
         .flatMap((rule) => rule.labels!),
@@ -2585,6 +2829,8 @@ function markSelf(cc: CardCtx): void {
       !want.atMost &&
       (want.threshold === undefined || want.threshold === 'each') &&
       !want.object.limits.includes('another') &&
+      // What an Aura or Equipment is attached to is never the card itself.
+      !want.object.limits.includes('attached') &&
       cardMakes(cc.card, want, cc.g, counters)
     ) {
       want.self = true;
@@ -2613,10 +2859,20 @@ function markSelf(cc: CardCtx): void {
       // A maker whose unread trigger names the wanted kind may need it to start ("whenever this
       // creature or another creature is returned to your hand" for creatures).
       if (unreadNeeds(cc, want, j)) return;
+      // A keyword's own abilities make things too (fading's "enters with three fade counters"),
+      // each with its own timing (afterlife's tokens come once the card has died).
+      const keywordRecords = (a.keywordAbilities ?? []).flatMap((ka) => {
+        const b = abilityOf(ka, a, cc);
+        return gone(b) && !gone(own) && !offField(own) ? [] : allRecords(b.sentences);
+      });
       const makes =
-        allRecords(a.sentences).some(
+        [...allRecords(a.sentences), ...keywordRecords].some(
           (r) =>
-            (recordMakes(r, want, cc.g, strict) && (!onSelf || isSelf(r.object)) && alone(cc, r)) ||
+            (recordMakes(r, want, cc.g, strict) &&
+              (!onSelf || isSelf(r.object)) &&
+              // "Another target permanent": not the card that the record returns.
+              !(isSelf(r.object) && want.object?.limits.includes('another')) &&
+              alone(cc, r)) ||
             selfSpending(r, want),
         ) || costMakes(cc, want, j);
       if (makes) by.add(j);
@@ -2863,8 +3119,11 @@ function apart(cc: CardCtx, a: AbilityEffects, b: AbilityEffects): boolean {
 function keywordMakers(want: CardWant, cc: CardCtx): number[] {
   const key = want.event ?? want.state;
   if (!key || want.atMost) return [];
+  // A keyword that casts the card itself (foretell) casts it before a permanent's ability works.
+  if (key === 'cast' && permanentCard(cc.card) && !offField(cc.e.abilities[want.ability]))
+    return [];
   const words = cc.w.makers
-    .filter((m) => m.cardKeywords && m.wants.includes(key))
+    .filter((m) => m.cardKeywords && m.wants.includes(key) && limitsFit(m, want))
     .flatMap((m) => m.cardKeywords!);
   if (!words.length) return [];
   const out: number[] = [];
@@ -3023,6 +3282,42 @@ export function readWants(card: CardRecord, effects: CardEffects, g: Grammar): W
     const o = want.object;
     if (o?.select === 'attached' && !o.limits.includes('attached'))
       want.object = { ...o, limits: [...o.limits, 'attached'] };
+  }
+  // An Aura that enchants only a kind ("Enchant Giant you control", "Enchant Forest"): what it
+  // enchants is of that kind, and one that helps it needs one of yours to be cast at all.
+  const line = enchantLine(card, effects);
+  const kind = line && enchantKind(line, cc);
+  if (line && kind) {
+    // In an Aura, "enchanted creature" is what it enchants, however a reader chose it.
+    const onIt = (o: EffectObject | undefined) => !!o && /^enchanted\b/i.test(o.text);
+    for (const want of cc.wants)
+      if (onIt(want.object)) want.object = narrowEnchanted(want.object!, kind);
+    if (
+      cc.aura === 'help' &&
+      !cc.wants.some(
+        (w) =>
+          w.state === 'control' &&
+          w.object?.whose === 'yours' &&
+          (onIt(w.object) || (!w.spends && fits(kind, objectThing(w.object)))),
+      )
+    )
+      cc.wants.push({
+        text: line.text,
+        start: line.start,
+        end: line.end,
+        ability: line.ability,
+        from: 'effect',
+        state: 'control',
+        // What it enchants: never the Aura itself.
+        object: {
+          ...kind,
+          whose: 'yours',
+          select: 'attached',
+          limits: [...kind.limits, 'attached'],
+        },
+        who: 'you',
+        strength: 'needs',
+      });
   }
   markSelf(cc);
   const out: WantReading = { pieces: cc.pieces, wants: cc.wants };
