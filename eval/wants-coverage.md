@@ -161,7 +161,7 @@ Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whe
 
 ## Against the old reader, read by hand
 
-40 cards from each side of the comparison above (seed `wants-5150`, in the work list), classified by two blind reviewers against the guideline. Old reader only: the old reader found a reference and this reader found no want beyond the card's own events. Wants only: the reverse. The rows after fixes are this reader's new output on the same cards, checked by hand against the reviewers' verdicts, not a second blind reading.
+40 cards from each side of the comparison above, drawn with seed `wants-5150` before the fixes (the work list now draws from the smaller sets after them), classified by two blind reviewers against the guideline. Old reader only: the old reader found a reference and this reader found no want beyond the card's own events. Wants only: the reverse. The rows after fixes are this reader's new output on the same cards, checked by hand against the reviewers' verdicts, not a second blind reading.
 
 | Reading                       | Old reader right | This reader right | Difference of definition | This reader wrong | Now read by both |
 | ----------------------------- | ---------------- | ----------------- | ------------------------ | ----------------- | ---------------- |
