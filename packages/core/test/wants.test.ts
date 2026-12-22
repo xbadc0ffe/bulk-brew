@@ -333,6 +333,18 @@ const EXPECTED: Record<string, string[]> = {
     'effect control needs you creature',
     'trigger dies needs you ~ self',
   ],
+  // Spells of a kind that cost less scale with each one cast.
+  'Goblin Warchief': [
+    'effect cast scales you spell(creature)[Goblin] each',
+    'effect control scales you creature[Goblin] each self',
+  ],
+  // A target the ability must choose is needed; an "up to one" the rest works without is a bonus.
+  'Dina, Essence Brewer': [
+    'trigger sacrifice needs you creature',
+    'cost control needs you creature spends:sacrifice',
+    'effect control needs you creature self',
+  ],
+  'Winterthorn Blessing': ['effect control bonus you creature'],
   // A kind of the enchanted or equipped creature: yours for a helping Aura or Equipment, nothing
   // for a curse.
   'Steel of the Godhead': [
