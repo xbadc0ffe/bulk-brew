@@ -71,6 +71,7 @@ import {
   type Amount,
   type EffectObject,
   type PartText,
+  type RefAt,
   type TokenSpec,
 } from './access.ts';
 import type {
@@ -1003,20 +1004,27 @@ function repeatableOf(
 }
 
 const REMOVE_OWN =
-  /\bremove (a|an|one|two|three|four|five|\d+) (\S+) counters? from (?:~|this (?:creature|artifact|enchantment|permanent|land))\b/i;
+  /\bremove (a|an|one|two|three|four|five|\d+) (?:(\S+) )?counters? from (?:~|this (?:creature|artifact|enchantment|permanent|land))\b/i;
 
 /**
  * How often a cost that removes the card's own counters can be paid, when the card gets those
- * counters only as it enters: "enters with a -1/-1 counter" and "Remove a -1/-1 counter from this
+ * counters only as it enters: "enters with a -1/-1 counter" and "Remove a counter from this
  * creature" is once (Flitterwing Nuisance); three wish counters are three times. Undefined when
- * the card gets them some other way too.
+ * the card gets them some other way too, and for +1/+1 counters, which the deck's other cards
+ * add as well (Barkhide Troll, Monoskelion).
  */
 function counterUses(costText: string, recs: EffectRecord[]): number | undefined {
   const m = REMOVE_OWN.exec(costText);
   if (!m) return undefined;
   const per = COUNT_WORDS[m[1]!.toLowerCase()] ?? Number(m[1]);
-  const kind = m[2]!.toLowerCase();
-  const puts = recs.filter((r) => r.verb === 'put-counters' && r.counter?.toLowerCase() === kind);
+  const kind = m[2]?.toLowerCase();
+  if (kind === '+1/+1') return undefined;
+  // "Remove a counter": any kind the card puts on itself.
+  const puts = recs.filter(
+    (r) =>
+      r.verb === 'put-counters' &&
+      (kind ? r.counter?.toLowerCase() === kind : isSelfRecord(r) && r.counter !== undefined),
+  );
   if (puts.length === 0 || puts.some((r) => r.detail !== 'as-enters')) return undefined;
   let total = 0;
   for (const r of puts) {
@@ -1471,6 +1479,8 @@ interface InfoOptions {
   rules?: CompiledLabelRules;
   /** The subtypes of the tokens the card makes, lower case. */
   tokenTypes?: Set<string>;
+  /** The object as printed of a record in another ability, for a reference to it. */
+  objectAt?: (at: RefAt) => EffectObject | undefined;
 }
 
 /** The subtypes of every token the card's own records make. */
@@ -1621,6 +1631,14 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           earlier.filter((x) => objectWhose(x) === whose),
         );
         if (objectSelect(mine) !== 'referenced') return mine;
+      }
+      // "Addendum — ... put a +1/+1 counter on each of those creatures": a reference to a record
+      // of another ability (Unbreakable Formation's "Creatures you control").
+      const at = objectRef(o)?.at;
+      if (objectSelect(o) === 'referenced' && at?.ability !== undefined && opts.objectAt) {
+        const there = opts.objectAt(at);
+        if (there && objectSelect(there) !== 'referenced' && objectKind(there) === objectKind(o))
+          return resolvedObject(o, [there]);
       }
       return resolvedObject(o, earlier);
     };
@@ -2802,6 +2820,17 @@ function ruleDrafts(
           : bySource
             ? { ...info, object: bySource }
             : info;
+      // "All Slivers have '{T}: This creature deals 2 damage to any target and 3 damage to
+      // itself'": what a granted activated ability does to its holder, whoever activates it does
+      // to their own (Psionic Sliver, Hibernation Sliver's bounce, Predatory Urge's return blow).
+      if (
+        aim === 'harm' &&
+        ctx.granted &&
+        ctx.shape === 'activated' &&
+        sideInfo.object &&
+        objectLimits(sideInfo.object).includes('holder')
+      )
+        continue;
       const side = r.set?.side ?? sideOf(sideInfo, { aim, ctx, list, at, rules });
       if (r.side && !r.side.includes(side)) continue;
       const k = r.set?.kindOf ? KIND_OF[r.set.kindOf]!(env) : undefined;
@@ -3808,6 +3837,12 @@ export function cardLabels(
       marks,
       rules,
       tokenTypes,
+      objectAt: (at) => {
+        const a = abs[at.ability!];
+        const s = a ? sentencesOf(a)[at.sentence] : undefined;
+        const rec = s ? recordsIn(s)[at.effect] : undefined;
+        return rec ? objectOf(rec) : undefined;
+      },
     };
   };
   const lists = abs.map((a, i) => infosOf(sentencesOf(a), optsFor(ctxs[i]!)));

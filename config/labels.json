@@ -1382,11 +1382,13 @@
           "verbs": ["put-into-graveyard"],
           "object": {
             "kinds": ["card-in-library"],
-            "whose": ["yours"]
+            "whose": ["yours"],
+            "limits": ["^top$"]
           },
           "set": {
             "kind": "dig",
-            "side": "yours"
+            "side": "yours",
+            "scope": "one"
           },
           "note": "\"Look at the top three cards of your library, then put one of them into your hand and the rest into your graveyard\" (Organ Hoarder): cards chosen from, the rest filling your graveyard."
         },

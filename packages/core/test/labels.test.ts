@@ -1446,7 +1446,9 @@ describe('keywords from the table and the ways of milling', () => {
   it('reads the rest of cards looked at put into your graveyard as mill kind dig', () => {
     // "look at the top three cards of your library, then put one of them into your hand and the
     // rest into your graveyard."
-    expectLabel('Organ Hoarder', { label: 'mill', kind: 'dig', side: 'yours', scope: 'all' });
+    expectLabel('Organ Hoarder', { label: 'mill', kind: 'dig', side: 'yours', scope: 'one' });
+    // A searched card put into the graveyard is a tutor, not this (Entomb).
+    expectNo('Entomb', 'mill');
     // "You may put a land card from among them into your hand. Put the rest into your graveyard."
     expectLabel('Satyr Wayfinder', { label: 'mill', kind: 'dig', object: ['card-in-library'] });
     // "look at that many cards from the top of your library ... Put the rest on the bottom": the
@@ -2412,6 +2414,14 @@ describe('a cost that removes counters the card only enters with', () => {
     expectLabel('Icatian Javelineers', { label: 'removal', repeatable: false });
     // "A +1/+1 counter on it for each creature card in your graveyard" is no fixed count.
     expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
+    // "Remove a counter from this creature" after "enters with a -1/-1 counter on it": once.
+    expectLabel('Flitterwing Nuisance', { label: 'card-flow', kind: 'draw', repeatable: false });
+  });
+
+  it('repeats for +1/+1 counters, which the deck adds too', () => {
+    // "{1}, Remove a +1/+1 counter from this creature: ... gains hexproof until end of turn."
+    expectLabel('Barkhide Troll', { label: 'protection', repeatable: true });
+    expectLabel('Monoskelion', { label: 'removal', kind: 'burn', repeatable: true });
   });
 });
 
@@ -2624,5 +2634,35 @@ describe('+1/+1 counters from megamorph and tribute', () => {
       amount: 2,
       condition: /pays tribute/,
     });
+  });
+});
+
+describe('a granted activated ability that harms its holder', () => {
+  it("is the activator's own harm, no answer", () => {
+    // "All Sliver creatures have '{T}: This creature deals 2 damage to any target and 3 damage
+    // to itself.'"
+    expectNo('Psionic Sliver', 'sweeper');
+    expectLabel('Psionic Sliver', { label: 'removal', kind: 'burn', amount: 2 });
+    // "All Slivers have 'Pay 2 life: Return this permanent to its owner's hand.'"
+    expectNo('Hibernation Sliver', 'tempo');
+    // "... That creature deals damage equal to its power to this creature.": a fight.
+    expectNo('Predatory Urge', 'removal');
+    expectLabel('Predatory Urge', { label: 'fight' });
+  });
+});
+
+describe("a reference to another ability's object", () => {
+  it('takes the object it points at', () => {
+    // "Creatures you control gain indestructible ... Addendum — ... put a +1/+1 counter on each
+    // of those creatures": all of them.
+    expectLabel('Unbreakable Formation', { label: 'counters', ability: 1, scope: 'all' });
+    // "Twinstrike deals 2 damage to each of two target creatures. Hellbent — Destroy those
+    // creatures instead if you have no cards in hand": several.
+    expectLabel('Twinstrike', { label: 'removal', kind: 'destroy', scope: 'several' });
+  });
+
+  it('keeps a granted fight whose fighter is the holder', () => {
+    // "... gain '{T}: This creature fights another target creature.'"
+    expectLabel('Setessan Tactics', { label: 'fight', side: 'opponents', granted: true });
   });
 });

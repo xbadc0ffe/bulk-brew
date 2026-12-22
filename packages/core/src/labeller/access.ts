@@ -14,9 +14,9 @@ import type {
   ReplacedEvent,
   SentenceEffects,
 } from './effects.ts';
-import type { Amount, EffectObject, ObjectRef, TokenSpec } from './phrases.ts';
+import type { Amount, EffectObject, ObjectRef, RefAt, TokenSpec } from './phrases.ts';
 
-export type { Amount, EffectObject, TokenSpec };
+export type { Amount, EffectObject, RefAt, TokenSpec };
 
 /** A number the text leaves open (X, "that many", "for each ...") counts as this many. */
 export const VARIABLE_COUNT = 2;
@@ -172,12 +172,13 @@ const singular = (text: string): boolean =>
  */
 export function resolvedObject(o: EffectObject, earlier: EffectObject[]): EffectObject {
   if (o.select !== 'referenced') return o;
-  // "The rest" are the cards not picked: not the pick ("a creature card from among them").
+  // "The rest" are the cards not picked: not a pick drawn from them ("a creature card from
+  // among them", "all creature cards revealed this way").
   const rest = o.ref?.part === 'rest';
   for (let i = earlier.length - 1; i >= 0; i--) {
     const a = earlier[i]!;
     if (a.select === 'referenced' || a.kind === 'player') continue;
-    if (rest && (a.ref?.part === 'some' || a.ref?.part === 'one')) continue;
+    if (rest && a.ref) continue;
     const fits =
       a.kind === o.kind ||
       // A referenced card has moved: "those cards" in exile are the cards exiled from a library.
