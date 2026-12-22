@@ -15,6 +15,7 @@ import {
   type LabelsConfig,
 } from '../src/labeller/labels.ts';
 import { readWants } from '../src/labeller/wants.ts';
+import { selfNames } from '../src/labeller/text.ts';
 import { labelTrigger, placedWants } from '../src/reading.ts';
 import { MARK_CARD } from './label-marks-cards.ts';
 
@@ -225,5 +226,14 @@ describe('limits and repeats the judges found', () => {
     expect(labelsOf('Mindlash Sliver', 'discard')[0]?.repeatable).toBe(true);
     expect(labelsOf('Basal Sliver', 'ramp')).toEqual([]);
     expect(labelsOf('Basal Sliver', 'ritual')[0]?.repeatable).toBe(true);
+  });
+});
+
+describe('the names a card goes by', () => {
+  it('reads "a Lukka planeswalker" as any card of that type, not the card', () => {
+    const names = selfNames(MARK_CARD['Lukka, Coppercoat Outcast']!);
+    const hits = (t: string) => names.some((re) => new RegExp(re.source).test(t));
+    expect(hits('Lukka deals damage')).toBe(true);
+    expect(hits('as long as you control a Lukka planeswalker')).toBe(false);
   });
 });

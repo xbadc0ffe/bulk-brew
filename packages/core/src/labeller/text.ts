@@ -80,10 +80,13 @@ export function selfNames(card: CardRecord): RegExp[] {
       if (the && the.index >= 3) names.add(part.slice(0, the.index));
     }
   }
-  return [...names]
-    .filter((n) => n.length >= 3)
-    .sort((a, b) => b.length - a.length)
-    .map((n) => new RegExp(`(?<![\\w'])${escapeRe(n)}(?![\\w])`, 'g'));
+  return (
+    [...names]
+      .filter((n) => n.length >= 3)
+      .sort((a, b) => b.length - a.length)
+      // "A Lukka planeswalker" is any card of that planeswalker type, not this one.
+      .map((n) => new RegExp(`(?<![\\w'])${escapeRe(n)}(?![\\w]| planeswalker\\b)`, 'g'))
+  );
 }
 
 /**
