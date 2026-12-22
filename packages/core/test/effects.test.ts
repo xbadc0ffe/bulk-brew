@@ -576,6 +576,11 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/any/up-to/n=4 who=you + exile o=card-in-library/referenced/any',
     'shuffle who=that-player',
   ],
+  // Two targets joined by "and", the second a list of kinds: two objects, not five.
+  'Thwart the Grave': [
+    'cost-change o=self/self/yours n=text m={1} dur=while d=less',
+    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield + return-from-graveyard o=card-in-graveyard/target/yours/up-to to=battlefield',
+  ],
   // A flip card's "flip it" is a flip, not a transform.
   'Budoka Pupil // Ichiga, Who Topples Oaks': [
     'put-counters o=self/self/yours who=you n=1 c=ki opt',
@@ -1311,6 +1316,16 @@ describe('counts', () => {
     expect(
       parseObject('all other permanents with the same name as that permanent', GRAMMAR)?.limits,
     ).toEqual(['another', 'same-name']);
+    // Two items joined by "and", the second a list of kinds: its kinds stay one limit.
+    expect(
+      parseObjects(
+        'target creature card and up to one target Cleric, Rogue, Warrior, or Wizard creature card from your graveyard',
+        GRAMMAR,
+      )?.map((o) => [o.kind, o.limits]),
+    ).toEqual([
+      ['card-in-graveyard', []],
+      ['card-in-graveyard', ['subtype:Cleric|Rogue|Warrior|Wizard']],
+    ]);
     // An amount no reader reads leaves the object unread.
     expect(
       parseObject('target creature with power less than or equal to the moon', GRAMMAR),

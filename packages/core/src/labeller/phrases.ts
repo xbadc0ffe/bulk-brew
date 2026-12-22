@@ -924,6 +924,16 @@ function sharedTarget(parts: string[]): string[] | undefined {
 export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject[] | undefined {
   const one = parseObject(t, g, zone);
   if (one) return [one];
+  // "Target creature card and up to one target Cleric, Rogue, Warrior, or Wizard creature card
+  // from your graveyard": two items, the second a list of kinds the comma split would break.
+  const pair = splitTop(t, ' and ');
+  if (pair.length === 2 && !pair[0]!.includes(', ') && pair[1]!.includes(', ')) {
+    const right = parseObject(pair[1]!, g, zone);
+    const where = ZONED.exec(pair[1]!)?.[0];
+    let left = parseObject(pair[0]!, g, zone);
+    if (left?.kind === 'card' && where) left = parseObject(pair[0]! + where, g, zone) ?? left;
+    if (left && right) return [left, right];
+  }
   const split = splitTop(t, ', ').flatMap((p, i, all) => {
     const q = i === all.length - 1 ? p.replace(/^(?:and|or|and\/or) /, '') : p;
     // "~, all creatures and planeswalkers with mana value 3 or less, and ...": an item of the
