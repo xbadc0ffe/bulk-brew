@@ -287,9 +287,10 @@ export interface CardLabel {
 }
 
 /** The facts of the card the label layer reads besides its effects; never its tags. */
-export type LabelCard = Pick<CardRecord, 'name' | 'typeLine' | 'keywords' | 'layout'> & {
-  faces?: { name: string; typeLine: string }[];
-};
+export type LabelCard = Pick<CardRecord, 'name' | 'typeLine' | 'keywords' | 'layout'> &
+  Partial<Pick<CardRecord, 'loyalty'>> & {
+    faces?: { name: string; typeLine: string }[];
+  };
 
 /** Cost parts, the closed list. */
 export const COST_PARTS = [
@@ -1030,6 +1031,9 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       // Buyback, retrace, cipher: the one card is cast again and again.
       if (shape === 'spell' && card.keywords.some((k) => rules.castRepeatedly.has(k.toLowerCase())))
         return true;
+      // "−8: ..." on a planeswalker that starts with 5: an ultimate, used once if ever.
+      const minus = /^[−-]\s?(\d+)$/.exec(cost?.cost.text.trim() ?? '');
+      if (minus && Number(minus[1]) > Number(card.loyalty ?? Infinity)) return false;
       return repeatableOf(shape, cost, word, trigger, own);
     };
     let speed: LabelSpeed | undefined;
@@ -2997,6 +3001,9 @@ function cardCounts(
           o &&
           // A card exiled from a library ("until you exile a nonland card") is a "card".
           /^card(?:-in-(?:library|exile))?$/.test(objectKind(o)) &&
+          // "You may cast this card from exile": the card itself, no card gained (granted to
+          // cards exiled from the library, they are new cards: Lukka, Coppercoat Outcast).
+          !(isSelf(o) && !ctx.granted) &&
           !exiledPermanent(info, list)
         )
           gain(objectCount(o), 'impulse');
@@ -3080,7 +3087,14 @@ function cardCounts(
         ctx,
         infos.map((i) => i.rec),
       ) || !!ctx.madeAgain;
-    const advantage = counted > 0 && (net >= 2 || (net >= 1 && (again || chosen)));
+    // Retrace or jump-start cast again and again: each recast spends a card, so the spell gains
+    // only what one cast takes beyond that (Oona's Grace draws one and discards a land).
+    const spendsEach = Math.max(0, ...members.map((m) => m.spends ?? 0));
+    const byRecast = again && ctx.shape === 'spell' && spendsEach > 0;
+    const advantage =
+      counted > 0 &&
+      (net >= 2 || (net >= 1 && (again || chosen))) &&
+      (!byRecast || counted / casts - spendsEach >= 1);
     const def = advantage ? defs.advantage : defs.flow;
     if (!def) continue;
     // The first gain leads, so its amount and object are the label's.

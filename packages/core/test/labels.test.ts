@@ -2288,3 +2288,23 @@ describe("a fight's limits", () => {
     expect(k.limits).toContain('keyword:flying');
   });
 });
+
+describe('card gains the repeatable card advantage check found wrong, second round', () => {
+  it('reads a retrace draw as card flow: each recast discards a land', () => {
+    // "Target player draws a card. Retrace"
+    expectNo("Oona's Grace", 'card-advantage');
+    expectLabel("Oona's Grace", { label: 'card-flow' });
+  });
+
+  it('gains no card from casting the card itself from exile', () => {
+    // "You may cast this card from exile."
+    expectNo('Misthollow Griffin', 'card-advantage');
+    // Granted to the cards it exiles from the library, they are new cards.
+    expectLabel('Lukka, Coppercoat Outcast', { label: 'card-advantage', kind: 'impulse' });
+  });
+
+  it('reads a planeswalker ultimate as once', () => {
+    // "−8: ... You draw seven cards." on a planeswalker that starts with 5 loyalty.
+    expectLabel('Jace, the Living Guildpact', { label: 'card-advantage', repeatable: false });
+  });
+});
