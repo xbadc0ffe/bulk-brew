@@ -1777,3 +1777,20 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     expectLabel('Peregrine Drake', { label: 'ritual', kind: 'untap', repeatable: false });
   });
 });
+
+describe('mana a trigger adds', () => {
+  it('is ramp when you can spend it in your main phase', () => {
+    expectLabel('Lotus Cobra', { label: 'ramp', kind: 'mana', repeatable: true });
+    expectLabel('Carpet of Flowers', { label: 'ramp', kind: 'mana' });
+    // "Until end of turn, you don't lose this mana as steps and phases end."
+    expectLabel('Karn, Legacy Reforged', { label: 'ramp', kind: 'mana' });
+  });
+
+  it('is a ritual when it comes at a moment you do not choose', () => {
+    // Firebending: "Whenever this creature attacks, add {R}. This mana lasts until end of combat."
+    expectLabel('Fire Sages', { label: 'ritual', repeatable: true, keyword: 'firebending' });
+    expectNo('Fire Sages', 'ramp');
+    expectLabel('Pygmy Hippo', { label: 'ritual' });
+    expectNo('Pygmy Hippo', 'ramp');
+  });
+});

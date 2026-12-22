@@ -1102,6 +1102,27 @@ function reliableUntap(i: Info, ctx: Ctx): boolean {
   return trigger ? USEFUL_UNTAP_TRIGGER.test(trigger) : !!ctx.cost;
 }
 
+/**
+ * Triggers whose mana you can spend in your main phase: on casting, on a permanent entering, on
+ * tapping for mana, at the start of your main phase. Mana an attack, an upkeep, or combat damage
+ * adds empties before then (firebending's "lasts until end of combat").
+ */
+const USEFUL_MANA_TRIGGER = new RegExp(
+  [
+    '\\bcasts?\\b',
+    '\\benters?\\b',
+    '\\bfor (?:mana|\\{)',
+    '\\bcauses you to add\\b',
+    '\\bthe beginning of [^,]*\\bmain phases?\\b',
+  ].join('|'),
+);
+
+/** Mana with no trigger, a trigger at a useful time, or kept as steps end (Karn, Legacy Reforged). */
+function usefulMana(i: Info, ctx: Ctx): boolean {
+  const trigger = ctx.trigger?.normalized;
+  return !trigger || USEFUL_MANA_TRIGGER.test(trigger) || hasRider(i.rec, 'mana-persists');
+}
+
 /** A trigger on a permanent becoming a target: what a ward-like counter keeps safe. */
 const WARD_TRIGGER = /^(.+?) becomes? the target of (?:a|an) (?:spell|ability)\b/;
 const WARD_KINDS = 'creature|permanent|artifact|enchantment|land|planeswalker';
@@ -1845,6 +1866,10 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     costMana(ctx) + (ctx.receiver && objectTypes(ctx.receiver).includes('land') ? 1 : 0),
   /** Untaps more lands than the mana its cost spends: each land makes its mana again. */
   netUntap: (i, ctx) => (i.object ? groupSize(i.object) : 1) > costMana(ctx),
+  /** Mana you can spend in your main phase (see usefulMana). */
+  usefulMana: (i, ctx) => usefulMana(i, ctx),
+  /** Mana a trigger adds at a moment you do not choose: mana for that moment. */
+  notUsefulMana: (i, ctx) => !usefulMana(i, ctx),
   /** An untap that nets mana for your main phase each turn (see reliableUntap). */
   reliableUntap: (i, ctx) => reliableUntap(i, ctx),
   /** An untap at a moment you do not choose, or once: mana for that moment. */

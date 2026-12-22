@@ -896,7 +896,7 @@
         {
           "verbs": ["add-mana"],
           "repeatable": true,
-          "test": ["nonlandSource", "netMana", "notTheirTurn", "notTokenMana"],
+          "test": ["nonlandSource", "netMana", "notTheirTurn", "notTokenMana", "usefulMana"],
           "side": ["yours", "both"],
           "set": { "kind": "mana" }
         },
@@ -950,7 +950,7 @@
     },
     {
       "label": "ritual",
-      "definition": "Mana once: a spell or a one-shot ability (one that sacrifices or exiles the card) that adds mana, from a card that is not a land. A token that sacrifices itself for mana is a mana token instead.",
+      "definition": "Mana once: a spell or a one-shot ability (one that sacrifices or exiles the card) that adds mana, from a card that is not a land, or a trigger that adds mana at a moment you do not choose for your main phase (an attack, an upkeep, combat damage), or untaps lands once or at such a moment. A token that sacrifices itself for mana is a mana token instead.",
       "aim": "help",
       "rules": [
         {
@@ -958,6 +958,13 @@
           "repeatable": false,
           "test": ["nonlandSource", "notTokenMana"],
           "side": ["yours", "both"]
+        },
+        {
+          "verbs": ["add-mana"],
+          "repeatable": true,
+          "test": ["nonlandSource", "notTokenMana", "notTheirTurn", "notUsefulMana"],
+          "side": ["yours", "both"],
+          "note": "Firebending's \"Whenever this creature attacks, add {R}. This mana lasts until end of combat\": mana for that moment."
         },
         {
           "verbs": ["untap"],
