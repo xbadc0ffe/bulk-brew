@@ -948,6 +948,14 @@
         "limit": "power>self"
       },
       {
+        "re": "with toughness less than ~'s power",
+        "limit": "toughness<self-power"
+      },
+      {
+        "re": "with toughness less than ~'s toughness",
+        "limit": "toughness<self"
+      },
+      {
         "re": "with {kw}",
         "limit": "keyword:{kw}"
       },
@@ -4178,6 +4186,13 @@
       "verb": "enters-tapped",
       "subject": "object",
       "re": "enters? tapped"
+    },
+    {
+      "verb": "gain-control",
+      "subject": "object",
+      "re": "enters? under the control of an opponent of your choice",
+      "set": { "who": "opponent", "detail": "enters" },
+      "note": "Xantcha, Sleeper Agent: the chosen opponent controls it from the start."
     },
     {
       "verb": "play-from-zone",

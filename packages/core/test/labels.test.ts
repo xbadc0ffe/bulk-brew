@@ -1196,10 +1196,19 @@ describe('rules from the second role check', () => {
 });
 
 describe('rules from the second role check: their edges', () => {
-  it('keeps a delayed harm after a power-only pump a drawback', () => {
-    // "+4/+0 until end of turn. Destroy that creature at the beginning of the next end step."
+  it('reads a delayed harm after a power-only pump as removal too', () => {
+    // "Target attacking or blocking creature gets +4/+0 until end of turn. Destroy that
+    // creature at the beginning of the next end step."
     expectLabel('Blood Frenzy', { label: 'pump', side: 'yours' });
-    expectNo('Blood Frenzy', 'removal');
+    expectLabel('Blood Frenzy', {
+      label: 'removal',
+      kind: 'destroy',
+      side: 'opponents',
+      limits: ['attacking|blocking'],
+    });
+    // "Target creature gains trample and gets +X/+0 ... destroy that creature if it attacked
+    // this turn": trample helps it, so the destroy is the price.
+    expectNo('Berserk', 'removal');
   });
 
   it("reads an Aura's own enters counters as a help and its condition's permanent as attached", () => {
@@ -1515,5 +1524,41 @@ describe('card counts from the labeller fixes', () => {
 
   it('does not take a transform flip for a blink', () => {
     expectNo('Boseiju Reaches Skyward // Branch of Boseiju', 'blink');
+  });
+});
+
+describe('sides, objects, and kinds from the strength and display tag checks', () => {
+  it('reads a delayed destroy of your own creature as no removal', () => {
+    // "Target creature you control with toughness less than this creature's power gains flying
+    // until end of turn. Destroy that creature at the beginning of the next end step."
+    expectNo('Stone Giant', 'removal');
+    expectLabel('Stone Giant', { label: 'evasion-grant', side: 'yours', partial: false });
+  });
+
+  it("reads a card given to an opponent as it enters from that opponent's side", () => {
+    // "When this creature enters, an opponent gains control of it. At the beginning of your
+    // upkeep, each opponent creates a 1/1 white Soldier creature token."
+    expectLabel('Akroan Horse', { label: 'token-maker', side: 'yours', repeatable: true });
+    // "Xantcha enters under the control of an opponent of your choice. ... {3}: Xantcha's
+    // controller loses 2 life and you draw a card. Any player may activate this ability."
+    expectLabel('Xantcha, Sleeper Agent', { label: 'player-damage', side: 'opponents' });
+    expectLabel('Xantcha, Sleeper Agent', { label: 'card-advantage', side: 'yours' });
+  });
+
+  it('gives what the owner of a taken permanent gets to that owner', () => {
+    // "The owner of target nonenchantment permanent shuffles it into their library, then
+    // exiles the top card of their library. If it's a land card, they put it onto the
+    // battlefield."
+    expectNo('Audacious Swap', 'ramp');
+    expectLabel('Audacious Swap', { label: 'removal', side: 'opponents' });
+    // "Whenever this creature becomes blocked by a creature, that creature's controller
+    // sacrifices it at end of combat. If the player does, they create a 0/2 ... Wall".
+    expectLabel('Basalt Golem', { label: 'token-maker', side: 'opponents' });
+  });
+
+  it("reads a search of another player's library as no tutor", () => {
+    // "search that player's library for an artifact card and exile it ... you may play that card."
+    expectNo('Thada Adel, Acquisitor', 'tutor');
+    expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
   });
 });

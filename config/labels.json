@@ -1336,7 +1336,7 @@
         {
           "verbs": ["search"],
           "object": { "kinds": ["card-in-library", "card"] },
-          "test": ["notOnlyLand", "notForOpponent"],
+          "test": ["notOnlyLand", "notForOpponent", "ownLibrary"],
           "side": ["yours", "both"],
           "set": { "kindOf": "destination" }
         }

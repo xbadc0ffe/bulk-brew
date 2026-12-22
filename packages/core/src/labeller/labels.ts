@@ -842,6 +842,8 @@ interface Ctx {
   tokenDeath?: boolean;
   /** Records on the branch of a use of the card itself (`onceRecords`): they work once. */
   once?: Set<EffectRecord>;
+  /** The card gives itself to an opponent as it enters (`givenAway`): its controller is that opponent. */
+  givenAway?: boolean;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -991,6 +993,55 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       }
   });
   return out;
+}
+
+/**
+ * A card that gives itself to an opponent as it enters ("When this creature enters, an opponent
+ * gains control of it", "~ enters under the control of an opponent of your choice") is that
+ * opponent's for its other abilities: their "you" is the opponent, so their sides turn round
+ * (Akroan Horse's upkeep tokens are yours). An ability any player may activate keeps "you" as
+ * whoever activates it; only the card's controller is the opponent (Xantcha, Sleeper Agent).
+ * A trigger on casting the card happens before it enters, and stays yours.
+ */
+function markGivenAway(e: CardEffects, ctxs: Ctx[]): void {
+  const abs = abilitiesOf(e);
+  const giving = abs.findIndex((a, i) => {
+    const ctx = ctxs[i]!;
+    const entering =
+      ctx.shape === 'static' ||
+      (ctx.shape === 'triggered' && /^~ enters$/.test(ctx.trigger?.normalized ?? ''));
+    return (
+      entering &&
+      !ctx.condition &&
+      sentencesOf(a)
+        .flatMap(recordsIn)
+        .some((r) => {
+          const o = objectOf(r);
+          return (
+            verbOf(r) === 'gain-control' &&
+            !!o &&
+            isSelf(o) &&
+            OPPONENT_WHO.has(whoOf(r) ?? '') &&
+            !isOptional(r) &&
+            !conditionTexts(r).length &&
+            !BRANCH_RIDERS.some((k) => hasRider(r, k))
+          );
+        })
+    );
+  });
+  if (giving < 0) return;
+  const face = faceOf(abs[giving]!);
+  abs.forEach((a, i) => {
+    const ctx = ctxs[i]!;
+    if (i === giving || faceOf(a) !== face) return;
+    if (/^you cast ~/.test(ctx.trigger?.normalized ?? '')) return;
+    ctx.givenAway = true;
+    const head = parentOf(a) !== undefined ? abs[parentOf(a)!]! : a;
+    const anyPlayer = [...sentencesOf(head), ...sentencesOf(a)]
+      .flatMap(noteKinds)
+      .includes('any-player');
+    if (!anyPlayer) ctx.flip = true;
+  });
 }
 
 /** Words that keep an ability to an opponent's turn: "Activate only during an opponent's upkeep". */
@@ -1220,6 +1271,9 @@ function withView(o: EffectObject, v: AttachedView): EffectObject {
   };
 }
 
+/** A pump of power alone ("+4/+0"): it keeps nothing alive. */
+const POWER_ONLY = /^\+(?:\d+|X|\*)\/\+?0$/;
+
 /** Verbs whose object is an opponent's even after a help: a steal, a goad. */
 const AIMED_AT_THEIRS = new Set(['gain-control', 'goad']);
 
@@ -1371,13 +1425,17 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
                     )
                 : undefined;
           // "Gets +2/+2 as long as it's a Vampire. Otherwise, it gets -2/-2": one or the other.
-          // "Gets +2/+0 ... deals 2 damage to that creature": more power does not keep it
-          // alive, so a harm right after is meant; one at the next end step is the price.
+          // "Gets +2/+0 ... deals 2 damage to that creature", "+4/+0 ... destroy that creature
+          // at the beginning of the next end step": more power keeps nothing alive, so the harm
+          // is meant, unless the ability helps it otherwise too (Berserk's trample).
           const powerOnly =
             !!from &&
+            out
+              .filter((x) => x.object && !isPlayerObject(x.object) && !isSelf(x.object))
+              .filter((x) => helps(x.rec, rules))
+              .every((x) => verbOf(x.rec) === 'pump' && POWER_ONLY.test(statsOf(x.rec) ?? '')) &&
             verbOf(from.rec) === 'pump' &&
-            /^\+(?:\d+|X|\*)\/\+?0$/.test(statsOf(from.rec) ?? '') &&
-            !hasRider(rec, 'delayed');
+            POWER_ONLY.test(statsOf(from.rec) ?? '');
           if (
             from &&
             helps(from.rec, rules) &&
@@ -1493,6 +1551,20 @@ interface SideEnv {
   rules: CompiledLabelRules;
 }
 
+/**
+ * The aim a record gives what it acts on: a harm aims at an opponent's. "The owner of target
+ * permanent shuffles it into their library ... they put it onto the battlefield": the owner the
+ * shuffle aimed at, whatever label asks.
+ */
+const recordAim = (rec: EffectRecord, env: SideEnv): LabelAim =>
+  env.rules.harmVerbs.has(verbOf(rec)) ? 'harm' : env.aim;
+
+/** The card's own controller or owner, once it has given itself to an opponent (`markGivenAway`). */
+function givenAwaySide(who: string, env: SideEnv): LabelSide {
+  // Read before the ability's sides turn round: the controller is the opponent, the owner you.
+  return (who === 'controller') !== !!env.ctx.flip ? 'opponents' : 'yours';
+}
+
 function playerSide(who: string | undefined, env: SideEnv): LabelSide {
   if (who === 'you') return 'yours';
   if (who && OPPONENT_WHO.has(who)) return 'opponents';
@@ -1502,17 +1574,32 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     for (let i = env.at - 1; i >= 0; i--) {
       const w = whoOf(env.list[i]!.rec);
       if (w && w !== 'you' && !REFERENCED_WHO.has(w)) return playerSide(w, { ...env, at: i });
-      // "Enchanted permanent's controller sacrifices ..., then that player loses 1 life."
-      const named = env.list[i]!.owner;
-      if (w && REFERENCED_WHO.has(w) && named && !isPlayerObject(named))
-        return objectSide(named, env.aim);
+      // "Enchanted permanent's controller sacrifices ..., then that player loses 1 life";
+      // "that creature's controller sacrifices it. If the player does, they create a token":
+      // the same player, on the side the record that named them gave.
+      if (w === 'controller' || w === 'owner')
+        return playerSide(w, { ...env, at: i, aim: recordAim(env.list[i]!.rec, env) });
     }
     return triggerSide(env.ctx.trigger, true) ?? aimSide(env.aim);
   }
   if (who === 'controller' || who === 'owner') {
     // "Enchanted creature's controller", "target creature's owner": the object the text names.
     const named = env.list[env.at]?.owner;
-    if (named && !isPlayerObject(named)) return objectSide(named, env.aim);
+    if (named && isSelf(named) && env.ctx.givenAway) return givenAwaySide(who, env);
+    if (named && !isPlayerObject(named))
+      return objectSide(named, recordAim(env.list[env.at]!.rec, env));
+    // "Its controller may sacrifice it": the controller of what this record harms.
+    const own = env.list[env.at];
+    const ownRaw = own ? objectOf(own.rec) : undefined;
+    if (
+      own?.object &&
+      ownRaw &&
+      objectSelect(ownRaw) === 'referenced' &&
+      !isPlayerObject(own.object) &&
+      !isSelf(own.object) &&
+      env.rules.harmVerbs.has(verbOf(own.rec))
+    )
+      return objectSide(own.object, 'harm');
     // The controller of the object the ability acted on last, as that record aimed it.
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
@@ -1734,6 +1821,10 @@ function sacrificesForMana(rec: EffectRecord): boolean {
   );
 }
 
+/** A search of a library another player owns: "search that player's library", "target opponent's". */
+const OTHER_LIBRARY =
+  /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) library\b/i;
+
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
   /** The exiled object does not come back in the same ability (that is a blink). */
   notReturned: (i, _c, env) =>
@@ -1830,6 +1921,15 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
         MOVE_VERBS.has(verbOf(x.rec)) &&
         sideOf(x, { aim: 'help', ctx, list: env.list, at: k, rules: env.rules }) === 'opponents',
     ),
+  /**
+   * The searcher's own library: not "search that player's library" (Thada Adel, Acquisitor),
+   * unless that is each player's in turn ("For each player, search that player's library").
+   */
+  ownLibrary: (i) => {
+    if (!OTHER_LIBRARY.test(recordText(i.rec))) return true;
+    const each = amountOf(i.rec)?.each;
+    return !!each && objectKind(each) === 'player' && objectWhose(each) === 'any';
+  },
   /** Not a token's own trigger on dying ("When this token dies, it deals 1 damage"). */
   notTokenDeath: (_i, ctx) => !ctx.tokenDeath,
   /** Not an ability that works only on an opponent's turn: no more mana on yours. */
@@ -2697,6 +2797,7 @@ export function cardLabels(
   card: LabelCard,
 ): CardLabel[] {
   const ctxs = printedContexts(effects, card, rules);
+  markGivenAway(effects, ctxs);
   const names = cardNames(card);
   const abs = abilitiesOf(effects);
   const views = attachedViews(effects, card, rules);
