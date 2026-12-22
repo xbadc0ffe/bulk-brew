@@ -6,7 +6,7 @@
     "removal": {
       "seed": "display-tags-on-labels-5",
       "decision": "labels",
-      "why": "Labels drop bounce, which is Control, and add answers the tags miss (lock Auras, edicts, artifact and enchantment answers). The first sample (seed 1) failed on the labels-only side, 12 to 8: one damage once from a dying token, an answer only to creatures in combat, to Equipment attached to a creature, or to one named card, and damage to a battle. The clauses now leave those out, and burn counts at 2 damage or more, or at will, as the removal role reads it. Judged again on a fresh sample, it passes.",
+      "why": "Stays on labels. Judged again on a fresh sample (`display-tags-on-labels-5`): 21 to 2 on the tags-only group and 22 to 4 on the labels-only group; the four were granted persist and unearth read as removal (fixed) and a Minotaur's own attack.",
       "cards": {
         "58c9454b-7027-48f4-9e17-310e27b916d1": {
           "name": "Wolf in _____ Clothing",
@@ -1069,8 +1069,8 @@
     },
     "cardFlow": {
       "seed": "display-tags-on-labels-5",
-      "decision": "tags",
-      "why": "Judged with the cardFlow role's label clauses (roleLabels): labels were right 24 to 1 on the labels-only side but only 14 to 8 on the tags-only side. The reading counts a cantrip with flashback or unearth, a cantrip whose guess may draw a second card (Foreshadow, Predict), and a draw every Sliver gets (Dormant Sliver) as card advantage, and misses Blood tokens made again and again (Ceremonial Knife). No label clause field tells a cantrip cast twice from card advantage, so no fix was judged; the tag moves when it does, by roleLabels.",
+      "decision": "labels",
+      "why": "Moves to labels by `roleLabels` (the card flow role's clauses). On a fresh sample (`display-tags-on-labels-5`): 19 to 4 on the tags-only group (a draw of two or more, a land search, a regrowth) and 20 to 4 on the labels-only group (a search for two lands, Fact or Fiction).",
       "cards": {
         "51473069-68dc-4e87-b345-d7cbcfdeea74": {
           "name": "Torch the Witness",
@@ -1444,8 +1444,8 @@
     },
     "ramp": {
       "seed": "display-tags-on-labels-5",
-      "decision": "tags",
-      "why": "Labels were right 30 to 0 on the tags-only side but only 5 to 3 on the labels-only side, the whole group of 15 (7 arguable). Most of that group untaps lands you have (Wilderness Reclamation, Nature's Will, Innocuous Researcher, Avatar Kyoshi). Untaps have their own kind now: ramp kind untap holds only untaps that reliably net mana in your main phase (Garruk, Curse Breaker's +2, Shriekwood Devourer's attack), and an untap at your end step, on combat damage, or on a condition is ritual kind untap (Wilderness Reclamation, Nature's Will, Innocuous Researcher), so the candidate keeps untap. Avatar Kyoshi's untap of the land it animates still reads as ramp kind untap. Audacious Swap is read as ramp though its land may go to an opponent.",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`), with land untaps their own kind and a mana trigger on an attack or upkeep a ritual: 24 to 1 on the tags-only group and 6 to 0 on the labels-only group (5 arguable).",
       "cards": {
         "b907d375-b715-446b-8966-79959feb9f58": {
           "name": "Edge Rover",
@@ -3068,297 +3068,255 @@
       }
     },
     "protection": {
-      "seed": "display-tags-on-labels-5",
+      "seed": "display-tags-on-labels-6",
       "decision": "labels",
-      "why": "Labels add damage prevention and protection Auras the tags miss and drop fight spells and blink. The first sample failed on the tags-only side, 2 to 10: umbra armor, which the reading does not label, is now read from its keyword. Judged again on a fresh sample, it passes, but 24 of the 30 tags-only cards were arguable (a creature that comes back when it dies, a blink that dodges removal), so the tags-only side rests on 6 answers.",
+      "why": "Stays on labels. Judged again: round 1 (`display-tags-on-labels-5`) 6 to 5 on the tags-only group (19 arguable) and 27 to 1 on the labels-only group; round 2 (`display-tags-on-labels-6`), with a keyword granted after a \"for each\" count read, 6 to 3 (21 arguable) and 29 to 0. The tags-only misses: a tax on opponents' spells that target your permanents (Callaphe), a backup grant (Saiba Cryptomancer), damage prevention from a source of your choice to you and your creatures (Shadowbane).",
       "cards": {
-        "61eacaab-625b-499c-8602-f37ad5dda138": {
-          "name": "Orim's Cure",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents 4 damage to any target, so it can save one of your creatures."
-        },
-        "22076484-e9d5-4f33-8cf3-b9b427436b05": {
-          "name": "Paladin's Arms",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The equipment gives the equipped creature ward {1} and can move to other creatures."
-        },
-        "cd24de4f-ce88-4fbb-9e8d-93ea7c260b4c": {
-          "name": "Test of Priorities",
+        "7217ea53-3685-48d6-9df1-58a551f8c979": {
+          "name": "Rescue from the Underworld",
           "group": "tags",
-          "answer": "arguable",
-          "why": "One mode exiles your creature until the end step, which dodges removal, but blinking is not in the stated meaning."
-        },
-        "81a51328-b995-4f3b-90bc-a20ae21dd254": {
-          "name": "Spirit Mantle",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The aura gives a creature protection from creatures."
-        },
-        "b7b51ab1-403e-4640-8827-b04965aa6760": {
-          "name": "Maze of Shadows",
-          "group": "labels",
           "answer": "no",
-          "why": "It only works on attacking shadow creatures and reads as an untap or a fog on one attacker, not a way to keep your creatures safe."
+          "why": "It sacrifices a creature and brings creatures back later, which is reanimation, not keeping a permanent safe."
         },
-        "ddb44519-1345-4990-a8a5-30e91d274a35": {
-          "name": "Tattoo Ward",
+        "458ca9f4-4622-48e1-9ca1-6a8117188973": {
+          "name": "Diffusion Sliver",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura gives a creature protection from enchantments."
+          "why": "It gives your Slivers a ward-like tax against opponents' spells and abilities that target them."
         },
-        "2b9384a0-db2d-49e2-b121-6b81a0d77722": {
-          "name": "Cloudform",
+        "4a080242-412d-4968-ad57-2667dab977f5": {
+          "name": "Otherworldly Journey",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Exiling your own creature until the end step can dodge removal, but flicker is not in the listed kinds of protection."
+        },
+        "c644f190-63e5-4496-8612-bbe7be91afc9": {
+          "name": "Remedy",
           "group": "labels",
-          "answer": "arguable",
-          "why": "It grants hexproof, but only to the face-down creature it makes itself, so it does not protect your other creatures."
-        },
-        "e71863a7-0de1-4ab5-95e8-c39e6810d899": {
-          "name": "Pegasus Guardian // Rescue the Foal",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "The adventure blinks your creature, which can dodge removal, but blinking is not in the stated meaning."
-        },
-        "3952c288-5633-4e40-abe6-18940d079644": {
-          "name": "Thran Power Suit",
-          "group": "tags",
           "answer": "yes",
-          "why": "The equipment gives the equipped creature ward {2}."
-        },
-        "f5479d4f-bc4b-4452-a944-41be623f8367": {
-          "name": "Teferi's Time Twist",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles your permanent until the end step, a common way to dodge removal, but blinking is not in the stated meaning."
+          "why": "It prevents damage that would be dealt to creatures you choose."
         },
         "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f": {
           "name": "Welding Jar",
           "group": "labels",
           "answer": "yes",
-          "why": "It regenerates target artifact."
+          "why": "It regenerates a target artifact, which is listed protection."
         },
-        "367bb252-41e1-4f98-9d22-442dd332cccf": {
-          "name": "Parting Gust",
-          "group": "tags",
-          "answer": "no",
-          "why": "It is mainly removal; saving your own creature with it is a side use."
-        },
-        "c687af9b-2159-4965-a068-ce4db1ce801c": {
-          "name": "Blizzard Strix",
-          "group": "tags",
-          "answer": "no",
-          "why": "It is a tempo creature whose flicker mostly hits opponents' permanents, not a protection card."
-        },
-        "5c63a244-75d7-4372-baf4-7a3526f240c8": {
-          "name": "Spaceshift",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It blinks an artifact or creature, which can dodge removal, but blinking is not in the stated meaning."
-        },
-        "e88b3066-eb10-4ade-8207-af4de40facec": {
-          "name": "Pledge of Loyalty",
+        "4d979fbf-5009-47a1-8d77-b1ce80bbe90d": {
+          "name": "Sanctum Custodian",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura gives a creature protection from colors."
+          "why": "It repeatedly prevents damage to any target, including your creatures."
         },
-        "9e9ec33b-b923-40e5-81a8-e1e78df63ec7": {
-          "name": "Shadowbane",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It prevents damage from a source to creatures you control."
-        },
-        "fbfd7f38-be9a-49bf-8769-79e1e7e8dfdc": {
-          "name": "Combat Research",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It grants ward {1} only while the creature is legendary, and its main job is card draw."
-        },
-        "b15c6203-6311-44eb-916d-a4c271960c74": {
-          "name": "Kaya's Ghostform",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It brings the creature back after it dies or is exiled, which is insurance rather than one of the listed kinds of protection."
-        },
-        "c664df64-0103-462b-a0f8-c483b152974a": {
-          "name": "Bandage",
+        "4377cc84-19d3-48e0-9588-d18b4fbf4e6d": {
+          "name": "Troubled Healer",
           "group": "labels",
           "answer": "yes",
-          "why": "It prevents 1 damage to any target, which can save one of your creatures."
-        },
-        "7b5c3d28-6d8b-488b-b088-567b24faadc7": {
-          "name": "Shirei, Shizo's Caretaker",
-          "group": "tags",
-          "answer": "no",
-          "why": "It returns small creatures from the graveyard, which is recursion, not keeping them safe."
-        },
-        "57188b3d-567c-4dff-8b93-7cc7a47894be": {
-          "name": "Shieldmage Advocate",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can prevent all damage from a chosen source to one of your creatures each turn."
-        },
-        "a959a91a-3e1d-4bd4-9e14-5ee977540146": {
-          "name": "Planar Incision",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It blinks an artifact or creature, which can dodge removal, but blinking is not in the stated meaning."
-        },
-        "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b": {
-          "name": "Kithkin Healer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It repeatedly prevents 1 damage to any target."
-        },
-        "f86bcdde-8b1f-4efa-a01d-39e09dc826d0": {
-          "name": "Angelic Renewal",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It returns a creature that died, which is death insurance rather than one of the listed kinds of protection."
-        },
-        "e875b468-b475-4573-adf6-312ca4ab6994": {
-          "name": "Escape Protocol",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can repeatedly blink your artifact or creature to dodge removal, but blinking is not in the stated meaning."
-        },
-        "29c0a904-43e3-44c3-8e00-deea523de8eb": {
-          "name": "Militant Monk",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It repeatedly prevents 1 damage to any target."
-        },
-        "1225bee2-c829-4a93-9f75-3495277c23bc": {
-          "name": "Illusionist's Stratagem",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It blinks up to two of your creatures, which can dodge removal, but blinking is not in the stated meaning."
-        },
-        "8c1c519a-6edd-4204-b825-b0feca5afa42": {
-          "name": "Chelonian Tackle",
-          "group": "tags",
-          "answer": "no",
-          "why": "It is fight removal; the toughness boost only helps your creature survive its own fight."
-        },
-        "64e3791b-de99-4eed-af49-cbec218c28aa": {
-          "name": "Airbender's Reversal",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "The airbend mode exiles your creature out of harm's way to be recast, which saves it but is not in the stated meaning."
-        },
-        "ef85a5eb-9cde-47b7-97e4-daa9aa9d4676": {
-          "name": "Necra Disciple",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can repeatedly prevent 1 damage to any target."
-        },
-        "3c3067c4-0ae0-4c6a-9174-e3c981a20235": {
-          "name": "Cephalid Illusionist",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents all combat damage dealt to target creature you control."
-        },
-        "58a55d14-b03b-4648-b168-ad35ff088b19": {
-          "name": "Siren's Ruse",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It blinks your creature, which can dodge removal, but blinking is not in the stated meaning."
-        },
-        "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b": {
-          "name": "Saiba Cryptomancer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "With flash, its backup gives hexproof to another creature until end of turn."
-        },
-        "daff56a6-a5b6-4726-8fee-676b846e0c6b": {
-          "name": "Guildscorn Ward",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The aura gives a creature protection from multicolored."
-        },
-        "a3ec6b5d-08ec-4ae0-b1db-c4b87a1849c7": {
-          "name": "Momentary Blink",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It blinks your creature, which can dodge removal, but blinking is not in the stated meaning."
-        },
-        "87aad9fb-e234-4171-a4ae-c686f613d37e": {
-          "name": "Strength of Isolation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The aura gives a creature protection from black."
-        },
-        "ff52f955-98de-4f12-9ec7-f1d73e3edae9": {
-          "name": "Pollen Remedy",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents damage divided among any targets, including your creatures."
-        },
-        "bf689834-dcb7-4370-a986-bf542f88aba5": {
-          "name": "Healer's Headdress",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The equipped creature gains a repeatable prevent 1 damage ability for any target."
-        },
-        "76cef1af-ff7e-4eab-9be6-81ba6049d222": {
-          "name": "Graceful Reprieve",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It returns the creature if it dies this turn, which saves it in effect but is not one of the listed kinds of protection."
+          "why": "It prevents damage to any target, including your creatures."
         },
         "82732de2-b98d-4534-967f-2cf4c9e6bfbe": {
           "name": "Split-Tail Miko",
           "group": "labels",
           "answer": "yes",
-          "why": "It repeatedly prevents 2 damage to any target."
+          "why": "It repeatedly prevents damage to any target, including your creatures."
         },
-        "2fcca686-03c8-4407-9f9f-2b7462470044": {
-          "name": "Alabaster Potion",
+        "6df57d67-2fd9-4e7a-b67b-f361fc30e496": {
+          "name": "Distinguished Conjurer",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its blink ability can save another creature from removal, but it is mainly a reuse engine and flicker is not listed."
+        },
+        "f96a2aa6-3259-4bb6-92cd-4d17215d04d0": {
+          "name": "Nephalia Smuggler",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its blink ability can save another creature from removal, but it is mainly a reuse engine and flicker is not listed."
+        },
+        "cf082161-47ff-46b9-926d-3fa5e5727861": {
+          "name": "Abuna Acolyte",
           "group": "labels",
           "answer": "yes",
-          "why": "One mode prevents X damage to any target, which can save your creature."
+          "why": "It prevents damage to any target, and more to artifact creatures."
         },
-        "0e69e6c2-fdc5-4c1a-bd96-c4283b82743a": {
-          "name": "Blood of the Martyr",
+        "9c675e7a-1d68-44b2-9c1a-543b73782437": {
+          "name": "Healing Leaves",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode prevents damage that would be dealt to a creature."
+        },
+        "5acff7a3-bc84-4251-bd37-80231396ac38": {
+          "name": "Chains of Custody",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives your creature ward 2."
+        },
+        "37d9c065-598d-4ee3-abfc-625bd6169ff1": {
+          "name": "Spectral Shield",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enchanted creature can't be the target of spells, a shroud-like shield."
+        },
+        "00cb93a8-5d33-4c6a-9e2a-4b3560f76f3f": {
+          "name": "Demonic Vigor",
+          "group": "tags",
+          "answer": "no",
+          "why": "It returns the creature to hand after it dies, which does not keep it safe."
+        },
+        "b7b51ab1-403e-4640-8827-b04965aa6760": {
+          "name": "Maze of Shadows",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It prevents combat damage to an attacking shadow creature, but it also stops its damage and is mostly an untap trick."
+        },
+        "e1b577ad-1488-43b5-83d9-e40bd60c74be": {
+          "name": "Super Strength",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives the enchanted creature ward 1."
+        },
+        "8524a6a9-4d4c-4796-aad3-0f08f825a239": {
+          "name": "Moonlit Strider",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives another creature you control protection from a color."
+        },
+        "3d50266f-5a2f-4a48-ab15-87e733624fd4": {
+          "name": "Unquestioned Authority",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives the enchanted creature protection from creatures."
+        },
+        "b7902113-9ddf-4d81-a76a-b54b8a36c154": {
+          "name": "Treacherous Link",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It moves damage away from the creature, but it is mainly meant to punish an opponent's creature's controller."
+        },
+        "e875b468-b475-4573-adf6-312ca4ab6994": {
+          "name": "Escape Protocol",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its blink on cycling can dodge removal, but it depends on cycling and flicker is not listed."
+        },
+        "9e9ec33b-b923-40e5-81a8-e1e78df63ec7": {
+          "name": "Shadowbane",
           "group": "tags",
           "answer": "yes",
-          "why": "It moves damage that would hit your creatures onto you, keeping them safe."
-        },
-        "7c259e83-1d85-4267-a2e6-1a0fbacae3fe": {
-          "name": "Ward Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives all Slivers protection from a chosen color, not just itself."
-        },
-        "91770dc7-3de3-458f-a240-6540455fe05f": {
-          "name": "D'Avenant Healer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It repeatedly prevents 1 damage to any target."
-        },
-        "a57b84e4-951c-4475-bb34-b68815858f87": {
-          "name": "Hold at Bay",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It prevents 7 damage to any target."
+          "why": "It prevents damage from a source to creatures you control, not only to you."
         },
         "c04dd88f-fb7f-43be-b586-7fc5642073dc": {
           "name": "Avoid Fate",
           "group": "tags",
           "answer": "arguable",
-          "why": "It is a counterspell, which the meaning excludes, but it only counters spells aimed at your permanents."
+          "why": "It only counters spells aimed at your permanents, which protects them, but counterspells are excluded."
+        },
+        "5322a218-6a0c-4d86-835a-c87eb52aaf6a": {
+          "name": "Samite Archer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents damage to any target, including your creatures."
         },
         "334e2147-5944-4558-b2bc-2f2bfb96dfa5": {
           "name": "Displace",
           "group": "tags",
           "answer": "arguable",
-          "why": "It blinks up to two of your creatures, which can dodge removal, but blinking is not in the stated meaning."
+          "why": "Flickering your creatures at instant speed can dodge removal, but flicker is not in the listed kinds."
         },
-        "d08cb402-2138-4e8e-99f4-4a62855dc285": {
-          "name": "Pearl Shard",
+        "9904873c-7669-4485-b380-f28ff529b45c": {
+          "name": "Embolden",
           "group": "labels",
           "answer": "yes",
-          "why": "It repeatedly prevents 2 damage to any target."
+          "why": "It prevents damage to creatures you choose, twice with flashback."
+        },
+        "87aad9fb-e234-4171-a4ae-c686f613d37e": {
+          "name": "Strength of Isolation",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives the enchanted creature protection from black."
+        },
+        "a959a91a-3e1d-4bd4-9e14-5ee977540146": {
+          "name": "Planar Incision",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "An instant flicker can save your creature from removal, but flicker is not in the listed kinds."
+        },
+        "ebf2816b-e042-43e9-8734-d3a896334c69": {
+          "name": "Withstand",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents damage to any target, including your creature."
+        },
+        "58a55d14-b03b-4648-b168-ad35ff088b19": {
+          "name": "Siren's Ruse",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "An instant flicker of your creature can dodge removal, but flicker is not in the listed kinds."
+        },
+        "76cef1af-ff7e-4eab-9be6-81ba6049d222": {
+          "name": "Graceful Reprieve",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It brings a creature back after it dies this turn, a save that is not one of the listed kinds."
+        },
+        "8c1c519a-6edd-4204-b825-b0feca5afa42": {
+          "name": "Chelonian Tackle",
+          "group": "tags",
+          "answer": "no",
+          "why": "The toughness boost just helps your creature win its own fight; it is removal."
+        },
+        "643ddf81-bbd3-4398-b5a7-1169c6e2b081": {
+          "name": "Synod Sanctum",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can exile your permanent to hide it and return it later, but that is slow and not a listed kind."
+        },
+        "ddb44519-1345-4990-a8a5-30e91d274a35": {
+          "name": "Tattoo Ward",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives the enchanted creature protection from enchantments."
+        },
+        "cc22c210-efd0-494c-8560-448b038b3c5f": {
+          "name": "Orim's Touch",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents damage that would be dealt to a creature."
+        },
+        "b9b58c3a-5a76-4b6a-884b-74f54f0ca53c": {
+          "name": "Azorius Ploy",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents all combat damage that would be dealt to a target creature."
+        },
+        "e88b3066-eb10-4ade-8207-af4de40facec": {
+          "name": "Pledge of Loyalty",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives the enchanted creature protection from colors."
+        },
+        "2bddbd7d-9b6b-4166-88de-368d91c7fe4f": {
+          "name": "Sentinel of the Pearl Trident",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "With flash it can hide a historic permanent until the end step to dodge removal, but flicker is not listed."
+        },
+        "f5479d4f-bc4b-4452-a944-41be623f8367": {
+          "name": "Teferi's Time Twist",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It hides your permanent until the end step, much like phasing out, but flicker is not in the listed kinds."
+        },
+        "344dc8b0-302a-4721-99b6-5a6626a349c1": {
+          "name": "Koll, the Forgemaster",
+          "group": "tags",
+          "answer": "no",
+          "why": "It returns dead creatures to hand, which is recursion, not keeping them safe."
+        },
+        "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b": {
+          "name": "Saiba Cryptomancer",
+          "group": "tags",
+          "answer": "yes",
+          "why": "With flash, its backup gives another creature hexproof until end of turn."
         },
         "faf081dc-1fb2-47ac-a9c7-8001b4904120": {
           "name": "Callaphe, Beloved of the Sea",
@@ -3366,78 +3324,120 @@
           "answer": "yes",
           "why": "It makes opponents' spells that target your creatures and enchantments cost more, a ward-like shield."
         },
-        "8eca999e-f7f8-4354-b419-2df4249c4361": {
-          "name": "Amulet of Kroog",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It repeatedly prevents 1 damage to any target."
-        },
-        "5602c14d-cc22-47d7-a1b0-6491749f00dd": {
-          "name": "Keep Safe",
+        "ad0070db-6454-41cb-861f-8f5b8fc2a3b8": {
+          "name": "Ghostly Flicker",
           "group": "tags",
           "answer": "arguable",
-          "why": "It is a counterspell, which the meaning excludes, but it only counters spells aimed at your permanents."
+          "why": "Flickering two of your permanents can dodge removal, but it is mainly a value trick and flicker is not listed."
         },
-        "88c5a681-4095-4e37-9149-002bcbaf4c0b": {
-          "name": "Raka Disciple",
+        "4573f044-7011-412e-81bd-ae8d0c21283b": {
+          "name": "Voyager Staff",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can hide your creature until the end step to dodge removal, but flicker is not listed."
+        },
+        "c664df64-0103-462b-a0f8-c483b152974a": {
+          "name": "Bandage",
           "group": "labels",
           "answer": "yes",
-          "why": "It can repeatedly prevent 1 damage to any target."
+          "why": "It prevents damage to any target, including a creature."
         },
-        "1c64ab87-1da1-4b07-a3f2-73631ae3d501": {
-          "name": "Shield of Duty and Reason",
+        "2fcca686-03c8-4407-9f9f-2b7462470044": {
+          "name": "Alabaster Potion",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura gives a creature protection from green and from blue."
+          "why": "One mode prevents X damage to any target, including a creature."
         },
-        "d3beb624-f589-4ed5-97a0-11ad61481250": {
-          "name": "Vanish into Memory",
+        "7b5c3d28-6d8b-488b-b088-567b24faadc7": {
+          "name": "Shirei, Shizo's Caretaker",
           "group": "tags",
           "answer": "no",
-          "why": "It is a card draw or tempo spell; saving your creature with it is a side use."
+          "why": "It returns small creatures after they die, which is recursion, not protection."
         },
-        "00b36996-43c6-42a5-892c-c7c8864cf973": {
-          "name": "Blur",
+        "ef85a5eb-9cde-47b7-97e4-daa9aa9d4676": {
+          "name": "Necra Disciple",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents damage to any target, including your creatures."
+        },
+        "367bb252-41e1-4f98-9d22-442dd332cccf": {
+          "name": "Parting Gust",
           "group": "tags",
           "answer": "arguable",
-          "why": "It blinks your creature, which can dodge removal, but blinking is not in the stated meaning."
+          "why": "Without the gift it can hide your creature until the end step, but it is mainly removal and flicker is not listed."
+        },
+        "d0e1904e-1a37-41f6-8582-b9ea794bb886": {
+          "name": "Abduction",
+          "group": "tags",
+          "answer": "no",
+          "why": "It steals a creature; the return on death does not keep anything safe."
+        },
+        "f9f52651-cc64-48c5-bc18-cd5f646dfb1f": {
+          "name": "Alabaster Wall",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents damage to any target, including your creatures."
+        },
+        "4325ae73-af43-4a7d-a552-9909f0dc77db": {
+          "name": "Turn Aside",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It only counters spells aimed at your permanents, which protects them, but counterspells are excluded."
+        },
+        "727ab7f2-741e-4442-b5cb-e3032549fa87": {
+          "name": "Green Ward",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gives the enchanted creature protection from green."
+        },
+        "1aa1cf50-ee79-4bef-826b-5f1a9e1aa1a5": {
+          "name": "Acrobatic Maneuver",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "An instant flicker of your creature can dodge removal, but flicker is not in the listed kinds."
+        },
+        "74c90ddc-4c6e-479d-ad68-b444d3109258": {
+          "name": "Hypochondria",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It prevents damage to any target, including your creatures."
+        },
+        "cd24de4f-ce88-4fbb-9e8d-93ea7c260b4c": {
+          "name": "Test of Priorities",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One mode hides your creature until the end step to dodge removal, but flicker is not in the listed kinds."
+        },
+        "64e3791b-de99-4eed-af49-cbec218c28aa": {
+          "name": "Airbender's Reversal",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Airbending your own creature saves it from removal and lets you recast it, but that is not a listed kind."
         },
         "06a6130f-f27b-4db0-915d-decd9a7d3c15": {
           "name": "Crystal Carapace",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura gives a creature ward {2}."
+          "why": "It gives the enchanted creature ward 2."
         },
-        "c35540ad-9ab1-4be9-b97d-603813394a26": {
-          "name": "Verdant Rebirth",
+        "a8f53018-c496-41f3-bc3f-3c4703b9e4e1": {
+          "name": "Long Road Home",
           "group": "tags",
           "answer": "arguable",
-          "why": "It returns the creature to hand if it dies, which is insurance rather than one of the listed kinds of protection."
+          "why": "It can hide your creature until the end step to dodge removal, but flicker is not in the listed kinds."
         },
-        "7217ea53-3685-48d6-9df1-58a551f8c979": {
-          "name": "Rescue from the Underworld",
-          "group": "tags",
-          "answer": "no",
-          "why": "It reanimates creatures from the graveyard, which is recursion, not protection."
-        },
-        "7ed8f5bc-022b-4b1b-8592-57694bf59a0b": {
-          "name": "Holy Mantle",
+        "7c259e83-1d85-4267-a2e6-1a0fbacae3fe": {
+          "name": "Ward Sliver",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura gives a creature protection from creatures."
-        },
-        "98eac0f7-3f4d-46ef-9575-680c52e967cf": {
-          "name": "Getaway Glamer",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "One mode exiles a creature until the end step, which can save yours, but blinking is not in the stated meaning."
+          "why": "It gives all Slivers, not just itself, protection from a color."
         }
       }
     },
     "tokens": {
       "seed": "display-tags-on-labels-5",
-      "decision": "tags",
-      "why": "Labels were right 26 to 1 on the labels-only side but 4 to 6 on the tags-only side, the whole group of 12. Keyword clauses (afterlife, mobilize, living weapon, ...) and want clauses for token payoffs closed most of the gap; the six left are reading misses no clause can reach: a Clue made on entering and each upkeep read as once (Obsessive Pursuit), \"put a token onto the battlefield\" (Robot Chicken), mobilize and living weapon granted to other permanents (Infantry Shield, Ekthi), tokens a card makes under an opponent's control (Akroan Horse), and a prepared spell's token (Woodwork Prodigy).",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`), with Role tokens' abilities read: 2 to 1 on the tags-only group, the whole group of five, and 26 to 0 on the labels-only group.",
       "cards": {
         "f60b879e-82b4-442d-a544-2349429fe4c9": {
           "name": "Orzhov Enforcer",
@@ -3754,8 +3754,8 @@
     },
     "plusCounters": {
       "seed": "display-tags-on-labels-5",
-      "decision": "tags",
-      "why": "Labels were right 28 to 0 on the labels-only side but 12 to 18 on the tags-only side. The old right are reading misses: the Young Hero Role's counters (6 cards), a counter put on a chosen creature under a condition in a fight spell (Longstalk Brawl, Duel for Dominance, Hog-Monkey Rampage), riot, evolve, undying, and scavenge granted to other creatures, moving or doubling counters (Bioshift, Aetherborn Marauder, Solidarity of Heroes), and payoffs whose want is not read (Mowu, Warrior's Blades). Increment is the one keyword clause left to add; it cannot close the gap, so no fix was judged.",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`), with keywords that put counters read: 20 to 9 on the tags-only group (granted scavenge, devour, counters on returned creatures) and 29 to 0 on the labels-only group.",
       "cards": {
         "411ba1a2-30bb-4618-b874-6be0d996f07d": {
           "name": "Grim Affliction",
@@ -4434,189 +4434,123 @@
       }
     },
     "blink": {
-      "seed": "display-tags-on-labels-5",
-      "decision": "tags",
-      "why": "Judged without self blinks: labels were right 4 to 18 on the tags-only side, nearly all self blinks (Aetherling, Ghost Council of Orzhova), which the judge counts; the labels-only side was empty. Taking self blinks in brings the cards that exile themselves and return transformed (the purpose leaves them out): the reading gives both the same self kind, and they are double-faced cards whose Saga is the back face, which no card field reads, so no fix was judged. The reading also marks every self blink one-shot, and misses Ruin Ghost and Saltskitter.",
+      "seed": "display-tags-on-labels-6",
+      "decision": "labels",
+      "why": "Moves to labels, self blinks included. Round 1 (`display-tags-on-labels-5`): 6 to 4 on the tags-only group and 0 to 10 on the labels-only group, every one a back face exiling and returning itself, which comes back front face up (now no blink). Round 2 (`display-tags-on-labels-6`), with that fixed and a self exile returned by name read: 7 to 3 on the tags-only group (9 arguable; an exile whose return is on a branch the exile is not on: Koya, Parting Gust, Unyielding Gatekeeper) and the labels-only group empty.",
       "cards": {
-        "e7cd87d4-028c-49d9-9416-69f57e7dfec5": {
-          "name": "Koya, Death from Above",
+        "d6b478d1-5015-49ba-b1aa-cbc2b08107a6": {
+          "name": "Vindictive Triumph",
           "group": "tags",
-          "answer": "yes",
-          "why": "It can exile one of your own creatures, and if you skip paying it comes back at end step, so its enter effects happen again."
+          "answer": "no",
+          "why": "It is removal or a short theft; even your own creature comes back only to be exiled for good at end step."
+        },
+        "fef9425d-82d5-470b-9cbc-8c03a001099e": {
+          "name": "Suspend",
+          "group": "tags",
+          "answer": "no",
+          "why": "The creature is not returned to the battlefield; it gets suspended and recast turns later, which is tempo removal."
         },
         "20418984-bc6d-42e5-ada6-30b5281925c0": {
           "name": "Heart-Shaped Herb",
           "group": "tags",
+          "answer": "arguable",
+          "why": "It returns the same creature so its enter effects repeat, but through sacrifice and the graveyard, not exile."
+        },
+        "b9be00a5-448f-4c90-b9ca-b30bcdfe95f2": {
+          "name": "Shifty Doppelganger",
+          "group": "tags",
           "answer": "no",
-          "why": "It sacrifices the creature and brings it back from the graveyard, which is not exiling it."
+          "why": "It only exiles itself as a cost to cheat in another creature, and it has no enter effect to repeat."
         },
         "70d52457-1867-482c-ba7a-1f7dacc4514f": {
           "name": "The Princess Takes Flight",
           "group": "tags",
           "answer": "arguable",
-          "why": "It can exile your own creature and return it at chapter III, but it is mostly temporary removal and very slow as a blink."
-        },
-        "97652492-7906-4d79-983c-fa1dc1239eba": {
-          "name": "Sheoldred // The True Scriptures",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only exiles itself to come back transformed, and the Saga side does the same, which the meaning excludes."
-        },
-        "7217ea53-3685-48d6-9df1-58a551f8c979": {
-          "name": "Rescue from the Underworld",
-          "group": "tags",
-          "answer": "no",
-          "why": "It sacrifices a creature and returns cards from the graveyard, which is not exiling and returning."
-        },
-        "b70c3adb-64ba-49ea-bcf6-6406a58cb453": {
-          "name": "Jin-Gitaxias // The Great Synthesis",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only exiles itself to come back transformed, which the meaning excludes."
-        },
-        "166e5680-b8cf-47da-bcae-3591367c5fb4": {
-          "name": "Vorinclex // The Grand Evolution",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only exiles itself to come back transformed, which the meaning excludes."
-        },
-        "727e98cc-b295-47f9-9d3d-bcf38c9f56d2": {
-          "name": "The Measure of a Man",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can exile your own creature or artifact and return it at chapter III, but it reads as temporary removal and is slow as a blink."
-        },
-        "831e9f71-9664-4dbb-94f5-935d7cf95d77": {
-          "name": "Saltskitter",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It exiles itself and returns at the next end step, a plain self blink with no transformation."
-        },
-        "b9be00a5-448f-4c90-b9ca-b30bcdfe95f2": {
-          "name": "Shifty Doppelganger",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles itself and later returns, but the point is cheating a creature in from hand and it has no enter effect to repeat."
-        },
-        "f4629329-a79b-4460-a1bc-9ae0f59adf5a": {
-          "name": "Joshua, Phoenix's Dominant // Phoenix, Warden of Fire",
-          "group": "labels",
-          "answer": "no",
-          "why": "It exiles itself to come back transformed and the Saga side flips back the same way, which the meaning excludes."
-        },
-        "c6655e05-9e31-4a74-a97d-1eeb473fe900": {
-          "name": "Jill, Shiva's Dominant // Shiva, Warden of Ice",
-          "group": "labels",
-          "answer": "no",
-          "why": "It exiles itself to come back transformed and the Saga side flips back the same way, which the meaning excludes."
-        },
-        "367bb252-41e1-4f98-9d22-442dd332cccf": {
-          "name": "Parting Gust",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Without the gift it exiles your own creature and returns it at end step with a counter, a real blink option."
-        },
-        "58bd67a8-1833-4827-aa33-1c141568f481": {
-          "name": "Mystifying Maze",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles an opponent's attacking creature, never a permanent you control."
-        },
-        "648100cd-d44a-48f8-87e4-a1d5467f348c": {
-          "name": "Cosima, God of the Voyage // The Omenkeel",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles itself and comes back later with counters, but that is a voyage effect and it has no enter effect to repeat."
-        },
-        "d6b478d1-5015-49ba-b1aa-cbc2b08107a6": {
-          "name": "Vindictive Triumph",
-          "group": "tags",
-          "answer": "no",
-          "why": "On your own creature it comes back only to be exiled for good at end step, so it is removal, not blink."
-        },
-        "650ed75c-20b0-45b8-a4d4-813e0369aaf1": {
-          "name": "Elesh Norn // The Argent Etchings",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only exiles itself to come back transformed, which the meaning excludes."
-        },
-        "2efdfcae-c3ad-4c6b-8a60-45a203bd14c6": {
-          "name": "Sengir Nosferatu",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles itself and a Bat can bring it back later, but it is a slow two step trick with no enter effect to repeat."
-        },
-        "fef9425d-82d5-470b-9cbc-8c03a001099e": {
-          "name": "Suspend",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "On your own creature it comes back later by being cast for free, not returned directly, so players would split."
-        },
-        "da9ec010-8b42-4927-b602-4e96bced4e99": {
-          "name": "All-Fates Stalker",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can hold your own creature until it leaves, which returns it, but it is mainly removal and warp recasts rather than returns."
-        },
-        "3c8fa799-7f30-4532-8317-f37a7ab787de": {
-          "name": "Unyielding Gatekeeper",
-          "group": "tags",
-          "answer": "yes",
-          "why": "If you controlled the exiled permanent it returns to the battlefield right away, a clear blink."
-        },
-        "4b1da9aa-a30c-44b8-a10e-f9dc3fe70b6f": {
-          "name": "Urabrask // The Great Work",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only exiles itself to come back transformed, which the meaning excludes."
-        },
-        "ceba3d03-be5a-4dd7-b829-7db216a0f44e": {
-          "name": "Clive, Ifrit's Dominant // Ifrit, Warden of Inferno",
-          "group": "labels",
-          "answer": "no",
-          "why": "It exiles itself to come back transformed and the Saga side flips back the same way, which the meaning excludes."
-        },
-        "864a9276-2fec-49b3-bc53-008608de5ab6": {
-          "name": "Mysterious Limousine",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can hold your own creature and return it when it exiles another, but it is built as rotating removal."
-        },
-        "586fb987-cd77-420f-978c-2ce140bcdcfb": {
-          "name": "Vault 13: Dweller's Journey",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles one of your own permanents and may return it at chapter III, but it is slow and the return is not certain."
+          "why": "You can exile your own creature and get it back at chapter III, but it is mainly temporary removal with a long delay."
         },
         "fc7439ec-32e3-47db-9ff4-6eb84cb33d89": {
           "name": "Blood for Bones",
           "group": "tags",
           "answer": "no",
-          "why": "It sacrifices a creature and reanimates from the graveyard, which is not exiling and returning."
+          "why": "It sacrifices one creature and reanimates from the graveyard; nothing is exiled and returned."
         },
-        "5144361a-0308-49b8-96e6-c948d4beae09": {
-          "name": "The Guardian of Forever",
+        "3c8fa799-7f30-4532-8317-f37a7ab787de": {
+          "name": "Unyielding Gatekeeper",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It exiles your own permanent and returns it right away, so its enter effects happen again."
+        },
+        "727e98cc-b295-47f9-9d3d-bcf38c9f56d2": {
+          "name": "The Measure of a Man",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "You can exile your own artifact or creature and get it back at chapter III, but it is mainly temporary removal with a long delay."
+        },
+        "648100cd-d44a-48f8-87e4-a1d5467f348c": {
+          "name": "Cosima, God of the Voyage // The Omenkeel",
           "group": "tags",
           "answer": "no",
-          "why": "It sacrifices the creature and returns it from the graveyard, which is not exiling it."
+          "why": "It only exiles itself for its own voyage mechanic and has no enter effect to repeat."
+        },
+        "2efdfcae-c3ad-4c6b-8a60-45a203bd14c6": {
+          "name": "Sengir Nosferatu",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only exiles itself to make a Bat and dodge removal, with no enter effect to repeat."
+        },
+        "586fb987-cd77-420f-978c-2ce140bcdcfb": {
+          "name": "Vault 13: Dweller's Journey",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can exile one of your own creatures or enchantments and return it at chapter III, but it is slow and mostly removal."
         },
         "49d6a9be-1d10-4ce4-afa3-aa637f39b898": {
           "name": "Release to the Wind",
           "group": "tags",
           "answer": "arguable",
-          "why": "On your own permanent you can recast it for free and repeat its enter effects, but it is cast rather than returned."
+          "why": "Used on your own permanent it lets you recast it free to repeat enter effects, but it is a recast, not a direct return."
         },
-        "4a0cc2a2-3711-473a-b2c5-b1e52b34e4fb": {
-          "name": "Dion, Bahamut's Dominant // Bahamut, Warden of Light",
-          "group": "labels",
-          "answer": "no",
-          "why": "It exiles itself to come back transformed and the Saga side flips back the same way, which the meaning excludes."
+        "7217ea53-3685-48d6-9df1-58a551f8c979": {
+          "name": "Rescue from the Underworld",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It brings back the sacrificed creature so enter effects repeat, but through sacrifice and the graveyard, not exile."
         },
-        "54ca5904-9099-497a-9684-101656025487": {
-          "name": "Terra, Magical Adept // Esper Terra",
-          "group": "labels",
+        "e7cd87d4-028c-49d9-9416-69f57e7dfec5": {
+          "name": "Koya, Death from Above",
+          "group": "tags",
+          "answer": "yes",
+          "why": "On your own creature it works like a delayed flicker that returns at end step if you choose not to pay."
+        },
+        "367bb252-41e1-4f98-9d22-442dd332cccf": {
+          "name": "Parting Gust",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Without the gift it exiles your creature and returns it at end step with a counter, a classic flicker."
+        },
+        "da9ec010-8b42-4927-b602-4e96bced4e99": {
+          "name": "All-Fates Stalker",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can hold your own creature until this leaves, which warp makes a blink trick, but it is mainly removal."
+        },
+        "5144361a-0308-49b8-96e6-c948d4beae09": {
+          "name": "The Guardian of Forever",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It repeatedly returns your creature at end step so enter effects repeat, but via sacrifice rather than exile."
+        },
+        "58bd67a8-1833-4827-aa33-1c141568f481": {
+          "name": "Mystifying Maze",
+          "group": "tags",
           "answer": "no",
-          "why": "It exiles itself to come back transformed and the Saga side flips back the same way, which the meaning excludes."
+          "why": "It only exiles an opponent's attacking creature temporarily, never a permanent you control."
+        },
+        "864a9276-2fec-49b3-bc53-008608de5ab6": {
+          "name": "Mysterious Limousine",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "You can rotate your own creatures through it so they return and re-enter, but it is mostly removal."
         }
       },
       "candidate": [
@@ -4995,8 +4929,8 @@
     },
     "graveyard": {
       "seed": "display-tags-on-labels-5",
-      "decision": "tags",
-      "why": "Round 1 (display-tags-on-labels-3): labels were right 15 to 9 on the tags-only side and 10 to 2 on the labels-only side (18 arguable, mostly persist and undying). Round 2 added keywords that cast or use the card from your graveyard (flashback, disturb, escape, ...), the card's own graveyard abilities (self), and graveyard needs read as drawbacks: labels-only 30 to 0, tags-only 10 to 9 (11 arguable). The old right are reading misses no clause reaches: \"if this card is in your graveyard, return it to your hand\" (Pyrewild Shaman, Auntie's Snitch, Loathsome Troll), casting a card from a graveyard (Halo Forager, unread), searching a graveyard with the library (Delivery Moogle), and a land from a graveyard read only as ramp (Restore).",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`display-tags-on-labels-5`): 12 to 6 on the tags-only group (12 arguable; cards put from the graveyard on top of the library, a count of graveyard cards that sets a mill) and 30 to 0 on the labels-only group.",
       "cards": {
         "bd5478df-3854-404b-8634-9debcef69b99": {
           "name": "Gaea's Blessing",
@@ -5420,7 +5354,7 @@
     "minusCounters": {
       "seed": "display-tags-on-labels-5",
       "decision": "tags",
-      "why": "No label clause written: the reading does not tell -1/-1 counters from a -N/-N shrink until end of turn.",
+      "why": "Stays on tags. Judged with the -1/-1 removal labels, wither, infect and persist, and -1/-1 wants (`display-tags-on-labels-5`): 0 to 29 on the tags-only group and 20 to 0 on the labels-only group. The reading has no label for -1/-1 counters on your own creatures (blight costs, \"enters with -1/-1 counters\", an upkeep counter) or for wither and infect granted by another card.",
       "cards": {
         "ef5c93ae-91e0-4edb-b8a3-1171a3694bb8": {
           "name": "River Kelpie",

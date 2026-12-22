@@ -1,5 +1,5 @@
 {
-  "version": "5",
+  "version": "6",
   "tags": [
     {
       "id": "removal",
@@ -150,6 +150,7 @@
       "label": "Card flow",
       "description": "Replaces itself or swaps cards: draws one card, or draws and discards.",
       "earnRoles": ["cardFlow"],
+      "roleLabels": "cardFlow",
       "match": [
         {
           "anyTags": [
@@ -169,6 +170,20 @@
       "label": "Ramp",
       "description": "Makes extra mana or fetches lands.",
       "roles": ["ramp"],
+      "labels": [
+        {
+          "anyLabels": ["ramp"],
+          "kinds": ["mana", "land", "land-drop", "untap"],
+          "sides": ["yours"],
+          "excludeTypes": ["land"]
+        },
+        {
+          "anyLabels": ["mana-token"],
+          "sides": ["yours"],
+          "repeatable": true,
+          "notCost": ["sacrifice"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["ramp", "mana-dork", "mana-rock", "land-ramp"]
@@ -290,6 +305,107 @@
       "label": "Tokens",
       "description": "Makes tokens or rewards having them.",
       "styles": ["tokens"],
+      "labels": [
+        {
+          "anyLabels": ["token-maker"],
+          "kinds": ["creature", "copy"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyLabels": ["token-maker"],
+          "sides": ["yours", "both"],
+          "repeatable": true
+        },
+        {
+          "anyLabels": ["counters"],
+          "kinds": ["amass"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyKeywords": [
+            "Afterlife",
+            "Embalm",
+            "Endure",
+            "Eternalize",
+            "Fabricate",
+            "For Mirrodin!",
+            "Incubate",
+            "Living weapon",
+            "Mobilize",
+            "Recruit",
+            "Squad"
+          ]
+        },
+        {
+          "want": {
+            "events": ["create-token"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "want": {
+            "events": [
+              "enters",
+              "dies",
+              "leaves",
+              "sacrifice",
+              "attack",
+              "damage",
+              "put-into-graveyard",
+              "tap"
+            ],
+            "limits": ["^token$"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "want": {
+            "states": ["control"],
+            "limits": ["^token$"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "want": {
+            "events": ["enters", "dies", "leaves", "sacrifice", "put-into-graveyard"],
+            "subtypes": [
+              "Treasure",
+              "Food",
+              "Clue",
+              "Blood",
+              "Powerstone",
+              "Lander",
+              "Mutagen",
+              "Junk",
+              "Map",
+              "Gold",
+              "Shard",
+              "Incubator"
+            ],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "want": {
+            "states": ["control"],
+            "subtypes": [
+              "Treasure",
+              "Food",
+              "Clue",
+              "Blood",
+              "Powerstone",
+              "Lander",
+              "Mutagen",
+              "Junk",
+              "Map",
+              "Gold",
+              "Shard",
+              "Incubator"
+            ],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        }
+      ],
       "match": [
         {
           "anyTags": ["repeatable-token-generator", "repeatable-creature-tokens"]
@@ -301,6 +417,44 @@
       "label": "+1/+1",
       "description": "Puts +1/+1 counters on creatures or rewards them.",
       "styles": ["counters"],
+      "labels": [
+        {
+          "anyLabels": ["counters"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyKeywords": [
+            "Connive",
+            "Dethrone",
+            "Fabricate",
+            "Graft",
+            "Incubate",
+            "Megamorph",
+            "Outlast",
+            "Ravenous",
+            "Riot",
+            "Training",
+            "Tribute",
+            "Unleash"
+          ]
+        },
+        {
+          "anyKeywords": ["Sunburst"],
+          "types": ["creature"]
+        },
+        {
+          "want": {
+            "counters": ["+1/+1"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "want": {
+            "limits": ["^counter:\\+1/\\+1$"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        }
+      ],
       "match": [
         {
           "anyTags": ["gives-p1-p1-counters", "gains-p1-p1-counters", "p1-p1-counters-matter"]
@@ -373,6 +527,58 @@
       "label": "Graveyard",
       "description": "Brings cards back or uses what is in the graveyard.",
       "styles": ["graveyard"],
+      "labels": [
+        {
+          "anyLabels": ["reanimation", "recursion"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyLabels": ["card-advantage", "card-flow"],
+          "kinds": ["regrowth"],
+          "sides": ["yours"]
+        },
+        {
+          "want": {
+            "states": ["graveyard"],
+            "who": ["you", "any"],
+            "strengths": ["needs", "scales", "bonus", "drawback"]
+          }
+        },
+        {
+          "want": {
+            "states": ["graveyard"],
+            "kinds": ["self"],
+            "self": true,
+            "strengths": ["needs", "scales", "bonus", "drawback"]
+          }
+        },
+        {
+          "want": {
+            "events": ["leaves-graveyard"],
+            "who": ["you"],
+            "strengths": ["needs", "scales", "bonus"]
+          }
+        },
+        {
+          "anyKeywords": [
+            "Aftermath",
+            "Disturb",
+            "Dredge",
+            "Embalm",
+            "Encore",
+            "Escape",
+            "Eternalize",
+            "Flashback",
+            "Harmonize",
+            "Jump-start",
+            "Mayhem",
+            "Recover",
+            "Retrace",
+            "Scavenge",
+            "Unearth"
+          ]
+        }
+      ],
       "match": [
         {
           "anyTags": ["recursion", "reanimate", "cards-in-graveyard-matter"]
@@ -420,6 +626,12 @@
       "id": "blink",
       "label": "Blink",
       "description": "Exiles a permanent and returns it to replay its enter effect.",
+      "labels": [
+        {
+          "anyLabels": ["blink"],
+          "sides": ["yours", "both"]
+        }
+      ],
       "match": [
         {
           "anyTags": ["flicker"]

@@ -622,351 +622,201 @@
       }
     },
     "exile-removal": {
-      "seed": "strength-on-labels-4",
-      "decision": "tags",
-      "why": "Stays on tags: the labels-only group has 3 cards and split 1 to 1, the wrong one Worlds Within Worlds, a sweeper read partly (\"exile all creatures\", then the cards return to hand), which the clause cannot tell from a lasting exile. The tags-only group passed 13 to 6: the reading misses \"-X/-X, and if it would die, exile it instead\" (Bleed Dry, Flaying Tendrils), and the tags give exile to an exile that returns the card.",
+      "seed": "strength-on-labels-5",
+      "decision": "labels",
+      "why": "Moves to labels, reading the removal label's own kind (exile, also \"exile it instead\" as what kills it) and limits, but not an exile rider on the same ability's damage or shrinking. Round 1 (`strength-on-labels-4`): 22 to 0 on the tags-only group and 1 to 25 on the labels-only group, nearly all burn with \"If that creature would die this turn, exile it instead\", which the meaning leaves out. Round 2 (`strength-on-labels-5`), without exile riders on damage or shrinking: 14 to 6 on the tags-only group (10 arguable; the six are a shrink with an exile rider, which this judge counted) and 1 to 0 on the labels-only group (1 arguable).",
       "cards": {
-        "9aab4b32-c5b3-4707-b359-9b5e3b63cd11": {
-          "name": "Reduce to Ashes",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, and the meaning excludes damaging it."
-        },
-        "ec1f6188-2516-46ac-8a03-7b7285b23a62": {
-          "name": "Celestial Purge",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles for good but only black or red permanents, two colors, which sits between one color and open removal."
-        },
-        "dd0494f5-58bf-46ae-ad69-90b063f6f660": {
-          "name": "Fall of the First Civilization",
-          "group": "tags",
-          "answer": "no",
-          "why": "The exile only hits an artifact and the sweeper chapter destroys rather than exiles."
-        },
-        "57fe941c-a830-4570-afe2-18f93c7a7b84": {
-          "name": "Obliterating Bolt",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "b24ed296-e17d-4e36-8a86-a370868b0136": {
-          "name": "Cast into the Fire",
-          "group": "tags",
-          "answer": "no",
-          "why": "The exile mode only hits artifacts and the other mode is damage."
-        },
-        "6a521eed-0965-4fce-8a11-190dc2863da8": {
-          "name": "Flame-Blessed Bolt",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "a6f14387-4dfd-4d6b-a6b1-2ae658a70de6": {
-          "name": "Devout Lightcaster",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles black permanents, an answer limited to one color."
-        },
-        "d601a28d-a02f-45eb-9dab-a3cf50a87ca4": {
-          "name": "Grasping Giant",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles a creature blocking it, and only until the Giant leaves, so it comes back."
-        },
-        "8cc7e418-cc5e-4aef-9757-874223fccd74": {
-          "name": "Phoenix Down",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles Skeletons, Spirits, or Zombies, a narrow kind of creature."
-        },
-        "75701981-b9fc-471f-a97f-e897bb3dfb77": {
-          "name": "Planar Guide",
-          "group": "tags",
-          "answer": "no",
-          "why": "The exiled creatures return at the next end step, so it is a blink."
-        },
-        "d9d76570-d951-4c09-aa0e-c204c3407aaf": {
-          "name": "Gideon's Defeat",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only hits a white attacking or blocking creature, limited to one color."
-        },
-        "2a89feeb-9e66-4539-bd75-7d9d53f52d49": {
-          "name": "Shoot Down",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles for good, but only flyers among creatures, and players would split on whether flyers are a narrow kind."
-        },
-        "4aa119f7-d411-4188-956e-547f7d14e789": {
-          "name": "Crush the Weak",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is a damage sweeper with an exile rider, which the meaning excludes."
-        },
-        "f08e835a-7827-4fdc-8dcf-ae74507da052": {
-          "name": "Divergent Transformations",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles two creatures for good but each controller gets a random creature back, and it is often aimed at your own."
-        },
-        "be291913-dd50-4443-ad06-7cfd04a643eb": {
-          "name": "Faceless Devourer",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only hits creatures with shadow and the creature returns when this leaves."
-        },
         "49554441-bb48-4829-b8d6-55e687a6c2e2": {
           "name": "Declaration in Stone",
           "group": "labels",
           "answer": "yes",
-          "why": "It exiles any target creature for good."
+          "why": "It exiles any target creature for good; the clues it gives are only a drawback."
         },
         "6e127e6e-b292-4398-b3fa-8b520a7d26a3": {
           "name": "Glare of Heresy",
           "group": "tags",
           "answer": "no",
-          "why": "It only exiles white permanents, an answer limited to one color."
+          "why": "It only hits white permanents, an answer limited to one color."
         },
-        "c6a606af-ea08-4cd9-bfd9-60d76e232e85": {
-          "name": "Angel of Glory's Rise",
+        "188a3f61-3f7c-450d-8ee7-e12ad13b86c6": {
+          "name": "Gnashing of Teeth",
           "group": "tags",
-          "answer": "no",
-          "why": "It only exiles Zombies, a narrow kind of creature."
-        },
-        "bfb3d862-d92d-4a4f-9a22-671b55d954fd": {
-          "name": "Betrayer's Bargain",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "1128d2ab-0b6e-4912-8735-15521bc314e6": {
-          "name": "Puncturing Blow",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "46515251-2172-4b0a-81ac-4c0120b73360": {
-          "name": "Fanged Flames",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "b5aae42b-3fde-4f10-b85e-882c528badef": {
-          "name": "Burn the Accursed",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "e23bf6bd-bc97-425d-902a-c6b606e82b65": {
-          "name": "Cold Storage",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles your own creatures and can return them."
-        },
-        "522a04ff-cbfe-47b0-bd29-ef6fc27a6905": {
-          "name": "Combustion Technique",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "ad62e9d6-61bc-485f-a9b8-2ef9ba98a4b0": {
-          "name": "Lightwielder Paladin",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles for good but only black or red permanents and only after it hits a player."
-        },
-        "4c1c3a0a-5782-4b7d-8b9c-61eea913166d": {
-          "name": "Transmogrify",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles a creature for good but its controller gets a random creature, and it is often used on your own."
-        },
-        "dbe28518-d795-4bc5-afa6-63c696c86fca": {
-          "name": "Sudden Disappearance",
-          "group": "tags",
-          "answer": "no",
-          "why": "Everything exiled returns at the next end step, so it is a blink."
-        },
-        "32aa920c-0d91-4bc9-803c-d13857688d10": {
-          "name": "Infernal Reckoning",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles colorless creatures, a narrow kind of creature."
-        },
-        "2a18b3f0-8a78-46d8-b60f-3cd634062f1b": {
-          "name": "Refute Destiny",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles for good but only green or blue creatures or planeswalkers, two colors."
+          "answer": "yes",
+          "why": "The first mode shrinks a creature by 5 and exiles it if it dies, which beats indestructible, regeneration and graveyard returns."
         },
         "3b06b242-caed-4c8f-b5ab-30e86061286e": {
           "name": "Divine Smite",
           "group": "tags",
           "answer": "no",
-          "why": "It only exiles black permanents; anything else just phases out and comes back."
-        },
-        "9fe75f56-c2e4-4c82-8113-039b8c486fae": {
-          "name": "Draconic Intervention",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is a damage sweeper with an exile rider, which the meaning excludes."
-        },
-        "36ac8fc6-98ad-499b-9adf-046433e2c122": {
-          "name": "Bouncer's Beatdown",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "15cc92c0-76ce-4b97-b1a2-a7d58bbfe857": {
-          "name": "Lawbringer",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles red creatures, an answer limited to one color."
+          "why": "It only phases the target out for a turn unless it is black, so the exile is limited to one color."
         },
         "93265f4d-2bd5-414f-8f45-0447cf54a2f6": {
           "name": "Swallow the Hero Whole",
           "group": "labels",
-          "answer": "no",
-          "why": "The exiled creatures return later, and you exile one of your own too."
+          "answer": "arguable",
+          "why": "Each player exiles a creature of their choice, but the cards come back if a Head leaves before the Hydra's next turn."
         },
-        "3dfeb0c5-85d6-48fb-b924-d7b77f4b89d6": {
-          "name": "Yamabushi's Storm",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is a damage sweeper with an exile rider, which the meaning excludes."
+        "6c3faf4f-83c1-4098-98b8-bae15d59b0de": {
+          "name": "Bleed Dry",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Minus 13 kills almost any creature and exiles it instead of letting it die."
+        },
+        "f474d244-d9be-4580-bf62-f97660e9c1a3": {
+          "name": "Feed the Flames",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It is damage, so an indestructible creature survives, but a creature it kills is exiled."
+        },
+        "2a89feeb-9e66-4539-bd75-7d9d53f52d49": {
+          "name": "Shoot Down",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It exiles for good, but only creatures with flying, a real limit on what creature it can answer."
+        },
+        "2d1bbeda-2e81-4aaa-9494-094ec3dd6c3b": {
+          "name": "Suplex",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The creature mode is 3 damage with an exile rider, so indestructible survives; the other mode only hits artifacts."
         },
         "03fde598-5b6b-4c7f-ba13-c06ed1fa918a": {
           "name": "Consuming Sinkhole",
           "group": "tags",
           "answer": "no",
-          "why": "The exile only hits land creatures, a narrow kind, and the other mode hits players."
+          "why": "It only exiles land creatures, a very narrow kind of creature."
         },
-        "14079f05-fbc1-401c-9008-da678656b4c6": {
-          "name": "Bot Bashing Time",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "8656d9c1-d890-4473-9da8-7ec339d7d546": {
-          "name": "Lightbringer",
+        "d9d76570-d951-4c09-aa0e-c204c3407aaf": {
+          "name": "Gideon's Defeat",
           "group": "tags",
           "answer": "no",
-          "why": "It only exiles black creatures, an answer limited to one color."
-        },
-        "08fc069e-7fdd-4726-aa08-a96bbd2bcaa3": {
-          "name": "Undead Slayer",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles Skeletons, Vampires, or Zombies, a narrow kind of creature."
-        },
-        "0c31edd0-a471-4994-8209-b0a7370fc27b": {
-          "name": "Slithery Stalker",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only hits green or white creatures and they return when this leaves."
-        },
-        "cd112962-b297-403c-bede-c8b587f379b3": {
-          "name": "Wall of Nets",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only exiles creatures it blocked and they return when the Wall leaves."
-        },
-        "71d178b3-e5ca-4576-83f7-8dce74758acd": {
-          "name": "Brutal Expulsion",
-          "group": "labels",
-          "answer": "no",
-          "why": "It bounces or deals damage with an exile rider, neither of which counts."
-        },
-        "45b1a19b-6a0c-4534-9106-99c2e5fc30d6": {
-          "name": "Khaaaaaaaaaaaannn!",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "fe16f1ab-58b4-4452-abe4-cbd9addd348f": {
-          "name": "Magma Spray",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "3bed0b60-5944-44bb-9ddd-c82f323e6d20": {
-          "name": "Wilt in the Heat",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "3f404fe4-4335-4dcc-ba90-78246c4b880b": {
-          "name": "Elspeth's Smite",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "fa71db44-5181-4c51-8b24-7fbedf36e3ca": {
-          "name": "Lava Coil",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "3a7fe095-8278-4b1d-bec4-19b35bdcdd1b": {
-          "name": "Anger of the Gods",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is a damage sweeper with an exile rider, which the meaning excludes."
-        },
-        "92f8c8b1-1fd5-4e80-b8a9-51671937aaf2": {
-          "name": "Devout Decree",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It exiles for good but only black or red creatures or planeswalkers, two colors."
-        },
-        "961e3023-39ea-4141-99b6-738280a2815d": {
-          "name": "Pinecone Strike",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage with an exile rider plus artifact token destruction, neither of which counts."
-        },
-        "247075c5-62f8-41a1-91b3-562ff0aabb30": {
-          "name": "Narset's Rebuke",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
-        },
-        "d4424585-9564-4ec2-8267-3f5438e1f29e": {
-          "name": "Gallifrey Falls // No More",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is a damage sweeper with an exile rider, which the meaning excludes."
-        },
-        "5beb8d6e-d3c1-46a5-8516-d6bf66413cff": {
-          "name": "Malicious Eclipse",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It is a shrink sweeper, not damage, that exiles opposing creatures that die, even indestructible ones, but the exile is only a rider."
-        },
-        "8dc1148f-c6bc-469c-8d1a-7e3efd2de7e2": {
-          "name": "Scorchmark",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is damage removal with an exile rider, which the meaning excludes."
+          "why": "It only hits white attacking or blocking creatures, limited to one color."
         },
         "b191ae0c-7d54-459f-abe3-aab5d792e514": {
           "name": "Aim for the Head",
           "group": "tags",
           "answer": "no",
-          "why": "It only exiles Zombies, and the other mode exiles cards from a hand."
+          "why": "It only exiles Zombies, a narrow kind of creature."
+        },
+        "08fc069e-7fdd-4726-aa08-a96bbd2bcaa3": {
+          "name": "Undead Slayer",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only exiles Skeletons, Vampires and Zombies, a narrow kind of creature."
         },
         "3cc6475d-aae9-4592-a26b-0fbb4269759d": {
           "name": "Wastescape Battlemage",
           "group": "tags",
           "answer": "no",
-          "why": "It only exiles an artifact or enchantment; the creature mode is a bounce."
+          "why": "It exiles only an artifact or enchantment and merely bounces a creature."
         },
-        "a754458d-55b5-44c2-98de-8bf26b82c1b1": {
-          "name": "Chaotic Transformation",
+        "c7ecaa1a-fbf7-436b-a1c9-d7810b0dc5dc": {
+          "name": "Malicious Malfunction",
+          "group": "tags",
+          "answer": "yes",
+          "why": "A minus 2 sweeper that exiles every creature that would die."
+        },
+        "ed3d113d-f2c3-4ef3-8bdd-ed4824a22ab0": {
+          "name": "Underworld Fires",
           "group": "tags",
           "answer": "arguable",
-          "why": "It exiles a creature and more for good, but each controller gets a random replacement, and it is often aimed at your own things."
+          "why": "It is a 1 damage sweeper, so indestructible survives, though anything it kills is exiled."
+        },
+        "a30159ae-f6a6-4e29-bca2-769d3657d310": {
+          "name": "Necrotic Wound",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It shrinks a creature and exiles it if it dies; the size depends on your graveyard but the effect is exile on death."
+        },
+        "b24ed296-e17d-4e36-8a86-a370868b0136": {
+          "name": "Cast into the Fire",
+          "group": "tags",
+          "answer": "no",
+          "why": "The creature mode is plain damage with no exile; only an artifact gets exiled."
+        },
+        "ec1f6188-2516-46ac-8a03-7b7285b23a62": {
+          "name": "Celestial Purge",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It exiles for good but only black or red permanents, a color hoser wider than the one color limit."
+        },
+        "c638957f-88bf-40c2-834c-2be39d73bf41": {
+          "name": "Ob Nixilis's Cruelty",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Minus 5 kills most creatures, indestructible ones too, and exiles them instead of letting them die."
+        },
+        "0c31edd0-a471-4994-8209-b0a7370fc27b": {
+          "name": "Slithery Stalker",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only takes green or white creatures and returns them when this 1/1 leaves the battlefield."
+        },
+        "dd0494f5-58bf-46ae-ad69-90b063f6f660": {
+          "name": "Fall of the First Civilization",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only exiles an artifact; the creature sweep in chapter III destroys rather than exiles."
+        },
+        "d14f313c-fea6-49c4-8197-5b74ee584a6b": {
+          "name": "Scorching Dragonfire",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It is 3 damage, so indestructible survives, but a creature or planeswalker it kills is exiled."
+        },
+        "8cc7e418-cc5e-4aef-9757-874223fccd74": {
+          "name": "Phoenix Down",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only exiles Skeletons, Spirits or Zombies, a narrow kind of creature."
+        },
+        "15cc92c0-76ce-4b97-b1a2-a7d58bbfe857": {
+          "name": "Lawbringer",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only exiles red creatures, limited to one color."
+        },
+        "92f8c8b1-1fd5-4e80-b8a9-51671937aaf2": {
+          "name": "Devout Decree",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It exiles for good but only black or red creatures and planeswalkers, a color hoser wider than one color."
+        },
+        "cc2d016a-af44-427b-a25a-593274369449": {
+          "name": "Flaying Tendrils",
+          "group": "tags",
+          "answer": "yes",
+          "why": "A minus 2 sweeper that exiles every creature that would die."
+        },
+        "d44f3724-17b7-48f0-885d-75292669f971": {
+          "name": "Fiery Annihilation",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It is 5 damage, so indestructible survives, but a creature it kills is exiled."
+        },
+        "d2db3f9c-26fe-487b-bbb7-8bc6f33456f1": {
+          "name": "Blitz of the Thunder-Raptor",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It is damage, so indestructible survives, but a creature or planeswalker it kills is exiled."
+        },
+        "8656d9c1-d890-4473-9da8-7ec339d7d546": {
+          "name": "Lightbringer",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only exiles black creatures, limited to one color."
+        },
+        "7b89b7d2-c724-4d5d-9f0b-7d3302ad1168": {
+          "name": "Agate Assault",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The creature mode is 4 damage, so indestructible survives, but a creature it kills is exiled."
+        },
+        "be291913-dd50-4443-ad06-7cfd04a643eb": {
+          "name": "Faceless Devourer",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only takes creatures with shadow and returns them when it leaves the battlefield."
         }
       },
       "candidate": [
@@ -982,7 +832,11 @@
             "^in-combat-with-self$",
             "^no-keyword:flanking$",
             "^not-type:creature$"
-          ]
+          ],
+          "notSameAbility": {
+            "anyLabels": ["removal", "sweeper"],
+            "kinds": ["burn", "shrink", "minus-counters"]
+          }
         },
         {
           "anyLabels": ["edict"],
@@ -995,8 +849,8 @@
     },
     "removal-that-hits-any-nonland-permanent": {
       "seed": "strength-on-labels-4",
-      "decision": "tags",
-      "why": "Stays on tags: its one labels-only card, Green Slime, is a misread (the reading gives \"destroy that permanent\" every permanent as its object, where the text limits it to an artifact or enchantment whose ability was countered), and a one-card group must be right. The tags-only group passed 26 to 4: the tags count nonland bounce and damage to \"any target\" as this removal; the 4 the tags got right put a permanent on top of its library, which the reading calls tempo.",
+      "decision": "labels",
+      "why": "Moves to labels, reading the removal label's own objects and limits. On a fresh sample (`strength-on-labels-4`): 25 to 0 on the tags-only group (bounce, an edict, removal of one kind of permanent); the labels-only group is empty.",
       "cards": {
         "33b6555e-035d-4241-a341-a9b9139ca6f0": {
           "name": "Thornplate Intimidator",
@@ -1200,201 +1054,201 @@
       ]
     },
     "removal-only-for-attackers-or-blockers": {
-      "seed": "strength-on-labels-4",
-      "decision": "tags",
-      "why": "Stays on tags. On a fresh sample (`strength-on-labels-2`), with the clauses rebuilt as the removal effect's own with \"attacking or blocking\" required (edicts and sweepers included, one damage once left out), the tags-only group passed 25 to 3 (combat abilities that only hurt a creature fighting this one, which the removal effect no longer counts). The labels-only group has 2 cards and split 1 to 1: Inquisitor's Snare destroys only a black or red attacker, a condition the clause cannot read. On `strength-on-labels-1` the first clauses (removal and sweepers of 2 damage or more) failed 16 to 11 on the tags-only group, missing repeatable pings and edicts of attackers. Because the removal effect moved, a card the tags call attacker-only removal can now take this -0.8 without the removal +2.",
+      "seed": "strength-on-labels-5",
+      "decision": "labels",
+      "why": "Moves to labels, reading the removal label's own limits (attacking, blocking, attacked or blocked this turn). Round 1 (`strength-on-labels-4`): 25 to 2 on the tags-only group and 1 to 1 on the labels-only group (a fight whose own creature attacks, now read with the fought creature's limits). Round 2 (`strength-on-labels-5`): 22 to 5 on the tags-only group (pings and sweepers of attackers or blockers the reading does not limit) and 2 to 0 on the labels-only group.",
       "cards": {
-        "e9c9a445-4386-4616-ad00-f08064d73dcd": {
-          "name": "Wisecrack",
-          "group": "tags",
-          "answer": "no",
-          "why": "It can target any creature; only the extra damage to the player depends on attacking."
-        },
-        "4f5da665-e880-4325-a9e2-6fc4ca1d807a": {
-          "name": "Baneblade Scoundrel // Baneclaw Marauder",
-          "group": "tags",
-          "answer": "no",
-          "why": "The -1/-1 only hits creatures blocking this card, a combat ability on its own fights."
-        },
-        "35bf67e0-8141-4664-b762-2c613353e1eb": {
-          "name": "Acolyte of the Inferno",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only damages a creature blocking this card."
-        },
-        "0f772f35-6d98-4ac8-88e5-02539737078b": {
-          "name": "Deathgazer",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only destroys a creature fighting this card, and only nonblack ones."
-        },
-        "e6c9a699-0468-42f8-aad5-b9d45a3c1d37": {
-          "name": "Gorgon Recluse",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only destroys a creature fighting this card, and only nonblack ones."
-        },
-        "f5b374d8-bf22-44f7-a18a-18c096a84640": {
-          "name": "Quagmire Lamprey",
-          "group": "tags",
-          "answer": "no",
-          "why": "The counter only goes on a creature blocking this card."
-        },
-        "a1ed0f7e-56c3-4866-89c4-77b81a952955": {
-          "name": "Remove",
-          "group": "tags",
-          "answer": "no",
-          "why": "It is bounce, not removal."
-        },
-        "eb1ab332-5549-4ff4-8afa-b385a236fb9b": {
-          "name": "Cleaving Skyrider",
-          "group": "tags",
-          "answer": "no",
-          "why": "The kicked damage can hit any target, not only attackers or blockers."
-        },
         "d5e67016-1740-42f8-8be2-9eb9d4adb142": {
           "name": "Bury in Books",
           "group": "tags",
           "answer": "no",
-          "why": "It can target any creature and puts it into the library rather than removing it for good."
-        },
-        "dd1b4235-f053-4c46-8993-ae8d7860a0f3": {
-          "name": "Fire Juggler",
-          "group": "tags",
-          "answer": "no",
-          "why": "The damage only hits creatures blocking this card."
-        },
-        "e35c8206-98d0-44ab-8770-823a5ff7ab72": {
-          "name": "Goblin Javelineer",
-          "group": "tags",
-          "answer": "no",
-          "why": "One point of damage once to a creature blocking this card."
-        },
-        "dc0bd3a3-f34e-4d81-b9e8-b172b005d671": {
-          "name": "Steadfast Armasaur",
-          "group": "tags",
-          "answer": "no",
-          "why": "It can only hit a creature blocking or blocked by this card, a combat ability on its own fights."
-        },
-        "612c9079-adae-4fe5-9a72-8efc09ddfe5c": {
-          "name": "Practiced Tactics",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its only removal is damage to a target attacking or blocking creature, usually enough to kill it in a party deck."
-        },
-        "b5867796-5898-4a75-a75a-c802407ab338": {
-          "name": "Femeref Archers",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Repeatable 4 damage only to attackers, but only fliers, which may count as too narrow a kind of creature."
-        },
-        "66ce0ae5-7000-4e4a-891f-f571f0e58cd7": {
-          "name": "Slingbow Trap",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It destroys only an attacker, but only one with flying, which may count as too narrow a kind of creature."
-        },
-        "c6901a89-ac7d-4797-a027-97bb1cf42e60": {
-          "name": "Sweep Away",
-          "group": "tags",
-          "answer": "no",
-          "why": "It is bounce or a tuck to the top of the library, not removal for good."
+          "why": "It puts a creature into the library instead of destroying it, and it can target any creature."
         },
         "bf957e0b-3070-4a85-a63d-3dadd7364d53": {
           "name": "Laccolith Warrior",
           "group": "tags",
           "answer": "no",
-          "why": "When blocked it can damage any creature, so the target is not limited to attackers or blockers."
+          "why": "The damage can go to any target creature, not only an attacker or blocker."
         },
-        "7578a192-82e5-43ff-8dee-225f313c484a": {
-          "name": "Run Behind",
+        "b13f97b3-56ae-4131-a93b-b162c8ff7cca": {
+          "name": "Caltrops",
           "group": "tags",
-          "answer": "no",
-          "why": "It can target any creature, and the owner can put it on top of the library."
+          "answer": "yes",
+          "why": "It is a repeatable ping that only hits attacking creatures."
         },
         "f973daa7-241e-4eb7-9d98-9ea7557caa3a": {
           "name": "Laccolith Grunt",
           "group": "tags",
           "answer": "no",
-          "why": "When blocked it can damage any creature, so the target is not limited to attackers or blockers."
+          "why": "The damage can go to any target creature, not only an attacker or blocker."
         },
-        "d849be9d-0447-4f0b-a382-3f4ceb98f9a5": {
-          "name": "Order of the Mirror // Order of the Alabaster Host",
+        "a1ed0f7e-56c3-4866-89c4-77b81a952955": {
+          "name": "Remove",
           "group": "tags",
           "answer": "no",
-          "why": "The -1/-1 only hits a creature blocking this card."
+          "why": "It only returns the attacker to hand, which is bounce."
         },
-        "824abca7-b5e2-4ddb-ac7d-b7d04758a3c9": {
-          "name": "Gimli's Reckless Might",
-          "group": "labels",
-          "answer": "no",
-          "why": "The fight can target any creature you don't control, not only attackers or blockers."
-        },
-        "f2edb543-de33-4eed-892c-98038eec96e2": {
-          "name": "Knight of Valor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Flanking only shrinks creatures blocking this card."
-        },
-        "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158": {
-          "name": "Ronin Cliffrider",
-          "group": "tags",
-          "answer": "no",
-          "why": "The ping hits every creature the defending player controls, not only attackers or blockers."
-        },
-        "d9d76570-d951-4c09-aa0e-c204c3407aaf": {
-          "name": "Gideon's Defeat",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only hits white creatures, an answer limited to one color."
-        },
-        "daec03b6-e3f8-4e44-9766-c64dc23fa3dc": {
-          "name": "Gideon's Triumph",
+        "8e94ccdb-5978-440b-b7cd-11c7ca6b2c98": {
+          "name": "You Cannot Pass!",
           "group": "tags",
           "answer": "yes",
-          "why": "The opponent sacrifices a creature that attacked or blocked, so it only answers creatures in combat."
+          "why": "It destroys a creature only if it blocked or was blocked, so its removal works only on creatures that were in combat."
         },
-        "c31801e6-2444-4158-8e19-2afe751d7cff": {
-          "name": "Circle of Flame",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable ping that only hits creatures attacking you."
-        },
-        "b7639d86-4c7c-423f-8b13-fde3086d3cbb": {
-          "name": "Plague Wight",
+        "1b26dbb7-0ae5-4279-87b6-1b722c30a386": {
+          "name": "Wooden Stake",
           "group": "tags",
           "answer": "no",
-          "why": "The -1/-1 only hits creatures blocking this card."
+          "why": "It only hits a Vampire fighting the equipped creature, a narrow combat ability."
         },
-        "31c77036-8627-476a-996b-2a6b005c9e12": {
-          "name": "Somberwald Vigilante",
+        "1470f614-88eb-4d3c-bc4f-270dfb512b6c": {
+          "name": "Extra Arms",
           "group": "tags",
           "answer": "no",
-          "why": "One point of damage once to a creature blocking this card."
+          "why": "The damage goes to any target, not only attackers or blockers."
         },
-        "5542afeb-285f-4889-9d09-46ce20d0d189": {
-          "name": "Lesser Werewolf",
+        "b16b10ec-a6a3-4bda-a561-9b7bb8eee194": {
+          "name": "Laccolith Whelp",
           "group": "tags",
           "answer": "no",
-          "why": "The counters only go on a creature blocking or blocked by this card."
+          "why": "It deals one damage to any target creature, which is neither removal nor limited to combat."
         },
-        "9ebe32fc-3b6e-4cb9-9af0-1a6c3c6ad885": {
-          "name": "Goblin Swine-Rider",
+        "b5867796-5898-4a75-a75a-c802407ab338": {
+          "name": "Femeref Archers",
           "group": "tags",
           "answer": "arguable",
-          "why": "It damages every blocking creature, not just those fighting it, but only fires when blocked and also hurts your own attackers."
+          "why": "Its only removal hits attackers, but it is also limited to flyers, which may make it too narrow to count."
+        },
+        "c6901a89-ac7d-4797-a027-97bb1cf42e60": {
+          "name": "Sweep Away",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is bounce, or a put on top of library, neither of which gets rid of the creature for good."
+        },
+        "1e0bb57a-f5c7-45e9-b5b9-5bb3ec930108": {
+          "name": "Ephara's Dispersal",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is bounce with a discount, not removal."
+        },
+        "367379f2-e1e4-48e7-b2c0-1003de55adbe": {
+          "name": "Smite",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It destroys a blocked creature, which is always an attacker."
+        },
+        "ce690da4-6d22-4013-aef3-596d331813e4": {
+          "name": "Karplusan Wolverine",
+          "group": "tags",
+          "answer": "no",
+          "why": "It deals one damage once to any target."
         },
         "287cb63c-d52d-4871-83d1-792a41ae7adc": {
           "name": "Inferno Elemental",
           "group": "tags",
           "answer": "no",
-          "why": "It only damages a creature fighting this card."
+          "why": "It only hurts a creature fighting this card."
         },
-        "811c8364-fafb-49c8-a5bf-7b6cdfceb475": {
-          "name": "Contempt",
+        "e7592863-4aee-47b3-9abf-4b863ab0b6ec": {
+          "name": "Azorius Charm",
           "group": "tags",
           "answer": "no",
-          "why": "It returns an attacker to hand, which is bounce."
+          "why": "Putting a creature on top of its library is not removal for good."
+        },
+        "ac141fe0-328a-4d9b-8048-b0c47f399587": {
+          "name": "Whisk Away",
+          "group": "tags",
+          "answer": "no",
+          "why": "Putting a creature on top of its library is not removal for good."
+        },
+        "473c9f27-2091-4d87-b279-64b3662c9af8": {
+          "name": "Sawtooth Ogre",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only hurts a creature fighting this card."
+        },
+        "bcf0ca90-134f-43af-890a-558c5e82974e": {
+          "name": "Godo's Irregulars",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only pings creatures blocking this card, a combat ability for its own fights."
+        },
+        "413520c7-5227-406f-8861-e844c153e5b0": {
+          "name": "Warpath",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It is a sweeper that only damages blocking and blocked creatures."
+        },
+        "dd1b4235-f053-4c46-8993-ae8d7860a0f3": {
+          "name": "Fire Juggler",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only hurts creatures blocking this card."
+        },
+        "e12f00f4-89f2-4d1d-94cf-460945d80a4e": {
+          "name": "Venomspout Brackus",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its only removal hits attackers or blockers, but it is also limited to flyers, which may be too narrow to count."
+        },
+        "612c9079-adae-4fe5-9a72-8efc09ddfe5c": {
+          "name": "Practiced Tactics",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It damages only an attacking or blocking creature, enough to kill one with a party."
+        },
+        "79090b00-d920-4134-a838-fb434cf3ee4d": {
+          "name": "Swat Away",
+          "group": "tags",
+          "answer": "no",
+          "why": "The owner usually puts it on top of the library, which is not removal for good."
+        },
+        "85b52f70-b583-4f04-a2ab-226d7291c03a": {
+          "name": "Duergar Assailant",
+          "group": "tags",
+          "answer": "no",
+          "why": "It deals one damage once."
+        },
+        "5c9a2789-4b8c-4706-a95a-99561cd6d09c": {
+          "name": "Surge of Righteousness",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only hits black or red creatures, an answer limited by color."
+        },
+        "a0e40eb1-a909-405b-8fb4-3759df8edf7f": {
+          "name": "Flowstone Salamander",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only pings creatures blocking this card, a combat ability for its own fights."
+        },
+        "9ebe32fc-3b6e-4cb9-9af0-1a6c3c6ad885": {
+          "name": "Goblin Swine-Rider",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It hits every attacker and blocker, but only when the opponent chooses to block it, close to a self-fight ability."
+        },
+        "d40fd63b-f55d-49f6-b4e5-a8d00f22e8e1": {
+          "name": "Ashmouth Hound",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only hurts a creature fighting this card."
+        },
+        "f9275c99-0616-44b3-a19e-98c683e87ad3": {
+          "name": "Barbed Foliage",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It is a repeatable ping only at creatures attacking you."
+        },
+        "5542afeb-285f-4889-9d09-46ce20d0d189": {
+          "name": "Lesser Werewolf",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only shrinks a creature fighting this card."
+        },
+        "78d33345-a147-402f-9a40-1e8260d7d44e": {
+          "name": "Lava Storm",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It is a sweeper that only damages attacking or blocking creatures."
         }
       },
       "candidate": [
@@ -1404,7 +1258,7 @@
           "scopes": ["one", "several"],
           "objects": ["creature", "permanent", "any", "planeswalker"],
           "notNeeds": ["combat"],
-          "limits": ["^(attacking|blocking)"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
           "notLimits": [
             "^(color|subtype|keyword|type|supertype):",
             "^(token|multicolored)$",
@@ -1416,7 +1270,7 @@
             "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
-            "notLimits": ["^(attacking|blocking)"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
             "notKinds": ["weaken", "prevent", "threaten"]
           },
           "notKinds": ["burn", "shrink", "minus-counters"]
@@ -1427,7 +1281,7 @@
           "scopes": ["one", "several"],
           "objects": ["creature", "permanent", "any", "planeswalker"],
           "notNeeds": ["combat"],
-          "limits": ["^(attacking|blocking)"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
           "notLimits": [
             "^(color|subtype|keyword|type|supertype):",
             "^(token|multicolored)$",
@@ -1439,7 +1293,7 @@
             "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
-            "notLimits": ["^(attacking|blocking)"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
             "notKinds": ["weaken", "prevent", "threaten"]
           },
           "kinds": ["burn", "shrink", "minus-counters"],
@@ -1451,7 +1305,7 @@
           "scopes": ["one", "several"],
           "objects": ["creature", "permanent", "any", "planeswalker"],
           "notNeeds": ["combat"],
-          "limits": ["^(attacking|blocking)"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
           "notLimits": [
             "^(color|subtype|keyword|type|supertype):",
             "^(token|multicolored)$",
@@ -1463,7 +1317,7 @@
             "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
-            "notLimits": ["^(attacking|blocking)"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
             "notKinds": ["weaken", "prevent", "threaten"]
           },
           "kinds": ["burn", "shrink", "minus-counters"],
@@ -1474,14 +1328,14 @@
           "anyLabels": ["edict"],
           "sides": ["opponents", "both"],
           "objects": ["creature", "permanent"],
-          "limits": ["^(attacking|blocking)"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
           "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
           "condition": false,
           "notSameCard": {
             "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
-            "notLimits": ["^(attacking|blocking)"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
             "notKinds": ["weaken", "prevent", "threaten"]
           }
         },
@@ -1490,13 +1344,13 @@
           "sides": ["opponents", "both"],
           "objects": ["creature", "permanent", "any"],
           "notNeeds": ["combat"],
-          "limits": ["^(attacking|blocking)"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
           "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
           "notSameCard": {
             "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
-            "notLimits": ["^(attacking|blocking)"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
             "notKinds": ["weaken", "prevent", "threaten"]
           }
         },
@@ -1504,12 +1358,12 @@
           "anyLabels": ["fight"],
           "sides": ["opponents"],
           "objects": ["creature", "any", "self"],
-          "limits": ["^(attacking|blocking)"],
+          "limits": ["^(attacking|blocking|attacked|blocked)"],
           "notSameCard": {
             "anyLabels": ["removal", "sweeper", "fight", "edict", "lockdown", "steal"],
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
-            "notLimits": ["^(attacking|blocking)"],
+            "notLimits": ["^(attacking|blocking|attacked|blocked)"],
             "notKinds": ["weaken", "prevent", "threaten"]
           }
         }
@@ -1681,7 +1535,7 @@
     "counterspell": {
       "seed": "strength-on-labels-4",
       "decision": "tags",
-      "why": "Stays on tags: the labels-only group has 3 cards and split 0 to 2 (Blood Funnel counters your own spell, read as an opponent's; Reality Smasher's ward-like trigger reads as a counterspell). The tags-only group passed 16 to 8; the reading misses counters of a spell that targets your permanents or creatures, a spell put back into its library, and every spell at once.",
+      "why": "Stays on tags. On a fresh sample (`strength-on-labels-4`): 26 to 0 on the tags-only group, but its one labels-only card, Ertai's Trickery (\"Counter target spell if it was kicked\"), is a narrow counter. The reading now marks that as a condition, but the clause cannot leave out a conditional counter without also leaving out \"unless its controller pays\".",
       "cards": {
         "23c881f8-37c7-4899-890e-9f6e26f9f560": {
           "name": "Rimewind Cryomancer",
@@ -1889,369 +1743,369 @@
       ]
     },
     "repeatable-card-advantage": {
-      "seed": "strength-on-labels-4",
+      "seed": "strength-on-labels-5",
       "decision": "tags",
       "why": "Stays on tags. On a fresh sample (`strength-on-labels-2`), with abilities that sacrifice the card, Sagas, and searches for one name left out, the tags-only group passed 22 to 4 but the labels-only group failed 5 to 19: the reading marks as repeatable a draw that happens once (an ability that may be activated only once, a sacrifice that is part of the effect rather than its cost, a trigger as the card enters or dies, a card that transforms after one use). The tags-only group the reading misses: the monarch, which it reads as two cards once, and a permanent that keeps making Clues. On `strength-on-labels-1` it failed 19 to 4 and 7 to 17 for the same reasons.",
       "cards": {
-        "1135ebc3-9537-4341-956b-6e22d8be5f20": {
-          "name": "Troyan, Gutsy Explorer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only card ability is a repeatable loot, which does not count."
-        },
-        "f3087daa-d2ff-4227-abff-3398da6297af": {
-          "name": "Way of the Necromancer",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Jace token can usually draw only once before it runs out of loyalty."
-        },
-        "560cb970-1c1b-4ba7-8352-bc67b4ea7843": {
-          "name": "Qiqirn Merchant",
-          "group": "tags",
-          "answer": "no",
-          "why": "The repeatable part is a loot, and the three-card draw sacrifices the creature, so it happens once."
-        },
-        "bdcb7aed-3595-4c7e-b9da-543e92de919a": {
-          "name": "Locke Cole",
-          "group": "tags",
-          "answer": "no",
-          "why": "Combat damage only gives a loot, which does not count."
-        },
-        "54d48e54-be4a-4a78-a778-b28e74ef7134": {
-          "name": "Containment Construct",
+        "81c70ae7-3c18-4c9b-8505-e4db9e0e6518": {
+          "name": "Wishclaw Talisman",
           "group": "labels",
-          "answer": "arguable",
-          "why": "It lets you play discarded cards from exile again and again, but it gains cards only if you have ways to discard."
+          "answer": "no",
+          "why": "You use it once and then an opponent gains control of it, so in a typical game it is one search."
         },
-        "25187c05-ed6a-4690-b92b-89c532fdb780": {
-          "name": "Tallowisp",
+        "8a09d4a2-4796-4a15-ab75-a3a0b717f62d": {
+          "name": "Ares, God of War",
           "group": "labels",
           "answer": "yes",
-          "why": "Each Spirit or Arcane spell searches your library for an Aura, again and again."
-        },
-        "b32253d6-5f00-40a8-a7e5-dc4655cd288c": {
-          "name": "Mysterious Tome // Chilling Chronicle",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It flips back and forth, so it can draw a card every other turn for the whole game."
-        },
-        "b3a03768-7676-4b33-a813-cc69dea77c4d": {
-          "name": "The Fugitive Doctor",
-          "group": "labels",
-          "answer": "no",
-          "why": "It makes only one Clue itself, so the flashback or the draw usually happens once."
-        },
-        "cec10abd-2a2d-4d89-9ecc-ea50c2ac1538": {
-          "name": "Boosted Sloop",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its attack trigger is a loot, which does not count."
-        },
-        "13c90d78-cfb1-4d40-a35e-1fd170450b45": {
-          "name": "Overwhelmed Archivist // Archive Haunt",
-          "group": "tags",
-          "answer": "no",
-          "why": "Both faces only loot, and disturb is a single extra cast."
-        },
-        "14e23074-95b8-4477-b981-6231c19bacdc": {
-          "name": "Evermind",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Splice can draw a card with every Arcane spell, but that needs a deck full of Arcane spells."
-        },
-        "2c75b870-263b-41ab-9ece-6e3845bc3d8d": {
-          "name": "Koth, Fire of Resistance",
-          "group": "labels",
-          "answer": "no",
-          "why": "It searches again and again but only for basic Mountains, in effect a single name."
-        },
-        "c3416e6c-ec46-410c-ab80-6e8fdb89f42d": {
-          "name": "Skyscribing",
-          "group": "tags",
-          "answer": "no",
-          "why": "Every player draws alike, which does not count."
-        },
-        "18bb35a8-01ac-414f-9a45-e550060ff905": {
-          "name": "Cephalid Broker",
-          "group": "tags",
-          "answer": "no",
-          "why": "It draws two then discards two, a loot."
-        },
-        "67d55b4f-944e-4376-93ed-1a240bca1eae": {
-          "name": "Silversmote Ghoul",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can sacrifice to draw and come back each turn, but only when you gain 3 or more life."
-        },
-        "75ffebc4-8db9-4de6-a330-e3f41cdccecc": {
-          "name": "Archmage's Newt",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each time it connects you can recast an instant or sorcery from your graveyard."
-        },
-        "ef5d7b38-b782-4fb0-b6cd-3da36995ab39": {
-          "name": "Isolinear Processor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only draw is a repeatable loot, which does not count."
-        },
-        "31f3d37f-e613-427f-b34c-cc87611ea078": {
-          "name": "Muse Seeker",
-          "group": "tags",
-          "answer": "no",
-          "why": "In a typical game it mostly loots, and only spells costing five or more give a clean draw."
-        },
-        "e60a9e8d-0be4-4d08-a03a-af9f9e2be65b": {
-          "name": "Lore Broker",
-          "group": "tags",
-          "answer": "no",
-          "why": "Every player loots alike, which does not count."
-        },
-        "a4d67f2d-6b0f-4feb-bf7d-90ab4f2e46ab": {
-          "name": "Heiko Yamazaki, the General",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can recast artifacts from your graveyard each lone attack, but a red deck rarely has many artifacts there."
-        },
-        "3c7ea603-c985-4107-806b-a467b5fcca36": {
-          "name": "Scholar of New Horizons",
-          "group": "labels",
-          "answer": "no",
-          "why": "It has one counter to remove, so it usually finds one Plains."
-        },
-        "28673657-f05f-4b0a-b80c-939773abdefb": {
-          "name": "Gloryheath Lynx",
-          "group": "labels",
-          "answer": "no",
-          "why": "It searches again and again but only for basic Plains, in effect a single name."
-        },
-        "3d98af5f-7a0b-4a5a-b3e4-f3c9d150c993": {
-          "name": "Abomination of Gudul",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its combat trigger is a loot, which does not count."
-        },
-        "6f143c8f-cb5c-4abc-a01b-b6813f5a524c": {
-          "name": "Norika Yamazaki, the Poet",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can recast enchantments from your graveyard each lone attack, but that depends on enchantments being there."
-        },
-        "0dc78b1e-581e-4f28-bf35-e2082553d6a9": {
-          "name": "Silas Renn, Seeker Adept",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Each hit recasts an artifact from your graveyard, but only if artifacts are there to cast."
-        },
-        "69ac3757-66f8-47d4-af7b-dda66c96c254": {
-          "name": "Lost in Memories",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Every hit by the enchanted creature lets you recast an instant or sorcery from your graveyard."
-        },
-        "f02ad6fa-7a82-471a-979e-0bb9ba866ef6": {
-          "name": "Corpse Harvester",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can search for a Zombie and a Swamp again and again."
-        },
-        "535c0280-fdb5-4ff8-8608-c2f98b8a7ffc": {
-          "name": "Anthropological Mission",
-          "group": "tags",
-          "answer": "yes",
-          "why": "After three noncreature spells it draws a card with every noncreature spell."
-        },
-        "8ffe9e3f-fd9f-4d8b-9467-4cd301e3c8b4": {
-          "name": "Voltaic Visionary // Volt-Charged Berserker",
-          "group": "labels",
-          "answer": "no",
-          "why": "It transforms once you play the exiled card, so it gives at most one card."
-        },
-        "380e9992-b5d2-4fbe-a8c3-c37220846e0a": {
-          "name": "Oona's Grace",
-          "group": "labels",
-          "answer": "no",
-          "why": "Each retrace trades a land card for a draw, which is rummaging and card neutral."
-        },
-        "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83": {
-          "name": "Sarinth Steelseeker",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Each artifact entering may give a land card, so it depends on how many artifacts the deck has."
-        },
-        "a990e744-bfc4-435d-aef6-6256ac10f5a6": {
-          "name": "Misthollow Griffin",
-          "group": "labels",
-          "answer": "no",
-          "why": "Casting itself from exile does not gain any cards."
-        },
-        "12c98c1e-7e02-473d-b494-ad8a0731fe82": {
-          "name": "Lagomos, Hand of Hatred",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can tutor each turn, but only on turns when five creatures died, which is rare outside sacrifice decks."
-        },
-        "36b19ec0-d581-4213-bfae-1d7808a2f60d": {
-          "name": "Together Forever",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can return dying creatures to hand again and again, but only those with counters, so it is closer to protection."
-        },
-        "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e": {
-          "name": "Moonstone, Harsh Mistress",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It lets you play discarded cards from exile again and again, but it gains cards only if you have ways to discard."
-        },
-        "75269a31-3819-4410-8bb7-10de16810a5e": {
-          "name": "Howling Golem",
-          "group": "tags",
-          "answer": "no",
-          "why": "Every player draws alike, which does not count."
-        },
-        "d1da2c33-2be4-4065-8e5c-613a069d2013": {
-          "name": "Ingenuity Engine",
-          "group": "tags",
-          "answer": "no",
-          "why": "Cascade happens once, and bouncing an artifact by sacrificing another gains no cards."
-        },
-        "762d864b-69bc-43ac-af2f-e18186010169": {
-          "name": "Sliver Overlord",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can search for a Sliver every time you pay 3."
-        },
-        "427bf4eb-3dfd-4747-be92-4a4a3d96a228": {
-          "name": "Marauding Looter",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its end step trigger is a loot, which does not count."
-        },
-        "d9b6656d-d71f-4359-bf6f-b76089741e29": {
-          "name": "Thunderhead Gunner",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging, which does not count."
-        },
-        "fead5048-3ce5-46d9-9c04-0a52f1554030": {
-          "name": "Haru-Onna",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can bounce and be recast to draw again, but only with Spirit or Arcane spells and 4 mana each time."
-        },
-        "d2d9ecea-7925-420e-98b9-2f87f41f387c": {
-          "name": "Land Tax",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It searches for up to three basic lands each upkeep while you are behind on lands."
-        },
-        "fa8b3557-b35a-4a68-ab85-cf09683f3bc5": {
-          "name": "Jiang Yanggu, Alone",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging, which does not count."
-        },
-        "852621bf-9ab7-4027-89fb-b438e4080684": {
-          "name": "Sage of the Falls",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its trigger is a loot, which does not count."
-        },
-        "ad3add32-cb87-4cd4-8c36-a737a897a8c8": {
-          "name": "Illusory Ambusher",
-          "group": "labels",
-          "answer": "no",
-          "why": "With 1 toughness it usually draws once when it is dealt damage and dies."
-        },
-        "b4ca6a20-b1ba-4dee-ae8a-83f8edf360c4": {
-          "name": "Improbable Alliance",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only draw is a loot, which does not count."
-        },
-        "d0e80414-abde-4f5e-9539-3efc83aa507f": {
-          "name": "Wondrous Crucible",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each end step it casts a free copy of a card from your graveyard."
-        },
-        "e81da4a7-4b03-4107-b7d9-4b635faa615d": {
-          "name": "Lich's Mirror",
-          "group": "labels",
-          "answer": "no",
-          "why": "It draws seven only once, when you would lose."
-        },
-        "29723d39-aaca-48fd-ba4a-14931e4483e9": {
-          "name": "Soothsayer Adept",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only draw is a repeatable loot, which does not count."
-        },
-        "6badc583-fabb-4d63-b70c-e7380acafc23": {
-          "name": "Roiling Dragonstorm",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It returns to hand to draw again only when a Dragon enters, and each use is draw two discard one."
-        },
-        "55259de3-561d-4a9e-bb28-63c6a7ac5c68": {
-          "name": "Jace, the Living Guildpact",
-          "group": "labels",
-          "answer": "no",
-          "why": "The plus ability only filters cards and the big draw happens once."
-        },
-        "740fe41a-16bb-4c97-a03c-f678f15a0a0c": {
-          "name": "Wizard's Spellbook",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each turn it casts a copy of an instant or sorcery from a graveyard."
-        },
-        "b71239fb-d7dc-4bac-b8aa-26b454409344": {
-          "name": "Mobile Homestead",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Each attack may put a land from the top onto the battlefield, but only when the top card is a land."
-        },
-        "f88b0634-144a-4a33-a369-62df8edf05fe": {
-          "name": "Battlefield Scavenger",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging, which does not count."
-        },
-        "e0610ab1-88d3-4502-84b7-3a08d0170167": {
-          "name": "Horizon Seeker",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can search for a basic land every turn it attacks."
-        },
-        "c629fa91-e13c-494b-a95f-a91b7c52035a": {
-          "name": "Giott, King of the Dwarves",
-          "group": "tags",
-          "answer": "no",
-          "why": "Discard then draw is rummaging, which does not count."
-        },
-        "02d78e76-8151-4851-bb4e-e0a1fa98756f": {
-          "name": "Glimpse of Freedom",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Escape lets it draw again from the graveyard, but each time costs five other graveyard cards."
-        },
-        "057e1cfc-d528-49e1-a386-9fb1edc1d135": {
-          "name": "Hunting Cheetah",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It searches each time it hits, but mostly finds basic Forests, close to a single name."
-        },
-        "0c9336c0-c0ec-4fb4-af7c-a7766265e927": {
-          "name": "Hold for Ransom",
-          "group": "labels",
-          "answer": "no",
-          "why": "You draw one card once, only if the opponent pays to remove it."
+          "why": "Each attacking creature of yours that dies goes back to your hand, again and again."
         },
         "64acb083-a0a3-46ec-9c93-b2ac36878703": {
           "name": "Water Tribe Rallier",
           "group": "labels",
           "answer": "yes",
-          "why": "Its waterbend ability can dig for a creature card again and again with no tap."
+          "why": "An activated ability you can use again and again puts a creature from the top four into your hand."
+        },
+        "5df80355-b12a-4989-94e5-1e0fa27350e8": {
+          "name": "Hypnotic Grifter",
+          "group": "tags",
+          "answer": "no",
+          "why": "Conniving is draw then discard, which is looting."
+        },
+        "8ffe9e3f-fd9f-4d8b-9467-4cd301e3c8b4": {
+          "name": "Voltaic Visionary // Volt-Charged Berserker",
+          "group": "labels",
+          "answer": "no",
+          "why": "Once you play an exiled card it transforms into a creature without the ability, so it is a one time gain."
+        },
+        "1941f993-41d7-49e3-8891-41b3cecd5a9d": {
+          "name": "Captain of Umbar",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "626e8acc-20da-496c-9a79-bfbf7529c01d": {
+          "name": "Chandra, Acolyte of Flame",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The minus two can be used again and again, since the zero ability adds loyalty, to cast spells from your graveyard."
+        },
+        "6f143c8f-cb5c-4abc-a01b-b6813f5a524c": {
+          "name": "Norika Yamazaki, the Poet",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each time a Samurai or Warrior attacks alone, which Norika can do herself, you may recast an enchantment from your graveyard."
+        },
+        "76f1cc7a-084e-410d-92cb-b8f6ab8da4e9": {
+          "name": "Senate Guildmage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only card ability is draw then discard, which is looting."
+        },
+        "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497": {
+          "name": "Perception Bobblehead",
+          "group": "tags",
+          "answer": "yes",
+          "why": "A repeatable activation lets you cast a spell from the top of your library for free."
+        },
+        "e65769f4-50ae-482b-933b-ac5cf3843f2a": {
+          "name": "Soulfire Grand Master",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each turn you can pay to have an instant or sorcery return to your hand, reusing it again and again."
+        },
+        "bd940cab-d23a-44bf-ab96-8aa1dcd3f0ff": {
+          "name": "Scion of Darkness",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It repeatedly steals creatures from an opponent's graveyard, which is reanimation more than gaining cards."
+        },
+        "9148f2cb-5594-463c-a21b-a67706ec46d1": {
+          "name": "Flitterwing Nuisance",
+          "group": "labels",
+          "answer": "no",
+          "why": "It has only one counter to remove, so the draw ability works for a single turn."
+        },
+        "fd36cc16-d3d9-4c9d-9d28-bbe7e5459d75": {
+          "name": "Wrexial, the Risen Deep",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each combat hit lets you cast an instant or sorcery from the opponent's graveyard for free, again and again."
+        },
+        "2e7a9ea9-f76c-4c12-950f-c613fa16cfa8": {
+          "name": "Captain Sisay",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It can tap each turn to search your library for a legendary card."
+        },
+        "92116bbd-c7ad-4033-8d98-3ea09fea8ae7": {
+          "name": "Quandrix Apprentice",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each instant or sorcery you cast can put a land from the top three into your hand."
+        },
+        "4b4c76e1-c480-4d10-93d4-483ef2debc4b": {
+          "name": "Akki Ronin",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard then draw is rummaging."
+        },
+        "54d48e54-be4a-4a78-a778-b28e74ef7134": {
+          "name": "Containment Construct",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It only gives back cards you discard, so it gains cards only with a discard outlet."
+        },
+        "9d52641e-b9ad-4781-a374-1d2868eb32a8": {
+          "name": "Night Dealings",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Damage keeps adding counters that you spend to search your library again and again."
+        },
+        "13575cf9-65c1-4861-b21e-eb2155e07766": {
+          "name": "Sensei's Divining Top",
+          "group": "tags",
+          "answer": "no",
+          "why": "The draw puts the Top itself back on your library, so it is card selection, not extra cards."
+        },
+        "67362406-b1ca-49e2-800d-9050bfe8742a": {
+          "name": "Merfolk Looter",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "4681facf-21ca-4118-a827-0e3d4233d8e6": {
+          "name": "Canyon Crab",
+          "group": "tags",
+          "answer": "no",
+          "why": "The end step draw then discard is looting."
+        },
+        "a7656948-4d7d-47f7-b8a1-fc9716155e37": {
+          "name": "Horde of Notions",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It can replay cards from your graveyard again and again, but only Elementals, so it depends on the deck."
+        },
+        "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e": {
+          "name": "Moonstone, Harsh Mistress",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It only lets you play cards you discard, so it gains cards only with a discard outlet."
+        },
+        "7aa39b85-6646-4365-99c3-9de31ab0594f": {
+          "name": "Isperia the Inscrutable",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The repeated search only happens when you guess a card in the opponent's hand."
+        },
+        "91081181-aec6-47de-b8ef-241a2f4fe880": {
+          "name": "Mad Prophet",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard then draw is rummaging."
+        },
+        "401c5a8a-25f7-493a-b8d7-8679dd6949d6": {
+          "name": "Magus of the Chains",
+          "group": "labels",
+          "answer": "no",
+          "why": "It turns extra draws into rummaging for every player alike."
+        },
+        "2ad9f28c-94a9-4884-9e3b-42341adfaa5d": {
+          "name": "Ecstatic Electromancer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard then draw is rummaging."
+        },
+        "dfdcb451-a597-46fe-893c-49e6dbda5f71": {
+          "name": "Geyser Leaper",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "998daf11-c0ed-4801-b013-d8b3136f16d1": {
+          "name": "Acolyte Hybrid",
+          "group": "tags",
+          "answer": "no",
+          "why": "The draw goes to the artifact's controller, usually an opponent."
+        },
+        "d1b74fb9-8ef3-40be-bc79-45ffb4c597eb": {
+          "name": "Hangar Scrounger",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard then draw is rummaging."
+        },
+        "f3087daa-d2ff-4227-abff-3398da6297af": {
+          "name": "Way of the Necromancer",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The Jace token can draw again only after enough of your creatures die to refill its loyalty."
+        },
+        "fde06097-1cf1-4774-b6ca-7cf15dfe4837": {
+          "name": "Obsessive Astronomer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard then draw is rummaging."
+        },
+        "158db438-52ba-4c30-b7bf-d1c4f76da917": {
+          "name": "Sphinx's Tutelage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only draw is draw then discard, which is looting."
+        },
+        "136c9ecb-59b4-4ef6-bcb2-7b8d3df3ee75": {
+          "name": "Razaketh, the Foulblooded",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each creature you sacrifice lets you search your library for any card."
+        },
+        "89838d28-6026-417d-9ec3-0081911291fb": {
+          "name": "Grixis Battlemage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "ad3add32-cb87-4cd4-8c36-a737a897a8c8": {
+          "name": "Illusory Ambusher",
+          "group": "labels",
+          "answer": "no",
+          "why": "With one toughness it nearly always dies the first time it is dealt damage, so it draws once."
+        },
+        "a0eb1d5b-2c54-44fa-b7ad-bdd4b1147929": {
+          "name": "Network Terminal",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "12c98c1e-7e02-473d-b494-ad8a0731fe82": {
+          "name": "Lagomos, Hand of Hatred",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It can search every turn only if five creatures die that turn, which a typical deck rarely manages."
+        },
+        "535c0280-fdb5-4ff8-8608-c2f98b8a7ffc": {
+          "name": "Anthropological Mission",
+          "group": "tags",
+          "answer": "yes",
+          "why": "After three noncreature spells every further spell draws a card with no discard."
+        },
+        "5a682ec5-78e6-4238-b5c2-e94b7a8f8066": {
+          "name": "Gate to the Afterlife",
+          "group": "tags",
+          "answer": "no",
+          "why": "The death trigger is looting and the search finds only one named card."
+        },
+        "a4d67f2d-6b0f-4feb-bf7d-90ab4f2e46ab": {
+          "name": "Heiko Yamazaki, the General",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each time a Samurai or Warrior attacks alone, which Heiko can do himself, you may recast an artifact from your graveyard."
+        },
+        "036b7b89-e49a-4560-9de9-1d4d71f3f666": {
+          "name": "Sparring Dummy",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It can tap each turn to put a milled land card into your hand."
+        },
+        "b6cebf8d-37e1-42de-b3f1-1c174ab17ac8": {
+          "name": "Jecht, Reluctant Guardian // Braska's Final Aeon",
+          "group": "labels",
+          "answer": "no",
+          "why": "The draws come from Saga chapters, which count as a one time gain."
+        },
+        "585c9671-7451-4506-8b21-0d64106c4cd7": {
+          "name": "Wall of Mourning",
+          "group": "labels",
+          "answer": "no",
+          "why": "It exiles a small fixed set of cards once and hands them back, one per opponent."
+        },
+        "83d8e98d-ab97-40b1-820a-2d193a5ed261": {
+          "name": "Hemmer, Fixing What Is Broken",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw then discard is looting."
+        },
+        "ca945c1e-efa3-4bb2-bf5a-379b93409855": {
+          "name": "Endless Horizons",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It hands you a Plains every upkeep for many turns in a white deck."
+        },
+        "9fa75b3c-a512-4318-9c03-e2d958acb6ef": {
+          "name": "Mazzy, Truesword Paladin",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each Aura you lose from the battlefield can be cast again, over and over."
+        },
+        "ae91c16c-5267-4957-b36c-5aa787fa6b5e": {
+          "name": "Doc Ock's Henchmen",
+          "group": "tags",
+          "answer": "no",
+          "why": "Conniving is draw then discard, which is looting."
+        },
+        "dacf7f0d-9ce2-4e28-98a5-e7ec270a4c83": {
+          "name": "Sarinth Steelseeker",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each artifact you play can put a land from the top of your library into your hand."
+        },
+        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
+          "name": "Bilbo, Luckwearer // Burglar's Plot",
+          "group": "tags",
+          "answer": "no",
+          "why": "The combat damage draw is followed by a discard, which is looting."
+        },
+        "bd43b485-e42e-4c20-adcb-799b0ce18a59": {
+          "name": "Jorn, God of Winter // Kaldring, the Rimestaff",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The back face replays a card from your graveyard every turn but only snow permanents, so it depends on the deck."
+        },
+        "25187c05-ed6a-4690-b92b-89c532fdb780": {
+          "name": "Tallowisp",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It searches again and again, but only off Spirit or Arcane spells, which a typical deck has few of."
+        },
+        "3d5c98ff-fcf1-42bd-9533-2648791a4f45": {
+          "name": "Power Pack",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each combat hit lets you cast an instant or sorcery from your graveyard for free."
+        },
+        "5b17d3c5-6085-416e-9afd-8ed0639ae7d2": {
+          "name": "Everdream",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Splicing keeps it in hand so it can draw again with each instant or sorcery, but at a high mana cost."
+        },
+        "5bed3702-984d-436f-bb71-e16eaeffe902": {
+          "name": "Burning-Tree Vandal",
+          "group": "tags",
+          "answer": "no",
+          "why": "Discard then draw is rummaging."
+        },
+        "7c9e351d-2e6c-4050-9c3d-b15bb9255a4d": {
+          "name": "Azula, Cunning Usurper",
+          "group": "labels",
+          "answer": "no",
+          "why": "It takes two cards once when it enters and never adds more."
+        },
+        "095d9719-0db6-43de-8e4f-a0035a4c65ed": {
+          "name": "Melek, Izzet Paragon",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It keeps letting you cast instants and sorceries from the top of your library."
+        },
+        "6e27956e-ba2f-41a9-8e39-ec54424591b6": {
+          "name": "Monstrous Vortex",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each big creature spell discovers another card for free."
+        },
+        "5cf86603-cc47-4644-890a-0997c694817f": {
+          "name": "Sivitri, Dragon Master",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It can search for a Dragon again only after several turns of rebuilding loyalty, and only for Dragons."
         }
       },
       "candidate": [
@@ -2261,7 +2115,8 @@
           "repeatable": true,
           "notCost": ["discard-self", "sacrifice-self"],
           "notLimits": ["^named:"],
-          "excludeTypeLine": ["Saga"]
+          "excludeTypeLine": ["Saga"],
+          "notObjects": ["land"]
         },
         {
           "anyLabels": ["card-advantage"],
@@ -2272,7 +2127,8 @@
             "anyLabels": ["token-maker"],
             "sides": ["yours"],
             "repeatable": true
-          }
+          },
+          "notObjects": ["land"]
         }
       ]
     },
@@ -3013,7 +2869,7 @@
     "repeatable-creature-tokens": {
       "seed": "strength-on-labels-4",
       "decision": "tags",
-      "why": "Stays on tags: 0 to 19 on the tags-only group and 4 to 7 on the labels-only group. The reading does not make tokens from mobilize, populate, endure, or a spell cast again with buyback, retrace, or cipher, and marks as repeatable a token made once (as the card enters, or by an ability that sacrifices the card).",
+      "why": "Stays on tags. On a fresh sample (`strength-on-labels-4`): 2 to 7 on the tags-only group (21 arguable) and 5 to 2 on the labels-only group (23 arguable). The misses are spells that return themselves to hand to be cast again (Reach of Branches, Squirrel Sanctuary), Incubator tokens, prepared and paradigm spells, and tokens every player gets (Infernal Genesis); the judges split on amass, which grows one Army, and on myriad, which does nothing in a two-player game.",
       "cards": {
         "9c298c7b-9c63-4a66-a0fc-977491b623c7": {
           "name": "Gisa's Favorite Shovel",
@@ -3388,7 +3244,7 @@
     "several-bodies": {
       "seed": "strength-on-labels-4",
       "decision": "tags",
-      "why": "Stays on tags: 0 to 20 on the tags-only group (fabricate, endure, squad, storm, and face-down creatures, which the reading does not make tokens of) though 27 to 1 on the labels-only group (creatures that make a token when they die or leave, which the tags miss).",
+      "why": "Stays on tags. On a fresh sample (`strength-on-labels-4`): 6 to 7 on the tags-only group (17 arguable) and 27 to 0 on the labels-only group. The misses are face-down bodies (manifest, cloak) and Confluence modes chosen more than once, which the reading does not make tokens of, and a creature whose two tokens came with a repeatable one; two tokens in one sentence and an opening-hand token, now fixed, were the others.",
       "cards": {
         "5859fd59-8732-414a-8932-007980af495d": {
           "name": "Woodland Bellower",
@@ -4180,8 +4036,8 @@
     },
     "anthem": {
       "seed": "strength-on-labels-4",
-      "decision": "tags",
-      "why": "Stays on tags: 9 to 13 on the tags-only group and 10 to 5 on the labels-only group. The reading gives no label to many lasting keyword grants (absorb, poisonous, frenzy, provoke, flanking, exalted, myriad, afflict), the usual Sliver lords, and its \"while\" boosts include a boost only to your commanders and one that lasts only the turn the creature entered.",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`strength-on-labels-4`), with keyword lords, damage shields and lasting team keywords now labelled, and a commander's own team and a lord of the chosen type read: 17 to 8 on the tags-only group (a pump every combat on your turn, lords of a chosen color or type with counters, read as not lasting) and 10 to 4 on the labels-only group (16 arguable: one-turn team haste, lords of a rare type, evasion that needs an opponent's artifact land).",
       "cards": {
         "7083dedd-b246-4fe0-b1ca-00c490ed9c6b": {
           "name": "Cavalry Master",
@@ -4574,243 +4430,39 @@
       ]
     },
     "repeatable-1-1-counters": {
-      "seed": "strength-on-labels-4",
+      "seed": "strength-on-labels-5",
       "decision": "tags",
-      "why": "Stays on tags: 0 to 25 on the tags-only group and 1 to 27 on the labels-only group. The reading marks as repeatable a creature that enters with counters (bloodthirst, kicker, converge, adapt, monstrosity), and gives no label to outlast, training, increment, connive, or dethrone.",
+      "why": "Stays on tags. Round 1 (`strength-on-labels-4`): 12 to 11 on the tags-only group and 5 to 15 on the labels-only group (graft and other moved counters, \"escapes with\" counters, a counter a cost-reduction condition names, attackers read as anyone's, all now fixed or left out). Round 2 (`strength-on-labels-5`): 12 to 4 on the labels-only group but 4 to 11 on the tags-only group, whose misses the reading cannot yet give: granted scavenge, counters on each of up to X creatures, prepared and recast spells, a mode chosen each combat, an opponent's optional counter.",
       "cards": {
-        "2affbe3f-5292-43d9-a08c-23bf44629cc9": {
-          "name": "Fangren Firstborn",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Every attack puts a +1/+1 counter on each attacking creature."
-        },
-        "096fbb51-be73-4edc-a051-770a12c09005": {
-          "name": "Tales of Master Seshiro // Seshiro's Living Legacy",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It puts a counter on a creature on two turns and then stops, which is only barely repeated."
-        },
-        "2c232056-9dd6-4a78-be08-3bff19daa88d": {
-          "name": "Embereth Veteran",
+        "a6861402-4819-4d85-8b60-677471f40d7d": {
+          "name": "Ordeal of Heliod",
           "group": "labels",
           "answer": "yes",
-          "why": "The Role it makes puts a counter on the creature each time it attacks while its toughness is 3 or less."
+          "why": "Puts a counter on the enchanted creature each time it attacks, up to three times."
         },
-        "8c1ea1a5-5966-4d14-8361-ffc6a8d1bd79": {
-          "name": "Plaxcaster Frogling",
+        "ca22fa33-5460-4d31-a9c8-4115d35b994c": {
+          "name": "Bubble Smuggler",
           "group": "labels",
           "answer": "no",
-          "why": "Graft only moves the counters it entered with and adds no new ones."
+          "why": "Gets four counters once when turned face up, on itself only."
         },
-        "8e1eff5a-77e8-4ea2-96b8-547504f83b45": {
-          "name": "Scrounging Bandar",
+        "5fff2bf4-9e26-4815-9bf6-672ed7e55b96": {
+          "name": "Ordeal of Nylea",
           "group": "labels",
-          "answer": "no",
-          "why": "It only moves its own two counters, which are its whole body, and adds none."
-        },
-        "86c32a56-3272-4738-b0b3-a8aa49a17ce4": {
-          "name": "Invasion of Gobakhan // Lightshield Array",
-          "group": "tags",
           "answer": "yes",
-          "why": "Once the battle is defeated, its back face puts a counter on each creature that attacked every end step."
-        },
-        "1c55047d-badc-49bb-b791-e9759577e4eb": {
-          "name": "The Duke, Rebel Sentry",
-          "group": "labels",
-          "answer": "no",
-          "why": "On its own it has one counter to move, so it gives one counter once."
-        },
-        "4c209165-a159-4cd7-8e99-1e533d3a22a6": {
-          "name": "Vigean Graftmage",
-          "group": "labels",
-          "answer": "no",
-          "why": "Graft only moves the counters it entered with and adds no new ones."
-        },
-        "5e0f0fd8-fdeb-44d9-b5e7-e3948f2dd10b": {
-          "name": "Simic Basilisk",
-          "group": "labels",
-          "answer": "no",
-          "why": "Graft only moves the counters it entered with and adds no new ones."
-        },
-        "a6e7cbfc-6d5a-4a67-9dad-d512d3c97bda": {
-          "name": "Brimaz, Blight of Oreskos",
-          "group": "tags",
-          "answer": "no",
-          "why": "Incubate makes new tokens rather than growing creatures, and its proliferate alone does not count."
-        },
-        "8ba2a7ad-a09b-4f52-9c76-c70510dc4feb": {
-          "name": "Vastwood Surge",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It puts two counters on each of your creatures only if you pay the large kicker, which a typical game may not."
-        },
-        "2f5f46ed-b8aa-4864-bd20-17281d4632bf": {
-          "name": "Abigale, Poet Laureate // Heroic Stanza",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Each creature spell prepares it again to cast a copy of a spell that puts a counter on a creature."
-        },
-        "f2c75577-c9be-48f3-8398-3020c79bd34e": {
-          "name": "Blight Titan",
-          "group": "tags",
-          "answer": "no",
-          "why": "Incubate makes new Incubator tokens rather than putting counters on your creatures."
-        },
-        "b6b83b88-0660-4227-895e-78ac43d01b66": {
-          "name": "Varolz, the Scar-Striped",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Every creature card in your graveyard can be scavenged for counters, over and over."
-        },
-        "339bddf5-a8fb-46d3-877e-b0441ca8a597": {
-          "name": "Sporeback Troll",
-          "group": "labels",
-          "answer": "no",
-          "why": "Graft only moves the counters it entered with and adds no new ones."
-        },
-        "54e2d2ff-51d2-48a5-ab2e-7d9de8c78b7e": {
-          "name": "Epochrasite",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only enters with counters on itself when it comes back."
-        },
-        "c45423ad-1920-46f7-bcc1-ecade5880821": {
-          "name": "Chainweb Aracnir",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only escapes with counters on itself, once."
-        },
-        "e9566303-15cf-4444-a044-fc19540f21b6": {
-          "name": "Captain America, Skybound",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Each battalion attack puts a counter on each attacking creature."
-        },
-        "b4872bac-5822-4c35-9b73-38c4e3ffa477": {
-          "name": "Avatar Aang // Aang, Master of Elements",
-          "group": "tags",
-          "answer": "no",
-          "why": "The back face is hard to reach and gives itself four counters only as it flips back, usually once."
-        },
-        "514c6831-63ac-4fc0-8950-526813591710": {
-          "name": "Cytospawn Shambler",
-          "group": "labels",
-          "answer": "no",
-          "why": "Graft only moves the counters it entered with and adds no new ones."
-        },
-        "166e5680-b8cf-47da-bcae-3591367c5fb4": {
-          "name": "Vorinclex // The Grand Evolution",
-          "group": "tags",
-          "answer": "no",
-          "why": "Chapter II hands out seven counters once per saga run, and repeating it costs eight more mana."
-        },
-        "54deeeef-be90-4975-9213-8355ddf3ce0c": {
-          "name": "Fall of the Impostor",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It puts a counter on a creature on two turns and then stops, which is only barely repeated."
-        },
-        "9fba3097-d53f-4ea4-b5d2-8adddaa09524": {
-          "name": "Arcee, Sharpshooter // Arcee, Acrobatic Coupe",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It gains counters each time you target your creatures, but they are spent on its damage ability to flip back."
-        },
-        "5454dddf-c6e5-4b0d-b96d-4904c13606dc": {
-          "name": "Starport Security",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only cares about counters and never puts any."
-        },
-        "4d36ea21-e8cb-442d-ba3f-c399289ac208": {
-          "name": "Patron of the Valiant",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It is a one-time pump of each creature that already has a counter, which may be few or many."
-        },
-        "51329e73-aebe-4f42-a4db-e092b1984a4b": {
-          "name": "Essence of Orthodoxy",
-          "group": "tags",
-          "answer": "no",
-          "why": "Incubate makes new Incubator tokens rather than putting counters on your creatures."
-        },
-        "3eab4c00-a8ae-4912-bee1-68376de700a3": {
-          "name": "Vigean Hydropon",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can't fight, so graft acts as a bank of five counters handed out as creatures enter, but it adds none."
-        },
-        "3b04f5b9-40d9-49aa-a38d-0f946401263c": {
-          "name": "The Doctor, EMH",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It is a one-time pump of a target and each creature that already has a counter."
-        },
-        "fc728cd7-2b5b-45f3-896a-a45648bcb61d": {
-          "name": "Baron Sengir",
-          "group": "tags",
-          "answer": "no",
-          "why": "It uses +2/+2 counters, which the meaning does not count."
-        },
-        "740aa9d9-91a9-431e-8bf9-1344e5273e27": {
-          "name": "Twists and Turns // Mycoid Maze",
-          "group": "labels",
-          "answer": "no",
-          "why": "It explores once on entering, which at most puts one counter on one creature."
-        },
-        "4f5fee21-bf29-4873-baf4-04911c309d81": {
-          "name": "Shieldhide Dragon",
-          "group": "labels",
-          "answer": "no",
-          "why": "It pumps other Dragons once, when turned face up."
-        },
-        "f24fc213-6341-482c-a056-946d0f1dd76b": {
-          "name": "Young Deathclaws",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Every creature card in your graveyard can be scavenged for counters, over and over."
-        },
-        "da848568-1c66-4ce1-87f0-a35c317f2c61": {
-          "name": "Ephara's Enlightenment",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It can return to hand and be recast for another counter, but each repeat costs three mana."
-        },
-        "10796fe6-edf8-427b-986c-e7666a72ec8d": {
-          "name": "Stormwing Dragon",
-          "group": "labels",
-          "answer": "no",
-          "why": "It pumps other Dragons once, when turned face up."
-        },
-        "529178e8-425e-4d59-948c-ca7d0663f6ff": {
-          "name": "Mikey & Don, Party Planners",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Only Mutant, Ninja, or Turtle creatures cast from the top of the library get an extra counter as they enter."
-        },
-        "885c47cb-64fb-4c83-a9ca-4f2eecb7d3e5": {
-          "name": "Fungus Sliver",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Each Sliver gets a counter every time it survives damage."
-        },
-        "72e6cc74-0574-4421-a6b8-97d180484950": {
-          "name": "Arcbound Fiend",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It takes a counter each upkeep, which is a real gain only if opponents' creatures have counters to steal."
+          "why": "Puts a counter on the enchanted creature each time it attacks, up to three times."
         },
         "2143f413-7baa-4fd6-a7ca-32f52bfa553f": {
           "name": "Shadrix Silverquill",
           "group": "tags",
           "answer": "yes",
-          "why": "Each combat you can choose the mode that puts a counter on each creature you control."
+          "why": "Each combat on your turn you can target yourself to put a counter on each creature you control."
         },
-        "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9": {
-          "name": "Compleated Huntmaster",
+        "a9a6c2ba-30ba-4e45-9ea0-ea9833342069": {
+          "name": "Dragon Broodmother",
           "group": "tags",
-          "answer": "no",
-          "why": "Incubate makes new Incubator tokens rather than putting counters on your creatures."
+          "answer": "arguable",
+          "why": "Each upkeep makes a token that enters with counters from devour, which is token making more than growing creatures."
         },
         "d5e9942e-096f-433f-8668-4b594f3c1b02": {
           "name": "Orzhov Advokist",
@@ -4818,125 +4470,329 @@
           "answer": "yes",
           "why": "Each of your upkeeps you may put two counters on one of your creatures."
         },
-        "07f9c121-8a12-4f28-ae89-ec71f073b9ba": {
-          "name": "Chief Montgomery Scott",
-          "group": "tags",
-          "answer": "no",
-          "why": "The counters only come on a creature as it enters through a costly activation."
+        "1c55047d-badc-49bb-b791-e9759577e4eb": {
+          "name": "The Duke, Rebel Sentry",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It moves a counter each tap, but it starts with only one counter, so without other counter sources it works about once."
         },
         "01376449-5cd2-4079-8aaa-5128634ef20b": {
           "name": "Long List of the Ents",
           "group": "labels",
-          "answer": "arguable",
-          "why": "Over six turns one creature of a noted type can enter with an extra counter, if you cast one that turn."
-        },
-        "10d366cb-b92f-401c-a88e-60b267bd8ae5": {
-          "name": "Weapon Rack",
-          "group": "labels",
           "answer": "yes",
-          "why": "Its activated ability puts a counter on a creature each turn until its three run out."
+          "why": "Over six turns it gives an extra counter to a creature you cast of a noted type."
         },
-        "40fa5656-354f-47f9-ba8d-40291ee5b40e": {
-          "name": "Steel Dromedary",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It hands its two counters to other creatures over two combats but adds none."
-        },
-        "9c50f6b1-8850-4b08-a994-3ccc17f25b83": {
-          "name": "Shambling Shell",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It gives one counter per sacrifice and repeats only by dredging it back and recasting it."
-        },
-        "652d282d-6dec-4043-a531-480f12ba471e": {
-          "name": "Ordeal of Purphoros",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each attack puts a counter on the enchanted creature, up to three."
-        },
-        "e12497ba-2c49-4609-befa-ebba828bedd6": {
-          "name": "Ordeal of Erebos",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each attack puts a counter on the enchanted creature, up to three."
-        },
-        "21302f37-0632-4202-9823-f08c5aec016e": {
-          "name": "The Crowd Goes Wild",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It is a one-time spell that can reach your whole team only with a large X."
-        },
-        "68d3084b-0f4b-44a6-8954-6ebaf1db9269": {
-          "name": "Case of the Pilfered Proof",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Every Detective that enters or is turned face up gets a counter."
-        },
-        "448037c0-20b5-4ca4-9d8f-2702b4697127": {
-          "name": "Vampiric Sliver",
+        "f24fc213-6341-482c-a056-946d0f1dd76b": {
+          "name": "Young Deathclaws",
           "group": "tags",
           "answer": "yes",
-          "why": "Each Sliver gets a counter whenever a creature it damaged dies."
+          "why": "Gives scavenge to every creature card in your graveyard, a repeatable way to put counters on creatures."
         },
-        "a7157ec5-9e6a-4771-b3db-6760640d6c6c": {
-          "name": "Scale Blessing",
+        "d9717522-358b-41ac-9183-8a6b3981f921": {
+          "name": "Protective Parents",
           "group": "labels",
           "answer": "arguable",
-          "why": "It is a one-time pump of each creature that already has a counter."
+          "why": "Only after it dies does the role add a counter per attack, and that stops once toughness passes 3."
         },
-        "e00aa7d7-3c11-463d-a7f5-8d001ea5c021": {
-          "name": "Prehistoric Turtlesaurus",
+        "f2c75577-c9be-48f3-8398-3020c79bd34e": {
+          "name": "Blight Titan",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Each enter or attack makes an Incubator token with counters, which is token making rather than growing your creatures."
+        },
+        "4d36ea21-e8cb-442d-ba3f-c399289ac208": {
+          "name": "Patron of the Valiant",
           "group": "labels",
-          "answer": "no",
-          "why": "It only cares about counters and never puts any."
+          "answer": "arguable",
+          "why": "One time on entering, and only creatures that already have a counter get one."
         },
-        "b6d2f392-5637-49ec-b6cb-603edd89e788": {
-          "name": "Tiller of Flesh",
+        "fad80e75-8d08-4a0b-a05e-14f4c96947bf": {
+          "name": "Doctor Spectrum",
           "group": "tags",
-          "answer": "no",
-          "why": "Incubate makes new Incubator tokens rather than putting counters on your creatures."
+          "answer": "arguable",
+          "why": "One mode puts a counter on each other Hero once, so it depends on having Heroes and picking that mode."
         },
-        "837c5d0e-0a33-4f9d-ae25-68a687bdf640": {
-          "name": "Chrome Host Seedshark",
+        "8ba2a7ad-a09b-4f52-9c76-c70510dc4feb": {
+          "name": "Vastwood Surge",
+          "group": "labels",
+          "answer": "yes",
+          "why": "When kicked it puts two counters on each creature you control at once."
+        },
+        "c63b3511-d597-4c6e-9094-eabdeaa8a394": {
+          "name": "Jadzi, Steward of Fate // Oracle's Gift",
           "group": "tags",
-          "answer": "no",
-          "why": "Incubate makes new Incubator tokens rather than putting counters on your creatures."
+          "answer": "arguable",
+          "why": "It mostly makes X/X Fractal tokens, though a second cast also grows the Fractals already out."
+        },
+        "2c232056-9dd6-4a78-be08-3bff19daa88d": {
+          "name": "Embereth Veteran",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The role adds a counter per attack but stops once toughness passes 3, often after one or two."
+        },
+        "9c45682f-48b5-4e58-9277-ff4211f389ae": {
+          "name": "Antiquities on the Loose",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Only the flashback cast gives counters, and only to Spirits, mostly its own tokens."
         },
         "df1c0d06-2109-4297-9271-8a003fc892bc": {
           "name": "Kirol, History Buff // Pack a Punch",
           "group": "tags",
           "answer": "arguable",
-          "why": "It can recast a two-counter spell, but only after cards leave your graveyard, which needs a graveyard plan."
+          "why": "Two counters on one creature per cast, recast only when cards leave your graveyard, which is not common."
+        },
+        "21302f37-0632-4202-9823-f08c5aec016e": {
+          "name": "The Crowd Goes Wild",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts a counter on each of up to X creatures at once, which can cover your whole board."
+        },
+        "db99d52b-bbe6-4a48-8f2c-bf77912dc0a9": {
+          "name": "She-Hulk, Attorney-at-Law",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Usable only once, and the doubling only helps creatures that already have counters."
+        },
+        "699fa8e6-84f5-4010-a8fe-7b2e4f280ef9": {
+          "name": "Merry Bards",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The role adds a counter per attack but stops once toughness passes 3, often after one or two."
+        },
+        "837c5d0e-0a33-4f9d-ae25-68a687bdf640": {
+          "name": "Chrome Host Seedshark",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Each noncreature spell makes an Incubator token with counters, which is token making rather than growing your creatures."
+        },
+        "042c01ec-9f1f-432b-bea9-d64d822cd91e": {
+          "name": "The Emperor of Palamecia // The Lord Master of Hell",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Puts a counter on itself each time you cast a big noncreature spell, up to three times."
+        },
+        "3b04f5b9-40d9-49aa-a38d-0f946401263c": {
+          "name": "The Doctor, EMH",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "One time on entering, and the spread only reaches creatures that already have a counter."
+        },
+        "096fbb51-be73-4edc-a051-770a12c09005": {
+          "name": "Tales of Master Seshiro // Seshiro's Living Legacy",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Puts a counter on one creature on two turns, a short repeat that may or may not count."
+        },
+        "d7cfe3a3-e8e6-446d-a855-46c845f657fa": {
+          "name": "The War Games",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Two chapters put counters on each Warrior, but that includes opponents' Warrior tokens and depends on your Warriors."
+        },
+        "32de1b70-f993-4423-b0ef-0762c2b4d1b1": {
+          "name": "Gruff Triplets",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each time one Triplet dies the others get counters, which can happen more than once."
+        },
+        "54deeeef-be90-4975-9213-8355ddf3ce0c": {
+          "name": "Fall of the Impostor",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Puts a counter on one creature on two turns, a short repeat that may or may not count."
+        },
+        "a7157ec5-9e6a-4771-b3db-6760640d6c6c": {
+          "name": "Scale Blessing",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "One shot, and beyond the bolstered creature only creatures that already have a counter get one."
+        },
+        "166e5680-b8cf-47da-bcae-3591367c5fb4": {
+          "name": "Vorinclex // The Grand Evolution",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The saga spreads seven counters among your creatures once, and repeating it needs eight mana to flip again."
+        },
+        "192603a4-720e-4c53-bee5-4f2826c1ed7f": {
+          "name": "Disowned Ancestor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Outlast puts a counter on itself again and again."
+        },
+        "07f9c121-8a12-4f28-ae89-ec71f073b9ba": {
+          "name": "Chief Montgomery Scott",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Repeatedly puts creatures in with extra counters, but those are creatures entering with counters."
         },
         "cf812f1e-f48a-4375-8d2c-f6e3cb82e067": {
           "name": "Flamewar, Brash Veteran // Flamewar, Streetwise Operative",
           "group": "tags",
-          "answer": "arguable",
-          "why": "It gains a counter per artifact sacrificed, but repeating needs a combat hit to flip it back."
+          "answer": "yes",
+          "why": "Its activated ability puts a counter on itself each time you sacrifice an artifact."
         },
-        "97435e03-2fff-4fe0-8fa9-69ab0a046a33": {
-          "name": "Unbreakable Formation",
+        "341f198b-beb6-4a44-af91-a64a5989c865": {
+          "name": "Ajani, Wise Counselor",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only the ultimate puts counters, once on one creature."
+        },
+        "ee496b34-d8e0-482a-a2c2-3122ea376da0": {
+          "name": "Arcbound Crusher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gets a counter every time another artifact enters."
+        },
+        "9c50f6b1-8850-4b08-a994-3ccc17f25b83": {
+          "name": "Shambling Shell",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One counter per sacrifice, repeated only by dredging and recasting it."
+        },
+        "68d3084b-0f4b-44a6-8954-6ebaf1db9269": {
+          "name": "Case of the Pilfered Proof",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Puts a counter on each Detective as it enters or turns face up, over the game."
+        },
+        "86f9897f-84aa-4c8d-8335-cfdb2f565311": {
+          "name": "Rescue Retriever",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One time on entering and only on Soldiers."
+        },
+        "38e7be61-944e-46f2-be76-fde8b0c19905": {
+          "name": "Ordeal of Thassa",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Puts a counter on the enchanted creature each time it attacks, up to three times."
+        },
+        "2c189e3b-90d3-49b4-bebe-a4f14c8a275b": {
+          "name": "Dodecapod",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only enters with counters, once, and only when an opponent makes you discard it."
+        },
+        "b4872bac-5822-4c35-9b73-38c4e3ffa477": {
+          "name": "Avatar Aang // Aang, Master of Elements",
+          "group": "tags",
+          "answer": "no",
+          "why": "The back face puts four counters on itself only when it flips, which is rare and mostly once."
+        },
+        "10389ff7-2ea4-4413-90cc-0e3ca268c64d": {
+          "name": "Striding Shotcaller // Run the Play",
           "group": "tags",
           "answer": "yes",
-          "why": "Cast in your main phase, it puts a counter on each creature you control at once."
+          "why": "Puts a counter on each of up to X creatures and can be cast again whenever it is prepared."
+        },
+        "058dae67-807e-4542-ae51-f2b1216ffaed": {
+          "name": "Retrofitted Transmogrant",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only returns with counters as it enters."
+        },
+        "ba21f18e-ee65-4c10-92c9-b9fb41510eba": {
+          "name": "Valiant Veteran",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One time from the graveyard and only on Soldiers."
+        },
+        "de08f5d4-8868-4d0f-8c0e-d0d3a2105581": {
+          "name": "Angrath, Captain of Chaos",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Amass puts counters on the Army, but loyalty allows it only about twice."
+        },
+        "6052d2d5-6310-42fb-bdec-7b114d74697d": {
+          "name": "Lifecrafter's Gift",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "One shot, and beyond the target only creatures that already have a counter get one."
+        },
+        "1932a19a-0c2b-4d16-a2ba-34ed136d8e70": {
+          "name": "Spincrusher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gets a counter every time it blocks."
         },
         "660f370a-b25b-4ea5-b765-7abf96899c1c": {
           "name": "The Darkness Crystal",
           "group": "tags",
           "answer": "no",
-          "why": "The counters only come on a stolen creature as it enters through a costly activation."
+          "why": "Creatures only enter with counters when brought back."
         },
-        "fe983088-6e0d-4544-90bd-f5ebb95c3418": {
-          "name": "Loathsome Chimera",
+        "13bfc51f-d079-40ef-a4ba-47d06d3150a3": {
+          "name": "Command the Stage",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It returns to hand and each recast puts a counter on each earlier Cadet token."
+        },
+        "b6b83b88-0660-4227-895e-78ac43d01b66": {
+          "name": "Varolz, the Scar-Striped",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Gives scavenge to every creature card in your graveyard, a repeatable way to put counters on creatures."
+        },
+        "652d282d-6dec-4043-a531-480f12ba471e": {
+          "name": "Ordeal of Purphoros",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Puts a counter on the enchanted creature each time it attacks, up to three times."
+        },
+        "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1": {
+          "name": "Phoenix Chick",
           "group": "labels",
           "answer": "no",
-          "why": "It only escapes with a counter on itself, once."
+          "why": "Only returns with one counter as it enters."
         },
-        "cea79fa0-2a76-41f3-846f-4d1a6ff5f629": {
-          "name": "Aquastrand Spider",
+        "b6d2f392-5637-49ec-b6cb-603edd89e788": {
+          "name": "Tiller of Flesh",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Each targeting spell makes an Incubator token with counters, which is token making rather than growing your creatures."
+        },
+        "97435e03-2fff-4fe0-8fa9-69ab0a046a33": {
+          "name": "Unbreakable Formation",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Cast in your main phase it puts a counter on each creature you control at once."
+        },
+        "58dee718-6820-495a-8c03-5cc130b84167": {
+          "name": "Twisted Spider-Clone",
           "group": "labels",
+          "answer": "arguable",
+          "why": "One time on entering, and only creatures that already have a counter get one."
+        },
+        "2f5f46ed-b8aa-4864-bd20-17281d4632bf": {
+          "name": "Abigale, Poet Laureate // Heroic Stanza",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each creature spell lets you cast the counter spell again, so it keeps adding counters."
+        },
+        "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9": {
+          "name": "Compleated Huntmaster",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Each activation makes an Incubator token with counters, which is token making rather than growing your creatures."
+        },
+        "54e2d2ff-51d2-48a5-ab2e-7d9de8c78b7e": {
+          "name": "Epochrasite",
+          "group": "tags",
           "answer": "no",
-          "why": "Graft only moves the counters it entered with and adds no new ones."
+          "why": "Only enters with counters when not cast from hand."
+        },
+        "e12497ba-2c49-4609-befa-ebba828bedd6": {
+          "name": "Ordeal of Erebos",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Puts a counter on the enchanted creature each time it attacks, up to three times."
+        },
+        "da848568-1c66-4ce1-87f0-a35c317f2c61": {
+          "name": "Ephara's Enlightenment",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One counter per cast, repeated only by returning it to hand and paying for it again."
         }
       },
       "candidate": [
@@ -4944,15 +4800,23 @@
           "anyLabels": ["counters"],
           "sides": ["yours"],
           "repeatable": true,
-          "notKinds": ["proliferate"],
+          "notKinds": ["proliferate", "move"],
           "excludeTypes": ["instant", "sorcery"]
         },
         {
           "anyLabels": ["counters"],
           "sides": ["yours"],
           "scopes": ["all"],
-          "notKinds": ["proliferate"],
-          "notLimits": ["^made-here$", "^named:", "^same-name$"]
+          "notKinds": ["proliferate", "move"],
+          "notLimits": ["^made-here$", "^named:", "^same-name$", "^subtype:"]
+        },
+        {
+          "anyLabels": ["counters"],
+          "sides": ["both"],
+          "scopes": ["all"],
+          "repeatable": true,
+          "limits": ["^subtype:"],
+          "notKinds": ["proliferate", "move"]
         }
       ]
     },
@@ -5324,8 +5188,8 @@
     },
     "protection": {
       "seed": "strength-on-labels-4",
-      "decision": "tags",
-      "why": "Stays on tags: 17 to 10 on the tags-only group, short of 2 to 1, though 25 to 1 on the labels-only group. The reading gives no label to damage reduced or redirected away from your creatures, an Aura that returns its creature when it dies, ward-like taxes granted to your creatures, or a Role token that grants ward.",
+      "decision": "labels",
+      "why": "Moves to labels. On a fresh sample (`strength-on-labels-4`), with damage shields, ward-like triggers and Sliver lords labelled: 19 to 6 on the tags-only group (damage prevention for a source of your choice, damage moved onto you, a creature returned when it dies) and 28 to 2 on the labels-only group.",
       "cards": {
         "c6db2ea4-954c-443b-9603-c41596555c31": {
           "name": "Teferi's Veil",
@@ -6059,8 +5923,8 @@
     },
     "drawback": {
       "seed": "strength-on-labels-4",
-      "decision": "tags",
-      "why": "Not compared: a drawback (enters tapped, cannot block, echo, an upkeep cost) is a fact about the card, not an effect it has, and the labeller leaves these out by design (docs/guides/labels.md, \"Not labelled\"). No label clause can mean it; it stays on its tag.",
+      "decision": "labels",
+      "why": "Moves to labels with the new drawback label. On a fresh sample (`strength-on-labels-4`): 21 to 3 on the tags-only group (enters tapped and other facts the tags call a drawback; the three are a -1/-1 counter on your own creature, damage to your own creatures, and an untap only past a threshold) and 23 to 0 on the labels-only group (7 arguable).",
       "cards": {
         "e9784eb4-96f2-409e-a7b5-eb6478644943": {
           "name": "Cauldron Dance",
