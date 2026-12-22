@@ -1691,6 +1691,10 @@
       "note": "sorcery-speed"
     },
     {
+      "re": "activate only if {condition} and only once",
+      "note": "once"
+    },
+    {
       "re": "activate only if {condition}",
       "note": "activate-if"
     },

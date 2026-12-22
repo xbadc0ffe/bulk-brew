@@ -2179,3 +2179,33 @@ describe('what target player controls', () => {
     ).toBe(true);
   });
 });
+
+describe('card gains the strength check found wrong', () => {
+  it('reads "Activate only if ... and only once" as once', () => {
+    expectLabel('Thought Shucker', { label: 'card-flow', repeatable: false });
+  });
+
+  it('reads what a self-transform "if you ... this way" follows as once', () => {
+    // "If it's an artifact or creature card, you may reveal it and put it into your hand. If you
+    // put a card into your hand this way, create a Food token and transform this enchantment."
+    expectLabel('Sidequest: Catch a Fish // Cooking Campsite', {
+      label: 'card-flow',
+      repeatable: false,
+    });
+    // "If you search your library this way, put this creature on the bottom of its owner's library."
+    expectLabel('Unlucky Cabbage Merchant', { label: 'ramp', repeatable: false });
+  });
+
+  it('gains no card from replaying your own exiled permanent', () => {
+    // "Whenever a creature you control becomes blocked, you may exile it. You may play that card
+    // from exile this turn."
+    expectNo('Norin, Swift Survivalist', 'card-advantage');
+  });
+
+  it('counts a skipped draw step as a card spent', () => {
+    // "Search your library for a basic land card, ... put it into your hand ... If you do, you
+    // skip your draw step this turn."
+    expectLabel('Elfhame Sanctuary', { label: 'card-flow', cards: [1, 1] });
+    expectNo('Elfhame Sanctuary', 'card-advantage');
+  });
+});

@@ -799,6 +799,11 @@ function onceRecords(sentences: SentenceEffects[], typeLine: string): Set<Effect
   const out = new Set<EffectRecord>();
   for (const s of selfSpends(recs, typeLine).filter(onBranchOf)) {
     const conds = conditionTexts(s);
+    // "If you put a card into your hand this way, ... transform this enchantment": the use
+    // follows whenever what came before is done, so that works once (Sidequest: Catch a Fish).
+    // Not on what it found ("If an instant or sorcery card was milled this way").
+    if (conds.some((c) => /^(?:if )?you \w+\b.*\bthis way$/i.test(c.trim())))
+      for (const x of recs.slice(0, recs.indexOf(s))) out.add(x);
     const riders = BRANCH_RIDERS.filter((k) => hasRider(s, k));
     const at = recs.indexOf(s);
     let chained = true;
@@ -2931,7 +2936,8 @@ function cardCounts(
           verb === 'play-from-zone' &&
           o &&
           // A card exiled from a library ("until you exile a nonland card") is a "card".
-          /^card(?:-in-(?:library|exile))?$/.test(objectKind(o))
+          /^card(?:-in-(?:library|exile))?$/.test(objectKind(o)) &&
+          !exiledPermanent(info, list)
         )
           gain(objectCount(o), 'impulse');
         // "You may play lands and cast spells from the top of your library": its top card.
@@ -2951,6 +2957,14 @@ function cardCounts(
           t.spent += again * avoidableDiscard(conditions, n);
           // Its "unless" is the price's, not a condition on the cards gained.
           if (!conditions.length) t.found.push({ member: mi, at, kind: 'discard', gain: false });
+        } else if (
+          verb === 'skip' &&
+          side !== 'opponents' &&
+          /\bdraw step\b/i.test(info.rec.text ?? '')
+        ) {
+          // "If you do, you skip your draw step this turn": the card that draw would give.
+          t.spent += again;
+          t.found.push({ member: mi, at, kind: 'skip', gain: false });
         } else if (
           (verb === 'tuck' || verb === 'exile') &&
           o &&
@@ -3385,6 +3399,29 @@ function withoutGain(drafts: Draft[], listOf: Map<Info, Info[]>): Draft[] {
       !d.noGain ||
       (!d.ctx.partial &&
         !drafts.some((x) => x.def !== d.def && ability(x) === ability(d) && gains(x))),
+  );
+}
+
+/**
+ * "Whenever a creature you control becomes blocked, you may exile it. You may play that card
+ * from exile this turn" (Norin, Swift Survivalist): the card played was your permanent
+ * already, so no card is gained.
+ */
+function exiledPermanent(info: Info, list: Info[]): boolean {
+  const at = objectRef(objectOf(info.rec)!)?.at;
+  if (!at || at.ability !== undefined) return false;
+  const src = list.find(
+    (x) => x.path[x.path.length - 2] === at.sentence && x.path[x.path.length - 1] === at.effect,
+  );
+  const so = src && objectOf(src.rec);
+  // An opponent's creature exiled for you to cast is theirs gained (Hurl Through Hell).
+  const whose = src?.object ? objectWhose(src.object) : 'any';
+  return (
+    !!so &&
+    verbOf(src.rec) === 'exile' &&
+    !/^card/.test(objectKind(so)) &&
+    !isSelf(so) &&
+    whose === 'yours'
   );
 }
 
