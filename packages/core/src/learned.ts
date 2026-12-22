@@ -46,6 +46,24 @@ export interface LearnedPlanSize {
    * often as real decks of the size run it (see plan.ts).
    */
   bias?: Record<string, number>;
+  /**
+   * The same profiles with roles read on the labeller's labels, for decks whose
+   * roles read them (`quotasOnLabels`): roles count other cards on labels than
+   * on tags, so a deck is held to real decks counted its own way.
+   */
+  labels?: LearnedOnLabels;
+}
+
+/** A size's spreads for the features that read roles, learned with roles on labels. */
+export interface LearnedOnLabels {
+  /** The features these spreads stand in for: the size's role features. */
+  features: string[];
+  /** One spread per feature above, over every deck of the size. */
+  all: (Spread | null)[];
+  /** By style id, one spread per feature above; every plan of the size has one. */
+  plans: Record<string, (Spread | null)[]>;
+  /** The calibrated plan weights with roles on labels. */
+  bias?: Record<string, number>;
 }
 
 /** config/learned/plans.json */
@@ -214,6 +232,21 @@ export function validateLearnedConfig(c: LearnedConfig, styleIds: Set<string>): 
         problems.push(`${w}.plans.${style}.q: each entry is null or [q1, median, q3]`);
       if (!isSpread(p.lands)) problems.push(`${w}.plans.${style}.lands: must be [q1, median, q3]`);
     }
+    const l = block.labels;
+    if (l === undefined) continue;
+    const m = Array.isArray(l?.features) ? l.features.length : -1;
+    const spreads = (v: unknown) =>
+      Array.isArray(v) && v.length === m && v.every((s) => s === null || isSpread(s));
+    if (m < 0 || l.features.some((f) => !block.features.includes(f)))
+      problems.push(`${w}.labels.features: must list features of the size`);
+    else if (!spreads(l.all)) problems.push(`${w}.labels.all: needs one spread per feature`);
+    for (const style of Object.keys(block.plans ?? {}))
+      if (!spreads(l.plans?.[style]))
+        problems.push(`${w}.labels.plans.${style}: needs one spread per feature`);
+    for (const style of Object.keys(l.plans ?? {}))
+      if (!block.plans?.[style]) problems.push(`${w}.labels.plans.${style}: no such plan`);
+    for (const [k, v] of Object.entries(l.bias ?? {}))
+      if (!isNum(v)) problems.push(`${w}.labels.bias.${k}: must be a number`);
   }
   for (const [style, fit] of Object.entries(tags.fit ?? {})) {
     if (!known(style)) problems.push(`learned.tags.fit.${style}: unknown style`);
@@ -347,13 +380,53 @@ export function learnedAt(config: BulkBrewConfig, size: DeckSize): boolean {
   return (size === 100 ? (plan['100'] ?? plan['60']) : plan[learnedSizeKey(size) as '60']).use;
 }
 
+const readOnLabels = new WeakMap<LearnedPlanSize, LearnedPlanSize>();
+
+/**
+ * A size's learned profiles as a deck reads them. With `onLabels` (the deck's
+ * roles read labels: `quotasOnLabels`), the role spreads and plan weights
+ * learned on labels stand in for those learned on tags, so a pack with the
+ * reading and one without are each held to real decks counted their own way.
+ * A file learned before it carried both reads as on tags.
+ */
+export function learnedSize(
+  config: BulkBrewConfig,
+  size: DeckSize,
+  onLabels: boolean,
+): LearnedPlanSize | undefined {
+  const block = config.learned?.plans.sizes[learnedSizeKey(size)];
+  const l = block?.labels;
+  if (!block || !onLabels || !l) return block;
+  let out = readOnLabels.get(block);
+  if (!out) {
+    const at = l.features.map((f) => block.features.indexOf(f));
+    const swap = (base: (Spread | null)[], own: (Spread | null)[] | undefined) => {
+      const q = [...base];
+      at.forEach((i, k) => (q[i] = own?.[k] ?? null));
+      return q;
+    };
+    const { labels: _labels, ...rest } = block;
+    out = {
+      ...rest,
+      all: swap(block.all, l.all),
+      plans: Object.fromEntries(
+        Object.entries(block.plans).map(([s, p]) => [s, { ...p, q: swap(p.q, l.plans[s]) }]),
+      ),
+      ...(l.bias ? { bias: l.bias } : {}),
+    };
+    readOnLabels.set(block, out);
+  }
+  return out;
+}
+
 /** The learned profile of a style at a size: tribes share one, shapes are "shape". */
 export function learnedPlanFor(
   config: BulkBrewConfig,
   style: string,
   size: DeckSize,
+  onLabels = false,
 ): LearnedPlan | undefined {
-  const block = config.learned?.plans.sizes[learnedSizeKey(size)];
+  const block = learnedSize(config, size, onLabels);
   if (!block) return undefined;
   return block.plans[style.startsWith('tribal:') ? 'tribal' : style];
 }

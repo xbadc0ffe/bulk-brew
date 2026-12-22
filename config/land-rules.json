@@ -1,7 +1,13 @@
 {
-  "version": "7",
+  "version": "8",
   "basics": {
-    "names": { "W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest" }
+    "names": {
+      "W": "Plains",
+      "U": "Island",
+      "B": "Swamp",
+      "R": "Mountain",
+      "G": "Forest"
+    }
   },
   "nonbasic": {
     "producesDeckColor": 2.0,
@@ -10,7 +16,12 @@
     "utility": 1.0,
     "minScore": 0.5,
     "maxShare": 0.4,
-    "maxColorlessOnly": { "100": 6, "60": 4, "40": 2, "20": 1 }
+    "maxColorlessOnly": {
+      "100": 6,
+      "60": 4,
+      "40": 2,
+      "20": 1
+    }
   },
   "mono": {
     "lifeToEnter": -0.5,
@@ -19,7 +30,12 @@
     "drawbackTags": ["drawback", "sacrifice-cost-land"],
     "noDeckColor": -2.0,
     "colorlessOnly": -0.5,
-    "maxColorlessOnly": { "100": 4, "60": 2, "40": 1, "20": 0 },
+    "maxColorlessOnly": {
+      "100": 4,
+      "60": 2,
+      "40": 1,
+      "20": 0
+    },
     "planUtility": 2.0,
     "planTags": {
       "graveyard": ["mill-self"],
@@ -32,7 +48,12 @@
   },
   "entering": {
     "readsUntapped": 0.2,
-    "landsPlayed": { "100": 7, "60": 6, "40": 6, "20": 4 },
+    "landsPlayed": {
+      "100": 7,
+      "60": 6,
+      "40": 6,
+      "20": 4
+    },
     "basicInPlay": 0.15,
     "revealFromHand": 0.3,
     "lowLife": 0.7,
@@ -42,13 +63,79 @@
     "landFaceCountsAsLand": true
   },
   "colors": {
-    "castChance": { "main": 0.9, "secondary": 0.85, "splash": 0.75 },
-    "sourceCover": { "100": 0.65, "60": 0.8, "40": 0.55, "20": 1 },
+    "castChance": {
+      "main": 0.9,
+      "secondary": 0.85,
+      "splash": 0.75
+    },
+    "sourceCover": {
+      "100": 0.65,
+      "60": 0.8,
+      "40": 0.55,
+      "20": 1
+    },
     "splashShare": 0.35,
-    "minCardsPerColor": { "100": 8, "60": 4, "40": 3, "20": 2 },
-    "nonbasicMaxShare": { "2": 0.6, "3": 0.7, "4": 0.75, "5": 0.8 },
+    "minCardsPerColor": {
+      "100": 8,
+      "60": 4,
+      "40": 3,
+      "20": 2
+    },
+    "nonbasicMaxShare": {
+      "2": 0.6,
+      "3": 0.7,
+      "4": 0.75,
+      "5": 0.8
+    },
     "producesExtraDeckColor": 1.5,
     "entersTappedMulticolor": -0.5,
-    "tappedMaxShare": { "2": 0.25, "3": 0.35, "4": 0.4, "5": 0.45 }
+    "tappedMaxShare": {
+      "2": 0.25,
+      "3": 0.35,
+      "4": 0.4,
+      "5": 0.45
+    }
+  },
+  "labels": {
+    "manaSource": {
+      "land": [
+        {
+          "anyLabels": ["ramp"],
+          "kinds": ["land"],
+          "sides": ["yours"],
+          "limits": ["^(supertype|subtype):"],
+          "excludeTypes": ["land"],
+          "maxMv": 3
+        }
+      ],
+      "mana": [
+        {
+          "anyLabels": ["ramp"],
+          "kinds": ["mana", "untap"],
+          "sides": ["yours"],
+          "notLimits": [
+            "^spend-only: (?!Spend this mana only to cast (a creature spell|creature spells)$)"
+          ],
+          "excludeTypes": ["land"],
+          "maxMv": 3
+        }
+      ]
+    },
+    "plan": {
+      "graveyard": [
+        {
+          "anyLabels": ["mill"],
+          "sides": ["yours", "both"]
+        },
+        {
+          "anyLabels": ["mill"],
+          "limits": ["^target-player$"]
+        },
+        {
+          "anyLabels": ["card-flow"],
+          "kinds": ["surveil", "explore"]
+        }
+      ]
+    }
   }
 }

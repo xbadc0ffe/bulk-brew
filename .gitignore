@@ -52,3 +52,6 @@ data/eval/
 
 # Simulator captures behind the App Store images (scripts/store-images.mjs makes them again)
 apps/web/resources/store/raw/
+
+# 17Lands per-card win rates for score:compare: kept local until the owner decides on publishing them
+eval/score-winrates.json

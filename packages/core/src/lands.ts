@@ -17,11 +17,20 @@ import {
   type DeckSupply,
   type NeedRef,
 } from './card-needs.ts';
-import { forSize, type BulkBrewConfig, type DeckTemplate, type LandRulesConfig } from './config.ts';
+import {
+  forSize,
+  type BulkBrewConfig,
+  type DeckTemplate,
+  type LabelClause,
+  type LandRulesConfig,
+  type Matcher,
+} from './config.ts';
 import type { Candidate, CardFacts } from './candidates.ts';
 import type { CardIndex } from './pack.ts';
 import { isCommanderSize, pipDemand, sourcesNeeded } from './colors.ts';
-import { needsCommander } from './matchers.ts';
+import { isCreature, manaSourceKind, needsCommander, type ManaSourceKind } from './matchers.ts';
+import { cardIsRead, cardReadWhole } from './reading.ts';
+import { cardMeets, labelClauseMatches } from './roles.ts';
 import { matchCard, themeRulesFor } from './theme-rules.ts';
 import {
   COLOR_LABELS,
@@ -45,6 +54,33 @@ export interface LandPlan {
 export interface SpellCopies {
   facts: CardFacts;
   qty: number;
+}
+
+const ALWAYS: Matcher = [{}];
+const NEVER: Matcher = [];
+
+/**
+ * Whether a card meets a land rule read from tags (`tagged`) or, where the
+ * land rules give label clauses and the pack carries the reading, from labels,
+ * as roles read theirs (`cardMeets`): a card the labeller did not read whole
+ * keeps what its tags give.
+ */
+function landRuleMeets(card: CardRecord, tagged: boolean, labels?: LabelClause[]): boolean {
+  return cardMeets(card, tagged ? ALWAYS : NEVER, labels);
+}
+
+/**
+ * A nonland mana source for the land count's credits: `manaSourceKind` on tags,
+ * or `landRules.labels.manaSource` on a pack with the reading, land ramp from
+ * its `land` clauses and a dork or rock by type from its `mana` clauses.
+ */
+export function manaSourceOf(card: CardRecord, config: BulkBrewConfig): ManaSourceKind | undefined {
+  const tags = manaSourceKind(card);
+  const l = config.landRules.labels?.manaSource;
+  if (!l || !cardIsRead(card)) return tags;
+  if (l.land.some((c) => labelClauseMatches(card, c))) return 'landRamp';
+  if (l.mana.some((c) => labelClauseMatches(card, c))) return isCreature(card) ? 'dork' : 'rock';
+  return cardReadWhole(card).effects ? undefined : tags;
 }
 
 function creditFor(
@@ -514,7 +550,8 @@ export function draftOnly(card: CardRecord): boolean {
   return card.tags.includes('draft-matters') || /\bas you draft\b/i.test(card.text);
 }
 
-const isUtility = (card: CardRecord) => card.tags.includes('utility-land');
+const isUtility = (card: CardRecord, config: BulkBrewConfig) =>
+  landRuleMeets(card, card.tags.includes('utility-land'), config.landRules.labels?.utility);
 
 /** The land note's words for a chance to enter tapped; none for a land that reads as untapped. */
 function tappedWords(chance: number, config: BulkBrewConfig): string | undefined {
@@ -564,7 +601,7 @@ export function scoreNonbasic(
   score += tapped * config.landRules.colors.entersTappedMulticolor;
   const words = tappedWords(tapped, config);
   if (words) reasons.push(words);
-  if (isUtility(card)) {
+  if (isUtility(card, config)) {
     score += r.utility;
     reasons.push('utility');
   }
@@ -656,7 +693,11 @@ function scoreMono(
     cost += life * m.lifePerTap;
     reasons.push(`costs ${life} life to tap`);
   }
-  const drawback = m.drawbackTags.some((t) => card.tags.includes(t));
+  const drawback = landRuleMeets(
+    card,
+    m.drawbackTags.some((t) => card.tags.includes(t)),
+    config.landRules.labels?.drawback,
+  );
   if (drawback) {
     cost += m.drawback;
     reasons.push('drawback');
@@ -672,9 +713,15 @@ function scoreMono(
   const animate = fits ? landAnimateEarned(card, supply, config) : false;
   const planTag = (t: string) =>
     tags.includes(t) && (t === 'creatureland' && animate !== undefined ? animate : lasting);
+  // A style with label clauses reads them in place of its tags; its abilities must still last.
+  const planOf = (s: string) => {
+    const labels = config.landRules.labels?.plan?.[s];
+    if (!labels) return (m.planTags[s] ?? []).some(planTag);
+    const tagged = (m.planTags[s] ?? []).some((t) => tags.includes(t));
+    return lasting && landRuleMeets(card, tagged, labels);
+  };
   const plan =
-    styles.some((s) => (m.planTags[s] ?? []).some(planTag)) ||
-    ((lasting || typeOnly) && themeWork(card, styles, config, size));
+    styles.some(planOf) || ((lasting || typeOnly) && themeWork(card, styles, config, size));
   // A colorless land costs a source of the deck color, so only the plan pays for it. A land of
   // the deck color also counts what it does as it enters and beyond its mana.
   const earned =

@@ -1,0 +1,780 @@
+{
+  "version": "1",
+  "body": {
+    "power": 0.55,
+    "toughness": 0.27,
+    "vehicle": 0.6,
+    "why": "A point of power is worth about half a mana and ends games; toughness only holds the ground, so it weighs about half as much (fitted on the design half: toughness from a hand-set 0.45 to 0.27, a 17Lands and judge signal alike). A Vehicle's body needs a crew, so it counts at 0.6."
+  },
+  "manaValue": {
+    "creature": 0.6,
+    "noncreature": 0.45,
+    "exponent": 1,
+    "why": "Each mana of cost takes points. A creature pays 0.6 a mana and a noncreature spell 0.45 (fitted together on the design half from a hand-set 1 and 0.9, bounded at half): bigger cards within one mana of each other were the better card more often than a linear stat-for-mana trade says. The exponent stays 1 (mana costs alike at every size); the fit did not move it."
+  },
+  "pips": {
+    "value": 0.1,
+    "why": "Each colored pip beyond the first makes the card a little harder to cast on time; small, since a one-color deck pays it easily."
+  },
+  "keywords": {
+    "values": {
+      "Flying": 1,
+      "Double strike": 1.2,
+      "First strike": 0.5,
+      "Menace": 0.5,
+      "Trample": 0.3,
+      "Lifelink": 0.5,
+      "Fear": 0.7,
+      "Intimidate": 0.6,
+      "Shadow": 0.8,
+      "Skulk": 0.4,
+      "Horsemanship": 0.8,
+      "Swampwalk": 0.3,
+      "Islandwalk": 0.3,
+      "Forestwalk": 0.3,
+      "Mountainwalk": 0.3,
+      "Plainswalk": 0.3,
+      "Deathtouch": 0.8,
+      "Indestructible": 0.9,
+      "Hexproof": 0.6,
+      "Shroud": 0.4,
+      "Protection": 0.4,
+      "Ward": 0.4,
+      "Vigilance": 0.3,
+      "Haste": 0.4,
+      "Reach": 0.2,
+      "Flash": 0.4,
+      "Defender": -1.2
+    },
+    "powerScaled": [
+      "Flying",
+      "Double strike",
+      "First strike",
+      "Menace",
+      "Trample",
+      "Lifelink",
+      "Fear",
+      "Intimidate",
+      "Shadow",
+      "Skulk",
+      "Horsemanship",
+      "Swampwalk",
+      "Islandwalk",
+      "Forestwalk",
+      "Mountainwalk",
+      "Plainswalk"
+    ],
+    "powerRef": 2,
+    "why": "A creature's own keywords carry no label, so they are valued here, in points. Evasion and damage keywords are worth what they let the power do, so they scale with power against a 2-power creature (from a quarter to twice the value). Defender takes away attacking, most of a creature's use in a casual deck. Prowess, exalted, and other keywords that do something have labels and are valued there."
+  },
+  "amounts": {
+    "x": 3,
+    "varies": 2,
+    "why": "An X spell is read as cast with X = 3, and pays those 3 mana in its mana value part; an amount that varies with the game (a count, a creature's power) is read as 2, what bulk boards usually give."
+  },
+  "killShare": {
+    "byAmount": [0, 0.26, 0.55, 0.78, 0.91, 0.97, 0.99, 1],
+    "why": "Damage or -N/-N kills what its toughness allows: the share of common and uncommon creatures in the pinned pack with toughness N or less (2026-12-21 pack, 11,538 creatures with printed toughness). One damage kills a quarter of them, three kill most."
+  },
+  "labels": {
+    "removal": {
+      "value": 3,
+      "kinds": {
+        "destroy": 3,
+        "exile": 3.2,
+        "tuck": 3,
+        "phase-out": 2.6,
+        "burn": 3,
+        "shrink": 3,
+        "minus-counters": 3
+      },
+      "amount": "kill",
+      "amountKinds": ["burn", "shrink", "minus-counters"],
+      "aim": "opponents",
+      "why": "Killing a creature is worth about a three-mana card. Exile also beats indestructible and graveyard returns; a phase-out ends when the card leaves. Damage and toughness loss kill only the creatures they reach: the kill share of their amount."
+    },
+    "sweeper": {
+      "value": 4.5,
+      "kinds": {
+        "destroy": 4.5,
+        "exile": 4.7,
+        "burn": 4.5,
+        "shrink": 4.5,
+        "minus-counters": 4.5
+      },
+      "amount": "kill",
+      "amountKinds": ["burn", "shrink", "minus-counters"],
+      "aim": "opponents",
+      "unscoped": true,
+      "both": 0.55,
+      "why": "Clearing the opponents' board is worth more than one removal spell; one that hits your own creatures too is worth about half, since you pick when to cast it. Scope is already every creature."
+    },
+    "tempo": {
+      "value": 0.8,
+      "kinds": {
+        "bounce": 1,
+        "tuck-top": 1.3,
+        "tap": 0.4,
+        "freeze": 0.7,
+        "attack": 0.3,
+        "block": 0.3,
+        "attack-block": 0.5,
+        "threaten": 0.8,
+        "weaken": 0.4,
+        "prevent": 0.4,
+        "exile": 1.5
+      },
+      "aim": "opponents",
+      "why": "An answer that does not last buys a turn: a bounce costs them a recast, a tap or a can't-block only one combat. A Saga's exile that comes back later lasts a few turns."
+    },
+    "lockdown": {
+      "value": 2,
+      "kinds": {
+        "attack": 1.2,
+        "block": 0.6,
+        "attack-block": 2.4,
+        "activate": 0.6,
+        "freeze": 2.2,
+        "weaken": 1.2,
+        "prevent": 2.2,
+        "tax": 0.8
+      },
+      "aim": "opponents",
+      "lasting": true,
+      "why": "A lasting stop is most of a removal spell: it leaves the creature's static abilities and can be undone, so it sits below removal's 3. Stopping only blocks or abilities matters much less."
+    },
+    "fight": {
+      "value": 2.2,
+      "kinds": {
+        "fight": 2,
+        "bite": 2.4
+      },
+      "aim": "opponents",
+      "why": "Removal that needs a creature of your own (the needs modifier takes its share): a fight risks your creature, a bite does not."
+    },
+    "edict": {
+      "value": 1.8,
+      "kinds": {
+        "exile": 1.9
+      },
+      "aim": "opponents",
+      "both": 0.7,
+      "why": "The opponent picks their worst creature, so an edict is worth well under removal; one you also make (both sides) costs you a creature too. In one-on-one, each opponent is one opponent.",
+      "unscoped": true
+    },
+    "steal": {
+      "value": 3.5,
+      "kinds": {
+        "lasting": 3.8,
+        "while": 3.4
+      },
+      "aim": "opponents",
+      "lasting": true,
+      "why": "Taking a creature removes it and gives you it: more than removal; one that lasts only while the card stays can be undone."
+    },
+    "land-destruction": {
+      "value": 0.6,
+      "aim": "opponents",
+      "why": "In casual one-on-one games a land is rarely the right target; worth a little."
+    },
+    "counterspell": {
+      "value": 2.2,
+      "objects": {
+        "spell": 1,
+        "creature": 0.75,
+        "instant": 0.6,
+        "sorcery": 0.6,
+        "artifact": 0.4,
+        "enchantment": 0.4,
+        "planeswalker": 0.3
+      },
+      "aim": "opponents",
+      "why": "Answers anything, but only while you hold mana up, so below removal; a counter only for some spells is narrower."
+    },
+    "discard": {
+      "value": 0.6,
+      "amount": "per",
+      "cap": 3,
+      "aim": "opponents",
+      "both": 0.3,
+      "why": "Each card the opponent discards is a card of theirs gone, but they pick the worst one: a bit over half a card.",
+      "unscoped": true
+    },
+    "graveyard-hate": {
+      "value": 0.15,
+      "aim": "opponents",
+      "unscoped": true,
+      "why": "Matters only against graveyard decks; a small extra."
+    },
+    "stax": {
+      "value": 0.4,
+      "aim": "opponents",
+      "unscoped": true,
+      "both": 0.2,
+      "why": "A rule that slows the opponents helps a little in one-on-one; one that slows you too, less."
+    },
+    "goad": {
+      "value": 0.5,
+      "aim": "opponents",
+      "why": "In one-on-one a goaded creature must attack you: a small tempo gain."
+    },
+    "mill": {
+      "value": 0.04,
+      "amount": "per",
+      "cap": 10,
+      "aim": "opponents",
+      "both": 0,
+      "why": "Milling an opponent rarely wins a casual game; milling yourself is a theme's setup, not value, so it nets nothing either way."
+    },
+    "card-advantage": {
+      "value": 1.1,
+      "kinds": {
+        "draw": 1.1,
+        "impulse": 0.85,
+        "look": 1,
+        "search": 1,
+        "regrowth": 0.9
+      },
+      "amount": "cards",
+      "cap": 4,
+      "aim": "yours",
+      "both": 0.3,
+      "why": "A card gained is worth about a mana; cards spent count against it (cards gained net of cards spent). A card that must be played soon (impulse) or comes from your graveyard (regrowth) is worth a little less."
+    },
+    "card-flow": {
+      "value": 0.9,
+      "kinds": {
+        "draw": 0.9,
+        "impulse": 0.8,
+        "look": 0.9,
+        "scry": 0.25,
+        "surveil": 0.3,
+        "arrange": 0.1,
+        "explore": 0.5,
+        "clash": 0.1,
+        "search": 0.8,
+        "regrowth": 0.8
+      },
+      "amount": "cards",
+      "cap": 4,
+      "aim": "yours",
+      "both": 0.3,
+      "why": "A cantrip replaces itself, worth a bit less than a card gained since it spends the mana and the slot; a loot's discard takes most of its draw back. Scry and surveil sort a card or two."
+    },
+    "tutor": {
+      "value": 0.9,
+      "kinds": {
+        "hand": 1,
+        "battlefield": 1.4,
+        "library-top": 0.5,
+        "graveyard": 0.3,
+        "exile": 0.5,
+        "play": 0.8
+      },
+      "aim": "yours",
+      "why": "Finding the card you want is worth about a card; onto the battlefield it also saves the casting."
+    },
+    "ramp": {
+      "value": 1.5,
+      "kinds": {
+        "mana": 1.6,
+        "land": 1.5,
+        "untap": 1,
+        "land-drop": 0.3
+      },
+      "aim": "yours",
+      "lasting": true,
+      "why": "A lasting extra mana puts you a turn ahead for the rest of the game, about a card and a half; an extra land drop needs a land in hand."
+    },
+    "ritual": {
+      "value": 0.3,
+      "aim": "yours",
+      "why": "Mana once is a burst that costs a card: little."
+    },
+    "mana-token": {
+      "value": 0.5,
+      "amount": "per",
+      "cap": 4,
+      "aim": "yours",
+      "why": "A Treasure is one mana of any color once, saved for when it matters."
+    },
+    "cost-reducer": {
+      "value": 0.8,
+      "aim": "yours",
+      "lasting": true,
+      "why": "Cheaper spells for the rest of the game, but only some spells."
+    },
+    "lifegain": {
+      "value": 0.09,
+      "kinds": {
+        "lifelink": 0.5
+      },
+      "amount": "per",
+      "amountKinds": ["", "gain"],
+      "cap": 10,
+      "aim": "yours",
+      "both": 0.3,
+      "why": "Life is the cheapest resource in a casual game: about a tenth of a point a life. Lifelink given to your creatures gains with every hit."
+    },
+    "drain": {
+      "value": 0.3,
+      "amount": "per",
+      "cap": 6,
+      "aim": "opponents",
+      "unscoped": true,
+      "why": "Life taken from the opponent and gained by you: worth damage and lifegain together, per life."
+    },
+    "player-damage": {
+      "value": 0.2,
+      "amount": "per",
+      "cap": 6,
+      "aim": "opponents",
+      "unscoped": true,
+      "both": 0,
+      "why": "Damage to the opponent's face brings the game closer, a fifth of a point a life; life you pay costs you less than theirs is worth to them (the self-harm share)."
+    },
+    "token-maker": {
+      "value": 0.15,
+      "kinds": {
+        "creature": 0.15,
+        "noncreature": 0.15,
+        "copy": 2
+      },
+      "amount": "token",
+      "cap": 5,
+      "aim": "yours",
+      "both": 0.4,
+      "why": "A creature token is worth its body and keywords at the body's rates; a noncreature token's own ability (a Clue's draw, a Food's life, a Treasure's mana) has its own label, so the token itself adds little. A token copy is worth a creature."
+    },
+    "pump": {
+      "value": 1,
+      "kinds": {
+        "stats": 1,
+        "keyword": 0.6,
+        "counter": 0.6
+      },
+      "amount": "stats",
+      "amountKinds": ["stats"],
+      "aim": "yours",
+      "temporary": true,
+      "why": "Stats that last are worth what a body's stats are; for one turn they are a combat trick, the temporary share. A keyword granted is worth about what the creature's own keyword is."
+    },
+    "counters": {
+      "value": 1,
+      "kinds": {
+        "move": 0.5,
+        "double": 1,
+        "amass": 1,
+        "explore": 0.5,
+        "connive": 0.5
+      },
+      "amount": "counters",
+      "cap": 5,
+      "aim": "yours",
+      "why": "A +1/+1 counter is a lasting point of power and toughness, at the body's rates; moving counters adds none, explore and connive only sometimes."
+    },
+    "minus-counters": {
+      "value": -0.5,
+      "amount": "per",
+      "cap": 5,
+      "aim": "yours",
+      "why": "A -1/-1 counter on your own creature (a blight cost, persist's return) costs a point of stats."
+    },
+    "protection": {
+      "value": 0.6,
+      "kinds": {
+        "protect": 0.6,
+        "prevent": 0.5,
+        "regenerate": 0.6,
+        "return": 0.8,
+        "counter": 0.6,
+        "keyword": 0.6
+      },
+      "aim": "yours",
+      "temporary": true,
+      "why": "Saving a creature from one answer is worth part of a card, more when it lasts; a return from death replaces the creature."
+    },
+    "evasion-grant": {
+      "value": 0.5,
+      "kinds": {
+        "keyword": 0.5,
+        "unblockable": 0.7,
+        "partial": 0.3,
+        "counter": 0.5
+      },
+      "aim": "yours",
+      "temporary": true,
+      "why": "Evasion given to a creature is worth what its own keyword would be; for one turn, a trick."
+    },
+    "creature-type": {
+      "value": 0,
+      "aim": "yours",
+      "why": "Being every creature type matters only to a tribe deck, the builder's business, not the card's raw ability."
+    },
+    "reanimation": {
+      "value": 1.8,
+      "aim": "yours",
+      "why": "A creature back from the graveyard onto the battlefield is a card and its casting cost."
+    },
+    "recursion": {
+      "value": 0.7,
+      "aim": "yours",
+      "why": "The card comes back from the graveyard: part of a second use."
+    },
+    "blink": {
+      "value": 0.5,
+      "kinds": {
+        "self": 0.3
+      },
+      "aim": "yours",
+      "why": "Exiling and returning a creature reuses its enters ability and saves it from an answer; worth little alone."
+    },
+    "copy": {
+      "value": 1,
+      "kinds": {
+        "spell": 0.5,
+        "permanent": 1.5,
+        "token": 1.5
+      },
+      "aim": "yours",
+      "why": "A copy is worth part of what it copies, which is not known from the card alone; a spell that copies itself (replicate, storm) is worth a little more."
+    },
+    "sacrifice-outlet": {
+      "value": 0.1,
+      "aim": "yours",
+      "why": "An outlet helps a theme, which the builder judges; alone it does next to nothing."
+    },
+    "wincon": {
+      "value": 0.5,
+      "aim": "yours",
+      "why": "Another way to win comes with a condition that rarely holds in a bulk deck."
+    },
+    "extra-turn": {
+      "value": 3,
+      "aim": "yours",
+      "why": "A whole extra turn: a draw, a land, and an attack."
+    },
+    "extra-combat": {
+      "value": 1.2,
+      "aim": "yours",
+      "why": "One more attack with the board you have."
+    },
+    "drawback": {
+      "value": -0.8,
+      "kinds": {
+        "upkeep": -1.6,
+        "sacrifice": -1.2,
+        "destroy-own": -1,
+        "cant-attack": -1.8,
+        "cant-block": -0.6,
+        "cant-attack-block": -2.2,
+        "must-attack": -0.3,
+        "no-untap": -1.2,
+        "damage": -0.15,
+        "discard": -0.8,
+        "opponent-gain": -0.6,
+        "counter": -1,
+        "skip": -1,
+        "lose-game": -3
+      },
+      "amount": "per",
+      "amountKinds": ["damage"],
+      "cap": 5,
+      "aim": "yours",
+      "lasting": true,
+      "why": "A built-in harm that gains nothing: an upkeep price or a creature that cannot attack loses much of the card; can't block or must attack costs a little; damage to you costs per life."
+    }
+  },
+  "modifiers": {
+    "repeatActivated": {
+      "value": 2.2,
+      "why": "An activated ability usable again and again is worth about two uses over a game, after the turns it waits and the mana it ties up (hand-set; the fit kept it)."
+    },
+    "repeatTriggered": {
+      "value": 1.44,
+      "why": "A trigger that repeats and whose event no rule in triggers names (an upkeep has one): about one and a half uses over a game (fitted on the design half from a hand-set 1.8)."
+    },
+    "perActivationMana": {
+      "value": 0.12,
+      "why": "Each mana an activation costs takes an eighth of a repeatable ability's value: mana spent there is not spent on spells."
+    },
+    "onceMana": {
+      "value": 0.08,
+      "why": "A one-use ability's mana cost (a Clue's 2) delays it, a smaller share than on a repeatable one."
+    },
+    "minCostShare": {
+      "value": 0.3,
+      "why": "However costly, an ability keeps at least this share: it can still be used late in the game."
+    },
+    "condition": {
+      "value": 0.55,
+      "why": "A condition the caster does not control holds about half the time."
+    },
+    "choice": {
+      "value": 0.8,
+      "why": "An effect only when you pay an optional cost (kicker, a gift) is yours to choose but costs more mana."
+    },
+    "instant": {
+      "value": 1.15,
+      "why": "Instant speed lets an answer or a trick wait for the right moment."
+    },
+    "several": {
+      "value": 1.5,
+      "why": "Two or more targets at once: more than one, less than twice, since the second often has no target worth it."
+    },
+    "all": {
+      "value": 2.2,
+      "why": "Every creature of a side (a team pump, every opposing creature): a board of about three, not all of them worth it."
+    },
+    "gift": {
+      "value": -0.3,
+      "why": "A gain given to the opponent (Swords to Plowshares' life, a draw for them) costs you a share of what it gives them."
+    },
+    "selfHarm": {
+      "value": -0.4,
+      "why": "A harm that lands on your own side (life you pay, your own mill) costs a share of what it would do to them."
+    },
+    "bothGain": {
+      "value": 0.35,
+      "why": "A gain every player gets alike helps you only by when you choose to cast it."
+    },
+    "bothHarm": {
+      "value": 0.55,
+      "why": "A harm to every side alike is yours to time and build around: about half."
+    },
+    "needsCreature": {
+      "value": 0.75,
+      "why": "A fight or bite needs a creature of yours big enough, and fails without one."
+    },
+    "needsCombat": {
+      "value": 0.4,
+      "why": "An answer only to a creature in combat with this one: the opponent chooses whether it happens."
+    },
+    "temporary": {
+      "value": 0.35,
+      "why": "A pump, protection, or evasion until end of turn is a one-combat trick, about a third of the lasting one."
+    },
+    "aura": {
+      "value": 0.7,
+      "why": "An Aura goes away with its creature, two cards lost to one answer."
+    },
+    "equipment": {
+      "value": 0.85,
+      "why": "Equipment stays when the creature dies but costs mana to move."
+    },
+    "anyTarget": {
+      "value": 0.25,
+      "why": "Damage that may go to a creature or a player is one shot: the removal counts, the face damage only as a small extra."
+    },
+    "spentCard": {
+      "value": 0.75,
+      "why": "A card discarded to a loot or an additional cost is usually the worst in hand: three quarters of a card gained."
+    },
+    "limitFloor": {
+      "value": 0.15,
+      "why": "However narrow, a label keeps at least this share: it sometimes has a target."
+    }
+  },
+  "costParts": {
+    "other": 0.6,
+    "sacrifice": 0.6,
+    "discard": 0.7,
+    "discard-self": 0.35,
+    "life": 0.9,
+    "exile": 0.9,
+    "tap-other": 0.8,
+    "return": 0.7,
+    "counters": 0.9,
+    "why": "An ability's other costs take a share of it: sacrificing a permanent or returning one costs a card or a tempo, a discard a card, discarding the card itself (cycling) leaves it only that use, life and graveyard exiles little; a cost the reading only calls other (energy, blight) must be built up or paid in stats."
+  },
+  "limits": [
+    {
+      "pattern": "^(another|target-player|top|among|this-way|holder|made-here|their-choice|random|permanent|nontoken|supertype:basic)$",
+      "factor": 1,
+      "why": "These say how the object is picked, not that few objects qualify."
+    },
+    {
+      "pattern": "^not-color:",
+      "factor": 0.9,
+      "why": "Misses one color's creatures (Doom Blade)."
+    },
+    {
+      "pattern": "^(not-type|not-subtype|no-keyword):",
+      "factor": 0.9,
+      "why": "Misses one kind (nonartifact, without flying)."
+    },
+    {
+      "pattern": "^color:",
+      "factor": 0.35,
+      "why": "Only one color's: a hoser, often dead."
+    },
+    {
+      "pattern": "^subtype:",
+      "factor": 0.4,
+      "why": "Only one creature type's."
+    },
+    {
+      "pattern": "^keyword:",
+      "factor": 0.45,
+      "why": "Only creatures with a keyword (flyers)."
+    },
+    {
+      "pattern": "^(attacking|blocking|tapped|damaged-this-turn)(\\|(attacking|blocking))?$",
+      "factor": 0.6,
+      "why": "Only in combat or tapped: the opponent decides when it has a target."
+    },
+    {
+      "pattern": "^power>=",
+      "factor": 0.6,
+      "why": "Only big creatures."
+    },
+    {
+      "pattern": "^(power|toughness)<=",
+      "factor": 0.75,
+      "why": "Only small creatures."
+    },
+    {
+      "pattern": "^toughness>=",
+      "factor": 0.6,
+      "why": "Only tough creatures."
+    },
+    {
+      "pattern": "^(mv|power|toughness)=",
+      "factor": 0.3,
+      "why": "Only things of one exact size: often no target."
+    },
+    {
+      "pattern": "^mv<=",
+      "factor": 0.75,
+      "why": "Only cheap things."
+    },
+    {
+      "pattern": "^mv>=",
+      "factor": 0.6,
+      "why": "Only expensive things."
+    },
+    {
+      "pattern": "^(token|named:.*|counter:.*)$",
+      "factor": 0.3,
+      "why": "Only tokens, one name, or things with a counter: rarely a target."
+    },
+    {
+      "pattern": "^type:",
+      "factor": 0.5,
+      "why": "Only one card type."
+    },
+    {
+      "pattern": "^spend-only:",
+      "factor": 0.6,
+      "why": "Mana only for some spells."
+    },
+    {
+      "pattern": "^multicolored$",
+      "factor": 0.4,
+      "why": "Only multicolored things."
+    },
+    {
+      "pattern": "^supertype:",
+      "factor": 0.4,
+      "why": "Only legendary or snow things."
+    }
+  ],
+  "otherLimit": {
+    "value": 0.85,
+    "why": "A limit no rule names narrows the label a little."
+  },
+  "objects": {
+    "values": {
+      "creature": 1,
+      "any": 1,
+      "permanent": 1.15,
+      "planeswalker": 0.3,
+      "artifact": 0.45,
+      "enchantment": 0.45,
+      "land": 0.2,
+      "player": 1,
+      "spell": 1,
+      "card-in-hand": 1,
+      "card-in-graveyard": 1,
+      "card-in-library": 1,
+      "self": 1
+    },
+    "why": "An answer is worth what it can hit, the best of its objects: any permanent beats creatures only; artifacts, enchantments, or planeswalkers alone are often dead in a bulk deck."
+  },
+  "modes": {
+    "value": 0.15,
+    "why": "Of a modal choice, the modes the card lets you pick count whole; each other mode adds a little, for the flexibility."
+  },
+  "unread": {
+    "value": 0.8,
+    "why": "A sentence the labeller could not read usually does something; about an average effect's worth, so an unread card is not ranked as blank."
+  },
+  "landFace": {
+    "value": 1,
+    "why": "A spell whose back face is a land is never dead: it is a land when you need one."
+  },
+  "planeswalker": {
+    "value": 1,
+    "why": "A planeswalker draws attacks away from you, beyond what its loyalty abilities' labels give."
+  },
+  "spellCosts": {
+    "values": {
+      "sacrifice": -1.2,
+      "discard": -0.8,
+      "life": -0.3,
+      "exile": -0.2,
+      "other": -0.5,
+      "counters": -0.3,
+      "return": -0.8,
+      "tap-other": -0.4
+    },
+    "why": "A spell's additional cost to cast is paid every time: a sacrificed creature is most of a card (two when it says two), a discarded card about one, life and graveyard exiles little."
+  },
+  "triggers": [
+    {
+      "pattern": "^the beginning of",
+      "factor": 1.9,
+      "why": "Each upkeep, end step, or combat: it happens every turn the card stays."
+    },
+    {
+      "pattern": "\\blands? (you control )?enters?\\b",
+      "factor": 1.5,
+      "why": "Landfall: most turns early, fewer late."
+    },
+    {
+      "pattern": "\\btargets? ~|~ becomes the target",
+      "factor": 0.7,
+      "why": "Heroic and its kin need your own spells aimed at this creature, rarely more than once."
+    },
+    {
+      "pattern": "(becomes blocked|blocks\\b)",
+      "factor": 0.6,
+      "why": "Blocks: the opponent decides, and does not block when the trigger would hurt them."
+    },
+    {
+      "pattern": "(is dealt damage|becomes tapped|deals (combat )?damage)",
+      "factor": 1,
+      "why": "Damage dealt or taken: the opponent decides whether it happens, often by not blocking or by killing the creature."
+    },
+    {
+      "pattern": "\\battacks\\b|\\byou attack\\b",
+      "factor": 1.3,
+      "why": "Each attack: the creature must attack and live, so a few times a game."
+    },
+    {
+      "pattern": "\\byou cast\\b",
+      "factor": 1.4,
+      "why": "Your own spells of a kind: a few times a game, fewer when the kind is narrow."
+    },
+    {
+      "pattern": "(dies|is put into a graveyard|leaves? (the battlefield|your graveyard))",
+      "factor": 1.1,
+      "why": "Deaths and leaving: a few times in a game with trades."
+    },
+    {
+      "pattern": "(you gain life|you draw|you discard|you sacrifice|you cycle|counters? (is|are) put)",
+      "factor": 1.1,
+      "why": "An event a theme makes and an ordinary deck rarely does."
+    }
+  ]
+}

@@ -15,6 +15,8 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
 | Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
+| A change to the card score on the reading     | `npm run score:compare`                         | whether it ranks similar cards better           |
+| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana    | whether the rule reads labels                   |
 
 ## Principles
 
@@ -56,7 +58,7 @@ It reports recall, plan recall (the share of the deck's theme cards the build us
 
 **Train and test.** One deck in five is the test split (`splitOf` in `corpus.ts`). Tune on `--split train`; keep a change only if `--split test` is not worse, and record both per size in the commit body. Draft win correlations are under 0.07 either way, so they are tiebreakers, never reasons for a big change.
 
-**corpus:panel** (`--a <old.json> --b <new.json>`, then `--tally <dir>`) pairs builds of the same real decks from two results files for fresh agents. It shows each build's style label and its plan's real-deck profile and cites `eval/rubric.md`, so it is a secondary check, not the blind panel.
+No judge reads corpus builds. A pool that hides a real deck rewards recovering that deck, which the numbers above already measure; judges compare versions on plain bulk, the real task, in the blind panel below.
 
 **sources:fit** prints how far real multi-color decks fall short of each candidate `landRules.colors.sourceCover`, per size and split, and the strictest cover at which the median train deck is short in no color. `--dev` lists what the configured covers move on the development pools.
 
@@ -192,7 +194,7 @@ Both middle rungs keep the lands and the commander (`algos/ladder.ts`). The dilu
 
 The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
 
-The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder.
+The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72.
 
 ### Sampling a batch
 
@@ -340,6 +342,31 @@ The same method as `roles:compare`, for card needs on the labeller's reading (`c
 
 `roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
+## score:compare
+
+```sh
+npm run score:compare                 # eval/score-compare.md from the committed evidence
+npm run score:compare -- --design     # the design half only, on the console, with the pairs the new score gets wrong
+npm run score:compare -- --fit        # the fit on the design half, on the console
+npm run score:compare -- --winrates   # eval/score-winrates.json from the 17Lands game data (corpus:fetch -- --drafts <sets>)
+npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <batch>   # build the judged pairs (main, second, sanity)
+```
+
+Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design half.
+
+The evidence: `eval/score-pairs.json`, seeded pairs of commons and uncommons judged blind by fresh agents from the cards' text with names hidden and no score shown ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"), a fifth answered again by a second judge who sees each pair the other way round; and `eval/score-winrates.json`, each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half. The page shows agreement (pairs ordered as the evidence orders them) per group and mana value on both halves, the held-out head to head with a sign test, the sanity panel (new held-out pairs where the two scores disagree, judged blind after the score was frozen), the 40 largest rank changes within a group with each score's largest parts, and the held-out pairs a judge called clear that the new score gets wrong. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one number at a time by a few multiples, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value. Nothing here reaches the builder, so `npm run eval` shows no deltas.
+
+## lands:compare
+
+```sh
+npm run lands:compare -- --packets   # blind packets in data/review/lands/packets/, key beside them
+npm run lands:compare -- --collect   # the judges' answers into eval/lands-on-labels.json
+npm run lands:compare                # counts and verdicts into eval/lands-on-labels.md
+npm run lands:compare -- --packets --items utility --seed <new seed>   # judge a rule again on a fresh sample
+```
+
+The same method as `roles:compare`, for the land rules' label clauses (`landRules.labels`, or a `candidate` in the verdict file): the land count's mana sources over nonland cards, and the nonbasic land rules over nonbasic lands. The judge reads what the rule is for (`purpose` in `lands-compare.ts`) and answers whether the card fits it; the same two-to-one rule on both groups decides. The page also lists every land rule tag read that has no label to compare and why. Land choices are hard for a blind deck panel to judge, so a move is proved instead by `npm run eval` on the labelled and the unlabelled pack (the unlabelled pack must not move a deck) and by building held-out plain pools both ways, the land rules on tags (`landRules.labels` left out) and as configured: no deck may come out shorter of a color's sources than its spells want (`sourceCheck` in `review/check.ts`, the core's `colorWants`), printed as counts only.
+
 ## Card and deck diagnostics
 
 ```sh
@@ -378,6 +405,7 @@ data/review/keys/<batch>.json            answer keys, never read by a judge
 data/review/judgments/<batch>/<id>.json  one answer per packet
 data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
+data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity)
 ```
 
 Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`.

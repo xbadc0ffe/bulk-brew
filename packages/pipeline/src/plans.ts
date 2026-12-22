@@ -1,7 +1,7 @@
 // Deck plans for measuring the builder against real decks: which style a
 // reference deck runs, what real decks of a style look like (a plan
 // profile), and how far a build sits from that profile. Shared by
-// corpus-eval, corpus-panel, and learn-build.
+// corpus-eval and learn-build.
 
 import {
   colorClassOf,

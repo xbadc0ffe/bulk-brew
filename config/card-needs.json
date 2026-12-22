@@ -1,5 +1,5 @@
 {
-  "version": "11",
+  "version": "12",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2170,7 +2170,7 @@
         "resources": "^(?:cast:|graveyard:)?tribe:",
         "needs": "wants",
         "supply": "text",
-        "why": "Needs read wants: new right 19 to 9 on the old-only cards and 21 to 6 on the new-only ones (`needs-on-wants-1`). With a lord's own kind counted as others it wants, the new-only cards went 23 to 3 and 23 to 6 on two fresh seeds, but the old-only cards 14 to 13 and 12 to 10: the reading has no want for mana spent only on a creature type (Smokebraider), an Aura that enchants only one (Giant's Grasp), or flash for a type's spells (Quick Sliver). It stays on wants, where the text reader is wrong on far more cards, until the reading has those. Supply stays on text after three rounds (old-only 12 to 14 in round three): the labels carry no changeling on tokens and no \"every creature type\" grant."
+        "why": "Needs read wants: on a fresh sample (`needs-on-wants-7`) new right 18 to 8 on the old-only cards and 21 to 6 on the new-only ones, with a lord's own kind counted as others it wants and a kind the card keeps making itself (Pack Rat) as met. The reading has no want for mana spent only on a creature type (Smokebraider), an Aura that enchants only one (Giant's Grasp), or flash for a type's spells (Quick Sliver). Supply stays on text: old-only 11 to 14 (`needs-on-wants-7`), since the labels carry no changeling on tokens and no \"every creature type\" grant."
       },
       {
         "id": "graveyard",
@@ -2178,7 +2178,7 @@
         "resources": "^graveyard:",
         "needs": "text",
         "supply": "text",
-        "why": "Needs stay on text: on the old-only cards the old reading was right 18 to 7, mostly recursion (\"return up to two target creature cards from your graveyard\") that the wants rate a bonus. Supply stays on text after two rounds (old-only 12 to 10): the labels miss \"look at the top N, put the rest into your graveyard\" and self-targeted mill."
+        "why": "Needs stay on text: on a fresh sample (`needs-on-wants-7`) old-only 13 to 14, counts and returns of a kind of card the wants miss (Dragonfly Swarm, Crackling Drake), against new-only 19 to 9. Supply stays on text: old-only 11 to 18 (`needs-on-wants-7`): the labels miss self-targeted mill and sacrifice outlets that fill your graveyard."
       },
       {
         "id": "spells",
@@ -2193,16 +2193,16 @@
         "label": "gaining life",
         "resources": "^lifegain$",
         "needs": "text",
-        "supply": "text",
-        "why": "Needs stay on text: the new-only cards were right 2 to 5. Supply stays on text: on the old-only cards the old reading was right 29 to 0, since token labels carry no lifelink and lifelink counters and some life-gain sentences go unlabelled."
+        "supply": "labels",
+        "why": "Needs stay on text: on a fresh sample (`needs-on-wants-7`) the new-only cards were right 9 to 10, against cards whose own lifelink or life gain feeds the trigger. Supply reads labels: 23 to 1 on the new-only cards and 2 to 1 on the old-only ones (`needs-on-wants-7`; 7 arguable, mostly a lifelink counter among other choices)."
       },
       {
         "id": "tokens",
         "label": "tokens",
         "resources": "^tokens$",
         "needs": "text",
-        "supply": "text",
-        "why": "Needs stay on text: old-only 10 to 16 and new-only 13 to 12; the wants miss populate and token doublers. Supply stays on text: its one old-only card (Davros, Dalek Creator) has no token label, against 26 to 0 on the new-only ones."
+        "supply": "labels",
+        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-7`), most of the 14 against cards that make the tokens they reward. Supply reads labels: 24 to 1 on the new-only cards, none old-only (`needs-on-wants-7`)."
       },
       {
         "id": "death",
@@ -2210,15 +2210,15 @@
         "resources": "^(?:death|sacrifice)$",
         "needs": "wants",
         "supply": "labels",
-        "why": "Needs read wants, a creature dying being ordinary play, a sacrifice made on purpose: after three rounds, new right 27 to 2 on the old-only cards and 16 to 5 on the new-only ones (`needs-on-wants-6`). Round one failed 13 to 13 on the new-only cards (exploit's own sacrifice), round two 17 to 9 (sacrifice triggers on tokens the card makes itself). Supply reads labels: 27 to 3 and 20 to 5."
+        "why": "Needs read wants, a creature dying and a count of creatures that died this turn being ordinary play, a sacrifice made on purpose. On a fresh sample (`needs-on-wants-7`) the new-only cards failed 11 to 12: counts of deaths this turn on cards that work without more (a Zubera counts itself, a discount). With those counts ordinary, a second fresh sample (`needs-on-wants-8`) passed 29 to 1 on the old-only cards and 17 to 5 on the new-only ones; the five are Food that sacrifices itself, read as another object (Carrot Cake, Heaped Harvest), and cards that grant exploit or evoke. Supply reads labels: 27 to 3 and 20 to 5."
       },
       {
         "id": "counters",
         "label": "+1/+1 counters",
         "resources": "^counters:\\+1/\\+1$",
         "needs": "text",
-        "supply": "text",
-        "why": "Needs stay on text: new-only 5 to 15, many of them counters the card puts on itself. Supply stays on text after three rounds (old-only 8 to 7): megamorph and tribute put counters no label names."
+        "supply": "labels",
+        "why": "Needs stay on text: new-only 5 to 15, many of them counters the card puts on itself. Supply reads labels: 17 to 1 on the new-only cards and 4 to 0 on the old-only ones (`needs-on-wants-7`; 11 arguable, mostly amplify, which needs cards of a type in hand)."
       },
       {
         "id": "draw",
@@ -2234,7 +2234,7 @@
         "resources": "^(?:discard|keyword:cycling)$",
         "needs": "text",
         "supply": "text",
-        "why": "Needs stay on text after two rounds: new-only 9 to 7, cards that loot by themselves. Supply stays on text after three rounds (old-only 5 to 20): optional discards (\"you may discard a card. If you do\"), equip and other keyword costs paid by discarding, and \"discard any number\" go unlabelled."
+        "why": "Needs stay on text: new-only 4 to 17 on a fresh sample (`needs-on-wants-7`), cards that loot or discard by themselves. Supply stays on text: old-only 9 to 16 (`needs-on-wants-7`): optional discards, discard at random, and discarding as a cost go unlabelled."
       },
       {
         "id": "lands",
@@ -2242,7 +2242,7 @@
         "resources": "^(?:land:.*|type:land)$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: on the old-only cards the old reading was right 24 to 6; the wants miss \"Enchant Forest\" and sweep, and read \"unless you control\" lands as drawbacks. Supply reads labels: 8 to 0 on its new-only cards, none old-only."
+        "why": "Needs stay on text: on the old-only cards the old reading was right 24 to 6; the wants miss \"Enchant Forest\" and sweep, and read \"unless you control\" lands as drawbacks. Supply reads labels: 10 to 0 on its new-only cards, none old-only (`needs-on-wants-7`)."
       },
       {
         "id": "creatures",
@@ -2258,7 +2258,7 @@
         "resources": "^(?:type:.*|subtype:.*|mv:.*)$",
         "needs": "text",
         "supply": "text",
-        "why": "Needs stay on text after two rounds: old-only 15 to 14 (snow mana, \"spend this mana only on artifacts\", and Equipment you attach go unread). Supply stays on text after three rounds: old-only 5 to 13, since copy tokens carry no types and a Treasure read as a mana token carries none; the new-only 15 to 13 of round three came from a clause that read Eldrazi Spawn as artifacts, since removed."
+        "why": "Needs stay on text: old-only 10 to 15 on a fresh sample (`needs-on-wants-7`): snow mana, Aura discounts, an untapped artifact as a cost, and Equipment you attach go unread. Supply stays on text after three rounds: old-only 5 to 13, since copy tokens carry no types and a Treasure read as a mana token carries none; the new-only 15 to 13 of round three came from a clause that read Eldrazi Spawn as artifacts, since removed."
       },
       {
         "id": "other",
@@ -2457,6 +2457,11 @@
         "events": ["dies"],
         "from": ["trigger", "condition"],
         "maxThreshold": 1
+      },
+      {
+        "events": ["dies"],
+        "from": ["effect"],
+        "strengths": ["scales"]
       },
       {
         "events": ["draw"],

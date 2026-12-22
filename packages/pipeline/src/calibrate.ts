@@ -47,8 +47,8 @@ export function calibrationCases(
   source: Map<Rarity, CardRecord[]>,
   settings: Settings,
 ): CalibrationCase[] {
-  // Scores without weights: the weights are what this fits.
-  const block = config.learned!.plans.sizes[String(size) as '100'];
+  // Scores without weights: the weights are what this fits, on either reading of the roles.
+  const block = config.learned!.plans.sizes[String(size) as '100']!;
   const raw: BulkBrewConfig = {
     ...config,
     learned: {
@@ -57,7 +57,11 @@ export function calibrationCases(
         ...config.learned!.plans,
         sizes: {
           ...config.learned!.plans.sizes,
-          [String(size)]: { ...block!, bias: {} },
+          [String(size)]: {
+            ...block,
+            bias: {},
+            ...(block.labels ? { labels: { ...block.labels, bias: {} } } : {}),
+          },
         },
       },
     },

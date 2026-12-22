@@ -6,6 +6,7 @@ import { RARITIES, type CardType, type Color, type DeckSize, type Settings } fro
 import { checkCardNeeds, type CardNeedsConfig } from './card-needs.ts';
 import { checkWantsPairing } from './needs-wants.ts';
 import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
+import { checkCardScore, type CardScoreConfig } from './card-score.ts';
 import type { LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
 import type { WantFrom, WantStrength, WantWho } from './labeller/wants-grammar.ts';
 import {
@@ -125,6 +126,8 @@ export interface LabelClause extends Omit<
   notCost?: string[];
   /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
   durations?: string[];
+  /** Its stats match one of these regular expressions ("^[0-9X]+/[0-9X]+$": base power and toughness set, not changed); a label with no stats fails. */
+  stats?: string[];
   /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
   maxCostMana?: number;
   /** Its amount, where it is a number, is at least this ("1 damage" fails 2; X passes). */
@@ -445,6 +448,26 @@ export interface LandRulesConfig {
     /** Largest share of the land count that may enter tapped (fetch lands included), by number of deck colors. */
     tappedMaxShare: Record<string, number>;
   };
+  /**
+   * Land rules on the labeller's reading: clauses that stand in for a tag read
+   * on a pack with the reading, as roles' label clauses do (`cardMeets`); a card
+   * the labeller did not read whole keeps what its tags give. Each moved after
+   * a blind card-level check (`npm run lands:compare`).
+   */
+  labels?: {
+    /**
+     * Nonland mana sources for the land count's credits (`landFormula.credits`), in
+     * place of `manaSourceKind`'s tags: `land` credits as land ramp, `mana` as a
+     * dork on a creature and a rock otherwise.
+     */
+    manaSource?: { land: LabelClause[]; mana: LabelClause[] };
+    /** A multi-color deck's utility land (`nonbasic.utility`), in place of the `utility-land` tag. */
+    utility?: LabelClause[];
+    /** A one-color deck's land drawback (`mono.drawback`), in place of `mono.drawbackTags`. */
+    drawback?: LabelClause[];
+    /** By style id, in place of that style's `mono.planTags`. */
+    plan?: Record<string, LabelClause[]>;
+  };
 }
 
 export interface BuilderWeightsConfig {
@@ -708,11 +731,16 @@ export interface BulkBrewConfig {
   themeBulk?: ThemeBulkConfig;
   /** Plan profiles and tag data learned from real decks (config/learned/), when bundled. */
   learned?: LearnedConfig;
+  /**
+   * The card score on the reading (config/card-score.json, card-score.ts), when loaded. No
+   * builder reads it yet, so it is not part of the config version and the apps do not bundle it.
+   */
+  cardScore?: CardScoreConfig;
 }
 
 /** File name in config/ for each required bundle key. */
 export const CONFIG_FILES: Record<
-  Exclude<keyof BulkBrewConfig, 'learned' | 'themeBulk'>,
+  Exclude<keyof BulkBrewConfig, 'learned' | 'themeBulk' | 'cardScore'>,
   string
 > = {
   deckTemplates: 'deck-templates.json',
@@ -729,6 +757,9 @@ export const CONFIG_FILES: Record<
 
 /** The bulk baseline in config/, written by npm run theme:bulk; optional like the learned files. */
 export const THEME_BULK_FILE = 'theme-bulk.json';
+
+/** The card score's file in config/; optional, since no builder reads it yet. */
+export const CARD_SCORE_FILE = 'card-score.json';
 
 /** Files in config/learned/ for each part of the learned config. */
 export const LEARNED_FILES: Record<keyof LearnedConfig, string> = {
@@ -967,6 +998,7 @@ const LABEL_LIST_KEYS = [
   'notLimits',
   'notCost',
   'durations',
+  'stats',
   'notNeeds',
   'notKeywords',
 ] as const;
@@ -1002,7 +1034,7 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   ] as const)
     for (const x of c[k] ?? [])
       if (!allowed.has(x)) problems.push(`${w}.${k}: unknown value "${x}"`);
-  for (const k of ['limits', 'notLimits'] as const)
+  for (const k of ['limits', 'notLimits', 'stats'] as const)
     for (const re of c[k] ?? []) {
       try {
         new RegExp(re);
@@ -1108,6 +1140,19 @@ function checkSupplyLabels(where: string, m: unknown, problems: string[]): void 
       if (l && typeof l === 'object' && l.anyLabels === undefined && l.want === undefined)
         problems.push(`${where}[${i}]: a supply clause needs "anyLabels" or "want"`);
     });
+}
+
+/** The land rules' label clause lists, each with where it sits. */
+export function landLabelClauses(lr: LandRulesConfig): [string, LabelClause[]][] {
+  const l = lr.labels;
+  const out: [string, LabelClause[]][] = [];
+  if (l?.manaSource?.land) out.push(['landRules.labels.manaSource.land', l.manaSource.land]);
+  if (l?.manaSource?.mana) out.push(['landRules.labels.manaSource.mana', l.manaSource.mana]);
+  if (l?.utility) out.push(['landRules.labels.utility', l.utility]);
+  if (l?.drawback) out.push(['landRules.labels.drawback', l.drawback]);
+  for (const [style, m] of Object.entries(l?.plan ?? {}))
+    out.push([`landRules.labels.plan.${style}`, m]);
+  return out;
 }
 
 /**
@@ -1502,6 +1547,13 @@ export function validateConfig(c: BulkBrewConfig): string[] {
   }
   if (typeof lr.mdfc?.landFaceCountsAsLand !== 'boolean')
     problems.push('landRules.mdfc.landFaceCountsAsLand: must be true or false');
+  for (const [where, m] of landLabelClauses(lr)) checkLabelMatcher(where, m, problems);
+  for (const style of Object.keys(lr.labels?.plan ?? {}))
+    if (!Object.hasOwn(lr.mono?.planTags ?? {}, style))
+      problems.push(`landRules.labels.plan.${style}: no such style in mono.planTags`);
+  const ms = lr.labels?.manaSource;
+  if (ms !== undefined && (!ms || typeof ms !== 'object' || !ms.land || !ms.mana))
+    problems.push('landRules.labels.manaSource: needs "land" and "mana" clause lists');
 
   const bw = c.builderWeights;
   for (const k of [
@@ -1831,6 +1883,7 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     );
 
   if (c.learned) problems.push(...validateLearnedConfig(c.learned, archetypeIds));
+  if (c.cardScore) problems.push(...checkCardScore(c.cardScore).map((p) => `cardScore: ${p}`));
 
   return problems;
 }

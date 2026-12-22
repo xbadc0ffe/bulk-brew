@@ -1,6 +1,6 @@
 {
   "name": "@bulk-brew/web",
-  "version": "26.0.95",
+  "version": "26.0.98",
   "private": true,
   "description": "Bulk Brew for desktop and phone: fully static, runs entirely on the device, and wrapped by Capacitor for iOS.",
   "license": "MIT",
