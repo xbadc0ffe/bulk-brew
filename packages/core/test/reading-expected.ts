@@ -29,6 +29,8 @@ export function expectedLabel(l: CardLabel): ReadLabel {
     };
   if (l.cost?.parts.length) out.cost = l.cost.parts;
   if (l.cost?.mana) out.costMana = l.cost.mana;
+  if (l.cost?.life !== undefined) out.costLife = l.cost.life;
+  if (l.unless) out.unless = l.unless.mana !== undefined ? { mana: l.unless.mana } : {};
   if (l.needs?.length) out.needs = l.needs;
   if (l.keywords?.length) out.keywords = l.keywords;
   if (l.face) out.face = l.face;

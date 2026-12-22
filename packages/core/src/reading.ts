@@ -44,6 +44,7 @@ export const READING_FORM = 1;
 /** One letter per cost part (COST_PARTS in labeller/labels.ts). */
 export const COST_CODES: Readonly<Record<string, string>> = {
   mana: 'm',
+  colorless: 'C',
   tap: 't',
   untap: 'u',
   energy: 'e',
@@ -80,6 +81,8 @@ export const LABEL_FLAGS = {
   partial: 'p',
   /** The caster's choice of an optional cost ("if it was kicked"); never also `condition`. */
   choice: 'k',
+  /** A way out another player may take ("unless its controller pays {3}"): `CardLabel.unless`. */
+  unless: 'w',
 } as const;
 
 /** The letters of `PackWant.f`, written in this order. A letter left out means the default. */
@@ -140,6 +143,8 @@ export interface ReadLabel {
   cost?: string[];
   /** The mana in that cost; absent for none. */
   costMana?: number;
+  /** The life that cost pays ("Pay 50 life"); absent for none or a life total in words. */
+  costLife?: number | 'X';
   /** What it needs of your own to work ("combat", "creature-you-control"). */
   needs?: string[];
   /** The keywords it grants ("trample", "flying"). */
@@ -148,6 +153,11 @@ export interface ReadLabel {
   face?: number;
   /** The ability or the record has a condition. */
   condition: boolean;
+  /**
+   * A way out another player may take ("unless its controller pays {3}"), with the generic mana
+   * it asks where a plain payment is all it asks (`CardLabel.unless`).
+   */
+  unless?: { mana?: number | 'X' };
   /** The same ability holds a sentence the labeller could not read. */
   partial: boolean;
   /** It works only if the caster pays an optional cost: kicker, bargain, a gift (`CardLabel.choice`). */
@@ -264,6 +274,7 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (l.condition) f += F.condition;
   if (l.partial) f += F.partial;
   if (l.choice) f += F.choice;
+  if (l.unless) f += F.unless;
   const out: PackLabel = { l: l.label };
   if (l.kind) out.k = l.kind;
   if (l.object?.length) out.o = [...l.object];
@@ -272,6 +283,8 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (l.limits.length) out.m = [...l.limits];
   if (l.cost?.parts.length) out.p = l.cost.parts.map(costCode).join('');
   if (l.cost?.mana) out.c = l.cost.mana;
+  if (l.cost?.life !== undefined) out.i = l.cost.life;
+  if (l.unless?.mana !== undefined) out.y = l.unless.mana;
   if (l.needs?.length) out.d = [...l.needs];
   if (l.keywords?.length) out.w = [...l.keywords];
   if (l.face) out.e = l.face;
@@ -507,6 +520,8 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
   }
   if (p.p) out.cost = costParts(p.p);
   if (p.c) out.costMana = p.c;
+  if (p.i !== undefined) out.costLife = p.i;
+  if (f.includes(F.unless)) out.unless = p.y !== undefined ? { mana: p.y } : {};
   if (p.d) out.needs = [...p.d];
   if (p.w) out.keywords = [...p.w];
   if (p.e) out.face = p.e;

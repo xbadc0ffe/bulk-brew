@@ -145,6 +145,110 @@ describe('labels config', () => {
   });
 });
 
+describe('gates a label carries', () => {
+  const one = (name: string, label: string, ability?: number): CardLabel => {
+    const l = labelsOf(name).find(
+      (x) => x.label === label && (ability === undefined || x.ability === ability),
+    );
+    if (!l) throw new Error(`${name}: no ${label} label`);
+    return l;
+  };
+
+  it('a quoted ability or keyword given under a condition keeps that condition', () => {
+    // "As long as you control your commander, this creature gets +2/+2 and has 'Whenever this
+    // creature deals combat damage to a player, that player sacrifices a creature'".
+    expectLabel('Demon of Wailing Agonies', {
+      label: 'edict',
+      granted: true,
+      condition: /you control your commander/,
+    });
+    expectLabel("Tyrant's Familiar", {
+      label: 'removal',
+      kind: 'burn',
+      amount: 7,
+      condition: /you control your commander/,
+    });
+    // "As long as you've surveilled this turn, this creature has deathtouch and 'Whenever this
+    // creature deals combat damage to a player, you draw a card.'"
+    expectLabel('Darkblade Agent', { label: 'card-advantage', condition: /surveilled/ });
+    // "As long as this artifact has eight or more +1/+1 counters on it, ... it has annihilator 2".
+    expectLabel('Idol of False Gods', { label: 'edict', ability: 2, condition: /eight or more/ });
+  });
+
+  it('"until this leaves the battlefield" is how long an exile lasts, not a condition', () => {
+    const l = one('Banishing Light', 'removal');
+    expect(l.kind).toBe('exile');
+    expect(l.duration).toBe('while');
+    expect(l.condition).toBeUndefined();
+  });
+
+  it('the controller of a source a replacement watches for may be any player', () => {
+    // "If a source would deal damage to this creature, prevent that damage. The source's
+    // controller draws cards equal to the damage prevented this way."
+    expectLabel('Swans of Bryn Argoll', {
+      label: 'card-advantage',
+      side: 'both',
+      condition: /would deal damage/,
+    });
+  });
+
+  it('reads colorless mana and a life payment in a cost', () => {
+    // "{1}{C}, {T}: Create a 0/1 colorless Eldrazi Spawn creature token ..."
+    const spawn = one('Idol of False Gods', 'token-maker', 0);
+    expect(spawn.cost?.parts).toEqual(['mana', 'colorless', 'tap']);
+    expect(spawn.cost?.mana).toBe(2);
+    // "Pay 50 life: This artifact deals 50 damage to any target."
+    const burn = one('Aetherflux Reservoir', 'removal');
+    expect(burn.cost?.parts).toEqual(['life']);
+    expect(burn.cost?.life).toBe(50);
+  });
+
+  it('a die row costs what the ability that rolls the die costs', () => {
+    // "Search the Room — {5}{U}: Roll a d20. 1—9 | Draw a card."
+    const draw = one('Arcane Investigator', 'card-advantage', 1);
+    expect(draw.cost?.mana).toBe(6);
+    expect(draw.speed).toBe('instant');
+  });
+
+  it("a Class level's ability is the caster's choice to pay for, not a condition", () => {
+    // "{3}{B}: Level 3 / At the beginning of your draw step, draw an additional card ..."
+    const draw = one("Bandit's Talent", 'card-advantage');
+    expect(draw.choice).toMatch(/level 3/i);
+    expect(draw.condition).toBeUndefined();
+    // Level 2's "if that player has one or fewer cards in hand" stays a condition.
+    const loss = one("Bandit's Talent", 'player-damage');
+    expect(loss.choice).toMatch(/level 2/i);
+    expect(loss.condition).toMatch(/one or fewer/);
+    expect(one("Bandit's Talent", 'discard').choice).toBeUndefined();
+  });
+
+  it("a counterspell's terms are its own: a soft counter's price, and what it can counter", () => {
+    // "Counter target spell unless its controller pays {3}."
+    const leak = one('Mana Leak', 'counterspell');
+    expect(leak.condition).toBeUndefined();
+    expect(leak.unless).toEqual({ text: 'unless its controller pays {3}', mana: 3 });
+    expect(one('Mystic Confluence', 'counterspell', 1).unless?.mana).toBe(3);
+    // "Counter target spell if it's red": only red spells.
+    const blast = one('Hydroblast', 'counterspell', 1);
+    expect(blast.limits).toContain('color:R');
+    expect(blast.condition).toBeUndefined();
+    // "Counter target spell if it was kicked", on a card without kicker: only kicked spells.
+    const trickery = one("Ertai's Trickery", 'counterspell');
+    expect(trickery.limits).toContain('kicked');
+    expect(trickery.condition).toBeUndefined();
+    expect(trickery.choice).toBeUndefined();
+    expect(one('Counterspell', 'counterspell').unless).toBeUndefined();
+  });
+
+  it("other labels keep an opponent's way out as a condition and say what it costs", () => {
+    // "When this creature enters, each opponent sacrifices a permanent of their choice unless
+    // they pay {1}."
+    const edict = one('Rishadan Cutpurse', 'edict');
+    expect(edict.condition).toMatch(/unless they pay/);
+    expect(edict.unless?.mana).toBe(1);
+  });
+});
+
 describe('removal', () => {
   it('destroy, exile, burn, and shrink aimed at an opposing permanent', () => {
     expectLabel('Murder', {
@@ -191,7 +295,8 @@ describe('removal', () => {
   it('keeps a limit or a condition rather than judging it', () => {
     expectLabel('Doom Blade', { label: 'removal', limits: ['not-color:B'] });
     expectLabel('Red Elemental Blast', { label: 'removal', ability: 2, limits: ['color:U'] });
-    expectLabel('Hydroblast', { label: 'removal', ability: 2, condition: /red/ });
+    // "Destroy target permanent if it's red": the condition is the limit.
+    expectLabel('Hydroblast', { label: 'removal', ability: 2, limits: ['color:R'] });
   });
 
   it('is repeatable on a permanent with a tap cost', () => {
@@ -423,7 +528,9 @@ describe('mana', () => {
 describe('the stack, hands, and libraries', () => {
   it('counterspells', () => {
     expectLabel('Counterspell', { label: 'counterspell', speed: 'instant', object: ['spell'] });
-    expectLabel('Mystic Confluence', { label: 'counterspell', ability: 1, condition: /unless/ });
+    expect(
+      labelsOf('Mystic Confluence').find((l) => l.label === 'counterspell')!.unless?.text,
+    ).toBe('unless its controller pays {3}');
     expectLabel('Red Elemental Blast', { label: 'counterspell', ability: 1, limits: ['color:U'] });
   });
 
@@ -941,8 +1048,10 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Topple the Statue', {
       label: 'removal',
       object: ['artifact'],
-      condition: /artifact/,
     });
+    expect(
+      labelsOf('Topple the Statue').find((l) => l.label === 'removal')!.condition,
+    ).toBeUndefined();
     expectLabel('Topple the Statue', { label: 'tempo', kind: 'tap', object: ['permanent'] });
     expectNo('Topple the Statue', 'land-destruction');
   });
@@ -1131,10 +1240,11 @@ describe('rules from the second role check', () => {
     expect(l.choice).toBe('if it was kicked');
   });
 
-  it('reads "if it was kicked" on a card without kicker as a condition on the target', () => {
+  it('reads "if it was kicked" on a card without kicker as a limit on the target', () => {
     // "Counter target spell if it was kicked."
     const l = labelsOf("Ertai's Trickery").find((x) => x.label === 'counterspell')!;
-    expect(l.condition).toBe('if it was kicked');
+    expect(l.limits).toContain('kicked');
+    expect(l.condition).toBeUndefined();
     expect(l.choice).toBeUndefined();
   });
 
@@ -2003,7 +2113,9 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     expectLabel('Diplomatic Escort', { label: 'counterspell', repeatable: true });
     expectLabel('Not of This World', { label: 'counterspell', limits: ['targets-yours'] });
     // Channel: "Counter target spell or ability unless its controller pays {3}."
-    expectLabel('Mirrorshell Crab', { label: 'counterspell', condition: /pays \{3\}/ });
+    expect(labelsOf('Mirrorshell Crab').find((l) => l.label === 'counterspell')!.unless?.mana).toBe(
+      3,
+    );
     // "For each spell and ability your opponents control, counter it unless its controller pays {4}."
     expectLabel('Whirlwind Denial', { label: 'counterspell', side: 'opponents' });
     // "Exile all other spells and counter all abilities."

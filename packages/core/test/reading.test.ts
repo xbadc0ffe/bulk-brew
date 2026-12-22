@@ -215,12 +215,13 @@ describe('the table form', () => {
       records: [[0, 0]],
       repeatable: true,
       speed: 'sorcery',
-      cost: { text: '', parts: [...COST_PARTS], mana: 4 },
+      cost: { text: '', parts: [...COST_PARTS], mana: 4, life: 50 },
       scope: 'several',
       side: 'both',
       object: ['creature', 'planeswalker'],
       limits: ['color:R', 'attacking|blocking'],
       condition: 'if you control a Wizard',
+      unless: { text: 'unless its controller pays {3}', mana: 3 },
       amount: { value: 'X', text: 'its power' },
       kind: 'burn',
       needs: ['combat'],
@@ -246,11 +247,15 @@ describe('the table form', () => {
       speed: 'instant',
       scope: 'all',
       side: 'opponents',
+      unless: { text: 'unless they sacrifice a land' },
       token: { count: {}, types: [], subtypes: ['Treasure'] },
     };
-    expect(encodeLabel(label).f).toBe('rSmbvcp');
+    expect(encodeLabel(label).f).toBe('rSmbvcpw');
+    expect(encodeLabel(all)).not.toHaveProperty('y');
     expect(encodeLabel(label)).toMatchObject({
       c: 4,
+      i: 50,
+      y: 3,
       d: ['combat'],
       w: ['trample', 'flying'],
       e: 1,

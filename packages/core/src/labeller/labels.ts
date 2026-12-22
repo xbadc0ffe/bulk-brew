@@ -30,6 +30,7 @@ import {
   keywordAbilitiesOf,
   keywordLineTexts,
   keywordOf,
+  levelOf,
   hasRider,
   isOptional,
   isPlayerObject,
@@ -190,6 +191,13 @@ export interface LabelDefinition {
   /** A reader in this file that weighs several records or the cost together (READERS). */
   reader?: string;
   tags?: TagMapping;
+  /**
+   * A way out the label's target may take ("unless its controller pays {3}") and a condition
+   * the layer reads as a limit of the object ("if it's red", "if it was kicked") are the label's
+   * own terms, carried in `unless` and `limits`, not as a condition: a soft counter is still a
+   * counter.
+   */
+  ownTerms?: boolean;
   note?: string;
 }
 
@@ -230,6 +238,8 @@ export interface LabelCost {
   parts: string[];
   /** The mana in it, counted as mana value counts it ({X} is 0); absent for none. */
   mana?: number;
+  /** The life it pays ("Pay 50 life"), a number or X; absent for none or a life total it names in words. */
+  life?: number | 'X';
 }
 
 /** A token a label's ability makes, as the record reads it. */
@@ -279,6 +289,12 @@ export interface CardLabel {
   /** Card advantage and card flow: cards into your hand and out of it. */
   cards?: { gained: number; spent: number };
   optional?: true;
+  /**
+   * A way out the player it acts against may take, a payment or an act of theirs ("unless its
+   * controller pays {3}"), as printed, with the generic mana it asks where that is all it asks.
+   * On a label whose definition has `ownTerms` it is no condition; on any other it is one too.
+   */
+  unless?: { text: string; mana?: number | 'X' };
   /** It comes from an ability the card grants in quotes. */
   granted?: true;
   /**
@@ -299,6 +315,7 @@ export type LabelCard = Pick<CardRecord, 'name' | 'typeLine' | 'keywords' | 'lay
 /** Cost parts, the closed list. */
 export const COST_PARTS = [
   'mana',
+  'colorless',
   'tap',
   'untap',
   'energy',
@@ -475,6 +492,8 @@ export function checkLabels(data: unknown, labeller?: { verbs: Record<string, st
     if (!l.rules && !l.reader) problems.push(`${at}: needs "rules" or a "reader"`);
     if (l.reader !== undefined && !(l.reader in READERS))
       problems.push(`${at}: unknown reader "${String(l.reader)}"`);
+    if (l.ownTerms !== undefined && typeof l.ownTerms !== 'boolean')
+      problems.push(`${at}: "ownTerms" must be true or false`);
     if (l.rules !== undefined && !Array.isArray(l.rules))
       problems.push(`${at}: "rules" must be a list`);
     for (const [j, r] of (Array.isArray(l.rules) ? l.rules : []).entries())
@@ -673,6 +692,7 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
   const parts: string[] = [];
   const sacrifices: string[] = [];
   let discards = 0;
+  let life: number | 'X' | undefined;
   const add = (x: string) => {
     if (!parts.includes(x)) parts.push(x);
   };
@@ -691,6 +711,8 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
       for (const s of t.match(/\{[^}]+\}/g) ?? []) {
         const b = s.slice(1, -1).toUpperCase();
         add(b === 'T' ? 'tap' : b === 'Q' ? 'untap' : b === 'E' ? 'energy' : 'mana');
+        // {C} is paid only with colorless mana, which basic lands do not make.
+        if (b === 'C') add('colorless');
       }
     } else if (/^[+−-]?\s?(?:\d+|x)$/i.test(t)) add('loyalty');
     else if (/^sacrifice /i.test(t)) {
@@ -708,8 +730,18 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
         const n = /^(\w+)/.exec(what)?.[1] ?? '';
         discards += COUNT_WORDS[n] ?? (/^\d+$/.test(n) ? Number(n) : VARIABLE_DISCARD);
       }
-    } else if (/^pay .*\blife\b/i.test(t)) add('life');
-    else if (/^pay \{/i.test(t)) add('mana');
+    } else if (/^pay .*\blife\b/i.test(t)) {
+      add('life');
+      // "Pay 50 life", "Pay X life"; "half your life" names no number.
+      const n = /^pay (\w+) life$/i.exec(t)?.[1]?.toLowerCase();
+      const v =
+        n === 'x'
+          ? 'X'
+          : n
+            ? (COUNT_WORDS[n] ?? (/^\d+$/.test(n) ? Number(n) : undefined))
+            : undefined;
+      if (v !== undefined) life = typeof life === 'number' && typeof v === 'number' ? life + v : v;
+    } else if (/^pay \{/i.test(t)) add('mana');
     else if (/^exile /i.test(t))
       add(SELF_WORDS.test(lower.slice('exile '.length)) ? 'exile-self' : 'exile');
     else if (/^(?:remove|put) .*counters?\b/i.test(t)) add('counters');
@@ -722,7 +754,16 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
     else add('other');
   }
   const mana = manaSymbols(p.text).reduce((a, b) => a + b, 0);
-  return { cost: { text: p.text, parts, ...(mana ? { mana } : {}) }, sacrifices, discards };
+  return {
+    cost: {
+      text: p.text,
+      parts,
+      ...(mana ? { mana } : {}),
+      ...(life !== undefined ? { life } : {}),
+    },
+    sacrifices,
+    discards,
+  };
 }
 
 /** "Discard your hand" and the like: a count the cost leaves open. */
@@ -891,6 +932,8 @@ interface Ctx {
   cost?: CostRead;
   trigger?: PartText;
   condition?: string;
+  /** A cost of the card's own the caster pays for the ability to work at all ("at level 3"). */
+  choice?: string;
   repeatable: boolean;
   speed?: LabelSpeed;
   partial: boolean;
@@ -954,6 +997,8 @@ interface Info {
   mutual?: boolean;
   /** A harm on what the same ability just helped (Shallow Grave's exile): a drawback on your own. */
   undone?: boolean;
+  /** Conditions read into the object's types or limits ("if it's red"): the limit says them. */
+  asLimits?: string[];
 }
 
 function faceTypeLine(card: LabelCard, face: number): string {
@@ -1114,6 +1159,12 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     const inGraveyard =
       IN_GRAVEYARD.test(condition?.text ?? '') ||
       sentencesOf(head).some((s) => ONLY_IN_GRAVEYARD.test(sentenceText(s)));
+    // A Class starts at level 1 and a leveler at 0: a higher level's ability works only once the
+    // caster has paid to reach it.
+    const level = levelOf(a) ?? (p ? levelOf(p) : undefined);
+    const gated =
+      level !== undefined &&
+      ((card.layout === 'class' && level > 1) || (card.layout === 'leveler' && level > 0));
     return {
       ability: i,
       face: faceOf(a),
@@ -1123,6 +1174,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(cost ? { cost } : {}),
       ...(trigger ? { trigger } : {}),
       ...(condition ? { condition: `if ${condition.text}` } : {}),
+      ...(gated ? { choice: `at level ${level}` } : {}),
       repeatable: repeatableHere(),
       ...(speed ? { speed } : {}),
       partial: sentencesOf(a).some(isUnread),
@@ -1162,13 +1214,17 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     if (whole && pile.every((r) => !r.amount && objectOf(r)!.count))
       c.pile = pile.reduce((n, r) => n + objectCount(objectOf(r)!), 0);
   });
-  // A die result row works as often as the ability that rolls the die, and from where it does.
+  // A die result row works as often as the ability that rolls the die, from where it does, and
+  // for what it costs.
   out.forEach((c, i) => {
     if (!dieRow(sentencesOf(abs[i]!))) return;
     for (let j = i - 1; j >= 0; j--)
       if (!dieRow(sentencesOf(abs[j]!))) {
-        c.repeatable = out[j]!.repeatable;
-        if (out[j]!.inGraveyard) c.inGraveyard = true;
+        const roll = out[j]!;
+        c.repeatable = roll.repeatable;
+        if (roll.inGraveyard) c.inGraveyard = true;
+        if (!c.cost && roll.cost) c.cost = roll.cost;
+        if (!c.speed && roll.speed) c.speed = roll.speed;
         break;
       }
   });
@@ -1238,6 +1294,8 @@ interface GrantedFrom {
   /** The giving record's duration and verb. */
   duration?: string;
   verb: string;
+  /** The giving record's conditions, as a label carries them: the grant holds only while they do. */
+  conditions?: string[];
 }
 
 function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
@@ -1249,9 +1307,11 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   const notes = sentencesOf(g).flatMap(noteKinds);
   const speed: LabelSpeed | undefined =
     shape === 'activated' ? (notes.includes('sorcery-speed') ? 'sorcery' : 'instant') : undefined;
-  const conditions = [outer.condition, cond ? `if ${cond.text}` : undefined].filter(
-    (x): x is string => !!x,
-  );
+  const conditions = [
+    outer.condition,
+    ...(from.conditions ?? []),
+    cond ? `if ${cond.text}` : undefined,
+  ].filter((x): x is string => !!x);
   // "Create a Spawn token. It has 'Sacrifice this token: Add {C}.'": given to a token the same
   // ability made, as if the token were made with it.
   const made =
@@ -1276,6 +1336,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     ...(cost ? { cost } : {}),
     ...(trigger ? { trigger } : {}),
     ...(conditions.length ? { condition: conditions.join('; ') } : {}),
+    ...(outer.choice ? { choice: outer.choice } : {}),
     repeatable: grantedRepeatable(),
     ...(speed ? { speed } : {}),
     partial: outer.partial,
@@ -1421,6 +1482,7 @@ function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
     once: onceRecords(sentencesOf(k), ''),
     landSource: outer.landSource,
     keyword: keywordOf(k),
+    ...(outer.choice ? { choice: outer.choice } : {}),
   };
 }
 
@@ -1676,14 +1738,17 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         .map((c) =>
           /^if it's an? (artifact|creature|enchantment|land|planeswalker|battle)$/i.exec(c),
         )
-        .find(Boolean)?.[1];
-      if (narrow && o && info.object && objectSelect(o) === 'referenced')
-        info.object = withView(info.object, { types: [narrow.toLowerCase()] });
+        .find(Boolean);
+      if (narrow && o && info.object && objectSelect(o) === 'referenced') {
+        info.object = withView(info.object, { types: [narrow[1]!.toLowerCase()] });
+        info.asLimits = [...(info.asLimits ?? []), narrow[0]];
+      }
       // "Destroy target permanent if it's red", "If that creature is black or red, destroy it":
       // only an object of those colors.
-      const colors = conditionTexts(rec)
+      const colorText = conditionTexts(rec)
         .map((c) => COLOR_CONDITION.exec(c))
-        .find(Boolean)
+        .find(Boolean);
+      const colors = colorText
         ?.slice(1)
         .filter((c): c is string => !!c)
         .map((c) => COLOR_LETTER[c.toLowerCase()]!);
@@ -1693,8 +1758,10 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         info.object &&
         rules?.harmVerbs.has(verbOf(rec)) &&
         ['referenced', 'target'].includes(objectSelect(o))
-      )
+      ) {
         info.object = withView(info.object, { limits: [`color:${colors.join('|')}`] });
+        info.asLimits = [...(info.asLimits ?? []), colorText![0]];
+      }
       // "Counter target ability from an artifact or enchantment source. If a permanent's ability
       // is countered this way, destroy that permanent": the permanent is that source, not the
       // ability.
@@ -1745,6 +1812,16 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       // card": the card's foe in combat is an opponent's (Nessian Boar).
       else if (owner && objectRef(owner)?.rule === 'trigger' && COMBAT_FOE.test(trigger))
         info.owner = { ...owner, whose: 'opponent' };
+      // "If a source would deal damage to this creature, prevent that damage. The source's
+      // controller draws cards": a source the replacement watches for may be anyone's.
+      else if (
+        owner &&
+        objectRef(owner)?.rule === 'condition' &&
+        objectWhose(owner) === 'any' &&
+        !isPlayerObject(owner) &&
+        conditionEvents(rec).length
+      )
+        info.side = 'both';
       // "When enchanted creature blocks, destroy it", "Whenever a creature attacks, ~ deals 1
       // damage to it": the harm finds only a creature in that combat role.
       const role = combatRole(trigger);
@@ -2601,8 +2678,9 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    */
   onField: (i, ctx) =>
     !ON_THE_WAY_OUT.test(ctx.trigger?.normalized ?? '') &&
+    // "If this card is in your graveyard", not "if there are seven or more cards in your graveyard".
     ![ctx.condition ?? '', ...conditionTexts(i.rec)].some((t) =>
-      /\bin (?:your|a) graveyard\b/.test(t),
+      /\b(?:~|this \w+|it) is in (?:your|a) graveyard\b/.test(t),
     ),
   /** Not "can't attack you": your own creature never would. */
   notAgainstYou: (i) => !/\battack(?: or block)? you\b/i.test(recordText(i.rec)),
@@ -2727,6 +2805,7 @@ interface Draft {
   conditions: string[];
   /** Conditions that ask only whether the caster paid an optional cost (casterChoice). */
   choices?: string[];
+  unless?: CardLabel['unless'];
   kind?: string;
   needs?: string[];
   amount?: Amount;
@@ -2741,12 +2820,62 @@ interface Draft {
   noGain?: boolean;
 }
 
-/** "As long as this creature remains on the battlefield", "as long as you control Dragonlord Silumgar". */
+/**
+ * "As long as this creature remains on the battlefield", "as long as you control Dragonlord
+ * Silumgar", "until this enchantment leaves the battlefield".
+ */
 function selfPresence(t: string, names: string[]): boolean {
-  const m = /^as long as (?:(.+) remains on the battlefield|you control (.+))$/.exec(t);
-  const who = m?.[1] ?? m?.[2];
+  const m =
+    /^(?:as long as (?:(.+) remains on the battlefield|you control (.+))|until (.+) leaves the battlefield)$/.exec(
+      t,
+    );
+  const who = m?.[1] ?? m?.[2] ?? m?.[3];
   return who !== undefined && (/^(?:~|this \w+)$/.test(who) || names.includes(who));
 }
+
+/**
+ * A record's conditions as its labels carry them. How long a lasting effect lasts is its
+ * duration, what the same ability does to a creature that would die is its own, and a condition
+ * read into the object's limits is said by the limit.
+ */
+function labelConditions(i: Info, ctx: Pick<Ctx, 'names'>): string[] {
+  return conditionTexts(i.rec).filter(
+    (t) =>
+      (durationOf(i.rec) !== 'while' || !selfPresence(t, ctx.names)) &&
+      !(i.killsInstead && /\bwould die\b/.test(t)) &&
+      !i.asLimits?.includes(t),
+  );
+}
+
+/** "Its controller pays {1} for each ...", "they sacrifice a creature or discard a card": another player's act. */
+const OTHERS_ACT =
+  /^(?:(?:its|their|that (?:spell|creature|permanent|card|ability)'s|enchanted \w+'s) controller|that player|they|any player|an opponent|defending player|target (?:player|opponent)) (?:pays?|sacrifices?|discards?|exiles?|returns?|reveals?|puts?|has .+ deals?|taps?|removes?|gives?|draws?|loses?|mills?)\b/i;
+
+/**
+ * The way out another player may take ("unless its controller pays {3}"), with the generic mana
+ * it asks where a plain payment of generic mana is all it asks.
+ */
+function wayOut(infos: Info[]): CardLabel['unless'] {
+  const outs = infos.flatMap((i) =>
+    (i.rec.conditions ?? []).filter(
+      (c) => c.kind === 'unless' && (c.action ? c.action.who !== 'you' : OTHERS_ACT.test(c.text)),
+    ),
+  );
+  if (!outs.length) return undefined;
+  const texts = [...new Set(outs.map((c) => `unless ${c.text}`))];
+  const one = outs.length === 1 ? outs[0]! : undefined;
+  const generic =
+    one?.action?.verb === 'pay' && one.action.mana
+      ? /^\{(\d+|X)\}$/.exec(one.action.mana.text)?.[1]
+      : undefined;
+  return {
+    text: texts.join('; '),
+    ...(generic ? { mana: generic === 'X' ? 'X' : Number(generic) } : {}),
+  };
+}
+
+/** "If it was kicked" said of the spell the label acts on, on a card without kicker of its own. */
+const TARGET_KICKED = /^if (?:it|that spell) was kicked$/;
 
 function draftOf(
   def: CompiledLabel,
@@ -2764,18 +2893,25 @@ function draftOf(
   if (!o && main && whoOf(main.rec) === 'target-player') limits.push('target-player');
   for (const i of infos)
     for (const t of riderTexts(i.rec, 'spend-only')) limits.push(`spend-only: ${t}`);
-  const all = [
+  const unless = wayOut(infos);
+  let all = [
     ...(ctx.condition ?? '').split('; '),
-    // "For as long as this creature remains on the battlefield" is how long it lasts, not a condition.
-    ...infos.flatMap((i) =>
-      conditionTexts(i.rec).filter(
-        (t) =>
-          (durationOf(i.rec) !== 'while' || !selfPresence(t, ctx.names)) &&
-          // "If that creature would die this turn": what the same ability does to it.
-          !(i.killsInstead && /\bwould die\b/.test(t)),
-      ),
-    ),
+    ...infos.flatMap((i) => labelConditions(i, ctx)),
   ].filter((x): x is string => !!x);
+  // "Counter target spell if it was kicked": only a kicked spell, a limit of what it counters.
+  if (
+    o &&
+    objectTypes(o).includes('spell') &&
+    all.some((t) => TARGET_KICKED.test(t) && !casterChoice(t, ctx))
+  ) {
+    limits.push('kicked');
+    all = all.filter((t) => !TARGET_KICKED.test(t) || casterChoice(t, ctx));
+  }
+  // A soft counter is a counter with a price: the price is the label's own term.
+  if (def.ownTerms && unless) {
+    const outs = new Set(unless.text.split('; '));
+    all = all.filter((t) => !outs.has(t));
+  }
   const conditions = all.filter((t) => !casterChoice(t, ctx));
   const choices = all.filter((t) => casterChoice(t, ctx));
   const amount = main ? amountOf(main.rec) : undefined;
@@ -2789,6 +2925,8 @@ function draftOf(
     limits,
     conditions,
     ...(choices.length ? { choices } : {}),
+    ...(ctx.choice ? { choices: [ctx.choice, ...choices] } : {}),
+    ...(unless ? { unless } : {}),
     ...(amount ? { amount } : {}),
     ...extra,
   };
@@ -2796,7 +2934,8 @@ function draftOf(
 
 /**
  * A condition that asks only whether the caster paid one of the card's own optional costs:
- * "if it was kicked", "if this spell was bargained", "if the gift was promised".
+ * "if it was kicked", "if this spell was bargained", "if the gift was promised", "if a Dragon
+ * was beheld".
  */
 function casterChoice(t: string, ctx: Pick<Ctx, 'names' | 'kicks'>): boolean {
   const m =
@@ -2806,7 +2945,7 @@ function casterChoice(t: string, ctx: Pick<Ctx, 'names' | 'kicks'>): boolean {
   // "Counter target spell if it was kicked": without kicker of its own, "it" is the target.
   if (m && m[2]!.startsWith('kicked') && !ctx.kicks) return false;
   if (m) return /^(?:it|this \w+|~|he|she)$/.test(m[1]!) || ctx.names.includes(m[1]!);
-  return /^if (?:the gift (?:was|wasn't) promised|this spell's additional cost was paid|evidence was collected)$/.test(
+  return /^if (?:the gift (?:was|wasn't) promised|this spell's additional cost was paid|evidence was collected|an? [A-Za-z]+ was beheld)$/.test(
     t,
   );
 }
@@ -3671,6 +3810,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLab
     limits: d.limits,
     ...(d.conditions.length ? { condition: [...new Set(d.conditions)].join('; ') } : {}),
     ...(d.choices?.length ? { choice: [...new Set(d.choices)].join('; ') } : {}),
+    ...(d.unless ? { unless: d.unless } : {}),
     // A token's keyword is no amount: the record's amount counts the tokens.
     ...(d.amount && !d.tokenKeywordRe ? { amount: d.amount } : {}),
     ...(d.kind ? { kind: d.kind } : {}),
@@ -3812,6 +3952,7 @@ function merge(labels: CardLabel[]): CardLabel[] {
       m.condition = m.condition ? `${m.condition}; ${l.condition}` : l.condition;
     if (l.choice && l.choice !== m.choice)
       m.choice = m.choice ? `${m.choice}; ${l.choice}` : l.choice;
+    if (l.unless && !m.unless) m.unless = l.unless;
     if (!l.optional) delete m.optional;
   }
   return out;
@@ -3916,12 +4057,14 @@ export function cardLabels(
         });
         for (const x of inner) pathOf.set(x, [...(pathOf.get(info) ?? info.path), gi, ...x.path]);
         const duration = durationOf(info.rec);
+        const given = labelConditions(info, ctx);
         const gctx = grantedContext(ctx, g, {
           theirs,
           ...(receiver ? { receiver } : {}),
           ...(duration ? { duration } : {}),
           verb: verbOf(info.rec),
           ...(holder === 'both' ? { both: true } : {}),
+          ...(given.length ? { conditions: given } : {}),
         });
         // A token that uses itself up (a Clue, a Blood token), made by an ability that discards
         // for it, counts its cards with that ability: Resonance Technician's "you may discard a

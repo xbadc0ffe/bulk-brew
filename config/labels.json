@@ -1309,8 +1309,9 @@
     },
     {
       "label": "counterspell",
-      "definition": "Counters a spell or an ability other than itself that may be an opponent's, or takes a spell that may be an opponent's off the stack into exile or its owner's library. A counter the caster can pay for keeps that as its condition.",
+      "definition": "Counters a spell or an ability other than itself that may be an opponent's, or takes a spell that may be an opponent's off the stack into exile or its owner's library. What its controller can pay to keep the spell is the label's unless, and what it can counter is its limits, not a condition.",
       "aim": "harm",
+      "ownTerms": true,
       "rules": [
         {
           "verbs": ["counter"],

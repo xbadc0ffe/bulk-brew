@@ -34,6 +34,8 @@ export const sentenceText = (s: SentenceEffects): string => s.text;
 export const isUnread = (s: SentenceEffects): boolean => s.unread !== undefined;
 export const noteKinds = (s: SentenceEffects): string[] => (s.notes ?? []).map((n) => n.kind);
 export const chaptersOf = (a: AbilityEffects): number[] | undefined => a.chapters;
+/** A Class's or leveler's level the ability belongs to; absent for one at no level. */
+export const levelOf = (a: AbilityEffects): number | undefined => a.level;
 /** The keywords of a keyword line, as read ("Overload {1}{R}", "Enchant creature you control"). */
 export const keywordLineTexts = (a: AbilityEffects): string[] =>
   (a.keywords ?? []).map((k) => k.normalized);
