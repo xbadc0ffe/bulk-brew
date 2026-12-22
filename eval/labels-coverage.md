@@ -1,6 +1,6 @@
 # Labeller coverage
 
-Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 5. The full unread work list is in `data/review/labels/unread.md` (not committed).
+Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 6. The full unread work list is in `data/review/labels/unread.md` (not committed).
 
 A sentence is read when every clause in it is accounted for by the grammar; otherwise it is left unread whole. A card is fully read when every effect sentence on it is read (keyword lines and costs are not sentences).
 
@@ -12,7 +12,7 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 | Without Un-sets                        | 58948     | 53934 | 91.49% | 32913 | 28634      | 87.00% |
 | Commons and uncommons, without Un-sets | 31673     | 30290 | 95.63% | 20744 | 19498      | 93.99% |
 
-Keyword lines: 12687 keywords on 10131 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
+Keyword lines: 12701 keywords on 10139 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
 
 ## By ability shape
 
@@ -82,7 +82,7 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 | copy                  | 378        | 86                    |
 | gain-control          | 373        | 139                   |
 | transform             | 359        | 163                   |
-| force-sacrifice       | 327        | 155                   |
+| force-sacrifice       | 341        | 161                   |
 | regenerate            | 271        | 215                   |
 | surveil               | 250        | 170                   |
 | put-into-graveyard    | 227        | 109                   |
@@ -171,4 +171,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 235 ms per 1,000 cards (8.0 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `e2e16af7147aa2df`.
+Reading: 232 ms per 1,000 cards (8.0 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `c0c03fafcd3ab72d`.
