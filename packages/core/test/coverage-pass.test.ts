@@ -165,3 +165,58 @@ describe('the same is true for other keywords', () => {
     expect(unread('Ward of Bones')).toEqual(['The same is true for artifacts and enchantments.']);
   });
 });
+
+describe('combat requirements', () => {
+  it('reads "can\'t be blocked by more than one creature" as no evasion', () => {
+    const [rhino] = records('Charging Rhino');
+    expect(rhino!.verb).toBe('restrict');
+    expect(rhino!.detail).toBe('be-blocked-by-more-than-one');
+    expect(labels('Charging Rhino').some((l) => l.label === 'evasion-grant')).toBe(false);
+  });
+
+  it('reads "attacks or blocks each combat if able" as both requirements', () => {
+    expect(records('Iron Golem').map((r) => r.detail)).toEqual(['must-attack', 'must-block']);
+    // "Creatures the active player controls attack this turn if able".
+    const call = records("Siren's Call").find((r) => r.detail === 'must-attack');
+    expect(call?.object?.whose).toBe('any');
+    expect(call?.duration?.kind).toBe('end-of-turn');
+  });
+});
+
+describe('the player to your right', () => {
+  it('is an opponent who gains control of the card, so it works once', () => {
+    const gives = records('Hithlain Rope').filter((r) => r.verb === 'gain-control');
+    expect(gives.map((r) => r.who)).toEqual(['opponent', 'opponent']);
+    expect(gives.every((r) => r.object?.select === 'self')).toBe(true);
+    expect(unread('Hithlain Rope')).toEqual([]);
+    const ramp = labels('Hithlain Rope').find((l) => l.label === 'ramp');
+    expect(ramp?.repeatable).toBe(false);
+  });
+});
+
+describe('named tokens and token lists', () => {
+  it('reads a token named before its description', () => {
+    // "Create Mowu, a legendary 3/3 green Dog creature token".
+    const t = records('Jiang Yanggu, Never Alone').find((r) => r.verb === 'create-token')?.token;
+    expect(t?.name).toBe('Mowu');
+    expect(t?.supertypes).toEqual(['legendary']);
+    expect(t?.subtypes).toEqual(['Dog']);
+  });
+
+  it('reads the colors and supertypes said after or between the token words', () => {
+    // "A 4/4 Dragon creature token named Reliquary Dragon that's all colors".
+    const dragon = records("Dragonbroods' Relic").find((r) => r.verb === 'create-token')?.token;
+    expect(dragon?.colors).toEqual(['W', 'U', 'B', 'R', 'G']);
+    expect(dragon?.name).toBe('Reliquary Dragon');
+    // "A colorless snow artifact token named Icy Manalith".
+    const icy = records('Svella, Ice Shaper').find((r) => r.verb === 'create-token')?.token;
+    expect(icy?.supertypes).toEqual(['snow']);
+    expect(icy?.types).toEqual(['artifact']);
+    expect(icy?.name).toBe('Icy Manalith');
+  });
+
+  it('reads a comma list of tokens, one record each', () => {
+    const made = records('Fae Offering').filter((r) => r.verb === 'create-token');
+    expect(made.map((r) => r.token?.subtypes)).toEqual([['Clue'], ['Food'], ['Treasure']]);
+  });
+});
