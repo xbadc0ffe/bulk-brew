@@ -154,7 +154,8 @@ const EXPECTED: Record<string, string[]> = {
   'Out Cold': [
     'restrict o=self/self/yours',
     'tap o=creature/target/any/up-to/n=2 + put-counters o=creature/referenced/any ref=previous@0.0 who=you',
-    'create-token who=you',
+    // Investigate: a Clue, whose ability comes from the token table.
+    'create-token who=you {draw who=you}',
   ],
   'Cosmium Confluence': [
     'note:choose-modes',
@@ -260,6 +261,8 @@ const EXPECTED: Record<string, string[]> = {
     'sacrifice o=self/self/yours who=you + put-onto-battlefield o=card-in-exile/each/yours ref=linked@0:0.0 to=battlefield',
   ],
   'Good-Fortune Unicorn': ['put-counters o=creature/referenced/yours ref=trigger who=you'],
+  // "Whenever one or more counters are put on a creature you control": that creature.
+  'Stalwart Successor': ['put-counters o=creature/referenced/yours ref=trigger who=you'],
   'Juniper Order Ranger': [
     'put-counters o=creature/referenced/yours ref=trigger who=you + put-counters o=self/self/yours',
   ],
@@ -411,8 +414,8 @@ const EXPECTED: Record<string, string[]> = {
   // The header "Destroy target creature, then —" is unread: no reference crosses it.
   'Common Black Removal': [
     'UNREAD',
-    'create-token who=you',
-    'create-token who=you',
+    'create-token who=you {gain-life who=you}',
+    'create-token who=you {add-mana who=you}',
     'put-counters o=creature/chosen/yours who=you',
     'mill who=controller/any ref=unresolved n=power(of object/referenced/any ref=unresolved)',
   ],

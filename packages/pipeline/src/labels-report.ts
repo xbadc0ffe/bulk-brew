@@ -122,6 +122,8 @@ function main(): number {
   const byShape = new Map<string, Record<Population, Tally>>();
   const verbs = new Map<string, Record<Population, number>>();
   const unread = new Map<string, Shape>();
+  // Keyword abilities from the keyword table: how many, on how many cards, how many not fully read.
+  const keywordTally = { abilities: 0, cards: 0, unread: 0 };
   for (const card of cards) {
     const e = read.get(card)!;
     hash.update(JSON.stringify(e));
@@ -161,12 +163,19 @@ function main(): number {
         if (inPopulation(card, 'bulk')) u.bulk.add(card.name);
         if (u.examples.length < 3 && !u.examples.includes(card.name)) u.examples.push(card.name);
       }
-      for (const r of records(a.sentences)) {
+      const keywordSentences = (a.keywordAbilities ?? []).flatMap((k) => k.sentences);
+      for (const r of records([...a.sentences, ...keywordSentences])) {
         let v = verbs.get(r.verb);
         if (!v) verbs.set(r.verb, (v = { all: 0, nonUn: 0, bulk: 0 }));
         for (const p of pops) v[p]++;
       }
     }
+    const keywords = e.abilities.flatMap((a) => a.keywordAbilities ?? []);
+    keywordTally.abilities += keywords.length;
+    if (keywords.length) keywordTally.cards++;
+    keywordTally.unread += keywords.filter((k) =>
+      k.sentences.some((s) => s.unread !== undefined),
+    ).length;
   }
   const digest = hash.digest('hex');
   const perK = (cards.length ? (readMs * 1000) / cards.length : 0).toFixed(0);
@@ -205,6 +214,10 @@ function main(): number {
     ),
   );
   lines.push('');
+  lines.push(
+    `Keyword lines: ${keywordTally.abilities} keywords on ${keywordTally.cards} cards stand for records from the keyword table in \`config/labeller.json\`; ${keywordTally.unread} of them have a sentence the reader leaves unread. They are not sentences and do not count above.`,
+  );
+  lines.push('');
   lines.push('## By ability shape');
   lines.push('');
   lines.push(
@@ -225,7 +238,7 @@ function main(): number {
   lines.push('## Verbs');
   lines.push('');
   lines.push(
-    'Records by verb, granted abilities included. The verbs and their meanings are in `config/labeller.json`.',
+    'Records by verb, granted abilities and keyword lines included. The verbs and their meanings are in `config/labeller.json`.',
   );
   lines.push('');
   lines.push(

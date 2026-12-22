@@ -98,6 +98,8 @@ export interface Duration {
 /** An ability an effect grants in quotes, read as an ability of its own. */
 export interface GrantedAbility extends Span {
   shape: AbilityShape;
+  /** A predefined token's ability from the token table ("Treasure"): its words are not printed. */
+  token?: string;
   cost?: Span;
   trigger?: Span;
   condition?: Span;
@@ -154,9 +156,21 @@ export interface EffectRecord extends Span {
   granted?: GrantedAbility[];
   conditions?: EffectCondition[];
   riders?: EffectRider[];
+  /** Read from a keyword on a keyword line (`keywordAbilities`): the keyword it stands for. */
+  keyword?: string;
   /** Index of the ability in the reading, and of the sentence in the ability. */
   ability: number;
   sentence: number;
+}
+
+/**
+ * A keyword on a keyword line read into the ability it stands for (the grammar's
+ * `keywordAbilities`). Its spans are the keyword as printed; its records carry `keyword`.
+ */
+export interface KeywordAbility extends GrantedAbility {
+  keyword: string;
+  /** What follows the keyword as printed ("2", "{2}{G}", "from red"). */
+  parameter?: string;
 }
 
 /** A sentence that notes something about its ability rather than doing something. */
@@ -190,6 +204,11 @@ export interface AbilityEffects extends Span {
   trigger?: TextPart;
   condition?: TextPart;
   sentences: SentenceEffects[];
+  /**
+   * What the keywords of a keyword line stand for. Kept apart from `sentences`, so they
+   * change neither whether a card is fully read nor the sentence counts.
+   */
+  keywordAbilities?: KeywordAbility[];
 }
 
 export interface CardEffects {
@@ -1480,16 +1499,137 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
       ...(a.trigger ? { trigger: a.trigger } : {}),
       ...(a.condition ? { condition: a.condition } : {}),
       sentences,
+      ...(a.keywords ? keywordAbilities(a.keywords, g, names, selfNoun, ai) : {}),
     };
   });
+  // A predefined token ("create a Treasure token") has the ability its reminder text gives it.
+  for (const a of abilities)
+    for (const s of a.sentences) for (const r of s.effects) giveTokenAbility(r, g, names, selfNoun);
   // References are resolved once every ability is read (a spell's paragraphs,
   // a mode's header, and linked abilities look across abilities); verbs are
   // refined after, since a refine rule may depend on what a reference was.
   resolveReferences(abilities, g, (t) => normalizeText(t, names, selfNoun).text);
-  for (const a of abilities) refineAll(a.sentences, g);
+  for (const a of abilities) {
+    refineAll(a.sentences, g);
+    for (const k of a.keywordAbilities ?? []) refineAll(k.sentences, g);
+  }
   out = { text: st.text, abilities };
   byGrammar.set(g, out);
   return out;
+}
+
+/**
+ * A token the text names but does not describe ("a Treasure token", "a Food token"): its
+ * ability from the `tokenAbilities` table, read like a quoted ability. Not for a creature token,
+ * a copy, or one whose text gives abilities of its own.
+ */
+function giveTokenAbility(r: EffectRecord, g: Grammar, names: RegExp[], selfNoun: RegExp): void {
+  const t = r.verb === 'create-token' ? r.token : undefined;
+  if (!t || t.copyOf || r.granted?.length || t.types.includes('creature')) return;
+  const entries = t.subtypes.flatMap((x) => g.tokenAbilities.get(x) ?? []);
+  if (entries.length !== 1) return;
+  const e = entries[0]!;
+  const words = `"${normalizeText(e.text, names, selfNoun).text}"`;
+  const gd = readQuote({ g, s: words, memo: new Map(), depth: 1 }, 0, words.length);
+  if (!gd) return;
+  // The words read are the table's; where they sit is the record that makes the token.
+  const m: Mapper = { span: (a, b) => ({ text: words.slice(a, b), start: r.start, end: r.end }) };
+  r.granted = [{ ...finishGranted(gd, m, r.ability, r.sentence), token: e.token }];
+}
+
+/**
+ * The keywords of a keyword line, each read from its `keywordAbilities` entry: a keyword the
+ * card simply has is one `has-keyword` record; one that stands for an ability has its words read
+ * as that ability, with its parameter filled in. A keyword the table does not know, or marks
+ * `none`, gives nothing.
+ */
+function keywordAbilities(
+  parts: TextPart[],
+  g: Grammar,
+  names: RegExp[],
+  selfNoun: RegExp,
+  ability: number,
+): { keywordAbilities?: KeywordAbility[] } {
+  const out: KeywordAbility[] = [];
+  for (const p of parts) {
+    const lower = p.text.toLowerCase();
+    const e = g.keywordAbilities.find(
+      (k) =>
+        lower === k.keyword ||
+        lower.startsWith(`${k.keyword} `) ||
+        lower.startsWith(`${k.keyword}—`),
+    );
+    if (!e || e.none !== undefined) continue;
+    const parameter = p.text
+      .slice(e.keyword.length)
+      .replace(/^[\s—]+/, '')
+      .trim();
+    const span: Span = { text: p.text, start: p.start, end: p.end };
+    const head = { ...span, keyword: e.keyword, ...(parameter ? { parameter } : {}) };
+    if (e.has) {
+      const self = parseObject('~', g)!;
+      const rec: EffectRecord = {
+        ...span,
+        verb: 'has-keyword',
+        object: self,
+        keywords: [p.normalized.toLowerCase()],
+        duration: { kind: 'while' },
+        keyword: e.keyword,
+        ability,
+        sentence: 0,
+      };
+      out.push({
+        ...head,
+        shape: 'static',
+        sentences: [{ ...span, normalized: p.normalized, effects: [rec] }],
+      });
+      continue;
+    }
+    // "Vanishing" with no number, "Devour artifact 1", "Modular—Sunburst": the card's own
+    // lines say the rest, so the table's words do not fit.
+    if (e.param === 'number' && !/^(?:\d+|X)$/.test(parameter)) continue;
+    for (const t of typeof e.text === 'string' ? [e.text] : e.text!) {
+      const norm = normalizeText(t.replace(/\{param\}/g, parameter), names, selfNoun).text;
+      const ap = abilityTextParts(norm, 'static');
+      // The words read are the keyword's own; where they sit is the keyword as printed.
+      const m: Mapper = {
+        span: (a, b) => ({ text: norm.slice(a, b), start: p.start, end: p.end }),
+      };
+      const sentences = ap.sentences.map((sp, si): SentenceEffects => {
+        const c: Ctx = { g, s: norm, memo: new Map(), depth: 1 };
+        const sd = readSentence(c, sp.start, sp.end, ap.shape);
+        if (!sd)
+          return {
+            text: sp.normalized,
+            normalized: sp.normalized,
+            start: p.start,
+            end: p.end,
+            effects: [],
+            unread: unreadShape(sp.normalized, g),
+          };
+        const read = finishSentence(sd, m, ability, si, sp.normalized);
+        for (const r of read.effects) r.keyword = e.keyword;
+        return { ...read, text: sp.normalized, start: p.start, end: p.end };
+      });
+      // The cost, trigger, and condition as read, for the reference step and the labels.
+      const own = (x: TextPart | undefined): Span | undefined =>
+        x ? { text: x.normalized, start: p.start, end: p.end } : undefined;
+      const cost = own(ap.cost);
+      const trigger = own(ap.trigger);
+      const condition = own(ap.condition);
+      out.push({
+        ...head,
+        // The ability's own words, so its opening word ("When") can be read from it.
+        text: norm,
+        shape: ap.shape,
+        ...(cost ? { cost } : {}),
+        ...(trigger ? { trigger } : {}),
+        ...(condition ? { condition } : {}),
+        sentences,
+      });
+    }
+  }
+  return out.length ? { keywordAbilities: out } : {};
 }
 
 /**

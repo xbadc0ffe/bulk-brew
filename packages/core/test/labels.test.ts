@@ -591,6 +591,52 @@ describe('sacrifice', () => {
   });
 });
 
+describe('keyword lines', () => {
+  it('a card with lifelink gains life', () => {
+    const l = labelsOf('Vampire Nighthawk').find((x) => x.label === 'lifegain');
+    // Lifelink is the third line, the first keyword on it: its records are under -1.
+    expect(l).toMatchObject({ ability: 2, kind: 'lifelink', side: 'yours', keyword: 'lifelink' });
+    expect(l!.records).toEqual([[-1, 0, 0]]);
+  });
+
+  it('cycling is card flow at instant speed, spent once', () => {
+    const l = labelsOf('Agonasaur Rex').find((x) => x.keyword === 'cycling');
+    expect(l).toMatchObject({
+      label: 'card-flow',
+      kind: 'draw',
+      repeatable: false,
+      speed: 'instant',
+      cost: { parts: ['mana', 'discard-self'] },
+    });
+  });
+
+  it('modular puts counters on the card and moves them on death', () => {
+    const l = labelsOf('Arcbound Bruiser').filter((x) => x.keyword === 'modular');
+    expect(l.map((x) => x.label)).toEqual(['counters']);
+  });
+
+  it('myriad makes token copies', () => {
+    const l = labelsOf('Banshee of the Dread Choir').filter((x) => x.keyword === 'myriad');
+    expect(l.map((x) => `${x.label}:${x.kind}`)).toEqual(['token-maker:copy', 'copy:token']);
+  });
+
+  it('a predefined token does what the token table says, for the player who gets it', () => {
+    expectLabel('Big Score', { label: 'mana-token', side: 'yours' });
+    // A Treasure sacrifices itself for mana: a mana token, not a ritual.
+    expectNo('Big Score', 'ritual');
+    expectLabel('Lotus Petal', { label: 'ritual' });
+    // "Its controller investigates": the Clue's draw is the opponent's.
+    expectLabel('Fateful Absence', { label: 'card-flow', kind: 'draw', side: 'opponents' });
+    expectNo('Fateful Absence', 'card-advantage');
+    // "Each player creates a Lander token": both sides ramp.
+    expectLabel('Edge Rover', { label: 'ramp', kind: 'land', side: 'both' });
+  });
+
+  it('a keyword with no effect of its own gives no label', () => {
+    expectNo('Acridian', 'sacrifice-outlet');
+  });
+});
+
 describe('control, copies, and blinks', () => {
   it('steal keeps how long', () => {
     expectLabel('Control Magic', { label: 'steal', duration: 'while' });

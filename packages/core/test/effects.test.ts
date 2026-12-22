@@ -220,7 +220,7 @@ const EXPECTED: Record<string, string[]> = {
   'The Gold Saucer': [
     'add-mana who=you m={C}',
     'random who=you d=coin',
-    'create-token who=you n=1 tok=1xTreasure',
+    'create-token who=you n=1 tok=1xTreasure granted=1',
     'draw who=you n=1',
   ],
   'Stonehorn Dignitary': ['skip who=target-opponent'],
@@ -335,8 +335,8 @@ const EXPECTED: Record<string, string[]> = {
     'grant-keyword o=creature/each/yours kw=fear,first strike,double strike,landwalk,protection,trample,vigilance dur=end-of-turn',
   ],
   'Curse of Opulence': [
-    'create-token who=you n=1 tok=1xGold',
-    'create-token who=each-attacking-opponent n=1 tok=1xGold',
+    'create-token who=you n=1 tok=1xGold granted=1',
+    'create-token who=each-attacking-opponent n=1 tok=1xGold granted=1',
   ],
   Conspiracy: [
     'choose who=you',
@@ -471,7 +471,7 @@ const EXPECTED: Record<string, string[]> = {
   'Bog Elemental': ['sacrifice o=self/self/yours who=you'],
   // Two acts joined by "or": one record each.
   'Contract Hero': [
-    'create-token who=you n=1 tok=1xTreasure',
+    'create-token who=you n=1 tok=1xTreasure granted=1',
     'sacrifice o=artifact/chosen/yours who=you opt d=sacrifice-or-discard + discard who=you n=1 opt d=sacrifice-or-discard',
     'pump o=self/self/yours stats=+2/+0 dur=end-of-turn',
   ],
@@ -495,6 +495,15 @@ const EXPECTED: Record<string, string[]> = {
   'Tribal Golem': ['UNREAD'],
   'Flamerush Rider': ['create-token who=you n=1 tok=1x', 'exile o=creature/referenced/yours'],
   'Maestros Diabolist': ['create-token who=you n=1 tok=1x1/1 Devil granted=1'],
+  // Keyword lines are not sentences: their records are under keywordAbilities (checked below).
+  'Vampire Nighthawk': [],
+  'Arcbound Bruiser': [],
+  Acridian: [],
+  'Agonasaur Rex': [
+    'put-counters o=permanent/target/any/up-to who=you n=2 c=+1/+1',
+    'grant-keyword o=permanent/referenced/any kw=trample dur=end-of-turn + protect o=permanent/referenced/any kw=indestructible dur=end-of-turn',
+  ],
+  'Banshee of the Dread Choir': ['discard who=that-player n=1'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -944,6 +953,110 @@ describe('replacements', () => {
   });
 });
 
+describe('keyword lines', () => {
+  const keywordsOf = (name: string) =>
+    cardEffects(effectsCard(name), GRAMMAR).abilities.flatMap((a) => a.keywordAbilities ?? []);
+
+  it('reads an evergreen keyword as the card having it', () => {
+    const [flying, deathtouch, lifelink] = keywordsOf('Vampire Nighthawk');
+    expect(deathtouch!.keyword).toBe('deathtouch');
+    expect(flying!.keyword).toBe('flying');
+    expect(flying!.sentences[0]!.effects.map(summary)).toEqual([
+      'has-keyword o=self/self/yours kw=flying dur=while',
+    ]);
+    expect(flying!.sentences[0]!.effects[0]!.keyword).toBe('flying');
+    expect(lifelink!.sentences[0]!.effects[0]!.keywords).toEqual(['lifelink']);
+  });
+
+  it('reads cycling as its reminder text, the cost from the keyword line', () => {
+    const [cycling] = keywordsOf('Agonasaur Rex').filter((k) => k.keyword === 'cycling');
+    expect(cycling!.parameter).toBe('{2}{G}');
+    expect(cycling!.shape).toBe('activated');
+    expect(cycling!.cost!.text).toBe('{2}{G}, Discard ~');
+    expect(cycling!.sentences.map(sentence)).toEqual(['draw who=you n=1']);
+  });
+
+  it('fills in the number: modular 3 enters with three counters and moves them on death', () => {
+    const [modular] = keywordsOf('Arcbound Bruiser');
+    expect(modular!.sentences.map(sentence)).toEqual([
+      'put-counters o=self/self/yours n=3 c=+1/+1 d=as-enters',
+    ]);
+    const [, dies] = cardEffects(effectsCard('Arcbound Bruiser'), GRAMMAR).abilities[0]!
+      .keywordAbilities!;
+    expect(dies!.trigger!.text).toBe('~ dies');
+    expect(dies!.sentences.map(sentence)).toEqual([
+      'move-counters o=creature/target/any who=you c=+1/+1 opt',
+    ]);
+  });
+
+  it('reads echo as a sacrifice of the card itself unless its cost is paid', () => {
+    const [echo] = keywordsOf('Acridian');
+    expect(echo!.sentences.map(sentence)).toEqual(['sacrifice o=self/self/yours who=you']);
+  });
+
+  it('keeps keyword records out of the sentences and the fully read count', () => {
+    const e = cardEffects(effectsCard('Arcbound Bruiser'), GRAMMAR);
+    expect(e.abilities.every((a) => a.sentences.length === 0)).toBe(true);
+    expect(fullyRead(e)).toBe(true);
+  });
+
+  // Every entry with words, on a made-up card that prints just the keyword: all its sentences read.
+  const table = (labeller as unknown as LabellerConfig).keywordAbilities;
+  const PARAM = { none: '', number: ' 2', cost: ' {2}', words: ' from red' } as const;
+  for (const entry of table.filter((k) => k.text)) {
+    it(`reads the ${entry.keyword} entry whole`, () => {
+      const printed = entry.keyword.replace(/^./, (c) => c.toUpperCase());
+      const line = `${printed}${entry.param === 'words' ? ' Kavu' : PARAM[entry.param]}`;
+      const card = {
+        ...effectsCard('Arcbound Bruiser'),
+        name: 'Keyword Test',
+        text: line,
+        keywords: [printed],
+      };
+      const found = cardEffects(card, GRAMMAR).abilities.flatMap((a) => a.keywordAbilities ?? []);
+      const texts = typeof entry.text === 'string' ? [entry.text] : entry.text!;
+      expect(found.length).toBe(texts.length);
+      for (const k of found) {
+        expect(k.keyword).toBe(entry.keyword);
+        for (const s of k.sentences) {
+          expect(s.unread, s.normalized).toBeUndefined();
+          for (const r of s.effects)
+            expect(r.object?.ref?.rule, s.normalized).not.toBe('unresolved');
+        }
+      }
+    });
+  }
+});
+
+describe('token table', () => {
+  // Every entry, on a made-up card that creates the token: its ability reads whole.
+  const table = (labeller as unknown as LabellerConfig).tokenAbilities;
+  for (const entry of table)
+    it(`gives a ${entry.token} token its ability`, () => {
+      const card = {
+        ...effectsCard('Lightning Bolt'),
+        name: 'Token Test',
+        text: `Create a ${entry.token} token.`,
+      };
+      const [rec] = cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects;
+      expect(rec!.verb).toBe('create-token');
+      const [ga] = rec!.granted ?? [];
+      expect(ga?.token).toBe(entry.token);
+      for (const s of ga!.sentences) expect(s.unread, s.normalized).toBeUndefined();
+      expect(ga!.sentences.flatMap((s) => s.effects).length).toBeGreaterThan(0);
+    });
+
+  it('leaves a token whose text says what it is alone', () => {
+    const card = {
+      ...effectsCard('Lightning Bolt'),
+      name: 'Token Test',
+      text: 'Create a 1/1 colorless Food Golem artifact creature token.',
+    };
+    const [rec] = cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects;
+    expect(rec!.granted).toBeUndefined();
+  });
+});
+
 describe('labeller grammar', () => {
   it('validates config/labeller.json', () => {
     expect(checkLabeller(labeller, NEEDS)).toEqual([]);
@@ -959,5 +1072,26 @@ describe('labeller grammar', () => {
     expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
     expect(problems.some((p) => p.includes('need words between'))).toBe(true);
     expect(checkLabeller({ version: 1 })).not.toEqual([]);
+  });
+
+  it('reports a broken keyword or token table', () => {
+    const broken = JSON.parse(JSON.stringify(labeller)) as LabellerConfig;
+    broken.keywordAbilities.push({ keyword: 'Flying', param: 'none', has: true, source: 'X' });
+    broken.keywordAbilities.push({
+      keyword: 'frobnicate',
+      param: 'none',
+      text: 'Draw {param} cards.',
+      source: 'X',
+    });
+    broken.keywordAbilities.push({ keyword: 'frob', param: 'cost', source: 'X' } as never);
+    broken.tokenAbilities.push({ token: 'treasure', text: 'Draw a card.', source: 'X' });
+    const problems = checkLabeller(broken, NEEDS);
+    const n = broken.keywordAbilities.length;
+    expect(problems).toEqual([
+      `keywordAbilities[${n - 3}]: "keyword" must be the keyword in lower case`,
+      `keywordAbilities[${n - 2}]: "{param}" needs a "param"`,
+      `keywordAbilities[${n - 1}]: give exactly one of "text", "has", and "none"`,
+      `tokenAbilities[${broken.tokenAbilities.length - 1}]: "token" must be the token's name, capitalized`,
+    ]);
   });
 });

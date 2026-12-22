@@ -10,6 +10,7 @@ import type {
   CardEffects,
   EffectRecord,
   GrantedAbility,
+  KeywordAbility,
   SentenceEffects,
 } from './effects.ts';
 import type { Amount, EffectObject, TokenSpec } from './phrases.ts';
@@ -64,6 +65,8 @@ export function grantedTriggerWord(g: GrantedAbility): string | undefined {
 }
 
 export const grantedShape = (g: GrantedAbility): AbilityShape => g.shape;
+export const keywordAbilitiesOf = (a: AbilityEffects): KeywordAbility[] => a.keywordAbilities ?? [];
+export const keywordOf = (k: KeywordAbility): string => k.keyword;
 
 // ---------------------------------------------------------------- records
 

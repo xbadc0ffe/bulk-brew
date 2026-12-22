@@ -713,8 +713,15 @@ function readTrigger(
   // "A land enters under an opponent's control", "into an opponent's graveyard": that player is named.
   for (const p of playersNamed(t)) addPlayer(p, false);
   if (/^the beginning of /i.test(t)) return { step, self };
-  if (/^you cast ~\b/.test(t)) {
-    add(SELF, SELF, true);
+  if (/^you cast ~(?![^\s,])/.test(t)) {
+    // "When you cast this spell, copy it": the card is a spell on the stack.
+    add(SELF, { ...SELF, kind: 'spell' }, true);
+    return { step, self };
+  }
+  // "One or more +1/+1 counters are put on a creature you control": the creature.
+  const counters = /^(?:one or more |an? )?(?:\S+ )?counters? (?:is|are) put on (?<x>.+)$/.exec(t);
+  if (counters) {
+    for (const o of objectsIn(counters.groups!.x!, g, 'any')) add(o, o, true);
     return { step, self };
   }
   const m = splitEvent(t, g);
@@ -1610,7 +1617,7 @@ function walk(sentences: SentenceEffects[], ctx: Ctx, ability: number): void {
     let list: { r: EffectRecord; step: Step }[] = [];
     s.effects.forEach((r, ei) => {
       resolveRecord(r, ctx, { ability, sentence: si, effect: ei }, prevWho);
-      for (const ga of r.granted ?? []) resolveGranted(ga, ctx);
+      for (const ga of r.granted ?? []) resolveGranted(ga, ctx.g, ctx.norm, ctx.all);
       // "Search for an Island card, a Swamp card, and a Mountain card" is read as one record per
       // object: the last of them names all of them, and the group ("those cards").
       const step = ctx.steps[ctx.steps.length - 1]!;
@@ -1659,25 +1666,28 @@ function walk(sentences: SentenceEffects[], ctx: Ctx, ability: number): void {
   });
 }
 
-/** A granted ability is an ability of its own; its "~" and bare "it" are the object that has it. */
-function resolveGranted(ga: GrantedAbility, outer: Ctx): void {
-  const tr = readTrigger(ga.trigger?.text.replace(/,$/, ''), outer.g);
+/**
+ * A granted ability is an ability of its own; its "~" and bare "it" are the object that has it.
+ * A keyword's ability is read the same way, the card itself having it.
+ */
+function resolveGranted(
+  ga: GrantedAbility,
+  g: Grammar,
+  norm: (t: string) => string,
+  all: AbilityEffects[],
+): void {
+  const tr = readTrigger(ga.trigger?.text.replace(/,$/, ''), g);
   const ctx: Ctx = {
-    g: outer.g,
+    g,
     shape: ga.shape,
     ability: -1,
     steps: [],
     trigger: tr.step,
-    iff: ownStep(
-      ga.condition ? [{ kind: 'if', text: ga.condition.text }] : [],
-      [],
-      outer.g,
-      outer.norm,
-    ),
-    cost: costStep(ga.cost ? outer.norm(ga.cost.text) : undefined, outer.g),
-    norm: outer.norm,
+    iff: ownStep(ga.condition ? [{ kind: 'if', text: ga.condition.text }] : [], [], g, norm),
+    cost: costStep(ga.cost ? norm(ga.cost.text) : undefined, g),
+    norm,
     self: tr.self,
-    all: outer.all,
+    all,
     seen: new Map(),
   };
   walk(ga.sentences, ctx, -1);
@@ -1751,4 +1761,5 @@ export function resolveReferences(
     walk(a.sentences, ctx, ai);
     stepsOf[ai] = ctx.steps.slice(own);
   });
+  for (const a of all) for (const ka of a.keywordAbilities ?? []) resolveGranted(ka, g, norm, all);
 }

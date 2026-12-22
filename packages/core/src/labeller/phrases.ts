@@ -1004,7 +1004,7 @@ export function parseToken(
   const base = cm[0].length + (pre?.[0].length ?? 0);
   // A copy: "a token that's a copy of target creature".
   const copy =
-    /^tokens? (?:that's a copy|that are copies) of (.+?)(?:,? and (?:that's|that are) (tapped and attacking|tapped))?(?:, except (.+))?$/.exec(
+    /^tokens? (?:that's a copy|that are copies) of (.+?)(?:(?:,? and | )(?:that's|that are) (tapped and attacking|tapped)(?: (?:that player|that opponent|defending player)(?: or a planeswalker (?:they control|that player controls))?)?)?(?:, except (.+))?$/.exec(
       body,
     );
   if (copy) {

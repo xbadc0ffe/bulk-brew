@@ -2262,6 +2262,33 @@ const RECORDS: CardRecord[] = [
     rank: 13469,
     rarity: 'rare',
   },
+  {
+    id: '45392882-e4b9-4c74-a10f-985c2b4e2be9',
+    name: 'Stalwart Successor',
+    layout: 'normal',
+    mv: 3,
+    typeLine: 'Creature — Human Warrior',
+    text: "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever one or more counters are put on a creature you control, if it's the first time counters have been put on that creature this turn, put a +1/+1 counter on that creature.",
+    colors: ['B', 'G'],
+    identity: ['B', 'G'],
+    keywords: ['Menace'],
+    types: ['creature'],
+    tags: [
+      'counters-matter',
+      'evasion',
+      'gains-p1-p1-counters',
+      'gives-p1-p1-counters',
+      'intervening-if-clause',
+      'repeatable-p1-p1-counters',
+      'triggered-ability',
+    ],
+    img: '4a7b206f-8190-46e6-bb9e-44763d3eb4ac',
+    manaCost: '{1}{B}{G}',
+    power: '3',
+    toughness: '2',
+    rank: 13746,
+    rarity: 'uncommon',
+  },
 ];
 
 /** Records by name. */
