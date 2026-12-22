@@ -12,6 +12,7 @@
 // Usage: npm run labels:gold                 (score the reader)
 //        npm run labels:gold -- --sample     (the cards, to write expectations for)
 //        npm run labels:gold -- --sample --set held-out   (the held-out set's cards)
+//        npm run labels:gold -- --sample --set final --structure   (with each ability's index)
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -53,6 +54,13 @@ export interface GoldSet {
    * show which cards miss (eval/labels/README.md).
    */
   heldOut: boolean;
+  /** How many cards of each rarity band (`BANDS`) the sample takes. */
+  take: Record<string, number>;
+  /**
+   * The sample also takes a card with no effect sentence whose keyword line holds a
+   * keyword the keyword table reads as an ability (`text`, as cycling or prowess).
+   */
+  keywordLines?: true;
 }
 
 export const GOLD_SETS: GoldSet[] = [
@@ -64,6 +72,7 @@ export const GOLD_SETS: GoldSet[] = [
     excludes: [],
     misses: path.join(REVIEW_DIR, 'gold-misses.md'),
     heldOut: false,
+    take: { common: 80, uncommon: 70, rare: 50 },
   },
   {
     name: 'held-out',
@@ -73,6 +82,18 @@ export const GOLD_SETS: GoldSet[] = [
     excludes: ['first'],
     misses: path.join(REVIEW_DIR, 'gold-misses-held-out.md'),
     heldOut: true,
+    take: { common: 80, uncommon: 70, rare: 50 },
+  },
+  {
+    name: 'final',
+    title: 'Final set (records, labels and wants)',
+    dir: path.join(GOLD_DIR, 'final'),
+    seed: 440917,
+    excludes: ['first', 'held-out'],
+    misses: path.join(REVIEW_DIR, 'gold-misses-final.md'),
+    heldOut: true,
+    take: { common: 60, uncommon: 50, rare: 40 },
+    keywordLines: true,
   },
 ];
 
@@ -81,11 +102,11 @@ function goldSet(name: string): GoldSet {
   if (!set) throw new Error(`no gold set "${name}" (${GOLD_SETS.map((s) => s.name).join(', ')})`);
   return set;
 }
-/** How many cards of each rarity band the sample takes. */
-const BANDS: { name: string; rarities: string[]; take: number }[] = [
-  { name: 'common', rarities: ['common'], take: 80 },
-  { name: 'uncommon', rarities: ['uncommon'], take: 70 },
-  { name: 'rare', rarities: ['rare', 'mythic'], take: 50 },
+/** The rarity bands a sample is spread over; each set says how many it takes of each. */
+const BANDS: { name: string; rarities: string[] }[] = [
+  { name: 'common', rarities: ['common'] },
+  { name: 'uncommon', rarities: ['uncommon'] },
+  { name: 'rare', rarities: ['rare', 'mythic'] },
 ];
 
 // ---------------------------------------------------------------- the sample
@@ -108,21 +129,58 @@ export function bandOf(card: CardRecord): string | undefined {
 }
 
 /**
+ * Whether a keyword line holds a keyword the keyword table reads as an ability
+ * (`text`), found as the effects layer finds it: the longest entry the keyword
+ * as printed is, or starts with before a space or a dash.
+ */
+export function keywordLineDoes(
+  parts: { text: string }[],
+  table: Pick<LabellerConfig['keywordAbilities'][number], 'keyword' | 'text'>[],
+): boolean {
+  const entries = [...table].sort((a, b) => b.keyword.length - a.keyword.length);
+  return parts.some((p) => {
+    const lower = p.text.toLowerCase();
+    const e = entries.find(
+      (k) =>
+        lower === k.keyword ||
+        lower.startsWith(`${k.keyword} `) ||
+        lower.startsWith(`${k.keyword}—`),
+    );
+    return e?.text !== undefined;
+  });
+}
+
+/**
  * A gold set's cards: not from Un-sets, with at least one effect sentence by
- * the structure layer, not in a set it excludes, and spread over the rarity
+ * the structure layer (or, for a set with `keywordLines`, a keyword line that
+ * stands for an ability), not in a set it excludes, and spread over the rarity
  * bands. Each band is shuffled in oracle id order with one generator seeded by
- * the set, so the pick is deterministic. The effects layer is never consulted.
+ * the set, so the pick is deterministic. The effects layer is never run: the
+ * keyword table is read as data.
  */
 export function sampleCards(cards: CardRecord[], setName = 'first'): CardRecord[] {
   const config = loadConfigDir(path.join(ROOT, 'config'));
-  const eligible = cards
-    .filter(
-      (c) => !c.unset && effectStructure(c, config).abilities.some((a) => a.sentences.length > 0),
-    )
+  const table = (
+    JSON.parse(readFileSync(path.join(ROOT, 'config', 'labeller.json'), 'utf8')) as LabellerConfig
+  ).keywordAbilities;
+  const sorted = cards
+    .filter((c) => !c.unset)
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const hasSentence = new Set(
+    sorted
+      .filter((c) => effectStructure(c, config).abilities.some((a) => a.sentences.length > 0))
+      .map((c) => c.id),
+  );
+  const keywordDoes = (c: CardRecord) =>
+    effectStructure(c, config).abilities.some(
+      (a) => a.shape === 'keyword' && keywordLineDoes(a.keywords ?? [], table),
+    );
   const pick = (name: string): CardRecord[] => {
     const set = goldSet(name);
     const excluded = new Set(set.excludes.flatMap((n) => pick(n).map((c) => c.id)));
+    const eligible = sorted.filter(
+      (c) => hasSentence.has(c.id) || (set.keywordLines === true && keywordDoes(c)),
+    );
     const rand = prng(set.seed);
     const out: CardRecord[] = [];
     for (const band of BANDS) {
@@ -131,14 +189,20 @@ export function sampleCards(cards: CardRecord[], setName = 'first'): CardRecord[
         const j = Math.floor(rand() * (i + 1));
         [pool[i], pool[j]] = [pool[j]!, pool[i]!];
       }
-      out.push(...pool.slice(0, band.take));
+      out.push(...pool.slice(0, set.take[band.name] ?? 0));
     }
     return out;
   };
   return pick(setName);
 }
 
-function printSample(cards: CardRecord[]): void {
+/**
+ * The sample as a writer sees it: name, oracle id, type line, mana cost and
+ * rules text; with `structure`, also each ability as the structure layer splits
+ * it (its index, which labels and wants name, its shape, and its sentences).
+ */
+function printSample(cards: CardRecord[], structure: boolean): void {
+  const config = loadConfigDir(path.join(ROOT, 'config'));
   const lines: string[] = [];
   cards.forEach((c, i) => {
     lines.push(`## ${i + 1}. ${c.name}`);
@@ -147,6 +211,20 @@ function printSample(cards: CardRecord[]): void {
     lines.push(`- mana cost: ${c.manaCost ?? ''}`);
     lines.push('');
     lines.push(c.text);
+    lines.push('');
+    if (!structure) return;
+    effectStructure(c, config).abilities.forEach((a, ai) => {
+      const head = [
+        a.cost && `cost: ${a.cost.text}`,
+        a.trigger && `trigger: ${a.trigger.text}`,
+        a.condition && `if: ${a.condition.text}`,
+        a.keywords && `keywords: ${a.keywords.map((k) => k.text).join(' | ')}`,
+      ].filter(Boolean);
+      lines.push(
+        `- ability ${ai} (${a.shape}): ${a.text}${head.length ? ` [${head.join('; ')}]` : ''}`,
+      );
+      for (const s of a.sentences) lines.push(`  - ${s.text}`);
+    });
     lines.push('');
   });
   console.log(lines.join('\n'));
@@ -728,7 +806,10 @@ function main(): number {
     const at = args.indexOf('--set');
     const set = at >= 0 ? args[at + 1] : 'first';
     if (!set) throw new Error('--set needs a name');
-    printSample(sampleCards(parsePack(readFileSync(PACK_PATH, 'utf8')).cards, set));
+    printSample(
+      sampleCards(parsePack(readFileSync(PACK_PATH, 'utf8')).cards, set),
+      args.includes('--structure'),
+    );
     return 0;
   }
   return score();

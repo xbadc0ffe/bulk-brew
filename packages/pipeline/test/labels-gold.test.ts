@@ -4,6 +4,7 @@ import {
   alignSentences,
   alignText,
   compareSentence,
+  keywordLineDoes,
   recordDiffs,
   setSummary,
   type GoldCard,
@@ -175,6 +176,26 @@ describe('aligning sentences', () => {
         reader,
       ),
     ).toEqual([[0], [1], [2], [3, 4], undefined]);
+  });
+});
+
+describe('keyword lines in the sample', () => {
+  const table = [
+    { keyword: 'cycling', text: 'x' },
+    { keyword: 'basic landcycling', text: 'x' },
+    { keyword: 'flying' },
+    { keyword: 'kicker' },
+  ];
+
+  it('takes a line whose keyword the table reads as an ability, by the longest entry', () => {
+    expect(keywordLineDoes([{ text: 'Cycling {2}' }], table)).toBe(true);
+    expect(keywordLineDoes([{ text: 'Basic landcycling {1}{G}' }], table)).toBe(true);
+    expect(keywordLineDoes([{ text: 'Flying' }, { text: 'Cycling—Pay 2 life' }], table)).toBe(true);
+  });
+
+  it('leaves out a keyword the card simply has, one that stands for nothing, and an unknown one', () => {
+    expect(keywordLineDoes([{ text: 'Flying' }, { text: 'Kicker {2}' }], table)).toBe(false);
+    expect(keywordLineDoes([{ text: 'Cyclingfoo' }, { text: 'Landwalk' }], table)).toBe(false);
   });
 });
 
