@@ -1491,6 +1491,11 @@ describe('repeatable, by the rule in the guideline', () => {
     expectNo('Ancient Copper Dragon', 'ramp');
   });
 
+  it('repeats a spell cast again and again from one card: buyback, retrace', () => {
+    expectLabel('Sprout Swarm', { label: 'token-maker', repeatable: true });
+    expectLabel('Call the Skybreaker', { label: 'token-maker', repeatable: true });
+  });
+
   it('repeats the monarch: a card at each of your end steps', () => {
     expectLabel('Knights of the Black Rose', { label: 'card-advantage', repeatable: true });
   });

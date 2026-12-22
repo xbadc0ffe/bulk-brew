@@ -200,6 +200,8 @@ export interface LabelsVocabulary {
   castAgain: Record<string, number>;
   /** Keywords that put the permanent onto the battlefield again, so its enters trigger happens twice. */
   entersAgain: string[];
+  /** Keywords that let a spell be cast again and again from one card, so it repeats (buyback). */
+  castRepeatedly: string[];
 }
 
 export interface LabelsConfig {
@@ -325,6 +327,7 @@ export interface CompiledLabelRules {
   /** Lower case keyword: cards each recast spends. */
   castAgain: Map<string, number>;
   entersAgain: Set<string>;
+  castRepeatedly: Set<string>;
   /** Every keyword in the vocabulary's sets: keywords that help the creature that has them. */
   helpKeywords: RegExp;
 }
@@ -411,6 +414,7 @@ export function checkLabels(data: unknown, labeller?: { verbs: Record<string, st
       'onceAbilityWords',
       'helpVerbs',
       'entersAgain',
+      'castRepeatedly',
     ] as const)
       if (!isStrings(v[k])) problems.push(`vocabulary.${k}: must be a list of strings`);
     for (const k of ['playerVerbs', 'harmVerbs', 'helpVerbs'] as const)
@@ -601,6 +605,7 @@ export function compileLabels(
       Object.entries(cfg.vocabulary.castAgain).map(([k, n]) => [k.toLowerCase(), n]),
     ),
     entersAgain: new Set(cfg.vocabulary.entersAgain.map((k) => k.toLowerCase())),
+    castRepeatedly: new Set(cfg.vocabulary.castRepeatedly.map((k) => k.toLowerCase())),
     helpKeywords: whole(Object.values(sets).flat()),
     labels: cfg.labels.map((l, index) => ({
       ...l,
@@ -943,6 +948,9 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       if (spendsSelf(sentencesOf(a), typeLine)) return false;
       // "Choose one that hasn't been chosen": each mode works once.
       if (p && /\bthat hasn't been chosen(?! this turn)/i.test(head.text)) return false;
+      // Buyback, retrace, cipher: the one card is cast again and again.
+      if (shape === 'spell' && card.keywords.some((k) => rules.castRepeatedly.has(k.toLowerCase())))
+        return true;
       return repeatableOf(shape, cost, word, trigger, own);
     };
     let speed: LabelSpeed | undefined;

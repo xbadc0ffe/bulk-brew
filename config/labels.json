@@ -98,7 +98,8 @@
       "return-from-graveyard"
     ],
     "castAgain": { "flashback": 0, "jump-start": 1, "retrace": 1, "rebound": 0, "escape": 0 },
-    "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"]
+    "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"],
+    "castRepeatedly": ["buyback", "retrace", "cipher"]
   },
   "labels": [
     {
