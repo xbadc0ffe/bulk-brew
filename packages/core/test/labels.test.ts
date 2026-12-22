@@ -2230,3 +2230,13 @@ describe('a land exiled and returned', () => {
     expectLabel('Ruin Ghost', { label: 'blink', side: 'yours', repeatable: true });
   });
 });
+
+describe('what an ability does to the creature it returns', () => {
+  it('is part of the return, also when a card grants it', () => {
+    // Granted persist: "return it to the battlefield under its owner's control with a -1/-1 counter on it".
+    expectNo('Antler Skulkin', 'removal');
+    expectLabel('Antler Skulkin', { label: 'protection', kind: 'return' });
+    // Granted unearth: "Exile it at the beginning of the next end step".
+    expectNo('Solemn Doomguide', 'sweeper');
+  });
+});

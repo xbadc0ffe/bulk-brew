@@ -112,7 +112,13 @@
       "put-onto-battlefield",
       "return-from-graveyard"
     ],
-    "castAgain": { "flashback": 0, "jump-start": 1, "retrace": 1, "rebound": 0, "escape": 0 },
+    "castAgain": {
+      "flashback": 0,
+      "jump-start": 1,
+      "retrace": 1,
+      "rebound": 0,
+      "escape": 0
+    },
     "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"],
     "castRepeatedly": ["buyback", "retrace", "cipher"],
     "harmKeywords": ["phasing"]
@@ -148,7 +154,9 @@
             "notSelect": ["each", "self"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "destroy" },
+          "set": {
+            "kind": "destroy"
+          },
           "test": ["notReplacement", "notTokenDeath"]
         },
         {
@@ -184,8 +192,10 @@
             "notSelect": ["each", "self"],
             "notLimits": ["^made-here$"]
           },
-          "test": ["notReturned", "notReplacement", "notTokenDeath"],
-          "set": { "kind": "exile" }
+          "test": ["notReturned", "notReplacement", "notTokenDeath", "notOnReturned"],
+          "set": {
+            "kind": "exile"
+          }
         },
         {
           "verbs": ["exile"],
@@ -213,7 +223,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["killsInstead"],
-          "set": { "kind": "exile" },
+          "set": {
+            "kind": "exile"
+          },
           "note": "\"Target creature gets -13/-13 until end of turn. If that creature would die this turn, exile it instead\": it goes to exile."
         },
         {
@@ -243,7 +255,9 @@
             "notSelect": ["each", "self"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "tuck" },
+          "set": {
+            "kind": "tuck"
+          },
           "test": ["notReplacement", "notTokenDeath"]
         },
         {
@@ -256,7 +270,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["untilLeaves"],
-          "set": { "kind": "phase-out" },
+          "set": {
+            "kind": "phase-out"
+          },
           "note": "\"Target creature phases out until this enchantment leaves the battlefield\": gone as an exile until then."
         },
         {
@@ -273,7 +289,9 @@
             "select": ["target", "chosen", "referenced", "each"],
             "notLimits": ["^holder$"]
           },
-          "set": { "kind": "burn" },
+          "set": {
+            "kind": "burn"
+          },
           "test": ["notReplacement", "notTokenDeath", "notSelfStat"]
         },
         {
@@ -285,7 +303,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["lowersToughness", "notReplacement", "notTokenDeath"],
-          "set": { "kind": "shrink" }
+          "set": {
+            "kind": "shrink"
+          }
         },
         {
           "verbs": ["pump"],
@@ -296,7 +316,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["harmfulStats", "notReplacement", "notTokenDeath"],
-          "set": { "kind": "shrink" },
+          "set": {
+            "kind": "shrink"
+          },
           "note": "\"+3/-3\": toughness lost at least as great as the power gained can kill."
         },
         {
@@ -308,7 +330,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["zeroToughness", "notTokenDeath"],
-          "set": { "kind": "shrink" },
+          "set": {
+            "kind": "shrink"
+          },
           "note": "\"Base power and toughness 0/0\"."
         },
         {
@@ -320,8 +344,10 @@
             "notSelect": ["each", "self"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "minus-counters" },
-          "test": ["notReplacement", "notTokenDeath"]
+          "set": {
+            "kind": "minus-counters"
+          },
+          "test": ["notReplacement", "notTokenDeath", "notOnReturned"]
         }
       ],
       "tags": {
@@ -372,7 +398,9 @@
             "select": ["each"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "destroy" },
+          "set": {
+            "kind": "destroy"
+          },
           "test": ["notReplacement"],
           "side": ["opponents", "both"]
         },
@@ -400,8 +428,10 @@
             "select": ["each"],
             "notLimits": ["^made-here$"]
           },
-          "test": ["notReturned", "notReplacement"],
-          "set": { "kind": "exile" },
+          "test": ["notReturned", "notReplacement", "notOnReturned"],
+          "set": {
+            "kind": "exile"
+          },
           "side": ["opponents", "both"]
         },
         {
@@ -429,7 +459,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["killsInstead"],
-          "set": { "kind": "exile" },
+          "set": {
+            "kind": "exile"
+          },
           "side": ["opponents", "both"],
           "note": "\"All creatures get -2/-2 until end of turn. If a creature would die this turn, exile it instead\"."
         },
@@ -450,7 +482,9 @@
             "select": ["each"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "tuck" },
+          "set": {
+            "kind": "tuck"
+          },
           "test": ["notReplacement"],
           "side": ["opponents", "both"]
         },
@@ -461,7 +495,9 @@
             "select": ["each"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "burn" },
+          "set": {
+            "kind": "burn"
+          },
           "test": ["notReplacement"],
           "side": ["opponents", "both"]
         },
@@ -473,7 +509,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["lowersToughness", "notReplacement"],
-          "set": { "kind": "shrink" },
+          "set": {
+            "kind": "shrink"
+          },
           "side": ["opponents", "both"]
         },
         {
@@ -484,7 +522,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["harmfulStats", "notReplacement"],
-          "set": { "kind": "shrink" },
+          "set": {
+            "kind": "shrink"
+          },
           "side": ["opponents", "both"]
         },
         {
@@ -495,8 +535,10 @@
             "select": ["each"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "minus-counters" },
-          "test": ["notReplacement"],
+          "set": {
+            "kind": "minus-counters"
+          },
+          "test": ["notReplacement", "notOnReturned"],
           "side": ["opponents", "both"]
         },
         {
@@ -508,11 +550,16 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["untilLeaves"],
-          "set": { "kind": "phase-out" },
+          "set": {
+            "kind": "phase-out"
+          },
           "side": ["opponents", "both"]
         }
       ],
-      "tags": { "anyTags": ["sweeper"], "related": ["removal", "tempo", "edict", "stax"] }
+      "tags": {
+        "anyTags": ["sweeper"],
+        "related": ["removal", "tempo", "edict", "stax"]
+      }
     },
     {
       "label": "tempo",
@@ -536,7 +583,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["returnedToHand"],
-          "set": { "kind": "bounce" },
+          "set": {
+            "kind": "bounce"
+          },
           "note": "\"Exile all creatures ... Then put all cards exiled this way into their owners' hands\": back in hand."
         },
         {
@@ -555,7 +604,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "bounce" }
+          "set": {
+            "kind": "bounce"
+          }
         },
         {
           "verbs": ["tuck"],
@@ -574,7 +625,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "tuck-top" }
+          "set": {
+            "kind": "tuck-top"
+          }
         },
         {
           "verbs": ["tuck"],
@@ -593,7 +646,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "tuck-top" },
+          "set": {
+            "kind": "tuck-top"
+          },
           "note": "\"Its owner puts it on their choice of the top or bottom of their library\": the owner may draw it again."
         },
         {
@@ -612,21 +667,33 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "tap" }
+          "set": {
+            "kind": "tap"
+          }
         },
         {
           "verbs": ["freeze"],
           "duration": ["next-untap", "saga"],
-          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
-          "set": { "kind": "freeze" },
+          "object": {
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": {
+            "kind": "freeze"
+          },
           "note": "\"It doesn't untap during its controller's next untap step\": one turn, whatever the shape."
         },
         {
           "verbs": ["freeze"],
           "notShapes": ["static"],
           "duration": ["none", "next-untap", "saga"],
-          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each", "attached"] },
-          "set": { "kind": "freeze" }
+          "object": {
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each", "attached"]
+          },
+          "set": {
+            "kind": "freeze"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -637,7 +704,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "attack" }
+          "set": {
+            "kind": "attack"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -648,7 +717,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "block" }
+          "set": {
+            "kind": "block"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -659,7 +730,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "attack-block" }
+          "set": {
+            "kind": "attack-block"
+          }
         },
         {
           "verbs": ["gain-control"],
@@ -685,7 +758,9 @@
             "defending-player",
             "each-other-player"
           ],
-          "set": { "kind": "threaten" },
+          "set": {
+            "kind": "threaten"
+          },
           "note": "A steal for a turn (\"until end of turn\")."
         },
         {
@@ -698,7 +773,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["keepsToughness"],
-          "set": { "kind": "weaken" },
+          "set": {
+            "kind": "weaken"
+          },
           "note": "\"-4/-0 until end of turn\": the creature stays, weaker for a turn."
         },
         {
@@ -718,7 +795,9 @@
             "notSelect": ["each", "self"],
             "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "exile" },
+          "set": {
+            "kind": "exile"
+          },
           "note": "A Saga's chapter exiles what a later chapter returns: until the Saga ends."
         },
         {
@@ -731,7 +810,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["smallPower"],
-          "set": { "kind": "weaken" },
+          "set": {
+            "kind": "weaken"
+          },
           "note": "\"Base power and toughness 1/1 until end of turn\"."
         },
         {
@@ -742,7 +823,9 @@
             "whose": ["any", "opponent"],
             "select": ["target", "attached"]
           },
-          "set": { "kind": "prevent" },
+          "set": {
+            "kind": "prevent"
+          },
           "note": "\"Prevent all combat damage that would be dealt by target attacking creature this turn\"; a Saga's \"for as long as this Saga remains on the battlefield\" too.",
           "noObject": true
         }
@@ -764,7 +847,9 @@
             "whose": ["any", "opponent"],
             "select": ["attached", "target"]
           },
-          "set": { "kind": "tax" },
+          "set": {
+            "kind": "tax"
+          },
           "note": "An Aura that taxes one creature's attacks."
         },
         {
@@ -776,7 +861,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
-          "set": { "kind": "attack" }
+          "set": {
+            "kind": "attack"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -787,7 +874,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
-          "set": { "kind": "block" }
+          "set": {
+            "kind": "block"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -798,7 +887,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
-          "set": { "kind": "attack-block" }
+          "set": {
+            "kind": "attack-block"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -809,20 +900,32 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
-          "set": { "kind": "activate" }
+          "set": {
+            "kind": "activate"
+          }
         },
         {
           "verbs": ["freeze"],
           "shapes": ["static"],
           "duration": ["none", "while", "lasting"],
-          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
-          "set": { "kind": "freeze" }
+          "object": {
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": {
+            "kind": "freeze"
+          }
         },
         {
           "verbs": ["freeze"],
           "duration": ["while", "lasting"],
-          "object": { "whose": ["any", "opponent"], "notSelect": ["self", "each"] },
-          "set": { "kind": "freeze" },
+          "object": {
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"]
+          },
+          "set": {
+            "kind": "freeze"
+          },
           "note": "\"Doesn't untap ... for as long as you control Dungeon Geists\": lasting, whatever the shape."
         },
         {
@@ -835,7 +938,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["keepsToughness"],
-          "set": { "kind": "weaken" },
+          "set": {
+            "kind": "weaken"
+          },
           "note": "\"Enchanted creature gets -4/-0\"."
         },
         {
@@ -848,7 +953,9 @@
             "notLimits": ["^made-here$"]
           },
           "test": ["smallPower"],
-          "set": { "kind": "weaken" },
+          "set": {
+            "kind": "weaken"
+          },
           "note": "\"Enchanted creature has base power and toughness 1/1\"."
         },
         {
@@ -859,7 +966,9 @@
             "whose": ["any", "opponent"],
             "select": ["target", "attached"]
           },
-          "set": { "kind": "prevent" },
+          "set": {
+            "kind": "prevent"
+          },
           "note": "\"Prevent all damage that would be dealt by enchanted creature\".",
           "noObject": true
         }
@@ -884,29 +993,53 @@
       "rules": [
         {
           "verbs": ["fight"],
-          "object": { "whose": ["yours"], "notSelect": ["self"] },
+          "object": {
+            "whose": ["yours"],
+            "notSelect": ["self"]
+          },
           "sideFrom": "other",
-          "set": { "kind": "fight", "needs": ["creature-you-control"] }
+          "set": {
+            "kind": "fight",
+            "needs": ["creature-you-control"]
+          }
         },
         {
           "verbs": ["fight"],
-          "object": { "select": ["self"] },
+          "object": {
+            "select": ["self"]
+          },
           "sideFrom": "other",
-          "set": { "kind": "fight", "needs": ["self"] }
+          "set": {
+            "kind": "fight",
+            "needs": ["self"]
+          }
         },
         {
           "verbs": ["fight"],
-          "object": { "limits": ["^holder$"] },
+          "object": {
+            "limits": ["^holder$"]
+          },
           "sideFrom": "other",
-          "set": { "kind": "fight", "needs": ["creature-you-control"] },
+          "set": {
+            "kind": "fight",
+            "needs": ["creature-you-control"]
+          },
           "note": "A creature given \"this creature fights\" fights for you."
         },
         {
           "verbs": ["damage"],
           "test": ["mutual"],
-          "source": { "whose": ["yours"] },
-          "object": { "kinds": ["creature"], "whose": ["any", "opponent"] },
-          "set": { "kind": "fight", "needs": ["creature-you-control"] },
+          "source": {
+            "whose": ["yours"]
+          },
+          "object": {
+            "kinds": ["creature"],
+            "whose": ["any", "opponent"]
+          },
+          "set": {
+            "kind": "fight",
+            "needs": ["creature-you-control"]
+          },
           "note": "\"Each of those creatures deals damage equal to its toughness to the other\": a fight."
         },
         {
@@ -921,30 +1054,43 @@
             "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
             "whose": ["any", "opponent"]
           },
-          "set": { "kind": "bite", "needs": ["creature-you-control"] }
+          "set": {
+            "kind": "bite",
+            "needs": ["creature-you-control"]
+          }
         },
         {
           "verbs": ["damage"],
-          "source": { "select": ["self"] },
+          "source": {
+            "select": ["self"]
+          },
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
           "test": ["selfStat"],
-          "set": { "kind": "bite", "needs": ["self"] },
+          "set": {
+            "kind": "bite",
+            "needs": ["self"]
+          },
           "note": "\"This creature deals damage equal to its power to target creature\": a bite by the card itself."
         },
         {
           "verbs": ["damage"],
-          "source": { "limits": ["^holder$"] },
+          "source": {
+            "limits": ["^holder$"]
+          },
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
             "whose": ["any", "opponent"],
             "notSelect": ["self", "each"]
           },
           "test": ["selfStat"],
-          "set": { "kind": "bite", "needs": ["creature-you-control"] },
+          "set": {
+            "kind": "bite",
+            "needs": ["creature-you-control"]
+          },
           "note": "A creature given \"{T}: This creature deals damage equal to its power to target creature\"."
         },
         {
@@ -955,9 +1101,13 @@
             "notSelect": ["self"],
             "notLimits": ["^holder$"]
           },
-          "other": { "whose": ["any", "opponent"] },
+          "other": {
+            "whose": ["any", "opponent"]
+          },
           "sideFrom": "other",
-          "set": { "kind": "fight" },
+          "set": {
+            "kind": "fight"
+          },
           "note": "\"Target creature fights another target creature\": both may be theirs, so it needs no creature of yours."
         },
         {
@@ -968,11 +1118,20 @@
             "notSelect": ["self"],
             "notLimits": ["^holder$"]
           },
-          "other": { "whose": ["yours"] },
-          "set": { "kind": "fight", "needs": ["creature-you-control"], "side": "opponents" }
+          "other": {
+            "whose": ["yours"]
+          },
+          "set": {
+            "kind": "fight",
+            "needs": ["creature-you-control"],
+            "side": "opponents"
+          }
         }
       ],
-      "tags": { "anyTags": ["removal-fight", "one-sided-fight"], "related": ["removal"] }
+      "tags": {
+        "anyTags": ["removal-fight", "one-sided-fight"],
+        "related": ["removal"]
+      }
     },
     {
       "label": "card-advantage",
@@ -982,7 +1141,9 @@
       "tags": {
         "anyTags": ["card-advantage"],
         "notTags": ["cantrip"],
-        "where": { "side": ["yours", "both"] },
+        "where": {
+          "side": ["yours", "both"]
+        },
         "related": ["card-flow", "tutor", "recursion"]
       }
     },
@@ -993,7 +1154,9 @@
       "reader": "cardFlow",
       "tags": {
         "anyTags": ["cantrip", "loot", "rummage", "scry", "surveil", "top-deck-manipulation"],
-        "where": { "side": ["yours", "both"] },
+        "where": {
+          "side": ["yours", "both"]
+        },
         "related": ["card-advantage"]
       }
     },
@@ -1007,37 +1170,52 @@
           "repeatable": true,
           "test": ["nonlandSource", "netMana", "notTheirTurn", "notTokenMana", "usefulMana"],
           "side": ["yours", "both"],
-          "set": { "kind": "mana" }
+          "set": {
+            "kind": "mana"
+          }
         },
         {
           "verbs": ["land-to-battlefield"],
           "test": ["nonlandSource", "notTheirTurn", "notExiledReturn"],
           "side": ["yours", "both"],
-          "set": { "kind": "land" }
+          "set": {
+            "kind": "land"
+          }
         },
         {
           "verbs": ["extra-land-drop"],
           "test": ["nonlandSource", "notTheirTurn"],
           "side": ["yours", "both"],
-          "set": { "kind": "land-drop" }
+          "set": {
+            "kind": "land-drop"
+          }
         },
         {
           "verbs": ["untap"],
-          "object": { "kinds": ["land"] },
+          "object": {
+            "kinds": ["land"]
+          },
           "repeatable": true,
           "test": ["nonlandSource", "netUntap", "notTheirTurn", "reliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "untap" },
+          "set": {
+            "kind": "untap"
+          },
           "note": "\"{T}: Untap target Forest\": the land makes its mana again each turn, in your main phase."
         },
         {
           "verbs": ["untap"],
-          "object": { "types": ["permanent"], "notLimits": ["^not-type:land$", "^holder$"] },
+          "object": {
+            "types": ["permanent"],
+            "notLimits": ["^not-type:land$", "^holder$"]
+          },
           "shapes": ["activated"],
           "repeatable": true,
           "test": ["nonlandSource", "netUntap", "notTheirTurn", "reliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "untap" },
+          "set": {
+            "kind": "untap"
+          },
           "note": "\"{T}: Untap another target permanent\": a land among them makes its mana again each turn."
         }
       ],
@@ -1077,10 +1255,14 @@
         },
         {
           "verbs": ["untap"],
-          "object": { "kinds": ["land"] },
+          "object": {
+            "kinds": ["land"]
+          },
           "test": ["nonlandSource", "netUntap", "notTheirTurn", "notReliableUntap"],
           "side": ["yours", "both"],
-          "set": { "kind": "untap" },
+          "set": {
+            "kind": "untap"
+          },
           "note": "\"Untap up to three lands\" once, or at a moment you do not choose (\"At the beginning of your end step, untap all lands you control\")."
         }
       ],
@@ -1094,10 +1276,18 @@
       "label": "mana-token",
       "definition": "Makes tokens you sacrifice for mana: Treasure, Gold, or a token whose own text sacrifices it to add mana.",
       "aim": "help",
-      "rules": [{ "verbs": ["create-token"], "test": ["manaToken"], "side": ["yours", "both"] }],
+      "rules": [
+        {
+          "verbs": ["create-token"],
+          "test": ["manaToken"],
+          "side": ["yours", "both"]
+        }
+      ],
       "tags": {
         "anyTags": ["repeatable-treasures", "repeatable-gold"],
-        "where": { "repeatable": true },
+        "where": {
+          "repeatable": true
+        },
         "related": ["ramp", "ritual"]
       }
     },
@@ -1108,19 +1298,30 @@
       "rules": [
         {
           "verbs": ["counter"],
-          "object": { "kinds": ["spell", "ability"], "notSelect": ["self"] },
+          "object": {
+            "kinds": ["spell", "ability"],
+            "notSelect": ["self"]
+          },
           "side": ["opponents", "both"]
         },
         {
           "verbs": ["counter"],
-          "object": { "kinds": ["object"], "types": ["spell", "ability"], "notSelect": ["self"] },
+          "object": {
+            "kinds": ["object"],
+            "types": ["spell", "ability"],
+            "notSelect": ["self"]
+          },
           "test": ["notTriggerObject"],
           "side": ["opponents", "both"],
           "note": "\"Counter target spell or ability\", \"target spell, activated ability, or triggered ability\"."
         },
         {
           "verbs": ["exile", "tuck"],
-          "object": { "kinds": ["spell"], "whose": ["any", "opponent"], "notSelect": ["self"] },
+          "object": {
+            "kinds": ["spell"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
           "test": ["notReplacement", "notCountered", "notTriggerObject"],
           "side": ["opponents", "both"],
           "note": "\"Exile all other spells\": stopped as a counter stops them. Not the countered spell exiled (\"If that spell is countered this way, exile it\")."
@@ -1138,26 +1339,42 @@
           "note": "\"The owner of target spell or creature puts it on their choice of the top or bottom of their library\"."
         }
       ],
-      "tags": { "anyTags": ["counterspell"] }
+      "tags": {
+        "anyTags": ["counterspell"]
+      }
     },
     {
       "label": "discard",
       "definition": "Makes an opponent, or every player, discard cards. Discarding your own cards is card flow or a cost, not this.",
       "aim": "harm",
-      "rules": [{ "verbs": ["discard"], "side": ["opponents", "both"] }],
-      "tags": { "anyTags": ["hand-disruption"] }
+      "rules": [
+        {
+          "verbs": ["discard"],
+          "side": ["opponents", "both"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["hand-disruption"]
+      }
     },
     {
       "label": "mill",
       "definition": "Puts cards from the top of a library into its owner's graveyard. Its side says whose library: yours (self-mill), the opponents', or every player's.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["mill"] },
+        {
+          "verbs": ["mill"]
+        },
         {
           "verbs": ["put-into-graveyard"],
-          "object": { "kinds": ["card-in-library"], "whose": ["any", "opponent"] },
+          "object": {
+            "kinds": ["card-in-library"],
+            "whose": ["any", "opponent"]
+          },
           "test": ["notYourGraveyard"],
-          "set": { "side": "opponents" },
+          "set": {
+            "side": "opponents"
+          },
           "note": "\"Look at the top card of target player's library. You may put that card into that player's graveyard\" (Lurking Informant): another player's library, as a target player's is."
         },
         {
@@ -1169,7 +1386,9 @@
       ],
       "tags": {
         "anyTags": ["mill-opponent", "mill-each", "mill-any"],
-        "where": { "side": ["opponents", "both"] }
+        "where": {
+          "side": ["opponents", "both"]
+        }
       }
     },
     {
@@ -1177,17 +1396,24 @@
       "definition": "A player gains life, or your creatures have or gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
       "aim": "help",
       "rules": [
-        { "verbs": ["gain-life"], "test": ["notReplacement"] },
+        {
+          "verbs": ["gain-life"],
+          "test": ["notReplacement"]
+        },
         {
           "verbs": ["grant-keyword", "has-keyword"],
           "keywordSet": "lifelink",
           "side": ["yours", "both"],
-          "set": { "kind": "lifelink" }
+          "set": {
+            "kind": "lifelink"
+          }
         }
       ],
       "tags": {
         "anyTags": ["lifegain"],
-        "where": { "side": ["yours", "both"] },
+        "where": {
+          "side": ["yours", "both"]
+        },
         "related": ["drain"]
       }
     },
@@ -1196,7 +1422,10 @@
       "definition": "In one ability, opponents lose life or are dealt damage and you gain life. When every player both gains and loses, it is not a drain.",
       "aim": "harm",
       "reader": "drain",
-      "tags": { "anyTags": ["drain-life"], "related": ["player-damage", "lifegain"] }
+      "tags": {
+        "anyTags": ["drain-life"],
+        "related": ["player-damage", "lifegain"]
+      }
     },
     {
       "label": "player-damage",
@@ -1205,15 +1434,26 @@
       "rules": [
         {
           "verbs": ["damage"],
-          "object": { "kinds": ["player", "any"] },
+          "object": {
+            "kinds": ["player", "any"]
+          },
           "test": ["notReplacedDamage"],
-          "set": { "kind": "damage" }
+          "set": {
+            "kind": "damage"
+          }
         },
-        { "verbs": ["lose-life"], "set": { "kind": "life-loss" } }
+        {
+          "verbs": ["lose-life"],
+          "set": {
+            "kind": "life-loss"
+          }
+        }
       ],
       "tags": {
         "anyTags": ["burn-player", "opponent-loses-life", "burn-player-each"],
-        "where": { "side": ["opponents", "both"] },
+        "where": {
+          "side": ["opponents", "both"]
+        },
         "related": ["drain"]
       }
     },
@@ -1221,10 +1461,20 @@
       "label": "token-maker",
       "definition": "Creates tokens, with the token's facts (count, type, power and toughness, keywords). Kind says creature or noncreature.",
       "aim": "help",
-      "rules": [{ "verbs": ["create-token"], "set": { "kindOf": "tokenKind" } }],
+      "rules": [
+        {
+          "verbs": ["create-token"],
+          "set": {
+            "kindOf": "tokenKind"
+          }
+        }
+      ],
       "tags": {
         "anyTags": ["repeatable-token-generator"],
-        "where": { "side": ["yours", "both"], "repeatable": true },
+        "where": {
+          "side": ["yours", "both"],
+          "repeatable": true
+        },
         "related": ["mana-token"]
       }
     },
@@ -1237,30 +1487,44 @@
           "verbs": ["pump"],
           "side": ["yours", "both"],
           "test": ["notStolen", "notHarmfulStats"],
-          "set": { "kind": "stats" },
-          "object": { "notLimits": ["^made-here$"] }
+          "set": {
+            "kind": "stats"
+          },
+          "object": {
+            "notLimits": ["^made-here$"]
+          }
         },
         {
           "verbs": ["double"],
           "detail": ["power", "power-and-toughness"],
           "side": ["yours", "both"],
           "test": ["notStolen"],
-          "set": { "kind": "stats" }
+          "set": {
+            "kind": "stats"
+          }
         },
         {
           "verbs": ["grant-keyword"],
           "keywordSet": "combat",
           "side": ["yours", "both"],
           "test": ["notStolen"],
-          "set": { "kind": "keyword" },
-          "object": { "notLimits": ["^made-here$"] }
+          "set": {
+            "kind": "keyword"
+          },
+          "object": {
+            "notLimits": ["^made-here$"]
+          }
         },
         {
           "verbs": ["put-counters"],
           "counterSet": "combat",
           "side": ["yours", "both"],
-          "set": { "kind": "counter" },
-          "object": { "notLimits": ["^made-here$"] }
+          "set": {
+            "kind": "counter"
+          },
+          "object": {
+            "notLimits": ["^made-here$"]
+          }
         }
       ],
       "tags": {
@@ -1284,7 +1548,9 @@
           "french-vanilla-equipment",
           "ethereal-armor"
         ],
-        "where": { "notSelf": true },
+        "where": {
+          "notSelf": true
+        },
         "related": ["counters", "protection", "evasion-grant"]
       }
     },
@@ -1293,32 +1559,55 @@
       "definition": "Puts +1/+1 counters on your own creatures (the card itself included), moves or doubles them, proliferates, amasses, explores, or connives.",
       "aim": "help",
       "rules": [
-        { "verbs": ["put-counters"], "counter": ["+1/+1"], "side": ["yours", "both"] },
-        { "verbs": ["proliferate"], "set": { "kind": "proliferate", "scope": "several" } },
-        { "verbs": ["amass"], "set": { "kind": "amass" } },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["+1/+1"],
+          "side": ["yours", "both"]
+        },
+        {
+          "verbs": ["proliferate"],
+          "set": {
+            "kind": "proliferate",
+            "scope": "several"
+          }
+        },
+        {
+          "verbs": ["amass"],
+          "set": {
+            "kind": "amass"
+          }
+        },
         {
           "verbs": ["explore"],
-          "set": { "kind": "explore" },
+          "set": {
+            "kind": "explore"
+          },
           "note": "A +1/+1 counter when the revealed card is not a land."
         },
         {
           "verbs": ["connive"],
           "side": ["yours", "both"],
-          "set": { "kind": "connive" },
+          "set": {
+            "kind": "connive"
+          },
           "note": "A +1/+1 counter when the discarded card is not a land."
         },
         {
           "verbs": ["move-counters"],
           "counter": ["+1/+1"],
           "side": ["yours", "both"],
-          "set": { "kind": "move" },
+          "set": {
+            "kind": "move"
+          },
           "note": "Bioshift, graft: counters moved onto a creature of yours."
         },
         {
           "verbs": ["double"],
           "counter": ["+1/+1"],
           "side": ["yours", "both"],
-          "set": { "kind": "double" },
+          "set": {
+            "kind": "double"
+          },
           "note": "Hydra's Growth, Solidarity of Heroes."
         }
       ],
@@ -1339,60 +1628,99 @@
       "rules": [
         {
           "verbs": ["protect"],
-          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "object": {
+            "notKinds": ["player"],
+            "notLimits": ["^made-here$"]
+          },
           "side": ["yours", "both"],
-          "set": { "kind": "protect" },
+          "set": {
+            "kind": "protect"
+          },
           "test": ["notUntilLeaves"]
         },
         {
           "verbs": ["grant-keyword"],
           "keywordSet": "protection",
-          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "object": {
+            "notKinds": ["player"],
+            "notLimits": ["^made-here$"]
+          },
           "side": ["yours", "both"],
-          "set": { "kind": "keyword" }
+          "set": {
+            "kind": "keyword"
+          }
         },
         {
           "verbs": ["put-counters"],
           "counterSet": "protection",
           "side": ["yours", "both"],
-          "set": { "kind": "counter" },
-          "object": { "notLimits": ["^made-here$"] }
+          "set": {
+            "kind": "counter"
+          },
+          "object": {
+            "notLimits": ["^made-here$"]
+          }
         },
         {
           "verbs": ["counter"],
           "test": ["wardTrigger"],
-          "object": { "notKinds": ["player"] },
+          "object": {
+            "notKinds": ["player"]
+          },
           "side": ["yours", "both"],
-          "set": { "kind": "protect" },
+          "set": {
+            "kind": "protect"
+          },
           "note": "Ward in other words: \"Whenever this creature becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}\"."
         },
         {
           "verbs": ["regenerate"],
-          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "object": {
+            "notKinds": ["player"],
+            "notLimits": ["^made-here$"]
+          },
           "side": ["yours", "both"],
-          "set": { "kind": "regenerate" }
+          "set": {
+            "kind": "regenerate"
+          }
         },
         {
           "verbs": ["prevent-damage"],
-          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
-          "notSource": { "select": ["self"] },
+          "object": {
+            "notKinds": ["player"],
+            "notLimits": ["^made-here$"]
+          },
+          "notSource": {
+            "select": ["self"]
+          },
           "side": ["yours", "both"],
-          "set": { "kind": "prevent" },
+          "set": {
+            "kind": "prevent"
+          },
           "note": "Prevented or reduced, also in a replacement (\"If a source would deal damage to a creature you control, prevent 1 of that damage\"); not the card's own damage."
         },
         {
           "verbs": ["redirect"],
           "notDetail": ["change-target"],
-          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "object": {
+            "notKinds": ["player"],
+            "notLimits": ["^made-here$"]
+          },
           "side": ["yours", "both"],
-          "set": { "kind": "prevent" },
+          "set": {
+            "kind": "prevent"
+          },
           "note": "\"The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead\"."
         },
         {
           "verbs": ["prevent-damage"],
           "noObject": true,
           "test": ["fogLike"],
-          "set": { "kind": "prevent", "side": "both", "scope": "all" },
+          "set": {
+            "kind": "prevent",
+            "side": "both",
+            "scope": "all"
+          },
           "note": "A fog (\"prevent all combat damage\") keeps every creature safe.",
           "detail": ["combat"]
         },
@@ -1400,16 +1728,30 @@
           "verbs": ["prevent-damage"],
           "noObject": true,
           "test": ["fogLike"],
-          "source": { "select": ["each"], "whose": ["any"] },
-          "set": { "kind": "prevent", "side": "both", "scope": "all" },
+          "source": {
+            "select": ["each"],
+            "whose": ["any"]
+          },
+          "set": {
+            "kind": "prevent",
+            "side": "both",
+            "scope": "all"
+          },
           "note": "A fog for some sources: \"Prevent all combat damage that would be dealt this turn by attacking creatures\"."
         },
         {
           "verbs": ["prevent-damage"],
           "noObject": true,
           "test": ["fogLike"],
-          "source": { "select": ["each"], "whose": ["opponent"] },
-          "set": { "kind": "prevent", "side": "yours", "scope": "all" },
+          "source": {
+            "select": ["each"],
+            "whose": ["opponent"]
+          },
+          "set": {
+            "kind": "prevent",
+            "side": "yours",
+            "scope": "all"
+          },
           "note": "\"Prevent all damage that would be dealt this turn by creatures your opponents control\"."
         },
         {
@@ -1421,15 +1763,22 @@
             "whose": ["any", "opponent"],
             "select": ["target", "chosen"]
           },
-          "set": { "kind": "prevent", "side": "yours" },
+          "set": {
+            "kind": "prevent",
+            "side": "yours"
+          },
           "note": "\"Prevent all damage target instant or sorcery spell would deal this turn\", \"Prevent all damage a source of your choice would deal this turn\"."
         },
         {
           "verbs": ["return-from-graveyard", "put-onto-battlefield"],
-          "object": { "limits": ["^holder$"] },
+          "object": {
+            "limits": ["^holder$"]
+          },
           "test": ["diesReturn"],
           "side": ["yours", "both"],
-          "set": { "kind": "return" },
+          "set": {
+            "kind": "return"
+          },
           "note": "\"Target creature gains 'When this creature dies, return it to the battlefield'\"; an Aura's \"When enchanted creature dies, return that card to the battlefield\".",
           "notWho": ["that-player", "target-opponent", "each-opponent", "opponent"]
         }
@@ -1454,7 +1803,9 @@
           "fog",
           "fog-selective"
         ],
-        "where": { "notSelf": true },
+        "where": {
+          "notSelf": true
+        },
         "related": ["pump"],
         "nearTags": ["damage-prevention"]
       }
@@ -1468,38 +1819,58 @@
           "verbs": ["grant-keyword"],
           "keywordSet": "evasion",
           "side": ["yours", "both"],
-          "object": { "notLimits": ["^made-here$"] },
-          "set": { "kind": "keyword" }
+          "object": {
+            "notLimits": ["^made-here$"]
+          },
+          "set": {
+            "kind": "keyword"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["be-blocked"],
           "other": {},
           "side": ["yours", "both"],
-          "object": { "notLimits": ["^made-here$"] },
-          "set": { "kind": "partial" },
+          "object": {
+            "notLimits": ["^made-here$"]
+          },
+          "set": {
+            "kind": "partial"
+          },
           "note": "\"Can't be blocked by creatures with power 2 or greater\"."
         },
         {
           "verbs": ["restrict"],
           "detail": ["blocked-only-by", "menace-like"],
           "side": ["yours", "both"],
-          "object": { "notLimits": ["^made-here$"] },
-          "set": { "kind": "partial" }
+          "object": {
+            "notLimits": ["^made-here$"]
+          },
+          "set": {
+            "kind": "partial"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["be-blocked"],
           "side": ["yours", "both"],
-          "object": { "notLimits": ["^made-here$"] },
-          "set": { "kind": "unblockable" }
+          "object": {
+            "notLimits": ["^made-here$"]
+          },
+          "set": {
+            "kind": "unblockable"
+          }
         },
         {
           "verbs": ["put-counters"],
           "counterSet": "evasion",
           "side": ["yours", "both"],
-          "set": { "kind": "counter" },
-          "object": { "notLimits": ["^made-here$"] }
+          "set": {
+            "kind": "counter"
+          },
+          "object": {
+            "notLimits": ["^made-here$"]
+          }
         }
       ],
       "tags": {
@@ -1513,7 +1884,9 @@
           "gives-intimidate",
           "gives-skulk"
         ],
-        "where": { "notSelf": true },
+        "where": {
+          "notSelf": true
+        },
         "related": ["pump"]
       }
     },
@@ -1525,7 +1898,10 @@
         {
           "verbs": ["return-from-graveyard"],
           "to": ["battlefield"],
-          "object": { "notSelect": ["self"], "notLimits": ["^holder$"] }
+          "object": {
+            "notSelect": ["self"],
+            "notLimits": ["^holder$"]
+          }
         },
         {
           "verbs": ["put-onto-battlefield"],
@@ -1537,16 +1913,26 @@
         },
         {
           "verbs": ["put-onto-battlefield"],
-          "object": { "kinds": ["card"], "select": ["attached"] },
+          "object": {
+            "kinds": ["card"],
+            "select": ["attached"]
+          },
           "note": "An Aura can enchant a card only in a graveyard (Animate Dead)."
         },
         {
           "verbs": ["land-to-battlefield"],
-          "object": { "kinds": ["card-in-graveyard"], "notSelect": ["self"] },
+          "object": {
+            "kinds": ["card-in-graveyard"],
+            "notSelect": ["self"]
+          },
           "note": "\"Put target land card from a graveyard onto the battlefield under your control\" (Restore)."
         }
       ],
-      "tags": { "anyTags": ["reanimate"], "notTags": ["reanimate-self"], "related": ["recursion"] }
+      "tags": {
+        "anyTags": ["reanimate"],
+        "notTags": ["reanimate-self"],
+        "related": ["recursion"]
+      }
     },
     {
       "label": "recursion",
@@ -1561,7 +1947,9 @@
             "bounce",
             "land-to-battlefield"
           ],
-          "object": { "select": ["self"] },
+          "object": {
+            "select": ["self"]
+          },
           "test": ["fromGraveyard"]
         }
       ],
@@ -1577,10 +1965,14 @@
       "rules": [
         {
           "verbs": ["search"],
-          "object": { "kinds": ["card-in-library", "card"] },
+          "object": {
+            "kinds": ["card-in-library", "card"]
+          },
           "test": ["notOnlyLand", "notForOpponent", "ownLibrary"],
           "side": ["yours", "both"],
-          "set": { "kindOf": "destination" }
+          "set": {
+            "kindOf": "destination"
+          }
         }
       ],
       "tags": {
@@ -1596,21 +1988,30 @@
       "rules": [
         {
           "verbs": ["sacrifice"],
-          "object": { "notSelect": ["self"], "notLimits": ["^made-here$", "^holder$"] },
+          "object": {
+            "notSelect": ["self"],
+            "notLimits": ["^made-here$", "^holder$"]
+          },
           "side": ["yours"],
           "notReferenced": true,
           "test": ["notGivenToOpponent"]
         }
       ],
       "reader": "costSacrifice",
-      "tags": { "anyTags": ["sacrifice-outlet"] }
+      "tags": {
+        "anyTags": ["sacrifice-outlet"]
+      }
     },
     {
       "label": "edict",
       "definition": "Makes an opponent, or every player, sacrifice or exile permanents of their choice (kind exile for an exile).",
       "aim": "harm",
       "rules": [
-        { "verbs": ["force-sacrifice"], "side": ["opponents", "both"], "test": ["notTheirOption"] },
+        {
+          "verbs": ["force-sacrifice"],
+          "side": ["opponents", "both"],
+          "test": ["notTheirOption"]
+        },
         {
           "verbs": ["exile"],
           "who": [
@@ -1634,17 +2035,24 @@
             "select": ["chosen"]
           },
           "side": ["opponents", "both"],
-          "set": { "kind": "exile" },
+          "set": {
+            "kind": "exile"
+          },
           "note": "\"Target opponent exiles a creature they control\": their choice, as an edict."
         },
         {
           "verbs": ["sacrifice"],
-          "object": { "notLimits": ["^made-here$"] },
+          "object": {
+            "notLimits": ["^made-here$"]
+          },
           "test": ["givenToOpponent", "atStep"],
           "note": "An Aura gives enchanted creature \"At the beginning of your upkeep, sacrifice a creature\": its controller's loss. One that waits on what its controller does (\"When this creature becomes the target of a spell or ability, sacrifice it\") is no edict."
         }
       ],
-      "tags": { "anyTags": ["removal-sacrifice"], "related": ["removal", "sweeper"] }
+      "tags": {
+        "anyTags": ["removal-sacrifice"],
+        "related": ["removal", "sweeper"]
+      }
     },
     {
       "label": "steal",
@@ -1675,7 +2083,9 @@
             "each-other-player"
           ],
           "duration": ["while"],
-          "set": { "kind": "while" }
+          "set": {
+            "kind": "while"
+          }
         },
         {
           "verbs": ["gain-control"],
@@ -1701,7 +2111,9 @@
             "each-other-player"
           ],
           "duration": ["lasting", "none"],
-          "set": { "kind": "lasting" }
+          "set": {
+            "kind": "lasting"
+          }
         }
       ],
       "tags": {
@@ -1726,15 +2138,29 @@
       "rules": [
         {
           "verbs": ["copy"],
-          "object": { "kinds": ["spell", "ability"] },
-          "set": { "kind": "spell" }
+          "object": {
+            "kinds": ["spell", "ability"]
+          },
+          "set": {
+            "kind": "spell"
+          }
         },
         {
           "verbs": ["copy"],
-          "object": { "notKinds": ["spell", "ability"] },
-          "set": { "kind": "permanent" }
+          "object": {
+            "notKinds": ["spell", "ability"]
+          },
+          "set": {
+            "kind": "permanent"
+          }
         },
-        { "verbs": ["create-token"], "test": ["tokenCopy"], "set": { "kind": "token" } }
+        {
+          "verbs": ["create-token"],
+          "test": ["tokenCopy"],
+          "set": {
+            "kind": "token"
+          }
+        }
       ],
       "tags": {
         "anyTags": [
@@ -1760,7 +2186,9 @@
       "definition": "Exiles a permanent and returns it to the battlefield, so it enters again: yours for value, or any for a reset.",
       "aim": "help",
       "reader": "blink",
-      "tags": { "anyTags": ["flicker"] }
+      "tags": {
+        "anyTags": ["flicker"]
+      }
     },
     {
       "label": "land-destruction",
@@ -1799,14 +2227,24 @@
           "test": ["notReturned", "notReplacement"]
         }
       ],
-      "tags": { "anyTags": ["removal-land"] }
+      "tags": {
+        "anyTags": ["removal-land"]
+      }
     },
     {
       "label": "stax",
       "definition": "A rule that holds back the opponents or every player as a group: taxes attacks or spells, makes spells cost more, stops casting, drawing, playing lands, attacking, or untapping, makes their permanents enter tapped, or skips their steps.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["tax"], "object": { "select": ["each"] }, "set": { "kind": "tax" } },
+        {
+          "verbs": ["tax"],
+          "object": {
+            "select": ["each"]
+          },
+          "set": {
+            "kind": "tax"
+          }
+        },
         {
           "verbs": ["cost-change"],
           "detail": ["more"],
@@ -1815,7 +2253,9 @@
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "set": { "kind": "cost" }
+          "set": {
+            "kind": "cost"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -1829,7 +2269,9 @@
             "gain-life"
           ],
           "side": ["opponents", "both"],
-          "set": { "kind": "restrict" }
+          "set": {
+            "kind": "restrict"
+          }
         },
         {
           "verbs": ["restrict"],
@@ -1839,19 +2281,37 @@
             "whose": ["any", "opponent"],
             "select": ["each"]
           },
-          "set": { "kind": "restrict" }
+          "set": {
+            "kind": "restrict"
+          }
         },
         {
           "verbs": ["freeze"],
-          "object": { "whose": ["any", "opponent"], "select": ["each"] },
-          "set": { "kind": "freeze" }
+          "object": {
+            "whose": ["any", "opponent"],
+            "select": ["each"]
+          },
+          "set": {
+            "kind": "freeze"
+          }
         },
         {
           "verbs": ["enters-tapped"],
-          "object": { "whose": ["any", "opponent"], "select": ["each"] },
-          "set": { "kind": "enters-tapped" }
+          "object": {
+            "whose": ["any", "opponent"],
+            "select": ["each"]
+          },
+          "set": {
+            "kind": "enters-tapped"
+          }
         },
-        { "verbs": ["skip"], "side": ["opponents", "both"], "set": { "kind": "skip" } }
+        {
+          "verbs": ["skip"],
+          "side": ["opponents", "both"],
+          "set": {
+            "kind": "skip"
+          }
+        }
       ],
       "tags": {
         "anyTags": [
@@ -1875,41 +2335,71 @@
         {
           "verbs": ["cost-change"],
           "detail": ["less"],
-          "object": { "notSelect": ["self"], "notKinds": ["self"] },
+          "object": {
+            "notSelect": ["self"],
+            "notKinds": ["self"]
+          },
           "side": ["yours", "both"]
         }
       ],
-      "tags": { "anyTags": ["cost-reducer"] }
+      "tags": {
+        "anyTags": ["cost-reducer"]
+      }
     },
     {
       "label": "wincon",
       "definition": "You win the game, or an opponent loses it, usually under a condition the label keeps.",
       "aim": "help",
       "rules": [
-        { "verbs": ["win-game"], "side": ["yours", "both"] },
-        { "verbs": ["lose-game"], "aim": "harm", "side": ["opponents", "both"] }
+        {
+          "verbs": ["win-game"],
+          "side": ["yours", "both"]
+        },
+        {
+          "verbs": ["lose-game"],
+          "aim": "harm",
+          "side": ["opponents", "both"]
+        }
       ],
-      "tags": { "anyTags": ["alternate-win-condition"] }
+      "tags": {
+        "anyTags": ["alternate-win-condition"]
+      }
     },
     {
       "label": "extra-turn",
       "definition": "A player takes an extra turn.",
       "aim": "help",
-      "rules": [{ "verbs": ["extra-turn"] }],
-      "tags": { "anyTags": ["extra-turn"] }
+      "rules": [
+        {
+          "verbs": ["extra-turn"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["extra-turn"]
+      }
     },
     {
       "label": "extra-combat",
       "definition": "An additional combat phase.",
       "aim": "help",
-      "rules": [{ "verbs": ["extra-combat"] }],
-      "tags": { "anyTags": ["extra-combat-phase"] }
+      "rules": [
+        {
+          "verbs": ["extra-combat"]
+        }
+      ],
+      "tags": {
+        "anyTags": ["extra-combat-phase"]
+      }
     },
     {
       "label": "goad",
       "definition": "Goads opposing creatures: they attack each combat, and not you if able.",
       "aim": "harm",
-      "rules": [{ "verbs": ["goad"] }]
+      "rules": [
+        {
+          "verbs": ["goad"]
+        }
+      ]
     },
     {
       "label": "graveyard-hate",
@@ -1925,7 +2415,9 @@
           }
         }
       ],
-      "tags": { "anyTags": ["hate-graveyard"] }
+      "tags": {
+        "anyTags": ["hate-graveyard"]
+      }
     },
     {
       "label": "drawback",
@@ -1934,24 +2426,37 @@
       "rules": [
         {
           "verbs": ["destroy", "exile", "bounce", "tuck", "sacrifice"],
-          "object": { "select": ["self"] },
+          "object": {
+            "select": ["self"]
+          },
           "test": ["ownDrawback", "undone", "notReturned"],
-          "set": { "kind": "sacrifice", "side": "yours" },
+          "set": {
+            "kind": "sacrifice",
+            "side": "yours"
+          },
           "note": "Unearth's and Scampire's exile of what the ability returned"
         },
         {
           "verbs": ["destroy", "exile", "bounce", "tuck", "sacrifice"],
           "test": ["ownDrawback", "undone", "notReturned"],
-          "set": { "kind": "destroy-own", "side": "yours" },
+          "set": {
+            "kind": "destroy-own",
+            "side": "yours"
+          },
           "note": "Shallow Grave, Blood Frenzy, War Barge: a harm on what the same ability just helped"
         },
         {
           "verbs": ["sacrifice", "damage", "tap", "destroy", "exile", "bounce"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback", "upkeepPrice"],
           "noGain": true,
-          "set": { "kind": "upkeep", "side": "yours" }
+          "set": {
+            "kind": "upkeep",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["lose-life", "discard", "pay"],
@@ -1959,12 +2464,18 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback", "upkeepPrice"],
           "noGain": true,
-          "set": { "kind": "upkeep", "side": "yours" }
+          "set": {
+            "kind": "upkeep",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["has-keyword"],
           "test": ["ownDrawback", "harmKeyword"],
-          "set": { "kind": "upkeep", "side": "yours" },
+          "set": {
+            "kind": "upkeep",
+            "side": "yours"
+          },
           "note": "Phasing: gone every other turn"
         },
         {
@@ -1982,64 +2493,103 @@
           "notShapes": ["activated", "spell", "additionalCost", "chapter"],
           "test": ["ownDrawback", "onField", "notReturned", "noReplay"],
           "noGain": true,
-          "set": { "kind": "sacrifice", "side": "yours" }
+          "set": {
+            "kind": "sacrifice",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["block"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
-          "set": { "kind": "cant-block", "side": "yours" }
+          "set": {
+            "kind": "cant-block",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["attack"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback", "notAgainstYou"],
-          "set": { "kind": "cant-attack", "side": "yours" }
+          "set": {
+            "kind": "cant-attack",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["attack-block"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback", "notAgainstYou"],
-          "set": { "kind": "cant-attack-block", "side": "yours" }
+          "set": {
+            "kind": "cant-attack-block",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["alone"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
-          "set": { "kindOf": "alone", "side": "yours" }
+          "set": {
+            "kindOf": "alone",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["restrict"],
           "detail": ["must-attack", "must-block"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
-          "set": { "kind": "must-attack", "side": "yours" }
+          "set": {
+            "kind": "must-attack",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["freeze"],
-          "object": { "whose": ["yours"] },
+          "object": {
+            "whose": ["yours"]
+          },
           "notWho": ["you"],
           "notDetail": ["exert", "untap"],
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
-          "set": { "kind": "no-untap", "side": "yours" }
+          "set": {
+            "kind": "no-untap",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["damage"],
-          "object": { "kinds": ["player"], "whose": ["yours"] },
+          "object": {
+            "kinds": ["player"],
+            "whose": ["yours"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "damage", "side": "yours" }
+          "set": {
+            "kind": "damage",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["lose-life"],
@@ -2047,7 +2597,10 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "damage", "side": "yours" }
+          "set": {
+            "kind": "damage",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["discard"],
@@ -2055,16 +2608,25 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "discard", "side": "yours" }
+          "set": {
+            "kind": "discard",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["sacrifice"],
           "who": ["you"],
-          "object": { "whose": ["yours", "any"], "notSelect": ["self"] },
+          "object": {
+            "whose": ["yours", "any"],
+            "notSelect": ["self"]
+          },
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "destroy-own", "side": "yours" }
+          "set": {
+            "kind": "destroy-own",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["destroy", "exile", "bounce", "tuck"],
@@ -2083,14 +2645,23 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback", "notReturned"],
           "noGain": true,
-          "set": { "kind": "destroy-own", "side": "yours" }
+          "set": {
+            "kind": "destroy-own",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["counter"],
-          "object": { "kinds": ["spell"], "whose": ["yours"] },
+          "object": {
+            "kinds": ["spell"],
+            "whose": ["yours"]
+          },
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "counter", "side": "yours" },
+          "set": {
+            "kind": "counter",
+            "side": "yours"
+          },
           "note": "Blood Funnel, Mana Vortex: a spell of yours countered"
         },
         {
@@ -2098,7 +2669,10 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback", "forOpponent"],
           "noGain": true,
-          "set": { "kind": "opponent-gain", "side": "yours" }
+          "set": {
+            "kind": "opponent-gain",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["put-onto-battlefield"],
@@ -2112,16 +2686,24 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "opponent-gain", "side": "yours" }
+          "set": {
+            "kind": "opponent-gain",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["gain-control"],
-          "object": { "select": ["self"] },
+          "object": {
+            "select": ["self"]
+          },
           "notWho": ["you", "controller", "owner"],
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "opponent-gain", "side": "yours" }
+          "set": {
+            "kind": "opponent-gain",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["skip"],
@@ -2129,7 +2711,10 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "skip", "side": "yours" }
+          "set": {
+            "kind": "skip",
+            "side": "yours"
+          }
         },
         {
           "verbs": ["lose-game"],
@@ -2137,10 +2722,15 @@
           "notShapes": ["activated", "spell", "additionalCost"],
           "test": ["ownDrawback"],
           "noGain": true,
-          "set": { "kind": "lose-game", "side": "yours" }
+          "set": {
+            "kind": "lose-game",
+            "side": "yours"
+          }
         }
       ],
-      "tags": { "anyTags": ["drawback"] }
+      "tags": {
+        "anyTags": ["drawback"]
+      }
     }
   ]
 }

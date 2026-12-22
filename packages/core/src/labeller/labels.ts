@@ -2116,6 +2116,13 @@ function returnOf(list: Info[], at: number, fresh = false): number | undefined {
 }
 
 /** The raw object of `rec` points back at `to`, a record of the same ability ("exiled this way"). */
+/** Verbs that put an object onto the battlefield, for what the same ability does to it after. */
+const ON_BATTLEFIELD_VERBS = new Set([
+  'put-onto-battlefield',
+  'land-to-battlefield',
+  'return-from-graveyard',
+]);
+
 function pointsAt(rec: EffectRecord, to: Info): boolean {
   const o = objectOf(rec);
   const at = o ? objectRef(o)?.at : undefined;
@@ -2264,6 +2271,21 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * changes another event. A kicked "destroy all creatures instead" is no replacement.
    */
   notReplacement: (i) => !isReplacement(i.rec),
+  /**
+   * Not done to what the same ability just put onto the battlefield: persist's "return it
+   * ... with a -1/-1 counter on it", unearth's "Exile it at the beginning of the next end
+   * step" are how the creature comes back, also when a card grants them.
+   */
+  notOnReturned: (i, _c, env) =>
+    !hasRider(i.rec, 'with-counters') &&
+    !env.list
+      .slice(0, env.at)
+      .some(
+        (x) =>
+          ON_BATTLEFIELD_VERBS.has(verbOf(x.rec)) &&
+          (verbOf(x.rec) !== 'return-from-graveyard' || toOf(x.rec) === 'battlefield') &&
+          (pointsAt(i.rec, x) || (isSelfRecord(i.rec) && isSelfRecord(x.rec))),
+      ),
   manaToken: (i, _c, env) =>
     makesManaToken(i.rec, env.rules) ||
     // "Create a Spawn token. It has 'Sacrifice this token: Add {C}.'"
