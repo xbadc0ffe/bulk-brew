@@ -394,9 +394,10 @@ function vocabSource(
 }
 
 // A card name ends on a capitalised word, so "named ~ in your graveyard" leaves the zone; the
-// case test holds in case-blind patterns too.
+// case test holds in case-blind patterns too. A comma goes on only to a capitalised word
+// ("named Ajani, Valiant Protector, reveal it").
 const NAME_SRC =
-  '(?<name>(?-i:[A-Z~])[^\\s,.;"]*(?: (?:(?-i:[a-z])[^\\s,.;"]* )*(?-i:[A-Z~])[^\\s,.;"]*)*)';
+  '(?<name>(?-i:[A-Z~])[^\\s,.;"]*(?:(?: (?:(?-i:[a-z])[^\\s,.;"]* )*|, )(?-i:[A-Z~])[^\\s,.;"]*)*)';
 
 /** Whether a regular expression has a "|" outside every group. */
 function topLevelBar(src: string): boolean {

@@ -609,6 +609,13 @@ const EXPECTED: Record<string, string[]> = {
   // "Any creature on the battlefield": one the player picks.
   Clone: ['copy o=creature/chosen/any who=you opt d=clone'],
   'Body Double': ['copy o=card-in-graveyard/chosen/any who=you opt d=clone'],
+  // A card named with a comma is one card, not a card and a Minotaur Pirate.
+  "Angrath's Fury": [
+    'destroy o=creature/target/any',
+    'damage o=any/target/any src=self/self n=3',
+    'search o=card-in-library/chosen/yours who=you opt + reveal o=card-in-library/referenced/yours who=you opt + put-into-hand o=card-in-library/referenced/yours who=you to=hand opt',
+    'shuffle who=you',
+  ],
   // "The rest of the revealed cards".
   'Sibylline Soothsayer': [
     'reveal o=card-in-library/chosen/yours who=you',
@@ -1005,6 +1012,11 @@ const PHRASES: Record<
     limits: [],
   },
   'each of up to two other target creatures': { kind: 'creature', limits: ['another'] },
+  // A name runs over a comma to a capitalized word.
+  'a card named Ajani, Valiant Protector': {
+    kind: 'card',
+    limits: ['named:Ajani, Valiant Protector'],
+  },
 };
 
 describe('a target shared by a list of alternatives', () => {
