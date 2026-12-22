@@ -17,6 +17,7 @@ import {
   makesItsOwn,
   needFamilyOf,
   needsOnWants,
+  ownKindScales,
   supplyOnWants,
   wantNeeds,
   type WantsPairing,
@@ -84,6 +85,11 @@ const NAMES = [
   'Pack Rat',
   'Mayhem Devil',
   'Ember-Fist Zubera',
+  'Grim Haruspex',
+  'Pawn of Ulamog',
+  'Spellstutter Sprite',
+  'Stridehangar Automaton',
+  'Indulgent Aristocrat',
 ];
 const CARDS = readCards(NAMES);
 const card = (n: string) => CARDS.get(n)!;
@@ -118,18 +124,10 @@ describe('needs from wants', () => {
   });
 
   it('leave out the event of a want on ordinary play, and keep what it names', () => {
-    // "Whenever you draw a card", "whenever this or another creature dies": every deck gives these.
+    // "Whenever you draw a card": every deck draws each turn.
     expect(needs(card('Nadir Kraken'))).toEqual([]);
-    expect(needs(card('Blood Artist'))).toEqual([]);
-    // "Whenever another creature you control dies" still asks for creatures, never for deaths.
-    expect(needs(card('Pitiless Plunderer'))).toEqual(['creatures:type:creature']);
-    expect(needs(card('Zulaport Cutthroat'))).toEqual(['creatures:type:creature']);
-    // Without the rule the same wants are needs.
     const plain = clone(CONFIG);
     delete plain.cardNeeds.wants!.ordinary;
-    expect(wantNeeds(card('Blood Artist'), plain).map((n) => n.ref.anyOf.join('|'))).toEqual([
-      'death',
-    ]);
     expect(wantNeeds(card('Nadir Kraken'), plain).map((n) => n.ref.anyOf.join('|'))).toEqual([
       'draw',
     ]);
@@ -137,14 +135,32 @@ describe('needs from wants', () => {
     expect(needs(card('Mayhem Devil'))).toContain('death:sacrifice');
   });
 
-  it('leave out the event of a count that grows with ordinary play', () => {
-    // "Equal to the number of Zubera that died this turn": every game has deaths to count.
-    expect(needs(card('Ember-Fist Zubera'))).toEqual([]);
-    const plain = clone(CONFIG);
-    plain.cardNeeds.wants!.ordinary = plain.cardNeeds.wants!.ordinary!.filter(
-      (c) => !c.from?.includes('effect'),
-    );
-    expect(wantNeeds(card('Ember-Fist Zubera'), plain).map((n) => n.ref.anyOf.join('|'))).toEqual([
+  it('ask the deck for deaths, which no deck makes on its own', () => {
+    // A trigger that waits on another creature dying needs outlets: Grim Haruspex draws nothing without them.
+    expect(needs(card('Grim Haruspex'))).toEqual(['death:death', 'creatures:type:creature']);
+    expect(needs(card('Pitiless Plunderer'))).toContain('death:death');
+    // No clause of ordinary play names a death.
+    const ordinary = CONFIG.cardNeeds.wants!.ordinary!;
+    expect(ordinary.some((c) => c.events?.includes('dies'))).toBe(false);
+  });
+
+  it('let many creatures meet a death need that only scales', () => {
+    // "This creature or another creature dies": it fires on its own death and pays per death.
+    expect(needs(card('Blood Artist'))).toEqual(['death:death|creatures']);
+    expect(needs(card('Zulaport Cutthroat'))).toEqual([
+      'death:death|creatures',
+      'creatures:type:creature',
+    ]);
+    // "Nontoken": creature cards meet it, tokens do not.
+    expect(needs(card('Pawn of Ulamog'))[0]).toBe('death:death|type:nontoken&creature');
+    expect(cardSupply(card('Pawn of Ulamog'), CONFIG, 60)).toContain('type:nontoken&creature');
+    expect(cardSupply(card('Giant Growth'), CONFIG, 60)).not.toContain('type:nontoken&creature');
+    // A count of the creatures that died this turn scales the same way.
+    expect(needs(card('Ember-Fist Zubera'))).toEqual(['death:death|creatures']);
+    // Without the soft clauses they are needs of deaths alone.
+    const hard = clone(CONFIG);
+    delete hard.cardNeeds.wants!.soft;
+    expect(wantNeeds(card('Blood Artist'), hard).map((n) => n.ref.anyOf.join('|'))).toEqual([
       'death',
     ]);
   });
@@ -161,6 +177,22 @@ describe('needs from wants', () => {
     expect(sliverRefs.map((r) => [r.kind, r.self])).toEqual([['need', false]]);
   });
 
+  it('let a count of its own kind scale on a card with a job of its own', () => {
+    // Flash and flying hold a job; the Faeries only grow what it counters.
+    const sprite = card('Spellstutter Sprite');
+    expect(needs(sprite)).toEqual([]);
+    const counted = cardWantsOf(sprite).find((w) => w.state === 'control')!;
+    expect(ownKindScales(sprite, counted, cardWantsOf(sprite), cardLabelsOf(sprite), CONFIG)).toBe(
+      true,
+    );
+    // Lifelink beside a sacrifice outlet whose counters go on Vampires.
+    expect(needs(card('Indulgent Aristocrat'))).not.toContain('tribe:tribe:Vampire');
+    // Its other abilities asked nothing of it: the Sliver's grant is all it does.
+    const gem = card('Gemhide Sliver');
+    const grant = cardWantsOf(gem).find((w) => w.state === 'control')!;
+    expect(ownKindScales(gem, grant, cardWantsOf(gem), cardLabelsOf(gem), CONFIG)).toBe(false);
+  });
+
   it('meet a count of a kind the card keeps making itself', () => {
     // Pack Rat counts Rats and copies itself again and again: it asks the deck for no Rats.
     expect(needs(card('Pack Rat'))).not.toContain('tribe:tribe:Rat');
@@ -169,6 +201,15 @@ describe('needs from wants', () => {
     expect(makesItsOwn(counted, cardLabelsOf(rat))).toBe(true);
     // Without its maker the same count is a need again.
     expect(makesItsOwn(counted, [])).toBe(false);
+  });
+
+  it('ask the deck for the kind a maker only adds to', () => {
+    // Its Thopter comes only when another artifact token would be made: it makes none alone.
+    const auto = card('Stridehangar Automaton');
+    expect(needs(auto)).toContain('tribe:tribe:Thopter');
+    const counted = cardWantsOf(auto).find((w) => w.state === 'control')!;
+    expect(makesItsOwn(counted, cardLabelsOf(auto), cardWantsOf(auto))).toBe(false);
+    expect(makesItsOwn(counted, cardLabelsOf(auto))).toBe(true);
   });
 
   it('keep "another" and leave out wants the card meets itself', () => {
@@ -298,6 +339,7 @@ describe('pairing validation', () => {
         w.supply[0]!.labels = [{ kinds: ['draw'] }];
         w.supply[1]!.labels[0]!.minSpent = 'one' as never;
         w.ordinary = [{ events: ['dies'], from: ['effect'], maxThreshold: 0 }];
+        w.soft = [{ want: { events: ['dies'] }, or: ['{object}'] }];
       }),
     ).toEqual([
       'cardNeeds: wants.families[0].needs: must be "wants" or "text"',
@@ -306,6 +348,7 @@ describe('pairing validation', () => {
       'cardNeeds: wants.pairs[1].want.events: must be a non-empty list of strings',
       'cardNeeds: wants.ordinary[0].maxThreshold: must be a whole number of at least 1',
       'cardNeeds: wants.ordinary[0].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]',
+      'cardNeeds: wants.soft[0].or: must be a non-empty list of resource ids',
       'cardNeeds: wants.supply[0].labels[0]: label fields need "anyLabels"',
       'cardNeeds: wants.supply[0].labels[0]: empty clause would match every card',
       'cardNeeds: wants.supply[0].labels[0]: a supply clause needs "anyLabels" or "want"',

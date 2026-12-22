@@ -12,6 +12,7 @@
 
 import type { BulkBrewConfig, LabelClause, WantClause } from './config.ts';
 import type { CardAbility, CardNeeds, NeedPlace, NeedRef } from './card-needs.ts';
+import { cardStructure } from './labeller/structure.ts';
 import {
   cardIsRead,
   cardLabelsOf,
@@ -69,6 +70,17 @@ export interface LabelSupply {
   labels: LabelClause[];
 }
 
+/**
+ * A need that only scales, and what else meets it: "creatures dying" on a
+ * card that also fires on its own death is met by a deck of many creatures,
+ * which trade and die in combat, as well as by sacrifice outlets.
+ */
+export interface SoftNeed {
+  want: WantClause;
+  /** Resource ids that meet the need's own resource besides it, any one of them. */
+  or: string[];
+}
+
 /** The want-to-supplier pairing: `wants` in config/card-needs.json. */
 export interface WantsPairing {
   /** A want is a need at these strengths (needs, scales). */
@@ -78,14 +90,20 @@ export interface WantsPairing {
   pairs: WantPair[];
   supply: LabelSupply[];
   /**
-   * Ordinary play: events every deck of their kind gives without help (a
-   * creature dies, you draw your card for the turn). A want that only waits
-   * for one (a trigger on it, or a condition asking whether it happened this
-   * turn) and meets one of these clauses is a bonus or a scale, not a need: it
-   * keeps only the entries naming its object ("another Zombie you control
-   * dies" still needs Zombies), never the event's own resource. Self wants count too.
+   * Ordinary play: events every deck makes happen on its own, turn by turn (you
+   * draw your card for the turn, attack, cast a creature spell). A want that
+   * only waits for one (a trigger on it, or a condition asking whether it
+   * happened this turn) and meets one of these clauses is no need of the
+   * event: it keeps only the entries naming its object ("whenever a Goblin you
+   * control attacks" still needs Goblins). Self wants count too.
    */
   ordinary?: WantClause[];
+  /**
+   * Needs that only scale: a want that grows with each one (strength
+   * `scales`), or one the card meets once by itself as it dies, that meets a
+   * clause here is met by its own resource or by the clause's `or`.
+   */
+  soft?: SoftNeed[];
 }
 
 // ---------------------------------------------------------------- validation
@@ -103,7 +121,7 @@ export function checkWantsPairing(
   if (!p || typeof p !== 'object' || Array.isArray(p)) return ['wants: must be an object'];
   const w = p as WantsPairing;
   for (const k of Object.keys(w))
-    if (!['strengths', 'families', 'pairs', 'supply', 'ordinary', 'note'].includes(k))
+    if (!['strengths', 'families', 'pairs', 'supply', 'ordinary', 'soft', 'note'].includes(k))
       problems.push(`wants: unknown key "${k}"`);
   if (
     !Array.isArray(w.strengths) ||
@@ -169,6 +187,23 @@ export function checkWantsPairing(
           problems.push(
             `wants.ordinary[${i}].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]`,
           );
+      });
+  }
+  if (w.soft !== undefined) {
+    if (!Array.isArray(w.soft) || w.soft.length === 0)
+      problems.push('wants.soft: must be a non-empty list');
+    else
+      w.soft.forEach((x, i) => {
+        const at = `wants.soft[${i}]`;
+        for (const k of Object.keys(x ?? {}))
+          if (!['want', 'or', 'note'].includes(k)) problems.push(`${at}: unknown key "${k}"`);
+        checkWant(`${at}.want`, x?.want, problems);
+        if (
+          !Array.isArray(x?.or) ||
+          x.or.length === 0 ||
+          x.or.some((r) => typeof r !== 'string' || !RESOURCE_TEMPLATE.test(r) || r.includes('{'))
+        )
+          problems.push(`${at}.or: must be a non-empty list of resource ids`);
       });
   }
   if (!Array.isArray(w.supply)) problems.push('wants.supply: must be a list');
@@ -447,9 +482,15 @@ function ownSacrifice(w: ReadWant, wants: readonly ReadWant[]): boolean {
  * are Rats). Its `madeBy` abilities, when the reading names them, are the
  * makers looked at. A count of creatures or tokens in general still wants the
  * deck's (blind check, docs/builder.md), and the "or another" half of a want
- * never counts.
+ * never counts. Nor does a maker that only adds to tokens other cards make
+ * (`wants`: Stridehangar Automaton's Thopter comes when another artifact
+ * token would be created), since it makes none of the kind on its own.
  */
-export function makesItsOwn(w: ReadWant, labels: readonly ReadLabel[]): boolean {
+export function makesItsOwn(
+  w: ReadWant,
+  labels: readonly ReadLabel[],
+  wants: readonly ReadWant[] = [],
+): boolean {
   const o = w.object;
   if (!w.self || w.orSelf || !o || o.kind === 'self') return false;
   // A count it grows with, not several at once ("five creatures died this turn").
@@ -461,15 +502,94 @@ export function makesItsOwn(w: ReadWant, labels: readonly ReadLabel[]): boolean 
   const types = o.types?.length ? o.types : [o.kind];
   const cardTypes = o.limits.filter((l) => l.startsWith('type:')).map((l) => l.slice(5));
   const keywords = o.limits.filter((l) => l.startsWith('keyword:')).map((l) => l.slice(8));
+  const waits = (ability: number) =>
+    wants.some((x) => x.ability === ability && x.event === 'create-token' && !x.self);
   return labels.some((l) => {
     const t = l.token;
     if (l.label !== 'token-maker' || l.side !== 'yours' || !l.repeatable || !t) return false;
     if (w.madeBy?.length && !w.madeBy.includes(l.ability)) return false;
+    if (waits(l.ability)) return false;
     if (!types.some((x) => x === 'permanent' || x === 'token' || t.types.includes(x))) return false;
     if (!cardTypes.every((x) => t.types.includes(x))) return false;
     if (!keywords.every((k) => t.keywords?.includes(k))) return false;
     return subtypes.every((s) => s.some((x) => t.subtypes.includes(x)));
   });
+}
+
+/** The kinds an object names: its subtypes, else its card types. */
+function kindsOf(o: ReadWantObject): string[] {
+  if (o.subtypes?.length) return o.subtypes.map((s) => `sub:${s}`);
+  const subs = o.limits.filter((l) => l.startsWith('subtype:'));
+  if (subs.length) return subs.flatMap((l) => l.slice(8).split('|')).map((s) => `sub:${s}`);
+  return (o.types?.length ? o.types : [o.kind]).map((t) => `type:${t}`);
+}
+
+/**
+ * Whether a count the card is one of only scales what the card does: a want
+ * it meets by itself that grows with each of a kind ("Faeries you control" on
+ * a Faerie, Horn of Gondor's Humans after its own first one), on a card that
+ * holds a job without the count. That job is another ability of the card that
+ * names nothing of the kind, asks the deck for nothing, and does something: it
+ * has a label, or it is a creature keyword other than defender (Spellstutter
+ * Sprite's flash and flying, Indulgent Aristocrat's lifelink, Nazgûl's
+ * deathtouch, Horn of Gondor's first token). Where the count is all the card
+ * does (a Sliver's grant to every Sliver, Firefist Adept's X damage), it is
+ * the card's job, and the card wants others of its kind (docs/builder.md,
+ * "What a need is").
+ */
+export function ownKindScales(
+  card: CardRecord,
+  w: ReadWant,
+  wants: readonly ReadWant[],
+  labels: readonly ReadLabel[],
+  config: BulkBrewConfig,
+): boolean {
+  const o = w.object;
+  if (!w.self || !o || o.kind === 'self' || o.limits.includes('another')) return false;
+  if (w.strength !== 'scales' && w.threshold !== 'each') return false;
+  const kinds = new Set(kindsOf(o));
+  const keywords = config.cardNeeds.vocabulary.creatureKeywords
+    .map((k) => k.toLowerCase())
+    .filter((k) => k !== 'defender');
+  const keywordJob = (text: string) => {
+    const t = text.toLowerCase();
+    return keywords.some((k) => t === k || t.startsWith(`${k} `));
+  };
+  return cardStructure(card, config).abilities.some((a, j) => {
+    if (j === w.ability) return false;
+    const its = wants.filter((x) => x.ability === j);
+    // It names the kind (an anthem over it, a trigger on it) or waits on the deck.
+    if (its.some((x) => x.object && kindsOf(x.object).some((k) => kinds.has(k)))) return false;
+    if (
+      its.some(
+        (x) =>
+          ['needs', 'scales'].includes(x.strength) &&
+          !x.self &&
+          !x.opponents &&
+          !wantIsOrdinary(x, config),
+      )
+    )
+      return false;
+    return (
+      labels.some((l) => l.ability === j) || (a.keywords ?? []).some((k) => keywordJob(k.text))
+    );
+  });
+}
+
+/**
+ * What else meets a need that only scales (`wants.soft`): a want that grows
+ * with each one (strength `scales`: "this creature or another creature dies",
+ * "for each creature that died this turn"), or one the card meets once by
+ * itself as it dies ("whenever a nontoken creature you control dies" on a
+ * creature). A want that waits on another creature alone needs the deck's.
+ */
+function softAlternatives(w: ReadWant, config: BulkBrewConfig): readonly string[] {
+  const soft =
+    w.strength === 'scales' || (w.self && w.from === 'trigger' && LEAVING.has(w.event ?? ''));
+  if (!soft) return [];
+  return (
+    config.cardNeeds.wants?.soft?.find((s) => wantClauseMatches(w, withSelf(s.want)))?.or ?? []
+  );
 }
 
 /** Whether a want is a trigger on ordinary play (`wants.ordinary`). */
@@ -518,13 +638,18 @@ export function wantNeeds(card: CardRecord, config: BulkBrewConfig): WantNeed[] 
   const labels = cardLabelsOf(card);
   for (const w of wants) {
     const pair = wantPair(w, config);
-    if (!pair || makesItsOwn(w, labels)) continue;
+    if (!pair || makesItsOwn(w, labels, wants)) continue;
+    if (ownKindScales(card, w, wants, labels, config)) continue;
     // Ordinary play or the card itself gives the event; only the objects it names are asked of the deck.
     const eventGiven = wantIsOrdinary(w, config) || ownSacrifice(w, wants);
+    const or = softAlternatives(w, config);
     pair.needs.forEach((t, slot) => {
       if (eventGiven && !t.includes('{object}')) return;
-      const res = entryResources(w, t, pair.any, c);
+      let res = entryResources(w, t, pair.any, c);
       if (!res?.length) return;
+      // A need that only scales: the event's own resource, or what else meets it.
+      if (or.length && !t.includes('{object}'))
+        res = [...res, ...or.filter((x) => !res!.includes(x))];
       const ref: NeedRef = {
         kind: 'need',
         place: PLACE[w.from] ?? (w.strength === 'scales' ? 'count' : 'selection'),

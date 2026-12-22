@@ -1988,6 +1988,8 @@ function typesSupply(card: CardRecord, c: Compiled): string[] {
     else if (t !== 'kindred') out.add(`type:${t}`);
   }
   if (!card.types.includes('creature') && !card.types.includes('land')) out.add('type:noncreature');
+  // A creature card, which a creature token is not ("a nontoken creature you control dies").
+  if (card.types.includes('creature')) out.add('type:nontoken&creature');
   const front = card.typeLine.split('//')[0] ?? '';
   const supers: string[] = [];
   if (/\bLegendary\b/.test(front)) supers.push('legendary');

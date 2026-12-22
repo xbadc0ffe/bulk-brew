@@ -1,5 +1,5 @@
 {
-  "version": "12",
+  "version": "13",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2454,16 +2454,6 @@
     ],
     "ordinary": [
       {
-        "events": ["dies"],
-        "from": ["trigger", "condition"],
-        "maxThreshold": 1
-      },
-      {
-        "events": ["dies"],
-        "from": ["effect"],
-        "strengths": ["scales"]
-      },
-      {
         "events": ["draw"],
         "from": ["trigger", "condition"],
         "who": ["you"],
@@ -2488,6 +2478,28 @@
         "who": ["you"],
         "types": ["creature", "land"],
         "maxThreshold": 1
+      }
+    ],
+    "soft": [
+      {
+        "want": {
+          "events": ["dies"],
+          "types": ["creature"],
+          "who": ["you", "any"],
+          "notLimits": ["^nontoken$"]
+        },
+        "or": ["creatures"],
+        "note": "A creature dying on a card that also fires on its own death, or counts deaths: many creatures trade and die in combat."
+      },
+      {
+        "want": {
+          "events": ["dies"],
+          "types": ["creature"],
+          "who": ["you", "any"],
+          "limits": ["^nontoken$"]
+        },
+        "or": ["type:nontoken&creature"],
+        "note": "Only creature cards: tokens dying do not count."
       }
     ],
     "supply": [
@@ -2773,6 +2785,12 @@
         "100": 8
       },
       "type:creature": {
+        "20": 4,
+        "40": 8,
+        "60": 10,
+        "100": 15
+      },
+      "type:nontoken&creature": {
         "20": 4,
         "40": 8,
         "60": 10,
