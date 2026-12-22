@@ -1059,7 +1059,7 @@
         "limit": "attacking-you"
       },
       {
-        "re": "blocking (?:it|~|enchanted creature|equipped creature)|blocking or blocked by (?:it|~)|blocked by (?:it|~)",
+        "re": "(?:that's |that are )?blocking (?:it|~|enchanted creature|equipped creature)|blocking or blocked by (?:it|~)|blocked by (?:it|~)",
         "limit": "in-combat-with-self"
       },
       {

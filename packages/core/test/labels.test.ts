@@ -3079,6 +3079,10 @@ describe('the label misreads still open', () => {
     // blocking enchanted creature.": the Aura fights for its creature.
     expectLabel('Coils of the Medusa', { label: 'pump', kind: 'stats' });
     expectNo('Coils of the Medusa', 'removal');
+    // '"{1}: This creature deals 1 damage to target creature that's blocking it."'
+    expectLabel('Arc Spitter', { label: 'removal', kind: 'burn', limits: ['in-combat-with-self'] });
+    // "defending player sacrifices a creature of their choice that's blocking it."
+    expectLabel('Labyrinth Raptor', { label: 'edict' });
   });
 
   it('reads a spell cast from a graveyard and exiled instead as no graveyard hate', () => {
