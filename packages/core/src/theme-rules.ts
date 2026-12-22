@@ -820,21 +820,83 @@ function best(
 }
 
 /**
+ * The best matching rule of a side and whether it came from the label rules,
+ * as sideRules picks the form: the label rules when one holds, else the tag
+ * and text rules where the card falls back, else nothing from the label rules.
+ */
+function bestOfSide(
+  card: CardRecord,
+  style: CompiledStyle,
+  side: ThemeSide,
+  text: string,
+  size: ThemeSize | undefined,
+): { top: Best | undefined; labels: boolean } {
+  const read = style.reading?.[side];
+  if (!read || !cardIsRead(card))
+    return { top: best(card, style[side], text, size), labels: false };
+  const top = best(card, read, text, size);
+  if (top) return { top, labels: true };
+  const whole = cardReadWhole(card);
+  const partly = !whole.effects || (!whole.wants && style.reading!.wants[side]);
+  return partly
+    ? { top: best(card, style[side], text, size), labels: false }
+    : { top: undefined, labels: true };
+}
+
+// The builder asks matchCard the same question from its jobs, its card needs,
+// and its supply count, and a rule over the reading decodes the card's labels
+// per clause, so answers are kept per card, style, size, and whether the card
+// is tied to a reading (theme:bulk reads the same records before and after).
+// A style with no size-limited rule gives every size the same answer. One
+// weak map per style and key keeps an entry per card small.
+const NO_JOB = Symbol('no job');
+const matchMemo = new WeakMap<
+  CompiledStyle,
+  Map<string, WeakMap<CardRecord, CardTheme | typeof NO_JOB>>
+>();
+const sizedStyles = new WeakMap<CompiledStyle, boolean>();
+
+function sizedStyle(style: CompiledStyle): boolean {
+  let out = sizedStyles.get(style);
+  if (out === undefined) {
+    const r = style.reading;
+    const lists = [style.setup, style.payoff, style.exclude, r?.setup, r?.payoff, r?.exclude];
+    out = lists.some((l) => l?.some((c) => c.rule.sizes !== undefined) ?? false);
+    sizedStyles.set(style, out);
+  }
+  return out;
+}
+
+/**
  * What one card is to a style: setup, payoff, excluded (it met setup or payoff
  * but also an exclude rule), or nothing. A card meeting both jobs counts for
  * the side whose matching rules reach the higher priority; at equal priority
- * as setup when its best setup weight is higher, else as payoff.
+ * as setup when its best setup weight is higher, else as payoff. The answer
+ * is shared between callers and frozen.
  */
 export function matchCard(card: CardRecord, style: CompiledStyle, size?: ThemeSize): CardTheme {
+  let byKey = matchMemo.get(style);
+  if (!byKey) matchMemo.set(style, (byKey = new Map()));
+  const key = `${cardIsRead(card) ? 'r' : 'u'}${sizedStyle(style) ? (size ?? '') : ''}`;
+  let byCard = byKey.get(key);
+  if (!byCard) byKey.set(key, (byCard = new WeakMap()));
+  const known = byCard.get(card);
+  if (known !== undefined) return known === NO_JOB ? undefined : known;
+  const out = readMatch(card, style, size);
+  byCard.set(card, out ? Object.freeze(out) : NO_JOB);
+  return out;
+}
+
+function readMatch(card: CardRecord, style: CompiledStyle, size?: ThemeSize): CardTheme {
   const text = ruleText(card);
-  const setupRules = sideRules(card, style, 'setup', size, text);
-  const payoffRules = sideRules(card, style, 'payoff', size, text);
-  const setup = best(card, setupRules.rules, text, size);
-  const payoff = best(card, payoffRules.rules, text, size);
+  const setupSide = bestOfSide(card, style, 'setup', text, size);
+  const payoffSide = bestOfSide(card, style, 'payoff', text, size);
+  const setup = setupSide.top;
+  const payoff = payoffSide.top;
   if (!setup && !payoff) return undefined;
   // Each form's false friends apply to the jobs it gave.
-  const fromLabels = (setup && setupRules.labels) || (payoff && payoffRules.labels);
-  const fromRules = (setup && !setupRules.labels) || (payoff && !payoffRules.labels);
+  const fromLabels = (setup && setupSide.labels) || (payoff && payoffSide.labels);
+  const fromRules = (setup && !setupSide.labels) || (payoff && !payoffSide.labels);
   const ex =
     (fromRules ? style.exclude.find((c) => ruleMatches(card, c, text, size)) : undefined) ??
     (fromLabels ? style.reading?.exclude.find((c) => ruleMatches(card, c, text, size)) : undefined);

@@ -137,7 +137,9 @@ A job adds `reason` (`bestfit`, `shape`, `viable`, `enriched`, `tribe`), `slice`
 
 ### Versions and the runner
 
-`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, the calibration rungs `diluted` and `weakened`, and the themed calibration rungs `hollow` and `unsupported`. `real` decks come from `review:anchors`.
+`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, the calibration rungs `diluted` and `weakened`, the themed calibration rungs `hollow` and `unsupported`, and `tags` (below). `real` decks come from `review:anchors`.
+
+`tags` is `head` with theme jobs back on their tag and text rules: the theme rules' `labels` blocks are left out and the bulk baseline's `read` block is computed again for the rules that remain, while roles, strength, card needs, and lands keep the reading. `REVIEW_TAGS_STYLES` names what goes back (`tokens,tribes`, or `aristocrats.payoff` for one side; every style when unset), and the deck notes record it, so give each choice its own `--out`. On the labelled pack it is the arm that judges theme jobs on the reading, and with one style named it rebuilds a request with that style's change undone. On a pack without the reading it builds the same decks as `head`.
 
 A version is a `BuilderVersion` (`version.ts`): a `BuildContext` in, a `BuiltDeck` out. It throws the core's `BuildError` to decline, and must give the same deck for the same pool, request, and seed, with no network and no clock. To add one, write `algos/<name>.ts` default-exporting a `BuilderVersion` whose `id` is the name, and add a line to `REGISTRY`.
 

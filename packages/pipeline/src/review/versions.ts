@@ -14,6 +14,7 @@ const REGISTRY: Record<string, () => Promise<{ default: BuilderVersion }>> = {
   weakened: () => import('./algos/weakened.ts'),
   hollow: () => import('./algos/hollow.ts'),
   unsupported: () => import('./algos/unsupported.ts'),
+  tags: () => import('./algos/tags.ts'),
 };
 
 export function listVersions(): string[] {
