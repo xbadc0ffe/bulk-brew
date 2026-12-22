@@ -128,27 +128,27 @@ Labels with a stated attribute wrong, by attribute (a label counts once under ea
 
 ### Wants
 
-Expected wants 126: found 104, missing 20, a stated field wrong 2. Recall 82.5%. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): 1, on 1 of 54 such cards. Cards with every expected want found and no false want: 104 of the 124 cards that expect a want or want nothing (83.9%). Read reader wants the gold does not list (not errors): 16; pieces the reader left unread: 5.
+Expected wants 126: found 114, missing 9, a stated field wrong 3. Recall 90.5%. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): 2, on 2 of 54 such cards. Cards with every expected want found and no false want: 112 of the 124 cards that expect a want or want nothing (90.3%). Read reader wants the gold does not list (not errors): 35; pieces the reader left unread: 4.
 
 All wants, then by place, by strength, and the ten events and states the gold expects most:
 
 | Wants             | Expected | Found | Missing | Field wrong | Recall |
 | ----------------- | -------- | ----- | ------- | ----------- | ------ |
-| All               | 126      | 104   | 20      | 2           | 82.5%  |
-| from trigger      | 50       | 47    | 3       | 0           | 94.0%  |
-| from effect       | 43       | 34    | 8       | 1           | 79.1%  |
-| from cost         | 18       | 12    | 6       | 0           | 66.7%  |
-| from condition    | 15       | 11    | 3       | 1           | 73.3%  |
-| strength needs    | 93       | 80    | 13      | 0           | 86.0%  |
-| strength scales   | 23       | 19    | 3       | 1           | 82.6%  |
-| strength bonus    | 9        | 4     | 4       | 1           | 44.4%  |
+| All               | 126      | 114   | 9       | 3           | 90.5%  |
+| from trigger      | 50       | 48    | 1       | 1           | 96.0%  |
+| from effect       | 43       | 36    | 6       | 1           | 83.7%  |
+| from cost         | 18       | 17    | 1       | 0           | 94.4%  |
+| from condition    | 15       | 13    | 1       | 1           | 86.7%  |
+| strength needs    | 93       | 87    | 5       | 1           | 93.5%  |
+| strength scales   | 23       | 20    | 2       | 1           | 87.0%  |
+| strength bonus    | 9        | 6     | 2       | 1           | 66.7%  |
 | strength drawback | 1        | 1     | 0       | 0           | 100.0% |
-| state control     | 49       | 39    | 9       | 1           | 79.6%  |
-| enters            | 26       | 25    | 1       | 0           | 96.2%  |
+| state control     | 49       | 46    | 2       | 1           | 93.9%  |
+| enters            | 26       | 26    | 0       | 0           | 100.0% |
 | state graveyard   | 10       | 7     | 3       | 0           | 70.0%  |
-| attack            | 6        | 5     | 1       | 0           | 83.3%  |
+| attack            | 6        | 6     | 0       | 0           | 100.0% |
 | cast              | 6        | 6     | 0       | 0           | 100.0% |
-| state counters    | 6        | 4     | 2       | 0           | 66.7%  |
+| state counters    | 6        | 5     | 1       | 0           | 83.3%  |
 | damage            | 3        | 3     | 0       | 0           | 100.0% |
 | dies              | 3        | 3     | 0       | 0           | 100.0% |
 | state hand        | 3        | 1     | 1       | 1           | 33.3%  |
@@ -158,6 +158,6 @@ Wants with a stated field wrong, by field (a want counts once under each field t
 
 | Field     | Wants |
 | --------- | ----- |
+| self      | 2     |
 | opponents | 1     |
-| self      | 1     |
 | who       | 1     |
