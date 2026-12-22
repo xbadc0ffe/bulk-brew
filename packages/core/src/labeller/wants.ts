@@ -1582,14 +1582,18 @@ function countOfText(text: string, g: Grammar, env: CountEnv | undefined): Draft
         }
       : undefined;
   }
-  // "The number of card types among cards in your graveyard": the graveyard, by kinds.
+  // "The number of card types among cards in your graveyard": the graveyard, by kinds; "the
+  // number of creature types among creatures you control" counts the creatures.
   const among =
-    /^the number of (?:different )?(card types?|mana values) among (.+)$/i.exec(text) ??
-    /^the (?:greatest|highest) (?:power|toughness|mana value) among (.+)$/i.exec(text);
+    /^the number of (?:different )?(card types?|(?:creature|planeswalker) types|mana values) among (.+)$/i.exec(
+      text,
+    ) ?? /^the (?:greatest|highest) (?:power|toughness|mana value) among (.+)$/i.exec(text);
   if (among) {
     const words = among[2] ?? among[1]!;
     const o = parseObjects(words, g)?.[0];
-    if (!o || !ZONE_STATE[o.kind]) return undefined;
+    const permanents = !!among[2] && /^(?:creature|planeswalker) types$/i.test(among[1]!);
+    if (!o || !(ZONE_STATE[o.kind] || (permanents && PERMANENT_KINDS.has(o.kind))))
+      return undefined;
     const d = countOver({ ...o, select: 'each' }, env);
     const q = among[2] ? AMONG[among[1]!.toLowerCase()] : undefined;
     return d && q ? { ...d, qualifiers: [q] } : d;

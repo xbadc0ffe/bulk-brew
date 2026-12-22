@@ -120,6 +120,8 @@ export interface RiderTemplate {
   condition?: string;
   duration?: string;
   optional?: boolean;
+  /** "Twice": how many times the rider's words say, where no {amount} does. */
+  amount?: number;
   note?: string;
 }
 
@@ -740,8 +742,10 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
         return [];
       }
       for (const k of Object.keys(r))
-        if (!['re', 'rider', 'condition', 'duration', 'optional', 'note'].includes(k))
+        if (!['re', 'rider', 'condition', 'duration', 'optional', 'amount', 'note'].includes(k))
           problems.push(`${at}: unknown key "${k}"`);
+      if (r.amount !== undefined && !(Number.isInteger(r.amount) && r.amount > 0))
+        problems.push(`${at}: "amount" must be a whole number above 0`);
       const segs = compileSegments(r.re, at, problems);
       if (segs.filter((s) => 'ph' in s && s.ph === 'rest').length !== 1)
         problems.push(`${at}: needs one {rest}`);

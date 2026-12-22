@@ -612,6 +612,13 @@ const EXPECTED: Record<string, string[]> = {
   // Two kinds of spells joined by "and" are either kind, as two colors are (color:G|U).
   // Gandalf's extra-trigger line is read, and no want rule reads it.
   'Gandalf the White': ['effect cast scales you spell each'],
+  // "Proliferate X times, where X is the number of planeswalker types among planeswalkers you
+  // control": each planeswalker of yours adds.
+  'Tam, the Possibility': [
+    'effect cast scales you spell(planeswalker) each',
+    'effect control scales you planeswalker each',
+    'effect counters needs you',
+  ],
   "Liberator, Urza's Battlethopter": [
     'condition unread',
     'effect cast scales you spell each',

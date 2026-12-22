@@ -699,6 +699,11 @@ function readClauses(
   });
 }
 
+/** No amount, or one: an act a "twice" can repeat. */
+function once(a: Amount | undefined): boolean {
+  return !a || (a.value === 1 && Object.keys(a).length === 1);
+}
+
 /** A clause with its riders; `many` lets a rider's {rest} hold several clauses. */
 const ORDER_RIDERS = new Set(['any-order', 'random-order']);
 
@@ -798,13 +803,26 @@ function readRidered(
         // "Return it to the battlefield with a +1/+1 counter on it": the counters go on what the last clause moved.
         const counted =
           r.r.rider === 'with-counters' ? read.recs.filter(applies).at(-1) : undefined;
+        // "Proliferate twice", "copy it three times": the last clause's act, that many times. An
+        // act with an amount of its own ("incubate 2 twice") would need two, so is left unread.
+        const repeated = r.r.rider === 'times' ? read.recs.at(-1) : undefined;
+        const times =
+          (caps.find((x) => x.ph === 'amount')?.value as Amount | undefined) ??
+          (r.r.amount ? { value: r.r.amount } : undefined);
+        if (repeated && (!times || !once(repeated.amount))) continue;
         return {
           recs: read.recs.flatMap((d) =>
             counted
               ? d === counted
                 ? withCounters(c, d, r.r, caps, span)
                 : [d]
-              : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
+              : repeated
+                ? [
+                    d === repeated
+                      ? { ...applyRider(c, d, r.r, caps, span, trail), amount: times! }
+                      : d,
+                  ]
+                : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
           ),
           subject: read.subject,
         };

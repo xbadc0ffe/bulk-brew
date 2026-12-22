@@ -1807,6 +1807,16 @@
         "re": "{rest} until (?!end of turn|your next turn|end of combat){condition}",
         "condition": "until",
         "duration": "while"
+      },
+      {
+        "re": "{rest} {amount} times",
+        "rider": "times",
+        "note": "\"Proliferate X times\": the last clause's act, that many times, as its amount"
+      },
+      {
+        "re": "{rest} twice",
+        "rider": "times",
+        "amount": 2
       }
     ]
   },
@@ -2484,21 +2494,6 @@
           "text": "Clue"
         },
         "amount": 1
-      }
-    },
-    {
-      "verb": "create-token",
-      "subject": "player",
-      "re": "investigates? {amount} times",
-      "set": {
-        "token": {
-          "count": {
-            "value": 1
-          },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
-          "text": "Clue"
-        }
       }
     },
     {
@@ -5111,22 +5106,6 @@
       "set": {
         "detail": "block-extra",
         "duration": "end-of-turn"
-      }
-    },
-    {
-      "verb": "create-token",
-      "subject": "player",
-      "re": "investigates? twice",
-      "set": {
-        "token": {
-          "count": {
-            "value": 1
-          },
-          "types": ["artifact"],
-          "subtypes": ["Clue"],
-          "text": "Clue"
-        },
-        "amount": 2
       }
     },
     {

@@ -637,6 +637,31 @@ const EXPECTED: Record<string, string[]> = {
     'play-from-zone o=spell/each/yours who=you',
     'mill who=you n=1 opt',
   ],
+  // "Twice", "X times": the act that many times, as its amount.
+  'Full Flowering': ['create-token who=you n=X tok=1x d=populate'],
+  'Contagion Engine': [
+    'put-counters o=creature/each/any who=you n=1 c=-1/-1',
+    'proliferate who=you n=2',
+  ],
+  'Jadelight Spelunker': ['explore o=self/self/yours n=X'],
+  'Increasing Vengeance': [
+    'copy o=spell/target/yours',
+    'copy o=spell/referenced/yours n=2',
+    'note:new-targets',
+  ],
+  'Echo Mage': [
+    'copy o=spell/target/any',
+    'note:new-targets',
+    'copy o=spell/target/any n=2',
+    'note:new-targets',
+  ],
+  // An act with an amount of its own done twice would need two amounts: unread.
+  'Glissa, Herald of Predation': [
+    'note:choose-modes',
+    'UNREAD',
+    'transform o=artifact/each/yours',
+    'grant-keyword o=creature/each/yours kw=first strike,deathtouch dur=end-of-turn',
+  ],
   // A triggered ability that triggers an additional time: double, detail triggers.
   Panharmonicon: ['double o=permanent/chosen/yours d=triggers'],
   'Twinflame Travelers': ['double o=creature/chosen/yours d=triggers'],
@@ -1883,7 +1908,9 @@ describe('labeller grammar', () => {
     broken.templates.push({ verb: 'draw', re: '{object}{amount}' });
     broken.templates.push({ verb: 'tap', re: 'tap {object}', object: 'it' });
     broken.templates.push({ verb: 'move-counters', re: 'move {object2} to {object}', other: 'it' });
+    broken.riders.trail.push({ re: '{rest} thrice', rider: 'times', amount: 0.5 });
     const problems = checkLabeller(broken, NEEDS);
+    expect(problems.some((p) => p.includes('"amount" must be a whole number'))).toBe(true);
     expect(problems.some((p) => p.includes('no-such-verb'))).toBe(true);
     expect(problems.some((p) => p.includes('"object" is a phrase'))).toBe(true);
     expect(problems.some((p) => p.includes('"other" is a phrase'))).toBe(true);
