@@ -180,8 +180,12 @@ function triggerEventEnd(rest: string): number {
 const KEYWORD_PART =
   /^(?: ?\d+| ?X| ?N| ?(?:\{[^}]+\})+(?: plus .*|, .*)?| from .*| for .*| onto .*| with .*| (?:an?|another|target) .*| [a-z]+ (?:creature|permanent|land|artifact|planeswalker)s?(?: or (?:creature|permanent|land|artifact|planeswalker)s?)?(?: you control)?| creature.*| land.*| player| permanent.*| artifact.*| enchantment.*| planeswalker.*| [A-Z][\w'-]*(?: [A-Z][\w'-]*)*(?: \{.*)?| \d+—.*| \d+ \{.*)$/;
 
-/** Whether a line is a list of keyword abilities ("Flying, trample", "Ward—Discard a card."). */
-function keywordLine(line: string, card: CardRecord, v: Vocabulary): boolean {
+/**
+ * Whether a line is a list of keyword abilities ("Flying, trample", "Ward—Discard a card.").
+ * `xCost` also takes an X before a dash and a cost, as a number is taken ("Reinforce X—{X}{W}{W}"):
+ * the effect layer's reading only, so the card needs reader's stays as it is.
+ */
+function keywordLine(line: string, card: CardRecord, v: Vocabulary, xCost = false): boolean {
   const kws = card.keywords.map((k) => k.toLowerCase()).filter((k) => !v.keywordActions.has(k));
   if (kws.length === 0) return false;
   return keywordParts(line).every((part) => {
@@ -192,7 +196,9 @@ function keywordLine(line: string, card: CardRecord, v: Vocabulary): boolean {
     if (!kw) return /^[A-Z][\w'-]* offering$/.test(part);
     // A trailing cost ("Equip legendary creature {3}") does not change the keyword's shape.
     const rest = part.slice(kw.length).replace(/ ?(?:\{[^}]+\})+(?: plus .*|, .*)?$/, '');
-    return rest === '' || rest.startsWith('—') || KEYWORD_PART.test(rest);
+    return (
+      rest === '' || rest.startsWith('—') || KEYWORD_PART.test(rest) || (xCost && rest === ' X—')
+    );
   });
 }
 
@@ -307,6 +313,7 @@ function readLine(
   given: AbilityShape | undefined,
   lv: boolean,
   spell: boolean,
+  xCost = false,
 ): LineRead {
   let text = lineText;
   let shape = given;
@@ -326,7 +333,7 @@ function readLine(
     to > from ? partOf(printed, norm, bodyAt, from, to) : undefined;
   const parts: Partial<AbilityStructure> = {};
   let isHeader = false;
-  if (!shape && !lv && (keyword || keywordLine(n, card, v))) {
+  if (!shape && !lv && (keyword || keywordLine(n, card, v, xCost))) {
     shape = 'keyword';
     let at = 0;
     // Each part is the next stretch of the line it was split from.
@@ -542,6 +549,14 @@ export function effectStructure(card: CardRecord, config: StructureConfig): Effe
         if (b.shape === 'mode') continue;
         if (/\bchoose\b/i.test(b.body.normalized)) return { ...a, parent: j };
         break;
+      }
+    }
+    // "Reinforce X—{X}{W}{W}" is the keyword line "Reinforce 2—{1}{G}" is.
+    if ((a.shape === 'spell' || a.shape === 'static') && / X—\{/.test(a.text) && !a.abilityWord) {
+      const read = readLine(card, v, base.text, names, a, a.text, undefined, false, spell, true);
+      if (read.shape === 'keyword') {
+        const { cost: _o, trigger: _t, condition: _d, ...rest } = a;
+        return { ...rest, shape: 'keyword', body: read.body, ...read.parts, sentences: [] };
       }
     }
     if ((a.shape === 'spell' || a.shape === 'static') && (a.shape === 'spell') !== spell)

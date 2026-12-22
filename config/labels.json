@@ -989,7 +989,15 @@
       "label": "mill",
       "definition": "Puts cards from the top of a library into its owner's graveyard. Its side says whose library: yours (self-mill), the opponents', or every player's.",
       "aim": "harm",
-      "rules": [{ "verbs": ["mill"] }],
+      "rules": [
+        { "verbs": ["mill"] },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["rad"],
+          "noObject": true,
+          "note": "Rad counters on a player make that player mill at the beginning of their precombat main phase (Comprehensive Rules 729.1)."
+        }
+      ],
       "tags": {
         "anyTags": ["mill-opponent", "mill-each", "mill-any"],
         "where": { "side": ["opponents", "both"] }
