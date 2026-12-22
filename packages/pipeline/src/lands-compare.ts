@@ -116,7 +116,7 @@ const ITEMS: LandItem[] = [
   ),
   planItem(
     'flyers',
-    "For a one-color deck whose plan is evasive creatures: a land with an ability that makes your other creatures hard to block: flying or another evasion keyword (menace, fear, intimidate, shadow, landwalk), can't be blocked, or can't be blocked by some creatures. Does not count: an ability only for the land itself (a land that becomes a flying creature), or a pump or hexproof that gives no evasion.",
+    "For a one-color deck whose plan is evasive creatures: a land with an ability that makes your other creatures hard to block: flying or another evasion keyword (menace, fear, intimidate, shadow, landwalk), can't be blocked, or can't be blocked by some creatures. Does not count: an ability only for the land itself (a land that becomes a flying creature), a pump or hexproof that gives no evasion, or protection from a color or from artifacts (it keeps a creature safe from those things; that they cannot block it is a side effect).",
   ),
 ];
 

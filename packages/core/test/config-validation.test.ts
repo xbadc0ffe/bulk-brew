@@ -63,6 +63,22 @@ describe('validateConfig', () => {
     expect(labels({ sameAbility: { anyLabels: ['pump'], maxMv: 2 } })).toEqual([
       'roles.removal.labels[0].sameAbility: only label fields, not maxMv',
     ]);
+    // A way out is none, one, or one with bounds on its mana; a life cost is a number.
+    expect(labels({ unless: false, maxCostLife: 20 })).toEqual([]);
+    expect(labels({ unless: { minMana: 2, maxMana: 3 } })).toEqual([]);
+    const badUnless =
+      'roles.removal.labels[0].unless: must be true, false, or { minMana, maxMana } with numbers';
+    expect(labels({ unless: {} })).toEqual([badUnless]);
+    expect(labels({ unless: { mana: 2 } })).toEqual([badUnless]);
+    expect(labels({ unless: 'yes' })).toEqual([badUnless]);
+    expect(labels({ unless: { minMana: 3, maxMana: 2 } })).toEqual([
+      'roles.removal.labels[0].unless: minMana is above maxMana',
+    ]);
+    expect(labels({ maxCostLife: 'lots' })).toEqual([
+      'roles.removal.labels[0].maxCostLife: must be a number',
+    ]);
+    c.roles.roles[0]!.labels = [{ unless: true, excludeTypes: ['land'] }];
+    expect(validateConfig(c)).toContain('roles.removal.labels[0]: "unless" needs "anyLabels"');
     // Card fields alone hold as in a matcher, and exclusions sit fine beside a label.
     expect(labels({ excludeTypes: ['land'] })).toEqual([]);
     c.roles.roles[0]!.labels = [{ sides: ['yours'] }];

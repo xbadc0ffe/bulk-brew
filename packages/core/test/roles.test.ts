@@ -252,6 +252,51 @@ describe('label clauses', () => {
     expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
   });
 
+  it("read a label's way out and its cost in life", () => {
+    const at = (l: Partial<PackLabel>): CardRecord =>
+      withLabels(wrath!, [{ l: 'counterspell', o: ['spell'], f: 'o', ...l }]);
+    const counter = { anyLabels: ['counterspell'] };
+    // Counterspell has no way out, Mana Leak "unless its controller pays {3}", Condescend {X}.
+    const hard = at({});
+    const leak = at({ f: 'ow', y: 3 });
+    const spike = at({ f: 'ow', y: 1 });
+    const scaling = at({ f: 'ow', y: 'X' });
+    const sacrifice = at({ f: 'ow' });
+    expect(labelClauseMatches(hard, { ...counter, unless: false })).toBe(true);
+    expect(labelClauseMatches(leak, { ...counter, unless: false })).toBe(false);
+    expect(labelClauseMatches(leak, { ...counter, unless: true })).toBe(true);
+    expect(labelClauseMatches(sacrifice, { ...counter, unless: true })).toBe(true);
+    const atLeast2 = { ...counter, unless: { minMana: 2 } };
+    expect(labelClauseMatches(leak, atLeast2)).toBe(true);
+    expect(labelClauseMatches(scaling, atLeast2)).toBe(true);
+    expect(labelClauseMatches(spike, atLeast2)).toBe(false);
+    // A way out that asks no plain mana meets no bound, and a hard counter has no way out at all.
+    expect(labelClauseMatches(sacrifice, atLeast2)).toBe(false);
+    expect(labelClauseMatches(hard, atLeast2)).toBe(false);
+    const atMost1 = { ...counter, unless: { maxMana: 1 } };
+    expect(labelClauseMatches(spike, atMost1)).toBe(true);
+    expect(labelClauseMatches(scaling, atMost1)).toBe(false);
+    // Aetherflux Reservoir's "Pay 50 life" cannot be paid from 20; X is the payer's to choose.
+    const removal = (i?: number | 'X'): CardRecord =>
+      withLabels(wrath!, [{ l: 'removal', o: ['creature'], f: 'ro', p: 'l', ...(i ? { i } : {}) }]);
+    const payable = { anyLabels: ['removal'], maxCostLife: 20 };
+    expect(labelClauseMatches(removal(50), payable)).toBe(false);
+    expect(labelClauseMatches(removal(7), payable)).toBe(true);
+    expect(labelClauseMatches(removal('X'), payable)).toBe(true);
+    expect(labelClauseMatches(removal(), payable)).toBe(true);
+  });
+
+  it('read the keywords a label grants', () => {
+    // Blight Sickle: "Equipped creature gets +1/+0 and has wither."
+    const sickle = withLabels(wrath!, [
+      { l: 'pump', k: 'keyword', o: ['creature'], w: ['wither'] },
+    ]);
+    const trick = withLabels(wrath!, [{ l: 'pump', o: ['creature'], s: '+2/+2' }]);
+    const grantsWither = { anyLabels: ['pump'], keywords: ['wither', 'infect'] };
+    expect(labelClauseMatches(sickle, grantsWither)).toBe(true);
+    expect(labelClauseMatches(trick, grantsWither)).toBe(false);
+  });
+
   it('count a label as conditional where its ability gives the card a keyword under a condition', () => {
     // Idol of False Gods: "As long as it has eight or more +1/+1 counters, it has
     // annihilator 2". The annihilator's edict carries no condition of its own.
@@ -354,6 +399,8 @@ describe('strength effects on the labeller reading', () => {
     'removal that hits any nonland permanent',
     'removal only for attackers or blockers',
     'artifact or enchantment removal',
+    'counterspell',
+    'repeatable card advantage',
     'card draw',
     'cantrip or looting',
     'mana source',
@@ -391,6 +438,8 @@ describe('strength effects on the labeller reading', () => {
       // Anthem reads tags: its card check failed (eval/strength-on-labels.md).
       'Glorious Anthem': [],
       'Gods Willing': ['protection'],
+      // A counter its controller avoids for three mana is mostly a tax (eval/rule-checks.json).
+      'Mana Leak': [],
       // "At the beginning of the next end step, destroy that creature": a drawback on your own creature.
       'Stone Giant': ['drawback'],
     };

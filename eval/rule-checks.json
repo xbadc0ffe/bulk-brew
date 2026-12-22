@@ -1821,6 +1821,1163 @@
           ]
         }
       ]
+    },
+    "c4-counter-unless": {
+      "seed": "counter-unless-1",
+      "question": "Is it a real counterspell, one you can count on to stop an opponent's spell, or mostly a tax the opponent pays? (yes: it counts as a counterspell)",
+      "judges": 1,
+      "cards": [
+        {
+          "name": "Abstruse Interference",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid; the token is a small bonus."
+            }
+          ]
+        },
+        {
+          "name": "Brine Seer",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The price is the number of blue cards you reveal, usually small, and each use costs 3 mana."
+            }
+          ]
+        },
+        {
+          "name": "Censor",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid; cycling makes it flexible, not a real counter."
+            }
+          ]
+        },
+        {
+          "name": "Chancellor of the Annex",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A {1} tax on each spell slows opponents but is paid almost every time."
+            }
+          ]
+        },
+        {
+          "name": "Circular Logic",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The price grows with your graveyard: small early, often large later or in self-mill decks."
+            }
+          ]
+        },
+        {
+          "name": "Countervailing Winds",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The price grows with your graveyard: small early, often large later or in self-mill decks."
+            }
+          ]
+        },
+        {
+          "name": "Cursecatcher",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid after the first turns."
+            }
+          ]
+        },
+        {
+          "name": "Daze",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 only catches a tapped-out opponent; it is a tempo trick, not a reliable counter."
+            }
+          ]
+        },
+        {
+          "name": "Disrupt",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {1} is trivial; it is a cantrip that taxes the spell."
+            }
+          ]
+        },
+        {
+          "name": "Disruptive Pitmage",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid, even though the ability repeats."
+            }
+          ]
+        },
+        {
+          "name": "Disruptive Student",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A visible price of 1 is trivially paid; it is a small repeatable tax."
+            }
+          ]
+        },
+        {
+          "name": "Flusterstorm",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Each storm copy asks {1} again, so it is at least {2} in all and more in busy turns, but against one spell it stays a small tax."
+            }
+          ]
+        },
+        {
+          "name": "Force Spike",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid after the first turns."
+            }
+          ]
+        },
+        {
+          "name": "Force Void",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid; it is mostly a cantrip."
+            }
+          ]
+        },
+        {
+          "name": "Frightful Delusion",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid; the discard is a small bonus, not a counter."
+            }
+          ]
+        },
+        {
+          "name": "Hope-Ender Coatl",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {1} is trivial; the counter part is a small tax on a flash flier."
+            }
+          ]
+        },
+        {
+          "name": "Judge's Familiar",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid after the first turns."
+            }
+          ]
+        },
+        {
+          "name": "Jwari Disruption // Jwari Ruins",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid."
+            }
+          ]
+        },
+        {
+          "name": "Lofty Denial",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Without a flier it is a price of 1, a tax; with one it rises to 4, a real counter."
+            }
+          ]
+        },
+        {
+          "name": "Mage's Attendant",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {1} is trivial; it only catches a fully tapped-out opponent."
+            }
+          ]
+        },
+        {
+          "name": "Mana Tithe",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 only catches a tapped-out opponent; otherwise it is just paid."
+            }
+          ]
+        },
+        {
+          "name": "Oppressive Will",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "With a full hand early it asks for 4 or more, but late in the game your hand is small and the price drops to a tax."
+            }
+          ]
+        },
+        {
+          "name": "Override",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The price depends on your artifact count: strong in an artifact deck, a weak tax otherwise."
+            }
+          ]
+        },
+        {
+          "name": "Patron Wizard",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Each use asks only 1, but with several Wizards you can stack uses into a real lock; alone it is a tax."
+            }
+          ]
+        },
+        {
+          "name": "Protect the Negotiators",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The price is 1 for each creature you control, so it counters with a wide board and only taxes with a small one."
+            }
+          ]
+        },
+        {
+          "name": "Rakshasa's Disdain",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Weak early with an empty graveyard, but the price grows through the game, often past what they can pay."
+            }
+          ]
+        },
+        {
+          "name": "Runeboggle",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {1} is trivial; it is a cantrip that taxes the spell."
+            }
+          ]
+        },
+        {
+          "name": "Scent of Brine",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The price is the number of blue cards you reveal, usually only 1 or 2 by mid game."
+            }
+          ]
+        },
+        {
+          "name": "Silumgar's Scorn",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "With a Dragon it is a hard counter, but in most decks it only asks 1."
+            }
+          ]
+        },
+        {
+          "name": "Spell Snip",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid; cycling just lets you swap it away."
+            }
+          ]
+        },
+        {
+          "name": "Spell Syphon",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Lands are colorless, so the price is usually only 0 to 3 from blue creatures and other permanents; mostly a small tax."
+            }
+          ]
+        },
+        {
+          "name": "Spiketail Hatchling",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {1} is trivial for almost any opponent past the first turns."
+            }
+          ]
+        },
+        {
+          "name": "Stubborn Denial",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Only a {1} tax normally, but a hard counter in decks that keep a 4-power creature out."
+            }
+          ]
+        },
+        {
+          "name": "Stymied Hopes",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid."
+            }
+          ]
+        },
+        {
+          "name": "Sunken Field",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 1 is almost always paid, even though it repeats."
+            }
+          ]
+        },
+        {
+          "name": "Swallowed by Leviathan",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "The price is your graveyard size after surveil 2, which by mid game is usually more mana than opponents leave open."
+            }
+          ]
+        },
+        {
+          "name": "Vodalian Hexcatcher",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {1} is trivial; it only catches a fully tapped-out opponent."
+            }
+          ]
+        },
+        {
+          "name": "Vodalian Mage",
+          "group": "unless 1",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A visible price of 1 is trivially paid; it is a repeatable small tax."
+            }
+          ]
+        },
+        {
+          "name": "Anticognition",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Only a {2} tax early, but once an opponent has eight cards in the graveyard it becomes a hard counter."
+            }
+          ]
+        },
+        {
+          "name": "Bring the Ending",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid unless the opponent already has three poison counters."
+            }
+          ]
+        },
+        {
+          "name": "Callow Jushi // Jaraku the Interloper",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Hard to flip, and each use only asks {2}, which opponents usually pay."
+            }
+          ]
+        },
+        {
+          "name": "Crush Dissent",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents keep a little mana open."
+            }
+          ]
+        },
+        {
+          "name": "Dazzling Denial",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "With a Bird it asks {4} and is real; without one it is only a {2} tax."
+            }
+          ]
+        },
+        {
+          "name": "Disciple of the Ring",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Each use asks only 2 of noncreature spells, but you can use it several times on one spell if your graveyard holds enough instants and sorceries."
+            }
+          ]
+        },
+        {
+          "name": "Dispelling Exhale",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Without a Dragon it is a price of 2, a tax; with one it rises to 4, a real counter."
+            }
+          ]
+        },
+        {
+          "name": "Divert Disaster",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is easy to leave open, and paying it only gives you a small token."
+            }
+          ]
+        },
+        {
+          "name": "Don't Make a Sound",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid, and you only get surveil 2 back."
+            }
+          ]
+        },
+        {
+          "name": "Hindering Touch",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Storm counts the spell you are answering, so at least one copy also asks 2, making the real price 4 or more."
+            }
+          ]
+        },
+        {
+          "name": "It'll Quench Ya!",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents keep mana open."
+            }
+          ]
+        },
+        {
+          "name": "Ixidor's Will",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The price depends on Wizards on the battlefield; in a typical deck there are few or none, so it asks little or nothing."
+            }
+          ]
+        },
+        {
+          "name": "Izzet Charm",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The counter mode asks only 2 and only hits noncreature spells; it mostly taxes."
+            }
+          ]
+        },
+        {
+          "name": "Lose Focus",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Each extra {U} adds a copy that asks 2 more, so you can cheaply raise the price past what opponents leave open."
+            }
+          ]
+        },
+        {
+          "name": "Make Disappear",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Alone it is a {2} tax, but with casualty the copy makes the opponent pay {2} twice, {4} in all."
+            }
+          ]
+        },
+        {
+          "name": "Miscalculation",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents have a few lands."
+            }
+          ]
+        },
+        {
+          "name": "Phantom Interference",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {2} is a tax most opponents absorb past the early turns."
+            }
+          ]
+        },
+        {
+          "name": "Quandrix Charm",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {2} is a tax most opponents absorb past the early turns."
+            }
+          ]
+        },
+        {
+          "name": "Quench",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents have a few lands."
+            }
+          ]
+        },
+        {
+          "name": "Reasonable Doubt",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents have a few lands."
+            }
+          ]
+        },
+        {
+          "name": "Revolutionary Rebuff",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents have a few lands."
+            }
+          ]
+        },
+        {
+          "name": "Spell Contortion",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid; the kicker adds cards, not a harder counter."
+            }
+          ]
+        },
+        {
+          "name": "Spell Pierce",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It only stops a noncreature spell when the opponent taps out; with {2} open they pay it."
+            }
+          ]
+        },
+        {
+          "name": "Spiketail Drakeling",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A visible price of 2 is easy to plan around and pay."
+            }
+          ]
+        },
+        {
+          "name": "Theorix Charm",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2, and only against noncreature spells, is usually paid."
+            }
+          ]
+        },
+        {
+          "name": "We Say Thee Nay!",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It asks only 2 alone, but 4 when you tap creatures, which most creature decks can do."
+            }
+          ]
+        },
+        {
+          "name": "Wesley Crusher, Starfleet Cadet",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Paying {2} is easy for most opponents, and the mode cannot be picked twice."
+            }
+          ]
+        },
+        {
+          "name": "Wizard Replica",
+          "group": "unless 2",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A price of 2 is usually paid once opponents have a few lands."
+            }
+          ]
+        },
+        {
+          "name": "Calculated Dismissal",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 counters early and mid game but is often paid late."
+            }
+          ]
+        },
+        {
+          "name": "Complicate",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops many spells early but is often paid later in the game."
+            }
+          ]
+        },
+        {
+          "name": "Consider the Prime Directive",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops early spells but is often paid later when opponents hold mana open."
+            }
+          ]
+        },
+        {
+          "name": "Decisive Denial",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A {3} price stops noncreature spells cast on curve, but opponents with mana open later pay it."
+            }
+          ]
+        },
+        {
+          "name": "Diversion Unit",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A {3} price on instants and sorceries counters well early, but opponents who hold mana up later pay it."
+            }
+          ]
+        },
+        {
+          "name": "Geistlight Snare",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops early spells but is often paid later in the game."
+            }
+          ]
+        },
+        {
+          "name": "Icy Reception",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A flat {3} works when opponents tap out on curve but is paid once they leave mana open."
+            }
+          ]
+        },
+        {
+          "name": "Malevolent Hermit // Benevolent Geist",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It sits on the board in plain view, so opponents wait until they can spare 3 for their noncreature spell."
+            }
+          ]
+        },
+        {
+          "name": "Mana Leak",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The classic {3} price: strong against spells cast on curve, paid once opponents leave mana open."
+            }
+          ]
+        },
+        {
+          "name": "Metallic Rebuke",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops early spells but is often paid later in the game."
+            }
+          ]
+        },
+        {
+          "name": "Mirrorshell Crab",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 is real early but payable later; hitting abilities helps a little."
+            }
+          ]
+        },
+        {
+          "name": "Miscast",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 is real early, but it only hits instants and sorceries and is payable later."
+            }
+          ]
+        },
+        {
+          "name": "Mystic Confluence",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Choosing the counter mode three times makes the opponent pay {3} three times, {9} in all."
+            }
+          ]
+        },
+        {
+          "name": "Mystical Dispute",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A flat {3} works when opponents tap out on curve but is paid once they leave mana open."
+            }
+          ]
+        },
+        {
+          "name": "Nether Void",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A standing {3} tax on every spell, yours included; it slows the game but opponents just pay it once they have the mana, and it never targets the spell you need stopped."
+            }
+          ]
+        },
+        {
+          "name": "No More Lies",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A flat {3} works when opponents tap out on curve but is paid once they leave mana open."
+            }
+          ]
+        },
+        {
+          "name": "Reduce // Rubble",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops early plays but is often paid in the later game."
+            }
+          ]
+        },
+        {
+          "name": "Reject",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops creatures early, but later in the game opponents often leave 3 open."
+            }
+          ]
+        },
+        {
+          "name": "Rites of Refusal",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "You choose the price: discarding two cards makes it {6}, which almost no one can pay, at the cost of cards."
+            }
+          ]
+        },
+        {
+          "name": "Sage's Dousing",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A flat {3} works when opponents tap out on curve but is paid once they leave mana open."
+            }
+          ]
+        },
+        {
+          "name": "Silumgar Spell-Eater",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 counters early, but it costs 5 to turn face up and later opponents often pay 3."
+            }
+          ]
+        },
+        {
+          "name": "Soratami Savant",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 stops spells early and mid game, but each use costs 3 mana and a land, and later opponents can often pay 3."
+            }
+          ]
+        },
+        {
+          "name": "Spiketail Drake",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It sits on the board in plain view, so opponents simply wait until they can spare 3; it acts as a tax."
+            }
+          ]
+        },
+        {
+          "name": "Supreme Will",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A price of 3 counters early and mid game but is often paid late."
+            }
+          ]
+        },
+        {
+          "name": "Temur Charm",
+          "group": "unless 3",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "A flat {3} works when opponents tap out on curve but is paid once they leave mana open."
+            }
+          ]
+        },
+        {
+          "name": "Assimilate Essence",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A price of 4 on creature spells is rarely left open, and you still get a token if they pay."
+            }
+          ]
+        },
+        {
+          "name": "Confounding Riddle",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying 4 extra is rarely possible, so the counter mode usually works."
+            }
+          ]
+        },
+        {
+          "name": "Confusticate and Bebother",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying 4 extra is rarely possible, so it usually counters the spell."
+            }
+          ]
+        },
+        {
+          "name": "Convolute",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying 4 extra is rarely possible, so it usually counters the spell."
+            }
+          ]
+        },
+        {
+          "name": "Flip the Switch",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A price of 4 is rarely left open, so it usually counters."
+            }
+          ]
+        },
+        {
+          "name": "Ghost-Lit Warder",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "The creature ability asks only 2, which is mostly a tax, but the channel mode asks 4, which usually counters."
+            }
+          ]
+        },
+        {
+          "name": "Lookout's Dispersal",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying {4} on top of the spell's own cost is out of reach on most turns."
+            }
+          ]
+        },
+        {
+          "name": "Offering to Asha",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A price of 4 is rarely left open, so it usually counters."
+            }
+          ]
+        },
+        {
+          "name": "Scatter Ray",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying {4} extra for an artifact or creature is out of reach on most turns."
+            }
+          ]
+        },
+        {
+          "name": "Soul Read",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A price of 4 is rarely left open, so it usually counters."
+            }
+          ]
+        },
+        {
+          "name": "Spectral Interference",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying {4} extra for an artifact or creature is out of reach on most turns."
+            }
+          ]
+        },
+        {
+          "name": "Spell Shrivel",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A price of 4 is rarely left open, so it usually counters."
+            }
+          ]
+        },
+        {
+          "name": "Whirlwind Denial",
+          "group": "unless 4",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying 4 extra on top of a spell is rarely possible, so it usually stops whatever the opponents cast."
+            }
+          ]
+        },
+        {
+          "name": "Mindstatic",
+          "group": "unless 6",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Paying {6} extra is out of reach in nearly every game state."
+            }
+          ]
+        },
+        {
+          "name": "Broken Ambitions",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "You pick X, so it can counter anything, but you must spend more mana than the opponent has open."
+            }
+          ]
+        },
+        {
+          "name": "Clash of Wills",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "X scales with your mana, so you can set it above what the opponent has left open."
+            }
+          ]
+        },
+        {
+          "name": "Condescend",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "You see their untapped mana and set X above it, so with spare mana you choose a price they cannot pay."
+            }
+          ]
+        },
+        {
+          "name": "Logic Knot",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Delve pays for X from the graveyard, so it can cheaply ask more than opponents have open."
+            }
+          ]
+        },
+        {
+          "name": "Martyr of Frost",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "In a heavy blue deck you can reveal enough cards for a high price, but in most decks or with a small hand X stays low."
+            }
+          ]
+        },
+        {
+          "name": "Mindswipe",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "X scales to their open mana, so you can usually price it out of reach, and it deals damage too."
+            }
+          ]
+        },
+        {
+          "name": "Overrule",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "X scales with your mana, so you can set it above what the opponent has left open."
+            }
+          ]
+        },
+        {
+          "name": "Power Sink",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "X scales to their open mana, and if they cannot pay they also tap all their lands."
+            }
+          ]
+        },
+        {
+          "name": "Spectral Denial",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "You pick X, so it can counter anything if you have spare mana or big creatures, but at full price you need more open mana than the opponent."
+            }
+          ]
+        },
+        {
+          "name": "Syncopate",
+          "group": "unless X",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "You choose X after seeing their untapped mana, so you can set it above what they can pay."
+            }
+          ]
+        }
+      ]
     }
   }
 }
