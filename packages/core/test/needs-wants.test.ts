@@ -19,6 +19,7 @@ import {
   needsOnWants,
   ownKindScales,
   supplyOnWants,
+  wantIsRider,
   wantNeeds,
   type WantsPairing,
 } from '../src/needs-wants.ts';
@@ -90,6 +91,9 @@ const NAMES = [
   'Spellstutter Sprite',
   'Stridehangar Automaton',
   'Indulgent Aristocrat',
+  'Festerhide Boar',
+  'Ulvenwald Mysteries',
+  'Horn of Gondor',
 ];
 const CARDS = readCards(NAMES);
 const card = (n: string) => CARDS.get(n)!;
@@ -139,9 +143,23 @@ describe('needs from wants', () => {
     // A trigger that waits on another creature dying needs outlets: Grim Haruspex draws nothing without them.
     expect(needs(card('Grim Haruspex'))).toEqual(['death:death', 'creatures:type:creature']);
     expect(needs(card('Pitiless Plunderer'))).toContain('death:death');
+    // Its Clue ability is fed by the deaths, so it holds no job of its own.
+    expect(needs(card('Ulvenwald Mysteries'))).toContain('death:death');
     // No clause of ordinary play names a death.
     const ordinary = CONFIG.cardNeeds.wants!.ordinary!;
     expect(ordinary.some((c) => c.events?.includes('dies'))).toBe(false);
+  });
+
+  it('leave out a death that is a rider on a card with a job of its own', () => {
+    // Morbid counters on a trampler: the body holds the job.
+    const boar = card('Festerhide Boar');
+    expect(needs(boar)).toEqual([]);
+    const morbid = cardWantsOf(boar).find((w) => w.event === 'dies')!;
+    expect(wantIsRider(boar, morbid, cardWantsOf(boar), cardLabelsOf(boar), CONFIG)).toBe(true);
+    // Without the rider clause it needs deaths again.
+    const plain = clone(CONFIG);
+    delete plain.cardNeeds.wants!.riders;
+    expect(wantNeeds(boar, plain).map((n) => n.ref.anyOf.join('|'))).toEqual(['death']);
   });
 
   it('let many creatures meet a death need that only scales', () => {
@@ -201,6 +219,8 @@ describe('needs from wants', () => {
     expect(makesItsOwn(counted, cardLabelsOf(rat))).toBe(true);
     // Without its maker the same count is a need again.
     expect(makesItsOwn(counted, [])).toBe(false);
+    // Horn of Gondor's own activation makes the Humans it counts.
+    expect(needs(card('Horn of Gondor'))).not.toContain('tribe:tribe:Human');
   });
 
   it('ask the deck for the kind a maker only adds to', () => {
@@ -340,6 +360,7 @@ describe('pairing validation', () => {
         w.supply[1]!.labels[0]!.minSpent = 'one' as never;
         w.ordinary = [{ events: ['dies'], from: ['effect'], maxThreshold: 0 }];
         w.soft = [{ want: { events: ['dies'] }, or: ['{object}'] }];
+        w.riders = [];
       }),
     ).toEqual([
       'cardNeeds: wants.families[0].needs: must be "wants" or "text"',
@@ -348,6 +369,7 @@ describe('pairing validation', () => {
       'cardNeeds: wants.pairs[1].want.events: must be a non-empty list of strings',
       'cardNeeds: wants.ordinary[0].maxThreshold: must be a whole number of at least 1',
       'cardNeeds: wants.ordinary[0].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]',
+      'cardNeeds: wants.riders: must be a non-empty list',
       'cardNeeds: wants.soft[0].or: must be a non-empty list of resource ids',
       'cardNeeds: wants.supply[0].labels[0]: label fields need "anyLabels"',
       'cardNeeds: wants.supply[0].labels[0]: empty clause would match every card',

@@ -4,369 +4,369 @@
   "dataVersion": "2026-12-21.s2.l8-5-3.f1",
   "items": {
     "need-tribe": {
-      "seed": "needs-on-wants-7",
+      "seed": "needs-on-wants-9",
       "decision": "labels",
       "why": "",
       "cards": {
-        "9d6ab594-aea9-4f13-8802-f3794ee45425": {
-          "name": "Torgal, A Fine Hound",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The Human bonus counts Dogs and Wolves; Torgal alone gives only one counter, and each other Dog or Wolf adds more."
-        },
-        "e262b226-9463-40a9-95b2-fe2c3eafc043": {
-          "name": "Kenku Artificer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "The enter trigger does nothing without a noncreature artifact of your own to animate; the Homunculus is made by the card itself."
-        },
-        "5236a6b5-0a96-4470-ba03-37b6d7a889bb": {
-          "name": "Midnight Mayhem",
-          "group": "labels",
-          "answer": "no",
-          "why": "It makes its own three Gremlins and buffs them."
-        },
-        "aa630f3d-9443-46fe-a54f-8b3c9fcb872e": {
-          "name": "Shadowfax, Lord of Horses",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Haste for Horses is a lord, but its main use is Shadowfax giving itself haste; other Horses only add a modest extra."
-        },
-        "a671f8ca-1177-4511-9d51-ca4ff12a5104": {
-          "name": "Veteran's Armaments",
-          "group": "labels",
-          "answer": "no",
-          "why": "It equips any creature for {2}; the free attach to Soldiers is a small extra."
-        },
-        "f536a518-160e-4267-89da-3d34accc6d2c": {
-          "name": "Flash Thompson, Spider-Fan",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hero Worship is only a mode name; it taps or untaps any creature."
-        },
-        "eff22b28-88b8-4251-937f-4c06b6ca7bd2": {
-          "name": "Loyal Inventor",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It still tutors an artifact to the top without an Assassin, but the Assassin turns it into real card advantage."
-        },
-        "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d": {
-          "name": "Splash Portal",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "A sorcery-speed blink is weak alone; the card draw that makes it worth a slot needs one of the four types."
-        },
-        "d09b57c5-255b-41a5-959b-90d0fdc9752c": {
-          "name": "Dementia Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It grants the ability to all Slivers; each other Sliver is another activation each turn."
-        },
-        "a1d82070-3198-4ead-9431-d90661e29741": {
-          "name": "Bojuka Brigand",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It grows only when other Allies enter; alone it is a 2/2 that cannot block."
-        },
-        "d3f58efb-ba75-4caf-9e33-74236c707b83": {
-          "name": "Makindi Patrol",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Rally triggers once on itself; repeated vigilance needs other Allies entering."
-        },
-        "8f4f0cd2-9777-4ea1-944d-306347dc48a2": {
-          "name": "Marauding Maulhorn",
-          "group": "tags",
-          "answer": "no",
-          "why": "It refers to a creature by name, not the Beast type; it is a 5/3 that works alone."
-        },
-        "f728c4f1-178f-421b-a713-21f85892f051": {
-          "name": "Scroll of Avacyn",
-          "group": "tags",
-          "answer": "no",
-          "why": "It cycles for a card; the 5 life with an Angel is a rider."
-        },
-        "9956f9b7-0140-484c-b606-3685690b84cc": {
-          "name": "Aryel, Knight of Windgrace",
-          "group": "labels",
-          "answer": "no",
-          "why": "Its own repeatable ability makes the Knights its removal ability taps."
-        },
-        "57bbd80b-290f-461e-8dc6-26ba4d673fa9": {
-          "name": "Dawnhand Eulogist",
-          "group": "tags",
-          "answer": "yes",
-          "why": "The drain happens only if an Elf card is milled or already in the graveyard, which needs Elves in the deck."
-        },
-        "efd2a4ca-1bd0-4762-a997-f099326b1746": {
-          "name": "Polliwallop",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It works as a 4-mana double-power bite, but Frogs make it much cheaper."
-        },
-        "e51cbdce-017e-4b14-b3a7-2db50ddd8037": {
-          "name": "Slayer's Cleaver",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Eldrazi clause concerns opposing blockers; it is a plain +3/+1 equipment."
-        },
-        "fd26f893-6f45-44df-aa4e-c919fc118aff": {
-          "name": "Constricting Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It grants the exile trigger to Slivers; alone it is one removal, each other Sliver adds another."
-        },
-        "3a536065-d62a-44c9-886b-84209b6bce57": {
-          "name": "Nimbus Champion",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Bounce reach equals your Warrior count; alone it only bounces power 1 or less."
-        },
-        "3313aa8f-6441-4daa-b8fa-e6144f60bea8": {
-          "name": "Sarkhan's Rage",
-          "group": "labels",
-          "answer": "no",
-          "why": "It deals 5 damage either way; the 2 self-damage without a Dragon is a small cost."
-        },
-        "dcddd143-a7d9-4a38-a2da-dd6bd2e48205": {
-          "name": "Zephyr Sentinel",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flash flier with an optional bounce; the counter for a Soldier is a rider."
-        },
-        "ea52d9e8-5c25-429a-8de4-feb4558bdb99": {
-          "name": "Grond, the Gatebreaker",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Crew 3 lets it attack without an Army, but the Army clause it was built around removes the crew cost."
-        },
-        "9edcf49b-2767-48bd-8fbe-968527cbddf4": {
-          "name": "Holy Justiciar",
-          "group": "tags",
-          "answer": "no",
-          "why": "It taps any creature; the exile clause hits opposing Zombies."
-        },
-        "c5a39f76-dd1b-442c-9f52-08561ecb91ad": {
-          "name": "Country Roads",
-          "group": "labels",
-          "answer": "no",
-          "why": "A land that works anyway; entering untapped with a Mount or Vehicle is a small extra."
-        },
-        "635c0a7d-d832-4c10-a5f0-9cde19152cbb": {
-          "name": "Kavu Howler",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The enter trigger finds nothing unless the deck has other Kavu."
-        },
-        "c0d20e66-deb6-4a20-a2c1-8a79514e3792": {
-          "name": "Black Tom Cassidy",
-          "group": "tags",
-          "answer": "no",
-          "why": "A mana creature; the 1 life with another Mutant is a rider."
-        },
-        "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c": {
-          "name": "Whirlwing Stormbrood // Dynamic Soar",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "A flash flier alone, but its static ability does nothing without sorceries or Dragons in the deck."
-        },
-        "fbf27d1b-2b2a-49f3-abcd-20a6c79c44ee": {
-          "name": "Foul-Tongue Invocation",
-          "group": "tags",
-          "answer": "no",
-          "why": "An edict either way; the 4 life with a Dragon is a rider."
-        },
-        "64824ae5-efab-4b55-9d3c-b9c690bad857": {
-          "name": "Essence Flux",
-          "group": "tags",
-          "answer": "no",
-          "why": "A blink spell; the counter for a Spirit is a rider."
-        },
-        "fcbada94-54fe-4330-8303-c46162420228": {
-          "name": "Ich-Tekik, Salvage Splicer",
-          "group": "labels",
-          "answer": "no",
-          "why": "It makes its own Golem and grows from artifacts dying; other Golems are a small extra."
-        },
-        "53c6c6bf-0256-424d-b937-1cc7d9e2d574": {
-          "name": "Little Bear",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flash 3/2 with an untap; the counter on a Bear is a rider."
-        },
-        "955abada-aba2-41c2-96ff-58e3679ad7e5": {
-          "name": "Taborax, Hope's Demise",
-          "group": "tags",
-          "answer": "no",
-          "why": "It grows from any nontoken creature dying; the Cleric draw is an extra."
-        },
-        "19a8c2d3-b06e-4a76-bb28-8928ce84186c": {
-          "name": "Devouring Rage",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Alone it is a poor 5-mana +3/+0; it scales with Spirits sacrificed."
-        },
-        "b0bd6135-4257-4f71-bdfe-71fb3f7a36a5": {
-          "name": "Return Upon the Tide",
-          "group": "tags",
-          "answer": "no",
-          "why": "It reanimates any creature; the Elf tokens are a rider."
-        },
-        "e9e43839-7cc1-40ff-a8ec-a47316de6440": {
-          "name": "Mindwhip Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives every Sliver a sacrifice-for-discard ability; more Slivers mean more uses."
-        },
-        "76b7e1ee-43f0-4b56-822a-71b064c9201b": {
-          "name": "Dathon and Picard at El-Adrel",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Walls and Shaka names are flavor; the modes are a pump and an edict on opponents."
-        },
-        "1c06c093-18ab-49e6-a82d-38e826d25016": {
-          "name": "Harmonic Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It grants artifact and enchantment removal on entering to all Slivers; each other Sliver is another use."
-        },
-        "a762e8cb-9d33-41fc-b2e8-0c5ad4d7268e": {
-          "name": "Berserk Murlodont",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The bonus applies to every Beast; more Beasts get it."
-        },
-        "fed05740-01b2-4c7a-8b97-55e64837c07f": {
-          "name": "Feast of Blood",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It cannot be cast without two Vampires."
-        },
-        "66aa6905-86f9-4800-988d-ffebafd4a9dc": {
-          "name": "Fifty Feet of Rope",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Wall clause targets opposing Walls; the other abilities need nothing."
-        },
-        "bd8d0498-53f9-484c-a59a-78daca468859": {
-          "name": "Nameless One",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its size counts Wizards; alone it is a 1/1."
-        },
-        "4c7e091e-e3c1-446d-a442-4aacb3cdd575": {
-          "name": "Horrific Assault",
-          "group": "tags",
-          "answer": "no",
-          "why": "A one-sided fight; the life with an Eldrazi is a rider."
-        },
-        "61897e1b-dea0-44c2-9e38-6e2627647e17": {
-          "name": "Vizier of the Scorpion",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It makes its own Zombie Army with deathtouch, but it is a lord for Zombie tokens that more amass cards feed."
-        },
-        "2ae71e86-4400-4a30-9077-4d57a43e7395": {
-          "name": "Risen Reef",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It triggers once alone; repeated land drops or cards need other Elementals entering."
-        },
         "b638407b-4749-41fa-8054-f9db57b849ea": {
           "name": "Ondu Champion",
           "group": "labels",
           "answer": "yes",
-          "why": "Rally triggers once on itself; repeated trample needs other Allies entering."
-        },
-        "e8d44867-9519-41f2-aa0f-4079444aeef9": {
-          "name": "Kami of the Palace Fields",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Soulshift returns nothing unless other Spirit cards with mana value 5 or less are in the graveyard."
-        },
-        "01ea2130-e212-4532-b68b-2f940d53ef6e": {
-          "name": "Doorman",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Wall clause concerns opposing blockers."
+          "why": "Rally is the card's job beyond a plain 4/3 body; it fires once on itself and does clearly more with each other Ally entering."
         },
         "68b26aeb-4952-4ca1-9b4a-82bdca16461b": {
           "name": "Kumena's Speaker",
           "group": "tags",
           "answer": "yes",
-          "why": "Alone in a green deck it is a 1/1; it needs another Merfolk or an Island."
+          "why": "A 1/1 for one is weak; becoming a 2/2 needs another Merfolk or an Island from the rest of the deck."
         },
-        "d513e5df-31b0-4756-bf47-403460d0068e": {
-          "name": "Battle Sliver",
+        "46ddc2e1-386f-4aaf-b37b-37b1708e0d9c": {
+          "name": "Shadow Sliver",
           "group": "labels",
           "answer": "yes",
-          "why": "A Sliver lord; the bonus to others needs more Slivers."
+          "why": "A Sliver lord: a 1/1 shadow for three is poor alone, and granting shadow to other Slivers is its job."
         },
-        "e2770ebf-24e3-4787-956b-ca01aaa50a6f": {
-          "name": "Kami of the Tended Garden",
+        "3b46800b-711b-4cbb-b296-26115b4f6839": {
+          "name": "Visions of Villainy",
           "group": "labels",
-          "answer": "yes",
-          "why": "Soulshift returns nothing unless other Spirit cards with mana value 3 or less are in the graveyard."
+          "answer": "no",
+          "why": "Draw two for three mana works without a Villain; the discount is a rider."
         },
-        "0d7969b0-193b-4da0-a9eb-bd1c98016ee1": {
-          "name": "Sachi, Daughter of Seshiro",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It taps for GG alone, but each other Shaman becomes another GG source."
-        },
-        "fa4ad622-5021-44fe-92af-0de115059eb6": {
-          "name": "Lavakin Brawler",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its attack bonus counts Elementals; alone it is only +1/+0."
-        },
-        "7fe21ade-01f1-45ff-9b70-bc6302c3d284": {
-          "name": "Swarm of Rats",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its power counts Rats; alone it is a 1/1."
-        },
-        "017f4471-db5a-4ad0-97b3-b1f12b52578a": {
-          "name": "Zulaport Chainmage",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Cohort needs another untapped Ally to tap."
-        },
-        "a7036d08-6ee4-49b1-bbbf-c96a937afa15": {
-          "name": "Blood-Chin Rager",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gives menace to all Warriors; other Warriors get it."
-        },
-        "62e54c6d-d775-4597-bd4d-dc38460b33ec": {
-          "name": "Push the Limit",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It does almost nothing without Mount and Vehicle cards in the graveyard."
-        },
-        "22a189a9-e755-4cbb-b419-5ba2e5acbe1b": {
-          "name": "Cabal Slaver",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It does nothing unless your Goblins hit players."
-        },
-        "58a55d14-b03b-4648-b168-ad35ff088b19": {
-          "name": "Siren's Ruse",
+        "14c3a43c-cdb1-45d1-8eba-8e6d16bd7643": {
+          "name": "Root Cage",
           "group": "tags",
           "answer": "no",
-          "why": "An instant blink that protects or reuses a creature; the Pirate draw is a rider."
+          "why": "A hoser that stops Mercenaries untapping, aimed at opponents' creatures; it needs none of yours."
         },
-        "633849f6-fad7-49d7-8bf5-2a3a4510965f": {
-          "name": "Highland Berserker",
+        "d1767573-713d-4f63-a09d-e94150655093": {
+          "name": "Burden of Proof",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "As a pump it needs your Detective, but as a flash shrink on an opposing creature it works without any; players would split on which is its job."
+        },
+        "f9b7bbea-ea20-400b-a5b7-4d6993d8777b": {
+          "name": "Creakwood Safewright",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It starts as a 2/2 and grows only if another Elf card is in your graveyard; it cannot supply that Elf itself while on the battlefield."
+        },
+        "8b52c2ed-c1a1-4abc-a33b-223c3d0e229d": {
+          "name": "Torii Watchward",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Soulshift returns nothing without other Spirits of value 4 or less, but the 3/3 vigilance body still plays; split on whether soulshift is the job or a rider."
+        },
+        "c15e5e93-2eff-407d-ae75-437e36ef85ba": {
+          "name": "Allies at Last",
+          "group": "labels",
+          "answer": "no",
+          "why": "A three-mana double bite works without Allies; affinity is only a discount."
+        },
+        "d6192840-5e5d-48fa-a256-3b1e8c1c307a": {
+          "name": "Forbidden Friendship",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes its own Human Soldier token and asks for nothing from the deck."
+        },
+        "a931b609-1486-447b-9479-61a45d64f2ef": {
+          "name": "Merrow Commerce",
           "group": "labels",
           "answer": "yes",
-          "why": "Rally triggers once on itself and gives first strike only to Allies."
+          "why": "Untapping Merfolk does nothing without Merfolk creatures; the enchantment is not a creature itself."
+        },
+        "89d9641c-84a4-41df-af1f-5b552305e895": {
+          "name": "Plated Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Sliver lord: a 1/2 for one is filler, and toughness for all Slivers is its job."
+        },
+        "b6e87f78-d4dd-44b2-bf70-92436ce583c9": {
+          "name": "Fearsome Awakening",
+          "group": "tags",
+          "answer": "no",
+          "why": "Reanimates any creature; the Dragon counters are a rider."
+        },
+        "dcddd143-a7d9-4a38-a2da-dd6bd2e48205": {
+          "name": "Zephyr Sentinel",
+          "group": "tags",
+          "answer": "no",
+          "why": "Flash and flying hold the job; the Soldier counter is a small extra."
+        },
+        "73ca14bb-0586-4716-8d4c-738a93950ed5": {
+          "name": "Cloak and Dagger",
+          "group": "labels",
+          "answer": "no",
+          "why": "The equipment gives +2/+0 and shroud through its equip cost; the free attach to Rogues is a rider."
+        },
+        "5f04d4b0-2c75-4f2d-97d5-96220b624b17": {
+          "name": "Queen Allenal of Ruadach",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Her token replacement does nothing without other token makers, and her size counts the other creatures the deck provides."
+        },
+        "5ab0ab9b-c143-4315-8983-f645fb21f8b3": {
+          "name": "Dance of the Skywise",
+          "group": "tags",
+          "answer": "no",
+          "why": "It turns your creature into a Dragon Illusion itself; it needs none from the deck."
+        },
+        "1fc8b186-bb74-4fe1-a2da-e8ce3074f988": {
+          "name": "Grovetender Druids",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Rally is the card's job; it fires once on itself and makes a Plant for each other Ally entering."
+        },
+        "b29a0686-2246-47a9-974d-4425e8a5546c": {
+          "name": "Silver Bolt",
+          "group": "tags",
+          "answer": "no",
+          "why": "It sacrifices itself and deals 3 to any creature; the Werewolf clause is aimed at opponents."
+        },
+        "f8961618-ae68-4d13-84eb-8b5464ce4971": {
+          "name": "Vow to Erebor",
+          "group": "tags",
+          "answer": "no",
+          "why": "Untap and +2/+2 works on any creature; the Dwarf equipment attach is a rider."
+        },
+        "e6637f9f-8293-43a5-a134-93799a016ecb": {
+          "name": "Secret Identity",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes the creature a Citizen or Hero itself and needs none from the deck."
+        },
+        "aac711d1-2fa0-42f9-9eda-a1642f3ff016": {
+          "name": "Death's Caress",
+          "group": "tags",
+          "answer": "no",
+          "why": "Removal for any creature; the Human life gain is a rider, mostly from opponents' creatures."
+        },
+        "973504d6-e2e4-49c4-86cb-69f31d66388b": {
+          "name": "Village Cannibals",
+          "group": "tags",
+          "answer": "yes",
+          "why": "A 2/2 for three whose only ability grows on other Humans dying; your own Humans and sacrifice provide that."
+        },
+        "e51cbdce-017e-4b14-b3a7-2db50ddd8037": {
+          "name": "Slayer's Cleaver",
+          "group": "tags",
+          "answer": "no",
+          "why": "+3/+1 works on its own; the Eldrazi blocking clause targets opponents' creatures."
+        },
+        "b90e2fb8-9b09-4d95-a8a2-5287b5f18132": {
+          "name": "Synchronous Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Sliver lord: granting vigilance to other Slivers is the job of a 3/3 for five."
+        },
+        "6207ec81-342a-49e4-ae07-426397eef0ec": {
+          "name": "Nagao, Bound by Honor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "His attack trigger is a Samurai lord effect; it pumps him too but does clearly more with each other Samurai."
+        },
+        "4100e486-0d27-436c-8429-76bc2c1a26ab": {
+          "name": "Goblin Ringleader",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enters ability finds nothing without other Goblin cards in the library; otherwise a 2/2 haste for four."
+        },
+        "c18013e4-0b99-44e3-a2b2-027ace68723a": {
+          "name": "Skirk Prospector",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Goblin sacrifice outlet; sacrificing only itself for one red is no job, so it needs other Goblins."
+        },
+        "448037c0-20b5-4ca4-9d8f-2702b4697127": {
+          "name": "Vampiric Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Sliver lord: granting the growth ability to other Slivers is its job."
+        },
+        "4899595e-e626-432c-9c9f-f9d5c243a64b": {
+          "name": "Scampering Scorcher",
+          "group": "labels",
+          "answer": "no",
+          "why": "It makes its own Elemental tokens and gives them haste; needs nothing from the deck."
+        },
+        "440881ad-48cf-4b82-8bb5-f506d1a51755": {
+          "name": "Draconic Lore",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It still draws three without a Dragon, but at six mana it is marginal, so the discount may be the job."
+        },
+        "da04b438-aa49-4736-b0ed-131bbe70b566": {
+          "name": "Kragma Warcaller",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Minotaur lord: haste and +2/+0 on attack for other Minotaurs is the job of a 2/3 for five."
+        },
+        "6b4a4de7-ec26-45ab-a460-e6c005000bf0": {
+          "name": "Shade's Breath",
+          "group": "tags",
+          "answer": "no",
+          "why": "It turns your creatures into Shades itself; needs none from the deck."
+        },
+        "2ddd33e1-b48e-42e2-a60a-f09f151d3c1d": {
+          "name": "Felhide Brawler",
+          "group": "labels",
+          "answer": "no",
+          "why": "A 2/2 for two attacks fine alone; another Minotaur only lifts a blocking drawback."
+        },
+        "58b9f933-7b13-4335-996c-4722ab9e08b2": {
+          "name": "Returned Pastcaller",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A 4/2 flier for six whose enters ability returns nothing without Spirit, instant, or sorcery cards in your graveyard from the rest of the deck."
+        },
+        "b9bb1b0e-38ce-40f1-882b-85f6c95610ff": {
+          "name": "Thallid Omnivore",
+          "group": "tags",
+          "answer": "no",
+          "why": "The sacrifice pump works with any creature; Saproling life gain is a rider."
+        },
+        "c552bd73-ce75-40fd-9d80-9e90b6f45274": {
+          "name": "Flamebraider",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its mana can be spent only on Elementals, so it does nothing without other Elemental cards."
+        },
+        "563e9574-3f60-4558-88cb-aaf97caa7515": {
+          "name": "Resolute Strike",
+          "group": "tags",
+          "answer": "no",
+          "why": "A +2/+2 trick on any creature; the Warrior equipment attach is a rider."
+        },
+        "aa7b41ba-08eb-40b8-a8d5-e67dc09c88ba": {
+          "name": "You Find a Cursed Idol",
+          "group": "tags",
+          "answer": "no",
+          "why": "Eye is only a mode name; every mode works with no creature of that type."
+        },
+        "c3469de8-4bdb-42d4-9fc0-75fe31c3f6e5": {
+          "name": "Lymph Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Sliver lord: granting absorb to other Slivers is the job of a 3/3 for five."
+        },
+        "123147b4-57d0-44cd-bdd5-a449ac86c1cb": {
+          "name": "Vile Deacon",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its attack bonus counts Clerics; it counts itself, but the count is its job and grows with other Clerics."
+        },
+        "2a885729-0618-4a25-b18d-b0587f14718d": {
+          "name": "Clot Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Sliver lord: granting regeneration to other Slivers is the job of a 1/1 for two."
+        },
+        "5b5ef88c-f863-4f55-91fc-a63f7f3c1b3f": {
+          "name": "Outlaws' Fury",
+          "group": "tags",
+          "answer": "no",
+          "why": "The team +2/+0 is the job; the outlaw card exile is a rider."
         },
         "06ccec61-27d2-4079-80b5-29ebd3a980ee": {
           "name": "Cache Grab",
           "group": "tags",
           "answer": "no",
-          "why": "Mill and pick a permanent; the Food for a Squirrel is a rider."
+          "why": "Mill and grab a permanent works alone; the Squirrel Food is a rider."
+        },
+        "b828251c-86a9-454f-9852-d0876d0f5153": {
+          "name": "Wizard's Retort",
+          "group": "labels",
+          "answer": "no",
+          "why": "A three-mana counterspell works without a Wizard; the discount is a rider."
+        },
+        "89661ef9-cb42-401a-ae45-b57bb8dac033": {
+          "name": "Eye Gouge",
+          "group": "tags",
+          "answer": "no",
+          "why": "-1/-1 works on any creature; the Cyclops kill is aimed at opponents."
+        },
+        "47e191f7-6314-4875-b5ee-57e5daf089c4": {
+          "name": "Dragon's Approach",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Three damage to each opponent works alone, but the Dragon search with five copies is the card's design payoff and needs Dragons in the deck."
+        },
+        "a7036d08-6ee4-49b1-bbbf-c96a937afa15": {
+          "name": "Blood-Chin Rager",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its attack trigger is a Warrior lord effect; it gives itself menace but does clearly more with other Warriors."
+        },
+        "c629fa91-e13c-494b-a95f-a91b7c52035a": {
+          "name": "Giott, King of the Dwarves",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its loot trigger fires on each Dwarf entering, so it does clearly more with other Dwarfs; Equipment also feed it."
+        },
+        "c0d20e66-deb6-4a20-a2c1-8a79514e3792": {
+          "name": "Black Tom Cassidy",
+          "group": "tags",
+          "answer": "no",
+          "why": "A mana creature that works alone; the Mutant life gain is a rider."
+        },
+        "d513e5df-31b0-4756-bf47-403460d0068e": {
+          "name": "Battle Sliver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Sliver lord: +2/+0 for other Slivers is the job of a 3/3 for five."
+        },
+        "45351d9d-453f-4245-84c0-053eb8aca345": {
+          "name": "Varchild's Crusader",
+          "group": "tags",
+          "answer": "no",
+          "why": "Walls are only opponents' blockers; it needs none of its own."
+        },
+        "e76a1371-76c8-46dd-ba43-87fb0ab940d4": {
+          "name": "Pallid Mycoderm",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It makes its own Saprolings, but only one every three turns; its Fungus and Saproling team pump does clearly more with others."
+        },
+        "20f92504-d03c-437e-9814-b25ee384b3ba": {
+          "name": "Butch DeLoria, Tunnel Snake",
+          "group": "labels",
+          "answer": "no",
+          "why": "Menace holds a job, and its own repeatable ability makes other creatures Rogues for its count."
+        },
+        "32438050-5ae7-4c19-bcaf-5a07a673e0e0": {
+          "name": "Reef Roads",
+          "group": "labels",
+          "answer": "no",
+          "why": "A land that taps for blue; Mounts or Vehicles only lift the enters-tapped drawback."
+        },
+        "e262b226-9463-40a9-95b2-fe2c3eafc043": {
+          "name": "Kenku Artificer",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its enters ability needs a noncreature artifact from the deck; otherwise a 1/1 for three."
+        },
+        "a15b83df-91b7-49f0-9bec-5776a3dac8bd": {
+          "name": "Arlinn, Voice of the Pack",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its own minus ability keeps making Wolves that get the extra counter."
+        },
+        "68f1da0d-1143-457a-b709-1da3c060a45d": {
+          "name": "Dire Fleet Captain",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A 2/2 for two whose bonus counts other attacking Pirates; the count is its job."
+        },
+        "eb448589-28e1-49d4-ba3e-7ddb4341fdc5": {
+          "name": "Akoum Battlesinger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Rally is the job of a 1/1 haste; it fires on itself once and does clearly more with each other Ally."
+        },
+        "a3ce0fa9-8742-4e2c-a8a0-00fc009f998a": {
+          "name": "Ixalli's Lorekeeper",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its mana can be spent only on Dinosaurs, so it does nothing without Dinosaur cards."
         }
       }
     },
@@ -2814,345 +2814,309 @@
       }
     },
     "need-death": {
-      "seed": "needs-on-wants-8",
+      "seed": "needs-on-wants-9",
       "decision": "labels",
       "why": "",
       "cards": {
-        "5ec4f81e-ede4-4d45-b768-16583f6f5b8d": {
-          "name": "Count Nefaria",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The 3-mana discount is the reason to play it; without a sacrifice that turn it is an overcosted 7-mana flier."
-        },
-        "e71ac446-02a4-4468-8d29-f28b21617665": {
-          "name": "Havengul Laboratory // Havengul Mystery",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It works as a land and makes its own Clues, but sacrificing three Clues in one turn is slow alone and much easier with other Clue makers."
-        },
-        "bbfc5011-a9b7-442d-a443-974a5a64de46": {
-          "name": "Heaped Harvest",
-          "group": "labels",
-          "answer": "no",
-          "why": "It is a Food that sacrifices itself with its own ability to get the second land."
-        },
-        "784f0ca3-efe1-4e22-aedd-57cba7996fa5": {
-          "name": "Briarbridge Patrol",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrificing three Clues in one turn needs a Clue deck; its own investigate is too slow to reach that."
-        },
-        "5996b1d0-7fe3-4fec-8730-9db901d887b1": {
-          "name": "Crime Novelist",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its only ability triggers on sacrificing artifacts, and it has no way to sacrifice one itself."
-        },
-        "3271e3b9-1710-4dfe-a381-00a3ee1032b2": {
-          "name": "Overgrowth Elemental",
-          "group": "tags",
-          "answer": "no",
-          "why": "A trigger on your creatures dying is ordinary; it wants Elementals, not extra deaths."
-        },
-        "05d0b904-a680-4f2f-aaa1-e227a7fe7e79": {
-          "name": "Unruly Mob",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only waits for your creatures to die, which happens in ordinary play."
-        },
         "78afa295-c9f4-4a81-9f7b-5746a3cf6b31": {
           "name": "Inga Rune-Eyes",
           "group": "labels",
           "answer": "yes",
-          "why": "The draw-three needs three creatures dying in one turn, which takes wraths or sacrifice from the deck."
+          "why": "The draw-three payoff needs two other creatures to die the same turn as Inga; scry 3 alone is a small job."
         },
-        "e4b51c2d-7e56-435b-89d6-85e33df65879": {
-          "name": "Darklight Phoenix",
+        "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792": {
+          "name": "Garruk, Veiled Butcher",
+          "group": "tags",
+          "answer": "no",
+          "why": "Garruk makes the sacrifice himself with his -2; his other modes are removal and discard."
+        },
+        "dc69a130-967a-4d9f-992f-db7fad2fcd6d": {
+          "name": "Ondu Knotmaster // Throw a Line",
           "group": "labels",
           "answer": "yes",
-          "why": "Its recursion needs two creatures dead before your combat, which takes sacrifice or removal from the deck."
+          "why": "The growth trigger waits on other modified creatures dying; a 2/2 lifelink for 4 is not a job on its own."
         },
-        "ecd3ddd7-2fa8-466b-9319-ae51c744a05f": {
-          "name": "Magnanimous Magistrate",
-          "group": "tags",
-          "answer": "no",
-          "why": "It waits for ordinary deaths of your nontoken creatures; no special death source is needed."
-        },
-        "32845ed6-2328-462e-be3a-579589748588": {
-          "name": "Blood Hypnotist",
+        "c26887e1-27f4-4550-921b-53460e43c079": {
+          "name": "Undead Augur",
           "group": "labels",
           "answer": "yes",
-          "why": "Its ability needs Blood tokens sacrificed, and it makes none; otherwise it is a 3/3 that cannot block."
+          "why": "Card draw fires only on Zombie deaths; firing on its own death still leaves it depending on deaths and other Zombies."
         },
-        "c649d5ae-2f38-4737-8123-8069a2ba0bde": {
-          "name": "Vengeful Townsfolk",
+        "59c620fb-a58d-4038-a7e2-0185324b5123": {
+          "name": "Morbid Curiosity",
           "group": "tags",
           "answer": "no",
-          "why": "A 3/3 for 3 that grows on ordinary deaths of your creatures."
+          "why": "It is the sacrifice outlet itself; it needs fodder, not sacrifices from other cards."
         },
-        "9c99ce14-5059-47a9-b874-637b39473062": {
-          "name": "Phyrexian Vivisector",
+        "a7308a1f-ec46-478e-86ea-33b2ebbd995f": {
+          "name": "The Cauldron of Eternity",
           "group": "tags",
-          "answer": "no",
-          "why": "Scry on any of your creatures dying, which happens in ordinary play."
-        },
-        "92d24b75-419b-4068-89c1-db9945f74972": {
-          "name": "Furtive Courier",
-          "group": "labels",
           "answer": "arguable",
-          "why": "The attack loot works alone, but the unblockability needs an artifact sacrificed from the rest of the deck."
+          "why": "Cost reduction and reanimation need creature cards in the graveyard, which deaths supply but self-mill and discard also do."
         },
-        "312c7a7b-2084-42b0-9b13-0a6d3e43a73d": {
-          "name": "Camellia, the Seedmiser",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The Squirrel trigger needs Foods sacrificed and it makes no Food itself."
-        },
-        "8f85088c-256d-4925-a4dd-aafcc2632282": {
-          "name": "Magnetic Snuffler",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its growth comes only from sacrificing artifacts, and it has no outlet of its own."
-        },
-        "0c4603be-d71a-4d33-b62c-04ead1987dbe": {
-          "name": "G'raha Tia",
+        "3918eaa7-5a34-4d6a-be93-a95e733d041b": {
+          "name": "Merchant of Venom",
           "group": "tags",
-          "answer": "no",
-          "why": "Draws once a turn on ordinary deaths of your creatures or artifacts."
-        },
-        "12c98c1e-7e02-473d-b494-ad8a0731fe82": {
-          "name": "Lagomos, Hand of Hatred",
-          "group": "labels",
           "answer": "arguable",
-          "why": "The free hasty token works alone, but the tutor needs five deaths in a turn, which takes a sacrifice or wrath deck."
-        },
-        "d94a792f-a48b-4181-b656-86fe452a4875": {
-          "name": "Henry Wu, InGen Geneticist",
-          "group": "labels",
-          "answer": "no",
-          "why": "It grants exploit, so it supplies the sacrifice itself; the deck needs Humans and fodder, not sacrifice effects."
-        },
-        "2f4d7988-3f5b-45d7-9838-02897d7180be": {
-          "name": "Embalmed Ascendant",
-          "group": "tags",
-          "answer": "no",
-          "why": "The drain waits for ordinary deaths of your creatures, and it makes its own Zombie token."
+          "why": "The edict on entry is a job and gives itself some counters, but the growth trigger scales with every further sacrifice."
         },
         "be3c7e4c-81fd-49e7-8fb5-5eb83994dafd": {
           "name": "Bonecache Overseer",
           "group": "labels",
           "answer": "yes",
-          "why": "It draws only after a Food sacrifice or three cards leaving the graveyard, both from the rest of the deck."
+          "why": "It cannot activate unless a Food was sacrificed or three cards left the graveyard, both supplied by other cards."
         },
-        "3debd5c7-da3c-4130-8ed9-e156e10034b6": {
-          "name": "Arnyn, Deathbloom Botanist",
+        "29fd050c-dd1d-4e1b-b3cc-f7d8d18e4dcb": {
+          "name": "Buzzard-Wasp Colony",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "A flier with a sacrifice-to-draw on entry is a modest job; moving counters needs creatures with counters dying."
+        },
+        "d44a8f89-b9c0-4e8a-9179-baa0c448a3c9": {
+          "name": "Children of Korlis",
           "group": "tags",
           "answer": "no",
-          "why": "A trigger on ordinary deaths; it wants small creatures, not extra deaths."
+          "why": "It sacrifices itself."
         },
-        "c8e9a7e1-28ae-40e3-8715-1bb0aa2057c7": {
-          "name": "Bloodline Recollector // Ancestral Craving",
+        "fb29737c-2dfa-4139-988b-29dc8b829c08": {
+          "name": "Shessra, Death's Whisper",
           "group": "labels",
           "answer": "yes",
-          "why": "It becomes prepared only if three creatures died in a turn, which takes wraths or sacrifice from the deck."
+          "why": "The repeatable card draw needs a creature to die each turn, which is not ordinary play."
         },
-        "340de754-9d64-4824-936f-643be4a939db": {
-          "name": "Rising Populace",
-          "group": "tags",
-          "answer": "no",
-          "why": "Grows on ordinary deaths of your creatures."
-        },
-        "5fe3aabd-3271-41bf-ae50-f6efaba7c4ae": {
-          "name": "Carrot Cake",
+        "c138bd7f-8751-4e96-b54a-d5082e1a491f": {
+          "name": "Elephant Guide",
           "group": "labels",
           "answer": "no",
-          "why": "It is a Food with its own sacrifice ability, so it supplies the sacrifice itself."
+          "why": "The job is +3/+3; the token on the enchanted creature's death is insurance."
         },
-        "641db975-cf94-44c6-a391-f540a952e0d8": {
-          "name": "Savra, Queen of the Golgari",
+        "898da62e-d29a-4ddc-be69-2ddec54614f5": {
+          "name": "Cackling Prowler",
           "group": "labels",
-          "answer": "yes",
-          "why": "Both abilities trigger only on sacrificing creatures, and it has no outlet of its own."
+          "answer": "no",
+          "why": "A 4/3 ward body for 4 holds the job; the morbid counter is a small rider."
         },
-        "93056597-b964-421f-be2f-e92abef1c2a4": {
-          "name": "Emeritus of Woe // Demonic Tutor",
+        "58cbac5c-d58e-4794-87f3-9563fce1b53f": {
+          "name": "Spiteful Prankster",
           "group": "labels",
           "answer": "arguable",
-          "why": "It enters prepared, so the first tutor works alone; repeating it needs two deaths in a turn."
+          "why": "A 3/2 with first strike on your turn is a fair body, but the ping on every death is a scaling payoff."
+        },
+        "a21e773e-1f23-42af-a1bf-b92c84b7436e": {
+          "name": "Kithkin Mourncaller",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws only when attacking Kithkin or Elves die; a 2/2 for 3 does little otherwise."
         },
         "3c86541c-3601-4a38-8872-39705e41303a": {
           "name": "Rise of the Witch-king",
           "group": "tags",
           "answer": "no",
-          "why": "The spell makes you sacrifice itself; it needs a creature to sacrifice, not a sacrifice effect."
+          "why": "The spell makes each player sacrifice itself."
         },
-        "d57adf99-972a-43fe-9ba2-2b01e673252f": {
-          "name": "Jenny Flint",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its counter ability needs Clues or Foods sacrificed, and it makes neither."
-        },
-        "cc9523da-f48e-49ab-9989-a4031dafb426": {
-          "name": "Heirloom Auntie",
+        "5b0b6c8f-472a-4ee2-8368-3b17a2df498d": {
+          "name": "Corpse Cobble",
           "group": "tags",
           "answer": "no",
-          "why": "Grows on ordinary deaths of your creatures."
-        },
-        "7af3876e-5297-46e6-936e-6c8344f4b6ac": {
-          "name": "Biolume Egg // Biolume Serpent",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It has no way to sacrifice itself, so flipping into the 4/4 needs a sacrifice outlet from the deck."
-        },
-        "91f7672c-3090-48f4-8586-0426341c3159": {
-          "name": "Suspicious Detonation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "At 5 mana it is poor removal; the discount from sacrificing an artifact is what makes it good."
+          "why": "It is the sacrifice outlet; it needs creatures as fodder, not sacrifices from other cards."
         },
         "b831d3f8-07ce-4172-ba29-213cac414c9a": {
           "name": "Deadly Brew",
           "group": "tags",
           "answer": "no",
-          "why": "The spell makes you sacrifice itself; it needs a creature or planeswalker, not a sacrifice effect."
+          "why": "The spell makes the sacrifice itself."
         },
-        "1a846ad6-15c9-4bf9-9127-612018a557b9": {
-          "name": "Judge Magister Gabranth",
+        "4d6e38f6-480b-4f81-a5d4-342fc45e39b0": {
+          "name": "Dawn Evangel",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its only ability waits on enchanted creatures dying; the 2/3 body is filler."
+        },
+        "595f1dee-8c3b-44a6-9e71-a4bb4334b309": {
+          "name": "Liliana's Scrounger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its only ability needs a creature death each turn, plus a Liliana."
+        },
+        "c8deef08-fcf2-41e1-8aeb-aa4e0af147ca": {
+          "name": "Alharu, Solemn Ritualist",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The Spirit engine waits on nontoken creatures with counters dying."
+        },
+        "905889fb-a123-4f7a-afc6-b4c6ccac9105": {
+          "name": "Feast of Worms",
           "group": "tags",
           "answer": "no",
-          "why": "Grows on ordinary deaths of your creatures or artifacts."
+          "why": "Land destruction; any sacrifice is the opponent's."
+        },
+        "d273033b-3b8b-4ce9-afe8-208d82dd20f1": {
+          "name": "Thijarian Witness",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A flash 0/4 blocker is a small job; the investigate needs lone attackers or blockers dying, mostly from combat."
+        },
+        "749141aa-f6c4-4ad8-b146-406e68ae9b0b": {
+          "name": "Sengir Vampire",
+          "group": "labels",
+          "answer": "no",
+          "why": "A 4/4 flier for 5 is the job, and it kills the creatures it damages itself."
+        },
+        "f95bdf0d-5bd1-4215-b143-0930973807ce": {
+          "name": "Old Flitterfang",
+          "group": "labels",
+          "answer": "no",
+          "why": "A 3/4 flier holds the job, and its own sacrifice ability supplies the death for its Food trigger."
+        },
+        "f0ba9cca-b946-465c-acae-0b465d7e1622": {
+          "name": "Muster the Departed",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The populate engine needs a creature death each turn; the one Spirit token is minor."
+        },
+        "201f2434-96b3-408c-a5ce-74d0675920ed": {
+          "name": "Sword of the Ages",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is the sacrifice outlet; it needs creatures as fodder."
+        },
+        "68c0c04e-b0d5-4721-83bf-bf18e8b7e680": {
+          "name": "Scavenging Ghoul",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Corpse counters for regeneration come only from creatures dying; a 2/2 for 4 is not a job without it."
+        },
+        "e69b8388-1311-427f-9300-42badd5338ff": {
+          "name": "Sylvok Lifestaff",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "+1/+0 is a tiny job; the life gain needs the equipped creature to die, from trades or sacrifice."
+        },
+        "40616029-e1a8-4e7c-bc7b-e381779c57cc": {
+          "name": "Gowron, Eager for Battle",
+          "group": "tags",
+          "answer": "no",
+          "why": "Gowron is his own sacrifice outlet; his counters come from deaths, not from sacrifices."
+        },
+        "8bca5627-27c2-4d10-85c5-2451daa94c5d": {
+          "name": "Woodland Sleuth",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The return on entry needs a creature death that turn; a 2/3 for 4 is weak otherwise."
+        },
+        "5d1d9914-3ef2-45c5-b1cb-cb85d2f7394c": {
+          "name": "Tolls of War",
+          "group": "tags",
+          "answer": "yes",
+          "why": "The token engine needs a sacrifice each turn; the single Clue covers only one."
+        },
+        "d0ade00d-a496-441d-9b7e-7dc033d3292c": {
+          "name": "Titania, Protector of Argoth",
+          "group": "tags",
+          "answer": "no",
+          "why": "Titania cares about lands going to the graveyard, not creatures dying."
+        },
+        "7af3876e-5297-46e6-936e-6c8344f4b6ac": {
+          "name": "Biolume Egg // Biolume Serpent",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It flips only when another card sacrifices it; it cannot sacrifice itself."
+        },
+        "ce1bf2c4-93d5-41e3-a450-6b95fad7dd21": {
+          "name": "Tyrant of Discord",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only the opponent sacrifices."
+        },
+        "3e1a6337-bb29-450f-bf29-ff71b357a983": {
+          "name": "Reign of the Pit",
+          "group": "tags",
+          "answer": "no",
+          "why": "The spell makes each player sacrifice itself."
+        },
+        "be1fc2cf-00b8-424f-b683-3743fba285c9": {
+          "name": "Festerhide Boar",
+          "group": "labels",
+          "answer": "no",
+          "why": "A 3/3 trample for 4 holds the job; morbid counters are a rider."
+        },
+        "3739b179-bc81-4737-8376-66a57e16b942": {
+          "name": "Falkenrath Noble",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The drain fires on deaths; firing on its own death still leaves it depending on deaths."
+        },
+        "aefea339-8a0d-4531-8a62-afaecc88d078": {
+          "name": "Scavenger's Talent",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Food on deaths and mill on each sacrifice both need sacrifices from other cards; level 3 is itself an outlet but needs fodder."
         },
         "cc5370e0-a0e6-4958-a6f2-093a3868b575": {
           "name": "Curious Cadaver",
           "group": "labels",
-          "answer": "yes",
-          "why": "Its recursion needs Clues sacrificed, and it makes none."
+          "answer": "arguable",
+          "why": "A 3/1 flier is a job, but its recursion needs Clue sacrifices that other cards make."
         },
-        "df621822-c811-40fa-99c1-ea9920bcd2e2": {
-          "name": "Sultai Flayer",
+        "9e0e4217-fefe-48dd-9153-032460192b19": {
+          "name": "Thraximundar",
           "group": "tags",
           "answer": "no",
-          "why": "Lifegain on ordinary deaths; it wants big-toughness creatures, not extra deaths."
+          "why": "Its attack trigger makes opponents sacrifice; counters from your own sacrifices are a rider on a 6/6 haste."
         },
-        "6158ab85-a929-472c-9618-8e76d2d4b228": {
-          "name": "Promise of Bunrei",
-          "group": "tags",
-          "answer": "no",
-          "why": "One ordinary death of any of your creatures cashes it in."
-        },
-        "5b2c6b44-99b3-496d-93ca-d5211222038f": {
-          "name": "Graf Mole",
+        "7388a797-d40d-4783-a281-d17bc159b856": {
+          "name": "Sautekh Immortal",
           "group": "labels",
           "answer": "yes",
-          "why": "Its only ability needs Clues sacrificed, and it makes none."
+          "why": "A flash 2/2 for 3 is below rate; its counters count creatures that died this turn."
         },
-        "4d7a5b14-8fce-41f2-a0d5-fff3d15f41f6": {
-          "name": "Field of Souls",
+        "f21bbacb-0436-46fa-b361-582b766d3964": {
+          "name": "Emissary of the Sleepless",
+          "group": "labels",
+          "answer": "no",
+          "why": "A 2/4 flier holds the job; the morbid Spirit is a rider."
+        },
+        "70de24d9-c585-4bf6-ac2c-c5b4b7aa298c": {
+          "name": "Diregraf Captain",
+          "group": "labels",
+          "answer": "no",
+          "why": "The Zombie lord is the job; the drain on Zombie deaths is a rider."
+        },
+        "8f85088c-256d-4925-a4dd-aafcc2632282": {
+          "name": "Magnetic Snuffler",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A 4/4 body with Equipment recursion is a job of sorts, but the growth trigger scales with artifact sacrifices."
+        },
+        "68ac061a-e4a3-46df-9169-62f6a8481584": {
+          "name": "Generator Servant",
           "group": "tags",
           "answer": "no",
-          "why": "Makes Spirits on ordinary deaths of nontoken creatures."
+          "why": "It sacrifices itself."
         },
-        "f3087daa-d2ff-4227-abff-3398da6297af": {
-          "name": "Way of the Necromancer",
-          "group": "tags",
+        "ade8f21a-a7bb-4bd9-a7f2-9fa3060ff1e8": {
+          "name": "Sengir Bats",
+          "group": "labels",
           "answer": "no",
-          "why": "Makes its own Jace, and the loyalty trigger waits for ordinary deaths."
+          "why": "The trigger counts only creatures it damaged; sacrifice outlets barely help, so it is a rider on a flier."
         },
-        "f86bcdde-8b1f-4efa-a01d-39e09dc826d0": {
-          "name": "Angelic Renewal",
-          "group": "tags",
-          "answer": "no",
-          "why": "A one-shot that needs just one ordinary death."
+        "5ed533a7-82b0-4a71-a9e9-4dffe9d18851": {
+          "name": "Dreadhound",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A 6/6 for 6 holds a job, but the drain on every death is the reason to play it."
         },
-        "88c187fd-b3d3-4218-8e63-380a9ca9f1b4": {
-          "name": "Rot Shambler",
-          "group": "tags",
-          "answer": "no",
-          "why": "Grows on ordinary deaths of your creatures."
-        },
-        "10c31317-71e8-42e0-85e0-3e64bd0c3dd3": {
-          "name": "Vat of Rebirth",
-          "group": "tags",
-          "answer": "no",
-          "why": "Oil counters build up over turns from ordinary deaths; more deaths only speed it up."
-        },
-        "e9dbfda3-e162-49f0-b9bf-f8213e27c17d": {
-          "name": "Guardian Kirin",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flier that grows on ordinary deaths of your creatures."
-        },
-        "9bf9fe83-b0df-4ef8-ac54-c0d223d4e410": {
-          "name": "Long Feng, Grand Secretariat",
-          "group": "tags",
-          "answer": "no",
-          "why": "Counters on ordinary deaths of your creatures or lands."
-        },
-        "87a4caa4-cb08-4a0c-b57a-d6d8474b1f5e": {
-          "name": "Vigil for the Lost",
-          "group": "tags",
-          "answer": "no",
-          "why": "Lifegain on ordinary deaths of your creatures."
-        },
-        "7e86d4a6-e4cd-418a-8bbc-72cdad753e3a": {
-          "name": "Relic Vial",
-          "group": "tags",
-          "answer": "no",
-          "why": "It has its own sacrifice outlet, and the drain waits for ordinary deaths."
-        },
-        "f1b1cf99-b44c-4bcc-b0ed-98f69e66c54a": {
-          "name": "Kuon, Ogre Ascendant // Kuon's Essence",
+        "b3b8c7d0-46b9-4519-808a-154e503a58b6": {
+          "name": "Liliana's Devotee",
           "group": "labels",
           "answer": "yes",
-          "why": "It flips only if three creatures died in one turn, which takes wraths or sacrifice from the deck."
+          "why": "Zombie making needs a creature death each turn; the +1/+0 lord is minor."
         },
-        "854278bc-2bcf-45dd-abd5-6aca7a1e5fc9": {
-          "name": "Aang, A Lot to Learn",
-          "group": "tags",
-          "answer": "no",
-          "why": "Grows on ordinary deaths of your creatures."
-        },
-        "77a9e7cf-76e9-4323-8504-a5b831de00be": {
-          "name": "Ashling, the Limitless",
+        "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f": {
+          "name": "Furious Forebear",
           "group": "labels",
           "answer": "no",
-          "why": "It grants evoke, so it supplies the sacrifice itself; the deck needs Elementals, not sacrifice effects."
-        },
-        "9d3c7c96-056f-408e-a834-fa45a430d3d4": {
-          "name": "Daxos, Blessed by the Sun",
-          "group": "tags",
-          "answer": "no",
-          "why": "Lifegain on creatures entering or dying in ordinary play."
-        },
-        "61bbf710-4eb4-4e11-be6e-700a0c6a41ee": {
-          "name": "Narci, Fable Singer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The draw needs enchantments sacrificed, such as Sagas from the rest of the deck."
-        },
-        "c7f33cea-2ec8-4081-9208-a5b1d86721b3": {
-          "name": "Bastion of Remembrance",
-          "group": "tags",
-          "answer": "no",
-          "why": "The drain waits for ordinary deaths, and it makes its own token."
-        },
-        "10d8f29a-d483-4f06-bc13-d41d62847ffe": {
-          "name": "Senator Peacock",
-          "group": "labels",
-          "answer": "no",
-          "why": "It gives your artifacts their own sacrifice ability; the deck needs artifacts, not sacrifice effects."
-        },
-        "6588ea9a-658f-40d9-a64b-3a418ab81183": {
-          "name": "Ulvenwald Mysteries",
-          "group": "tags",
-          "answer": "no",
-          "why": "Investigates on ordinary deaths of your nontoken creatures."
-        },
-        "41dd7ec7-a238-4723-a244-9a112d4fbfd2": {
-          "name": "Necrosquito",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flier that grows on ordinary deaths of your creatures or artifacts."
+          "why": "A 3/1 for 2 holds the job; the recursion is a rider that trades also feed."
         }
       }
     },

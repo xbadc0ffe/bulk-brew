@@ -104,6 +104,12 @@ export interface WantsPairing {
    * clause here is met by its own resource or by the clause's `or`.
    */
   soft?: SoftNeed[];
+  /**
+   * Want clauses that are riders on a card holding a job without them: a want
+   * meeting one keeps only its pair's `{object}` entries when another ability
+   * of the card does something on its own (`wantIsRider`).
+   */
+  riders?: WantClause[];
 }
 
 // ---------------------------------------------------------------- validation
@@ -121,7 +127,11 @@ export function checkWantsPairing(
   if (!p || typeof p !== 'object' || Array.isArray(p)) return ['wants: must be an object'];
   const w = p as WantsPairing;
   for (const k of Object.keys(w))
-    if (!['strengths', 'families', 'pairs', 'supply', 'ordinary', 'soft', 'note'].includes(k))
+    if (
+      !['strengths', 'families', 'pairs', 'supply', 'ordinary', 'soft', 'riders', 'note'].includes(
+        k,
+      )
+    )
       problems.push(`wants: unknown key "${k}"`);
   if (
     !Array.isArray(w.strengths) ||
@@ -188,6 +198,11 @@ export function checkWantsPairing(
             `wants.ordinary[${i}].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]`,
           );
       });
+  }
+  if (w.riders !== undefined) {
+    if (!Array.isArray(w.riders) || w.riders.length === 0)
+      problems.push('wants.riders: must be a non-empty list');
+    else w.riders.forEach((x, i) => checkWant(`wants.riders[${i}]`, x, problems));
   }
   if (w.soft !== undefined) {
     if (!Array.isArray(w.soft) || w.soft.length === 0)
@@ -479,8 +494,9 @@ function ownSacrifice(w: ReadWant, wants: readonly ReadWant[]): boolean {
  * Whether the card keeps its own count going: a want it meets by itself that
  * grows with a kind it names ("Rats you control" on Pack Rat), where one of
  * its own repeatable abilities makes tokens of that kind (Pack Rat's copies
- * are Rats). Its `madeBy` abilities, when the reading names them, are the
- * makers looked at. A count of creatures or tokens in general still wants the
+ * are Rats). Its `madeBy` abilities, when the reading names them, and the
+ * counting ability itself (Horn of Gondor makes X Humans) are the makers
+ * looked at. A count of creatures or tokens in general still wants the
  * deck's (blind check, docs/builder.md), and the "or another" half of a want
  * never counts. Nor does a maker that only adds to tokens other cards make
  * (`wants`: Stridehangar Automaton's Thopter comes when another artifact
@@ -507,7 +523,7 @@ export function makesItsOwn(
   return labels.some((l) => {
     const t = l.token;
     if (l.label !== 'token-maker' || l.side !== 'yours' || !l.repeatable || !t) return false;
-    if (w.madeBy?.length && !w.madeBy.includes(l.ability)) return false;
+    if (w.madeBy?.length && !w.madeBy.includes(l.ability) && l.ability !== w.ability) return false;
     if (waits(l.ability)) return false;
     if (!types.some((x) => x === 'permanent' || x === 'token' || t.types.includes(x))) return false;
     if (!cardTypes.every((x) => t.types.includes(x))) return false;
@@ -528,11 +544,9 @@ function kindsOf(o: ReadWantObject): string[] {
  * Whether a count the card is one of only scales what the card does: a want
  * it meets by itself that grows with each of a kind ("Faeries you control" on
  * a Faerie, Horn of Gondor's Humans after its own first one), on a card that
- * holds a job without the count. That job is another ability of the card that
- * names nothing of the kind, asks the deck for nothing, and does something: it
- * has a label, or it is a creature keyword other than defender (Spellstutter
- * Sprite's flash and flying, Indulgent Aristocrat's lifelink, Nazgûl's
- * deathtouch, Horn of Gondor's first token). Where the count is all the card
+ * holds a job without the count (`holdsJob`): another ability of the card
+ * that names nothing of the kind (Spellstutter Sprite's flying, Indulgent
+ * Aristocrat's lifelink, Nazgûl's deathtouch). Where the count is all the card
  * does (a Sliver's grant to every Sliver, Firefist Adept's X damage), it is
  * the card's job, and the card wants others of its kind (docs/builder.md,
  * "What a need is").
@@ -548,18 +562,40 @@ export function ownKindScales(
   if (!w.self || !o || o.kind === 'self' || o.limits.includes('another')) return false;
   if (w.strength !== 'scales' && w.threshold !== 'each') return false;
   const kinds = new Set(kindsOf(o));
+  // An ability naming the kind (an anthem over it, a trigger on it) is no job without it.
+  return holdsJob(card, w.ability, wants, labels, config, (x) =>
+    x.object ? kindsOf(x.object).some((k) => kinds.has(k)) : false,
+  );
+}
+
+/**
+ * Whether another ability than `ability` holds a job on its own: it asks the
+ * deck for nothing, is not fed by that ability (Ulvenwald Mysteries' Clues),
+ * meets no `tied` want, and keeps doing something: it has a repeatable label,
+ * or it is a keyword of a creature's body other than defender and flash. A
+ * one-time token on entering (Bastion of Remembrance) is no lasting job.
+ */
+function holdsJob(
+  card: CardRecord,
+  ability: number,
+  wants: readonly ReadWant[],
+  labels: readonly ReadLabel[],
+  config: BulkBrewConfig,
+  tied: (x: ReadWant) => boolean,
+): boolean {
   const keywords = config.cardNeeds.vocabulary.creatureKeywords
     .map((k) => k.toLowerCase())
-    .filter((k) => k !== 'defender');
+    // Defender and flash only shape a body; a body is a job only on a creature.
+    .filter((k) => k !== 'defender' && k !== 'flash');
+  const creature = card.types.includes('creature');
   const keywordJob = (text: string) => {
     const t = text.toLowerCase();
     return keywords.some((k) => t === k || t.startsWith(`${k} `));
   };
   return cardStructure(card, config).abilities.some((a, j) => {
-    if (j === w.ability) return false;
+    if (j === ability) return false;
     const its = wants.filter((x) => x.ability === j);
-    // It names the kind (an anthem over it, a trigger on it) or waits on the deck.
-    if (its.some((x) => x.object && kindsOf(x.object).some((k) => kinds.has(k)))) return false;
+    if (its.some((x) => tied(x) || x.madeBy?.includes(ability))) return false;
     if (
       its.some(
         (x) =>
@@ -571,9 +607,29 @@ export function ownKindScales(
     )
       return false;
     return (
-      labels.some((l) => l.ability === j) || (a.keywords ?? []).some((k) => keywordJob(k.text))
+      labels.some((l) => l.ability === j && l.repeatable) ||
+      (creature && (a.keywords ?? []).some((k) => keywordJob(k.text)))
     );
   });
+}
+
+/**
+ * Whether a want is a rider (`wants.riders`): a want meeting a rider clause on
+ * a card that holds a job without it ("Morbid" counters on a trampler, a draw
+ * on Harvester of Souls beside deathtouch). Its event is then no need; what it
+ * names still is. A card whose job is the want (Grim Haruspex, Ulvenwald
+ * Mysteries, Gate to the Afterlife) still needs it.
+ */
+export function wantIsRider(
+  card: CardRecord,
+  w: ReadWant,
+  wants: readonly ReadWant[],
+  labels: readonly ReadLabel[],
+  config: BulkBrewConfig,
+): boolean {
+  const riders = config.cardNeeds.wants?.riders ?? [];
+  if (!riders.some((c) => wantClauseMatches(w, withSelf(c)))) return false;
+  return holdsJob(card, w.ability, wants, labels, config, () => false);
 }
 
 /**
@@ -641,7 +697,10 @@ export function wantNeeds(card: CardRecord, config: BulkBrewConfig): WantNeed[] 
     if (!pair || makesItsOwn(w, labels, wants)) continue;
     if (ownKindScales(card, w, wants, labels, config)) continue;
     // Ordinary play or the card itself gives the event; only the objects it names are asked of the deck.
-    const eventGiven = wantIsOrdinary(w, config) || ownSacrifice(w, wants);
+    const eventGiven =
+      wantIsOrdinary(w, config) ||
+      ownSacrifice(w, wants) ||
+      wantIsRider(card, w, wants, labels, config);
     const or = softAlternatives(w, config);
     pair.needs.forEach((t, slot) => {
       if (eventGiven && !t.includes('{object}')) return;
