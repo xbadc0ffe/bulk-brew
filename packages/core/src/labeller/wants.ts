@@ -1646,26 +1646,106 @@ function removalStats(stats: string | undefined): boolean {
   return Number(m[1]) <= Number(m[2]);
 }
 
+/** An Aura's enchant line ("Enchant Giant you control"): its ability, words, and span. */
+interface EnchantLine {
+  ability: number;
+  words: string;
+  text: string;
+  start: number;
+  end: number;
+}
+
+/** The enchant line of an Aura, whether the structure kept it as a keyword line or a sentence. */
+function enchantLine(card: CardRecord, e: CardEffects): EnchantLine | undefined {
+  if (!/\bAura\b/.test(card.typeLine)) return undefined;
+  for (const [i, a] of e.abilities.entries()) {
+    const text = e.text.slice(a.start, a.end);
+    const m = /^enchant ([^(\n]+?)\s*(?:\(|\n|$)/i.exec(text);
+    if (m) return { ability: i, words: m[1]!, text: text.trim(), start: a.start, end: a.end };
+  }
+  return undefined;
+}
+
 /**
  * Whether an Aura helps what it enchants: "Enchant creature you control", or what it does to the
- * enchanted permanent only boosts it. One that harms it (a harm other than a restriction, or only
- * restrictions: Pacifism) goes on an opponent's creature and wants nothing of yours.
+ * enchanted permanent only boosts it, animates it, lets it attack, or adds to its mana. One that
+ * harms it (a harm other than a restriction, or only restrictions: Pacifism), or says "Enchant
+ * creature an opponent controls", goes on an opponent's permanent and wants nothing of yours.
  */
 function auraSide(card: CardRecord, e: CardEffects, w: WantsGrammar): 'help' | 'harm' | undefined {
   if (!/\bAura\b/.test(card.typeLine)) return undefined;
-  if (e.abilities.some((a) => a.keywords?.some((k) => /^enchant .*\byou control\b/i.test(k.text))))
-    return 'help';
+  const line = enchantLine(card, e)?.words ?? '';
+  if (/\b(?:an opponent controls|you don't control)\b/i.test(line)) return 'harm';
+  if (/\byou control\b/i.test(line)) return 'help';
   // "It" in an Aura's text is the enchanted permanent ("as long as enchanted creature is white,
   // it gets +1/+1").
-  const on = e.abilities
-    .flatMap(recordsOf)
-    .filter((r) => enchanted(r.object) || r.object?.select === 'referenced');
-  if (on.some((r) => (w.harmVerbs.has(r.verb) && r.verb !== 'restrict') || r.verb === 'shrink'))
+  const recs = e.abilities.flatMap(recordsOf);
+  const on = recs.filter((r) => enchanted(r.object) || r.object?.select === 'referenced');
+  // An Aura that takes what it enchants (Frenzied Fugue untaps it too) is on neither side.
+  if (on.some((r) => r.verb === 'gain-control')) return undefined;
+  // "It has 'At the beginning of your upkeep, sacrifice this permanent unless you pay its mana
+  // cost'": an ability that only harms its holder is a harm.
+  const harmfulGrant = (r: EffectRecord) =>
+    r.verb === 'grant-ability' &&
+    !!r.granted?.length &&
+    r.granted.every((ga) => {
+      const gr = ga.sentences.flatMap((x) => x.effects);
+      return (
+        !ga.sentences.some((x) => x.unread !== undefined) &&
+        gr.length > 0 &&
+        gr.every((x) => harmsOwner(x, w))
+      );
+    });
+  if (
+    on.some(
+      (r) =>
+        (w.harmVerbs.has(r.verb) && r.verb !== 'restrict') ||
+        r.verb === 'shrink' ||
+        harmfulGrant(r),
+    )
+  )
     return 'harm';
   if (on.some((r) => r.verb === 'put-counters' && !helps(r, w))) return 'harm';
   if (on.some((r) => helps(r, w))) return 'help';
+  // "Enchanted Mountain is a 7/7 red Giant creature", "Enchanted Wall can attack as though it
+  // didn't have defender", "its controller adds an additional {G}".
+  if (
+    on.some(
+      (r) =>
+        (r.verb === 'become-type' &&
+          r.object?.kind !== 'creature' &&
+          !!r.becomes?.types.includes('creature')) ||
+        (r.verb === 'change-rule' && r.detail === 'ignore-defender'),
+    ) ||
+    recs.some((r) => r.verb === 'add-mana' && r.who === 'controller')
+  )
+    return 'help';
   if (on.length && on.every((r) => r.verb === 'restrict')) return 'harm';
   return undefined;
+}
+
+/** What an Aura's enchant line names, where it is a kind of permanent ("Giant you control"). */
+function enchantKind(line: EnchantLine, cc: CardCtx): EffectObject | undefined {
+  const read = readObject(line.words, cc)?.objects;
+  const o = read?.length === 1 ? read[0] : undefined;
+  if (!o || !(PERMANENT_KINDS.has(o.kind) || o.kind === 'permanent')) return undefined;
+  return o;
+}
+
+/** "Enchanted permanent" of an Aura that enchants only artifacts you control is an artifact. */
+function narrowEnchanted(o: EffectObject, kind: EffectObject): EffectObject {
+  const extra = kind.limits.filter(
+    (l) => /^(?:not-)?(?:subtype|supertype|color|type):/.test(l) && !o.limits.includes(l),
+  );
+  if (o.kind === 'permanent' && !o.types?.length && !o.alts?.length)
+    return {
+      ...o,
+      kind: kind.kind,
+      ...(kind.types ? { types: kind.types } : {}),
+      ...(kind.alts ? { alts: kind.alts } : {}),
+      limits: [...o.limits, ...extra],
+    };
+  return o.kind === kind.kind && extra.length ? { ...o, limits: [...o.limits, ...extra] } : o;
 }
 
 /** Record `who` values that name an opponent. */
@@ -2667,6 +2747,8 @@ function markSelf(cc: CardCtx): void {
       !want.atMost &&
       (want.threshold === undefined || want.threshold === 'each') &&
       !want.object.limits.includes('another') &&
+      // What an Aura or Equipment is attached to is never the card itself.
+      !want.object.limits.includes('attached') &&
       cardMakes(cc.card, want, cc.g, counters)
     ) {
       want.self = true;
@@ -3108,6 +3190,42 @@ export function readWants(card: CardRecord, effects: CardEffects, g: Grammar): W
     const o = want.object;
     if (o?.select === 'attached' && !o.limits.includes('attached'))
       want.object = { ...o, limits: [...o.limits, 'attached'] };
+  }
+  // An Aura that enchants only a kind ("Enchant Giant you control", "Enchant Forest"): what it
+  // enchants is of that kind, and one that helps it needs one of yours to be cast at all.
+  const line = enchantLine(card, effects);
+  const kind = line && enchantKind(line, cc);
+  if (line && kind) {
+    // In an Aura, "enchanted creature" is what it enchants, however a reader chose it.
+    const onIt = (o: EffectObject | undefined) => !!o && /^enchanted\b/i.test(o.text);
+    for (const want of cc.wants)
+      if (onIt(want.object)) want.object = narrowEnchanted(want.object!, kind);
+    if (
+      cc.aura === 'help' &&
+      !cc.wants.some(
+        (w) =>
+          w.state === 'control' &&
+          w.object?.whose === 'yours' &&
+          (onIt(w.object) || (!w.spends && fits(kind, objectThing(w.object)))),
+      )
+    )
+      cc.wants.push({
+        text: line.text,
+        start: line.start,
+        end: line.end,
+        ability: line.ability,
+        from: 'effect',
+        state: 'control',
+        // What it enchants: never the Aura itself.
+        object: {
+          ...kind,
+          whose: 'yours',
+          select: 'attached',
+          limits: [...kind.limits, 'attached'],
+        },
+        who: 'you',
+        strength: 'needs',
+      });
   }
   markSelf(cc);
   const out: WantReading = { pieces: cc.pieces, wants: cc.wants };

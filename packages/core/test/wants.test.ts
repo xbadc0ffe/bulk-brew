@@ -269,6 +269,35 @@ const EXPECTED: Record<string, string[]> = {
   // A helping Aura wants a creature of yours to enchant; a harming one wants nothing of yours,
   // and what its creature does is an opponent's.
   Rancor: ['effect control needs you creature', 'trigger dies needs you ~ self'],
+  // An Aura that enchants only a kind of yours needs one to be cast; one that animates, frees, or
+  // adds mana to what it enchants helps it. "Enchant creature an opponent controls" harms it.
+  "Giant's Grasp": ['effect control needs you creature[Giant]', 'trigger enters needs you ~ self'],
+  'Chained to the Rocks': [
+    'effect control needs you land[Mountain]',
+    'trigger enters needs you ~ self',
+  ],
+  'Hardlight Containment': ['effect control needs you artifact', 'trigger enters needs you ~ self'],
+  'Utopia Sprawl': ['effect control needs you land[Forest]', 'trigger tap needs you land[Forest]'],
+  'Awaken the Ancient': ['effect control needs you land[Mountain]'],
+  'Animate Wall': ['effect control needs you creature[Wall]'],
+  'Genju of the Cedars': [
+    'effect control needs you land[Forest]',
+    'trigger put-into-graveyard needs you land[Forest]',
+  ],
+  'Spreading Algae': [
+    'trigger dies needs you ~ self',
+    'trigger tap needs opponent land[Swamp] opp',
+  ],
+  Betrayal: ['trigger tap needs opponent creature opp'],
+  // An upkeep sacrifice it gives harms what it enchants; an Aura never enchants itself; one that
+  // takes what it enchants wants none of yours.
+  'Coral Net': [],
+  "Curator's Ward": [
+    'condition unread',
+    'effect control needs you permanent',
+    'trigger leaves needs you permanent',
+  ],
+  'Frenzied Fugue': ['trigger enters needs you ~ self'],
   Pacifism: [],
   'Nettling Curse': [
     'trigger attack needs opponent creature opp',
@@ -797,6 +826,15 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
     // Rancor's "When Rancor is put into a graveyard" is the card's own event.
     const own = one('Rancor', (x) => x.event === 'dies');
     expect(own.object!.limits).not.toContain('attached');
+    // What the Aura enchants is of the enchant line's kind, and on its side.
+    expect(one('Wurmweaver Coil', (x) => x.from === 'effect').object!.limits).toContain('color:G');
+    const plague = one('Krovikan Plague', (x) => x.from === 'cost' && !x.self);
+    expect([plague.who, plague.object!.whose, plague.opponents]).toEqual([
+      'you',
+      'yours',
+      undefined,
+    ]);
+    expect(plague.object!.limits).toContain('not-subtype:Wall');
   });
 
   it('keeps the token and kicked limits of what it wants', () => {
