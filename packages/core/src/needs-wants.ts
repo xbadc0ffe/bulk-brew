@@ -14,6 +14,7 @@ import type { BulkBrewConfig, LabelClause, WantClause } from './config.ts';
 import type { CardAbility, CardNeeds, NeedPlace, NeedRef } from './card-needs.ts';
 import {
   cardIsRead,
+  cardLabelsOf,
   cardReadWhole,
   cardWantsOf,
   type ReadLabel,
@@ -436,6 +437,38 @@ function ownSacrifice(w: ReadWant, wants: readonly ReadWant[]): boolean {
   );
 }
 
+/**
+ * Whether the card keeps its own count going: a want it meets by itself that
+ * grows with a kind it names ("Rats you control" on Pack Rat), where one of
+ * its own repeatable abilities makes tokens of that kind (Pack Rat's copies
+ * are Rats). Its `madeBy` abilities, when the reading names them, are the
+ * makers looked at. A count of creatures or tokens in general still wants the
+ * deck's (blind check, docs/builder.md), and the "or another" half of a want
+ * never counts.
+ */
+export function makesItsOwn(w: ReadWant, labels: readonly ReadLabel[]): boolean {
+  const o = w.object;
+  if (!w.self || w.orSelf || !o || o.kind === 'self') return false;
+  // A count it grows with, not several at once ("five creatures died this turn").
+  if (w.strength !== 'scales' && w.threshold !== 'each') return false;
+  const subtypes = o.limits
+    .filter((l) => l.startsWith('subtype:'))
+    .map((l) => l.slice(8).split('|'));
+  if (!subtypes.length || o.limits.includes('nontoken')) return false;
+  const types = o.types?.length ? o.types : [o.kind];
+  const cardTypes = o.limits.filter((l) => l.startsWith('type:')).map((l) => l.slice(5));
+  const keywords = o.limits.filter((l) => l.startsWith('keyword:')).map((l) => l.slice(8));
+  return labels.some((l) => {
+    const t = l.token;
+    if (l.label !== 'token-maker' || l.side !== 'yours' || !l.repeatable || !t) return false;
+    if (w.madeBy?.length && !w.madeBy.includes(l.ability)) return false;
+    if (!types.some((x) => x === 'permanent' || x === 'token' || t.types.includes(x))) return false;
+    if (!cardTypes.every((x) => t.types.includes(x))) return false;
+    if (!keywords.every((k) => t.keywords?.includes(k))) return false;
+    return subtypes.every((s) => s.some((x) => t.subtypes.includes(x)));
+  });
+}
+
 /** Whether a want is a trigger on ordinary play (`wants.ordinary`). */
 export function wantIsOrdinary(w: ReadWant, config: BulkBrewConfig): boolean {
   return (config.cardNeeds.wants?.ordinary ?? []).some((c) => wantClauseMatches(w, withSelf(c)));
@@ -479,9 +512,10 @@ export function wantNeeds(card: CardRecord, config: BulkBrewConfig): WantNeed[] 
   out = [];
   const triggers = new Map<string, WantNeed>();
   const wants = cardWantsOf(card);
+  const labels = cardLabelsOf(card);
   for (const w of wants) {
     const pair = wantPair(w, config);
-    if (!pair) continue;
+    if (!pair || makesItsOwn(w, labels)) continue;
     // Ordinary play or the card itself gives the event; only the objects it names are asked of the deck.
     const eventGiven = wantIsOrdinary(w, config) || ownSacrifice(w, wants);
     pair.needs.forEach((t, slot) => {

@@ -100,6 +100,9 @@ describe('roles on the labeller reading', () => {
       'Prey Upon': ['removal', 'cheapInteraction'],
       'Diabolic Edict': ['removal', 'cheapInteraction'],
       'Control Magic': ['removal'],
+      // A lasting Aura that makes it a 1/1 with no abilities is removal; -2/-0 is not.
+      Frogify: ['removal', 'cheapInteraction'],
+      Despondency: ['cheapInteraction'],
       // A pinger used at will kills small creatures; one damage once does not.
       'Prodigal Pyromancer': ['removal'],
       'Mogg Fanatic': [],

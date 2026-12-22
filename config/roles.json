@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "roles": [
     {
       "id": "removal",
@@ -108,6 +108,24 @@
           "anyLabels": ["lockdown"],
           "sides": ["opponents"],
           "kinds": ["attack-block", "freeze"],
+          "condition": false,
+          "objects": ["creature", "permanent"],
+          "notSameAbility": {
+            "anyLabels": ["pump"],
+            "sides": ["yours"]
+          },
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["weaken"],
+          "durations": ["while", "lasting"],
+          "stats": ["^[0-9X]+/[0-9X]+$"],
           "condition": false,
           "objects": ["creature", "permanent"],
           "notSameAbility": {

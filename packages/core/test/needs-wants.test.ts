@@ -14,6 +14,7 @@ import { cardLabels, compileLabels, type LabelsConfig } from '../src/labeller/la
 import { readWants } from '../src/labeller/wants.ts';
 import {
   labelSupplies,
+  makesItsOwn,
   needFamilyOf,
   needsOnWants,
   supplyOnWants,
@@ -21,7 +22,13 @@ import {
   type WantsPairing,
 } from '../src/needs-wants.ts';
 import { CardIndex } from '../src/pack.ts';
-import { encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
+import {
+  cardLabelsOf,
+  cardWantsOf,
+  encodeReadings,
+  placedWants,
+  READING_FORM,
+} from '../src/reading.ts';
 import type { CardRecord } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { WANT_CARD } from './wants-cards.ts';
@@ -130,7 +137,7 @@ describe('needs from wants', () => {
   });
 
   it("count a lord's own kind as others it wants, never as met by itself", () => {
-    // "All Slivers have ..." on a Sliver, and Pack Rat counting Rats: one of the kind is not the count.
+    // "All Slivers have ..." on a Sliver: one of the kind is not the count.
     const gem = wantNeeds(card('Gemhide Sliver'), CONFIG);
     expect(gem.map((n) => `${n.family}:${n.ref.anyOf.join('|')}`)).toEqual(['tribe:tribe:Sliver']);
     expect(gem[0]!.ref.other).toBe(true);
@@ -139,7 +146,16 @@ describe('needs from wants', () => {
       a.refs.filter((r) => r.anyOf.includes('tribe:Sliver')),
     );
     expect(sliverRefs.map((r) => [r.kind, r.self])).toEqual([['need', false]]);
-    expect(needs(card('Pack Rat'))).toContain('tribe:tribe:Rat');
+  });
+
+  it('meet a count of a kind the card keeps making itself', () => {
+    // Pack Rat counts Rats and copies itself again and again: it asks the deck for no Rats.
+    expect(needs(card('Pack Rat'))).not.toContain('tribe:tribe:Rat');
+    const rat = card('Pack Rat');
+    const counted = cardWantsOf(rat).find((w) => w.state === 'control')!;
+    expect(makesItsOwn(counted, cardLabelsOf(rat))).toBe(true);
+    // Without its maker the same count is a need again.
+    expect(makesItsOwn(counted, [])).toBe(false);
   });
 
   it('keep "another" and leave out wants the card meets itself', () => {

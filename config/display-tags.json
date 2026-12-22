@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "tags": [
     {
       "id": "removal",
@@ -76,6 +76,15 @@
           "anyLabels": ["lockdown"],
           "sides": ["opponents"],
           "kinds": ["attack-block", "freeze"],
+          "condition": false,
+          "objects": ["creature", "permanent", "artifact", "planeswalker"]
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["weaken"],
+          "durations": ["while", "lasting"],
+          "stats": ["^[0-9X]+/[0-9X]+$"],
           "condition": false,
           "objects": ["creature", "permanent", "artifact", "planeswalker"]
         }

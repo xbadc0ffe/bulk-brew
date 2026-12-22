@@ -42,6 +42,7 @@ const LABEL_FIELDS = new Set([
   'notLimits',
   'notCost',
   'durations',
+  'stats',
   'maxCostMana',
   'minAmount',
   'maxAmount',
@@ -62,6 +63,7 @@ interface CompiledClause {
   card?: MatcherClause;
   limits: RegExp[];
   notLimits: RegExp[];
+  stats: RegExp[];
   wantLimits: RegExp[];
   wantNotLimits: RegExp[];
 }
@@ -78,6 +80,7 @@ function compile(c: LabelClause): CompiledClause {
     out = {
       limits: res(c.limits),
       notLimits: res(c.notLimits),
+      stats: res(c.stats),
       wantLimits: res(c.want?.limits),
       wantNotLimits: res(c.want?.notLimits),
     };
@@ -99,6 +102,10 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.objects && !(l.object ?? []).some((o) => c.objects!.includes(o))) return false;
   if (c.notObjects && (l.object ?? []).some((o) => c.notObjects!.includes(o))) return false;
   if (c.durations && (l.duration === undefined || !c.durations.includes(l.duration))) return false;
+  if (c.stats) {
+    const st = l.stats;
+    if (st === undefined || !compile(c).stats.some((re) => re.test(st))) return false;
+  }
   if (c.notCost && l.cost?.some((p) => c.notCost!.includes(p))) return false;
   if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
   const n = l.amount?.value;

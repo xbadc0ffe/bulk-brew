@@ -6,7 +6,7 @@ Written by `npm run needs:compare` from `config/card-needs.json` version 11 on d
 
 | Item              | Both  | Old only | New only | Bulk both | Bulk old only | Bulk new only |
 | ----------------- | ----- | -------- | -------- | --------- | ------------- | ------------- |
-| need-tribe        | 1130  | 269      | 680      | 525       | 163           | 387           |
+| need-tribe        | 1115  | 284      | 618      | 521       | 167           | 376           |
 | supply-tribe      | 19579 | 27       | 153      | 12228     | 15            | 53            |
 | need-graveyard    | 1416  | 266      | 275      | 761       | 103           | 166           |
 | supply-graveyard  | 1758  | 926      | 764      | 1162      | 682           | 398           |
@@ -24,11 +24,11 @@ Written by `npm run needs:compare` from `config/card-needs.json` version 11 on d
 | supply-draw       | 0     | 0        | 4021     | 0         | 0             | 2301          |
 | need-discard      | 67    | 19       | 24       | 37        | 10            | 8             |
 | supply-discard    | 999   | 58       | 736      | 588       | 26            | 522           |
-| need-lands        | 370   | 56       | 836      | 215       | 35            | 457           |
+| need-lands        | 370   | 56       | 835      | 215       | 35            | 457           |
 | supply-lands      | 1239  | 0        | 11       | 665       | 0             | 3             |
 | need-creatures    | 155   | 33       | 5905     | 82        | 17            | 3759          |
 | supply-creatures  | 18317 | 0        | 1328     | 11596     | 0             | 607           |
-| need-permanents   | 1041  | 371      | 542      | 493       | 195           | 326           |
+| need-permanents   | 1040  | 372      | 536      | 493       | 195           | 326           |
 | supply-permanents | 31834 | 13       | 193      | 20150     | 1             | 78            |
 
 ## Verdicts

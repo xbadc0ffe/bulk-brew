@@ -125,6 +125,8 @@ export interface LabelClause extends Omit<
   notCost?: string[];
   /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
   durations?: string[];
+  /** Its stats match one of these regular expressions ("^[0-9X]+/[0-9X]+$": base power and toughness set, not changed); a label with no stats fails. */
+  stats?: string[];
   /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
   maxCostMana?: number;
   /** Its amount, where it is a number, is at least this ("1 damage" fails 2; X passes). */
@@ -967,6 +969,7 @@ const LABEL_LIST_KEYS = [
   'notLimits',
   'notCost',
   'durations',
+  'stats',
   'notNeeds',
   'notKeywords',
 ] as const;
@@ -1002,7 +1005,7 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   ] as const)
     for (const x of c[k] ?? [])
       if (!allowed.has(x)) problems.push(`${w}.${k}: unknown value "${x}"`);
-  for (const k of ['limits', 'notLimits'] as const)
+  for (const k of ['limits', 'notLimits', 'stats'] as const)
     for (const re of c[k] ?? []) {
       try {
         new RegExp(re);

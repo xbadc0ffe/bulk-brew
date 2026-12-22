@@ -1,12 +1,12 @@
 # Strength effects on labels
 
-Written by `npm run strength:compare` from `config/card-strength.json` version 5 on data 2026-12-21.s2.l8-5-3.f1. Each effect's label clauses (`config/README.md`, "Card strength") against its tag matcher, over every card of the labelled pack the score reads effects on: outside the Un-sets, lands left out but modal double-faced ones. "Labels" is the effect as the score reads it: a card the labeller did not read whole keeps the effects its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run strength:compare` from `config/card-strength.json` version 6 on data 2026-12-21.s2.l8-5-3.f1. Each effect's label clauses (`config/README.md`, "Card strength") against its tag matcher, over every card of the labelled pack the score reads effects on: outside the Un-sets, lands left out but modal double-faced ones. "Labels" is the effect as the score reads it: a card the labeller did not read whole keeps the effects its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per effect
 
 | Effect                                             | Value | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | -------------------------------------------------- | ----- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal                                            | 2     | 3587 | 292                 | 1085      | 137         | 2350      | 857            | 43               |
+| removal                                            | 2     | 3598 | 291                 | 1074      | 139         | 2360      | 847            | 45               |
 | sweeper                                            | 2     | 715  | 121                 | 122       | 13          | 211       | 40             | 8                |
 | exile removal                                      | 0.4   | 443  | 36                  | 54        | 2           | 225       | 31             | 1                |
 | removal that hits any nonland permanent            | 0.5   | 294  | 73                  | 252       | 0           | 95        | 144            | 0                |
@@ -32,8 +32,8 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 
 | Effect                                             | Group       | Sampled | Judged | New right | Old right | Arguable | Rule       | card-strength.json |
 | -------------------------------------------------- | ----------- | ------- | ------ | --------- | --------- | -------- | ---------- | ------------------ |
-| removal                                            | tags only   | 30      | 26     | 21        | 3         | 2        | not judged | labels             |
-| removal                                            | labels only | 30      | 29     | 23        | 0         | 6        | not judged | labels             |
+| removal                                            | tags only   | 30      | 28     | 23        | 3         | 2        | not judged | labels             |
+| removal                                            | labels only | 30      | 27     | 21        | 0         | 6        | not judged | labels             |
 | sweeper                                            | tags only   | 30      | 30     | 27        | 0         | 3        | not judged | labels             |
 | sweeper                                            | labels only | 13      | 11     | 9         | 0         | 2        | not judged | labels             |
 | exile removal                                      | tags only   | 30      | 30     | 14        | 6         | 10       | passes     | labels             |
@@ -119,13 +119,13 @@ Effects on labels: removal, sweeper, exile removal, removal that hits any nonlan
 | Change           | Cards | Commons and uncommons |
 | ---------------- | ----- | --------------------- |
 | down more than 2 | 266   | 178                   |
-| down 1 to 2      | 931   | 728                   |
+| down 1 to 2      | 920   | 718                   |
 | down 0.5 to 1    | 1178  | 849                   |
 | down up to 0.5   | 564   | 277                   |
-| unchanged        | 26343 | 16768                 |
+| unchanged        | 26352 | 16776                 |
 | up up to 0.5     | 1874  | 1060                  |
 | up 0.5 to 1      | 459   | 220                   |
-| up 1 to 2        | 127   | 43                    |
+| up 1 to 2        | 129   | 45                    |
 | up more than 2   | 6     | 2                     |
 
 ### Kinds of move
@@ -134,7 +134,7 @@ Each set of effects lost and gained, with its cards, the mean change, and three 
 
 | Effects                                                                                        | Cards | Bulk | Mean change | For example                                                                                                   |
 | ---------------------------------------------------------------------------------------------- | ----- | ---- | ----------- | ------------------------------------------------------------------------------------------------------------- |
-| - removal                                                                                      | 705   | 575  | -1.99       | Academy Journeymage; Aerial Predation; Aerial Volley                                                          |
+| - removal                                                                                      | 694   | 565  | -1.99       | Academy Journeymage; Aerial Predation; Aerial Volley                                                          |
 | + cantrip or looting                                                                           | 676   | 391  | 0.39        | A Little Chat; Abomination of Gudul; Abundant Harvest                                                         |
 | - drawback                                                                                     | 568   | 404  | 0.40        | Aetherflame Wall; Aftershock; Amaranthine Wall                                                                |
 | + mana source                                                                                  | 491   | 166  | 0.39        | Aftermath Analyst; Altanak, the Thrice-Called; Arboreal Grazer                                                |
@@ -146,7 +146,7 @@ Each set of effects lost and gained, with its cards, the mean change, and three 
 | - removal; - removal that hits any nonland permanent                                           | 162   | 110  | -2.46       | Active Volcano; Aether Gale; Aether Tradewinds                                                                |
 | + protection                                                                                   | 142   | 90   | 0.29        | Abuna Acolyte; Alabaster Potion; Amulet of Kroog                                                              |
 | - protection                                                                                   | 108   | 61   | -0.30       | Acrobatic Maneuver; Airbender's Reversal; Astral Slide                                                        |
-| + removal                                                                                      | 100   | 32   | 1.90        | Binding Grasp; Biting Tether; Blood Lust                                                                      |
+| + removal                                                                                      | 102   | 34   | 1.90        | Binding Grasp; Biting Tether; Blood Lust                                                                      |
 | - removal; - removal only for attackers or blockers                                            | 88    | 75   | -1.20       | Abu Ja'far; Acolyte of the Inferno; Aethertow                                                                 |
 | + anthem                                                                                       | 84    | 35   | 1.00        | Battlefront Krushok; Bramblewood Paragon; Bruenor Battlehammer                                                |
 | + card draw                                                                                    | 83    | 38   | 0.94        | Act on Impulse; Altar's Reap; Bloodsoaked Insight // Sanguine Morass                                          |
@@ -334,48 +334,48 @@ Each set of effects lost and gained, with its cards, the mean change, and three 
 
 ### The 40 largest moves up, commons and uncommons
 
-| Card                                | Rarity   | On tags | On labels | Change | Why                                          |
-| ----------------------------------- | -------- | ------- | --------- | ------ | -------------------------------------------- |
-| Swallow the Hero Whole              | common   | 4       | 6.4       | 2.4    | + removal; + exile removal                   |
-| Abduction                           | uncommon | 3.66    | 6.06      | 2.4    | - protection; + removal; + recursion         |
-| Yavimaya's Embrace                  | uncommon | 1.94    | 3.94      | 2      | + removal                                    |
-| Volition Reins                      | uncommon | 2.34    | 4.34      | 2      | + removal                                    |
-| The Trickster-God's Heist           | uncommon | 3.77    | 5.77      | 2      | + removal                                    |
-| Take Possession                     | uncommon | 2.49    | 4.49      | 2      | + removal                                    |
-| Switcheroo                          | uncommon | 3.52    | 5.52      | 2      | + removal                                    |
-| Soul Seizer // Ghastly Haunting     | uncommon | 2.29    | 4.29      | 2      | + removal                                    |
-| Shifting Loyalties                  | uncommon | 2.77    | 4.77      | 2      | + removal                                    |
-| Shifting Grift                      | uncommon | 4.7     | 6.7       | 2      | + removal                                    |
-| Rules of Acquisition                | uncommon | 3.83    | 5.83      | 2      | + removal                                    |
-| Pyrrhic Blast                       | uncommon | 4.39    | 6.39      | 2      | + removal                                    |
-| Persuasion                          | uncommon | 2.86    | 4.86      | 2      | + removal                                    |
-| Modify Memory                       | uncommon | 4.9     | 6.9       | 2      | + removal                                    |
-| Mind Control                        | uncommon | 3.41    | 5.41      | 2      | + removal                                    |
-| Mark of the Oni                     | uncommon | 3.27    | 5.27      | 2      | + removal                                    |
-| Lullmage's Domination               | uncommon | 3.35    | 5.35      | 2      | + removal                                    |
-| Legacy's Allure                     | uncommon | 3.91    | 5.91      | 2      | + removal                                    |
-| Krovikan Whispers                   | uncommon | 2.4     | 4.4       | 2      | + removal                                    |
-| In Bolas's Clutches                 | uncommon | 3.03    | 5.03      | 2      | + removal                                    |
-| Hezrou // Demonic Stench            | common   | 4.01    | 6.01      | 2      | + sweeper                                    |
-| Giant's Grasp                       | uncommon | 3.28    | 5.28      | 2      | + removal                                    |
-| Fractured Loyalty                   | uncommon | 3.89    | 5.89      | 2      | + removal                                    |
-| Enthralling Hold                    | uncommon | 2.61    | 4.61      | 2      | + removal                                    |
-| Enslave                             | uncommon | 2.81    | 4.81      | 2      | + removal                                    |
-| Enchanted River's Grasp             | common   | 4.09    | 6.09      | 2      | + removal                                    |
-| Duskmourn's Domination              | uncommon | 2.43    | 4.43      | 2      | + removal                                    |
-| Dominate                            | uncommon | 4.04    | 6.04      | 2      | + removal                                    |
-| Corrupted Conscience                | uncommon | 3.83    | 5.83      | 2      | + removal                                    |
-| Control Magic                       | uncommon | 4.07    | 6.07      | 2      | + removal                                    |
-| Confiscate                          | uncommon | 3.23    | 5.23      | 2      | + removal                                    |
-| Coerced to Kill                     | uncommon | 3.07    | 5.07      | 2      | + removal                                    |
-| Blood Lust                          | common   | 4.3     | 6.3       | 2      | + removal                                    |
-| Biting Tether                       | uncommon | 2.76    | 4.76      | 2      | + removal                                    |
-| Binding Grasp                       | uncommon | 2.59    | 4.59      | 2      | + removal                                    |
-| Bilbo, Luckwearer // Burglar's Plot | uncommon | 5.27    | 7.27      | 2      | + removal; + cantrip or looting              |
-| Vapor Snare                         | uncommon | 2.62    | 4.22      | 1.6    | + removal; + drawback                        |
-| Tractor Beam                        | uncommon | 3.27    | 4.87      | 1.6    | + removal; + drawback                        |
-| Domestication                       | uncommon | 3.08    | 4.68      | 1.6    | + removal; + drawback                        |
-| Soul Ransom                         | uncommon | 4.21    | 5.61      | 1.4    | - card draw; + removal; + cantrip or looting |
+| Card                                | Rarity   | On tags | On labels | Change | Why                                  |
+| ----------------------------------- | -------- | ------- | --------- | ------ | ------------------------------------ |
+| Swallow the Hero Whole              | common   | 4       | 6.4       | 2.4    | + removal; + exile removal           |
+| Abduction                           | uncommon | 3.66    | 6.06      | 2.4    | - protection; + removal; + recursion |
+| Yavimaya's Embrace                  | uncommon | 1.94    | 3.94      | 2      | + removal                            |
+| Volition Reins                      | uncommon | 2.34    | 4.34      | 2      | + removal                            |
+| The Trickster-God's Heist           | uncommon | 3.77    | 5.77      | 2      | + removal                            |
+| Take Possession                     | uncommon | 2.49    | 4.49      | 2      | + removal                            |
+| Switcheroo                          | uncommon | 3.52    | 5.52      | 2      | + removal                            |
+| Soul Seizer // Ghastly Haunting     | uncommon | 2.29    | 4.29      | 2      | + removal                            |
+| Shifting Loyalties                  | uncommon | 2.77    | 4.77      | 2      | + removal                            |
+| Shifting Grift                      | uncommon | 4.7     | 6.7       | 2      | + removal                            |
+| Rules of Acquisition                | uncommon | 3.83    | 5.83      | 2      | + removal                            |
+| Reduce in Stature                   | common   | 3.23    | 5.23      | 2      | + removal                            |
+| Pyrrhic Blast                       | uncommon | 4.39    | 6.39      | 2      | + removal                            |
+| Persuasion                          | uncommon | 2.86    | 4.86      | 2      | + removal                            |
+| Modify Memory                       | uncommon | 4.9     | 6.9       | 2      | + removal                            |
+| Mind Control                        | uncommon | 3.41    | 5.41      | 2      | + removal                            |
+| Mark of the Oni                     | uncommon | 3.27    | 5.27      | 2      | + removal                            |
+| Lullmage's Domination               | uncommon | 3.35    | 5.35      | 2      | + removal                            |
+| Legacy's Allure                     | uncommon | 3.91    | 5.91      | 2      | + removal                            |
+| Krovikan Whispers                   | uncommon | 2.4     | 4.4       | 2      | + removal                            |
+| In Bolas's Clutches                 | uncommon | 3.03    | 5.03      | 2      | + removal                            |
+| Illusory Wrappings                  | common   | 3.26    | 5.26      | 2      | + removal                            |
+| Hezrou // Demonic Stench            | common   | 4.01    | 6.01      | 2      | + sweeper                            |
+| Giant's Grasp                       | uncommon | 3.28    | 5.28      | 2      | + removal                            |
+| Fractured Loyalty                   | uncommon | 3.89    | 5.89      | 2      | + removal                            |
+| Enthralling Hold                    | uncommon | 2.61    | 4.61      | 2      | + removal                            |
+| Enslave                             | uncommon | 2.81    | 4.81      | 2      | + removal                            |
+| Enchanted River's Grasp             | common   | 4.09    | 6.09      | 2      | + removal                            |
+| Duskmourn's Domination              | uncommon | 2.43    | 4.43      | 2      | + removal                            |
+| Dominate                            | uncommon | 4.04    | 6.04      | 2      | + removal                            |
+| Corrupted Conscience                | uncommon | 3.83    | 5.83      | 2      | + removal                            |
+| Control Magic                       | uncommon | 4.07    | 6.07      | 2      | + removal                            |
+| Confiscate                          | uncommon | 3.23    | 5.23      | 2      | + removal                            |
+| Coerced to Kill                     | uncommon | 3.07    | 5.07      | 2      | + removal                            |
+| Blood Lust                          | common   | 4.3     | 6.3       | 2      | + removal                            |
+| Biting Tether                       | uncommon | 2.76    | 4.76      | 2      | + removal                            |
+| Binding Grasp                       | uncommon | 2.59    | 4.59      | 2      | + removal                            |
+| Bilbo, Luckwearer // Burglar's Plot | uncommon | 5.27    | 7.27      | 2      | + removal; + cantrip or looting      |
+| Vapor Snare                         | uncommon | 2.62    | 4.22      | 1.6    | + removal; + drawback                |
+| Tractor Beam                        | uncommon | 3.27    | 4.87      | 1.6    | + removal; + drawback                |
 
 ### Rank correlation
 
@@ -385,8 +385,8 @@ Spearman's rank correlation of the two scores within each mana value and card ty
 | ---------- | --------- | ----------------- | ------------ | ----------------- |
 | 0          | 20        | 0.979             | 130          | 0.946             |
 | 1          | 1231      | 0.924             | 1910         | 0.845             |
-| 2          | 3612      | 0.962             | 3342         | 0.867             |
-| 3          | 4577      | 0.958             | 3367         | 0.882             |
+| 2          | 3612      | 0.962             | 3342         | 0.870             |
+| 3          | 4577      | 0.958             | 3367         | 0.883             |
 | 4          | 3957      | 0.962             | 2244         | 0.889             |
 | 5          | 2581      | 0.956             | 1343         | 0.893             |
 | 6          | 1366      | 0.962             | 664          | 0.877             |
@@ -394,7 +394,7 @@ Spearman's rank correlation of the two scores within each mana value and card ty
 
 ## What the judges read
 
-- **removal**: Gets rid of an opposing creature or planeswalker for good, one (or a few) at a time. Counts: destroying or exiling it, putting it into or under its library, damage or -N/-N that kills it (a single point of damage once does not count; a repeatable ping does), a fight or a "deals damage equal to its power" (they need a creature of your own), making its controller sacrifice a creature (also when you sacrifice one too), an Aura that stops it attacking and blocking or keeps it tapped for good, and taking control of it for good. Does not count: bounce, tapping, or a steal for one turn (they do not last); an answer limited to one color or to a narrow kind of creature (only flyers, only red, only Walls, only tokens); a combat ability that only hurts a creature fighting this one; answers only to artifacts, enchantments, or lands; damage only to players; a sweeper that hits every creature (its own effect); anything that can only hit your own creatures.
+- **removal**: Gets rid of an opposing creature or planeswalker for good, one (or a few) at a time. Counts: destroying or exiling it, putting it into or under its library, damage or -N/-N that kills it (a single point of damage once does not count; a repeatable ping does), a fight or a "deals damage equal to its power" (they need a creature of your own), making its controller sacrifice a creature (also when you sacrifice one too), an Aura that stops it attacking and blocking or keeps it tapped for good, an Aura that makes it a small creature for good (base power and toughness 1/1 or 0/4, say; -2/-0 does not count), and taking control of it for good. Does not count: bounce, tapping, or a steal for one turn (they do not last); an answer limited to one color or to a narrow kind of creature (only flyers, only red, only Walls, only tokens); a combat ability that only hurts a creature fighting this one; answers only to artifacts, enchantments, or lands; damage only to players; a sweeper that hits every creature (its own effect); anything that can only hit your own creatures.
 - **sweeper**: Clears several creatures at once: destroys, exiles, damages, or shrinks every creature, every creature an opponent controls, or every creature of a broad group (attacking creatures, creatures with power 2 or less). It counts whether or not it also hits yours. Does not count: one that hits only your own creatures; one limited to one color, to flyers, to tokens, to one creature type, or to creatures with one name; one that hits only creatures fighting this one; edicts (each player sacrifices); answers only to artifacts, enchantments, or lands; one creature at a time.
 - **exile removal**: Removal or a sweeper that exiles the opposing creature instead of destroying or damaging it, so it cannot survive by being indestructible or regenerating, or come back from the graveyard. Counts: exiling an opposing creature or permanent for good, one or all, and making a player exile a creature of their choice. Does not count: an exile that returns it (a blink, or until a later moment), exiling only cards in graveyards, libraries, or hands, exiling only your own things, destroying or damaging it, an answer limited to one color or to a narrow kind of creature, exiling only a creature fighting this one.
 - **removal that hits any nonland permanent**: Removal flexible enough to answer any kind of opposing nonland permanent: it destroys, exiles, or puts into its library a target (or every) permanent or nonland permanent, so it reaches creatures, artifacts, enchantments, and planeswalkers alike. Counts: "destroy target nonland permanent", "exile target permanent", "put target nonland permanent on the bottom of its owner's library", an Aura or permanent that exiles any nonland permanent while it stays, and the same for every nonland permanent at once. Does not count: bounce or tapping (they do not last); an edict (its controller chooses what to give up); damage (it only reaches creatures and planeswalkers); removal limited to some card types (artifact or creature, noncreature), to one color, a kind, or tokens.
