@@ -356,7 +356,12 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (/^(?:each|both|all) of them$/.test(t)) return { kind: 'pronoun', plural: true };
   if (/^one of (?:them|those|the)\b/.test(t)) return { kind: 'part', part: 'one' };
   if (SOME_OF.test(t)) return { kind: 'part', part: 'some' };
-  if (/^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t))
+  if (
+    /^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t) ||
+    /^the rest of (?:them|those cards|the cards|the revealed cards|the cards revealed this way)$/.test(
+      t,
+    )
+  )
     return { kind: 'part', part: 'rest' };
   if (o.select === 'referenced' && o.kind === 'card' && NUMBER_WORDS.test(t))
     return { kind: 'part', part: t === 'one' ? 'one' : 'some' };
@@ -424,6 +429,9 @@ function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (f.kind === 'part') {
     // "The rest" is the rest of a whole group; "one of them" may take from a part ("exile two of them; choose one of them").
     if (f.part === 'rest' && (m.part === 'one' || m.part === 'some')) return false;
+    // "Put all creature cards revealed this way onto the battlefield, then shuffle the rest":
+    // a set picked out "this way" is itself a part, and the rest is of the group before it.
+    if (f.part === 'rest' && m.named.limits.includes('this-way')) return false;
     if (f.part === 'rest' && restOfChoice(m)) return true;
     if (m.part === 'one' || !(plural(m.named) || m.many)) return false;
     return f.way ? wayFits(f.way, m) : true;

@@ -609,6 +609,13 @@ const EXPECTED: Record<string, string[]> = {
   // "Any creature on the battlefield": one the player picks.
   Clone: ['copy o=creature/chosen/any who=you opt d=clone'],
   'Body Double': ['copy o=card-in-graveyard/chosen/any who=you opt d=clone'],
+  // "The rest of the revealed cards".
+  'Sibylline Soothsayer': [
+    'reveal o=card-in-library/chosen/yours who=you',
+    'exile o=card-in-library/referenced/yours + put-counters o=card-in-exile/referenced/yours n=3 c=time',
+    'grant-keyword o=card-in-exile/referenced/yours kw=suspend dur=lasting',
+    'arrange o=card-in-library/referenced/yours to=library-bottom',
+  ],
   // "Both creatures": the two named before.
   Wingcrafter: ['grant-keyword o=creature/referenced/yours kw=flying dur=while'],
   'Alaborn Zealot': ['destroy o=creature/referenced/any'],
@@ -1181,6 +1188,12 @@ describe('a player subject whose verb marks no person', () => {
       'mill each-opponent',
       'lose-life each-opponent',
     ]);
+  });
+
+  it('reads a player who puts cards on the bottom of their library', () => {
+    const text =
+      'Target player reveals the top three cards of their library. That player puts the rest on the bottom of their library in a random order.';
+    expect(records(text)).toEqual(['reveal target-player', 'arrange that-player']);
   });
 
   it('gives "you may" its own subject', () => {

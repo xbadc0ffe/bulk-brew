@@ -566,6 +566,11 @@
         "select": "referenced"
       },
       {
+        "re": "the rest of (?:them|those cards|the cards|the revealed cards|the exiled cards|the cards (?:revealed|exiled) this way)",
+        "kind": "card",
+        "select": "referenced"
+      },
+      {
         "re": "the copy",
         "kind": "object",
         "select": "referenced"
@@ -2356,6 +2361,14 @@
     {
       "verb": "arrange",
       "re": "put {object} (?:back )?on the bottom of (?:your|their|that player's) library",
+      "set": {
+        "to": "library-bottom"
+      }
+    },
+    {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "puts {object} (?:back )?on the bottom of (?:your|their|that player's) library",
       "set": {
         "to": "library-bottom"
       }
