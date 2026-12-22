@@ -404,6 +404,12 @@
         "upTo": true
       },
       {
+        "re": "one or more target",
+        "select": "target",
+        "upTo": true,
+        "note": "\"One or more target creatures\": as many as you choose, at least one."
+      },
+      {
         "re": "any number of other",
         "select": "chosen",
         "upTo": true,
@@ -930,7 +936,7 @@
         "limit": "target-player"
       },
       {
-        "re": "that player controls|they control|its controller controls|each player controls|a player controls|the active player controls",
+        "re": "that player controls|that player or that planeswalker's controller controls|they control|its controller controls|each player controls|a player controls|the active player controls",
         "whose": "any"
       },
       {
@@ -3956,6 +3962,14 @@
       "set": {
         "detail": "activate"
       }
+    },
+    {
+      "verb": "restrict",
+      "re": "activated abilities of {object} can't be activated",
+      "set": {
+        "detail": "activate"
+      },
+      "note": "\"Activated abilities of artifacts can't be activated\": as \"artifacts' activated abilities\"."
     },
     {
       "verb": "restrict",

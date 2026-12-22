@@ -378,3 +378,33 @@ describe('references the reference step now finds', () => {
     expect(untap.object?.ref?.rule).not.toBe('unresolved');
   });
 });
+
+describe('abilities of permanents, several targets, and a planeswalker controller', () => {
+  it('reads "Activated abilities of artifacts can\'t be activated" as a restriction on artifacts', () => {
+    const [r] = records('Null Rod');
+    expect(r?.verb).toBe('restrict');
+    expect(r?.detail).toBe('activate');
+    expect(r?.object?.kind).toBe('artifact');
+    expect(r?.object?.select).toBe('each');
+    // "Activated" names abilities, never a new clause: "or activated an ability of a card".
+    expect(unread('Laboratory Drudge')).toEqual([]);
+  });
+
+  it('reads "one or more target creatures" as targets, as many as chosen', () => {
+    const [r] = records('Dwarven Song');
+    expect(r?.object?.select).toBe('target');
+    expect(r?.object?.upTo).toBe(true);
+    expect(r?.colors).toEqual(['R']);
+  });
+
+  it("reads creatures that player or that planeswalker's controller controls", () => {
+    // "1 damage to target creature that player or that planeswalker's controller controls",
+    // then "3 damage to that player or planeswalker and 3 damage to that creature instead".
+    expect(unread('Searing Blaze')).toEqual([]);
+    const later = read('Searing Blaze').abilities[1]!.sentences[0]!.effects;
+    expect(later.map((r) => r.object?.types ?? [r.object?.kind])).toEqual([
+      ['player', 'planeswalker'],
+      ['creature'],
+    ]);
+  });
+});

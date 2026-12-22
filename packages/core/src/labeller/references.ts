@@ -421,7 +421,16 @@ function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
       !/\b(?:spell|ability)\b/.test(t) || ['spell', 'ability', 'object'].some((k) => kinds.has(k))
     );
   // "That permanent or player" after "any target".
-  if (o.kind === 'any') return kinds.has('any') || [...kinds].some((k) => PERMANENT.has(k));
+  // "That player or planeswalker" is not the creature named beside it.
+  if (o.kind === 'any')
+    return (
+      kinds.has('any') ||
+      [...kinds].some(
+        (k) =>
+          PERMANENT.has(k) &&
+          (!o.types?.length || o.types.includes(k) || o.types.includes('permanent')),
+      )
+    );
   // "Cast target instant card ... If that spell would ...": the card cast is the spell.
   if (o.kind === 'spell')
     return kinds.has('spell') || kinds.has('object') || (castBy(m) && isCardish(m.named));

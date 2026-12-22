@@ -276,7 +276,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   Windfall: ['discard o=card-in-hand/each/any who=each-player + draw who=each-player n=text'],
   'Altar of Mogis': ['UNREAD', 'UNREAD', 'UNREAD'],
-  'Pithing Needle': ['choose who=you', 'UNREAD'],
+  'Pithing Needle': ['choose who=you', 'restrict o=source/each/any dur=while d=activate'],
   'Sleight of Mind': ['UNREAD'],
   'Arcane Adaptation': [
     'choose who=you',
@@ -948,7 +948,8 @@ describe('effects layer', () => {
 
   it('marks a card fully read only when every sentence is read', () => {
     expect(fullyRead(read('Lightning Bolt'))).toBe(true);
-    expect(fullyRead(read('Pithing Needle'))).toBe(false);
+    expect(fullyRead(read('Pithing Needle'))).toBe(true);
+    expect(fullyRead(read('Sleight of Mind'))).toBe(false);
     expect(read('Sleight of Mind').abilities[0]!.sentences[0]!.unread).toBe(
       'Change the text of target spell or permanent by replacing all instances of N color word with another.',
     );
