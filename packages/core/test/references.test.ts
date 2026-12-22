@@ -116,6 +116,13 @@ const EXPECTED: Record<string, string[]> = {
     'create-token who=you',
     'grant-ability o=creature/referenced/yours ref=previous@0.0 {add-mana who=you}',
   ],
+  // What you sacrifice is yours by then, though it was the target's before.
+  'Slave of Bolas': [
+    'gain-control o=creature/target/any who=you',
+    'untap o=creature/referenced/any ref=previous@0.0',
+    'grant-keyword o=creature/referenced/any ref=previous@1.0',
+    'sacrifice o=creature/referenced/yours ref=previous@2.0 who=you',
+  ],
   'Cabaretti Confluence': [
     'note:choose-modes',
     'create-token who=you',

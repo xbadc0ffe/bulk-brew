@@ -1463,8 +1463,18 @@ const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
  * "they", like "that player", is a player named before.
  */
 function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): EffectObject {
-  if (o.whose !== 'any' || o.select === 'referenced' || o.select === 'self') return o;
+  if (o.whose !== 'any' || o.select === 'self') return o;
   const actor = sideOfWho(r);
+  // "Then sacrifice it", "that player sacrifices it": what a player sacrifices is theirs by
+  // then, whoever had it before.
+  if (o.select === 'referenced')
+    return object &&
+      (r.verb === 'sacrifice' || r.verb === 'force-sacrifice') &&
+      actor !== 'any' &&
+      !isCardish(o) &&
+      o.kind !== 'player'
+      ? { ...o, whose: actor }
+      : o;
   if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
     return actor === 'any' ? o : { ...o, whose: actor };
   const m = THEY_CONTROL.exec(o.text);
