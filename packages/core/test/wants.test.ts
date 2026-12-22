@@ -222,6 +222,17 @@ const EXPECTED: Record<string, string[]> = {
     'trigger enters needs you ~ self',
   ],
   'Exotic Disease': ['effect control scales you land each'],
+  // "For each basic land type among lands you control" counts what "the number of ..." counts.
+  'Drag Down': ['effect control scales you land each'],
+  'Emrakul, the Promised End': [
+    'effect graveyard scales you card-in-graveyard each',
+    'trigger cast needs you ~ self',
+  ],
+  // "Add {R} for each creature in your party": the party, each member adding.
+  'Ardent Electromancer': [
+    'effect party scales you creature[Cleric|Rogue|Warrior|Wizard] each',
+    'trigger enters needs you ~ self',
+  ],
   'Collective Unconscious': ['effect control scales you creature each'],
   // A creature: its counters land on itself too.
   'Archangel of Thune': [

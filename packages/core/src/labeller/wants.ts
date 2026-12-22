@@ -1551,6 +1551,12 @@ function statCount(c: Amount): Draft | undefined {
 
 /** A count's words: "the number of artifacts you control", "your devotion to black". */
 function countOfText(text: string, g: Grammar, env: CountEnv | undefined): Draft | undefined {
+  // "For each basic land type among lands you control" counts what "the number of basic land
+  // types among ..." counts.
+  text = text.replace(
+    /^for each (basic land type|card type) among /i,
+    (_m, k: string) => `the number of ${k}s among `,
+  );
   const c = parseCountOf(text, g);
   if (c?.each) return countOver(c.each, env);
   const stat = c && statCount(c);
@@ -1626,6 +1632,18 @@ function eventCount(text: string | undefined, cc: CardCtx): Draft[] {
     .flatMap((h) => draftsOf(h, read!.qualifiers, cc.g))
     .filter((d) => d.event && !isSelf(d.object))
     .map((d) => ({ ...d, threshold: 'each' as const }));
+}
+
+/** "For each creature in your party": the party, each member adding. */
+function partyCount(text: string | undefined, cc: CardCtx): Draft | undefined {
+  if (
+    !text ||
+    !/^(?:\w+ plus )?(?:for each creature|the number of creatures) in your party$/i.test(text)
+  )
+    return undefined;
+  const read = readCondition('you have a full party', cc);
+  const d = (read?.hits ?? []).flatMap((h) => draftsOf(h, read!.qualifiers, cc.g))[0];
+  return d && { ...d, threshold: 'each' };
 }
 
 /** "Draw a card for each artifact you control": the count. */
@@ -2046,7 +2064,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       .slice(k + 1)
       .some((x) => x.riders?.some((y) => y.kind === 'if-you-dont') && harmsOwner(x, cc.w));
   recs.forEach((r, k) => {
-    const count = countDraft(r, cc.g, env);
+    const count = countDraft(r, cc.g, env) ?? partyCount(countWords(r), cc);
     if (count) push(r, count, 'scales');
     else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".
