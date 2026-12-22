@@ -25,7 +25,7 @@ describe('display tags', () => {
 
   it('tags cards from roles, styles, and Tagger slugs', () => {
     expect(labels('w-removal-0')).toContain('Removal');
-    expect(labels('w-draw-0')).toContain('Draw');
+    expect(labels('w-draw-0')).toContain('Card advantage');
     expect(labels('w-dork-0')).toContain('Ramp');
     expect(labels('w-creature-1-0')).toContain('Tokens');
   });

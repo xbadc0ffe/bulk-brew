@@ -131,7 +131,7 @@ describe('tags in a deck', () => {
       'voltron payoff',
       'evasion setup',
     ]);
-    expect(tags().major).toContain('Draw');
+    expect(tags().major).toContain('Card advantage');
   });
 
   it('shows only what the card earns in a deck with no counters', () => {
@@ -139,7 +139,7 @@ describe('tags in a deck', () => {
     expect(general).not.toContain('card advantage');
     expect(general).not.toContain('+1/+1 counters payoff');
     expect(general).toContain('evasive threat');
-    expect(major).not.toContain('Draw');
+    expect(major).not.toContain('Card advantage');
     expect(major).toContain('Evasion');
   });
 
@@ -147,7 +147,7 @@ describe('tags in a deck', () => {
     const { general, major } = tags(deckOf([...black, ...counters], ['B', 'W', 'G']));
     expect(general).toContain('card advantage');
     expect(general).toContain('+1/+1 counters payoff');
-    expect(major).toContain('Draw');
+    expect(major).toContain('Card advantage');
   });
 
   it('leaves out a row reason the deck does not earn', () => {

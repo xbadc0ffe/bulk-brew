@@ -5,7 +5,7 @@
 // labeller did not read whole keeps what its labels give and takes the tags'
 // word for each role they did not give, since the unread sentence may hold it.
 
-import type { BulkBrewConfig, LabelClause, MatcherClause, RoleDef } from './config.ts';
+import type { BulkBrewConfig, LabelClause, Matcher, MatcherClause, RoleDef } from './config.ts';
 import { cardMatches, clauseMatches } from './matchers.ts';
 import { cardIsRead, cardLabelsOf, cardReadWhole, type ReadLabel } from './reading.ts';
 import type { CardRecord } from './types.ts';
@@ -97,15 +97,24 @@ export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
 }
 
 /**
+ * Whether a card meets a definition given in both forms: `labels` where its
+ * pack carries the reading, `match` otherwise. A card the labeller did not
+ * read whole also meets it when `match` holds, since the unread sentence may
+ * hold it. Roles and display tags read their definitions this way.
+ */
+export function cardMeets(card: CardRecord, match: Matcher, labels?: LabelClause[]): boolean {
+  if (!cardIsRead(card) || !labels) return cardMatches(card, match);
+  if (labels.some((c) => labelClauseMatches(card, c))) return true;
+  return !cardReadWhole(card).effects && cardMatches(card, match);
+}
+
+/**
  * Whether the card has the role. `mv` reads the card at another mana value
  * (an "or pay" cost the deck cannot meet), for roles with a mana value limit.
  */
 export function cardHasRole(card: CardRecord, role: RoleDef, mv?: number): boolean {
-  const read = cardIsRead(card);
   const at = mv !== undefined && mv !== card.mv ? { ...card, mv } : card;
-  if (!read || !role.labels) return cardMatches(at, role.match);
-  if (role.labels.some((c) => labelClauseMatches(at, c))) return true;
-  return !cardReadWhole(card).effects && cardMatches(at, role.match);
+  return cardMeets(at, role.match, role.labels);
 }
 
 /** Role ids the card has, in config order. */

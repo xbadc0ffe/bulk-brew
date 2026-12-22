@@ -92,16 +92,16 @@ describe('deckCredits', () => {
     expect(computeFacts(yathan, CONFIG).roles).toContain('cardAdvantage');
     expect(credits.earned(yathan, 'cardAdvantage')).toBe(false);
     expect(credits.earned(yathan, 'evasiveThreat')).toBe(true);
-    // Its Draw tag comes from the role, so it goes; Evasion stays.
-    expect(tagIds(noCounters)).not.toContain('draw');
+    // It holds the Card advantage role and earns it nowhere here, so the tag goes; Evasion stays.
+    expect(tagIds(noCounters)).not.toContain('cardAdvantage');
     expect(tagIds(noCounters)).toContain('evasion');
     // Outside a deck every tag shows.
-    expect(tagIds()).toContain('draw');
+    expect(tagIds()).toContain('cardAdvantage');
   });
 
   it('in a deck with counters it does', () => {
     expect(deckCredits(withCounters, index, CONFIG).earned(yathan, 'cardAdvantage')).toBe(true);
-    expect(tagIds(withCounters)).toContain('draw');
+    expect(tagIds(withCounters)).toContain('cardAdvantage');
   });
 
   it('is computed once per deck object', () => {
