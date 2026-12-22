@@ -4,6 +4,7 @@
 
 import { RARITIES, type CardType, type Color, type DeckSize, type Settings } from './types.ts';
 import { checkCardNeeds, type CardNeedsConfig } from './card-needs.ts';
+import { checkWantsPairing } from './needs-wants.ts';
 import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
 import type { LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
 import type { WantFrom, WantStrength, WantWho } from './labeller/wants-grammar.ts';
@@ -130,6 +131,8 @@ export interface LabelClause extends Omit<
   minAmount?: number;
   /** Its amount is a number no more than this ("draw a card" passes 1; X or no number fails). */
   maxAmount?: number;
+  /** It takes at least this many cards from your hand (a loot's discard; card-advantage and card-flow count it). */
+  minSpent?: number;
   /** Its amount varies with a count, a stat, or the text (true: "a token for each creature") or not. */
   varies?: boolean;
   /** It needs none of these of your own to work ("combat"). */
@@ -977,6 +980,7 @@ const LABEL_OTHER_KEYS = [
   'maxCostMana',
   'minAmount',
   'maxAmount',
+  'minSpent',
   'faces',
 ] as const;
 
@@ -1007,7 +1011,7 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   for (const k of ['repeatable', 'condition', 'varies'] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
-  for (const k of ['maxCostMana', 'minAmount', 'maxAmount'] as const)
+  for (const k of ['maxCostMana', 'minAmount', 'maxAmount', 'minSpent'] as const)
     if (c[k] !== undefined && !isNum(c[k])) problems.push(`${w}.${k}: must be a number`);
   if (
     c.faces !== undefined &&
@@ -1083,6 +1087,17 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
   ];
   if (!positive.some((k) => want[k as keyof WantClause] !== undefined))
     problems.push(`${w}: needs a positive condition (${positive.join(', ')})`);
+}
+
+/** Problems in the clauses that supply a resource: each reads the card's labels or its own wants. */
+function checkSupplyLabels(where: string, m: unknown, problems: string[]): void {
+  checkLabelMatcher(where, m, problems);
+  if (Array.isArray(m))
+    m.forEach((c: unknown, i) => {
+      const l = c as LabelClause | undefined;
+      if (l && typeof l === 'object' && l.anyLabels === undefined && l.want === undefined)
+        problems.push(`${where}[${i}]: a supply clause needs "anyLabels" or "want"`);
+    });
 }
 
 /**
@@ -1798,6 +1813,12 @@ export function validateConfig(c: BulkBrewConfig): string[] {
   if (c.themeBulk !== undefined)
     problems.push(...checkThemeBulk(c.themeBulk, c.themeRules).map((p) => `themeBulk: ${p}`));
   problems.push(...checkCardNeeds(c.cardNeeds, c).map((p) => `cardNeeds: ${p}`));
+  if (c.cardNeeds && typeof c.cardNeeds === 'object' && c.cardNeeds.wants !== undefined)
+    problems.push(
+      ...checkWantsPairing(c.cardNeeds.wants, checkWantClause, checkSupplyLabels).map(
+        (p) => `cardNeeds: ${p}`,
+      ),
+    );
 
   if (c.learned) problems.push(...validateLearnedConfig(c.learned, archetypeIds));
 

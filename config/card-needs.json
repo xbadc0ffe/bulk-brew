@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2160,6 +2160,551 @@
     "artifacts": ["type:artifact", "cast:artifact"],
     "enchantments": ["type:enchantment", "cast:enchantment"],
     "energy": ["energy"]
+  },
+  "wants": {
+    "strengths": ["needs", "scales"],
+    "families": [
+      {
+        "id": "tribe",
+        "label": "cards of one creature type, such as Elves or Goblins",
+        "resources": "^(?:cast:|graveyard:)?tribe:",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "graveyard",
+        "label": "cards in your graveyard",
+        "resources": "^graveyard:",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "spells",
+        "label": "spells of a kind cast from the rest of the deck, such as instants and sorceries or noncreature spells",
+        "resources": "^(?:spells|cast:.*|type:instant-sorcery)$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "lifegain",
+        "label": "gaining life",
+        "resources": "^lifegain$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "tokens",
+        "label": "tokens",
+        "resources": "^tokens$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "death",
+        "label": "creatures dying or permanents being sacrificed",
+        "resources": "^(?:death|sacrifice)$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "counters",
+        "label": "+1/+1 counters",
+        "resources": "^counters:\\+1/\\+1$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "draw",
+        "label": "drawing extra cards",
+        "resources": "^draw$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "discard",
+        "label": "discarding cards, or cards with cycling",
+        "resources": "^(?:discard|keyword:cycling)$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "lands",
+        "label": "lands, or lands of a basic land type",
+        "resources": "^(?:land:.*|type:land)$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "creatures",
+        "label": "creatures, or creatures with a quality such as power 4 or more or a keyword",
+        "resources": "^(?:type:(?:[a-z]+&)*creature(?:&.*)?|creatures|power|keyword:.*)$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "permanents",
+        "label": "permanents or cards of a type other than creature (artifacts, enchantments, Equipment, Auras, legendary permanents)",
+        "resources": "^(?:type:.*|subtype:.*|mv:.*)$",
+        "needs": "text",
+        "supply": "text",
+        "why": "Not judged yet."
+      },
+      {
+        "id": "other",
+        "label": "something else from the deck, such as colors, other counters, a commander, devotion, energy, or life loss",
+        "resources": ".",
+        "needs": "text",
+        "supply": "text",
+        "why": "The labels carry no token colors and name no counters but +1/+1 ones, and no want names the rest of these resources (devotion, energy, experience, domain, a commander's format, keyword actions), so the text reader keeps them."
+      }
+    ],
+    "pairs": [
+      {
+        "want": {
+          "events": ["gain-life"],
+          "who": ["you"]
+        },
+        "needs": ["lifegain"]
+      },
+      {
+        "want": {
+          "events": ["draw"],
+          "who": ["you"]
+        },
+        "needs": ["draw"]
+      },
+      {
+        "want": {
+          "events": ["discard"],
+          "who": ["you"]
+        },
+        "needs": ["discard"]
+      },
+      {
+        "want": {
+          "events": ["cycle"],
+          "who": ["you"]
+        },
+        "needs": ["keyword:cycling"]
+      },
+      {
+        "want": {
+          "events": ["dies"],
+          "who": ["you", "any"],
+          "types": ["artifact", "enchantment", "land", "planeswalker"]
+        },
+        "needs": ["{object}"],
+        "note": "Artifacts, enchantments, or lands going to the graveyard are no creature deaths."
+      },
+      {
+        "want": {
+          "events": ["dies"],
+          "who": ["you"]
+        },
+        "needs": ["death", "{object}"]
+      },
+      {
+        "want": {
+          "events": ["dies"],
+          "who": ["any"]
+        },
+        "needs": ["death"]
+      },
+      {
+        "want": {
+          "events": ["sacrifice"],
+          "who": ["you"],
+          "from": ["trigger", "condition"]
+        },
+        "needs": ["sacrifice", "{object}"]
+      },
+      {
+        "want": {
+          "events": ["sacrifice"],
+          "who": ["any"],
+          "from": ["trigger", "condition"]
+        },
+        "needs": ["sacrifice"]
+      },
+      {
+        "want": {
+          "events": ["create-token"],
+          "who": ["you"]
+        },
+        "needs": ["tokens"]
+      },
+      {
+        "want": {
+          "events": ["put-counters", "proliferate"],
+          "who": ["you"],
+          "counters": ["+1/+1"]
+        },
+        "needs": ["counters:+1/+1"]
+      },
+      {
+        "want": {
+          "events": ["put-counters", "proliferate"],
+          "who": ["you"]
+        },
+        "needs": ["counters:any"]
+      },
+      {
+        "want": {
+          "events": ["cast"],
+          "who": ["you"]
+        },
+        "needs": ["cast:{object}"]
+      },
+      {
+        "want": {
+          "events": ["enters", "attack", "block", "blocked", "damage", "dealt-damage", "tap"],
+          "who": ["you", "any"]
+        },
+        "needs": ["{object}"]
+      },
+      {
+        "want": {
+          "events": ["put-into-graveyard", "leaves-graveyard"],
+          "who": ["you"],
+          "notLimits": ["^named:"]
+        },
+        "needs": ["graveyard:{object}"],
+        "any": "graveyard:any"
+      },
+      {
+        "want": {
+          "states": ["graveyard"],
+          "who": ["you"],
+          "notLimits": ["^named:"]
+        },
+        "needs": ["graveyard:{object}"],
+        "any": "graveyard:any"
+      },
+      {
+        "want": {
+          "states": ["control", "hand", "library"],
+          "who": ["you"],
+          "notLimits": ["^named:"]
+        },
+        "needs": ["{object}"]
+      },
+      {
+        "want": {
+          "states": ["control"],
+          "who": ["any"],
+          "limits": ["^attached-to$"]
+        },
+        "needs": ["{object}"]
+      },
+      {
+        "want": {
+          "states": ["control"],
+          "who": ["any"],
+          "strengths": ["scales"]
+        },
+        "needs": ["{object}"]
+      },
+      {
+        "want": {
+          "states": ["attached"],
+          "who": ["you", "any"]
+        },
+        "needs": ["{object}"]
+      },
+      {
+        "want": {
+          "states": ["counters"],
+          "who": ["you"]
+        },
+        "needs": ["counters:{counter}"]
+      },
+      {
+        "want": {
+          "states": ["power"],
+          "who": ["you"]
+        },
+        "needs": ["power"]
+      },
+      {
+        "want": {
+          "states": ["life"],
+          "who": ["you"],
+          "from": ["condition", "effect"]
+        },
+        "needs": ["lifegain"]
+      },
+      {
+        "want": {
+          "states": ["commander"],
+          "who": ["you"]
+        },
+        "needs": ["commander"]
+      }
+    ],
+    "supply": [
+      {
+        "resource": "{token}",
+        "labels": [
+          {
+            "anyLabels": ["token-maker"],
+            "sides": ["yours", "both"]
+          }
+        ]
+      },
+      {
+        "resource": "tokens",
+        "labels": [
+          {
+            "anyLabels": ["token-maker", "mana-token"],
+            "sides": ["yours", "both"]
+          },
+          {
+            "anyLabels": ["counters"],
+            "kinds": ["amass"]
+          }
+        ]
+      },
+      {
+        "resource": "tribe:Army",
+        "labels": [
+          {
+            "anyLabels": ["counters"],
+            "kinds": ["amass"]
+          }
+        ]
+      },
+      {
+        "resource": "lifegain",
+        "labels": [
+          {
+            "anyLabels": ["lifegain"],
+            "sides": ["yours", "both"]
+          },
+          {
+            "anyLabels": ["drain"]
+          }
+        ]
+      },
+      {
+        "resource": "death",
+        "labels": [
+          {
+            "anyLabels": ["sacrifice-outlet"],
+            "sides": ["yours", "both"],
+            "objects": ["creature", "permanent", "token", "nonland permanent"]
+          },
+          {
+            "anyLabels": ["sacrifice-outlet"],
+            "sides": ["yours", "both"],
+            "notObjects": [
+              "artifact",
+              "land",
+              "enchantment",
+              "planeswalker",
+              "food",
+              "treasure",
+              "clue",
+              "forest",
+              "swamp",
+              "island",
+              "mountain",
+              "plain",
+              "desert",
+              "blood token",
+              "an artifact",
+              "an enchantment",
+              "equipment",
+              "aura",
+              "vehicle",
+              "snow land",
+              "basic land"
+            ]
+          },
+          {
+            "anyLabels": ["edict"],
+            "sides": ["both"]
+          }
+        ]
+      },
+      {
+        "resource": "sacrifice",
+        "labels": [
+          {
+            "anyLabels": ["sacrifice-outlet", "mana-token"],
+            "sides": ["yours", "both"]
+          },
+          {
+            "anyLabels": ["edict"],
+            "sides": ["both"]
+          },
+          {
+            "anyLabels": ["drawback"],
+            "kinds": ["sacrifice"]
+          }
+        ]
+      },
+      {
+        "resource": "counters:+1/+1",
+        "labels": [
+          {
+            "anyLabels": ["counters"],
+            "sides": ["yours", "both"]
+          }
+        ]
+      },
+      {
+        "resource": "draw",
+        "labels": [
+          {
+            "anyLabels": ["card-advantage", "card-flow"],
+            "kinds": ["draw"],
+            "sides": ["yours", "both"]
+          }
+        ]
+      },
+      {
+        "resource": "discard",
+        "labels": [
+          {
+            "anyLabels": ["card-advantage", "card-flow"],
+            "sides": ["yours", "both"],
+            "minSpent": 1
+          },
+          {
+            "anyLabels": ["discard"],
+            "sides": ["both"]
+          },
+          {
+            "anyLabels": ["counters"],
+            "kinds": ["connive"]
+          },
+          {
+            "anyLabels": ["card-flow", "card-advantage"],
+            "anyKeywords": [
+              "Cycling",
+              "Landcycling",
+              "Basic landcycling",
+              "Typecycling",
+              "Plainscycling",
+              "Islandcycling",
+              "Swampcycling",
+              "Mountaincycling",
+              "Forestcycling",
+              "Slivercycling",
+              "Wizardcycling"
+            ]
+          },
+          {
+            "want": {
+              "states": ["hand"],
+              "spends": ["discard"]
+            }
+          }
+        ]
+      },
+      {
+        "resource": "keyword:cycling",
+        "labels": [
+          {
+            "anyLabels": ["card-flow", "card-advantage"],
+            "anyKeywords": [
+              "Cycling",
+              "Landcycling",
+              "Basic landcycling",
+              "Typecycling",
+              "Plainscycling",
+              "Islandcycling",
+              "Swampcycling",
+              "Mountaincycling",
+              "Forestcycling",
+              "Slivercycling",
+              "Wizardcycling"
+            ]
+          }
+        ]
+      },
+      {
+        "resource": "graveyard:any",
+        "labels": [
+          {
+            "anyLabels": ["mill"],
+            "sides": ["yours", "both"]
+          },
+          {
+            "anyLabels": ["card-flow"],
+            "kinds": ["surveil", "explore"]
+          },
+          {
+            "anyLabels": ["card-advantage", "card-flow"],
+            "sides": ["yours", "both"],
+            "minSpent": 1
+          },
+          {
+            "anyLabels": ["discard"],
+            "sides": ["both"]
+          },
+          {
+            "anyLabels": ["counters"],
+            "kinds": ["connive"]
+          },
+          {
+            "anyLabels": ["card-flow", "card-advantage"],
+            "anyKeywords": [
+              "Cycling",
+              "Landcycling",
+              "Basic landcycling",
+              "Typecycling",
+              "Plainscycling",
+              "Islandcycling",
+              "Swampcycling",
+              "Mountaincycling",
+              "Forestcycling",
+              "Slivercycling",
+              "Wizardcycling"
+            ]
+          },
+          {
+            "want": {
+              "states": ["hand"],
+              "spends": ["discard"]
+            }
+          }
+        ]
+      },
+      {
+        "resource": "graveyard:land",
+        "labels": [
+          {
+            "anyLabels": ["mill"],
+            "sides": ["yours", "both"]
+          },
+          {
+            "anyLabels": ["card-flow"],
+            "kinds": ["surveil"]
+          },
+          {
+            "anyLabels": ["card-advantage", "card-flow"],
+            "sides": ["yours", "both"],
+            "minSpent": 1
+          },
+          {
+            "anyLabels": ["discard"],
+            "sides": ["both"]
+          }
+        ]
+      }
+    ]
   },
   "thresholds": {
     "base": {

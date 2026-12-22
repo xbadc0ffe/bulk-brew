@@ -5,7 +5,7 @@
 
 import {
   addSupply,
-  cardNeeds,
+  builderNeeds,
   LAND_ANIMATE,
   landAnimateEarned,
   landEntryReading,
@@ -273,7 +273,7 @@ function lineNeedsMet(
 ): boolean {
   if (/Activate only if /i.test(line) && !manaConditionMet(card, line, supply, config))
     return false;
-  const a = cardNeeds(card, config).abilities.find((x) => x.text === line.trim());
+  const a = builderNeeds(card, config).abilities.find((x) => x.text === line.trim());
   return (
     !a ||
     a.refs.every(

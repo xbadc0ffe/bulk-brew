@@ -45,6 +45,7 @@ const LABEL_FIELDS = new Set([
   'maxCostMana',
   'minAmount',
   'maxAmount',
+  'minSpent',
   'varies',
   'notNeeds',
   'condition',
@@ -104,6 +105,7 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.minAmount !== undefined && typeof n === 'number' && n < c.minAmount) return false;
   if (c.maxAmount !== undefined && (typeof n !== 'number' || n > c.maxAmount)) return false;
   if (c.varies !== undefined && !!l.amount?.varies !== c.varies) return false;
+  if (c.minSpent !== undefined && (l.cards?.spent ?? 0) < c.minSpent) return false;
   if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
   if (c.condition !== undefined && l.condition !== c.condition) return false;
   if (c.faces && !c.faces.includes(l.face ?? 0)) return false;
@@ -164,6 +166,47 @@ function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegE
   if (c.from && !c.from.includes(w.from)) return false;
   if (c.spends && (w.spends === undefined || !c.spends.includes(w.spends))) return false;
   return true;
+}
+
+/** Whether one want meets a want clause (its self and opponents defaults included). */
+export function wantClauseMatches(w: ReadWant, c: WantClause): boolean {
+  const k = compileWant(c);
+  return wantMeets(w, c, k.limits, k.notLimits);
+}
+
+const wantCompiled = new WeakMap<WantClause, { limits: RegExp[]; notLimits: RegExp[] }>();
+
+function compileWant(c: WantClause): { limits: RegExp[]; notLimits: RegExp[] } {
+  let out = wantCompiled.get(c);
+  if (!out) {
+    const res = (list: string[] | undefined) => (list ?? []).map((re) => new RegExp(re));
+    out = { limits: res(c.limits), notLimits: res(c.notLimits) };
+    wantCompiled.set(c, out);
+  }
+  return out;
+}
+
+/**
+ * The card's labels that meet a clause's label fields, where its card fields
+ * and want hold; with no `anyLabels`, every label of a card that meets it.
+ */
+export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
+  const k = compile(c);
+  if (k.card && !clauseMatches(card, k.card)) return [];
+  const want = c.want;
+  if (want && !cardWantsOf(card).some((w) => wantMeets(w, want, k.wantLimits, k.wantNotLimits)))
+    return [];
+  const labels = cardLabelsOf(card);
+  if (!c.anyLabels) return labels;
+  const beside = (l: ReadLabel, d: LabelClause) =>
+    labels.some((m) => m !== l && m.ability === l.ability && labelMeets(m, d));
+  return labels.filter(
+    (l) =>
+      labelMeets(l, c) &&
+      (!c.sameAbility || beside(l, c.sameAbility)) &&
+      (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
+      (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),
+  );
 }
 
 /** Whether a card meets one label clause: its card fields, one label with every label field, and one want with every want field. */

@@ -11,6 +11,7 @@ import { escapeRe, keywordParts, sentences, splitTop } from './labeller/text.ts'
 import { creatureTypes, isCreature, typalTag } from './matchers.ts';
 import { cardHasRole, cardRoleIds, roleLimitsMv } from './roles.ts';
 import { cardHasEffect } from './strength.ts';
+import { familiesMoved, needsOnWants, supplyOnWants, type WantsPairing } from './needs-wants.ts';
 import {
   matchCard,
   ruleMatches,
@@ -279,6 +280,12 @@ export interface CardNeedsConfig {
    * builder's theme core take these as met; the finished deck must supply them.
    */
   themeResources: Record<string, string[]>;
+  /**
+   * The want-to-supplier pairing (needs-wants.ts): which wants are needs of
+   * which resources, which labels supply them, and which families of resources
+   * the builder reads from the labeller's reading.
+   */
+  wants?: WantsPairing;
   thresholds: {
     /** Copies a deck needs to supply a resource. */
     base: SizeTable;
@@ -2037,6 +2044,25 @@ export function cardNeeds(card: CardRecord, config: BulkBrewConfig): CardNeeds {
   return out;
 }
 
+const builderCache = new WeakMap<CardRecord, WeakMap<BulkBrewConfig, CardNeeds>>();
+
+/**
+ * The card's needs as the builder reads them: the text reader's (`cardNeeds`),
+ * with the families the config reads from wants taken from the labeller's
+ * reading on a pack that carries it (needs-wants.ts). Credits, land utility,
+ * and the supply count read this; `cardNeeds` stays the text reader alone.
+ */
+export function builderNeeds(card: CardRecord, config: BulkBrewConfig): CardNeeds {
+  let byConfig = builderCache.get(card);
+  if (!byConfig) builderCache.set(card, (byConfig = new WeakMap()));
+  let out = byConfig.get(config);
+  if (!out) {
+    out = needsOnWants(card, cardNeeds(card, config), config, familiesMoved(config).needs);
+    byConfig.set(config, out);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- credits
 
 /** One way a card earns a credit: a clause and the refs it needs. */
@@ -2382,7 +2408,7 @@ function readCredit(
   if (!creditGiven(card, credit, config, size))
     return { credit, kind: 'absent', clauses: [], gates: [], resources: [] };
   const c = compiledFor(config);
-  const needs = cardNeeds(card, config);
+  const needs = builderNeeds(card, config);
   let clauses: CreditClause[] | 'always';
   const theme = THEME_CREDIT.exec(credit);
   if (theme) {
@@ -2508,6 +2534,20 @@ export function cardSupply(card: CardRecord, config: BulkBrewConfig, size: DeckS
 }
 
 function computeSupply(card: CardRecord, config: BulkBrewConfig, size: DeckSize): string[] {
+  return supplyOnFamilies(card, config, size, familiesMoved(config).supply);
+}
+
+/**
+ * What a card supplies with these families of resources read from its labels
+ * (needs-wants.ts) and the rest from its text: the builder's supply when they
+ * are the families the config moves, the text reader's alone when none.
+ */
+export function supplyOnFamilies(
+  card: CardRecord,
+  config: BulkBrewConfig,
+  size: DeckSize,
+  families: ReadonlySet<string>,
+): string[] {
   const rules = config.cardNeeds.supply;
   const needs = cardNeeds(card, config);
   const set = new Set(needs.supplies);
@@ -2526,7 +2566,9 @@ function computeSupply(card: CardRecord, config: BulkBrewConfig, size: DeckSize)
     }
     if (setup) set.add(r);
   }
-  return [...set].sort();
+  if (families.size === 0) return [...set].sort();
+  const types = new Set(typesSupply(card, compiledFor(config)));
+  return supplyOnWants(card, [...set], types, config, families);
 }
 
 const pipsCache = new WeakMap<CardRecord, Map<string, number>>();
@@ -2871,7 +2913,7 @@ export function lineConditions(
   line: string,
 ): { refs: NeedRef[]; gameState: boolean } | undefined {
   const t = line.trim();
-  const a = cardNeeds(card, config).abilities.find((x) => x.text === t);
+  const a = builderNeeds(card, config).abilities.find((x) => x.text === t);
   if (!a) return undefined;
   return {
     refs: a.refs.filter((r) => r.kind === 'need' && r.place === 'condition'),
@@ -2953,7 +2995,7 @@ export function landAnimateEarned(
   supply: DeckSupply,
   config: BulkBrewConfig,
 ): boolean | undefined {
-  const animate = cardNeeds(card, config).abilities.filter((a) =>
+  const animate = builderNeeds(card, config).abilities.filter((a) =>
     LAND_ANIMATE.test(landText(card, a.text)),
   );
   if (animate.length === 0) return undefined;
@@ -2972,7 +3014,7 @@ export function landHasUse(card: CardRecord, config: BulkBrewConfig): boolean {
 }
 
 function landUses(card: CardRecord, config: BulkBrewConfig, riders: boolean): CardAbility[] {
-  return cardNeeds(card, config).abilities.filter((a) => {
+  return builderNeeds(card, config).abilities.filter((a) => {
     // Mode lines belong to the ability above them.
     if (a.shape === 'mode') return false;
     const text = landText(card, a.text);
