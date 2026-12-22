@@ -1177,7 +1177,7 @@
         "zone": "graveyard"
       },
       {
-        "re": "in graveyards|in all graveyards",
+        "re": "in graveyards|in all graveyards|in each graveyard",
         "zone": "graveyard"
       },
       {
@@ -2076,6 +2076,14 @@
       "verb": "mill",
       "subject": "player",
       "re": "mills? cards equal to {quantity}"
+    },
+    {
+      "verb": "mill",
+      "subject": "player",
+      "re": "mills? half (?:their|your|his or her) library, rounded (?:up|down)",
+      "set": {
+        "amount": "half their library"
+      }
     },
     {
       "verb": "mill",

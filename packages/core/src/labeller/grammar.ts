@@ -319,9 +319,14 @@ function vocabSource(
     .replace(/\{type\}/g, () => (t++ === 0 ? `(?<type>${g.typeSrc})` : `(?:${g.typeSrc})`))
     .replace(/\{counter\}/g, `(?<counter>[+-]\\d+/[+-]\\d+|[a-z]+)`)
     .replace(/\{mana\}/g, '(?:\\{[^}]+\\})+')
-    .replace(/\{name\}/g, '(?<name>[A-Z~][^,.;"]*)')
+    .replace(/\{name\}/g, NAME_SRC)
     .replace(/\{text\}/g, '(?<text>.+)');
 }
+
+// A card name ends on a capitalised word, so "named ~ in your graveyard" leaves the zone; the
+// case test holds in case-blind patterns too.
+const NAME_SRC =
+  '(?<name>(?-i:[A-Z~])[^\\s,.;"]*(?: (?:(?-i:[a-z])[^\\s,.;"]* )*(?-i:[A-Z~])[^\\s,.;"]*)*)';
 
 /** Whether a regular expression has a "|" outside every group. */
 function topLevelBar(src: string): boolean {

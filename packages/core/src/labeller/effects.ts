@@ -21,6 +21,7 @@ import {
   parseObject,
   parseObjects,
   parsePlayer,
+  parseCountOf,
   parseStat,
   parseStats,
   parseTokens,
@@ -421,8 +422,14 @@ function readPlaceholder(
       case 'amount':
         return parseAmount(t, g);
       case 'quantity':
-        return parseStat(t, g) ?? (freeText(t, g) ? { text: t } : undefined);
+        return parseStat(t, g) ?? parseCountOf(t, g) ?? (freeText(t, g) ? { text: t } : undefined);
       case 'count': {
+        // "For each +1/+1 counter on it": the counters on it, as a stat of it.
+        const counters = parseCountOf(
+          `the number of ${t.replace(/\bcounter on\b/, 'counters on')}`,
+          g,
+        );
+        if (counters?.stat) return { ...counters, text: `for each ${t}` };
         // "For each of those tokens": the tokens.
         const o = parseObject(t.replace(/^of (?=them\b|those\b|these\b|the\b)/, ''), g);
         return o ? { each: o } : freeText(t, g) ? { text: `for each ${t}` } : undefined;
@@ -742,12 +749,14 @@ function applyRider(
       if (r.rider === 'where-x' && d.amount?.value === 'X') {
         // "Where X is the exiled card's mana value": a stat of an object the reference step resolves.
         const t = text(c, cap.from, cap.to);
-        const stat = parseStat(t, c.g);
+        // "Where X is the number of cards in your hand": X counts them.
+        const stat = parseStat(t, c.g) ?? parseCountOf(t, c.g);
         out.amount = {
           ...d.amount,
           text: t,
           ...(stat?.stat ? { stat: stat.stat } : {}),
           ...(stat?.of ? { of: stat.of } : {}),
+          ...(stat?.each && stat.value === undefined ? { each: stat.each } : {}),
         };
       }
       out.riders = [...(out.riders ?? []), { kind: r.rider, from: cap.from, to: cap.to }];

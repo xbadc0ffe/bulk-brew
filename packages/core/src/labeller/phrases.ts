@@ -208,6 +208,31 @@ export function parseStat(t: string, g: Grammar): Amount | undefined {
   return { text: t, stat: m.groups!.stat!, of };
 }
 
+/**
+ * A count: "the number of creatures you control" counts each of them (`each`); "twice the
+ * number of ..." counts two for each; "the number of +1/+1 counters on it" is a stat of the
+ * object, the counters of that kind on it.
+ */
+export function parseCountOf(t: string, g: Grammar): Amount | undefined {
+  const m = /^(?:(?<n>twice|\w+ times) )?the number of (?<what>.+)$/i.exec(t);
+  if (!m) return undefined;
+  const n = m.groups!.n;
+  const times =
+    n === undefined ? undefined : n.toLowerCase() === 'twice' ? 2 : numberOf(n.split(' ')[0]!, g);
+  if (n !== undefined && times === undefined) return undefined;
+  const what = m.groups!.what!;
+  const counters = /^(?:(?<kind>[+-]\d+\/[+-]\d+|[a-z]+) )?counters on (?<of>.+)$/.exec(what);
+  if (counters) {
+    const of = parseObject(counters.groups!.of!, g);
+    if (!of || of.kind === 'player' || times !== undefined) return undefined;
+    const kind = counters.groups!.kind;
+    return { text: t, stat: kind ? `${kind} counters` : 'counters', of };
+  }
+  const each = parseObject(what, g);
+  if (!each || each.select === 'referenced') return undefined;
+  return { text: t, each, ...(times !== undefined ? { value: times } : {}) };
+}
+
 export function parseStats(t: string): string | undefined {
   return /^[+-](?:\d+|X|\*)\/[+-](?:\d+|X|\*)$/.test(t) ? t : undefined;
 }
@@ -930,7 +955,8 @@ export function parseToken(
   quote: (from: number, to: number) => boolean,
   objects: (text: string) => EffectObject | undefined,
 ): TokenSpec | undefined {
-  const cm = new RegExp(`^(?<n>${g.numberSrc}|that many|a number of|twice that many) `, 'i').exec(
+  // Longer counts first: "a number of" also begins with the number "a".
+  const cm = new RegExp(`^(?<n>a number of|that many|twice that many|${g.numberSrc}) `, 'i').exec(
     t,
   );
   if (!cm) return undefined;

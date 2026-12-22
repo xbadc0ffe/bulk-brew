@@ -109,7 +109,7 @@ const EXPECTED: Record<string, string[]> = {
     'lose-life who=that-player n=2',
   ],
   'Psychosis Crawler': [
-    'set-stats o=self/self/yours n=text dur=while',
+    'set-stats o=self/self/yours n=each dur=while',
     'lose-life who=each-opponent n=1',
   ],
   'Lightning Greaves': ['grant-keyword o=creature/attached/any kw=haste,shroud dur=while'],
@@ -363,6 +363,17 @@ const EXPECTED: Record<string, string[]> = {
     'choose o=permanent/each/any who=you d=piles',
     'force-sacrifice o=permanent/each/any who=that-player',
   ],
+  'Chittering Witch': [
+    'create-token who=you n=text tok=textx1/1 Rat',
+    'shrink o=creature/target/any stats=-2/-2 dur=end-of-turn',
+  ],
+  'Battle Squadron': ['set-stats o=self/self/yours n=each dur=while'],
+  'Ribtruss Roaster': [
+    'create-token who=you n=text tok=textx1/1 Pest',
+    'grant-ability o=creature/referenced/yours dur=lasting granted=1',
+  ],
+  Groffskithur: ['return-from-graveyard o=card-in-graveyard/target/yours to=hand opt'],
+  Traumatize: ['mill who=target-player n=text'],
   'Knight Rampager': [
     'choose o=player/chosen/opponent who=you',
     'restrict o=self/self/yours who=that-player dur=combat d=must-attack',
@@ -674,6 +685,33 @@ describe('durations', () => {
 });
 
 // Replacement effects, written from the card text: the event each one watches for.
+describe('counts', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+
+  it('reads "the number of" what it counts', () => {
+    const [squadron] = records('Battle Squadron');
+    expect(squadron!.amount?.each).toMatchObject({
+      kind: 'creature',
+      whose: 'yours',
+      select: 'each',
+    });
+    expect(squadron!.kept).toBeUndefined();
+    // Counters on an object are a stat of it.
+    const [roaster] = records('Ribtruss Roaster');
+    expect(roaster!.amount).toMatchObject({ stat: '+1/+1 counters', of: { kind: 'self' } });
+    // "Opponents you have" is not an object phrase: kept as text.
+    const [witch] = records('Chittering Witch');
+    expect(witch!.amount?.text).toBe('the number of opponents you have');
+    expect(witch!.kept).toEqual(['amount']);
+  });
+
+  it('ends a card name before the zone after it', () => {
+    const [groff] = records('Groffskithur');
+    expect(groff!.object?.limits).toEqual(['named:~']);
+  });
+});
+
 describe('replacements', () => {
   const records = (name: string) =>
     read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
