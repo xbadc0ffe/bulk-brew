@@ -1,62 +1,62 @@
 # Wants coverage
 
-Written by `npm run wants:report` from `config/labeller.json` (`wants` version 3) over 34239 cards and 41391 trigger events, conditions, and cost parts. A piece counts as read when one template of `wants` reads every word of it, including the pieces read as wanting nothing (a phase, the card's own payment). What a want is: `docs/guides/wants.md`. The unread shapes and the comparison samples are in `data/review/labels/wants-unread.md` (not committed).
+Written by `npm run wants:report` from `config/labeller.json` (`wants` version 4) over 34239 cards and 41377 trigger events, conditions, and cost parts. A piece counts as read when one template of `wants` reads every word of it, including the pieces read as wanting nothing (a phase, the card's own payment). What a want is: `docs/guides/wants.md`. The unread shapes and the comparison samples are in `data/review/labels/wants-unread.md` (not committed).
 
 ## Pieces read
 
 | Place                                       | Whole pack      | Without Un-sets | Commons and uncommons, without Un-sets |
 | ------------------------------------------- | --------------- | --------------- | -------------------------------------- |
-| All pieces                                  | 95.24% of 41391 | 96.22% of 39611 | 97.85% of 21213                        |
-| All triggers                                | 96.27% of 16563 | 96.93% of 15857 | 98.57% of 8239                         |
-| All conditions                              | 83.79% of 7621  | 87.04% of 7140  | 91.34% of 3614                         |
-| All costs                                   | 99.31% of 17207 | 99.48% of 16614 | 99.73% of 9360                         |
-| Costs other than mana, tapping, and loyalty | 97.16% of 4192  | 97.88% of 4061  | 99.01% of 2522                         |
-| In abilities given in quotes                | 95.68% of 1089  | 95.88% of 1044  | 96.25% of 534                          |
-| trigger                                     | 96.27% of 16563 | 96.93% of 15857 | 98.57% of 8239                         |
-| intervening-if                              | 83.81% of 1464  | 85.50% of 1414  | 91.05% of 704                          |
-| effect-condition                            | 83.48% of 5812  | 87.26% of 5392  | 91.51% of 2745                         |
+| All pieces                                  | 95.37% of 41377 | 96.36% of 39596 | 97.91% of 21223                        |
+| All triggers                                | 96.31% of 16580 | 96.97% of 15874 | 98.57% of 8247                         |
+| All conditions                              | 84.37% of 7583  | 87.66% of 7101  | 91.70% of 3613                         |
+| All costs                                   | 99.31% of 17214 | 99.48% of 16621 | 99.73% of 9363                         |
+| Costs other than mana, tapping, and loyalty | 97.16% of 4195  | 97.88% of 4064  | 99.01% of 2523                         |
+| In abilities given in quotes                | 96.68% of 1115  | 96.92% of 1070  | 97.80% of 546                          |
+| trigger                                     | 96.31% of 16580 | 96.97% of 15874 | 98.57% of 8247                         |
+| intervening-if                              | 84.15% of 1464  | 85.86% of 1414  | 91.76% of 704                          |
+| effect-condition                            | 84.15% of 5774  | 87.99% of 5353  | 91.80% of 2744                         |
 | activation-condition                        | 88.99% of 345   | 90.12% of 334   | 89.70% of 165                          |
-| activated-cost                              | 99.50% of 16599 | 99.66% of 16015 | 99.88% of 8955                         |
+| activated-cost                              | 99.50% of 16606 | 99.66% of 16022 | 99.88% of 8958                         |
 | additional-cost                             | 90.24% of 328   | 91.61% of 322   | 94.89% of 235                          |
 | alternative-cost                            | 98.40% of 125   | 98.36% of 122   | 96.92% of 65                           |
 | keyword-cost                                | 98.71% of 155   | 98.71% of 155   | 100.00% of 105                         |
 
 ## Wants, without Un-sets
 
-22081 of 32913 cards have at least one read want.
+22159 of 32913 cards have at least one read want.
 
 | From      | Wants | Met by the card itself | Unread |
 | --------- | ----- | ---------------------- | ------ |
-| condition | 4092  | 439                    | 925    |
-| cost      | 4719  | 2041                   | 86     |
-| effect    | 11869 | 2906                   | 0      |
-| trigger   | 14882 | 9595                   | 487    |
+| condition | 4047  | 438                    | 876    |
+| cost      | 4722  | 2068                   | 86     |
+| effect    | 12156 | 2939                   | 0      |
+| trigger   | 14896 | 9618                   | 481    |
 
 | Strength | Wants |
 | -------- | ----- |
-| needs    | 27025 |
-| scales   | 4876  |
-| bonus    | 1795  |
-| drawback | 368   |
+| needs    | 27215 |
+| scales   | 4972  |
+| bonus    | 1824  |
+| drawback | 367   |
 
 | Event or state     | Wants |
 | ------------------ | ----- |
-| control            | 12935 |
+| control            | 13072 |
 | enters             | 6047  |
-| attack             | 2066  |
-| graveyard          | 2049  |
-| cast               | 1977  |
-| dies               | 1646  |
-| damage             | 1067  |
+| attack             | 2071  |
+| graveyard          | 2065  |
+| cast               | 2027  |
+| dies               | 1648  |
+| damage             | 1070  |
 | hand               | 1060  |
-| counters           | 953   |
-| library            | 791   |
+| counters           | 959   |
+| library            | 836   |
 | life               | 270   |
-| block              | 268   |
+| block              | 269   |
 | leaves             | 251   |
-| draw               | 212   |
+| draw               | 213   |
 | discard            | 204   |
-| blocked            | 180   |
+| blocked            | 185   |
 | gain-life          | 175   |
 | tap                | 173   |
 | dealt-damage       | 152   |
@@ -71,14 +71,15 @@ Written by `npm run wants:report` from `config/labeller.json` (`wants` version 3
 | city-blessing      | 55    |
 | devotion           | 54    |
 | leaves-graveyard   | 50    |
-| monarch            | 38    |
+| create-token       | 42    |
+| monarch            | 39    |
+| party              | 39    |
 | activate           | 34    |
-| exile              | 32    |
+| exile              | 33    |
 | mutate             | 32    |
 | power              | 32    |
 | transform          | 32    |
 | copy               | 31    |
-| create-token       | 31    |
 | attached           | 29    |
 | untap              | 28    |
 | crime              | 27    |
@@ -91,7 +92,6 @@ Written by `npm run wants:report` from `config/labeller.json` (`wants` version 3
 | dungeon            | 15    |
 | expend             | 13    |
 | mill               | 13    |
-| party              | 11    |
 | day-night          | 10    |
 | remove-counters    | 10    |
 | ring-tempts        | 8     |
@@ -105,6 +105,7 @@ Written by `npm run wants:report` from `config/labeller.json` (`wants` version 3
 | venture            | 4     |
 | connive            | 3     |
 | search             | 3     |
+| countered          | 2     |
 | bounce             | 1     |
 
 ## The 40 most common wants and their makers
@@ -113,46 +114,54 @@ Counted over cards without Un-sets; wants on the card's own object ("when ~ ente
 
 | Want                                                 | Cards that want it | Made by records or labels | Made by being it |      |
 | ---------------------------------------------------- | ------------------ | ------------------------- | ---------------- | ---- |
-| control · you · creature                             | 5327               | 3382                      | 18317            |      |
-| control · you · creature [another]                   | 698                | 3382                      | 18317            |      |
-| graveyard · you · card-in-graveyard(creature)        | 584                | 0                         | 18317            |      |
-| hand · you · card-in-hand                            | 565                | 6314                      | 32913            |      |
-| graveyard · you · card-in-graveyard                  | 525                | 1825                      | 32913            |      |
-| control · you · land                                 | 469                | 484                       | 1225             |      |
-| cast · you · spell                                   | 395                | 0                         | 31688            |      |
-| control · you · artifact                             | 395                | 1270                      | 3739             |      |
-| attack · you · creature                              | 289                | 43                        | 18317            |      |
-| cast · you · spell(instant/sorcery)                  | 276                | 0                         | 7190             |      |
-| cast · you · spell [not-type:creature]               | 264                | 0                         | 13386            |      |
-| enters · you · land                                  | 219                | 476                       | 1225             |      |
-| life · you                                           | 216                | 2487                      | 372              |      |
-| control · you · permanent                            | 212                | 6544                      | 25732            |      |
-| dies · any · creature                                | 181                | 1389                      | 0                |      |
-| draw · you                                           | 170                | 6673                      | 0                |      |
-| gain-life · you                                      | 167                | 2487                      | 372              |      |
+| control · you · creature                             | 5350               | 3475                      | 18317            |      |
+| control · you · creature [another]                   | 706                | 3475                      | 18317            |      |
+| graveyard · you · card-in-graveyard(creature)        | 586                | 0                         | 18317            |      |
+| hand · you · card-in-hand                            | 565                | 6053                      | 32913            |      |
+| graveyard · you · card-in-graveyard                  | 528                | 1839                      | 32913            |      |
+| control · you · land                                 | 517                | 487                       | 1225             |      |
+| cast · you · spell                                   | 401                | 0                         | 31688            |      |
+| control · you · artifact                             | 400                | 1293                      | 3739             |      |
+| attack · you · creature                              | 290                | 43                        | 18317            |      |
+| cast · you · spell(instant/sorcery)                  | 281                | 0                         | 7190             |      |
+| cast · you · spell [not-type:creature]               | 267                | 0                         | 13386            |      |
+| enters · you · land                                  | 219                | 479                       | 1225             |      |
+| life · you                                           | 216                | 2498                      | 372              |      |
+| control · you · permanent                            | 205                | 6703                      | 25732            |      |
+| dies · any · creature                                | 179                | 1471                      | 0                |      |
+| draw · you                                           | 171                | 6752                      | 0                |      |
+| gain-life · you                                      | 167                | 2498                      | 372              |      |
 | damage · you · creature                              | 158                | 0                         | 18317            |      |
-| graveyard · you · card-in-graveyard(instant/sorcery) | 156                | 0                         | 7225             |      |
-| enters · you · creature [another]                    | 139                | 3198                      | 18317            |      |
-| library · you · card-in-library(creature)            | 133                | 0                         | 18317            |      |
-| cast · you · spell(creature)                         | 121                | 0                         | 18302            |      |
+| graveyard · you · card-in-graveyard(instant/sorcery) | 158                | 0                         | 7225             |      |
+| library · you · card-in-library(creature)            | 141                | 0                         | 18317            |      |
+| enters · you · creature [another]                    | 139                | 3290                      | 18317            |      |
+| library · you · card-in-library                      | 137                | 0                         | 32913            |      |
+| cast · you · spell(creature)                         | 127                | 0                         | 18302            |      |
 | attack · you                                         | 115                | 126                       | 18317            |      |
-| dies · you · creature                                | 114                | 1248                      | 0                |      |
-| control · you · permanent(artifact/creature)         | 111                | 4233                      | 20764            |      |
-| library · you · card-in-library                      | 105                | 0                         | 32913            |      |
-| enters · you · creature                              | 96                 | 3198                      | 18317            |      |
-| control · you · creature [subtype:Sliver]            | 93                 | 8                         | 172              |      |
+| control · you · permanent(artifact/creature)         | 114                | 4333                      | 20764            |      |
+| dies · you · creature                                | 112                | 1330                      | 0                |      |
+| enters · you · creature                              | 96                 | 3290                      | 18317            |      |
+| control · you · creature [subtype:Sliver]            | 94                 | 8                         | 172              |      |
 | counters · you · energy                              | 92                 | 120                       | 0                |      |
-| control · you · creature [type:artifact]             | 82                 | 338                       | 1292             |      |
-| control · any · creature                             | 81                 | 3441                      | 18317            |      |
-| counters · you                                       | 81                 | 4381                      | 0                |      |
+| counters · you                                       | 87                 | 4645                      | 0                |      |
+| control · you · creature [type:artifact]             | 82                 | 354                       | 1292             |      |
+| control · any · creature                             | 81                 | 3535                      | 18317            |      |
 | hand · you · card-in-hand(creature)                  | 77                 | 0                         | 18317            |      |
-| cast · opponent · spell                              | 73                 | 0                         | 0                | none |
-| control · you · land [subtype:Forest]                | 72                 | 47                        | 43               |      |
+| cast · opponent · spell                              | 74                 | 0                         | 0                | none |
+| control · you · land [subtype:Forest]                | 74                 | 47                        | 43               |      |
 | cast · any · spell                                   | 71                 | 0                         | 31688            |      |
+| control · you · creature [token]                     | 69                 | 2567                      | 0                |      |
+| graveyard · you · card-in-graveyard(artifact)        | 69                 | 0                         | 3739             |      |
 | graveyard · you · card-in-graveyard(land)            | 69                 | 0                         | 1225             |      |
-| control · you · creature [token]                     | 68                 | 2490                      | 0                |      |
-| library · you · card-in-library [not-type:land]      | 68                 | 0                         | 31688            |      |
-| control · you · creature [supertype:legendary]       | 67                 | 5                         | 3694             |      |
+| control · you · land [subtype:Swamp]                 | 68                 | 21                        | 42               |      |
+
+## Wants with a limit only some makers make
+
+Wants whose object has a limit that a maker rule names in its `limits` ("spells you cast from anywhere other than your hand"), counted as above: only those rules, and makers whose record fits the limit, make them.
+
+| Want                               | Cards that want it | Made by records or labels | Made by being it |     |
+| ---------------------------------- | ------------------ | ------------------------- | ---------------- | --- |
+| cast · you · spell [not-from-hand] | 23                 | 904                       | 647              |     |
 
 ## Against the old card needs reader
 
@@ -160,7 +169,7 @@ Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whe
 
 | Both | Old reader only | Wants only | Neither |
 | ---- | --------------- | ---------- | ------- |
-| 8426 | 888             | 9812       | 13787   |
+| 8469 | 845             | 9892       | 13707   |
 
 ## Precision and recall, read by hand
 

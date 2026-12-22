@@ -1,12 +1,12 @@
 # Labeller gold set results
 
-Written by `npm run labels:gold` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in `eval/labels/` (how they were written, what held out means, and the matching rule: `eval/labels/README.md`). Pack 2026-12-21; grammar `config/labeller.json` version 8.
+Written by `npm run labels:gold` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in `eval/labels/` (how they were written, what held out means, and the matching rule: `eval/labels/README.md`). Pack 2026-12-21; grammar `config/labeller.json` version 9.
 
 Precision is match / (match + wrong + over-read). The sets are scored apart and never added together: the first is used to fix the reader, so only the held-out set and the final set stay blind measures. The final set also scores labels and wants, and is the acceptance measure before a consumer of labels moves.
 
 ## First set (used to fix the reader)
 
-Precision 98.1%. Cards whose every gold sentence agrees (match or agreed-unread): 183 of 200 (91.5%).
+Precision 98.2%. Cards whose every gold sentence agrees (match or agreed-unread): 184 of 200 (92.0%).
 
 Every miss, with expected and got, is in `data/review/labels/gold-misses.md` (not committed).
 
@@ -14,9 +14,9 @@ Every miss, with expected and got, is in `data/review/labels/gold-misses.md` (no
 
 | Population     | Sentences | match       | unread    | wrong    | over-read | agreed-unread | missing  | Precision | Cards agreeing |
 | -------------- | --------- | ----------- | --------- | -------- | --------- | ------------- | -------- | --------- | -------------- |
-| All            | 342       | 318 (93.0%) | 15 (4.4%) | 4 (1.2%) | 2 (0.6%)  | 3 (0.9%)      | 0 (0.0%) | 98.1%     | 183 of 200     |
-| common         | 115       | 112 (97.4%) | 1 (0.9%)  | 1 (0.9%) | 0 (0.0%)  | 1 (0.9%)      | 0 (0.0%) | 99.1%     | 78 of 80       |
-| uncommon       | 127       | 119 (93.7%) | 6 (4.7%)  | 1 (0.8%) | 0 (0.0%)  | 1 (0.8%)      | 0 (0.0%) | 99.2%     | 65 of 70       |
+| All            | 342       | 320 (93.6%) | 13 (3.8%) | 4 (1.2%) | 2 (0.6%)  | 3 (0.9%)      | 0 (0.0%) | 98.2%     | 184 of 200     |
+| common         | 115       | 113 (98.3%) | 0 (0.0%)  | 1 (0.9%) | 0 (0.0%)  | 1 (0.9%)      | 0 (0.0%) | 99.1%     | 79 of 80       |
+| uncommon       | 127       | 120 (94.5%) | 5 (3.9%)  | 1 (0.8%) | 0 (0.0%)  | 1 (0.8%)      | 0 (0.0%) | 99.2%     | 65 of 70       |
 | rare or mythic | 100       | 87 (87.0%)  | 8 (8.0%)  | 2 (2.0%) | 2 (2.0%)  | 1 (1.0%)      | 0 (0.0%) | 95.6%     | 40 of 50       |
 
 ### Wrong sentences by field
@@ -35,18 +35,18 @@ Aligned sentences whose ability shape differs from the gold's (not part of the c
 
 ## Held-out set
 
-Precision 95.8%. Cards whose every gold sentence agrees (match or agreed-unread): 168 of 200 (84.0%).
+Precision 95.8%. Cards whose every gold sentence agrees (match or agreed-unread): 170 of 200 (85.0%).
 
 Held out: counts only, no card names. Its misses are in `data/review/labels/gold-misses-held-out.md` (not committed), which is not read while the reader or its grammar is being changed.
 
 ### Sentences
 
-| Population     | Sentences | match       | unread     | wrong     | over-read | agreed-unread | missing  | Precision | Cards agreeing |
-| -------------- | --------- | ----------- | ---------- | --------- | --------- | ------------- | -------- | --------- | -------------- |
-| All            | 339       | 295 (87.0%) | 22 (6.5%)  | 13 (3.8%) | 0 (0.0%)  | 9 (2.7%)      | 0 (0.0%) | 95.8%     | 168 of 200     |
-| common         | 109       | 104 (95.4%) | 3 (2.8%)   | 2 (1.8%)  | 0 (0.0%)  | 0 (0.0%)      | 0 (0.0%) | 98.1%     | 75 of 80       |
-| uncommon       | 117       | 98 (83.8%)  | 6 (5.1%)   | 6 (5.1%)  | 0 (0.0%)  | 7 (6.0%)      | 0 (0.0%) | 94.2%     | 59 of 70       |
-| rare or mythic | 113       | 93 (82.3%)  | 13 (11.5%) | 5 (4.4%)  | 0 (0.0%)  | 2 (1.8%)      | 0 (0.0%) | 94.9%     | 34 of 50       |
+| Population     | Sentences | match       | unread    | wrong     | over-read | agreed-unread | missing  | Precision | Cards agreeing |
+| -------------- | --------- | ----------- | --------- | --------- | --------- | ------------- | -------- | --------- | -------------- |
+| All            | 339       | 298 (87.9%) | 19 (5.6%) | 13 (3.8%) | 0 (0.0%)  | 9 (2.7%)      | 0 (0.0%) | 95.8%     | 170 of 200     |
+| common         | 109       | 104 (95.4%) | 3 (2.8%)  | 2 (1.8%)  | 0 (0.0%)  | 0 (0.0%)      | 0 (0.0%) | 98.1%     | 75 of 80       |
+| uncommon       | 117       | 99 (84.6%)  | 5 (4.3%)  | 6 (5.1%)  | 0 (0.0%)  | 7 (6.0%)      | 0 (0.0%) | 94.3%     | 60 of 70       |
+| rare or mythic | 113       | 95 (84.1%)  | 11 (9.7%) | 5 (4.4%)  | 0 (0.0%)  | 2 (1.8%)      | 0 (0.0%) | 95.0%     | 35 of 50       |
 
 ### Wrong sentences by field
 
@@ -69,7 +69,7 @@ Aligned sentences whose ability shape differs from the gold's (not part of the c
 
 ## Final set (records, labels and wants)
 
-Precision 97.5%. Cards whose every gold sentence agrees (match or agreed-unread): 126 of 144 (87.5%).
+Precision 97.9%. Cards whose every gold sentence agrees (match or agreed-unread): 127 of 144 (88.2%).
 
 Held out: counts only, no card names. Its misses are in `data/review/labels/gold-misses-final.md` (not committed), which is not read while the reader or its grammar, the label rules, the wants grammar or the guidelines are being changed.
 
@@ -77,10 +77,10 @@ Held out: counts only, no card names. Its misses are in `data/review/labels/gold
 
 | Population     | Sentences | match       | unread    | wrong    | over-read | agreed-unread | missing  | Precision | Cards agreeing |
 | -------------- | --------- | ----------- | --------- | -------- | --------- | ------------- | -------- | --------- | -------------- |
-| All            | 250       | 230 (92.0%) | 12 (4.8%) | 4 (1.6%) | 2 (0.8%)  | 2 (0.8%)      | 0 (0.0%) | 97.5%     | 126 of 144     |
+| All            | 250       | 231 (92.4%) | 12 (4.8%) | 3 (1.2%) | 2 (0.8%)  | 2 (0.8%)      | 0 (0.0%) | 97.9%     | 127 of 144     |
 | common         | 89        | 87 (97.8%)  | 1 (1.1%)  | 0 (0.0%) | 0 (0.0%)  | 1 (1.1%)      | 0 (0.0%) | 100.0%    | 55 of 56       |
 | uncommon       | 81        | 75 (92.6%)  | 4 (4.9%)  | 2 (2.5%) | 0 (0.0%)  | 0 (0.0%)      | 0 (0.0%) | 97.4%     | 43 of 49       |
-| rare or mythic | 80        | 68 (85.0%)  | 7 (8.8%)  | 2 (2.5%) | 2 (2.5%)  | 1 (1.3%)      | 0 (0.0%) | 94.4%     | 28 of 39       |
+| rare or mythic | 80        | 69 (86.3%)  | 7 (8.8%)  | 1 (1.3%) | 2 (2.5%)  | 1 (1.3%)      | 0 (0.0%) | 95.8%     | 29 of 39       |
 
 ### Wrong sentences by field
 
@@ -88,8 +88,8 @@ A wrong sentence counts once under each field that differed; `count` is the numb
 
 | Field  | Sentences |
 | ------ | --------- |
-| count  | 2         |
 | amount | 1         |
+| count  | 1         |
 | object | 1         |
 | verb   | 1         |
 
@@ -99,15 +99,15 @@ Aligned sentences whose ability shape differs from the gold's (not part of the c
 
 ### Labels
 
-Expected labels 196: found 180, missing 11, a stated attribute wrong 5. Recall 91.8%. False labels (a `notLabels` label the reader gave): 2, on 2 cards. Cards with every expected label found and no false label: 122 of the 134 cards that expect a label or rule one out (91.0%). Reader labels the gold does not list (not errors): 27.
+Expected labels 196: found 181, missing 11, a stated attribute wrong 4. Recall 92.3%. False labels (a `notLabels` label the reader gave): 2, on 2 cards. Cards with every expected label found and no false label: 123 of the 134 cards that expect a label or rule one out (91.8%). Reader labels the gold does not list (not errors): 30.
 
 All labels, then the ten labels the gold expects most:
 
 | Label            | Expected | Found | Missing | Attribute wrong | False labels | Recall |
 | ---------------- | -------- | ----- | ------- | --------------- | ------------ | ------ |
-| All              | 196      | 180   | 11      | 5               | 2            | 91.8%  |
+| All              | 196      | 181   | 11      | 4               | 2            | 92.3%  |
 | pump             | 30       | 30    | 0       | 0               | 0            | 100.0% |
-| counters         | 25       | 21    | 3       | 1               | 0            | 84.0%  |
+| counters         | 25       | 22    | 3       | 0               | 0            | 88.0%  |
 | removal          | 19       | 18    | 0       | 1               | 0            | 94.7%  |
 | token-maker      | 15       | 14    | 1       | 0               | 0            | 93.3%  |
 | card-advantage   | 14       | 11    | 2       | 1               | 0            | 78.6%  |
@@ -123,11 +123,10 @@ Labels with a stated attribute wrong, by attribute (a label counts once under ea
 | ---------- | ------ |
 | repeatable | 3      |
 | kind       | 1      |
-| scope      | 1      |
 
 ### Wants
 
-Expected wants 126: found 114, missing 9, a stated field wrong 3. Recall 90.5%. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): 2, on 2 of 54 such cards. Cards with every expected want found and no false want: 112 of the 124 cards that expect a want or want nothing (90.3%). Read reader wants the gold does not list (not errors): 40; pieces the reader left unread: 5.
+Expected wants 126: found 114, missing 9, a stated field wrong 3. Recall 90.5%. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): 2, on 2 of 54 such cards. Cards with every expected want found and no false want: 112 of the 124 cards that expect a want or want nothing (90.3%). Read reader wants the gold does not list (not errors): 42; pieces the reader left unread: 5.
 
 All wants, then by place, by strength, and the ten events and states the gold expects most:
 

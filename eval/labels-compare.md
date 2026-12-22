@@ -1,6 +1,6 @@
 # Labels against Scryfall tags
 
-Written by `npm run labels:compare` from `config/labels.json` version 5. Our labels come from the card text alone (`packages/core/src/labeller/labels.ts`); the tags are the pack's Scryfall tags with the local overlay. What each label means: `docs/guides/labels.md`. The cards on each side and the samples to check are in `data/review/labels/compare.md` (not committed).
+Written by `npm run labels:compare` from `config/labels.json` version 6. Our labels come from the card text alone (`packages/core/src/labeller/labels.ts`); the tags are the pack's Scryfall tags with the local overlay. What each label means: `docs/guides/labels.md`. The cards on each side and the samples to check are in `data/review/labels/compare.md` (not committed).
 
 "Bulk" is commons and uncommons outside the Un-sets. A partial label comes from an ability with a sentence the effect layer could not read.
 
@@ -8,47 +8,47 @@ Written by `npm run labels:compare` from `config/labels.json` version 5. Our lab
 
 | Label            | Whole pack | Of them partial | Bulk  | Of them partial |
 | ---------------- | ---------- | --------------- | ----- | --------------- |
-| removal          | 3843       | 99              | 2682  | 31              |
-| sweeper          | 767        | 26              | 288   | 3               |
-| tempo            | 1590       | 49              | 1178  | 27              |
-| lockdown         | 235        | 4               | 207   | 4               |
-| fight            | 325        | 6               | 197   | 2               |
-| card-advantage   | 3906       | 180             | 1676  | 22              |
-| card-flow        | 3086       | 125             | 2222  | 38              |
-| ramp             | 1420       | 33              | 775   | 11              |
-| ritual           | 248        | 13              | 142   | 2               |
-| mana-token       | 422        | 16              | 201   | 5               |
-| counterspell     | 505        | 19              | 353   | 8               |
-| discard          | 531        | 30              | 356   | 11              |
-| mill             | 753        | 32              | 411   | 6               |
-| lifegain         | 2578       | 47              | 1594  | 10              |
-| drain            | 377        | 4               | 242   | 1               |
-| player-damage    | 2936       | 76              | 1646  | 23              |
-| token-maker      | 3885       | 117             | 1704  | 23              |
-| pump             | 5874       | 62              | 4006  | 15              |
-| counters         | 3223       | 78              | 1792  | 16              |
+| removal          | 3846       | 83              | 2691  | 27              |
+| sweeper          | 778        | 22              | 291   | 3               |
+| tempo            | 1620       | 40              | 1196  | 24              |
+| lockdown         | 243        | 4               | 208   | 4               |
+| fight            | 329        | 6               | 198   | 2               |
+| card-advantage   | 3965       | 152             | 1683  | 19              |
+| card-flow        | 3108       | 114             | 2228  | 31              |
+| ramp             | 1423       | 27              | 775   | 7               |
+| ritual           | 249        | 12              | 143   | 2               |
+| mana-token       | 422        | 14              | 201   | 5               |
+| counterspell     | 506        | 16              | 354   | 6               |
+| discard          | 519        | 17              | 353   | 7               |
+| mill             | 766        | 34              | 413   | 6               |
+| lifegain         | 2590       | 42              | 1604  | 9               |
+| drain            | 394        | 4               | 251   | 1               |
+| player-damage    | 2998       | 76              | 1678  | 23              |
+| token-maker      | 3898       | 112             | 1705  | 23              |
+| pump             | 5881       | 55              | 4013  | 13              |
+| counters         | 3271       | 70              | 1822  | 15              |
 | minus-counters   | 122        | 3               | 80    | 0               |
-| protection       | 1560       | 41              | 925   | 13              |
-| evasion-grant    | 1589       | 17              | 1080  | 0               |
+| protection       | 1552       | 41              | 922   | 13              |
+| evasion-grant    | 1613       | 31              | 1096  | 4               |
 | creature-type    | 18         | 0               | 9     | 0               |
-| reanimation      | 561        | 24              | 199   | 6               |
-| recursion        | 439        | 19              | 233   | 2               |
-| tutor            | 451        | 4               | 190   | 0               |
-| sacrifice-outlet | 1240       | 49              | 660   | 7               |
-| edict            | 309        | 17              | 144   | 5               |
-| steal            | 164        | 10              | 53    | 0               |
-| copy             | 756        | 63              | 145   | 3               |
-| blink            | 159        | 6               | 68    | 0               |
-| land-destruction | 293        | 16              | 173   | 4               |
-| stax             | 326        | 4               | 137   | 1               |
-| cost-reducer     | 284        | 6               | 123   | 0               |
-| wincon           | 64         | 4               | 3     | 1               |
-| extra-turn       | 54         | 6               | 1     | 0               |
+| reanimation      | 565        | 22              | 199   | 5               |
+| recursion        | 439        | 18              | 233   | 2               |
+| tutor            | 495        | 2               | 191   | 0               |
+| sacrifice-outlet | 1263       | 37              | 671   | 6               |
+| edict            | 318        | 14              | 148   | 3               |
+| steal            | 165        | 10              | 53    | 0               |
+| copy             | 842        | 64              | 164   | 4               |
+| blink            | 160        | 6               | 68    | 0               |
+| land-destruction | 293        | 14              | 173   | 2               |
+| stax             | 317        | 5               | 127   | 1               |
+| cost-reducer     | 285        | 6               | 123   | 0               |
+| wincon           | 65         | 4               | 3     | 1               |
+| extra-turn       | 55         | 6               | 1     | 0               |
 | extra-combat     | 39         | 4               | 0     | 0               |
-| goad             | 74         | 3               | 18    | 0               |
-| graveyard-hate   | 334        | 14              | 177   | 2               |
-| drawback         | 1297       | 10              | 719   | 3               |
-| Any label        | 28620      |                 | 17727 |                 |
+| goad             | 74         | 2               | 18    | 0               |
+| graveyard-hate   | 331        | 9               | 176   | 2               |
+| drawback         | 1305       | 10              | 724   | 3               |
+| Any label        | 28837      |                 | 17808 |                 |
 | Cards            | 34239      |                 | 20744 |                 |
 
 ## Agreement
@@ -59,89 +59,89 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 
 | Label            | Both | Ours only | Theirs only | Agreement | Unread | Related | Near |
 | ---------------- | ---- | --------- | ----------- | --------- | ------ | ------- | ---- |
-| removal          | 3708 | 67        | 1635        | 69%       | 403    | 1166    | 0    |
-| sweeper          | 720  | 47        | 244         | 71%       | 148    | 88      | 0    |
-| tempo            | 1343 | 247       | 293         | 71%       | 130    | 139     | 0    |
-| lockdown         | 167  | 68        | 52          | 58%       | 11     | 35      | 0    |
-| fight            | 273  | 52        | 40          | 75%       | 20     | 18      | 0    |
-| card-advantage   | 3284 | 583       | 2326        | 53%       | 578    | 1649    | 0    |
-| card-flow        | 1946 | 1111      | 442         | 56%       | 105    | 200     | 0    |
-| ramp             | 1237 | 183       | 285         | 73%       | 112    | 27      | 160  |
-| ritual           | 138  | 110       | 19          | 52%       | 12     | 5       | 80   |
+| removal          | 3711 | 67        | 1632        | 69%       | 374    | 1187    | 0    |
+| sweeper          | 730  | 48        | 234         | 72%       | 133    | 91      | 0    |
+| tempo            | 1361 | 259       | 275         | 72%       | 123    | 135     | 0    |
+| lockdown         | 169  | 74        | 50          | 58%       | 11     | 35      | 0    |
+| fight            | 277  | 52        | 36          | 76%       | 18     | 14      | 0    |
+| card-advantage   | 3334 | 591       | 2276        | 54%       | 495    | 1658    | 0    |
+| card-flow        | 1952 | 1124      | 436         | 56%       | 94     | 201     | 0    |
+| ramp             | 1239 | 184       | 283         | 73%       | 105    | 27      | 161  |
+| ritual           | 137  | 112       | 20          | 51%       | 13     | 6       | 81   |
 | mana-token       | 201  | 25        | 14          | 84%       | 12     | 0       | 0    |
-| counterspell     | 503  | 2         | 52          | 90%       | 29     | 0       | 0    |
-| discard          | 503  | 28        | 206         | 68%       | 91     | 0       | 0    |
-| mill             | 304  | 3         | 164         | 65%       | 86     | 0       | 0    |
-| lifegain         | 2494 | 59        | 139         | 93%       | 100    | 0       | 0    |
-| drain            | 369  | 8         | 48          | 87%       | 13     | 29      | 0    |
-| player-damage    | 2443 | 33        | 294         | 88%       | 197    | 0       | 0    |
-| token-maker      | 1777 | 106       | 164         | 87%       | 115    | 2       | 0    |
-| pump             | 3001 | 1012      | 1383        | 56%       | 284    | 726     | 0    |
-| counters         | 3169 | 54        | 275         | 91%       | 197    | 0       | 0    |
+| counterspell     | 504  | 2         | 51          | 90%       | 26     | 0       | 0    |
+| discard          | 501  | 18        | 208         | 69%       | 80     | 0       | 0    |
+| mill             | 313  | 6         | 155         | 66%       | 63     | 0       | 0    |
+| lifegain         | 2506 | 58        | 127         | 93%       | 102    | 0       | 0    |
+| drain            | 386  | 8         | 31          | 91%       | 10     | 26      | 0    |
+| player-damage    | 2504 | 37        | 233         | 90%       | 164    | 0       | 0    |
+| token-maker      | 1786 | 108       | 155         | 87%       | 110    | 2       | 0    |
+| pump             | 3007 | 1019      | 1377        | 56%       | 265    | 732     | 0    |
+| counters         | 3193 | 78        | 251         | 91%       | 173    | 0       | 0    |
 | minus-counters   | 72   | 50        | 3           | 58%       | 2      | 0       | 0    |
-| protection       | 911  | 140       | 309         | 67%       | 135    | 26      | 118  |
-| evasion-grant    | 873  | 14        | 275         | 75%       | 106    | 25      | 0    |
+| protection       | 920  | 132       | 300         | 68%       | 124    | 26      | 110  |
+| evasion-grant    | 880  | 15        | 268         | 76%       | 98     | 26      | 0    |
 | creature-type    | 16   | 2         | 4           | 73%       | 1      | 0       | 0    |
-| reanimation      | 521  | 40        | 284         | 62%       | 197    | 1       | 0    |
-| recursion        | 344  | 95        | 165         | 57%       | 49     | 19      | 0    |
-| tutor            | 428  | 23        | 169         | 69%       | 163    | 20      | 0    |
-| sacrifice-outlet | 1221 | 19        | 269         | 81%       | 59     | 0       | 0    |
-| edict            | 297  | 12        | 136         | 67%       | 84     | 6       | 0    |
-| steal            | 158  | 6         | 206         | 43%       | 91     | 47      | 0    |
-| copy             | 506  | 250       | 206         | 53%       | 180    | 0       | 0    |
-| blink            | 158  | 1         | 43          | 78%       | 24     | 0       | 0    |
-| land-destruction | 280  | 13        | 237         | 53%       | 75     | 0       | 0    |
-| stax             | 151  | 175       | 173         | 30%       | 101    | 35      | 0    |
-| cost-reducer     | 231  | 53        | 104         | 60%       | 90     | 0       | 0    |
-| wincon           | 64   | 0         | 19          | 77%       | 17     | 0       | 0    |
-| extra-turn       | 54   | 0         | 6           | 90%       | 6      | 0       | 0    |
+| reanimation      | 525  | 40        | 280         | 62%       | 187    | 1       | 0    |
+| recursion        | 344  | 95        | 165         | 57%       | 47     | 19      | 0    |
+| tutor            | 471  | 24        | 126         | 76%       | 113    | 17      | 0    |
+| sacrifice-outlet | 1245 | 18        | 245         | 83%       | 54     | 0       | 0    |
+| edict            | 305  | 13        | 128         | 68%       | 75     | 6       | 0    |
+| steal            | 159  | 6         | 205         | 43%       | 80     | 47      | 0    |
+| copy             | 576  | 266       | 136         | 59%       | 112    | 0       | 0    |
+| blink            | 159  | 1         | 42          | 79%       | 22     | 0       | 0    |
+| land-destruction | 280  | 13        | 237         | 53%       | 72     | 0       | 0    |
+| stax             | 157  | 160       | 167         | 32%       | 94     | 38      | 0    |
+| cost-reducer     | 231  | 54        | 104         | 59%       | 90     | 0       | 0    |
+| wincon           | 65   | 0         | 18          | 78%       | 16     | 0       | 0    |
+| extra-turn       | 55   | 0         | 5           | 92%       | 5      | 0       | 0    |
 | extra-combat     | 39   | 0         | 10          | 80%       | 10     | 0       | 0    |
-| graveyard-hate   | 303  | 31        | 127         | 66%       | 79     | 0       | 0    |
-| drawback         | 932  | 365       | 875         | 43%       | 173    | 0       | 0    |
+| graveyard-hate   | 308  | 23        | 122         | 68%       | 60     | 0       | 0    |
+| drawback         | 937  | 368       | 870         | 43%       | 151    | 0       | 0    |
 
 ### Bulk
 
 | Label            | Both | Ours only | Theirs only | Agreement | Unread | Related | Near |
 | ---------------- | ---- | --------- | ----------- | --------- | ------ | ------- | ---- |
-| removal          | 2614 | 46        | 982         | 72%       | 131    | 799     | 0    |
-| sweeper          | 255  | 33        | 35          | 79%       | 20     | 11      | 0    |
-| tempo            | 980  | 198       | 150         | 74%       | 37     | 91      | 0    |
-| lockdown         | 147  | 60        | 23          | 64%       | 4      | 15      | 0    |
-| fight            | 169  | 28        | 15          | 80%       | 5      | 9       | 0    |
-| card-advantage   | 1352 | 312       | 1292        | 46%       | 106    | 1140    | 0    |
-| card-flow        | 1438 | 774       | 242         | 59%       | 35     | 102     | 0    |
+| removal          | 2623 | 46        | 973         | 72%       | 112    | 805     | 0    |
+| sweeper          | 257  | 34        | 33          | 79%       | 16     | 12      | 0    |
+| tempo            | 994  | 202       | 136         | 75%       | 32     | 88      | 0    |
+| lockdown         | 147  | 61        | 23          | 64%       | 4      | 15      | 0    |
+| fight            | 170  | 28        | 14          | 80%       | 5      | 8       | 0    |
+| card-advantage   | 1358 | 313       | 1286        | 46%       | 96     | 1141    | 0    |
+| card-flow        | 1441 | 777       | 239         | 59%       | 31     | 102     | 0    |
 | ramp             | 733  | 42        | 71          | 87%       | 14     | 13      | 41   |
-| ritual           | 94   | 48        | 7           | 63%       | 3      | 3       | 32   |
+| ritual           | 94   | 49        | 7           | 63%       | 3      | 3       | 32   |
 | mana-token       | 59   | 13        | 3           | 79%       | 3      | 0       | 0    |
-| counterspell     | 352  | 1         | 17          | 95%       | 9      | 0       | 0    |
-| discard          | 344  | 12        | 76          | 80%       | 20     | 0       | 0    |
-| mill             | 165  | 2         | 28          | 85%       | 8      | 0       | 0    |
-| lifegain         | 1527 | 51        | 42          | 94%       | 21     | 0       | 0    |
-| drain            | 241  | 1         | 21          | 92%       | 4      | 12      | 0    |
-| player-damage    | 1426 | 11        | 112         | 92%       | 56     | 0       | 0    |
-| token-maker      | 492  | 24        | 30          | 90%       | 12     | 0       | 0    |
-| pump             | 1908 | 714       | 779         | 56%       | 90     | 391     | 0    |
-| counters         | 1750 | 42        | 96          | 93%       | 54     | 0       | 0    |
+| counterspell     | 353  | 1         | 16          | 95%       | 7      | 0       | 0    |
+| discard          | 342  | 11        | 78          | 79%       | 16     | 0       | 0    |
+| mill             | 165  | 3         | 28          | 84%       | 6      | 0       | 0    |
+| lifegain         | 1537 | 50        | 32          | 95%       | 19     | 0       | 0    |
+| drain            | 250  | 1         | 12          | 95%       | 3      | 11      | 0    |
+| player-damage    | 1458 | 12        | 80          | 94%       | 41     | 0       | 0    |
+| token-maker      | 494  | 24        | 28          | 90%       | 12     | 0       | 0    |
+| pump             | 1913 | 717       | 774         | 56%       | 79     | 395     | 0    |
+| counters         | 1762 | 60        | 84          | 92%       | 44     | 0       | 0    |
 | minus-counters   | 48   | 32        | 1           | 59%       | 1      | 0       | 0    |
-| protection       | 538  | 98        | 123         | 71%       | 39     | 8       | 90   |
-| evasion-grant    | 578  | 7         | 133         | 81%       | 33     | 10      | 0    |
+| protection       | 540  | 94        | 121         | 72%       | 37     | 8       | 86   |
+| evasion-grant    | 582  | 8         | 129         | 81%       | 29     | 10      | 0    |
 | creature-type    | 9    | 0         | 2           | 82%       | 0      | 0       | 0    |
-| reanimation      | 192  | 7         | 26          | 85%       | 22     | 0       | 0    |
+| reanimation      | 192  | 7         | 26          | 85%       | 21     | 0       | 0    |
 | recursion        | 190  | 43        | 59          | 65%       | 11     | 3       | 0    |
-| tutor            | 181  | 9         | 20          | 86%       | 20     | 2       | 0    |
-| sacrifice-outlet | 656  | 4         | 132         | 83%       | 13     | 0       | 0    |
-| edict            | 139  | 5         | 38          | 76%       | 18     | 3       | 0    |
+| tutor            | 182  | 9         | 19          | 87%       | 18     | 2       | 0    |
+| sacrifice-outlet | 667  | 4         | 121         | 84%       | 11     | 0       | 0    |
+| edict            | 143  | 5         | 34          | 79%       | 14     | 3       | 0    |
 | steal            | 49   | 4         | 37          | 54%       | 6      | 13      | 0    |
-| copy             | 58   | 87        | 29          | 33%       | 18     | 0       | 0    |
+| copy             | 67   | 97        | 20          | 36%       | 9      | 0       | 0    |
 | blink            | 68   | 0         | 8           | 89%       | 1      | 0       | 0    |
-| land-destruction | 171  | 2         | 86          | 66%       | 9      | 0       | 0    |
-| stax             | 49   | 88        | 65          | 24%       | 15     | 34      | 0    |
+| land-destruction | 171  | 2         | 86          | 66%       | 8      | 0       | 0    |
+| stax             | 49   | 78        | 65          | 26%       | 15     | 35      | 0    |
 | cost-reducer     | 95   | 28        | 15          | 69%       | 15     | 0       | 0    |
 | wincon           | 3    | 0         | 3           | 50%       | 2      | 0       | 0    |
 | extra-turn       | 1    | 0         | 0           | 100%      | 0      | 0       | 0    |
 | extra-combat     | 0    | 0         | 1           | 0%        | 1      | 0       | 0    |
-| graveyard-hate   | 169  | 8         | 45          | 76%       | 23     | 0       | 0    |
-| drawback         | 557  | 162       | 513         | 45%       | 39     | 0       | 0    |
+| graveyard-hate   | 171  | 5         | 43          | 78%       | 12     | 0       | 0    |
+| drawback         | 561  | 163       | 509         | 45%       | 26     | 0       | 0    |
 
 ### Tags compared
 
@@ -206,9 +206,9 @@ The 10 labels with the most disagreement in the whole pack each got a seeded sam
 | ramp             | ours only   | 20      | 1            | 3                | 16                    | 8     |
 | ramp             | theirs only | 20      | 0            | 8                | 12                    | 7     |
 | lifegain         | ours only   | 20      | 10           | 6                | 4                     | 9     |
-| lifegain         | theirs only | 20      | 0            | 17               | 3                     | 19    |
+| lifegain         | theirs only | 20      | 0            | 17               | 3                     | 20    |
 | token-maker      | ours only   | 20      | 7            | 10               | 3                     | 12    |
-| token-maker      | theirs only | 20      | 0            | 12               | 8                     | 14    |
+| token-maker      | theirs only | 20      | 0            | 12               | 8                     | 15    |
 | pump             | ours only   | 20      | 2            | 0                | 18                    | 0     |
 | pump             | theirs only | 20      | 0            | 2                | 18                    | 2     |
 | counters         | ours only   | 20      | 1            | 0                | 19                    | 0     |
@@ -216,7 +216,7 @@ The 10 labels with the most disagreement in the whole pack each got a seeded sam
 | protection       | ours only   | 20      | 3            | 17               | 0                     | 16    |
 | protection       | theirs only | 20      | 0            | 12               | 8                     | 11    |
 | sacrifice-outlet | ours only   | 20      | 3            | 17               | 0                     | 17    |
-| sacrifice-outlet | theirs only | 20      | 1            | 14               | 5                     | 7     |
+| sacrifice-outlet | theirs only | 20      | 1            | 14               | 5                     | 9     |
 
 Telling examples:
 
