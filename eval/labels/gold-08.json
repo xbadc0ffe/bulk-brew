@@ -1,0 +1,795 @@
+{
+  "batch": 8,
+  "cards": [
+    {
+      "name": "Ravenous Gigantotherium",
+      "oracleId": "022624eb-c9d7-4110-bcc3-465c8d48fcd7",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals X damage divided as you choose among up to X target creatures, where X is its power.",
+              "note": "\"it\" is the card itself: the source is left out.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "amount": "X",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": "X",
+                    "upTo": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Each of those creatures deals damage equal to its power to this creature.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "creature", "select": "referenced" },
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jor Kadeen, the Prevailer",
+      "oracleId": "7c4dbaa8-e24f-4126-81fe-3f218f520d8c",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Creatures you control get +3/+0 as long as you control three or more artifacts.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+3/+0",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Archon of the Wild Rose",
+      "oracleId": "180efbd4-0f77-41cc-8ae2-2e6ccf853d10",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Other creatures you control that are enchanted by Auras you control have base power and toughness 4/4 and have flying.",
+              "effects": [
+                {
+                  "verb": "set-stats",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "4/4",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["flying"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Primal Surge",
+      "oracleId": "44b12ccc-81cb-4ec1-891e-4bf706e53aa4",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile the top card of your library.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "card-in-library", "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "If it's a permanent card, you may put it onto the battlefield.",
+              "effects": [
+                {
+                  "verb": "put-onto-battlefield",
+                  "optional": true,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "If you do, repeat this process.",
+              "effects": null,
+              "why": "Repeating a process is a loop over the sentences before it; no verb covers it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Herald of War",
+      "oracleId": "1228bd6f-565d-4ad5-bd24-e5aa1ead5dee",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on it.",
+              "note": "\"it\" is the card itself: pronoun or self reading left open.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Angel spells and Human spells you cast cost {1} less to cast for each +1/+1 counter on this creature.",
+              "note": "Two object phrases joined by and: one record each.",
+              "effects": [
+                {
+                  "verb": "cost-change",
+                  "object": { "kind": "spell", "whose": "yours" },
+                  "duration": "while"
+                },
+                {
+                  "verb": "cost-change",
+                  "object": { "kind": "spell", "whose": "yours" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall of Kelp",
+      "oracleId": "64722c32-975b-43b9-9b4a-9511c75740d9",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a 0/1 blue Plant Wall creature token with defender named Kelp.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "0/1",
+                  "keywords": ["defender"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Den Protector",
+      "oracleId": "59324efc-65b7-4b31-89c5-17aed5c7eeb1",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Creatures with power less than this creature's power can't block it.",
+              "note": "Whether the restricted object is the blockers or the card itself is open, so the object is left out.",
+              "effects": [{ "verb": "restrict", "duration": "while" }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "return target card from your graveyard to your hand.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "hand",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hostile Investigator",
+      "oracleId": "de83b1a4-0ce0-4cc1-aff3-6d0239d92302",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target opponent discards a card.",
+              "effects": [{ "verb": "discard", "who": "target-opponent", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "investigate.",
+              "note": "Investigating creates a Clue token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Metalworker",
+      "oracleId": "9ed9accb-9f0c-40fa-aeea-2d1e1c9d1bd1",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Reveal any number of artifact cards in your hand.",
+              "effects": [
+                {
+                  "verb": "reveal",
+                  "who": "you",
+                  "object": { "kind": "card-in-hand", "types": ["artifact"], "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "Add {C}{C} for each card revealed this way.",
+              "effects": [{ "verb": "add-mana", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hakbal of the Surging Soul",
+      "oracleId": "687e772a-cdfe-41fd-a066-6cb3aee04193",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "each Merfolk creature you control explores.",
+              "effects": [
+                {
+                  "verb": "explore",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put a land card from your hand onto the battlefield.",
+              "effects": [
+                {
+                  "verb": "land-to-battlefield",
+                  "optional": true,
+                  "object": { "kind": "card-in-hand", "types": ["land"], "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "If you don't, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Serendib Djinn",
+      "oracleId": "683e7135-de54-49c8-a978-4f84628a6a91",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice a land.",
+              "effects": [
+                {
+                  "verb": "sacrifice",
+                  "object": { "kind": "land", "select": "chosen", "whose": "yours" }
+                }
+              ]
+            },
+            {
+              "text": "If you sacrifice an Island this way, this creature deals 3 damage to you.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice this creature.",
+              "effects": [{ "verb": "sacrifice", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Loki, God of Lies",
+      "oracleId": "6f72ce67-3c17-4338-904b-26e2bf4aecdc",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "gain control of that creature until end of turn.",
+              "effects": [
+                {
+                  "verb": "gain-control",
+                  "who": "you",
+                  "object": { "kind": "creature", "select": "referenced" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If it's your turn, untap that creature and it gains haste until end of turn.",
+              "effects": [
+                { "verb": "untap", "object": { "kind": "creature", "select": "referenced" } },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "referenced" },
+                  "keywords": ["haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Harsh Mercy",
+      "oracleId": "dcd65c9b-4aaa-42af-869f-de179ae57c9f",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player chooses a creature type.",
+              "effects": [{ "verb": "choose", "who": "each-player" }]
+            },
+            {
+              "text": "Destroy all creatures that aren't of a type chosen this way.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "each", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Throne of Empires",
+      "oracleId": "12afe8e6-eaf0-45c9-8086-4c658db7cb7e",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a 1/1 white Soldier creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            },
+            {
+              "text": "Create five of those tokens instead if you control artifacts named Crown of Empires and Scepter of Empires.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 5 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cromat",
+      "oracleId": "376601b6-fe51-4e2d-8ec6-98f965d649a3",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Destroy target creature blocking or blocked by Cromat.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Cromat gains flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Regenerate Cromat.",
+              "effects": [{ "verb": "regenerate", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Cromat gets +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put Cromat on top of its owner's library.",
+              "effects": [
+                {
+                  "verb": "tuck",
+                  "to": "library-top",
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pox",
+      "oracleId": "539d7c1a-b5e9-4204-9109-ddb2e8dec168",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player loses a third of their life, then discards a third of the cards in their hand, then sacrifices a third of the creatures they control of their choice, then sacrifices a third of the lands they control of their choice.",
+              "effects": [
+                { "verb": "lose-life", "who": "each-player" },
+                { "verb": "discard", "who": "each-player" },
+                {
+                  "verb": "force-sacrifice",
+                  "who": "each-player",
+                  "object": { "kind": "creature" }
+                },
+                { "verb": "force-sacrifice", "who": "each-player", "object": { "kind": "land" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Steward of the Harvest",
+      "oracleId": "1bb7a942-c4b9-47a2-9782-3ec3efcdaff5",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "exile up to three target land cards from your graveyard.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["land"],
+                    "select": "target",
+                    "whose": "yours",
+                    "count": 3,
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Creatures you control have all activated abilities of all land cards exiled with this creature.",
+              "effects": null,
+              "why": "Grants other cards' abilities, not a keyword and not an ability written in quotes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Valiant Veteran",
+      "oracleId": "ba21f18e-ee65-4c10-92c9-b9fb41510eba",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Other Soldiers you control get +1/+1.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a +1/+1 counter on each Soldier you control.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "select": "each", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bruna, the Fading Light",
+      "oracleId": "bce7e45d-b2c5-43aa-91a6-3a3c24f30850",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may return target Angel or Human creature card from your graveyard to the battlefield.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "optional": true,
+                  "to": "battlefield",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "target",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iridescent Vinelasher",
+      "oracleId": "4f8c4927-46c2-4c18-b5af-c6288dbaff6d",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature deals 1 damage to target opponent.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "One with the Multiverse",
+      "oracleId": "06bb4272-25d1-46db-8585-15f919267e1e",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "You may look at the top card of your library any time.",
+              "effects": [{ "verb": "look", "who": "you", "amount": 1 }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "You may play lands and cast spells from the top of your library.",
+              "effects": [{ "verb": "play-from-zone", "who": "you" }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Once during each of your turns, you may cast a spell from your hand or the top of your library without paying its mana cost.",
+              "effects": [{ "verb": "cast-free" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agrus Kos, Spirit of Justice",
+      "oracleId": "11b7ee78-fca6-4b34-93e4-e60492583d50",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "choose up to one target creature.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": 1,
+                    "upTo": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "If it's suspected, exile it.",
+              "effects": [{ "verb": "exile", "object": { "select": "referenced" } }]
+            },
+            {
+              "text": "Otherwise, suspect it.",
+              "effects": null,
+              "why": "Suspect is a designation (menace and can't block); the verb list has no suspect."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gorion, Wise Mentor",
+      "oracleId": "195bd8fe-581c-44ed-b7f8-e800df3502ff",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may copy it.",
+              "effects": [
+                { "verb": "copy", "optional": true, "object": { "select": "referenced" } }
+              ]
+            },
+            {
+              "text": "You may choose new targets for the copy.",
+              "note": "A permission that belongs to the copy, not an effect of its own.",
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Living End",
+      "oracleId": "3939fbe0-3be4-41ef-828d-c93f2cb33b4f",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "card-in-graveyard", "types": ["creature"], "select": "each" }
+                },
+                {
+                  "verb": "force-sacrifice",
+                  "who": "each-player",
+                  "object": { "kind": "creature", "select": "each" }
+                },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Anthroplasm",
+      "oracleId": "f7536d94-4062-4ccc-a086-1c47954b24c7",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature enters with two +1/+1 counters on it.",
+              "effects": [{ "verb": "put-counters", "counter": "+1/+1", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Remove all +1/+1 counters from this creature and put X +1/+1 counters on it.",
+              "effects": [
+                {
+                  "verb": "remove-counters",
+                  "counter": "+1/+1",
+                  "object": { "kind": "self", "select": "self" }
+                },
+                { "verb": "put-counters", "counter": "+1/+1", "amount": "X" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
