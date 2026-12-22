@@ -13,8 +13,16 @@ const DETERMINERS = new Set(
     ' ',
   ),
 );
-/** Words that open a clause of their own after a joiner: ", whenever this creature blocks". */
-const SUBORDINATORS = new Set(['when', 'whenever', 'if', 'unless', 'otherwise', 'instead']);
+/** Words that open a clause of their own after a joiner: ", whenever this creature blocks", ", except it's a Bird". */
+const SUBORDINATORS = new Set([
+  'when',
+  'whenever',
+  'if',
+  'unless',
+  'otherwise',
+  'instead',
+  'except',
+]);
 /** Verbs that make a clause an effect: "and you may draw", "and it can't block". */
 const MODALS = new Set(['may', 'must', 'can', "can't", 'cannot', 'will', "won't"]);
 /** A present-tense helper: the verb after it is an effect ("and it doesn't untap"). */
@@ -53,7 +61,7 @@ const NOUN_AFTER = /^(?:strike|step|phase|of|on)$/;
  * most. After a joiner (a comma, "and", "or", "then"), a new clause starts at a verb
  * some effect template begins with ("and draw a card", ", then shuffle"), at a
  * subject followed by such a verb or a modal ("and you gain 2 life", "and it can't
- * block"), or at "when", "if", "unless", "otherwise", "instead". Text that is itself
+ * block"), or at "when", "if", "unless", "otherwise", "instead", "except". Text that is itself
  * a clause or a verb phrase ("they sacrifice a permanent or discard a card", "pay {1}
  * and return a land") may coordinate verbs with "and" or "or"; a subject with a state
  * verb ("and it's your turn") continues a condition; capitalized words are a name.

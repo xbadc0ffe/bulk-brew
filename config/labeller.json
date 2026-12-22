@@ -439,6 +439,10 @@
         "limit": "another"
       },
       {
+        "re": "any",
+        "select": "chosen"
+      },
+      {
         "re": "{n} other",
         "select": "chosen",
         "limit": "another"

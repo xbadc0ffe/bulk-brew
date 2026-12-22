@@ -608,6 +608,9 @@ const EXPECTED: Record<string, string[]> = {
     'choose o=player/target/any/up-to who=you',
     'create-token who=you n=X tok=1xClue granted=1',
   ],
+  // "Any creature on the battlefield": one the player picks.
+  Clone: ['copy o=creature/chosen/any who=you opt d=clone'],
+  'Body Double': ['copy o=card-in-graveyard/chosen/any who=you opt d=clone'],
   // Two targets joined by "and", the second a list of kinds: two objects, not five.
   'Thwart the Grave': [
     'cost-change o=self/self/yours n=text m={1} dur=while d=less',
@@ -1043,6 +1046,8 @@ const KEPT: [string, boolean][] = [
   ["its controller's untap step and can't be beamed up", false],
   ["you don't or can't make an exchange", true],
   ['3/3 until end of turn', false],
+  // Mockingbird: "except" opens the copy's exception, no part of the amount.
+  ["the amount of mana spent to cast ~, except it's a Bird in addition to its other types", false],
 ];
 
 describe('free text', () => {
