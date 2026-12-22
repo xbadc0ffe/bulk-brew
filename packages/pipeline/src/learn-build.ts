@@ -12,7 +12,15 @@
 // Only the corpus's train split is learned from, so corpus:eval's test split
 // stays decks the builder never saw.
 //
+// Roles are read as the builder reads them (factsFor, roles.ts), and a deck's
+// roles read labels only on a pack with the labeller's reading. So the plan
+// profiles' role spreads and the plan weights are learned twice: with the
+// pack's reading set aside (roles on tags) and as the pack carries it (the
+// size's `labels`), and the builder takes the pair its own pack reads
+// (learnedSize). Nothing else reads roles, so the rest is learned once.
+//
 // Usage: npm run learn:build                (--since 2015 for products, as corpus:eval)
+//        needs a pack with the reading: npm run labels:apply first
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -31,6 +39,7 @@ import {
   type ClassShares,
   type DeckSize,
   type LearnedDataFile,
+  type LearnedOnLabels,
   type LearnedPlan,
   type LearnedPlanSize,
   type LearnedPlansConfig,
@@ -95,8 +104,17 @@ function spreadOf(xs: number[]): Spread | null {
 
 interface Labeled {
   deck: CorpusDeck;
+  /** The deck's cards as the pack without its reading holds them: roles on tags. */
   cards: [CardRecord, number][];
+  /** The same cards as the pack reads them: roles on labels. */
+  read: [CardRecord, number][];
   plan: DeckPlan;
+}
+
+/** The two readings a deck's roles may have, each with the index that holds its card records. */
+interface Reading {
+  index: CardIndex;
+  cards: (d: Labeled) => [CardRecord, number][];
 }
 
 /** Spell copies per tag, and spells in all, for one deck. */
@@ -135,16 +153,17 @@ function profile(
   style: string,
   size: DeckSize,
   source: LearnedPlan['source'],
-  index: CardIndex,
+  reading: Reading,
   config: BulkBrewConfig,
   ownTribe = false,
 ): LearnedPlan {
+  const { index } = reading;
   const rows = decks.map((d) =>
-    featuresOf(d.cards, size, ownTribe ? d.plan.plan : style, index, config),
+    featuresOf(reading.cards(d), size, ownTribe ? d.plan.plan : style, index, config),
   );
   const n = featureNames(config, size).length;
   const lands = decks.map((d) =>
-    d.cards.reduce((a, [c, q]) => a + (factsFor(index, config, c).spell ? 0 : q), 0),
+    reading.cards(d).reduce((a, [c, q]) => a + (factsFor(index, config, c).spell ? 0 : q), 0),
   );
   return {
     decks: decks.length,
@@ -154,12 +173,94 @@ function profile(
   };
 }
 
+/** One size's plan profiles, its roles read one way. */
+function planProfiles(
+  decks: readonly Labeled[],
+  size: DeckSize,
+  styles: readonly string[],
+  reading: Reading,
+  config: BulkBrewConfig,
+): LearnedPlanSize {
+  const all = profile(decks, SHAPE, size, 'plan', reading, config).q;
+  // Theme features exist only for a deck with a theme: their spread is over every themed deck against its own plan, as corpus:eval scales them.
+  const themed = profile(
+    decks.filter((d) => d.plan.plan !== SHAPE),
+    SHAPE,
+    size,
+    'plan',
+    reading,
+    config,
+    true,
+  ).q;
+  const block: LearnedPlanSize = {
+    features: featureNames(config, size),
+    all: all.map((s, i) => s ?? themed[i] ?? null),
+    plans: {},
+  };
+  const shape = decks.filter((d) => d.plan.plan === SHAPE);
+  if (shape.length) block.plans[SHAPE] = profile(shape, SHAPE, size, 'plan', reading, config);
+  // Each plain shape from the unthemed decks whose curve reads as it.
+  for (const id of ['aggro', 'midrange', 'control']) {
+    const own = shape.filter((d) => d.plan.shape === id);
+    if (own.length >= MIN_PLAN_DECKS)
+      block.plans[id] = profile(own, SHAPE, size, 'plan', reading, config);
+  }
+  const tribal = decks.filter((d) => d.plan.plan.startsWith(TRIBAL));
+  if (tribal.length)
+    block.plans.tribal = profile(tribal, 'tribal', size, 'plan', reading, config, true);
+  for (const style of styles) {
+    const running = decks.filter((d) => d.plan.plan === style);
+    const meeting = decks.filter((d) => d.plan.met.includes(style));
+    if (running.length >= MIN_PLAN_DECKS)
+      block.plans[style] = profile(running, style, size, 'plan', reading, config);
+    else if (meeting.length > 0)
+      block.plans[style] = profile(meeting, style, size, 'met', reading, config);
+  }
+  return block;
+}
+
+/**
+ * The role spreads of profiles learned with roles on labels, beside the same
+ * profiles on tags. Every other feature reads no role, so it must come out the
+ * same both ways; a difference is a bug in the reading split.
+ */
+function onLabels(tags: LearnedPlanSize, labels: LearnedPlanSize, size: DeckSize): LearnedOnLabels {
+  const at = tags.features.flatMap((f, i) => (f.startsWith('role ') ? [i] : []));
+  const pick = (q: (Spread | null)[]) => at.map((i) => q[i] ?? null);
+  const same = (a: (Spread | null)[], b: (Spread | null)[]) =>
+    a.every((s, i) => at.includes(i) || JSON.stringify(s) === JSON.stringify(b[i]));
+  if (!same(tags.all, labels.all))
+    throw new Error(`${size}: features that read no role differ between the readings`);
+  for (const [style, p] of Object.entries(tags.plans))
+    if (
+      !labels.plans[style] ||
+      !same(p.q, labels.plans[style].q) ||
+      p.decks !== labels.plans[style].decks
+    )
+      throw new Error(`${size} ${style}: features that read no role differ between the readings`);
+  return {
+    features: at.map((i) => tags.features[i]!),
+    all: pick(labels.all),
+    plans: Object.fromEntries(Object.entries(labels.plans).map(([s, p]) => [s, pick(p.q)])),
+  };
+}
+
 async function main(): Promise<number> {
   const since = arg('since') ?? '2015';
   const t0 = Date.now();
-  const index = new CardIndex(
-    parsePack(readFileSync(path.join(ROOT, 'data', 'packs', PACK_FILE), 'utf8')),
-  );
+  const packText = readFileSync(path.join(ROOT, 'data', 'packs', PACK_FILE), 'utf8');
+  // The pack as read, and a second copy with its reading set aside (parsed apart: a
+  // card stays tied to the tables of the pack that read it).
+  const asRead = new CardIndex(parsePack(packText));
+  if (!asRead.read) {
+    console.error(
+      'data/packs/cards.json carries no reading this build reads; run npm run labels:apply first',
+    );
+    return 1;
+  }
+  const bare = parsePack(packText);
+  delete bare.reading;
+  const index = new CardIndex(bare);
   const config = loadConfigDir(path.join(ROOT, 'config'));
   delete config.learned;
   const corpus = loadCorpus();
@@ -167,6 +268,8 @@ async function main(): Promise<number> {
   const bulk = bulkThemeShares(index, config, source);
   const styles = config.archetypes.archetypes.filter((a) => a.kind === 'synergy').map((a) => a.id);
   const log = (msg: string) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)}s ${msg}`);
+  const onTags: Reading = { index, cards: (d) => d.cards };
+  const read: Reading = { index: asRead, cards: (d) => d.read };
 
   // ---- Label the train split with the plan each deck runs.
   const bySize = new Map<DeckSize, Labeled[]>();
@@ -180,7 +283,12 @@ async function main(): Promise<number> {
         size === 100 && deck.commander?.length === 1 ? index.get(deck.commander[0]!) : undefined;
       if (size === 100 && !commander) continue;
       const cards = recordsOf(index, deck.cards);
-      list.push({ deck, cards, plan: planOf(cards, size, index, config, bulk, commander) });
+      list.push({
+        deck,
+        cards,
+        read: recordsOf(asRead, deck.cards),
+        plan: planOf(cards, size, index, config, bulk, commander),
+      });
     }
     bySize.set(size, list);
     log(`${size}: ${list.length} train decks labeled`);
@@ -195,41 +303,8 @@ async function main(): Promise<number> {
   for (const [t, v] of bulk.tribes) plans.tribeShare[t] = round4(v);
   for (const size of SIZES) {
     const decks = bySize.get(size)!;
-    const all = profile(decks, SHAPE, size, 'plan', index, config).q;
-    // Theme features exist only for a deck with a theme: their spread is over every themed deck against its own plan, as corpus:eval scales them.
-    const themed = profile(
-      decks.filter((d) => d.plan.plan !== SHAPE),
-      SHAPE,
-      size,
-      'plan',
-      index,
-      config,
-      true,
-    ).q;
-    const block: LearnedPlanSize = {
-      features: featureNames(config, size),
-      all: all.map((s, i) => s ?? themed[i] ?? null),
-      plans: {},
-    };
-    const shape = decks.filter((d) => d.plan.plan === SHAPE);
-    if (shape.length) block.plans[SHAPE] = profile(shape, SHAPE, size, 'plan', index, config);
-    // Each plain shape from the unthemed decks whose curve reads as it.
-    for (const id of ['aggro', 'midrange', 'control']) {
-      const own = shape.filter((d) => d.plan.shape === id);
-      if (own.length >= MIN_PLAN_DECKS)
-        block.plans[id] = profile(own, SHAPE, size, 'plan', index, config);
-    }
-    const tribal = decks.filter((d) => d.plan.plan.startsWith(TRIBAL));
-    if (tribal.length)
-      block.plans.tribal = profile(tribal, 'tribal', size, 'plan', index, config, true);
-    for (const style of styles) {
-      const running = decks.filter((d) => d.plan.plan === style);
-      const meeting = decks.filter((d) => d.plan.met.includes(style));
-      if (running.length >= MIN_PLAN_DECKS)
-        block.plans[style] = profile(running, style, size, 'plan', index, config);
-      else if (meeting.length > 0)
-        block.plans[style] = profile(meeting, style, size, 'met', index, config);
-    }
+    const block = planProfiles(decks, size, styles, onTags, config);
+    block.labels = onLabels(block, planProfiles(decks, size, styles, read, config), size);
     plans.sizes[String(size) as '100'] = block;
   }
   log('plan profiles done');
@@ -491,6 +566,7 @@ async function main(): Promise<number> {
     readFileSync(path.join(ROOT, 'config', 'settings.defaults.json'), 'utf8'),
   ) as Settings;
   index.learned = new LearnedCards(dataFile);
+  asRead.learned = index.learned;
   for (const size of SIZES) {
     const labeled = bySize.get(size)!;
     // A size that does not build with the learned plans needs no weights.
@@ -507,12 +583,20 @@ async function main(): Promise<number> {
         .map((d) => d.id),
     );
     const decks = labeled.filter((l) => size !== 40 || evalDecks.has(l.deck.id)).map((l) => l.deck);
-    const cases = calibrationCases(decks, size, index, withLearned, yard, bulk, source, settings);
-    const fit = calibrate(cases);
-    plans.sizes[String(size) as '100']!.bias = fit.bias;
-    log(
-      `${size}: plan choice calibrated on ${cases.length} pools, ${Math.round(fit.themedHit * 100)}% of themed decks get their plan, ${fit.over.toFixed(1)} builds over the style-mix limits`,
-    );
+    // Once per reading of the roles: the index decides which profiles plan scores read.
+    const block = plans.sizes[String(size) as '100']!;
+    for (const [name, on] of [
+      ['tags', index],
+      ['labels', asRead],
+    ] as const) {
+      const cases = calibrationCases(decks, size, on, withLearned, yard, bulk, source, settings);
+      const fit = calibrate(cases);
+      if (on === index) block.bias = fit.bias;
+      else block.labels!.bias = fit.bias;
+      log(
+        `${size} (roles on ${name}): plan choice calibrated on ${cases.length} pools, ${Math.round(fit.themedHit * 100)}% of themed decks get their plan, ${fit.over.toFixed(1)} builds over the style-mix limits`,
+      );
+    }
   }
 
   plans.version = contentVersion(plans);

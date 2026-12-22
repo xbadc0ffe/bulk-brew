@@ -9,12 +9,13 @@ import {
   curveProfileFor,
   forSize,
   minimumsFor,
+  quotasOnLabels,
   type BulkBrewConfig,
   type SynergyArchetype,
 } from './config.ts';
 import type { Candidate } from './candidates.ts';
 import { colorClassOf, expectedThemeCopies, type ColorClass } from './colors.ts';
-import { baseSpellSlots, learnedAt, learnedSizeKey, learnedTheme } from './learned.ts';
+import { baseSpellSlots, learnedAt, learnedSize, learnedSizeKey, learnedTheme } from './learned.ts';
 import { inTribe } from './matchers.ts';
 import type { CardIndex } from './pack.ts';
 import type { DeckSize } from './types.ts';
@@ -112,12 +113,12 @@ export function planScores(
 ): PlanScore[] {
   const w = config.builderWeights.learned;
   const plans = config.learned?.plans;
+  // The weights calibrated with roles read as this pack's decks read them.
+  const bias = learnedSize(config, size, quotasOnLabels(config, index.read))?.bias;
   // Without calibrated weights the scores would not be balanced, so best fit ranks by deck score.
-  if (!w || !plans || !learnedAt(config, size) || !plans.sizes[learnedSizeKey(size)]?.bias)
-    return [];
+  if (!w || !plans || !learnedAt(config, size) || !bias) return [];
   const sw = forSize(w.plan, size);
   const priors = planPriors(config, size);
-  const bias = plans.sizes[learnedSizeKey(size)]?.bias ?? {};
   // A theme the calibration never saw gets the middle of the themes' weights, not zero.
   const themeWeights = Object.entries(bias)
     .filter(([k]) => !SHAPE_IDS.includes(k))
