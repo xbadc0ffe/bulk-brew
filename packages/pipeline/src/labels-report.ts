@@ -76,7 +76,7 @@ interface Shape {
 }
 
 /** A markdown table padded as Prettier writes it, so the summary passes the format check. */
-function table(head: string[], rows: (string | number)[][]): string {
+export function table(head: string[], rows: (string | number)[][]): string {
   const cells = [head, ...rows].map((r) => r.map((c) => String(c).replace(/\|/g, '\\|')));
   const width = head.map((_, i) => Math.max(3, ...cells.map((r) => [...(r[i] ?? '')].length)));
   const line = (r: string[]) =>
