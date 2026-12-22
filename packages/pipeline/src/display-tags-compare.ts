@@ -9,7 +9,8 @@
 // the tag is meant to tell a player: should the card show it? A yes on a
 // tags-only card says the tags were right; a no says the labels are. The
 // answers live in eval/display-tags-on-labels.json; the tables go to
-// eval/display-tags-on-labels.md. Modelled on roles-compare.ts.
+// eval/display-tags-on-labels.md. The sampling, packets, and collecting are
+// shared with roles:compare (on-labels.ts).
 //
 // Usage: npm run display-tags:compare                 counts and verdicts into the page
 //        npm run display-tags:compare -- --packets    blind packets in data/review/display-tags/
@@ -19,13 +20,11 @@
 // cards no judge has answered yet. A tag left on tags keeps the clauses it was judged with as
 // `candidate` in the verdict file.
 
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   CardIndex,
   cardIsRead,
-  cardLabelEntries,
   cardMatches,
   displayTagsFor,
   factsFor,
@@ -43,18 +42,27 @@ import { PACK_FILE } from './build.ts';
 import { loadConfigDir } from './check-config.ts';
 import { ROOT } from './corpus.ts';
 import { table } from './labels-report.ts';
+import {
+  arg,
+  CLEAR_RATIO,
+  isBulk,
+  LabelCheck,
+  option,
+  SAMPLE_SIZE,
+  type Drawn,
+} from './on-labels.ts';
 
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const TAGS_PATH = path.join(ROOT, 'config', 'display-tags.json');
 const SUMMARY = path.join(ROOT, 'eval', 'display-tags-on-labels.md');
-const VERDICTS = path.join(ROOT, 'eval', 'display-tags-on-labels.json');
-const WORK = path.join(ROOT, 'data', 'review', 'display-tags');
-const KEY = path.join(WORK, 'key.json');
-
-const SAMPLE_SIZE = 30;
 const SEED = 'display-tags-on-labels-1';
-/** A tag moves when, in each one-sided group, "new is right" is at least this many times "old was right". */
-const CLEAR_RATIO = 2;
+const check = new LabelCheck({
+  seed: SEED,
+  verdicts: path.join(ROOT, 'eval', 'display-tags-on-labels.json'),
+  work: path.join(ROOT, 'data', 'review', 'display-tags'),
+  field: 'tags',
+  answers: 'data/review/display-tags/answers',
+});
 
 /**
  * What each tag tells a player, as the judges read it: the tag's meaning in
@@ -92,51 +100,6 @@ const PURPOSES: Record<string, string> = {
     'The card searches your library for a card you choose, other than only a land, and puts it into your hand, onto the battlefield, or on top of your library. Does not count: searching only for a land, looking at the top few cards.',
   blink:
     "The card exiles a creature or other permanent you control and returns it to the battlefield, so its enter effects happen again. Does not count: exiling something for good, returning something to its owner's hand, a Saga or other card that exiles itself and comes back transformed.",
-};
-
-type Group = 'tags' | 'labels';
-type Answer = 'yes' | 'no' | 'arguable';
-
-interface JudgedCard {
-  name: string;
-  group: Group;
-  answer: Answer;
-  why: string;
-}
-
-interface TagVerdicts {
-  /** The tag's own sample seed, when it was judged again with a fresh one. */
-  seed?: string;
-  /** "labels" when the tag moved, "tags" when it stays; `why` says why. */
-  decision: 'labels' | 'tags';
-  why: string;
-  /** For a tag left on tags: the label clauses it was judged with. */
-  candidate?: LabelClause[];
-  /** By oracle id. */
-  cards: Record<string, JudgedCard>;
-}
-
-interface VerdictFile {
-  seed: string;
-  sampleSize: number;
-  /** The data version the samples were drawn from. */
-  dataVersion: string;
-  tags: Record<string, TagVerdicts>;
-}
-
-const isBulk = (c: CardRecord) => c.rarity === 'common' || c.rarity === 'uncommon';
-/** Each tag's seed: its own, else the file's. Set by main before anything is drawn. */
-const seeds = new Map<string, string>();
-const seedOf = (tag: string) => seeds.get(tag) ?? SEED;
-const rank = (tag: string, id: string, salt = '') =>
-  createHash('sha256')
-    .update(`${seedOf(tag)}|${tag}|${id}${salt}`)
-    .digest('hex');
-const arg = (name: string) => process.argv.includes(`--${name}`);
-/** The value after `--name`, if given. */
-const option = (name: string) => {
-  const i = process.argv.indexOf(`--${name}`);
-  return i >= 0 ? process.argv[i + 1] : undefined;
 };
 
 interface Split {
@@ -188,78 +151,6 @@ function splitTag(
   return s;
 }
 
-/** The seeded sample of a one-sided group: commons and uncommons first, then by hash. */
-function sample(tag: string, group: CardRecord[]): CardRecord[] {
-  return [...group]
-    .sort(
-      (a, b) =>
-        Number(isBulk(b)) - Number(isBulk(a)) || (rank(tag, a.id) < rank(tag, b.id) ? -1 : 1),
-    )
-    .slice(0, SAMPLE_SIZE);
-}
-
-/** A card as a judge reads it: name, cost, type, stats, and text, face by face. */
-function cardText(c: CardRecord): string {
-  const faces = c.faces?.length ? c.faces : [c];
-  return faces
-    .map((f) => {
-      const stats =
-        f.power !== undefined
-          ? ` (${f.power}/${f.toughness})`
-          : f.loyalty !== undefined
-            ? ` (loyalty ${f.loyalty})`
-            : '';
-      return [
-        `- Name: ${f.name}`,
-        `- Cost: ${f.manaCost || 'none'}`,
-        `- Type: ${f.typeLine}${stats}`,
-        `- Text: ${(f.text ?? '').replace(/\n/g, ' / ') || '(none)'}`,
-      ].join('\n');
-    })
-    .join('\n- Other face:\n');
-}
-
-function loadVerdicts(): VerdictFile | undefined {
-  return existsSync(VERDICTS)
-    ? (JSON.parse(readFileSync(VERDICTS, 'utf8')) as VerdictFile)
-    : undefined;
-}
-
-interface Tally {
-  sampled: number;
-  judged: number;
-  newRight: number;
-  oldRight: number;
-  arguable: number;
-}
-
-/** How a group's judged sample came out: a yes on a tags-only card says the tags were right. */
-function tally(tag: string, group: Group, cards: CardRecord[], v: VerdictFile | undefined): Tally {
-  const t: Tally = { sampled: cards.length, judged: 0, newRight: 0, oldRight: 0, arguable: 0 };
-  for (const c of cards) {
-    const j = v?.tags[tag]?.cards[c.id];
-    if (!j || j.group !== group) continue;
-    t.judged++;
-    if (j.answer === 'arguable') t.arguable++;
-    else if ((j.answer === 'yes') === (group === 'labels')) t.newRight++;
-    else t.oldRight++;
-  }
-  return t;
-}
-
-/** "Clearly more often": in each group with cards, new right at least CLEAR_RATIO times old right. */
-function passes(ts: Tally[]): boolean | undefined {
-  const judged = ts.filter((t) => t.sampled > 0);
-  if (judged.some((t) => t.judged < t.sampled)) return undefined;
-  return judged.every((t) => t.newRight >= CLEAR_RATIO * t.oldRight && t.newRight > 0);
-}
-
-interface Drawn {
-  split: Split;
-  tags: CardRecord[];
-  labels: CardRecord[];
-}
-
 function main(): number {
   const pack = parsePack(readFileSync(PACK_PATH, 'utf8'));
   const index = new CardIndex(pack);
@@ -276,31 +167,41 @@ function main(): number {
     console.error('config problems:', problems);
     return 1;
   }
-  const verdicts = loadVerdicts();
-  for (const [id, v] of Object.entries(verdicts?.tags ?? {})) if (v.seed) seeds.set(id, v.seed);
-  // A fresh seed for the tags named: their packets, and on --collect their answers, use it.
+  const verdicts = check.load();
   const only = option('tags')?.split(',');
-  const fresh = option('seed');
-  if (fresh) for (const id of only ?? []) seeds.set(id, fresh);
-  // Collecting reads the answers to the packets as they were drawn.
-  if (arg('collect') && existsSync(KEY))
-    for (const [id, seed] of Object.entries(
-      (JSON.parse(readFileSync(KEY, 'utf8')) as { seeds?: Record<string, string> }).seeds ?? {},
-    ))
-      seeds.set(id, seed);
+  check.initSeeds(verdicts, only, option('seed'));
   const cards = pack.cards.filter((c) => !c.unset && cardIsRead(c));
-  const splits: Drawn[] = [];
+  const splits: Split[] = [];
+  const drawn: Drawn[] = [];
   for (const tag of display.tags) {
-    const clauses = tag.labels ?? verdicts?.tags[tag.id]?.candidate;
+    const clauses = tag.labels ?? check.items(verdicts)?.[tag.id]?.candidate;
     if (!clauses || !tag.match) continue;
     const split = splitTag(cards, tag, clauses, index, config);
-    splits.push({ split, tags: sample(tag.id, split.tags), labels: sample(tag.id, split.labels) });
+    splits.push(split);
+    drawn.push(check.draw(tag.id, split.tags, split.labels));
   }
+  const tagOf = (id: string) => display.tags.find((t) => t.id === id)!;
+  const name = (id: string) => tagOf(id).label;
 
-  const chosen = only ? splits.filter((s) => only.includes(s.split.tag.id)) : splits;
+  const chosen = only ? drawn.filter((s) => only.includes(s.id)) : drawn;
   if (arg('packets'))
-    return writePackets(chosen, index.dataVersion, arg('unjudged') ? verdicts : undefined);
-  if (arg('collect')) return collect(splits, index.dataVersion, verdicts);
+    return check.writePackets(
+      chosen,
+      index.dataVersion,
+      arg('unjudged') ? verdicts : undefined,
+      (id) => {
+        const label = name(id);
+        return [
+          `# Should each card show the tag "${label}"?`,
+          '',
+          `The app shows short tags on cards in a player's bulk list and lets them filter by them. What "${label}" is meant to tell a player looking at a card: ${PURPOSES[id] ?? tagOf(id).description}`,
+          '',
+          `Read each card below by its printed text and the meaning above, nothing else, and decide whether the card should show the tag "${label}": would a player looking for "${label}" cards want to find it? Answer "yes", "no", or "arguable" (reasonable players would split, or it depends on something the meaning does not settle), with one short reason in plain words.`,
+          '',
+        ];
+      },
+    );
+  if (arg('collect')) return check.collect(drawn, index.dataVersion, verdicts);
 
   const out: string[] = [
     '# Display tags on labels',
@@ -321,7 +222,7 @@ function main(): number {
         'Bulk tags only',
         'Bulk labels only',
       ],
-      splits.map(({ split: s }) => [
+      splits.map((s) => [
         s.tag.label,
         s.both.length,
         s.credited.length,
@@ -337,58 +238,19 @@ function main(): number {
     '## Verdicts',
     '',
     `Each one-sided group got a seeded sample of up to ${SAMPLE_SIZE} cards, commons and uncommons first (\`${SEED}\`, or the tag's own seed where it was judged again: ${
-      splits
-        .filter((s) => seeds.has(s.split.tag.id))
-        .map((s) => `${s.split.tag.label} \`${seedOf(s.split.tag.id)}\``)
+      drawn
+        .filter((s) => check.seeds.has(s.id))
+        .map((s) => `${name(s.id)} \`${check.seedOf(s.id)}\``)
         .join(', ') || 'none'
     }). A fresh judge per tag read each card's printed text against what the tag is meant to tell a player (below), without knowing which side gave it the tag, and answered whether the card should show it: yes, no, or arguable. On a tags-only card a no means the new reading is right and a yes that the old one was; on a labels-only card the other way round. A tag moves to labels when, in each group with cards, "new right" is at least ${CLEAR_RATIO} times "old right" (and above 0). The answers, with a reason for each, are in \`eval/display-tags-on-labels.json\`.`,
     '',
   ];
-  const rows: (string | number)[][] = [];
-  const notes: string[] = [];
-  let bad = 0;
-  for (const s of splits) {
-    const id = s.split.tag.id;
-    const name = s.split.tag.label;
-    const t = tally(id, 'tags', s.tags, verdicts);
-    const l = tally(id, 'labels', s.labels, verdicts);
-    const pass = passes([t, l]);
-    const v = verdicts?.tags[id];
-    const now = s.split.tag.labels ? 'labels' : 'tags';
-    for (const [g, x] of [
-      ['tags only', t],
-      ['labels only', l],
-    ] as const)
-      rows.push([
-        name,
-        g,
-        x.sampled,
-        x.judged,
-        x.newRight,
-        x.oldRight,
-        x.arguable,
-        pass === undefined ? 'not judged' : pass ? 'passes' : 'fails',
-        now,
-      ]);
-    if (now === 'labels' && pass === false) {
-      bad++;
-      console.error(`${id}: on labels in display-tags.json, but its sample fails`);
-    }
-    if (v) notes.push(`- **${name}** (${now}): ${v.why}`);
-    const old = [...s.tags, ...s.labels]
-      .map((c) => ({ c, j: v?.cards[c.id] }))
-      .filter(
-        ({ j }) => j && j.answer !== 'arguable' && (j.answer === 'yes') !== (j.group === 'labels'),
-      );
-    if (old.length)
-      notes.push(
-        `  Old was right on: ${old.map(({ c, j }) => `${c.name} (${j!.group} only: ${j!.why})`).join('; ')}.`,
-      );
-  }
+  const onLabels = (id: string) => (tagOf(id).labels ? 'labels' : 'tags');
+  const { rows, notes, bad } = check.verdicts(drawn, verdicts, name, onLabels, 'display-tags.json');
   // Tags with no clauses to compare: the verdict file says why they stay where they are.
   for (const tag of display.tags) {
-    const v = verdicts?.tags[tag.id];
-    if (v && !splits.some((s) => s.split.tag.id === tag.id))
+    const v = check.items(verdicts)?.[tag.id];
+    if (v && !drawn.some((s) => s.id === tag.id))
       notes.push(`- **${tag.label}** (tags, not compared): ${v.why}`);
   }
   out.push(
@@ -413,147 +275,13 @@ function main(): number {
     '',
     '## What the judges read',
     '',
-    ...splits.map(
-      ({ split: s }) => `- **${s.tag.label}**: ${PURPOSES[s.tag.id] ?? s.tag.description}`,
-    ),
+    ...splits.map((s) => `- **${s.tag.label}**: ${PURPOSES[s.tag.id] ?? s.tag.description}`),
     '',
   );
   writeFileSync(SUMMARY, out.join('\n'));
   console.log(`wrote ${path.relative(ROOT, SUMMARY)}`);
-
-  // Every sampled card with its labels and answer, for reading (not committed).
-  mkdirSync(WORK, { recursive: true });
-  const list: string[] = ['# Display tags on labels: samples', ''];
-  for (const s of splits) {
-    list.push(`## ${s.split.tag.label}`, '');
-    for (const [g, cs] of [
-      ['tags', s.tags],
-      ['labels', s.labels],
-    ] as const) {
-      list.push(
-        `### ${g} only (${cs.length} of ${g === 'tags' ? s.split.tags.length : s.split.labels.length})`,
-        '',
-      );
-      for (const c of cs) {
-        const j = verdicts?.tags[s.split.tag.id]?.cards[c.id];
-        list.push(
-          `- ${c.name} [${c.rarity}] ${j ? `${j.answer}: ${j.why}` : 'not judged'}`,
-          `  text: ${c.text.replace(/\n/g, ' / ')}`,
-          `  labels: ${JSON.stringify(cardLabelEntries(c))} unread ${c.unread ?? 0}`,
-          `  tags: ${c.tags.join(' ')}`,
-        );
-      }
-      list.push('');
-    }
-  }
-  writeFileSync(path.join(WORK, 'compare.md'), list.join('\n'));
+  check.writeSamples('Display tags on labels', drawn, verdicts, name, true);
   return bad ? 1 : 0;
-}
-
-/**
- * One blind packet per tag: what it tells a player and its sampled cards in a seeded order,
- * with a key apart. Given the verdicts, only the sampled cards they have no answer for.
- */
-function writePackets(splits: Drawn[], dataVersion: string, judged: VerdictFile | undefined) {
-  const dir = path.join(WORK, 'packets');
-  mkdirSync(dir, { recursive: true });
-  mkdirSync(path.join(WORK, 'answers'), { recursive: true });
-  const key: Record<string, Record<string, { id: string; group: Group }>> = {};
-  for (const s of splits) {
-    const id = s.split.tag.id;
-    const answered = judged?.tags[id]?.cards ?? {};
-    const items = [
-      ...s.tags.map((c) => ({ c, group: 'tags' as Group })),
-      ...s.labels.map((c) => ({ c, group: 'labels' as Group })),
-    ]
-      .filter(({ c, group }) => answered[c.id]?.group !== group)
-      .sort((a, b) => (rank(id, a.c.id, ':order') < rank(id, b.c.id, ':order') ? -1 : 1));
-    if (!items.length) continue;
-    key[id] = {};
-    const label = s.split.tag.label;
-    const body: string[] = [
-      `# Should each card show the tag "${label}"?`,
-      '',
-      `The app shows short tags on cards in a player's bulk list and lets them filter by them. What "${label}" is meant to tell a player looking at a card: ${PURPOSES[id] ?? s.split.tag.description}`,
-      '',
-      `Read each card below by its printed text and the meaning above, nothing else, and decide whether the card should show the tag "${label}": would a player looking for "${label}" cards want to find it? Answer "yes", "no", or "arguable" (reasonable players would split, or it depends on something the meaning does not settle), with one short reason in plain words.`,
-      '',
-      `Write your answers as JSON to \`data/review/display-tags/answers/${id}.json\`, an object keyed by card number: \`{ "1": { "answer": "yes", "why": "..." }, ... }\`, one entry for every card. Read no other file.`,
-      '',
-    ];
-    items.forEach(({ c, group }, i) => {
-      const n = String(i + 1);
-      key[id]![n] = { id: c.id, group };
-      body.push(`## Card ${n}`, '', cardText(c), '');
-    });
-    writeFileSync(path.join(dir, `${id}.md`), body.join('\n'));
-  }
-  const tagSeeds = Object.fromEntries(Object.keys(key).map((id) => [id, seedOf(id)]));
-  writeFileSync(
-    KEY,
-    JSON.stringify({ seed: SEED, seeds: tagSeeds, dataVersion, key }, null, 2) + '\n',
-  );
-  console.log(`wrote ${Object.keys(key).length} packets to ${path.relative(ROOT, dir)}`);
-  return 0;
-}
-
-/**
- * Merge the judges' answers into the verdict file, keeping each tag's decision and candidate.
- * A tag whose packet was drawn with a new seed starts over with its new answers alone.
- */
-function collect(splits: Drawn[], dataVersion: string, old: VerdictFile | undefined): number {
-  const keyFile = JSON.parse(readFileSync(KEY, 'utf8')) as {
-    seeds?: Record<string, string>;
-    key: Record<string, Record<string, { id: string; group: Group }>>;
-  };
-  const out: VerdictFile = {
-    seed: SEED,
-    sampleSize: SAMPLE_SIZE,
-    dataVersion,
-    tags: { ...(old?.tags ?? {}) },
-  };
-  let missing = 0;
-  for (const s of splits) {
-    const id = s.split.tag.id;
-    const file = path.join(WORK, 'answers', `${id}.json`);
-    const key = keyFile.key[id];
-    if (!key || !existsSync(file)) continue;
-    const answers = JSON.parse(readFileSync(file, 'utf8')) as Record<
-      string,
-      { answer: Answer; why: string }
-    >;
-    const prev = out.tags[id];
-    const seed = keyFile.seeds?.[id] ?? SEED;
-    const reseeded = seed !== (prev?.seed ?? SEED);
-    const tag: TagVerdicts = {
-      ...(seed !== SEED ? { seed } : {}),
-      decision: prev?.decision ?? 'labels',
-      why: prev?.why ?? '',
-      cards: reseeded ? {} : { ...(prev?.cards ?? {}) },
-      ...(prev?.candidate ? { candidate: prev.candidate } : {}),
-    };
-    const names = new Map([...s.tags, ...s.labels].map((c) => [c.id, c.name]));
-    for (const [n, { id: cardId, group }] of Object.entries(key)) {
-      const a = answers[n];
-      if (!a || !['yes', 'no', 'arguable'].includes(a.answer)) {
-        missing++;
-        console.error(`${id} card ${n}: no valid answer`);
-        continue;
-      }
-      tag.cards[cardId] = {
-        name: names.get(cardId) ?? cardId,
-        group,
-        answer: a.answer,
-        why: a.why,
-      };
-    }
-    out.tags[id] = tag;
-  }
-  writeFileSync(VERDICTS, JSON.stringify(out, null, 2) + '\n');
-  console.log(
-    `wrote ${path.relative(ROOT, VERDICTS)}${missing ? `, ${missing} answers missing` : ''}`,
-  );
-  return missing ? 1 : 0;
 }
 
 process.exitCode = main();
