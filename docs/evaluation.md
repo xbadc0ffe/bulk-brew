@@ -109,6 +109,8 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
 | `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                           | held out, used     |
 | `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| `zc1` | 12 plain                                | `--seed-prefix zc1 --plain 12 --themes 0`                           | calibration, used  |
+| `zp1` | 12 plain                                | `--seed-prefix zp1 --plain 12 --themes 0`                           | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -194,7 +196,7 @@ Both middle rungs keep the lands and the commander (`algos/ladder.ts`). The dilu
 
 The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
 
-The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72.
+The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72. It passed on `zc1` (80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 13 of 18, real decks 13 of 18; diluted over random, weakened over diluted, and the builder's deck over weakened 17 of 18 each, and real decks over the builder's 12 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 30 of 72.
 
 ### Sampling a batch
 
@@ -415,7 +417,7 @@ data/review/keys/<batch>.json            answer keys, never read by a judge
 data/review/judgments/<batch>/<id>.json  one answer per packet
 data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
-data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity)
+data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`.

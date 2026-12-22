@@ -106,7 +106,7 @@
   },
   "builder": {
     "withinSlot": false,
-    "why": "Off: the builder orders cards by strength. On, and only on a pack with the labeller's reading, the builder's choices among peers (cards of one curve slot, creatures and noncreature spells apart) follow the score's order: a role's picks read the role view, a slot's, a theme's, and a need's feeders the body view. Each card takes the strength its rank holds in its group, so choices across slots and kinds weigh what they did. It changes the config version only when on. The apps do not bundle this file, so there it is always off."
+    "why": "Off: the builder orders cards by strength; with it on, a blind panel judged decks worse (docs/guides/card-strength.md, Card score on the reading). On, and only on a pack with the labeller's reading, the builder's choices among peers (cards of one curve slot, creatures and noncreature spells apart) follow the score's order: a role's picks read the role view, a slot's, a theme's, and a need's feeders the body view. Each card takes the strength its rank holds in its group, so choices across slots and kinds weigh what they did. It changes the config version only when on. The apps do not bundle this file, so there it is always off."
   },
   "killShare": {
     "byAmount": [0, 0.26, 0.55, 0.78, 0.91, 0.97, 0.99, 1],
