@@ -1071,6 +1071,16 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Arrest', { label: 'lockdown', kind: 'attack-block' });
     // "... and its activated abilities can't be activated": "its" is the enchanted creature.
     expectLabel('Arrest', { label: 'lockdown', kind: 'activate', side: 'opponents' });
+    // '"{T}: Add {C}. This mana can't be spent to cast a nonartifact spell."': restricted
+    // mana in a quoted ability, and in a Powerstone token's.
+    const spent = /^spend-only: This mana can't be spent to cast a nonartifact spell$/;
+    for (const name of ['Battery Bearer', 'Argothian Opportunist'])
+      expect(
+        labelsOf(name)
+          .find((l) => l.label === 'ramp')!
+          .limits.some((x) => spent.test(x)),
+        name,
+      ).toBe(true);
     // "Whenever Grunn attacks alone, double its power and toughness": "its" is Grunn.
     expectLabel('Grunn, the Lonely King', { label: 'pump', kind: 'stats', object: ['self'] });
     expectLabel('Forced Worship', { label: 'lockdown', kind: 'attack' });

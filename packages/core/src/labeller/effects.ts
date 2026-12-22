@@ -1524,17 +1524,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
       a.shape === 'spell' ? paragraph : undefined,
     );
     paragraph = a.shape === 'spell' ? { ability: ai, sentences } : undefined;
-    // "Spend this mana only ...": the note joins the ability's last record before it.
-    let last: EffectRecord | undefined;
-    for (const s of sentences) {
-      for (const n of s.notes ?? [])
-        if (last && attaches(g, n.kind))
-          last.riders = [
-            ...(last.riders ?? []),
-            { kind: n.kind, text: n.text, start: n.start, end: n.end },
-          ];
-      if (s.effects.length) last = s.effects[s.effects.length - 1];
-    }
+    attachNotes(sentences, g);
     // "If damage would be dealt to ~, prevent that damage. Remove a +1/+1 counter
     // from ~.": in a static ability, a one-shot sentence after a replacement is
     // part of that replacement.
@@ -1640,7 +1630,9 @@ function giveTokenAbility(r: EffectRecord, g: Grammar, names: RegExp[], selfNoun
   if (!gd) return;
   // The words read are the table's; where they sit is the record that makes the token.
   const m: Mapper = { span: (a, b) => ({ text: words.slice(a, b), start: r.start, end: r.end }) };
-  r.granted = [{ ...finishGranted(gd, m, r.ability, r.sentence), token: e.token }];
+  const given = finishGranted(gd, m, r.ability, r.sentence);
+  attachNotes(given.sentences, g);
+  r.granted = [{ ...given, token: e.token }];
 }
 
 /**
@@ -1701,6 +1693,7 @@ function giveKeywordAbilities(
         span: (a, b) => ({ text: words.slice(a, b), start: r.start, end: r.end }),
       };
       const done = finishGranted(gd, m, r.ability, r.sentence);
+      attachNotes(done.sentences, g);
       for (const s of done.sentences) for (const x of s.effects) x.keyword = e.keyword;
       (r.granted ??= []).push({ ...done, keyword: e.keyword });
     }
@@ -1965,6 +1958,24 @@ function millRevealed(sentences: SentenceEffects[]): void {
 
 function attaches(g: Grammar, kind: string): boolean {
   return g.notes.some((n) => n.n.note === kind && n.n.attach);
+}
+
+/**
+ * "Spend this mana only ...": the note joins the ability's last record before it, also in a
+ * quoted ability ('"{T}: Add {C}. This mana can't be spent to cast a nonartifact spell."').
+ */
+function attachNotes(sentences: SentenceEffects[], g: Grammar): void {
+  let last: EffectRecord | undefined;
+  for (const s of sentences) {
+    for (const n of s.notes ?? [])
+      if (last && attaches(g, n.kind))
+        last.riders = [
+          ...(last.riders ?? []),
+          { kind: n.kind, text: n.text, start: n.start, end: n.end },
+        ];
+    for (const r of s.effects) for (const ga of r.granted ?? []) attachNotes(ga.sentences, g);
+    if (s.effects.length) last = s.effects[s.effects.length - 1];
+  }
 }
 
 function fieldOf(r: EffectRecord, k: string): string[] {
