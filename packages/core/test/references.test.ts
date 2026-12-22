@@ -116,6 +116,22 @@ const EXPECTED: Record<string, string[]> = {
     'create-token who=you',
     'grant-ability o=creature/referenced/yours ref=previous@0.0 {add-mana who=you}',
   ],
+  // "The rest" is of the revealed cards, not of the set picked out "this way".
+  'Mass Polymorph': [
+    'exile o=creature/each/yours + reveal o=card-in-library/each/yours who=you',
+    'put-onto-battlefield o=card-in-library/each/yours ref=previous@0.1 who=you to=battlefield + arrange o=card-in-library/referenced/yours ref=previous@0.1:rest who=you to=library',
+  ],
+  'Beast Hunt': [
+    'reveal o=card-in-library/each/yours/n=3 who=you',
+    'put-into-hand o=card-in-library/each/yours ref=previous@0.0 who=you to=hand + put-into-graveyard o=card-in-library/referenced/yours ref=previous@0.0:rest to=graveyard',
+  ],
+  // What you sacrifice is yours by then, though it was the target's before.
+  'Slave of Bolas': [
+    'gain-control o=creature/target/any who=you',
+    'untap o=creature/referenced/any ref=previous@0.0',
+    'grant-keyword o=creature/referenced/any ref=previous@1.0',
+    'sacrifice o=creature/referenced/yours ref=previous@2.0 who=you',
+  ],
   'Cabaretti Confluence': [
     'note:choose-modes',
     'create-token who=you',
@@ -293,7 +309,7 @@ const EXPECTED: Record<string, string[]> = {
   'Death Charmer': ['lose-life who=controller/any ref=trigger'],
   // linked: "the exiled card" points at the ability of the same card that exiles (rule 607).
   'Isochron Scepter': [
-    'exile o=card-in-hand/chosen/yours',
+    'exile o=card-in-hand/chosen/yours who=you',
     'copy o=card-in-exile/referenced/yours ref=linked@0:0.0',
     'cast-free o=card-in-exile/referenced/yours ref=previous@0.0 who=you',
   ],

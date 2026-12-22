@@ -1,17 +1,17 @@
 # Roles on labels
 
-Written by `npm run roles:compare` from `config/roles.json` version 10 on data 2026-12-21.s2.l8-5-3.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run roles:compare` from `config/roles.json` version 10 on data 2026-12-21.s2.l9-6-4.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per role
 
 | Role             | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | ---------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal          | 3504 | 298                 | 1196      | 137         | 2284      | 940            | 45               |
-| sweeper          | 719  | 121                 | 122       | 13          | 212       | 40             | 8                |
-| cardAdvantage    | 2963 | 410                 | 2019      | 748         | 1028      | 1508           | 448              |
-| cardFlow         | 1273 | 34                  | 128       | 656         | 988       | 69             | 459              |
-| cheapInteraction | 1847 | 102                 | 520       | 123         | 1650      | 445            | 102              |
-| ramp             | 693  | 27                  | 121       | 160         | 493       | 75             | 80               |
+| removal          | 3490 | 270                 | 1210      | 140         | 2278      | 946            | 46               |
+| sweeper          | 714  | 108                 | 127       | 13          | 209       | 43             | 8                |
+| cardAdvantage    | 2925 | 363                 | 2057      | 785         | 1017      | 1519           | 450              |
+| cardFlow         | 1269 | 28                  | 132       | 659         | 987       | 70             | 459              |
+| cheapInteraction | 1840 | 91                  | 527       | 126         | 1645      | 450            | 104              |
+| ramp             | 679  | 24                  | 135       | 152         | 480       | 88             | 79               |
 
 ## Verdicts
 
@@ -19,8 +19,8 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 
 | Role             | Group       | Sampled | Judged | New right | Old right | Arguable | Rule       | Roles.json |
 | ---------------- | ----------- | ------- | ------ | --------- | --------- | -------- | ---------- | ---------- |
-| removal          | tags only   | 30      | 29     | 20        | 1         | 8        | not judged | labels     |
-| removal          | labels only | 30      | 26     | 17        | 1         | 8        | not judged | labels     |
+| removal          | tags only   | 30      | 29     | 21        | 0         | 8        | not judged | labels     |
+| removal          | labels only | 30      | 25     | 16        | 1         | 8        | not judged | labels     |
 | sweeper          | tags only   | 30      | 29     | 26        | 0         | 3        | not judged | labels     |
 | sweeper          | labels only | 13      | 11     | 7         | 0         | 4        | not judged | labels     |
 | cardAdvantage    | tags only   | 30      | 30     | 28        | 2         | 0        | passes     | labels     |
@@ -29,13 +29,13 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | cardFlow         | labels only | 30      | 23     | 14        | 2         | 7        | not judged | labels     |
 | cheapInteraction | tags only   | 30      | 24     | 16        | 0         | 8        | not judged | labels     |
 | cheapInteraction | labels only | 30      | 27     | 19        | 4         | 4        | not judged | labels     |
-| ramp             | tags only   | 30      | 28     | 20        | 1         | 7        | not judged | labels     |
+| ramp             | tags only   | 30      | 23     | 15        | 1         | 7        | not judged | labels     |
 | ramp             | labels only | 30      | 27     | 16        | 1         | 10       | not judged | labels     |
 
 ## Decisions
 
 - **removal** (labels): Moves to labels. On a fresh sample (`roles-on-labels-3`), 21 to 1 on the tags-only group (bounce, one damage, an answer only to flyers, to one color, or to players) and 18 to 4 on the labels-only group (taking control for good, a lock Aura, a sacrifice that deals damage equal to its power). It passed only on its second fresh sample: on `roles-on-labels-2` the labels-only group failed 15 to 10, and the clauses were then fixed as definitions (no card with a sweeper label, burn or shrink of 1 only on an ability used at will, no edict with a condition) and the reader narrows "if it's an artifact". Its labels-only group among commons and uncommons is small (46 cards). Still misread: Saga answers, an optional symmetric sacrifice (Distract the Hydra), and an exile edict that lasts a while (Swallow the Hero Whole).
-  Old was right on: Gideon's Triumph (tags only: Edict on a creature that attacked or blocked this turn, so it answers an attacker in combat.); Swallow the Hero Whole (labels only: Each player exiles only their own creature, and only for a while.).
+  Old was right on: Swallow the Hero Whole (labels only: Each player exiles only their own creature, and only for a while.).
 - **sweeper** (labels): Moves to labels. On a fresh sample (`roles-on-labels-2`), after counters put on one chosen permanent at a time, overload, a target shared by a list of alternatives, and combat-only damage were fixed in the reading and "shares a creature type" was left out as a narrow limit, 26 to 1 on the tags-only group (sweepers of flyers, of one color, of one creature type, or of tokens) and 7 to 0 on the labels-only group, which is the whole group of 11 cards (damage to every attacking or blocking creature). The tags were right on Rollick of Abandon, whose +2/-2 to every creature reads as a pump.
 - **cardAdvantage** (labels): Moves to labels: 27 to 3 on the tags-only group (cantrips, looters, and cycling the tags count) and 25 to 0 on the labels-only group (regrowth on a creature, searches for a nonland card, draw-two spells the tags miss). The three the tags had right are draws the reading counts per ability: an unearth that draws again (Scrapwork Rager), and two draw-a-card abilities on one artifact or across faces (Implement of Examination, Mysterious Tome).
   Old was right on: Scrapwork Rager (tags only: Draws a card on entering, and unearth makes it enter and draw again, two cards from one.); Mysterious Tome // Chilling Chronicle (tags only: Flips back and forth, so it draws a card every other turn, a repeatable draw engine.).

@@ -332,24 +332,53 @@ export function wantsReport(): { summary: string; workList: string } {
   }
   const nonUn = reads.filter((r) => !r.card.unset);
 
+  // How many cards make a want: by their records or labels, and by being the thing.
+  const makerCounts = (want: CardWant): [number, number] => {
+    // A label says nothing of kind: it counts only for a want of no kind, card or counter.
+    const labels =
+      typedWant(want) || want.counter ? new Set<string>() : new Set(makerLabels(want, g));
+    let byRecords = 0;
+    let byBeing = 0;
+    for (const r of nonUn) {
+      const recs = r.effects.abilities.flatMap((a) => [
+        ...records(a.sentences),
+        ...(a.keywordAbilities ?? []).flatMap((k) => records(k.sentences)),
+      ]);
+      if (recs.some((x) => recordMakes(x, want, g, true)) || r.labels.some((l) => labels.has(l)))
+        byRecords++;
+      if (cardMakes(r.card, want, g)) byBeing++;
+    }
+    return [byRecords, byBeing];
+  };
+  const makerRow = (sig: string, cards: number, want: CardWant) => {
+    const [byRecords, byBeing] = makerCounts(want);
+    return [sig, cards, byRecords, byBeing, byRecords + byBeing === 0 ? 'none' : ''];
+  };
+
   // The most common wants, and how many cards make each.
   const top = [...sigs.entries()]
     .sort((a, b) => b[1].cards.size - a[1].cards.size || (a[0] < b[0] ? -1 : 1))
     .slice(0, TOP);
-  const makerRows = top.map(([sig, s]) => {
-    // A label says nothing of kind: it counts only for a want of no kind, card or counter.
-    const labels =
-      typedWant(s.want) || s.want.counter ? new Set<string>() : new Set(makerLabels(s.want, g));
-    let byRecords = 0;
-    let byBeing = 0;
-    for (const r of nonUn) {
-      const recs = r.effects.abilities.flatMap((a) => records(a.sentences));
-      if (recs.some((x) => recordMakes(x, s.want, g, true)) || r.labels.some((l) => labels.has(l)))
-        byRecords++;
-      if (cardMakes(r.card, s.want, g)) byBeing++;
+  const makerRows = top.map(([sig, s]) => makerRow(sig, s.cards.size, s.want));
+
+  // Wants whose object has a limit only some makers make (`limits` in `wants.makers`).
+  const makers = (grammarCfg as { wants: { makers: { limits?: string[] }[] } }).wants.makers;
+  const madeLimits = [...new Set(makers.flatMap((m) => m.limits ?? []))];
+  const limited = new Map<string, { cards: Set<string>; want: CardWant }>();
+  for (const r of nonUn)
+    for (const w of r.wants) {
+      if (w.unread || isSelfObject(w)) continue;
+      for (const l of madeLimits.filter((x) => w.object?.limits.includes(x))) {
+        const sig = `${wantKey(w)} [${l}]`;
+        const s = limited.get(sig) ?? { cards: new Set(), want: w };
+        s.cards.add(r.card.id);
+        if ((w.object?.limits.length ?? 0) < (s.want.object?.limits.length ?? 0)) s.want = w;
+        limited.set(sig, s);
+      }
     }
-    return [sig, s.cards.size, byRecords, byBeing, byRecords + byBeing === 0 ? 'none' : ''];
-  });
+  const limitedRows = [...limited.entries()]
+    .sort((a, b) => b[1].cards.size - a[1].cards.size || (a[0] < b[0] ? -1 : 1))
+    .map(([sig, s]) => makerRow(sig, s.cards.size, s.want));
 
   // The old reader: cards where one finds a want and the other none.
   const oldOnly: Read[] = [];
@@ -417,6 +446,15 @@ export function wantsReport(): { summary: string; workList: string } {
     table(
       ['Want', 'Cards that want it', 'Made by records or labels', 'Made by being it', ''],
       makerRows,
+    ),
+    '',
+    '## Wants with a limit only some makers make',
+    '',
+    'Wants whose object has a limit that a maker rule names in its `limits` ("spells you cast from anywhere other than your hand"), counted as above: only those rules, and makers whose record fits the limit, make them.',
+    '',
+    table(
+      ['Want', 'Cards that want it', 'Made by records or labels', 'Made by being it', ''],
+      limitedRows,
     ),
     '',
     '## Against the old card needs reader',

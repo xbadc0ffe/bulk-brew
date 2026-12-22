@@ -8,6 +8,7 @@ import type { AbilityShape } from './structure.ts';
 import type {
   AbilityEffects,
   CardEffects,
+  EffectCondition,
   EffectRecord,
   GrantedAbility,
   KeywordAbility,
@@ -34,6 +35,8 @@ export const sentenceText = (s: SentenceEffects): string => s.text;
 export const isUnread = (s: SentenceEffects): boolean => s.unread !== undefined;
 export const noteKinds = (s: SentenceEffects): string[] => (s.notes ?? []).map((n) => n.kind);
 export const chaptersOf = (a: AbilityEffects): number[] | undefined => a.chapters;
+/** A Class's or leveler's level the ability belongs to; absent for one at no level. */
+export const levelOf = (a: AbilityEffects): number | undefined => a.level;
 /** The keywords of a keyword line, as read ("Overload {1}{R}", "Enchant creature you control"). */
 export const keywordLineTexts = (a: AbilityEffects): string[] =>
   (a.keywords ?? []).map((k) => k.normalized);
@@ -78,6 +81,21 @@ export const verbOf = (r: EffectRecord): string => r.verb;
 export const objectOf = (r: EffectRecord): EffectObject | undefined => r.object;
 export const sourceOf = (r: EffectRecord): EffectObject | undefined => r.source;
 export const otherOf = (r: EffectRecord): EffectObject | undefined => r.other;
+/**
+ * The "dealt by" half of "prevent all combat damage that would be dealt to and dealt by that
+ * creature": `recs` holds the "dealt to" half, the same words with the source as its object.
+ */
+export const mutualPrevention = (r: EffectRecord, recs: EffectRecord[]): boolean =>
+  r.verb === 'prevent-damage' &&
+  !r.object &&
+  !!r.source &&
+  recs.some(
+    (x) =>
+      x !== r &&
+      x.verb === 'prevent-damage' &&
+      x.text === r.text &&
+      x.object?.text === r.source!.text,
+  );
 export const whoOf = (r: EffectRecord): string | undefined => r.who;
 export const amountOf = (r: EffectRecord): Amount | undefined => r.amount;
 export const durationOf = (r: EffectRecord): string | undefined => r.duration?.kind;
@@ -85,6 +103,8 @@ export const statsOf = (r: EffectRecord): string | undefined => r.stats;
 /** The keywords a record gives, also those of what it makes a permanent become ("a 4/4 creature with flying"). */
 export const keywordsOf = (r: EffectRecord): string[] =>
   r.becomes?.keywords?.length ? [...(r.keywords ?? []), ...r.becomes.keywords] : (r.keywords ?? []);
+/** The card types a type change gives ("is a colorless Clue artifact": artifact). */
+export const becomesTypesOf = (r: EffectRecord): string[] => r.becomes?.types ?? [];
 export const counterOf = (r: EffectRecord): string | undefined => r.counter;
 export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
 export const toOf = (r: EffectRecord): string | undefined => r.to;
@@ -99,6 +119,9 @@ export const hasRider = (r: EffectRecord, kind: string): boolean =>
 export function conditionTexts(r: EffectRecord): string[] {
   return (r.conditions ?? []).map((c) => `${c.kind.replace(/-/g, ' ')} ${c.text}`.trim());
 }
+
+/** The record's conditions as read: kind, words, and an "unless" condition's act. */
+export const recordConditions = (r: EffectRecord): readonly EffectCondition[] => r.conditions ?? [];
 
 /** The events the record's "would" conditions watch for ("the next time target creature would deal damage"). */
 export function conditionEvents(r: EffectRecord): ReplacedEvent[] {
@@ -167,10 +190,11 @@ const singular = (text: string): boolean =>
 
 /**
  * The object a reference stands for. The effect layer reads "those creatures"
- * and "that card" as referenced objects and does not always carry over how the
- * object it points at was chosen, so look back through the ability's earlier
- * objects for the last one it can mean, and read its selection, count, owner,
- * and limits from there.
+ * and "that card" as referenced objects and does not carry over how the object
+ * it points at was chosen, so read its selection, count, owner, and limits from
+ * the last of `earlier` it can mean. The label layer passes the objects of the
+ * record the reference step points at (`ref.at`), and looks back through the
+ * ability's earlier objects only for a reference with no such record.
  */
 export function resolvedObject(o: EffectObject, earlier: EffectObject[]): EffectObject {
   if (o.select !== 'referenced') return o;
@@ -191,8 +215,12 @@ export function resolvedObject(o: EffectObject, earlier: EffectObject[]): Effect
       (a.types ?? []).some((t) => objectTypes(o).includes(t));
     if (!fits) continue;
     const { count: _c, upTo: _u, ...one } = a;
+    // "You may cast it. If that spell would be put into a graveyard, exile it instead": the card
+    // cast is a spell now, wherever it was cast from (Dire Fleet Daredevil).
+    const cast = o.kind === 'spell' && /^card-in-/.test(a.kind) ? { kind: 'spell' } : {};
     return {
       ...(singular(o.text) ? one : a),
+      ...cast,
       ...(a.whose === 'any' && o.whose !== 'any' ? { whose: o.whose } : {}),
       limits: [...new Set([...a.limits, ...o.limits])],
       text: o.text,

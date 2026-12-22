@@ -1,29 +1,29 @@
 # Display tags on labels
 
-Written by `npm run display-tags:compare` from `config/display-tags.json` version 7 on data 2026-12-21.s2.l8-5-3.f1. Each display tag's label clauses (`config/README.md`, "display-tags.json") against its tag matcher, over every card of the labelled pack outside the Un-sets. Both sides count the tag's roles and styles alike ("by a role or style"). "Labels" is the tag as the app reads it: a card the labeller did not read whole keeps the tag its matcher gives and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run display-tags:compare` from `config/display-tags.json` version 7 on data 2026-12-21.s2.l9-6-4.f1. Each display tag's label clauses (`config/README.md`, "display-tags.json") against its tag matcher, over every card of the labelled pack outside the Un-sets. Both sides count the tag's roles and styles alike ("by a role or style"). "Labels" is the tag as the app reads it: a card the labeller did not read whole keeps the tag its matcher gives and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per tag
 
 | Tag            | Both | Of them by a role or style | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | -------------- | ---- | -------------------------- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| Removal        | 5265 | 4362                       | 22                  | 906       | 45          | 3239      | 668            | 28               |
-| Burn           | 2699 | 0                          | 153                 | 267       | 22          | 1709      | 176            | 12               |
-| Card advantage | 2735 | 0                          | 300                 | 910       | 866         | 929       | 587            | 500              |
-| Card flow      | 1273 | 0                          | 34                  | 128       | 656         | 988       | 69             | 459              |
-| Ramp           | 1716 | 853                        | 162                 | 557       | 11          | 868       | 288            | 1                |
-| Evasion        | 5338 | 3842                       | 181                 | 736       | 5           | 3152      | 412            | 3                |
-| Control        | 2219 | 0                          | 199                 | 577       | 120         | 1536      | 359            | 92               |
-| Pump           | 1618 | 0                          | 119                 | 713       | 2115        | 1071      | 491            | 1476             |
-| Protection     | 887  | 0                          | 96                  | 143       | 166         | 499       | 69             | 114              |
-| Tokens         | 3260 | 2401                       | 44                  | 5         | 913         | 1372      | 3              | 520              |
-| +1/+1          | 3404 | 2590                       | 70                  | 31        | 77          | 1900      | 19             | 59               |
+| Removal        | 5253 | 4346                       | 19                  | 921       | 45          | 3234      | 674            | 28               |
+| Burn           | 2697 | 0                          | 137                 | 269       | 22          | 1709      | 176            | 12               |
+| Card advantage | 2711 | 0                          | 267                 | 934       | 903         | 926       | 590            | 502              |
+| Card flow      | 1269 | 0                          | 28                  | 132       | 659         | 987       | 70             | 459              |
+| Ramp           | 1703 | 831                        | 153                 | 569       | 12          | 867       | 289            | 1                |
+| Evasion        | 5346 | 3842                       | 171                 | 728       | 7           | 3159      | 405            | 5                |
+| Control        | 2198 | 0                          | 178                 | 598       | 110         | 1528      | 367            | 90               |
+| Pump           | 1611 | 0                          | 112                 | 720       | 2133        | 1068      | 494            | 1485             |
+| Protection     | 887  | 0                          | 89                  | 143       | 168         | 500       | 68             | 114              |
+| Tokens         | 3433 | 2985                       | 42                  | 6         | 750         | 1459      | 2              | 435              |
+| +1/+1          | 3428 | 3268                       | 60                  | 39        | 48          | 1923      | 20             | 35               |
 | -1/-1          | 170  | 0                          | 15                  | 87        | 20          | 119       | 64             | 14               |
-| Lifegain       | 2599 | 2179                       | 14                  | 16        | 59          | 1626      | 12             | 51               |
-| Sacrifice      | 3811 | 3044                       | 42                  | 104       | 146         | 1990      | 49             | 51               |
-| Graveyard      | 4912 | 4174                       | 209                 | 173       | 270         | 2865      | 71             | 155              |
-| Mill           | 368  | 0                          | 73                  | 77        | 3           | 173       | 20             | 2                |
-| Tutor          | 539  | 0                          | 144                 | 22        | 17          | 193       | 8              | 7                |
-| Blink          | 171  | 0                          | 21                  | 19        | 0           | 69        | 7              | 0                |
+| Lifegain       | 2600 | 2179                       | 22                  | 15        | 58          | 1627      | 11             | 50               |
+| Sacrifice      | 4730 | 4346                       | 38                  | 93        | 31          | 2336      | 46             | 10               |
+| Graveyard      | 4875 | 4174                       | 163                 | 210       | 272         | 2863      | 73             | 156              |
+| Mill           | 355  | 0                          | 51                  | 90        | 6           | 171       | 22             | 3                |
+| Tutor          | 531  | 0                          | 94                  | 30        | 18          | 191       | 10             | 7                |
+| Blink          | 170  | 0                          | 19                  | 20        | 0           | 69        | 7              | 0                |
 
 ## Verdicts
 
@@ -39,34 +39,34 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | Card advantage | labels only | 30      | 29     | 26        | 1         | 2        | not judged | labels            |
 | Card flow      | tags only   | 30      | 30     | 19        | 4         | 7        | passes     | labels            |
 | Card flow      | labels only | 30      | 30     | 20        | 4         | 6        | passes     | labels            |
-| Ramp           | tags only   | 30      | 30     | 24        | 1         | 5        | passes     | labels            |
-| Ramp           | labels only | 11      | 11     | 6         | 0         | 5        | passes     | labels            |
-| Evasion        | tags only   | 30      | 29     | 21        | 3         | 5        | not judged | labels            |
-| Evasion        | labels only | 5       | 5      | 4         | 1         | 0        | not judged | labels            |
-| Control        | tags only   | 30      | 29     | 23        | 5         | 1        | not judged | labels            |
-| Control        | labels only | 30      | 25     | 21        | 4         | 0        | not judged | labels            |
+| Ramp           | tags only   | 30      | 30     | 24        | 1         | 5        | not judged | labels            |
+| Ramp           | labels only | 12      | 11     | 6         | 0         | 5        | not judged | labels            |
+| Evasion        | tags only   | 30      | 28     | 21        | 2         | 5        | not judged | labels            |
+| Evasion        | labels only | 7       | 5      | 4         | 1         | 0        | not judged | labels            |
+| Control        | tags only   | 30      | 28     | 22        | 5         | 1        | not judged | labels            |
+| Control        | labels only | 30      | 24     | 20        | 4         | 0        | not judged | labels            |
 | Pump           | tags only   | 30      | 29     | 27        | 1         | 1        | not judged | labels            |
 | Pump           | labels only | 30      | 30     | 28        | 0         | 2        | not judged | labels            |
-| Protection     | tags only   | 30      | 30     | 5         | 2         | 23       | passes     | labels            |
-| Protection     | labels only | 30      | 30     | 27        | 1         | 2        | passes     | labels            |
-| Tokens         | tags only   | 5       | 5      | 4         | 0         | 1        | passes     | labels            |
-| Tokens         | labels only | 30      | 30     | 28        | 0         | 2        | passes     | labels            |
-| +1/+1          | tags only   | 30      | 30     | 20        | 10        | 0        | passes     | labels            |
-| +1/+1          | labels only | 30      | 30     | 19        | 0         | 11       | passes     | labels            |
+| Protection     | tags only   | 30      | 29     | 5         | 1         | 23       | not judged | labels            |
+| Protection     | labels only | 30      | 30     | 27        | 1         | 2        | not judged | labels            |
+| Tokens         | tags only   | 6       | 4      | 4         | 0         | 0        | not judged | labels            |
+| Tokens         | labels only | 30      | 22     | 20        | 0         | 2        | not judged | labels            |
+| +1/+1          | tags only   | 30      | 23     | 18        | 5         | 0        | not judged | labels            |
+| +1/+1          | labels only | 30      | 19     | 19        | 0         | 0        | not judged | labels            |
 | -1/-1          | tags only   | 30      | 30     | 0         | 28        | 2        | fails      | tags              |
 | -1/-1          | labels only | 20      | 20     | 20        | 0         | 0        | fails      | tags              |
-| Lifegain       | tags only   | 16      | 16     | 14        | 2         | 0        | passes     | labels            |
-| Lifegain       | labels only | 30      | 30     | 29        | 1         | 0        | passes     | labels            |
-| Sacrifice      | tags only   | 30      | 28     | 10        | 3         | 15       | not judged | labels            |
-| Sacrifice      | labels only | 30      | 28     | 22        | 6         | 0        | not judged | labels            |
-| Graveyard      | tags only   | 30      | 30     | 10        | 4         | 16       | passes     | labels            |
-| Graveyard      | labels only | 30      | 30     | 30        | 0         | 0        | passes     | labels            |
+| Lifegain       | tags only   | 15      | 15     | 14        | 1         | 0        | not judged | labels            |
+| Lifegain       | labels only | 30      | 29     | 29        | 0         | 0        | not judged | labels            |
+| Sacrifice      | tags only   | 30      | 25     | 9         | 2         | 14       | not judged | labels            |
+| Sacrifice      | labels only | 30      | 6      | 3         | 3         | 0        | not judged | labels            |
+| Graveyard      | tags only   | 30      | 29     | 9         | 4         | 16       | not judged | labels            |
+| Graveyard      | labels only | 30      | 30     | 30        | 0         | 0        | not judged | labels            |
 | Mill           | tags only   | 30      | 24     | 21        | 1         | 2        | not judged | labels            |
-| Mill           | labels only | 3       | 1      | 1         | 0         | 0        | not judged | labels            |
-| Tutor          | tags only   | 22      | 18     | 17        | 0         | 1        | not judged | labels            |
-| Tutor          | labels only | 17      | 16     | 11        | 2         | 3        | not judged | labels            |
-| Blink          | tags only   | 19      | 19     | 7         | 3         | 9        | passes     | labels            |
-| Blink          | labels only | 0       | 0      | 0         | 0         | 0        | passes     | labels            |
+| Mill           | labels only | 6       | 1      | 1         | 0         | 0        | not judged | labels            |
+| Tutor          | tags only   | 30      | 18     | 17        | 0         | 1        | not judged | labels            |
+| Tutor          | labels only | 18      | 16     | 11        | 2         | 3        | not judged | labels            |
+| Blink          | tags only   | 20      | 19     | 7         | 3         | 9        | not judged | labels            |
+| Blink          | labels only | 0       | 0      | 0         | 0         | 0        | not judged | labels            |
 
 ## Decisions
 
@@ -81,22 +81,22 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 - **Ramp** (labels): Moves to labels. On a fresh sample (`display-tags-on-labels-5`), with land untaps their own kind and a mana trigger on an attack or upkeep a ritual: 24 to 1 on the tags-only group and 6 to 0 on the labels-only group (5 arguable).
   Old was right on: Konstrari Improviser // Soul Tether (tags only: Its spell side makes a lasting artifact token that taps for mana every turn, a mana rock.).
 - **Evasion** (labels): Labels drop protection from a color, reach, and evasion given to an opponent. Landwalk is read from the keyword, as the reading does not label it. Only 5 cards are on labels alone.
-  Old was right on: Howlgeist (tags only: Smaller creatures can't block it.); Sneaky Homunculus (tags only: Can't be blocked by creatures with power 2 or greater.); Air Response Unit (tags only: A Vehicle that attacks as a flying creature.); Applejack (labels only: Only makes toy tokens, some of which may fly.).
+  Old was right on: Sneaky Homunculus (tags only: Can't be blocked by creatures with power 2 or greater.); Air Response Unit (tags only: A Vehicle that attacks as a flying creature.); Applejack (labels only: Only makes toy tokens, some of which may fly.).
 - **Control** (labels): Labels drop bouncing or tapping your own permanents and add putting a permanent on top of its library and freeze Auras.
   Old was right on: Perish the Thought (tags only: Takes a chosen card out of the opponent's hand into their library.); Appetite for Brains (tags only: Takes a card from the opponent's hand.); Deep-Cavern Bat (tags only: Takes a nonland card out of the opponent's hand while it stays.); Witness the End (tags only: The opponent exiles two cards from hand.); Chimney Imp (tags only: When it dies the opponent loses a card from hand to the top of the library.); Reckless Scholar (labels only: A loot; even aimed at an opponent it costs them nothing.); Windfall (labels only: Symmetric wheel that refills every hand.); Careful Consideration (labels only: Card draw; aimed at an opponent it still nets them a card.); Compulsive Research (labels only: A draw spell; even aimed at an opponent it nets them cards.).
 - **Pump** (labels): Labels add Auras, Equipment, and enter pumps the tags miss, and drop protection-only tricks and shrinking an opponent.
   Old was right on: Serpentine Ambush (tags only: Mainly a combat trick turning your small creature into a 5/5, though it can also shrink an opposing one.).
 - **Protection** (labels): Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 5 to 2 on the tags-only group (23 arguable) and 27 to 1 on the labels-only group. The tags-only misses: a tax on opponents' spells that target your permanents, a backup grant, damage prevention from a source of your choice.
-  Old was right on: Blood of the Martyr (tags only: Moves damage that would hit creatures onto you, keeping your creatures alive.); Jubilant Skybonder (tags only: Makes opponents' spells that target your flyers cost {2} more, which works like ward for them.); Maze of Ith (labels only: Used to stop an opponent's attacker; it works as a one-creature fog rather than keeping your permanents safe.).
+  Old was right on: Jubilant Skybonder (tags only: Makes opponents' spells that target your flyers cost {2} more, which works like ward for them.); Maze of Ith (labels only: Used to stop an opponent's attacker; it works as a one-creature fog rather than keeping your permanents safe.).
 - **Tokens** (labels): Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 4 to 0 on the tags-only group and 28 to 0 on the labels-only group.
 - **+1/+1** (labels): Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 20 to 10 on the tags-only group (granted scavenge, devour, counters on returned creatures) and 19 to 0 on the labels-only group (11 arguable).
-  Old was right on: Mowu, Loyal Companion (tags only: Adds an extra +1/+1 counter whenever counters go on it, a clear counters payoff.); Ral and the Implicit Maze (tags only: Chapter III makes a creature token that puts +1/+1 counters on itself.); Warrior's Blades (tags only: Equip gets cheaper for creatures with +1/+1 counters, rewarding them.); Young Deathclaws (tags only: Gives your graveyard creatures scavenge, which puts +1/+1 counters on a creature.); The Darkness Crystal (tags only: Returns the creature under your control with two +1/+1 counters on it.); Sothera, the Supervoid (tags only: Returns a creature under your control with two +1/+1 counters on it.); Varolz, the Scar-Striped (tags only: Gives your graveyard creatures scavenge, which puts +1/+1 counters on a creature.); Dragon Broodmother (tags only: Makes devour tokens that enter with +1/+1 counters every upkeep.); Assaultron Dominator (tags only: Can put a +1/+1 counter on your attacking artifact creatures.); Wave Goodbye (tags only: One-sided bounce that spares creatures with +1/+1 counters, a payoff for a counters deck.).
+  Old was right on: Mowu, Loyal Companion (tags only: Adds an extra +1/+1 counter whenever counters go on it, a clear counters payoff.); Ral and the Implicit Maze (tags only: Chapter III makes a creature token that puts +1/+1 counters on itself.); Warrior's Blades (tags only: Equip gets cheaper for creatures with +1/+1 counters, rewarding them.); The Darkness Crystal (tags only: Returns the creature under your control with two +1/+1 counters on it.); Sothera, the Supervoid (tags only: Returns a creature under your control with two +1/+1 counters on it.).
 - **-1/-1** (tags): Stays on tags. On a fresh sample (`display-tags-on-labels-7`): 0 to 28 on the tags-only group and 20 to 0 on the labels-only group. The reading has no label for -1/-1 counters on your own creatures (blight costs, "enters with -1/-1 counters", an upkeep counter) or for wither granted by another card.
   Old was right on: Wickerbough Elder (tags only: Enters with a -1/-1 counter and uses it for its ability.); Pestilent Souleater (tags only: Can gain infect, dealing damage to creatures as -1/-1 counters.); Fang Skulkin (tags only: Grants wither, which deals damage as -1/-1 counters.); Dream Seizer (tags only: Blight 1 puts a -1/-1 counter on your creature.); Consuming Fervor (tags only: Enchanted creature gets a -1/-1 counter each upkeep.); Unstable Mutation (tags only: Puts a -1/-1 counter on the enchanted creature each upkeep.); Magmaroth (tags only: Puts a -1/-1 counter on itself each upkeep.); Sourbread Auntie (tags only: Blight 2 puts -1/-1 counters on your creature for tokens.); Burning Curiosity (tags only: Optional blight 1 puts a -1/-1 counter for a bigger effect.); Morselhoarder (tags only: Enters with two -1/-1 counters and uses them for mana.); Evershrike's Gift (tags only: Blight 2 is the cost to return it from the graveyard.); Exemplar of Strength (tags only: Puts three -1/-1 counters on a creature you control.); Tainted Strike (tags only: Grants infect, which deals damage to creatures as -1/-1 counters.); Devoted Druid (tags only: Puts a -1/-1 counter on itself as a cost to untap.); Blighted Blackthorn (tags only: Blight 2 puts -1/-1 counters on your creature to draw.); Sinking Feeling (tags only: Gives a cost of putting a -1/-1 counter on the creature to untap it.); Wild Unraveling (tags only: Can blight 2 as its additional cost, putting -1/-1 counters on your creature.); Blight Sickle (tags only: Grants wither, which deals damage as -1/-1 counters.); Shrewd Hatchling (tags only: Enters with four -1/-1 counters on itself.); Manticore of the Gauntlet (tags only: Puts a -1/-1 counter on a creature you control.); Voracious Hatchling (tags only: Enters with four -1/-1 counters on itself.); Boggart Mischief (tags only: Blight 1 puts a -1/-1 counter on your creature.); Requiting Hex (tags only: Optional blight 1 puts a -1/-1 counter for a bonus.); Creakwood Safewright (tags only: Enters with three -1/-1 counters on itself.); Bogslither's Embrace (tags only: Can blight 1 as its additional cost.); Biting Tether (tags only: Puts a -1/-1 counter on the enchanted creature each upkeep.); Cauldron Haze (tags only: Grants persist, which returns creatures with -1/-1 counters.); Encumbered Reejerey (tags only: Enters with three -1/-1 counters on itself and cares about having them.).
 - **Lifegain** (labels): Stays on labels: on a fresh sample (`display-tags-on-labels-7`) 14 to 2 on the tags-only group and 29 to 1 on the labels-only group. Labels add the gain-land cycles and drop life gained by an opponent (Swords to Plowshares).
-  Old was right on: Basilica Guards (tags only: Extort gains you life on every spell you cast.); Shambling Vent (tags only: Becomes a creature with lifelink, so it gains you life when it deals damage.); Sugar Coat (labels only: Removal Aura; the Food's life goes to the enchanted permanent's controller, normally the opponent.).
+  Old was right on: Shambling Vent (tags only: Becomes a creature with lifelink, so it gains you life when it deals damage.).
 - **Sacrifice** (labels): Labels were right 10 to 4 on the tags-only side (16 arguable, mostly edicts that hit every player, which the meaning leaves out) and 24 to 6 on the labels-only side. Want clauses give the tag to a card that spends a sacrifice of something other than itself, or rewards your creatures dying, outside an Aura or Equipment, whose dies trigger watches only the creature it is on. The reading misses a sacrifice offered by a trigger (Gorbag of Minas Morgul), one granted by an Equipment (Mask of Immolation), and bargain, whose want it marks as met by the card itself.
-  Old was right on: Gorbag of Minas Morgul (tags only: Lets you sacrifice your Goblins or Orcs for a card or a Treasure.); Rise of the Witch-king (tags only: You sacrifice a creature and get a permanent back from the graveyard for it, value from your own sacrifice.); Mask of Immolation (tags only: Gives whichever creature it equips a sacrifice-for-damage ability, a repeatable outlet.); Graceful Reprieve (labels only: Saves a creature from dying once; it is neither an outlet nor a death payoff engine.); Horned Stoneseeker (labels only: Sacrifices the Powerstone it made itself, as a drawback.); Bereavement (labels only: Punishes the controller of a dying green creature; it does not reward your own creatures dying.); Tiana, Ship's Caretaker (labels only: Rewards Auras and Equipment going to the graveyard, not creatures dying or sacrifice.); Last Voyage of the _____ (labels only: Sacrificing the enchanted creature is a drawback of the reanimation, not an outlet.); Baneblade Scoundrel // Baneclaw Marauder (labels only: Pays off when opposing blockers die, not your own creatures.).
+  Old was right on: Rise of the Witch-king (tags only: You sacrifice a creature and get a permanent back from the graveyard for it, value from your own sacrifice.); Mask of Immolation (tags only: Gives whichever creature it equips a sacrifice-for-damage ability, a repeatable outlet.); Horned Stoneseeker (labels only: Sacrifices the Powerstone it made itself, as a drawback.); Tiana, Ship's Caretaker (labels only: Rewards Auras and Equipment going to the graveyard, not creatures dying or sacrifice.); Baneblade Scoundrel // Baneclaw Marauder (labels only: Pays off when opposing blockers die, not your own creatures.).
 - **Graveyard** (labels): Stays on labels. On a fresh sample (`display-tags-on-labels-7`): 10 to 4 on the tags-only group (16 arguable) and 30 to 0 on the labels-only group.
   Old was right on: Gate Colossus (tags only: Brings itself back from your graveyard to the top of your library again and again.); Moss-Pit Skeleton (tags only: Brings itself back from your graveyard to the top of your library.); Containment Construct (tags only: Lets you play discarded cards out of your graveyard.); Hag Hedge-Mage (tags only: Gets a card from your graveyard back on top of your library to draw again.).
 - **Mill** (labels): Labels were right 21 to 6 on the tags-only side (exiling from the top of a library is not milling) and 1 to 0 on the labels-only side, which is the whole group of 1. The reading misses "you may put that card into its owner's graveyard" after a look at the top of a library (Lurking Informant, Eye Spy, Dakra Mystic).

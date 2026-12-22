@@ -163,6 +163,10 @@ export interface PackLabel {
   p?: string;
   /** Mana in that cost ({4}, {T} is 4); absent for none. */
   c?: number;
+  /** Life that cost pays ("Pay 50 life" is 50); absent for none. */
+  i?: number | 'X';
+  /** Generic mana of the way out flag `w` marks ("unless its controller pays {3}" is 3). */
+  y?: number | 'X';
   /** What it needs of your own to work ("combat", "creature-you-control"). */
   d?: string[];
   /** The keywords it grants ("trample", "flying"). */

@@ -130,11 +130,13 @@ describe('labels config', () => {
     const bad = JSON.parse(JSON.stringify(labelsConfig)) as LabelsConfig;
     bad.labels[0]!.rules![0]!.verbs = ['obliterate'];
     bad.labels[0]!.rules![0]!.test = ['noSuchTest'];
+    bad.labels[0]!.rules![0]!.notOther = { whose: 'yours' } as never;
     bad.labels.push({ ...bad.labels[1]! });
     const problems = checkLabels(bad, LABELLER).join('\n');
     expect(problems).toMatch(/obliterate/);
     expect(problems).toMatch(/noSuchTest/);
     expect(problems).toMatch(/twice/);
+    expect(problems).toMatch(/notOther\.whose: must be a list/);
   });
 
   it('gives every label a plain one-line definition with no em-dashes', () => {
@@ -142,6 +144,157 @@ describe('labels config', () => {
       expect(l.definition.length, l.label).toBeGreaterThan(20);
       expect(l.definition, l.label).not.toMatch(/—/);
     }
+  });
+});
+
+describe('gates a label carries', () => {
+  const one = (name: string, label: string, ability?: number): CardLabel => {
+    const l = labelsOf(name).find(
+      (x) => x.label === label && (ability === undefined || x.ability === ability),
+    );
+    if (!l) throw new Error(`${name}: no ${label} label`);
+    return l;
+  };
+
+  it('a quoted ability or keyword given under a condition keeps that condition', () => {
+    // "As long as you control your commander, this creature gets +2/+2 and has 'Whenever this
+    // creature deals combat damage to a player, that player sacrifices a creature'".
+    expectLabel('Demon of Wailing Agonies', {
+      label: 'edict',
+      granted: true,
+      condition: /you control your commander/,
+    });
+    expectLabel("Tyrant's Familiar", {
+      label: 'removal',
+      kind: 'burn',
+      amount: 7,
+      condition: /you control your commander/,
+    });
+    // "As long as you've surveilled this turn, this creature has deathtouch and 'Whenever this
+    // creature deals combat damage to a player, you draw a card.'"
+    expectLabel('Darkblade Agent', { label: 'card-advantage', condition: /surveilled/ });
+    // "As long as this artifact has eight or more +1/+1 counters on it, ... it has annihilator 2".
+    expectLabel('Idol of False Gods', { label: 'edict', ability: 2, condition: /eight or more/ });
+  });
+
+  it('"until this leaves the battlefield" is how long an exile lasts, not a condition', () => {
+    const l = one('Banishing Light', 'removal');
+    expect(l.kind).toBe('exile');
+    expect(l.duration).toBe('while');
+    expect(l.condition).toBeUndefined();
+  });
+
+  it('the controller of a source a replacement watches for may be any player', () => {
+    // "If a source would deal damage to this creature, prevent that damage. The source's
+    // controller draws cards equal to the damage prevented this way."
+    expectLabel('Swans of Bryn Argoll', {
+      label: 'card-advantage',
+      side: 'both',
+      condition: /would deal damage/,
+    });
+  });
+
+  it('reads colorless mana and a life payment in a cost', () => {
+    // "{1}{C}, {T}: Create a 0/1 colorless Eldrazi Spawn creature token ..."
+    const spawn = one('Idol of False Gods', 'token-maker', 0);
+    expect(spawn.cost?.parts).toEqual(['mana', 'colorless', 'tap']);
+    expect(spawn.cost?.mana).toBe(2);
+    // "Pay 50 life: This artifact deals 50 damage to any target."
+    const burn = one('Aetherflux Reservoir', 'removal');
+    expect(burn.cost?.parts).toEqual(['life']);
+    expect(burn.cost?.life).toBe(50);
+  });
+
+  it('a die row costs what the ability that rolls the die costs', () => {
+    // "Search the Room — {5}{U}: Roll a d20. 1—9 | Draw a card."
+    const draw = one('Arcane Investigator', 'card-advantage', 1);
+    expect(draw.cost?.mana).toBe(6);
+    expect(draw.speed).toBe('instant');
+  });
+
+  it("a Class level's ability is the caster's choice to pay for, not a condition", () => {
+    // "{3}{B}: Level 3 / At the beginning of your draw step, draw an additional card ..."
+    const draw = one("Bandit's Talent", 'card-advantage');
+    expect(draw.choice).toMatch(/level 3/i);
+    expect(draw.condition).toBeUndefined();
+    // Level 2's "if that player has one or fewer cards in hand" stays a condition.
+    const loss = one("Bandit's Talent", 'player-damage');
+    expect(loss.choice).toMatch(/level 2/i);
+    expect(loss.condition).toMatch(/one or fewer/);
+    expect(one("Bandit's Talent", 'discard').choice).toBeUndefined();
+  });
+
+  it("a counterspell's terms are its own: a soft counter's price, and what it can counter", () => {
+    // "Counter target spell unless its controller pays {3}."
+    const leak = one('Mana Leak', 'counterspell');
+    expect(leak.condition).toBeUndefined();
+    expect(leak.unless).toEqual({ text: 'unless its controller pays {3}', mana: 3 });
+    expect(one('Mystic Confluence', 'counterspell', 1).unless?.mana).toBe(3);
+    // "Counter target spell if it's red": only red spells.
+    const blast = one('Hydroblast', 'counterspell', 1);
+    expect(blast.limits).toContain('color:R');
+    expect(blast.condition).toBeUndefined();
+    // "Counter target spell if it was kicked", on a card without kicker: only kicked spells.
+    const trickery = one("Ertai's Trickery", 'counterspell');
+    expect(trickery.limits).toContain('kicked');
+    expect(trickery.condition).toBeUndefined();
+    expect(trickery.choice).toBeUndefined();
+    expect(one('Counterspell', 'counterspell').unless).toBeUndefined();
+  });
+
+  it("other labels keep an opponent's way out as a condition and say what it costs", () => {
+    // "When this creature enters, each opponent sacrifices a permanent of their choice unless
+    // they pay {1}."
+    const edict = one('Rishadan Cutpurse', 'edict');
+    expect(edict.condition).toMatch(/unless they pay/);
+    expect(edict.unless?.mana).toBe(1);
+  });
+});
+
+describe('the structure the effect layer reads', () => {
+  it('ends a trigger before a list that runs to the end of its sentence', () => {
+    // "Whenever you cast a noncreature spell, Birds, Frogs, Otters, and Rats you control get
+    // +1/+1 until end of turn": the list is what gets +1/+1, not part of the event.
+    expectLabel('Valley Floodcaller', {
+      label: 'pump',
+      kind: 'stats',
+      stats: '+1/+1',
+      limits: ['subtype:Bird|Frog|Otter|Rat'],
+    });
+  });
+});
+
+describe('references the reference step resolved', () => {
+  it('takes what the record a reference points at acted on', () => {
+    // "You may search your library and/or graveyard for a card named Angrath, Minotaur Pirate":
+    // the card searched for, not the creature destroyed before it.
+    expectLabel("Angrath's Fury", {
+      label: 'card-advantage',
+      object: ['card-in-library'],
+      limits: ['named:Angrath, Minotaur Pirate'],
+    });
+    // "You may tap any number of untapped Vampire creatures you control. If you do, put a +1/+1
+    // counter on each of those Vampires."
+    expectLabel('Urge to Feed', {
+      label: 'counters',
+      scope: 'several',
+      limits: ['untapped', 'subtype:Vampire'],
+    });
+    // "... you choose a nonland card from it for each card discarded this way. That player
+    // discards those cards": the cards chosen, not the whole hand revealed.
+    expectLabel('Last Rites', { label: 'discard', limits: ['not-type:land'] });
+  });
+
+  it('counts the rest of a group as the group less a part of known size', () => {
+    // "Reveal the top three cards ... An opponent chooses one of them. Put that card into your
+    // graveyard and the rest into your hand."
+    expectLabel('Murmurs from Beyond', { label: 'card-advantage', cards: [2, 0] });
+    // "Reveal the top six cards ... An opponent exiles a nonland card from among them, then you
+    // put the rest into your hand."
+    expectLabel('Allure of the Unknown', { label: 'card-advantage', cards: [5, 0] });
+    // "Put any number of permanent cards from among them onto the battlefield and the rest into
+    // your hand": the part may be none, so the rest may be all five.
+    expectLabel('Genesis Ultimatum', { label: 'card-advantage', cards: [5, 0] });
   });
 });
 
@@ -191,7 +344,8 @@ describe('removal', () => {
   it('keeps a limit or a condition rather than judging it', () => {
     expectLabel('Doom Blade', { label: 'removal', limits: ['not-color:B'] });
     expectLabel('Red Elemental Blast', { label: 'removal', ability: 2, limits: ['color:U'] });
-    expectLabel('Hydroblast', { label: 'removal', ability: 2, condition: /red/ });
+    // "Destroy target permanent if it's red": the condition is the limit.
+    expectLabel('Hydroblast', { label: 'removal', ability: 2, limits: ['color:R'] });
   });
 
   it('is repeatable on a permanent with a tap cost', () => {
@@ -423,8 +577,24 @@ describe('mana', () => {
 describe('the stack, hands, and libraries', () => {
   it('counterspells', () => {
     expectLabel('Counterspell', { label: 'counterspell', speed: 'instant', object: ['spell'] });
-    expectLabel('Mystic Confluence', { label: 'counterspell', ability: 1, condition: /unless/ });
+    expect(
+      labelsOf('Mystic Confluence').find((l) => l.label === 'counterspell')!.unless?.text,
+    ).toBe('unless its controller pays {3}');
     expectLabel('Red Elemental Blast', { label: 'counterspell', ability: 1, limits: ['color:U'] });
+  });
+
+  // "Creature or legendary spell", "triggered ability or colorless spell": the last noun's words
+  // are its own, so neither is a legendary creature or a colorless ability.
+  it('what a counter of two kinds can counter', () => {
+    const one = (name: string) => labelsOf(name).find((l) => l.label === 'counterspell')!;
+    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([['spell'], []]);
+    expect([one('Consign to Memory').object, one('Consign to Memory').limits]).toEqual([
+      ['ability', 'spell'],
+      [],
+    ]);
+    // "A Swamp, Mountain, black permanent, or red permanent" is no black and red Mountain.
+    const tap = labelsOf('Royal Decree').find((l) => l.label === 'tempo')!;
+    expect([tap.object, tap.limits]).toEqual([['permanent'], []]);
   });
 
   it("discard of an opponent's hand", () => {
@@ -496,6 +666,8 @@ describe('creatures and combat', () => {
       speed: 'sorcery',
     });
     expectLabel('Big Score', { label: 'token-maker', kind: 'noncreature' });
+    // The first tokens each turn become copies of a creature: copy tokens, on that condition.
+    expectLabel('Esix, Fractal Bloom', { label: 'token-maker', kind: 'copy', ability: 1 });
   });
 
   it('pump: temporary or lasting, one or the team', () => {
@@ -915,6 +1087,20 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
   it('a lockdown or a restriction for a turn keeps what it stops in its kind', () => {
     expectLabel('Pacifism', { label: 'lockdown', kind: 'attack-block' });
     expectLabel('Arrest', { label: 'lockdown', kind: 'attack-block' });
+    // "... and its activated abilities can't be activated": "its" is the enchanted creature.
+    expectLabel('Arrest', { label: 'lockdown', kind: 'activate', side: 'opponents' });
+    // '"{T}: Add {C}. This mana can't be spent to cast a nonartifact spell."': restricted
+    // mana in a quoted ability, and in a Powerstone token's.
+    const spent = /^spend-only: This mana can't be spent to cast a nonartifact spell$/;
+    for (const name of ['Battery Bearer', 'Argothian Opportunist'])
+      expect(
+        labelsOf(name)
+          .find((l) => l.label === 'ramp')!
+          .limits.some((x) => spent.test(x)),
+        name,
+      ).toBe(true);
+    // "Whenever Grunn attacks alone, double its power and toughness": "its" is Grunn.
+    expectLabel('Grunn, the Lonely King', { label: 'pump', kind: 'stats', object: ['self'] });
     expectLabel('Forced Worship', { label: 'lockdown', kind: 'attack' });
     expectLabel('Demotion', { label: 'lockdown', kind: 'block' });
     expectLabel('Stupefying Touch', { label: 'lockdown', kind: 'activate' });
@@ -941,8 +1127,10 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Topple the Statue', {
       label: 'removal',
       object: ['artifact'],
-      condition: /artifact/,
     });
+    expect(
+      labelsOf('Topple the Statue').find((l) => l.label === 'removal')!.condition,
+    ).toBeUndefined();
     expectLabel('Topple the Statue', { label: 'tempo', kind: 'tap', object: ['permanent'] });
     expectNo('Topple the Statue', 'land-destruction');
   });
@@ -1131,10 +1319,11 @@ describe('rules from the second role check', () => {
     expect(l.choice).toBe('if it was kicked');
   });
 
-  it('reads "if it was kicked" on a card without kicker as a condition on the target', () => {
+  it('reads "if it was kicked" on a card without kicker as a limit on the target', () => {
     // "Counter target spell if it was kicked."
     const l = labelsOf("Ertai's Trickery").find((x) => x.label === 'counterspell')!;
-    expect(l.condition).toBe('if it was kicked');
+    expect(l.limits).toContain('kicked');
+    expect(l.condition).toBeUndefined();
     expect(l.choice).toBeUndefined();
   });
 
@@ -1731,6 +1920,17 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
     // Damage to and by it: a shield on your own creature.
     expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectNo('Gaseous Form', 'lockdown');
+  });
+
+  it("reads damage prevented to and by an attacker as tempo, and one creature's as no fog", () => {
+    // "Untap target attacking creature. Prevent all combat damage that would be dealt to and
+    // dealt by that creature this turn."
+    expectLabel('Maze of Ith', { label: 'tempo', kind: 'prevent', side: 'opponents' });
+    // "Prevent all combat damage target creature would deal this turn": not every creature safe.
+    expect(
+      labelsOf('Azorius Ploy').some((l) => l.label === 'protection' && l.scope === 'all'),
+    ).toBe(false);
   });
 
   it('reads a Saga chapter that prevents the damage of a creature while the Saga stays as tempo', () => {
@@ -1909,6 +2109,21 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     // "search that player's library for an artifact card and exile it ... you may play that card."
     expectNo('Thada Adel, Acquisitor', 'tutor');
     expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
+    // "Search target player's library for three cards and exile them."
+    expectNo("Jester's Cap", 'tutor');
+    // "Search target opponent's library for a creature card and put that card onto the
+    // battlefield under your control."
+    expectNo('Bribery', 'tutor');
+    // "Search target player's library for up to three cards with flashback and put them into
+    // that player's graveyard."
+    expectNo('Quiet Speculation', 'tutor');
+    // Another player's graveyard, hand, and library: "Search that player's graveyard, hand, and
+    // library for all cards with the same name as the chosen card and exile them."
+    expectNo('Lobotomy', 'tutor');
+    expectNo('Crumble to Dust', 'tutor');
+    // Your own: "search your graveyard, hand, and library for a card named The Spear of
+    // Leonidas, put it onto the battlefield".
+    expectLabel('Kassandra, Eagle Bearer', { label: 'tutor', side: 'yours' });
   });
   it('reads "exile it instead" after a harm that kills as removal of kind exile too', () => {
     // "Target creature gets -13/-13 until end of turn. If that creature would die this turn,
@@ -2003,7 +2218,9 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     expectLabel('Diplomatic Escort', { label: 'counterspell', repeatable: true });
     expectLabel('Not of This World', { label: 'counterspell', limits: ['targets-yours'] });
     // Channel: "Counter target spell or ability unless its controller pays {3}."
-    expectLabel('Mirrorshell Crab', { label: 'counterspell', condition: /pays \{3\}/ });
+    expect(labelsOf('Mirrorshell Crab').find((l) => l.label === 'counterspell')!.unless?.mana).toBe(
+      3,
+    );
     // "For each spell and ability your opponents control, counter it unless its controller pays {4}."
     expectLabel('Whirlwind Denial', { label: 'counterspell', side: 'opponents' });
     // "Exile all other spells and counter all abilities."
@@ -2706,6 +2923,306 @@ describe('sides a combat foe or a redirect gives', () => {
       kind: 'prevent',
       side: 'both',
       scope: 'all',
+    });
+  });
+});
+
+describe('the parts of one ability on different conditions', () => {
+  it('keeps a sure part apart from a conditional one', () => {
+    // "Deals 1 damage to any target. If that land is a Mountain, this creature deals 2 damage
+    // instead."
+    expectLabel('Akoum Hellkite', { label: 'removal', kind: 'burn', amount: 1, condition: /^$/ });
+    expectLabel('Akoum Hellkite', {
+      label: 'removal',
+      kind: 'burn',
+      amount: 2,
+      condition: /Mountain/,
+    });
+    // "Return target creature to its owner's hand. Then return another target creature to its
+    // owner's hand unless its controller pays {1}."
+    expectLabel('Withdraw', { label: 'tempo', kind: 'bounce', condition: /^$/ });
+  });
+});
+
+describe('what rides along with a target', () => {
+  it('keeps permanents with the same name or a shared color on the target label', () => {
+    // "Return target nonland permanent and all other permanents with the same name ...".
+    const bounce = labelsOf('Echoing Truth').filter((l) => l.label === 'tempo');
+    expect(bounce.map((l) => l.scope)).toEqual(['one']);
+    // "Until end of turn, target creature and each other creature that shares a color with it
+    // gain 'This creature can't block.'": for a turn, no lock.
+    expectLabel('Incite Hysteria', { label: 'tempo', kind: 'block', duration: 'end-of-turn' });
+    expectNo('Incite Hysteria', 'lockdown', 'stax');
+  });
+});
+
+describe('creatures that cannot block one of yours', () => {
+  it('reads it as evasion for what they cannot block', () => {
+    // "Creatures with power less than the number of Islands you control can't block this
+    // creature."
+    expectLabel('Kraken of the Straits', {
+      label: 'evasion-grant',
+      kind: 'partial',
+      object: ['self'],
+      scope: 'one',
+    });
+    expectNo('Kraken of the Straits', 'stax');
+    // "... can't block creatures you control."
+    expectLabel('Champion of Lambholt', { label: 'evasion-grant', kind: 'partial', scope: 'all' });
+    expectNo('Champion of Lambholt', 'stax');
+    // "Enchanted creature can't block creatures you control": one creature, an answer.
+    expectLabel('Spectral Grasp', { label: 'lockdown', kind: 'block' });
+    expectNo('Spectral Grasp', 'evasion-grant');
+  });
+});
+
+describe('a type change that replaces the card types', () => {
+  it('reads an opposing permanent made a Clue or Treasure as an answer', () => {
+    // "Enchanted permanent is a colorless Clue artifact with '{2}, Sacrifice this artifact: Draw
+    // a card' and loses all other abilities."
+    expectLabel('In Too Deep', { label: 'lockdown', kind: 'attack-block', side: 'opponents' });
+    expectLabel('In Too Deep', { label: 'card-flow', side: 'opponents' });
+    // "... the chosen permanents become Treasure artifacts with '{T}, Sacrifice this artifact:
+    // Add one mana of any color' and lose all other abilities."
+    expectLabel('Kitesail Larcenist', { label: 'lockdown', kind: 'attack-block' });
+    expectLabel('Kitesail Larcenist', { label: 'ritual', side: 'opponents' });
+    expectNo('Kitesail Larcenist', 'sacrifice-outlet');
+    // "Enchanted permanent is a colorless Forest land."
+    expectLabel('Song of the Dryads', { label: 'lockdown', kind: 'attack-block' });
+  });
+
+  it('leaves a type added to the others alone', () => {
+    // "Target permanent becomes an artifact in addition to its other types until end of turn."
+    expectNo('Liquimetal Coating', 'lockdown', 'tempo');
+  });
+});
+
+describe('how often a gain comes', () => {
+  it('repeats a spell that always returns itself to hand, not one that may', () => {
+    // "Hanabi Blast deals 2 damage to any target. Return Hanabi Blast to its owner's hand, then
+    // discard a card at random."
+    expectLabel('Hanabi Blast', { label: 'removal', kind: 'burn', repeatable: true });
+    // "Then if an opponent has more life than you, return Pulse of the Fields to its owner's hand."
+    expectLabel('Pulse of the Fields', { label: 'lifegain', repeatable: false });
+  });
+
+  it('reads a gain whose use transforms the card as once', () => {
+    // "{T}: ... Exile the top card of your library. You may play that card this turn." and "When
+    // you play a card exiled with this creature, transform this creature."
+    expectLabel('Voltaic Visionary // Volt-Charged Berserker', {
+      label: 'card-flow',
+      kind: 'impulse',
+      repeatable: false,
+    });
+  });
+});
+
+describe('keyword actions that count something other than tokens', () => {
+  it('reads incubate as one token with its counters', () => {
+    // "Incubate 3. (Create an Incubator token with three +1/+1 counters on it ...)"
+    expectLabel('Eyes of Gitaxias', { label: 'token-maker', amount: 1, tokenCount: 1 });
+    expectLabel('Eyes of Gitaxias', { label: 'counters', kind: 'incubate', amount: 3 });
+  });
+
+  it('reads support as one counter on each of several creatures', () => {
+    // "Support 2. (Put a +1/+1 counter on each of up to two target creatures.)"
+    expectLabel('Shoulder to Shoulder', {
+      label: 'counters',
+      kind: 'support',
+      amount: 1,
+      scope: 'several',
+    });
+  });
+});
+
+describe('rarer keywords from the table', () => {
+  const keywordRecords = (name: string, keyword: string) =>
+    cardEffects(card(name), GRAMMAR)
+      .abilities.flatMap((a) => a.keywordAbilities ?? [])
+      .filter((k) => k.keyword === keyword)
+      .flatMap((k) => k.sentences.flatMap((s) => s.effects.map((r) => r.verb)));
+
+  it('reads reconfigure and fortify as attaching the card', () => {
+    expect(keywordRecords('Acquisition Octopus', 'reconfigure')).toEqual(['attach']);
+    expect(keywordRecords('Darksteel Garrison', 'fortify')).toEqual(['attach']);
+  });
+
+  it('reads casualty as a sacrifice outlet that copies the spell', () => {
+    // "Casualty 1 (As you cast this spell, you may sacrifice a creature with power 1 or greater.
+    // When you do, copy this spell.)"
+    expectLabel('A Little Chat', { label: 'sacrifice-outlet', keyword: 'casualty' });
+    expectLabel('A Little Chat', { label: 'copy', kind: 'spell', keyword: 'casualty' });
+  });
+
+  it('reads afflict and extort as life the opponents lose', () => {
+    // "Afflict 3 (Whenever this creature becomes blocked, defending player loses 3 life.)"
+    expectLabel('Ammit Eternal', {
+      label: 'player-damage',
+      kind: 'life-loss',
+      amount: 3,
+      side: 'opponents',
+      keyword: 'afflict',
+    });
+    // "Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1
+    // life and you gain that much life.)"
+    expectLabel('Crypt Ghast', { label: 'drain', repeatable: true, keyword: 'extort' });
+  });
+
+  it('repeats a paradigm spell', () => {
+    // "Paradigm (... you may cast a copy of it from exile without paying its mana cost at the
+    // beginning of each of your first main phases.)"
+    expectLabel('Decorum Dissertation', { label: 'card-advantage', repeatable: true });
+  });
+});
+
+describe('the label misreads still open', () => {
+  it('reads detain as tempo until your next turn', () => {
+    // "Detain target creature an opponent controls."
+    expectLabel('Inaction Injunction', {
+      label: 'tempo',
+      kind: 'attack-block',
+      side: 'opponents',
+      duration: 'next-turn',
+    });
+  });
+
+  it("reads an opponent's exile of their own as an edict and graveyard hate", () => {
+    // "target opponent exiles a nontoken creature they control, then they exile a nonland card
+    // from their graveyard."
+    expectLabel('Azula, Cunning Usurper', { label: 'edict', kind: 'exile', side: 'opponents' });
+    expectLabel('Azula, Cunning Usurper', { label: 'graveyard-hate', side: 'opponents' });
+  });
+
+  it('reads a keyword granted through a quoted ability on their creature as theirs', () => {
+    // "Enchanted creature has 'Cumulative upkeep {1}.'"
+    expectLabel('Mana Chains', {
+      label: 'edict',
+      side: 'opponents',
+      keyword: 'cumulative upkeep',
+      condition: /unless/,
+    });
+  });
+
+  it('reads a granted cumulative upkeep paid in another way as theirs too', () => {
+    // "Enchanted creature has 'Cumulative upkeep—Pay 1 life.'"
+    expectLabel('Decomposition', {
+      label: 'edict',
+      side: 'opponents',
+      keyword: 'cumulative upkeep',
+      condition: /unless you pay 1 life/,
+    });
+    // "Cumulative upkeep—Sacrifice a land.": the land is the price that keeps it, an outlet as
+    // Bog Elemental's.
+    expectLabel('Polar Kraken', { label: 'sacrifice-outlet', object: ['land'] });
+  });
+
+  it('reads an Aura that destroys what blocks its creature as a help', () => {
+    // "Enchanted creature gets +1/-1. Sacrifice this Aura: Destroy all non-Wall creatures
+    // blocking enchanted creature.": the Aura fights for its creature.
+    expectLabel('Coils of the Medusa', { label: 'pump', kind: 'stats' });
+    expectNo('Coils of the Medusa', 'removal');
+    // '"{1}: This creature deals 1 damage to target creature that's blocking it."'
+    expectLabel('Arc Spitter', { label: 'removal', kind: 'burn', limits: ['in-combat-with-self'] });
+    // "defending player sacrifices a creature of their choice that's blocking it."
+    expectLabel('Labyrinth Raptor', { label: 'edict' });
+  });
+
+  it('reads a spell cast from a graveyard and exiled instead as no graveyard hate', () => {
+    // "exile target instant or sorcery card from an opponent's graveyard. You may cast it this
+    // turn, ... If that spell would be put into a graveyard, exile it instead.": the exile from
+    // the graveyard is hate; the spell exiled instead of going to a graveyard is not.
+    const hate = labelsOf('Dire Fleet Daredevil').filter((l) => l.label === 'graveyard-hate');
+    expect(hate.length).toBe(1);
+    expect(hate[0]!.condition).toBeUndefined();
+  });
+
+  it('reads an exile from your own graveyard as no graveyard hate', () => {
+    // "Whenever you discard a card, exile that card from your graveyard."
+    expectNo('Necropotence', 'graveyard-hate');
+    // "... target instant or sorcery card from an opponent's graveyard."
+    expectLabel('Spelltwine', { label: 'graveyard-hate', side: 'opponents' });
+  });
+
+  it('reads the top card of a library as one card', () => {
+    // "Look at the top card of target player's library. You may put that card into their
+    // graveyard."
+    expectLabel('Eye Spy', { label: 'mill', scope: 'one' });
+  });
+
+  it('reads the sacrifice of what a trigger names, if you choose, as an outlet', () => {
+    // "Whenever a Goblin or Orc you control deals combat damage to a player, you may sacrifice
+    // it."
+    expectLabel('Gorbag of Minas Morgul', {
+      label: 'sacrifice-outlet',
+      limits: ['subtype:Goblin|Orc'],
+    });
+    // "Whenever another Goblin you control becomes blocked, sacrifice it.": no choice.
+    const forced = labelsOf('Ib Halfheart, Goblin Tactician').filter(
+      (l) => l.label === 'sacrifice-outlet' && l.ability === 0,
+    );
+    expect(forced).toEqual([]);
+  });
+
+  it('reads "unless" on an untap as the condition of a drawback', () => {
+    // "Bombur doesn't untap during your untap step unless you have an enduring story."
+    expectLabel('Bombur, Gentle Dreamer', {
+      label: 'drawback',
+      kind: 'no-untap',
+      condition: /enduring story/,
+    });
+  });
+
+  it('repeats a prepared spell as often as the card becomes prepared', () => {
+    // "At the beginning of your end step, if two or more creatures died this turn, this creature
+    // becomes prepared."
+    expectLabel('Emeritus of Woe // Demonic Tutor', { label: 'tutor', repeatable: true });
+    // "This creature enters prepared."
+    expectLabel('Landscape Painter // Vibrant Idea', {
+      label: 'card-advantage',
+      repeatable: false,
+    });
+  });
+
+  it('reads a harm another player may choose for their own as no answer', () => {
+    // "Choose another target creature. Its controller may exile it with an aegis counter on it."
+    expectNo('Livio, Oathsworn Sentinel', 'removal');
+    // "any player may exile a card from their graveyard."
+    expectNo('Carrion Rats', 'graveyard-hate');
+    // "defending player may draw a card": a gain they take is still your drawback.
+    expectLabel('Harbor Guardian', { label: 'drawback', kind: 'opponent-gain' });
+  });
+});
+
+describe('a player qualified by "who"', () => {
+  it('keeps the side of the player and carries the qualifier as a condition', () => {
+    // "Each player sacrifices a creature or planeswalker of their choice. Each player who can't
+    // discards a card.": the edict as before, the discard a branch on it.
+    expectLabel('Plaguecrafter', { label: 'edict', side: 'both', condition: /^$/ });
+    expectLabel('Plaguecrafter', { label: 'discard', side: 'both', condition: /^who can't$/ });
+    // "Each player who controls the most lands sacrifices two lands of their choice."
+    expectLabel('Tectonic Hellion', {
+      label: 'edict',
+      side: 'both',
+      object: ['land'],
+      condition: /^who controls the most lands$/,
+    });
+  });
+});
+
+describe('a flip card', () => {
+  it('uses up the face that flips, as a transform does', () => {
+    // "{T}: This creature deals 1 damage to target creature that was dealt damage this turn. When
+    // that creature dies this turn, flip this creature."
+    expectLabel('Initiate of Blood // Goka the Unjust', {
+      label: 'removal',
+      ability: 0,
+      repeatable: false,
+    });
+    // Goka's "{T}: Goka deals 4 damage to target creature that was dealt damage this turn."
+    expectLabel('Initiate of Blood // Goka the Unjust', {
+      label: 'removal',
+      ability: 1,
+      repeatable: true,
     });
   });
 });

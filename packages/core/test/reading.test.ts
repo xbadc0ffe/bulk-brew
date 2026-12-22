@@ -215,12 +215,13 @@ describe('the table form', () => {
       records: [[0, 0]],
       repeatable: true,
       speed: 'sorcery',
-      cost: { text: '', parts: [...COST_PARTS], mana: 4 },
+      cost: { text: '', parts: [...COST_PARTS], mana: 4, life: 50 },
       scope: 'several',
       side: 'both',
       object: ['creature', 'planeswalker'],
       limits: ['color:R', 'attacking|blocking'],
       condition: 'if you control a Wizard',
+      unless: { text: 'unless its controller pays {3}', mana: 3 },
       amount: { value: 'X', text: 'its power' },
       kind: 'burn',
       needs: ['combat'],
@@ -246,11 +247,15 @@ describe('the table form', () => {
       speed: 'instant',
       scope: 'all',
       side: 'opponents',
+      unless: { text: 'unless they sacrifice a land' },
       token: { count: {}, types: [], subtypes: ['Treasure'] },
     };
-    expect(encodeLabel(label).f).toBe('rSmbvcp');
+    expect(encodeLabel(label).f).toBe('rSmbvcpw');
+    expect(encodeLabel(all)).not.toHaveProperty('y');
     expect(encodeLabel(label)).toMatchObject({
       c: 4,
+      i: 50,
+      y: 3,
       d: ['combat'],
       w: ['trample', 'flying'],
       e: 1,
@@ -351,10 +356,12 @@ describe('the table form', () => {
     const readings = REAL.map(readingOf);
     const a = encodeReadings(readings);
     expect(encodeReadings(readings)).toEqual(a);
-    const uses = (i: number) =>
-      readings
-        .flatMap((r) => r.labels)
-        .filter((l) => JSON.stringify(encodeLabel(l)) === JSON.stringify(a.labelTable[i])).length;
+    // Each label's entry, written once: counting per entry over every label is slow.
+    const written = readings.flatMap((r) => r.labels).map((l) => JSON.stringify(encodeLabel(l)));
+    const uses = (i: number) => {
+      const entry = JSON.stringify(a.labelTable[i]);
+      return written.filter((w) => w === entry).length;
+    };
     for (let i = 1; i < a.labelTable.length; i++)
       expect(uses(i - 1)).toBeGreaterThanOrEqual(uses(i));
     expect(a.labelTable.some((e) => JSON.stringify(e) === JSON.stringify(removal))).toBe(true);

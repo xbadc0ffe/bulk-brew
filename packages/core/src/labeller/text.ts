@@ -129,17 +129,21 @@ function replaceMapped(m: Normalized, re: RegExp, by: string): Normalized {
 /**
  * Text as the readers see it: straight quotes, a plain minus, single spaces,
  * and "~" for the card's names and the nouns it uses for itself ("this creature").
+ * With `brackets`, a cleave card's square brackets go and their words stay: the
+ * spell as cast for its mana cost.
  */
 export function normalizeText(
   text: string,
   names: readonly RegExp[],
   selfNoun: RegExp,
+  brackets = false,
 ): Normalized {
   let m: Normalized = { text, from: [], to: [] };
   for (let i = 0; i < text.length; i++) {
     m.from.push(i);
     m.to.push(i + 1);
   }
+  if (brackets) m = replaceMapped(m, /[[\]]/g, '');
   m = replaceMapped(m, /[’‘]/g, "'");
   m = replaceMapped(m, /−/g, '-');
   m = replaceMapped(m, /\s+/g, ' ');

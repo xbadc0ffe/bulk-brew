@@ -206,7 +206,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Fierce Guardianship': ['cast-free o=self/self/yours who=you opt', 'counter o=spell/target/any'],
   'Ramunap Excavator': ['play-from-zone o=card-in-graveyard/each/yours who=you'],
-  'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while'],
+  'Urborg, Tomb of Yawgmoth': ['become-type o=land/each/any dur=while d=add-types'],
   'Patchwork Banner': [
     'choose who=you',
     'pump o=creature/each/yours stats=+1/+1 dur=while',
@@ -280,8 +280,8 @@ const EXPECTED: Record<string, string[]> = {
   'Sleight of Mind': ['UNREAD'],
   'Arcane Adaptation': [
     'choose who=you',
-    'become-type o=creature/each/yours dur=while',
-    'become-type o=spell/each/yours dur=while + become-type o=card/each/yours dur=while',
+    'become-type o=creature/each/yours dur=while d=add-types',
+    'become-type o=spell/each/yours dur=while d=add-types + become-type o=card/each/yours dur=while d=add-types',
   ],
   'Swan Song': ['counter o=spell/target/any', 'create-token who=controller n=1 tok=1x2/2 Bird'],
   'Raise the Alarm': ['create-token who=you n=2 tok=2x1/1 Soldier'],
@@ -331,10 +331,8 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=spell/referenced/yours',
   ],
   'Torbran, Thane of Red Fell': ['damage src=source/referenced n=2 d=plus'],
-  'Concerted Effort': [
-    'grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
-    'grant-keyword o=creature/each/yours kw=fear,first strike,double strike,landwalk,protection,trample,vigilance dur=end-of-turn',
-  ],
+  // The copy's condition would name first strike, which no printed words say: not copied.
+  'Concerted Effort': ['grant-keyword o=creature/each/yours kw=flying dur=end-of-turn', 'UNREAD'],
   'Curse of Opulence': [
     'create-token who=you n=1 tok=1xGold granted=1',
     'create-token who=each-attacking-opponent n=1 tok=1xGold granted=1',
@@ -353,8 +351,13 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=creature/chosen/yours/up-to + put-onto-battlefield o=card-in-exile/referenced/yours to=battlefield',
     'repeat who=you n=X',
   ],
-  // The sentence it refers back to is unread, so it is too.
-  'Ward of Bones': ['UNREAD', 'UNREAD', 'UNREAD'],
+  // A copy whose condition names what it replaces ("who controls more creatures than you") is
+  // unread: no printed words say the copy's own condition.
+  'Ward of Bones': [
+    'restrict o=spell/each/any who=each-opponent dur=while d=cast',
+    'UNREAD',
+    'restrict who=each-opponent dur=while d=play-lands',
+  ],
   "Council's Judgment": [
     'vote o=permanent/chosen/opponent who=each-player',
     'exile o=permanent/each/any',
@@ -520,6 +523,192 @@ const EXPECTED: Record<string, string[]> = {
     'put-counters o=self/self/yours who=you n=1 c=charge opt',
     'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt',
   ],
+  // Compared with a count of what is no object, a sum, or a stat of a card the cost or an earlier
+  // clause named.
+  'Drown in the Loch': ['counter o=spell/target/any', 'destroy o=creature/target/any'],
+  'Sundering Archaic': [
+    'exile o=permanent/target/opponent',
+    'tuck o=card-in-graveyard/target/any to=library-bottom',
+  ],
+  Neoform: [
+    'search o=card-in-library/chosen/yours who=you + put-onto-battlefield o=card-in-library/referenced/yours who=you to=battlefield + put-counters o=creature/referenced/yours n=1 c=+1/+1 + shuffle who=you',
+  ],
+  'Rumbling Ruin': ['UNREAD', 'restrict o=creature/each/opponent dur=end-of-turn d=block'],
+  'Zar Ojanen, Scion of Efrava': ['put-counters o=creature/each/yours who=you n=1 c=+1/+1'],
+  'Grishnákh, Brash Instigator': [
+    'amass who=you n=2',
+    'gain-control o=creature/target/opponent who=you dur=end-of-turn',
+    'untap o=creature/referenced/opponent',
+    'grant-keyword o=creature/referenced/opponent kw=haste dur=end-of-turn',
+  ],
+  Pyromancy: ['damage o=any/target/any src=self/self n=text'],
+  // Prevention: a creature it's blocking, a chosen color's sources, all but some or half of the
+  // damage, "this combat", "during your turn", and damage that can't be prevented.
+  'Wall of Vapor': ['prevent-damage o=self/self/yours src=creature/each dur=while'],
+  'Goblin Snowman': [
+    'prevent-damage o=self/self/yours dur=end-of-turn d=combat + prevent-damage src=self/self dur=end-of-turn d=combat',
+    'damage o=creature/target/any src=self/self n=1',
+  ],
+  'Prismatic Strands': ['prevent-damage src=source/each dur=end-of-turn d=all'],
+  "Urza's Rage": [
+    'restrict o=self/self/yours dur=while d=be-countered',
+    'damage o=any/target/any src=self/self n=3',
+    'damage o=any/referenced/any src=self/self n=10',
+  ],
+  'Temple Altisaur': ['prevent-damage n=1 dur=while d=all-but'],
+  'Dark Sphere': ['prevent-damage dur=end-of-turn d=half'],
+  'Flummoxed Cyclops': ['restrict o=self/self/yours dur=combat d=block'],
+  'Nightscape Familiar': [
+    'cost-change o=spell/each/yours m={1} dur=while d=less',
+    'regenerate o=self/self/yours',
+  ],
+  'Mental Modulation': [
+    'cost-change o=self/self/yours m={1} dur=while d=less',
+    'tap o=permanent/target/any',
+    'draw who=you n=1',
+  ],
+  Luminesce: ['prevent-damage src=source/each dur=end-of-turn d=all'],
+  // A search of another player's library, or of their graveyard, hand, and library.
+  'Ancient Vendetta': [
+    'choose who=you',
+    'search o=card-in-library/chosen/any/up-to/n=4 who=you + exile o=card-in-library/referenced/any',
+    'shuffle who=that-player',
+  ],
+  // "In addition to its other colors (and types)", and a named object's base power and toughness.
+  'Indigo Faerie': ['become-type o=permanent/target/any dur=end-of-turn'],
+  'Mirkwood Meditator': ['set-stats o=self/self/yours stats=4/2 dur=end-of-turn opt'],
+  'Sensei Golden-Tail': [
+    'put-counters o=creature/target/any who=you n=1 c=training',
+    'grant-keyword o=creature/referenced/any kw=bushido 1 dur=lasting granted=1 + become-type o=creature/referenced/any dur=lasting d=add-types',
+    'note:sorcery-speed',
+  ],
+  // "Each of up to two other target creatures", "each of one or two target creatures".
+  'Angelic Quartermaster': ['put-counters o=creature/target/any/up-to/n=2 who=you n=1 c=+1/+1'],
+  'Predictive Preparations': ['put-counters o=creature/target/any/up-to/n=2 who=you n=1 c=+1/+1'],
+  // "Any number of target players each ...": the player word; a later verb whose form marks no
+  // person is still theirs ("each lose 2 life and sacrifice", "can't ... and can't ...").
+  "Hunters' Feast": ['gain-life who=target-player n=6'],
+  'Priest of Forgotten Gods': [
+    'lose-life who=target-player n=2 + force-sacrifice o=creature/chosen/any who=target-player',
+    'add-mana who=you m={B}{B} + draw who=you n=1',
+  ],
+  'Thraben Charm': [
+    'damage o=creature/target/any src=self/self n=2',
+    'destroy o=enchantment/target/any',
+    'exile o=card-in-graveyard/each/any',
+  ],
+  Moonhold: [
+    'restrict who=target-player dur=end-of-turn d=play-lands + restrict o=spell/each/any who=target-player dur=end-of-turn d=cast',
+  ],
+  // As an object, "any number of target players" keeps its count.
+  'Officious Interrogation': [
+    'cost-change o=self/self/yours n=text m={W}{U} dur=while d=more',
+    'choose o=player/target/any/up-to who=you',
+    'create-token who=you n=X tok=1xClue granted=1',
+  ],
+  // "Any creature on the battlefield": one the player picks.
+  Clone: ['copy o=creature/chosen/any who=you opt d=clone'],
+  'Body Double': ['copy o=card-in-graveyard/chosen/any who=you opt d=clone'],
+  // A card named with a comma is one card, not a card and a Minotaur Pirate.
+  "Angrath's Fury": [
+    'destroy o=creature/target/any',
+    'damage o=any/target/any src=self/self n=3',
+    'search o=card-in-library/chosen/yours who=you opt + reveal o=card-in-library/referenced/yours who=you opt + put-into-hand o=card-in-library/referenced/yours who=you to=hand opt',
+    'shuffle who=you',
+  ],
+  // A comma just inside a quoted ability's closing quote belongs to the list around it.
+  "Thief's Knife": [
+    'pump o=creature/attached/any stats=+1/+1 dur=while + grant-ability o=creature/attached/any dur=while granted=1 + become-type o=creature/attached/any dur=while d=add-types',
+  ],
+  'Tend the Pests': ['create-token who=you n=Xxpower tok=Xx1/1 Pest granted=1'],
+  // Spells cast from among the cards exiled with the card, free this turn.
+  'Kaho, Minamo Historian': [
+    'search o=card-in-library/chosen/yours/up-to/n=3 who=you + exile o=card-in-library/referenced/yours + shuffle who=you',
+    'cast-free o=spell/chosen/yours who=you opt',
+  ],
+  'Dauthi Voidwalker': [
+    'exile o=card/referenced/any',
+    'choose o=card-in-exile/chosen/opponent who=you',
+    'cast-free o=card-in-exile/referenced/opponent who=you dur=end-of-turn opt',
+  ],
+  // A list's last zone ("from the top of your library") is also the earlier spells'.
+  'Madame Web, Clairvoyant': [
+    'look o=card-in-library/each/yours who=you opt',
+    'play-from-zone o=spell/each/yours who=you',
+    'mill who=you n=1 opt',
+  ],
+  // "Twice", "X times": the act that many times, as its amount.
+  'Full Flowering': ['create-token who=you n=X tok=1x d=populate'],
+  'Contagion Engine': [
+    'put-counters o=creature/each/any who=you n=1 c=-1/-1',
+    'proliferate who=you n=2',
+  ],
+  'Jadelight Spelunker': ['explore o=self/self/yours n=X'],
+  'Increasing Vengeance': [
+    'copy o=spell/target/yours',
+    'copy o=spell/referenced/yours n=2',
+    'note:new-targets',
+  ],
+  'Echo Mage': [
+    'copy o=spell/target/any',
+    'note:new-targets',
+    'copy o=spell/target/any n=2',
+    'note:new-targets',
+  ],
+  // A replacement the first time an event happens each turn.
+  'Esix, Fractal Bloom': [
+    'choose o=creature/chosen/any who=you opt + create-token who=you n=text tok=textx opt',
+  ],
+  'Mirrormind Crown': ['create-token who=you n=text tok=textx opt'],
+  // An act with an amount of its own done twice would need two amounts: unread.
+  'Glissa, Herald of Predation': [
+    'note:choose-modes',
+    'UNREAD',
+    'transform o=artifact/each/yours',
+    'grant-keyword o=creature/each/yours kw=first strike,deathtouch dur=end-of-turn',
+  ],
+  // A triggered ability that triggers an additional time: double, detail triggers.
+  Panharmonicon: ['double o=permanent/chosen/yours d=triggers'],
+  'Twinflame Travelers': ['double o=creature/chosen/yours d=triggers'],
+  // "The rest of the revealed cards".
+  'Sibylline Soothsayer': [
+    'reveal o=card-in-library/chosen/yours who=you',
+    'exile o=card-in-library/referenced/yours + put-counters o=card-in-exile/referenced/yours n=3 c=time',
+    'grant-keyword o=card-in-exile/referenced/yours kw=suspend dur=lasting',
+    'arrange o=card-in-library/referenced/yours to=library-bottom',
+  ],
+  // "Both creatures": the two named before.
+  Wingcrafter: ['grant-keyword o=creature/referenced/yours kw=flying dur=while'],
+  'Alaborn Zealot': ['destroy o=creature/referenced/any'],
+  // A clone's "except" keeps its words, as a "becomes a copy" does.
+  'Phyrexian Metamorph': ['copy o=permanent/chosen/any who=you opt d=clone'],
+  "Dack's Duplicate": ['copy o=creature/chosen/any who=you opt d=clone'],
+  // Two targets joined by "and", the second a list of kinds: two objects, not five.
+  'Thwart the Grave': [
+    'cost-change o=self/self/yours n=text m={1} dur=while d=less',
+    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield + return-from-graveyard o=card-in-graveyard/target/yours/up-to to=battlefield',
+  ],
+  // A flip card's "flip it" is a flip, not a transform.
+  'Budoka Pupil // Ichiga, Who Topples Oaks': [
+    'put-counters o=self/self/yours who=you n=1 c=ki opt',
+    'flip o=self/self/yours who=you opt',
+    'pump o=creature/target/any stats=+2/+2 dur=end-of-turn',
+  ],
+  // Cleave: the words in brackets read, as the spell cast for its mana cost.
+  'Fierce Retribution': ['destroy o=creature/target/any'],
+  'Dread Fugue': [
+    'reveal o=card-in-hand/each/any who=target-player',
+    'choose o=card-in-hand/chosen/any who=you',
+    'discard o=card-in-hand/referenced/any who=that-player',
+  ],
+  'Lantern Flare': [
+    'damage o=permanent/target/any src=self/self n=X + gain-life who=you n=X',
+    'note:x-is',
+  ],
+  "Jester's Cap": [
+    'search o=card-in-library/chosen/any/n=3 who=you + exile o=card-in-library/referenced/any',
+    'shuffle who=that-player',
+  ],
   // "Your choice of" one keyword or counter kind: one record, with the rider `choice`.
   "Alchemist's Gift": [
     'pump o=creature/target/any stats=+1/+1 dur=end-of-turn + grant-keyword o=creature/target/any kw=deathtouch,lifelink dur=end-of-turn',
@@ -545,7 +734,7 @@ const EXPECTED: Record<string, string[]> = {
     'lose-abilities o=creature/attached/any dur=while + become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=1/1 dur=while',
   ],
   'Ensoul Artifact': [
-    'become-type o=artifact/attached/any dur=while + set-stats o=artifact/attached/any stats=5/5 dur=while',
+    'become-type o=artifact/attached/any dur=while d=add-types + set-stats o=artifact/attached/any stats=5/5 dur=while',
   ],
   Lignify: [
     'become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=0/4 dur=while + lose-abilities o=creature/attached/any dur=while',
@@ -585,7 +774,7 @@ const EXPECTED: Record<string, string[]> = {
   // "Commander creatures you own": creatures with the limit commander.
   'Candlekeep Sage': ['grant-ability o=creature/each/yours dur=while granted=1'],
   'Raised by Giants': [
-    'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while',
+    'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while d=add-types',
   ],
   // Damage prevented: from a source, to an object, or both, all of it or the next N.
   'Auriok Replica': ['prevent-damage o=player/you/yours src=source/chosen dur=end-of-turn d=all'],
@@ -596,7 +785,9 @@ const EXPECTED: Record<string, string[]> = {
     'tap o=creature/referenced/yours',
     'freeze o=creature/referenced/yours dur=next-untap',
   ],
-  'Heart of Light': ['prevent-damage o=creature/attached/any dur=while d=all'],
+  'Heart of Light': [
+    'prevent-damage o=creature/attached/any dur=while d=all + prevent-damage src=creature/attached dur=while d=all',
+  ],
   'Healing Grace': [
     'prevent-damage o=any/target/any src=source/chosen n=3 dur=end-of-turn',
     'gain-life who=you n=3',
@@ -607,8 +798,12 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Decorated Griffin': ['prevent-damage o=player/you/yours n=1 dur=end-of-turn d=combat'],
   // "With the same name as that permanent": the limit same-name. A search of another player's
-  // graveyard, hand, and library stays unread (see config/README.md).
-  Splinter: ['exile o=artifact/target/any', 'UNREAD', 'shuffle who=that-player'],
+  // graveyard, hand, and library is one search (see config/README.md).
+  Splinter: [
+    'exile o=artifact/target/any',
+    'search o=card-in-library/each/any who=you + exile o=card-in-library/referenced/any',
+    'shuffle who=that-player',
+  ],
   'Echoing Truth': ['bounce o=permanent/target/any to=hand + bounce o=permanent/each/any to=hand'],
   // The last item's graveyard is also the first card's.
   'Echoing Return': [
@@ -621,6 +816,33 @@ const EXPECTED: Record<string, string[]> = {
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
+  // A player qualified by "who" or "whose" is the player, the words a condition (test below).
+  Plaguecrafter: [
+    'force-sacrifice o=permanent/chosen/any who=each-player',
+    'discard who=each-player n=1',
+  ],
+  Desolation: [
+    'force-sacrifice o=land/chosen/any who=each-player',
+    'damage o=player/each/any src=self/self n=2',
+  ],
+  Disorder: [
+    'damage o=creature/each/any src=self/self n=2 + damage o=player/each/any src=self/self n=2',
+  ],
+  'Goblin Assassin': [
+    'random who=each-player d=coin',
+    'force-sacrifice o=creature/chosen/any who=each-player',
+  ],
+  'Borderland Explorer': [
+    'discard who=each-player n=1 opt',
+    'search o=card-in-library/chosen/any who=each-player opt + reveal o=card-in-library/referenced/any who=each-player opt + put-into-hand o=card-in-library/referenced/any who=each-player to=hand opt + shuffle who=each-player opt',
+  ],
+  'Wheel of Misfortune': [
+    'UNREAD',
+    'damage o=player/each/any src=self/self n=text',
+    'discard o=card-in-hand/each/any who=each-player + draw who=each-player n=7',
+  ],
+  // The choice of a qualified player gates the draw after it: unread.
+  'Keeper of the Mind': ['UNREAD', 'draw who=you n=1'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -845,6 +1067,58 @@ const PHRASES: Record<
     types: ['player', 'creature', 'planeswalker'],
     limits: [],
   },
+  'each of up to two other target creatures': { kind: 'creature', limits: ['another'] },
+  'a spell from among cards exiled with ~': { kind: 'spell', limits: ['exiled-with-self'] },
+  // Each noun said again is an alternative of its own (Gandalf the White, Liberator): an
+  // alternative that is the noun alone is any type of it.
+  'legendary spells and artifact spells': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'spell', limits: ['supertype:legendary'] },
+      { type: 'artifact', limits: [] },
+    ],
+  },
+  'artifact spells and colorless spells': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'artifact', limits: [] },
+      { type: 'spell', limits: ['color:C'] },
+    ],
+  },
+  // Colors alone, each with its noun, are either color (the Familiars).
+  'blue spells and red spells': { kind: 'spell', limits: ['color:U|R'] },
+  // The last noun's own words are its own (Icy Reception, Royal Decree).
+  'target creature or legendary spell': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'creature', limits: [] },
+      { type: 'spell', limits: ['supertype:legendary'] },
+    ],
+  },
+  'a Swamp, Mountain, black permanent, or red permanent': {
+    kind: 'permanent',
+    limits: [],
+    alts: [
+      { type: 'land', limits: ['subtype:Swamp'] },
+      { type: 'land', limits: ['subtype:Mountain'] },
+      { type: 'permanent', limits: ['color:B'] },
+      { type: 'permanent', limits: ['color:R'] },
+    ],
+  },
+  // A spell is never a land, so "nonland" is said of both.
+  'target spell or nonland permanent': {
+    kind: 'permanent',
+    types: ['spell', 'permanent'],
+    limits: ['not-type:land'],
+  },
+  // A name runs over a comma to a capitalized word.
+  'a card named Ajani, Valiant Protector': {
+    kind: 'card',
+    limits: ['named:Ajani, Valiant Protector'],
+  },
 };
 
 describe('a target shared by a list of alternatives', () => {
@@ -871,6 +1145,13 @@ describe('object phrases', () => {
         ...want,
       });
     });
+  // Not one creature that is no creature: a Hero spell, or a spell that is no creature.
+  it('reads "a Hero or noncreature spell" as two alternatives', () => {
+    expect(parseObject('a Hero or noncreature spell', GRAMMAR)?.alts).toEqual([
+      { type: 'creature', limits: ['subtype:Hero'] },
+      { type: 'spell', limits: ['not-type:creature'] },
+    ]);
+  });
 });
 
 // Words kept as text hold one clause at most, written from the words.
@@ -897,6 +1178,8 @@ const KEPT: [string, boolean][] = [
   ["its controller's untap step and can't be beamed up", false],
   ["you don't or can't make an exchange", true],
   ['3/3 until end of turn', false],
+  // Mockingbird: "except" opens the copy's exception, no part of the amount.
+  ["the amount of mana spent to cast ~, except it's a Bird in addition to its other types", false],
 ];
 
 describe('free text', () => {
@@ -914,6 +1197,55 @@ describe('free text', () => {
   });
 });
 
+describe('a player qualified by "who" or "whose"', () => {
+  /** Each record's verb and its conditions, as "verb[kind text; ...]". */
+  const conds = (name: string) =>
+    read(name).abilities.flatMap((a) =>
+      a.sentences.flatMap((s) =>
+        s.effects.map(
+          (r) => `${r.verb}[${(r.conditions ?? []).map((c) => `${c.kind} ${c.text}`).join('; ')}]`,
+        ),
+      ),
+    );
+
+  it('puts the qualifier on what that player does or gets, as a condition kept as text', () => {
+    // "Each player sacrifices a creature or planeswalker of their choice. Each player who can't
+    // discards a card."
+    expect(conds('Plaguecrafter')).toEqual(['force-sacrifice[]', "discard[who can't]"]);
+    // "... each player who tapped a land for mana this turn sacrifices a land of their choice.
+    // This enchantment deals 2 damage to each player who sacrificed a Plains this way."
+    expect(conds('Desolation')).toEqual([
+      'force-sacrifice[who tapped a land for mana this turn]',
+      'damage[who sacrificed a Plains this way]',
+    ]);
+    // "Each player whose coin comes up tails sacrifices a creature of their choice."
+    expect(conds('Goblin Assassin')).toEqual([
+      'random[]',
+      'force-sacrifice[whose coin comes up tails]',
+    ]);
+    const d = read('Desolation').abilities[0]!.sentences[0]!.effects[0]!;
+    expect(d.kept).toEqual(['condition']);
+  });
+
+  it('qualifies only the player in a list, and every later clause the player does', () => {
+    // "Deals 2 damage to each white creature and each player who controls a white creature."
+    expect(conds('Disorder')).toEqual(['damage[]', 'damage[who controls a white creature]']);
+    // "Each player who discarded a card this way may search their library for a basic land
+    // card, reveal it, put it into their hand, then shuffle."
+    expect(conds('Borderland Explorer').slice(1)).toEqual(
+      ['search', 'reveal', 'put-into-hand', 'shuffle'].map(
+        (v) => `${v}[who discarded a card this way]`,
+      ),
+    );
+    // "Each player who didn't choose the lowest number discards their hand, then draws seven cards."
+    expect(conds('Wheel of Misfortune')).toEqual([
+      'damage[who chose that number]',
+      "discard[who didn't choose the lowest number]",
+      "draw[who didn't choose the lowest number]",
+    ]);
+  });
+});
+
 // Durations, written from the card text: only what can last takes one, and "this turn"
 // at the end of a count belongs to the count.
 const DURATIONS: Record<string, string[]> = {
@@ -923,6 +1255,141 @@ const DURATIONS: Record<string, string[]> = {
   'Awe Strike': ['prevent-damage:end-of-turn', 'gain-life'],
   'Marsh Flitter': ['create-token', 'set-stats:end-of-turn'],
 };
+
+describe('prevention and combat words', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+
+  it('reads what a creature is blocking, and the sources of a chosen color', () => {
+    const [wall] = records('Wall of Vapor');
+    expect(wall!.source?.limits).toEqual(['in-combat-with-self']);
+    const snowball = records('Goblin Snowman').find((r) => r.verb === 'damage');
+    expect(snowball!.object?.limits).toEqual(['in-combat-with-self']);
+    // "Damage that sources of ... would deal": "that" is not the sources' determiner.
+    const [strands] = records('Prismatic Strands');
+    expect(strands!.source).toMatchObject({ select: 'each', limits: ['chosen-color'] });
+  });
+
+  it('joins colors with "and" only when one color word follows another', () => {
+    // "Black sources and red sources": either; "black and red creatures": both.
+    expect(records('Luminesce')[0]!.source?.limits).toEqual(['color:B|R']);
+    expect(records('Nightscape Familiar')[0]!.object?.limits).toEqual(['color:U|R']);
+    expect(parseObject('black and red creatures', GRAMMAR)?.limits).toEqual(['color:B&R']);
+  });
+
+  it('puts "the damage can\'t be prevented" on the damage before it, and on nothing else', () => {
+    const kicked = records("Urza's Rage").at(-1)!;
+    expect(kicked.riders?.map((r) => r.kind)).toEqual(['unpreventable', 'instead']);
+    const card = {
+      ...effectsCard('Lightning Bolt'),
+      name: 'Rule Test',
+      keywords: [],
+      text: "Rule Test deals X damage to any target. If X is 5 or more, this spell can't be countered and the damage can't be prevented.",
+    };
+    expect(cardEffects(card, GRAMMAR).abilities[0]!.sentences[1]!.effects).toEqual([]);
+  });
+
+  // "The first time you would create one or more tokens each turn, ... instead": a replacement
+  // on that event, once a turn.
+  it('reads "the first time ... would" as a replacement once a turn', () => {
+    const esix = records('Esix, Fractal Bloom');
+    expect(esix.map((r) => r.verb)).toEqual(['choose', 'create-token']);
+    expect(esix[1]!.riders?.map((r) => r.kind)).toEqual(['instead', 'first-time']);
+    expect(esix[1]!.conditions?.map((c) => [c.kind, c.event?.event])).toEqual([
+      ['if', 'create-token'],
+    ]);
+    // The "as long as" no longer runs over the replacement's own words.
+    const crown = records('Mirrormind Crown')[0]!;
+    expect(crown.conditions?.map((c) => [c.kind, c.text])).toEqual([
+      ['if', 'you would create one or more tokens each turn'],
+      ['as-long-as', 'this Equipment is attached to a creature'],
+    ]);
+  });
+
+  it('reads "this combat" as a duration and a trailing "during your turn" as a condition', () => {
+    expect(records('Flummoxed Cyclops')[0]!.duration).toEqual({ kind: 'combat' });
+    const [cost] = records('Mental Modulation');
+    expect(cost!.conditions?.map((c) => [c.kind, c.text])).toEqual([
+      ['during', 'during your turn'],
+    ]);
+  });
+});
+
+describe('a player subject whose verb marks no person', () => {
+  const records = (text: string) =>
+    cardEffects({ ...effectsCard('Lightning Bolt'), name: 'Rule Test', text }, GRAMMAR)
+      .abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects))
+      .map((r) => `${r.verb} ${r.who ?? ''}`.trim());
+
+  it('keeps the subject for a later verb in the same form', () => {
+    expect(records('Your opponents each mill a card and lose 1 life.')).toEqual([
+      'mill each-opponent',
+      'lose-life each-opponent',
+    ]);
+  });
+
+  it('reads a player who puts cards on the bottom of their library', () => {
+    const text =
+      'Target player reveals the top three cards of their library. That player puts the rest on the bottom of their library in a random order.';
+    expect(records(text)).toEqual(['reveal target-player', 'arrange that-player']);
+  });
+
+  it('gives "you may" its own subject', () => {
+    const text =
+      "Until end of turn, target player can't cast spells, you may look at the top card of your library any time, and you may play the top card of your library.";
+    expect(records(text)).toEqual(['restrict target-player', 'look you', 'play-from-zone you']);
+  });
+});
+
+describe("a clone's exception", () => {
+  it('keeps the words after "except"', () => {
+    const [copy] = read("Dack's Duplicate").abilities.flatMap((a) =>
+      a.sentences.flatMap((s) => s.effects),
+    );
+    expect(copy!.words).toBe('it has haste and dethrone');
+  });
+});
+
+describe('a zone at the end of spells joined by "and"', () => {
+  it('is the zone of each alternative', () => {
+    const plays = read('Madame Web, Clairvoyant')
+      .abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects))
+      .filter((r) => r.verb === 'play-from-zone');
+    expect(plays.map((r) => [r.object!.limits, r.object!.alts])).toEqual([
+      [
+        ['top'],
+        [
+          { type: 'creature', limits: ['subtype:Spider'] },
+          { type: 'spell', limits: ['not-type:creature'] },
+        ],
+      ],
+    ]);
+  });
+});
+
+describe('cleave', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+
+  it('reads the words in square brackets, and points at the printed words with them', () => {
+    const [destroy] = records('Fierce Retribution');
+    expect(destroy!.object?.limits).toEqual(['attacking']);
+    expect(destroy!.text).toBe('Destroy target [attacking] creature');
+    const choose = records('Dread Fugue').find((r) => r.verb === 'choose');
+    expect(choose!.object?.limits).toContain('mv<=2');
+  });
+
+  it('keeps square brackets that are no cleave words', () => {
+    // Without the keyword, brackets are other text (a loyalty cost in a quote): left as printed.
+    const card = {
+      ...effectsCard('Lightning Bolt'),
+      name: 'Rule Test',
+      keywords: [],
+      text: 'Destroy target [attacking] creature.',
+    };
+    expect(cardEffects(card, GRAMMAR).abilities[0]!.sentences[0]!.effects).toEqual([]);
+  });
+});
 
 describe('durations', () => {
   const records = (name: string) =>
@@ -1088,10 +1555,75 @@ describe('counts', () => {
     expect(
       parseObject('all other permanents with the same name as that permanent', GRAMMAR)?.limits,
     ).toEqual(['another', 'same-name']);
+    // Two items joined by "and", the second a list of kinds: its kinds stay one limit.
+    expect(
+      parseObjects(
+        'target creature card and up to one target Cleric, Rogue, Warrior, or Wizard creature card from your graveyard',
+        GRAMMAR,
+      )?.map((o) => [o.kind, o.limits]),
+    ).toEqual([
+      ['card-in-graveyard', []],
+      ['card-in-graveyard', ['subtype:Cleric|Rogue|Warrior|Wizard']],
+    ]);
     // An amount no reader reads leaves the object unread.
     expect(
       parseObject('target creature with power less than or equal to the moon', GRAMMAR),
     ).toBeUndefined();
+  });
+
+  it('keeps as words an amount that counts no object, or adds a number to one', () => {
+    const amount = (t: string) => parseObject(t, GRAMMAR)?.compare?.[0]?.amount;
+    // Drown in the Loch: a count of cards in a graveyard named by its controller.
+    expect(
+      amount(
+        "target spell with mana value less than or equal to the number of cards in its controller's graveyard",
+      )?.each,
+    ).toMatchObject({ kind: 'card-in-graveyard' });
+    // Sundering Archaic, Zar Ojanen: what is counted is no object, so the words stay.
+    expect(
+      amount(
+        'target nonland permanent an opponent controls with mana value less than or equal to the number of colors of mana spent to cast this creature',
+      ),
+    ).toEqual({
+      text: 'the number of colors of mana spent to cast this creature',
+    });
+    expect(
+      amount(
+        'each creature you control with toughness less than the number of basic land types among lands you control',
+      ),
+    ).toEqual({ text: 'the number of basic land types among lands you control' });
+    // Neoform: a number plus a stat is a sum no amount adds up.
+    expect(
+      amount(
+        "a creature card with mana value equal to 1 plus the sacrificed creature's mana value",
+      ),
+    ).toEqual({ text: "1 plus the sacrificed creature's mana value" });
+    // Rumbling Ruin: "that number" and "X" as the vocabulary and the number reader know them.
+    expect(
+      amount('creatures your opponents control with power less than or equal to that number'),
+    ).toEqual({ text: 'that number' });
+    expect(amount('target creature with mana value less than X')).toEqual({ value: 'X' });
+    // A count must still be words a clause can hold.
+    expect(
+      parseObject(
+        'target creature with power less than the number of cards, then draw a card',
+        GRAMMAR,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('reads the stat of a card the cost or an earlier clause named by what was done to it', () => {
+    // Pyromancy's cost discards the card; Grishnákh's Army is the one amass made.
+    const [pyro] = records('Pyromancy');
+    expect(pyro!.amount).toMatchObject({
+      stat: 'mana value',
+      of: { text: 'the discarded card', ref: { rule: 'cost' } },
+    });
+    const army = records('Grishnákh, Brash Instigator').find((r) => r.verb === 'gain-control');
+    expect(army!.object?.compare?.[0]?.amount).toMatchObject({
+      stat: 'power',
+      of: { limits: ['amassed', 'subtype:Army'] },
+    });
   });
 });
 
@@ -1171,10 +1703,10 @@ describe('replacements', () => {
       "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
       "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
     ]);
-    // The copy keeps the condition of the record it repeats, as written.
-    const [, effort] = records('Concerted Effort');
-    expect(effort!.conditions?.map((c) => c.text)).toEqual(['a creature you control has flying']);
-    expect(effort!.copyOf).toEqual({ sentence: 0, effect: 0 });
+    // The copy keeps the condition of the record it repeats, as written, unless that condition
+    // names the keyword the copy replaces.
+    const [, effort] = read('Concerted Effort').abilities[0]!.sentences;
+    expect(effort!.unread).toBeDefined();
   });
 
   it('marks a replacement without a condition', () => {
@@ -1216,7 +1748,7 @@ describe('keyword lines', () => {
       .keywordAbilities!;
     expect(dies!.trigger!.text).toBe('~ dies');
     expect(dies!.sentences.map(sentence)).toEqual([
-      'move-counters o=creature/target/any who=you c=+1/+1 opt',
+      'move-counters o=creature/target/any other=self/self/yours who=you c=+1/+1 opt',
     ]);
   });
 
@@ -1332,6 +1864,23 @@ describe('precision sample rules', () => {
     ]);
   });
 
+  it('stops a leading "may" at a later clause with a subject of its own', () => {
+    // Arlinn, the Pack's Hope: the counters are not the caster's choice.
+    const rs = records(
+      'Until your next turn, you may cast creature spells as though they had flash, and each creature you control enters with an additional +1/+1 counter on it.',
+    );
+    expect(rs.map((r) => `${r.verb}${r.optional ? ' opt' : ''}`)).toEqual([
+      'restrict opt',
+      'put-counters',
+    ]);
+    // A clause with no subject of its own shares the "may".
+    expect(
+      records('You may sacrifice a creature, draw a card, and each opponent loses 1 life.').map(
+        (r) => `${r.verb}${r.optional ? ' opt' : ''}`,
+      ),
+    ).toEqual(['sacrifice opt', 'draw opt', 'lose-life']);
+  });
+
   it('gives a static permission no "may", and a library position no life after the library', () => {
     expect(lines('You may cast this card from your graveyard.', 'Arcbound Bruiser')).toEqual([
       'play-from-zone o=card-in-graveyard/self/yours who=you',
@@ -1379,8 +1928,14 @@ describe('labeller grammar', () => {
     broken.templates.push({ verb: 'no-such-verb', re: 'frobnicate {object}' });
     broken.templates.push({ verb: 'draw', re: 'draw {amount}|draws {amount} cards' });
     broken.templates.push({ verb: 'draw', re: '{object}{amount}' });
+    broken.templates.push({ verb: 'tap', re: 'tap {object}', object: 'it' });
+    broken.templates.push({ verb: 'move-counters', re: 'move {object2} to {object}', other: 'it' });
+    broken.riders.trail.push({ re: '{rest} thrice', rider: 'times', amount: 0.5 });
     const problems = checkLabeller(broken, NEEDS);
+    expect(problems.some((p) => p.includes('"amount" must be a whole number'))).toBe(true);
     expect(problems.some((p) => p.includes('no-such-verb'))).toBe(true);
+    expect(problems.some((p) => p.includes('"object" is a phrase'))).toBe(true);
+    expect(problems.some((p) => p.includes('"other" is a phrase'))).toBe(true);
     expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
     expect(problems.some((p) => p.includes('need words between'))).toBe(true);
     expect(checkLabeller({ version: 1 })).not.toEqual([]);
@@ -1485,5 +2040,160 @@ describe('keywords from the table and the ways of milling: records', () => {
   it('reads rad counters as counters a player gets', () => {
     // "When this creature dies, each opponent gets a number of rad counters equal to its power."
     expect(lines('Feral Ghoul').at(-1)).toBe('put-counters who=each-opponent n=text c=rad');
+  });
+});
+
+describe('reader gaps: back references, possessives, and keyword actions', () => {
+  const all = (name: string) => {
+    const e = cardEffects(LABEL_CARD[name]!, GRAMMAR);
+    return e.abilities.flatMap((a) => [
+      ...a.sentences,
+      ...(a.keywordAbilities ?? []).flatMap((k) => k.sentences),
+    ]);
+  };
+  const recs = (name: string) => all(name).flatMap((s) => s.effects);
+
+  it('reads "the first creature" as what the trigger named first', () => {
+    // "Whenever enchanted creature blocks or becomes blocked by a creature with toughness 3 or
+    // less, ... put a +1/+1 counter on the first creature."
+    const put = recs('Infinite Authority').find((r) => r.verb === 'put-counters')!;
+    expect(put.object).toMatchObject({ kind: 'creature', select: 'referenced', limits: [] });
+    expect(put.object!.ref?.rule).toBe('trigger');
+    // "If you do, the first creature assigns no combat damage this turn.": enchanted creature.
+    const no = recs('Laccolith Rig').find((r) => r.verb === 'restrict')!;
+    expect(no.object!.ref?.rule).toBe('trigger');
+  });
+
+  it('names where moved counters come from by the possessive, as it last existed', () => {
+    // Modular: "When it dies, you may put its +1/+1 counters on target artifact creature."
+    const mod = recs('Arcbound Worker').find((r) => r.verb === 'move-counters')!;
+    expect(mod.other).toMatchObject({ kind: 'self', select: 'self' });
+    expect(mod.object).toMatchObject({ kind: 'creature', select: 'target' });
+    // "When this creature leaves the battlefield, put its counters on target creature you control."
+    expect(recs('Broodguard Elite').find((r) => r.verb === 'move-counters')!.other).toMatchObject({
+      kind: 'self',
+    });
+    // "Whenever another creature you control dies, if it had counters on it, put its counters on
+    // this creature.": the creature that died, onto the card.
+    const wasp = recs('Buzzard-Wasp Colony').find((r) => r.verb === 'move-counters')!;
+    expect(wasp.other).toMatchObject({ kind: 'creature', select: 'referenced', whose: 'yours' });
+    expect(wasp.object).toMatchObject({ kind: 'self' });
+  });
+
+  it('reads a type or color of your choice as what the permanent becomes', () => {
+    // "{1}: This creature becomes the creature type of your choice until end of turn."
+    const mist = recs('Mistform Dreamer').find((r) => r.verb === 'become-type')!;
+    expect(mist.becomes).toMatchObject({ types: [], subtypes: ['chosen'] });
+    // "{T}: Target land becomes the basic land type of your choice until end of turn."
+    expect(recs('Dream Thrush').find((r) => r.verb === 'become-type')!.becomes).toMatchObject({
+      types: [],
+      subtypes: ['chosen'],
+    });
+    // "This creature is the chosen type in addition to its other types."
+    const mimic = recs('Metallic Mimic').find((r) => r.verb === 'become-type')!;
+    expect(mimic.becomes?.subtypes).toEqual(['chosen']);
+    expect(mimic.detail).toBe('add-types');
+    // "This creature is the chosen color.": the color chosen, as "the color of your choice".
+    expect(recs('Alloy Golem').find((r) => r.verb === 'become-type')!.colors).toEqual(['chosen']);
+  });
+
+  it("reads echo's and cumulative upkeep's price as the act that keeps the card", () => {
+    const unless = (name: string) =>
+      recs(name).find((r) => r.verb === 'sacrifice' && r.keyword)!.conditions![0]!;
+    // "Echo {1}{G}": sacrifice it unless you pay {1}{G}.
+    expect(unless('Acridian').action).toMatchObject({ verb: 'pay', who: 'you' });
+    expect(unless('Acridian').action!.mana?.symbols).toEqual(['{1}{G}']);
+    // "Cumulative upkeep—Put a -1/-1 counter on this creature."
+    expect(unless('Aboroth').action).toMatchObject({ verb: 'put-counters', who: 'you' });
+    // "Cumulative upkeep—Sacrifice a land."
+    expect(unless('Polar Kraken').action).toMatchObject({ verb: 'sacrifice', who: 'you' });
+    // "Cumulative upkeep—An opponent gains 1 life.": still your price.
+    expect(unless('Wall of Shards').text).toBe(
+      'you have an opponent gain 1 life for each age counter on it',
+    );
+  });
+
+  it('reads restricted mana and a spell paid for only one way', () => {
+    // "{T}: Add {U}. Spend this mana only to cast an enchantment spell, unlock a door, or turn a
+    // permanent face up.": the restriction rides on the mana.
+    const peeper = all('Creeping Peeper');
+    expect(peeper.every((s) => s.unread === undefined)).toBe(true);
+    expect(recs('Creeping Peeper')[0]!.riders?.map((x) => x.kind)).toEqual(['spend-only']);
+    // "Spend only mana produced by basic lands to cast this spell.": a rule of its cost.
+    expect(all('Imperiosaur').map((s) => s.notes?.map((n) => n.kind))).toEqual([['cost-rule']]);
+    // "Spend only colored mana on X. No more than one mana of each color may be spent this way."
+    expect(all('Emblazoned Golem').flatMap((s) => s.notes?.map((n) => n.kind) ?? [])).toEqual([
+      'cost-rule',
+      'cost-rule',
+    ]);
+    // "You may cast it this turn, and mana of any type can be spent to cast that spell."
+    const daredevil = recs('Dire Fleet Daredevil');
+    expect(daredevil.find((r) => r.detail === 'any-mana')).toMatchObject({ verb: 'restrict' });
+    // "Mana of any type can be spent to cast a spell this way."
+    expect(recs('Gonti, Night Minister').some((r) => r.detail === 'any-mana')).toBe(true);
+  });
+
+  it('follows a card you cast to your side, and a card not cast stays where it was', () => {
+    // "Exile ... from target opponent's library. You may cast that card ... If you cast a
+    // creature spell this way, it gains haste": the spell is yours.
+    const haste = recs('Strago and Relm').find((r) => r.verb === 'grant-keyword');
+    expect(haste?.object).toMatchObject({ select: 'referenced', whose: 'yours' });
+    // "if you haven't cast the card, return it to its owner's hand": the card still in exile.
+    const back = recs('Psychic Theft').find((r) => r.verb === 'put-into-hand');
+    expect(back?.object?.whose).toBe('any');
+    // "If you don't cast it this way, you may cast it this turn": the opponent's card.
+    const later = recs('Rashmi and Ragavan').find((r) => r.verb === 'play-from-zone');
+    expect(later?.object?.whose).toBe('opponent');
+    // "each opponent exiles a card from their hand and may play that card": "may" keeps the subject.
+    const play = recs('Lightstall Inquisitor').find((r) => r.verb === 'play-from-zone');
+    expect(play?.who).toBe('each-opponent');
+  });
+
+  it('reads "the same" and a bare granted keyword inside a granted ability', () => {
+    // 'Equipped creature has "{T}: This creature deals 1 damage to target player or
+    // planeswalker. If this creature is a Wizard, it deals 2 damage instead."'
+    const wand = recs("Sorcerer's Wand")[0]!.granted![0]!.sentences.flatMap((s) => s.effects);
+    expect(wand.map((r) => `${r.verb} ${r.amount?.value}`)).toEqual(['damage 1', 'damage 2']);
+    // "Each creature card in your graveyard has scavenge. The scavenge cost is equal to its mana
+    // cost.": the ability is the keyword's, its mana said by the cost rule.
+    const scavenge = recs('Varolz, the Scar-Striped')[0]!.granted?.[0];
+    expect(scavenge?.shape).toBe('activated');
+    expect(scavenge?.cost?.text).toBe('Exile ~ from your graveyard');
+    expect(scavenge?.sentences[0]!.effects[0]).toMatchObject({
+      verb: 'put-counters',
+      counter: '+1/+1',
+    });
+  });
+
+  it('reads a delayed trigger for this combat and "either of" one of a group', () => {
+    // "Whenever that creature deals combat damage to a player this combat, this creature
+    // becomes prepared."
+    const prepared = recs('Stensian Sanguinist // Exsanguinate').find((r) => r.verb === 'prepare');
+    expect(prepared?.riders?.map((x) => x.kind)).toEqual(['delayed']);
+    // "Whenever either of those creatures deals combat damage to a player this combat, put a
+    // +1/+1 counter on it.": "it" is the one that dealt it, not the card drawn before.
+    const love = recs('Love on the Battlefield').find((r) => r.verb === 'put-counters');
+    expect(love?.object).toMatchObject({ kind: 'creature', select: 'referenced' });
+    // "Tap up to two target creatures. Put a stun counter on either of them."
+    const stun = recs('Wicked Slumber').filter((r) => r.verb === 'put-counters');
+    expect(stun.map((r) => r.object?.kind)).toEqual(['creature', 'creature']);
+  });
+
+  it("reads an Aura's enchant line as a keyword line, however it names what it enchants", () => {
+    // "Enchant Giant you control", "Enchant creature, land, or planeswalker", "Enchant opponent".
+    for (const name of ["Giant's Grasp", 'Imprisoned in the Moon', 'Overencumbered']) {
+      const first = cardEffects(LABEL_CARD[name]!, GRAMMAR).abilities[0]!;
+      expect(first.shape).toBe('keyword');
+      expect(first.sentences).toEqual([]);
+    }
+  });
+
+  it('reads damage prevented to and by one object as two records', () => {
+    // "Prevent all combat damage that would be dealt to and dealt by that creature this turn."
+    const maze = recs('Maze of Ith').filter((r) => r.verb === 'prevent-damage');
+    expect(maze.map((r) => [r.object?.text, r.source?.text])).toEqual([
+      ['that creature', undefined],
+      [undefined, 'that creature'],
+    ]);
   });
 });

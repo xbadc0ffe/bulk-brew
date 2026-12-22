@@ -49,6 +49,9 @@
 //      objects or a player, whichever is nearer, and always objects for a
 //      verb that acts only on objects ("put them onto the battlefield",
 //      "separates them into two piles"); a tie leaves them unresolved.
+//      "Each of those Vampires" is plural, and a record that picks one for
+//      each of several ("choose a nonland card from it for each card
+//      discarded this way") fits a plural too.
 //   3b. cost: what the ability's cost (or a spell's additional cost)
 //      sacrificed, exiled, tapped, or discarded ("Sacrifice a creature: ...
 //      the sacrificed creature's power"), named under rule "cost".
@@ -57,7 +60,8 @@
 //      ability's intervening "if" (rule name "condition"). A mode reads the
 //      trigger, condition, and cost of the header it hangs from. When the
 //      trigger or condition names the card itself and nothing else fits, a
-//      bare "it" is the card.
+//      bare "it" is the card. "The first creature" is read by this rule
+//      alone: what the trigger named first, its subject (Infinite Authority).
 //   5. linked: "the exiled card", "cards exiled with ~", "the chosen
 //      creature", "the chosen player" in one ability point at the one other
 //      ability of the card that exiles or chooses (Comprehensive Rules 607);
@@ -249,6 +253,8 @@ export function plural(o: EffectObject): boolean {
     );
   if (/^(?:them|they|themselves|those|these|each of them|both of them|all of them)\b/i.test(o.text))
     return true;
+  // "Either of those creatures" is one of them.
+  if (/^either of\b/i.test(o.text)) return false;
   if (/\band\/or\b| and (?:a|an|target|up to|another)\b/i.test(o.text)) return true;
   if (/\beach (?:player|opponent)'s\b/i.test(o.text)) return true;
   if (o.select === 'each') return !/^the (?:top|bottom) card\b/i.test(o.text);
@@ -333,6 +339,8 @@ interface Form {
   way?: string;
   /** Another ability's set: "the exiled card", "cards exiled with ~", "the chosen creature". */
   linked?: 'exile' | 'choose';
+  /** "The first creature": what the trigger named first, not the nearest. */
+  first?: boolean;
 }
 
 /** What kind of reference an object is, or undefined when it names its own object. */
@@ -354,9 +362,14 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (/^(?:them|they)$/.test(t)) return { kind: 'pronoun', plural: true, loose };
   if (t === 'themselves') return { kind: 'pronoun', plural: true, reflexive: true };
   if (/^(?:each|both|all) of them$/.test(t)) return { kind: 'pronoun', plural: true };
-  if (/^one of (?:them|those|the)\b/.test(t)) return { kind: 'part', part: 'one' };
+  if (/^(?:one|either) of (?:them|those|the)\b/.test(t)) return { kind: 'part', part: 'one' };
   if (SOME_OF.test(t)) return { kind: 'part', part: 'some' };
-  if (/^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t))
+  if (
+    /^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t) ||
+    /^the rest of (?:them|those cards|the cards|the revealed cards|the cards revealed this way)$/.test(
+      t,
+    )
+  )
     return { kind: 'part', part: 'rest' };
   if (o.select === 'referenced' && o.kind === 'card' && NUMBER_WORDS.test(t))
     return { kind: 'part', part: t === 'one' ? 'one' : 'some' };
@@ -368,7 +381,9 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (lim.has('this-way') && way) return { kind: 'set', way };
   if (lim.has('exiled-with-self')) return { kind: 'set', linked: 'exile' };
   if (o.select !== 'referenced') return undefined;
-  const pl = /^(?:those|these)\b/.test(t) || plural(o);
+  if (lim.has('first')) return { kind: 'demonstrative', plural: false, first: true };
+  // "Each of those Vampires" is as plural as "those Vampires".
+  const pl = /^(?:(?:each|both|all) of )?(?:those|these)\b/.test(t) || plural(o);
   if (lim.has('exiled')) return { kind: 'demonstrative', plural: pl, linked: 'exile' };
   if (lim.has('chosen'))
     return { kind: 'demonstrative', plural: pl, loose: true, linked: 'choose' };
@@ -424,6 +439,9 @@ function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (f.kind === 'part') {
     // "The rest" is the rest of a whole group; "one of them" may take from a part ("exile two of them; choose one of them").
     if (f.part === 'rest' && (m.part === 'one' || m.part === 'some')) return false;
+    // "Put all creature cards revealed this way onto the battlefield, then shuffle the rest":
+    // a set picked out "this way" is itself a part, and the rest is of the group before it.
+    if (f.part === 'rest' && m.named.limits.includes('this-way')) return false;
     if (f.part === 'rest' && restOfChoice(m)) return true;
     if (m.part === 'one' || !(plural(m.named) || m.many)) return false;
     return f.way ? wayFits(f.way, m) : true;
@@ -1050,6 +1068,7 @@ const OBJECT_VERBS = new Set([
   'arrange',
   'reveal',
   'transform',
+  'flip',
   'fight',
   'regenerate',
   'goad',
@@ -1096,12 +1115,19 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     if (state !== now) CURRENT.set(out, bind(o, f, now, ref));
     return out;
   };
+  // "If you haven't cast the card, return it to its owner's hand": the card not cast.
+  const uncast = (m: Mention) =>
+    castBy(m) &&
+    !!r.conditions?.some((c) =>
+      /\b(?:don't|didn't|haven't|hasn't|doesn't|wasn't|weren't) (?:been )?cast\b/i.test(c.text),
+    );
   const stated = (m: Mention, alt: boolean, ref: ObjectRef) =>
-    at(stateOf(o, m, alt, role), stateOf(o, m, alt, 'object'), ref);
+    at(stateOf(o, m, alt || uncast(m), role), stateOf(o, m, alt || uncast(m), 'object'), ref);
   const self = lastKnown ? SELF : ctx.self;
   const alt = replaces(r);
-  // 1. condition (not for the condition's own event: "if it would die" names nothing new)
-  if (f.kind !== 'part' && f.kind !== 'set' && role !== 'event') {
+  // 1. condition (not for the condition's own event: "if it would die" names nothing new).
+  // "The first creature" skips to the trigger, which names it first.
+  if (f.kind !== 'part' && f.kind !== 'set' && role !== 'event' && !f.first) {
     // A "would" condition read into its event names its objects itself: who would do it first.
     const conds = leading(r, r.conditions);
     const events: Mention[] = conds.flatMap((c) => {
@@ -1137,6 +1163,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   }
   // 2. clause. "Each creature deals damage to itself": each one in turn, so either number fits.
   const cands: { c: EffectObject; many?: boolean }[] = [];
+  const nearFirst = !f.first;
   const each = (c: EffectObject) => ({ c, many: c.select === 'each' });
   if (f.kind === 'pronoun') {
     // "That creature's controller sacrifices it": the subject's possessor comes first.
@@ -1159,7 +1186,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     const { count: _c, ...one } = r.amount.each;
     cands.push({ c: { ...one, select: 'chosen' }, many: true });
   }
-  for (const cand of cands) {
+  for (const cand of nearFirst ? cands : []) {
     // "Its controller may cast it": the possessor read as it last was, the object where it is now.
     const c = lastKnown ? cand.c : (CURRENT.get(cand.c) ?? cand.c);
     const m: Mention = { rule: 'clause', named: c, now: c, ...(cand.many ? { many: true } : {}) };
@@ -1167,7 +1194,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
       return c.ref?.rule === 'unresolved' ? unresolved(o) : bind(o, f, c, { rule: 'clause' });
   }
   // 3. previous ("cards exiled with ~" is another ability's set, never an earlier record's)
-  const near = f.linked && f.kind === 'set' ? undefined : nearestObject(f, o, ctx);
+  const near = (f.linked && f.kind === 'set') || !nearFirst ? undefined : nearestObject(f, o, ctx);
   if (near && !near.hit) return unresolved(o);
   if (near?.hit && f.kind === 'part' && f.part === 'rest' && restOfChoice(near.hit)) {
     const { count: _c, upTo: _u, ref: _r, ...rest } = near.hit.named;
@@ -1182,7 +1209,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   }
   if (near?.hit) return stated(near.hit, alt, refFor(near.hit, 'previous', f, ctx));
   // 3b. cost: "Sacrifice a creature: ... the sacrificed creature's power"
-  const paid = pick(ctx.cost.objects.filter((x) => fits(f, o, x)));
+  const paid = nearFirst ? pick(ctx.cost.objects.filter((x) => fits(f, o, x))) : undefined;
   if (paid) return stated(paid, alt, { rule: 'cost' });
   // 4. trigger, then the intervening "if"
   for (const st of [ctx.trigger, ctx.iff]) {
@@ -1412,7 +1439,8 @@ function resolveRecord(
   }
   if (r.source) r.source = once(r.source, 'source');
   if (r.object) r.object = once(r.object, 'object');
-  if (r.other) r.other = once(r.other, 'other');
+  // "When ~ dies, put its counters on target creature": the counters it had as it last existed.
+  if (r.other) r.other = once(r.other, r.verb === 'move-counters' ? 'possessor' : 'other');
   if (r.amount?.of) r.amount = { ...r.amount, of: once(r.amount.of, 'amount') };
   // "With mana value less than that creature's power": the amount an object is compared with.
   const compared = (o: EffectObject): EffectObject =>
@@ -1462,8 +1490,18 @@ const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
  * "they", like "that player", is a player named before.
  */
 function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): EffectObject {
-  if (o.whose !== 'any' || o.select === 'referenced' || o.select === 'self') return o;
+  if (o.whose !== 'any' || o.select === 'self') return o;
   const actor = sideOfWho(r);
+  // "Then sacrifice it", "that player sacrifices it": what a player sacrifices is theirs by
+  // then, whoever had it before.
+  if (o.select === 'referenced')
+    return object &&
+      (r.verb === 'sacrifice' || r.verb === 'force-sacrifice') &&
+      actor !== 'any' &&
+      !isCardish(o) &&
+      o.kind !== 'player'
+      ? { ...o, whose: actor }
+      : o;
   if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
     return actor === 'any' ? o : { ...o, whose: actor };
   const m = THEY_CONTROL.exec(o.text);
@@ -1478,8 +1516,12 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
 function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
   const g = ctx.g;
   const step: Step = { objects: [], players: [] };
-  // "Each opponent chooses a creature card": one each, so "those cards" fits.
-  const many = /^each-/.test(r.who ?? '') || !!r.riders?.some((x) => x.kind === 'for-each');
+  // "Each opponent chooses a creature card": one each, so "those cards" fits; so does "choose a
+  // nonland card from it for each card discarded this way".
+  const many =
+    /^each-/.test(r.who ?? '') ||
+    !!r.riders?.some((x) => x.kind === 'for-each') ||
+    (!!r.amount?.each && !!r.object && r.object.kind !== 'player');
   if (r.who && r.who !== 'you')
     step.players.push({
       at,
@@ -1543,6 +1585,9 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
         now: faceDown,
         made: 'permanent',
       });
+    else if ((r.verb === 'cast-free' || r.verb === 'play-from-zone') && r.who === 'you')
+      // What you cast is yours, whoever owned the card (Strago and Relm's haste).
+      add(r.object, false, { verb: r.verb, now: { ...r.object, whose: 'yours' } });
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);

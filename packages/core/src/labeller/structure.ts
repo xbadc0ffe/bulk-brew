@@ -165,16 +165,20 @@ const LIST_GOES_ON = /^(?:(?:an? )?[\w'-]+, )*(?:or|and|and\/or) /i;
 /**
  * A trigger's event, by the text alone: up to the first ", " outside quotes and
  * braces that does not go on a list. The card needs reader ends an event where
- * its trigger templates say instead.
+ * its trigger templates say instead. With `listEnds`, a list that runs to the end
+ * of the sentence is the effect's subject, so the event ends before it (the effect
+ * layer's reading only).
  */
-function triggerEventEnd(rest: string): number {
+function triggerEventEnd(rest: string, listEnds = false): number {
   let at = 0;
+  let first = -1;
   for (const piece of splitTop(rest, ', ').slice(0, -1)) {
     at += piece.length;
     if (!LIST_GOES_ON.test(rest.slice(at + 2))) return at;
+    if (first < 0) first = at;
     at += 2;
   }
-  return -1;
+  return listEnds ? first : -1;
 }
 
 const KEYWORD_PART =
@@ -318,6 +322,7 @@ function readLine(
   lv: boolean,
   spell: boolean,
   xCost = false,
+  listEnds = false,
 ): LineRead {
   let text = lineText;
   let shape = given;
@@ -368,7 +373,7 @@ function readLine(
       isHeader = !shape && TRIGGERED_MODAL.test(n);
     }
     shape = shape ?? split.shape;
-    Object.assign(parts, splitParts(split, at, part));
+    Object.assign(parts, splitParts(split, at, part, listEnds));
   }
   const body = partOf(printed, norm, bodyAt, 0, n.length);
   return { shape, body, ...(abilityWord !== undefined ? { abilityWord } : {}), parts, isHeader };
@@ -387,6 +392,7 @@ function splitParts(
   split: AbilitySplit,
   at: number,
   part: (from: number, to: number) => TextPart | undefined,
+  listEnds = false,
 ): Partial<AbilityStructure> {
   const out: Partial<AbilityStructure> = {};
   if (split.cost) {
@@ -400,7 +406,7 @@ function splitParts(
     // The event, then an intervening "if", in the first sentence.
     const first = (sentences(text)[0]?.text ?? text).replace(/\.$/, '');
     const lead = /^(?:When|Whenever|At)\s+/i.exec(first)![0].length;
-    const end = triggerEventEnd(first.slice(lead));
+    const end = triggerEventEnd(first.slice(lead), listEnds);
     const eventEnd = end < 0 ? first.length : lead + end;
     const trigger = part(base + lead, base + eventEnd);
     if (trigger) out.trigger = trigger;
@@ -502,6 +508,17 @@ export function effectStructure(card: CardRecord, config: StructureConfig): Effe
   const names = selfNames(card);
   const abilities = base.abilities.map((a, i): EffectAbilityStructure => {
     const spell = spellFace(card, a.face);
+    // "Enchant Giant you control", "Enchant creature, land, or planeswalker": an Aura's enchant
+    // line is a keyword line naming what it may enchant, however it names it, not a grant.
+    if (
+      a.shape === 'static' &&
+      !a.abilityWord &&
+      card.keywords.includes('Enchant') &&
+      /^Enchant [^.;:"]+$/.test(a.body.normalized)
+    ) {
+      const { cost: _o, trigger: _t, condition: _d, ...rest } = a;
+      return { ...rest, shape: 'keyword', keywords: [a.body], sentences: [] };
+    }
     const station = /^(\d+)\+ \| /.exec(a.text);
     if (station) {
       const read = readLine(
@@ -568,6 +585,32 @@ export function effectStructure(card: CardRecord, config: StructureConfig): Effe
       if (read.shape === 'keyword') {
         const { cost: _o, trigger: _t, condition: _d, ...rest } = a;
         return { ...rest, shape: 'keyword', body: read.body, ...read.parts, sentences: [] };
+      }
+    }
+    // "Whenever you cast a noncreature spell, Birds, Frogs, Otters, and Rats you control get
+    // +1/+1": an event that would run to the end of its sentence ends before the list.
+    if (
+      a.shape === 'triggered' &&
+      a.trigger &&
+      /^\.?$/.test(base.text.slice(a.trigger.end, a.trigger.end + 1)) &&
+      /, /.test(a.trigger.normalized)
+    ) {
+      const read = readLine(
+        card,
+        v,
+        base.text,
+        names,
+        a,
+        a.text,
+        undefined,
+        false,
+        spell,
+        false,
+        true,
+      );
+      if (read.parts.trigger && read.parts.trigger.end < a.trigger.end) {
+        const { trigger: _t, condition: _d, ...rest } = a;
+        return { ...rest, ...read.parts, sentences: read.parts.sentences ?? [] };
       }
     }
     if ((a.shape === 'spell' || a.shape === 'static') && (a.shape === 'spell') !== spell)
