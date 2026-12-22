@@ -1,7 +1,8 @@
 // The label layer on misreads a backlog pass found: whose a die row's or a reference's player
 // is, conditions an ability's "Activate only if" sets, self-spending costs, protection you
-// choose each time, -1/-1 counters as a drawback, delayed triggers on events, and forced
-// sacrifices. Records come from labels-pass-cards.ts and the label layer's own fixtures.
+// choose each time, -1/-1 counters as a drawback, delayed triggers on events, forced
+// sacrifices, puts that may be lands, objects of two kinds, "their" zones and control, and
+// manifest and cloak. Records come from labels-pass-cards.ts and the label layer's own fixtures.
 import { describe, expect, it } from 'vitest';
 import cardNeeds from '../../../config/card-needs.json';
 import labeller from '../../../config/labeller.json';
@@ -249,5 +250,68 @@ describe('a permanent put under their control', () => {
     expect(one(name, 'goad').side).toBe('opponents');
     expect(all(name, 'pump')).toEqual([]);
     expect(all(name, 'removal')).toEqual([]);
+  });
+});
+
+describe('manifest and cloak', () => {
+  it('make a face-down 2/2 creature for each card', () => {
+    // "Manifest dread."
+    const dread = one('Manifest Dread', 'token-maker');
+    expect([dread.kind, dread.side, dread.amount]).toEqual(['manifest', 'yours', { value: 1 }]);
+    expect(dread.token).toEqual({
+      count: { value: 1 },
+      power: '2',
+      toughness: '2',
+      colors: ['C'],
+      types: ['creature'],
+      subtypes: [],
+    });
+    // "Manifest the top two cards of your library."
+    expect(one('Ethereal Ambush', 'token-maker').amount).toEqual({ value: 2 });
+    // "Manifest dread twice."
+    expect(one('They Came from the Pipes', 'token-maker', 0).amount).toEqual({ value: 2 });
+  });
+
+  it('cloak with ward {2}', () => {
+    // "When this Equipment enters, cloak the top card of your library, then attach this
+    // Equipment to it."
+    const cloak = one('Cryptic Coat', 'token-maker');
+    expect(cloak.kind).toBe('cloak');
+    expect(cloak.token?.keywords).toEqual(['ward {2}']);
+    // "Look at the top five cards of your library, cloak two of them".
+    expect(one('Hide in Plain Sight', 'token-maker').amount).toEqual({ value: 2 });
+  });
+
+  it("are the manifesting player's", () => {
+    // "Manifest the top card of that player's library": yours.
+    const orochi = all('Orochi Soul-Reaver', 'token-maker').find((l) => l.kind === 'manifest');
+    expect(orochi?.side).toBe('yours');
+    // "Exile target nonland permanent. Its controller manifests the top card of their library."
+    expect(one('Reality Shift', 'token-maker').side).toBe('opponents');
+  });
+
+  it('read "one of those cards" and put the other back', () => {
+    // "Look at the top two cards of your library. Manifest one of those cards, then put the
+    // other on the top or bottom of your library."
+    expect(one('Write into Being', 'token-maker').amount).toEqual({ value: 1 });
+    expect(one('Write into Being', 'card-flow').kind).toBe('arrange');
+    expect(labelsOf('Write into Being').some((l) => l.partial)).toBe(false);
+  });
+});
+
+describe('a creature that attacks you', () => {
+  it("is an opponent's, and so is its controller", () => {
+    // "Whenever a creature attacks you or a planeswalker you control, that creature's
+    // controller mills two cards."
+    expect(one('Riddlekeeper', 'mill').side).toBe('opponents');
+  });
+});
+
+describe('a quoted ability given to a copy the same ability made', () => {
+  it("is the copy's own, as a token's is", () => {
+    // "Whenever you cast a spell from exile, copy it. ... If it's a permanent spell, the copy
+    // gains haste and 'At the beginning of the end step, sacrifice this permanent.'"
+    expect(all('Nalfeshnee', 'drawback')).toEqual([]);
+    expect(one('Nalfeshnee', 'copy').side).toBe('yours');
   });
 });

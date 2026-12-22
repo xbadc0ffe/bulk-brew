@@ -1432,6 +1432,8 @@ interface GrantedFrom {
   verb: string;
   /** The giving record's conditions, as a label carries them: the grant holds only while they do. */
   conditions?: string[];
+  /** It is given to a copy the same ability made, a token if a permanent spell (Nalfeshnee). */
+  copied?: boolean;
 }
 
 function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
@@ -1453,6 +1455,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   // ability made, as if the token were made with it.
   const made =
     from.verb === 'create-token' ||
+    !!from.copied ||
     (receiver !== undefined && objectLimits(receiver).includes('made-here'));
   const grantedRepeatable = () => {
     // Given until end of turn by a one-shot, it works that turn only.
@@ -1772,9 +1775,12 @@ const sameKind = (a: EffectObject, b: EffectObject): boolean =>
   GENERIC_KINDS.has(objectKind(b)) ||
   objectTypes(a).some((t) => objectTypes(b).includes(t));
 
-/** A trigger on the card's own block or being blocked: the other creature is an opponent's. */
+/**
+ * A trigger on the card's own block or being blocked, or on a creature attacking you ("a
+ * creature attacks you or a planeswalker you control"): the other creature is an opponent's.
+ */
 const COMBAT_FOE =
-  /^(?:~|this creature) (?:becomes blocked by|blocks) (?:a|an|one or more) (?:[a-z]+ )?creatures?$|^(?:a|an) (?:[a-z]+ )?creature blocks (?:~|this creature)$/;
+  /^(?:~|this creature) (?:becomes blocked by|blocks) (?:a|an|one or more) (?:[a-z]+ )?creatures?$|^(?:a|an) (?:[a-z]+ )?creature blocks (?:~|this creature)$|^(?:a|an|one or more) (?:[a-z]+ )?creatures? (?:with(?:out)? [a-z]+ )?attacks? you(?: or (?:a|another) planeswalker you control)?$/;
 
 /** A record that helps its object: a harm later on the same object is a drawback, not an answer. */
 function helps(rec: EffectRecord, rules: CompiledLabelRules): boolean {
@@ -3034,6 +3040,8 @@ const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number 
     if (/\battack or block\b/i.test(t)) return { kind: 'cant-attack-block' };
     return { kind: /\bblock\b/i.test(t) ? 'cant-block' : 'cant-attack' };
   },
+  /** "Manifest the top card of your library", "cloak two of them": the face-down creature's kind. */
+  faceDown: (env) => ({ kind: detailOf(env.list[env.at]!.rec) === 'cloak' ? 'cloak' : 'manifest' }),
   tokenKind: (env) => {
     const t = tokenOf(env.list[env.at]!.rec);
     // A copy's types are the copied object's, which the record does not hold.
@@ -4174,6 +4182,26 @@ function copyTypes(
   return { types: [...new Set(types)], subtypes };
 }
 
+/**
+ * A manifested or cloaked card: a face-down 2/2 colorless creature with no name or creature
+ * type, and ward {2} when cloaked. Its count is the cards put face down: "the top two cards",
+ * "manifest dread twice", "for each permanent exiled this way"; "your hand" is an open number.
+ */
+function faceDownToken(rec: EffectRecord): LabelToken {
+  const o = objectOf(rec);
+  const open = o && objectSelect(o) === 'each' && !o.count && !objectLimits(o).includes('top');
+  const count = amountOf(rec) ?? o?.count ?? (open ? { text: o.text } : { value: 1 });
+  return {
+    count,
+    power: '2',
+    toughness: '2',
+    colors: ['C'],
+    types: ['creature'],
+    subtypes: [],
+    ...(detailOf(rec) === 'cloak' ? { keywords: ['ward {2}'] } : {}),
+  };
+}
+
 /** An amass record's Army: "amass Zombies 2" makes a 0/0 black Zombie Army creature token. */
 function amassToken(rec: EffectRecord): LabelToken | undefined {
   const m = /\bamass(?:es)? ([A-Z][\w'-]*?)s? (?:\d+|X|[a-z]+)\b/.exec(recordText(rec));
@@ -4206,6 +4234,8 @@ function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLab
       ...(copyOf ? { ...copyTypes(token, card, ctx), copy: true as const } : {}),
     };
   } else if (first && verbOf(first) === 'amass') lt = amassToken(first);
+  else if (first && verbOf(first) === 'manifest' && d.def.label === 'token-maker')
+    lt = faceDownToken(first);
   return {
     label: d.def.label,
     ability: ctx.ability,
@@ -4225,7 +4255,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLab
     ...(d.unless ? { unless: d.unless } : {}),
     // A token's keyword is no amount: the record's amount counts the tokens. An Incubator's
     // amount is its counters: one token. Support's is the creatures: one counter each.
-    ...(lt && first && detailOf(first) === INCUBATE
+    ...(lt && first && (detailOf(first) === INCUBATE || verbOf(first) === 'manifest')
       ? { amount: lt.count }
       : first && detailOf(first) === 'support'
         ? { amount: { value: 1 } }
@@ -4530,6 +4560,11 @@ export function cardLabels(
           verb: verbOf(info.rec),
           ...(holder === 'both' ? { both: true } : {}),
           ...(given.length ? { conditions: given } : {}),
+          // "Copy it ... the copy gains haste and 'At the beginning of the end step, sacrifice
+          // this permanent'": the copy's own, as a token's is.
+          ...(list.slice(0, at).some((x) => verbOf(x.rec) === 'copy' && pointsAt(info.rec, x))
+            ? { copied: true }
+            : {}),
         });
         // A token that uses itself up (a Clue, a Blood token), made by an ability that discards
         // for it, counts its cards with that ability: Resonance Technician's "you may discard a

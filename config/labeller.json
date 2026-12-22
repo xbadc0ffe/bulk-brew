@@ -4979,6 +4979,12 @@
       }
     },
     {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "puts? {object} on the top or bottom of (?:your|their) library",
+      "note": "Write into Being's \"put the other on the top or bottom of your library\""
+    },
+    {
       "verb": "change-rule",
       "subject": "object",
       "re": "becomes? blocked",

@@ -1599,6 +1599,10 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
         named: r.object,
         now: faceDown,
         made: 'permanent',
+        // "Manifest one of those cards, then put the other ...": the other is not this one.
+        ...(r.object.ref?.part === 'one' || r.object.ref?.part === 'some'
+          ? { part: r.object.ref.part }
+          : {}),
       });
     else if ((r.verb === 'cast-free' || r.verb === 'play-from-zone') && r.who === 'you')
       // What you cast is yours, whoever owned the card (Strago and Relm's haste).

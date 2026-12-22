@@ -10,6 +10,7 @@
       "lose-life",
       "add-mana",
       "create-token",
+      "manifest",
       "search",
       "extra-turn",
       "extra-combat",
@@ -1564,6 +1565,13 @@
           "set": {
             "kindOf": "tokenKind"
           }
+        },
+        {
+          "verbs": ["manifest"],
+          "set": {
+            "kindOf": "faceDown"
+          },
+          "note": "Manifest and cloak put a card onto the battlefield face down as a 2/2 creature: a body, as a token is (Write into Being, Cryptic Coat)."
         }
       ],
       "tags": {
