@@ -42,5 +42,6 @@ Read down the table with care:
 | 2026-12-22 | Label fixes, and card flow reads the labeller's labels              | 64    | 21.41 | 1.2             | 0.42                | 0.3             | 8.64   | 5.79     |       | 0           |
 | 2026-12-22 | Card strength effects read the labeller's labels | 64    | 21.42 | 1.31            | 0.42                | 0.32            | 8.33   | 5.74     |       | 0           |
 | 2026-12-22 | Label fixes, and more strength effects read labels | 64 | 21.45 | 1.3 | 0.42 | 0.32 | 8.27 | 5.72 | | 0 |
+| 2026-12-22 | Card needs of the families that passed the card check read wants and labels | 64 | 21.45 | 1.27 | 0.42 | 0.32 | 8.28 | 5.72 | | 0 |
 
-The last row is the current baseline, `2026-12-22-90d9b8e.json`.
+The last row is the current baseline, `2026-12-22-bf4ec5c.json`.
