@@ -1,7 +1,8 @@
 // Roles over the labeller's reading (roles.ts): real cards read by the labeller
-// as the pack carries them, against the roles in config/roles.json; the
-// fallbacks to tags for a card not read whole and for a pack without the
-// reading; and the data version a labelled pack records.
+// as the pack carries them, against the roles in config/roles.json, and the
+// card strength effects that read the same label clauses; the fallbacks to
+// tags for a card not read whole and for a pack without the reading; and the
+// data version a labelled pack records.
 import { describe, expect, it } from 'vitest';
 import cardNeeds from '../../../config/card-needs.json';
 import labeller from '../../../config/labeller.json';
@@ -16,6 +17,7 @@ import { cardMatches } from '../src/matchers.ts';
 import { CardIndex } from '../src/pack.ts';
 import { cardIsRead, encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
 import { cardHasRole, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
+import { cardHasEffect, cardStrength } from '../src/strength.ts';
 import type { CardRecord, DataPack, PackLabel } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { LABEL_CARD } from './label-cards.ts';
@@ -247,7 +249,7 @@ describe('label clauses', () => {
     expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
   });
 
-  it('read the amount of a label with minAmount', () => {
+  it('read the amount of a label with minAmount and maxAmount', () => {
     const at = (n?: number | 'X'): CardRecord =>
       withLabels(wrath!, [{ l: 'removal', k: 'burn', f: 'o', ...(n !== undefined ? { n } : {}) }]);
     const kill = { anyLabels: ['removal'], minAmount: 2 };
@@ -256,6 +258,12 @@ describe('label clauses', () => {
     expect(labelClauseMatches(at(2), kill)).toBe(true);
     expect(labelClauseMatches(at('X'), kill)).toBe(true);
     expect(labelClauseMatches(at(), kill)).toBe(true);
+    // maxAmount wants a number: "draw a card" passes 1; 2, X, or no number fails.
+    const one = { anyLabels: ['removal'], maxAmount: 1 };
+    expect(labelClauseMatches(at(1), one)).toBe(true);
+    expect(labelClauseMatches(at(2), one)).toBe(false);
+    expect(labelClauseMatches(at('X'), one)).toBe(false);
+    expect(labelClauseMatches(at(), one)).toBe(false);
   });
 
   it('read the keywords a label grants with notKeywords', () => {
@@ -283,11 +291,111 @@ describe('label clauses', () => {
     expect(labelClauseMatches(bat, { ...answer, notSameCard: own })).toBe(false);
   });
 
+  it('read the limits, objects, duration, and varying amount of a label', () => {
+    const at = (l: Partial<PackLabel>): CardRecord =>
+      withLabels(wrath!, [{ l: 'removal', k: 'destroy', f: 'o', ...l }]);
+    // "Destroy target attacking creature" is limited to attackers; a label with no limits is not.
+    const attackers = { anyLabels: ['removal'], limits: ['^attacking'] };
+    expect(labelClauseMatches(at({ m: ['attacking'] }), attackers)).toBe(true);
+    expect(labelClauseMatches(at({ m: ['color:R'] }), attackers)).toBe(false);
+    expect(labelClauseMatches(at({}), attackers)).toBe(false);
+    // "Destroy target artifact or creature" acts on a creature too; a label with no object passes.
+    const notCreature = { anyLabels: ['removal'], notObjects: ['creature'] };
+    expect(labelClauseMatches(at({ o: ['artifact', 'creature'] }), notCreature)).toBe(false);
+    expect(labelClauseMatches(at({ o: ['artifact'] }), notCreature)).toBe(true);
+    expect(labelClauseMatches(at({}), notCreature)).toBe(true);
+    // A static "get +1/+1" lasts while the card stays; a label with no duration does not pass.
+    const lasting = { anyLabels: ['removal'], durations: ['while'] };
+    expect(labelClauseMatches(at({ u: 'while' }), lasting)).toBe(true);
+    expect(labelClauseMatches(at({ u: 'end-of-turn' }), lasting)).toBe(false);
+    expect(labelClauseMatches(at({}), lasting)).toBe(false);
+    // "For each creature you control" varies; a fixed number does not.
+    expect(labelClauseMatches(at({ f: 'ov' }), { anyLabels: ['removal'], varies: true })).toBe(
+      true,
+    );
+    expect(labelClauseMatches(at({}), { anyLabels: ['removal'], varies: true })).toBe(false);
+    expect(labelClauseMatches(at({}), { anyLabels: ['removal'], varies: false })).toBe(true);
+  });
+
   it('read another label of the same ability with sameAbility and notSameAbility', () => {
     const pump = { anyLabels: ['pump'], kinds: ['stats'], scopes: ['all' as const] };
     const keyword = { anyLabels: ['pump'], kinds: ['keyword'] };
     expect(labelClauseMatches(overrun!, { ...pump, sameAbility: keyword })).toBe(true);
     expect(labelClauseMatches(overrun!, { ...pump, notSameAbility: keyword })).toBe(false);
+  });
+});
+
+describe('strength effects on the labeller reading', () => {
+  const effects = CONFIG.cardStrength.effects;
+  /** The effects card-strength.json reads from labels; the others stay on tags (eval/strength-on-labels.md). */
+  const ON_LABELS = [
+    'removal',
+    'sweeper',
+    'artifact or enchantment removal',
+    'card draw',
+    'cantrip or looting',
+    'mana source',
+    'recursion',
+    'aura or equipment that only adds stats or keywords',
+  ];
+  const onLabels = (card: CardRecord) =>
+    effects.filter((e) => e.labels && cardHasEffect(card, e)).map((e) => e.label);
+
+  it('gives the effects on labels by their label clauses', () => {
+    const want: Record<string, string[]> = {
+      Murder: ['removal'],
+      // Taking control for good is removal; bounce is tempo and a color hoser is no removal.
+      'Control Magic': ['removal'],
+      Unsummon: [],
+      'Celestial Purge': [],
+      'Wrath of God': ['sweeper'],
+      Divination: ['card draw'],
+      Mulldrifter: ['card draw'],
+      // A cantrip and a looter replace themselves: no card draw.
+      Opt: ['cantrip or looting'],
+      'Merfolk Looter': ['cantrip or looting'],
+      'Llanowar Elves': ['mana source'],
+      'Rampant Growth': ['mana source'],
+      // A ritual is not lasting mana.
+      'Dark Ritual': [],
+      Gravedigger: ['recursion'],
+      'Animate Dead': ['recursion'],
+    };
+    expect(effects.filter((e) => e.labels).map((e) => e.label)).toEqual(ON_LABELS);
+    for (const card of readCards(...Object.keys(want)))
+      expect(onLabels(card), card.name).toEqual(want[card.name]);
+  });
+
+  it('moves the cards the tags and the labels disagree on, and the score with them', () => {
+    const [unsummon, purge] = readCards('Unsummon', 'Celestial Purge');
+    const removal = effects.find((e) => e.label === 'removal')!;
+    for (const card of [unsummon!, purge!]) {
+      expect(cardMatches(card, removal.match), card.name).toBe(true);
+      expect(cardHasEffect(card, removal), card.name).toBe(false);
+      expect(cardStrength(card, CONFIG.cardStrength).parts.map((p) => p.label)).not.toContain(
+        'removal',
+      );
+    }
+  });
+
+  it('reads an effect with no label clauses from its tags', () => {
+    const cards = readCards('Merfolk Looter', 'Celestial Purge', 'Vindicate', 'Glorious Anthem');
+    for (const e of effects.filter((x) => !x.labels))
+      for (const card of cards)
+        expect(cardHasEffect(card, e), `${card.name} ${e.label}`).toBe(cardMatches(card, e.match));
+  });
+
+  it('takes the tags for a card not read whole, and for a pack without the reading', () => {
+    const [unsummon] = readCards('Unsummon');
+    const removal = effects.find((e) => e.label === 'removal')!;
+    const unread = { ...unsummon!, unread: 1 };
+    new CardIndex(pack([unread], true));
+    expect(cardHasEffect(unread, removal)).toBe(true);
+    const cards = Object.values(LABEL_CARD).map((c) => ({ ...c }));
+    new CardIndex(pack(cards, false));
+    for (const card of cards)
+      for (const e of effects)
+        expect(cardHasEffect(card, e), `${card.name} ${e.label}`).toBe(cardMatches(card, e.match));
   });
 });
 

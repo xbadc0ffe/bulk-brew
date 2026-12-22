@@ -4,8 +4,9 @@
 // their own pull on top, so a card that is weak alone can still make a deck
 // that wants it.
 
-import type { CardStrengthConfig } from './config.ts';
-import { cardMatches, isCreature, isLand, manaCostsOf } from './matchers.ts';
+import type { CardStrengthConfig, StrengthEffect } from './config.ts';
+import { isCreature, isLand, manaCostsOf } from './matchers.ts';
+import { cardMeets } from './roles.ts';
 import type { CardRecord } from './types.ts';
 
 export interface StrengthPart {
@@ -51,6 +52,15 @@ function fixedStat(v: string | undefined): number | undefined {
 }
 
 /**
+ * Whether the card has a strength effect: its label clauses where the pack
+ * carries the labeller's reading, its tag matcher otherwise, and the matcher
+ * too for a card not read whole (`cardMeets`, as roles read theirs).
+ */
+export function cardHasEffect(card: CardRecord, e: StrengthEffect): boolean {
+  return cardMeets(card, e.match, e.labels);
+}
+
+/**
  * `unearned`: effect labels the card does not earn in the deck at hand (the
  * card needs reader's strength credits); they add nothing, as if unmatched.
  */
@@ -91,12 +101,12 @@ export function cardStrength(
 
   let effects = 0;
   for (const e of cfg.effects) {
-    if (cardMatches(card, e.match) && !unearned?.has(e.label)) {
+    if (cardHasEffect(card, e) && !unearned?.has(e.label)) {
       effects += e.value;
       add(e.label, e.value);
     }
   }
-  // The cap keeps a card with many tags from outscoring a card that does one thing well.
+  // The cap keeps a card with many effects from outscoring a card that does one thing well.
   if (effects > cfg.effectCap) add('effect cap', cfg.effectCap - effects);
 
   if (card.types.includes('planeswalker')) add('planeswalker', cfg.planeswalker);

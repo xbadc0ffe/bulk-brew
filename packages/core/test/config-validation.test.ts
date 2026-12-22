@@ -127,6 +127,23 @@ describe('validateConfig', () => {
     expect(problems.some((p) => p.includes('copyCaps'))).toBe(true);
   });
 
+  it('checks card strength effect label clauses as role label clauses, and effect labels unique', () => {
+    const c = clone();
+    const e = c.cardStrength.effects[0]!;
+    e.labels = [{ anyLabels: ['removal'], limits: ['('], durations: ['while'], varies: true }];
+    c.cardStrength.effects.push({ ...c.cardStrength.effects[1]!, label: e.label });
+    expect(validateConfig(c)).toEqual([
+      'cardStrength.effects[0].labels[0].limits: bad regular expression "("',
+      `cardStrength.effects: duplicate label "${e.label}"`,
+    ]);
+    c.cardStrength.effects.pop();
+    e.labels = [{ anyLabels: ['removal'], anyTags: ['removal'], varies: 'yes' } as never];
+    expect(validateConfig(c)).toEqual([
+      'cardStrength.effects[0].labels[0]: "anyTags" reads tags; a label clause may not',
+      'cardStrength.effects[0].labels[0].varies: must be true or false',
+    ]);
+  });
+
   it('reports unknown role ids in quotas', () => {
     const c = clone();
     c.deckTemplates.templates['60']!.roles['notARole'] = { min: 1, target: 1 };

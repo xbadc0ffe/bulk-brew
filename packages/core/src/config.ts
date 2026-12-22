@@ -114,14 +114,24 @@ export interface LabelClause extends Omit<
   repeatable?: boolean;
   /** It acts on one of these kinds or card types; a label with no object fails. */
   objects?: string[];
+  /** It acts on none of these kinds or card types; a label with no object passes. */
+  notObjects?: string[];
+  /** One of its limits matches one of these regular expressions; a label with no limits fails. */
+  limits?: string[];
   /** None of its limits matches one of these regular expressions. */
   notLimits?: string[];
   /** Its ability's cost has none of these parts (reading.ts COST_CODES: "discard-self", "life"). */
   notCost?: string[];
+  /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
+  durations?: string[];
   /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
   maxCostMana?: number;
   /** Its amount, where it is a number, is at least this ("1 damage" fails 2; X passes). */
   minAmount?: number;
+  /** Its amount is a number no more than this ("draw a card" passes 1; X or no number fails). */
+  maxAmount?: number;
+  /** Its amount varies with a count, a stat, or the text (true: "a token for each creature") or not. */
+  varies?: boolean;
   /** It needs none of these of your own to work ("combat"). */
   notNeeds?: string[];
   /** It has (true) or lacks (false) a condition. */
@@ -645,7 +655,10 @@ export interface PickerWeights {
 export interface StrengthEffect {
   label: string;
   value: number;
+  /** The effect over tags: every card in a pack without the labeller's reading, and the fallback. */
   match: Matcher;
+  /** The effect over the labeller's reading, when the pack carries it (`cardHasEffect`). */
+  labels?: LabelClause[];
 }
 
 /** Weights for the card strength score; see packages/core/src/strength.ts. */
@@ -944,8 +957,11 @@ const LABEL_LIST_KEYS = [
   'scopes',
   'speeds',
   'objects',
+  'notObjects',
+  'limits',
   'notLimits',
   'notCost',
+  'durations',
   'notNeeds',
   'notKeywords',
 ] as const;
@@ -954,7 +970,15 @@ const LABEL_LIST_KEYS = [
 const BESIDE_KEYS = ['sameAbility', 'notSameAbility', 'notSameCard'] as const;
 
 /** The label fields that are not lists of strings. */
-const LABEL_OTHER_KEYS = ['repeatable', 'condition', 'maxCostMana', 'minAmount', 'faces'] as const;
+const LABEL_OTHER_KEYS = [
+  'repeatable',
+  'condition',
+  'varies',
+  'maxCostMana',
+  'minAmount',
+  'maxAmount',
+  'faces',
+] as const;
 
 function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   for (const k of LABEL_LIST_KEYS) {
@@ -972,17 +996,18 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   ] as const)
     for (const x of c[k] ?? [])
       if (!allowed.has(x)) problems.push(`${w}.${k}: unknown value "${x}"`);
-  for (const re of c.notLimits ?? []) {
-    try {
-      new RegExp(re);
-    } catch {
-      problems.push(`${w}.notLimits: bad regular expression "${re}"`);
+  for (const k of ['limits', 'notLimits'] as const)
+    for (const re of c[k] ?? []) {
+      try {
+        new RegExp(re);
+      } catch {
+        problems.push(`${w}.${k}: bad regular expression "${re}"`);
+      }
     }
-  }
-  for (const k of ['repeatable', 'condition'] as const)
+  for (const k of ['repeatable', 'condition', 'varies'] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
-  for (const k of ['maxCostMana', 'minAmount'] as const)
+  for (const k of ['maxCostMana', 'minAmount', 'maxAmount'] as const)
     if (c[k] !== undefined && !isNum(c[k])) problems.push(`${w}.${k}: must be a number`);
   if (
     c.faces !== undefined &&
@@ -1739,7 +1764,16 @@ export function validateConfig(c: BulkBrewConfig): string[] {
       if (!e.label) problems.push(`cardStrength.effects[${i}]: label missing`);
       if (!isNum(e.value)) problems.push(`cardStrength.effects[${i}].value: must be a number`);
       checkMatcher(`cardStrength.effects[${i}].match`, e.match, problems);
+      if (e.labels !== undefined)
+        checkLabelMatcher(`cardStrength.effects[${i}].labels`, e.labels, problems);
     });
+  // Card needs credits an effect by its label (strength:<label>), so each names one effect.
+  const effectLabels = new Set<string>();
+  for (const e of Array.isArray(cs.effects) ? cs.effects : []) {
+    if (effectLabels.has(e.label))
+      problems.push(`cardStrength.effects: duplicate label "${e.label}"`);
+    effectLabels.add(e.label);
+  }
 
   problems.push(...checkThemeRules(c.themeRules).map((p) => `themeRules: ${p}`));
   const themed = c.archetypes.archetypes.filter((a) => a.kind === 'synergy').map((a) => a.id);

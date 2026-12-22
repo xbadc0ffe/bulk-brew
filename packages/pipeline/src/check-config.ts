@@ -78,7 +78,7 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
 }
 
 /**
- * Label ids and kinds in the roles' label clauses, and the display tags' when
+ * Label ids and kinds in the roles' and strength effects' label clauses, and the display tags' when
  * given, that labels.json does not have, and want events and states that the
  * wants vocabulary (labeller.json `wants`) does not have, when given. A kind is
  * checked only for a label whose rules all set it by name.
@@ -119,6 +119,10 @@ export function roleLabelProblems(
   };
   const owners = [
     ...config.roles.roles.map((r) => ({ where: `roles.${r.id}`, labels: r.labels })),
+    ...config.cardStrength.effects.map((e, i) => ({
+      where: `card-strength.effects[${i}]`,
+      labels: e.labels,
+    })),
     ...(displayTags?.tags ?? []).map((t) => ({ where: `display-tags.${t.id}`, labels: t.labels })),
   ];
   for (const o of owners)

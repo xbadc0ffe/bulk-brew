@@ -37,10 +37,15 @@ const LABEL_FIELDS = new Set([
   'speeds',
   'repeatable',
   'objects',
+  'notObjects',
+  'limits',
   'notLimits',
   'notCost',
+  'durations',
   'maxCostMana',
   'minAmount',
+  'maxAmount',
+  'varies',
   'notNeeds',
   'condition',
   'faces',
@@ -54,6 +59,7 @@ const LABEL_FIELDS = new Set([
 interface CompiledClause {
   /** The card fields, as a tag matcher clause reads them; undefined when there are none. */
   card?: MatcherClause;
+  limits: RegExp[];
   notLimits: RegExp[];
   wantLimits: RegExp[];
   wantNotLimits: RegExp[];
@@ -69,6 +75,7 @@ function compile(c: LabelClause): CompiledClause {
     ) as MatcherClause;
     const res = (list: string[] | undefined) => (list ?? []).map((re) => new RegExp(re));
     out = {
+      limits: res(c.limits),
       notLimits: res(c.notLimits),
       wantLimits: res(c.want?.limits),
       wantNotLimits: res(c.want?.notLimits),
@@ -89,14 +96,22 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.speeds && (l.speed === undefined || !c.speeds.includes(l.speed))) return false;
   if (c.repeatable !== undefined && l.repeatable !== c.repeatable) return false;
   if (c.objects && !(l.object ?? []).some((o) => c.objects!.includes(o))) return false;
+  if (c.notObjects && (l.object ?? []).some((o) => c.notObjects!.includes(o))) return false;
+  if (c.durations && (l.duration === undefined || !c.durations.includes(l.duration))) return false;
   if (c.notCost && l.cost?.some((p) => c.notCost!.includes(p))) return false;
   if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
   const n = l.amount?.value;
   if (c.minAmount !== undefined && typeof n === 'number' && n < c.minAmount) return false;
+  if (c.maxAmount !== undefined && (typeof n !== 'number' || n > c.maxAmount)) return false;
+  if (c.varies !== undefined && !!l.amount?.varies !== c.varies) return false;
   if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
   if (c.condition !== undefined && l.condition !== c.condition) return false;
   if (c.faces && !c.faces.includes(l.face ?? 0)) return false;
   if (c.notKeywords && l.keywords?.some((k) => c.notKeywords!.includes(k))) return false;
+  if (c.limits) {
+    const res = compile(c).limits;
+    if (!l.limits.some((x) => res.some((re) => re.test(x)))) return false;
+  }
   if (c.notLimits) {
     const res = compile(c).notLimits;
     if (l.limits.some((x) => res.some((re) => re.test(x)))) return false;
@@ -175,8 +190,8 @@ export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
  * Whether a card meets a definition given in both forms: `labels` where its
  * pack carries the reading, `match` otherwise. A card the labeller did not
  * read whole also meets it when `match` holds, since the unread sentence may
- * hold it: its effects, or its wants where a clause reads wants. Roles and
- * display tags read their definitions this way.
+ * hold it: its effects, or its wants where a clause reads wants. Roles, display
+ * tags, and strength effects read their definitions this way.
  */
 export function cardMeets(card: CardRecord, match: Matcher, labels?: LabelClause[]): boolean {
   if (!cardIsRead(card) || !labels) return cardMatches(card, match);
