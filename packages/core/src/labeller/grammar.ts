@@ -150,7 +150,19 @@ export interface LabellerConfig {
 // ---------------------------------------------------------------- compiled
 
 /** A template as compiled: literal regular expressions and placeholders, in order. */
-export type Segment = { lit: RegExp; find: RegExp; src: string } | { ph: string };
+/**
+ * A template piece: literal words (`lit` sticky at a position, `end` the same reaching the end
+ * of the text, so an alternative that is a prefix of another cannot stop it short), or a
+ * placeholder.
+ */
+export type Segment = { lit: RegExp; end: RegExp; find: RegExp; src: string } | { ph: string };
+
+const literalSegment = (src: string): Segment => ({
+  lit: new RegExp(src, 'iy'),
+  end: new RegExp(`(?:${src})$`, 'iy'),
+  find: new RegExp(src, 'gi'),
+  src,
+});
 
 export interface CompiledTemplate {
   t: EffectTemplate;
@@ -343,7 +355,7 @@ export function compileSegments(re: string, where: string, problems: string[]): 
       if (parts.length > 1 && topLevelBar(p))
         problems.push(`${where}: put "|" inside a group when the template has placeholders`);
       try {
-        out.push({ lit: new RegExp(p, 'iy'), find: new RegExp(p, 'gi'), src: p });
+        out.push(literalSegment(p));
       } catch (err) {
         problems.push(`${where}: bad regular expression: ${(err as Error).message}`);
       }
@@ -568,11 +580,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
         const gap = /^(?:\(\?:'s|')/.test(first.src) && !may ? '' : ' (?:also )?(?:each )?';
         const s = `${gap}${may ? 'may ' : ''}(?:${first.src})`;
         variants.push({
-          segs: [
-            { ph: 'subject' },
-            { lit: new RegExp(s, 'iy'), find: new RegExp(s, 'gi'), src: s },
-            ...segs.slice(1),
-          ],
+          segs: [{ ph: 'subject' }, literalSegment(s), ...segs.slice(1)],
           subject: true,
           may,
         });

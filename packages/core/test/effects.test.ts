@@ -349,6 +349,25 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // The sentence it refers back to is unread, so it is too.
   'Ward of Bones': ['UNREAD', 'UNREAD', 'UNREAD'],
+  "Council's Judgment": [
+    'vote o=permanent/chosen/opponent who=each-player',
+    'exile o=permanent/each/any',
+  ],
+  "Fortune's Favor": [
+    'look o=card-in-library/each/yours/n=4 who=target-opponent + choose o=card-in-library/referenced/yours who=target-opponent d=piles',
+    'put-into-hand o=card-in-library/chosen/yours who=you to=hand + put-into-graveyard o=card-in-library/referenced/yours to=graveyard',
+  ],
+  'Liliana of the Veil': [
+    'discard who=each-player n=1',
+    'force-sacrifice o=creature/chosen/any who=target-player',
+    'choose o=permanent/each/any who=you d=piles',
+    'force-sacrifice o=permanent/each/any who=that-player',
+  ],
+  'Knight Rampager': [
+    'choose o=player/chosen/opponent who=you',
+    'restrict o=self/self/yours who=that-player dur=combat d=must-attack',
+    'damage o=player/target/opponent src=self/self n=4',
+  ],
 };
 
 // The ability shapes of a few cards, every shape at least once.

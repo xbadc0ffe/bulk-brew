@@ -654,6 +654,18 @@
         "select": "each"
       },
       {
+        "re": "an opponent chosen at random",
+        "who": "random-opponent",
+        "whose": "opponent",
+        "select": "chosen"
+      },
+      {
+        "re": "target opponent chosen at random(?: from among your opponents)?",
+        "who": "random-opponent",
+        "whose": "opponent",
+        "select": "target"
+      },
+      {
         "re": "each opponent attacking (?:that|enchanted) player",
         "who": "each-attacking-opponent",
         "whose": "opponent",
@@ -1053,6 +1065,10 @@
         "limit": "attached-to"
       },
       {
+        "re": "chosen at random",
+        "limit": "random"
+      },
+      {
         "re": "at random",
         "limit": "random"
       },
@@ -1200,6 +1216,14 @@
       {
         "re": "from anywhere other than your hand",
         "limit": "not-from-hand"
+      },
+      {
+        "re": "with the most votes or tied for most votes",
+        "limit": "most-votes"
+      },
+      {
+        "re": "in the piles? of (?:their|your|that player's|his or her) choice|(?:in|from) (?:the|their) chosen piles?",
+        "limit": "pile"
       }
     ],
     "keywords": [
@@ -1346,6 +1370,10 @@
       {
         "re": "instead {rest}",
         "rider": "instead"
+      },
+      {
+        "re": "starting with (?:you|the next opponent in turn order)(?: and proceeding in the chosen direction)?, {rest}",
+        "rider": "turn-order"
       },
       {
         "re": "as (?:it|~|that creature|that permanent) enters(?: or is turned face up)?, {rest}",
@@ -1499,6 +1527,10 @@
       }
     ],
     "trail": [
+      {
+        "re": "{rest}, then those votes are revealed",
+        "rider": "secret-vote"
+      },
       {
         "re": "{rest} with {counter} on (?:it|them)",
         "rider": "with-counters"
@@ -3011,7 +3043,13 @@
     {
       "verb": "vote",
       "subject": "player",
-      "re": "votes? for {text}"
+      "re": "(?:secretly )?votes? for {object}"
+    },
+    {
+      "verb": "vote",
+      "subject": "player",
+      "re": "(?:secretly )?votes? for (?!planeswalk\\b){text}",
+      "note": "Planechase votes stay unread"
     },
     {
       "verb": "explore",
@@ -3069,6 +3107,14 @@
       "re": "flips? a coin",
       "set": {
         "detail": "coin"
+      }
+    },
+    {
+      "verb": "random",
+      "subject": "player",
+      "re": "rolls? two d\\d+ and chooses? one result",
+      "set": {
+        "detail": "die"
       }
     },
     {
@@ -4535,7 +4581,15 @@
     {
       "verb": "choose",
       "subject": "player",
-      "re": "chooses? {object} of those piles",
+      "re": "separates? {object} into (?:a face-down pile and a face-up pile|two face-down piles)",
+      "set": {
+        "detail": "piles"
+      }
+    },
+    {
+      "verb": "choose",
+      "subject": "player",
+      "re": "chooses? {object} of (?:those|the|their) piles",
       "set": {
         "detail": "piles"
       }
@@ -4923,7 +4977,8 @@
       "subject": "object",
       "re": "attacks? {who} this combat if able",
       "set": {
-        "detail": "must-attack"
+        "detail": "must-attack",
+        "duration": "combat"
       }
     },
     {

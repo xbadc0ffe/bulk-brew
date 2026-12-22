@@ -47,8 +47,8 @@
 //      record (the card itself aside), or an unread sentence on the way back,
 //      leave the reference unresolved. "They" and "them" are a group of
 //      objects or a player, whichever is nearer, and always objects for a
-//      verb that acts only on objects ("put them onto the battlefield"); a
-//      tie leaves them unresolved.
+//      verb that acts only on objects ("put them onto the battlefield",
+//      "separates them into two piles"); a tie leaves them unresolved.
 //   3b. cost: what the ability's cost (or a spell's additional cost)
 //      sacrificed, exiled, tapped, or discarded ("Sacrifice a creature: ...
 //      the sacrificed creature's power"), named under rule "cost".
@@ -1039,7 +1039,10 @@ const OBJECT_VERBS = new Set([
 
 function resolveObject(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): EffectObject {
   const pronoun = /^(?:they|them|themselves)$/i.test(o.text);
-  const objectOnly = OBJECT_VERBS.has(r.verb) && role === 'object';
+  // "Separates them into two piles": piles are made of objects.
+  const objectOnly =
+    (OBJECT_VERBS.has(r.verb) || (r.verb === 'choose' && r.detail === 'piles')) &&
+    role === 'object';
   if (objectOnly && pronoun) return resolveThing({ ...o, kind: 'object' }, r, ctx, role);
   if (o.kind === 'player' || (pronoun && (role === 'object' || role === 'other')))
     return resolvePlayerObject(o, r, ctx, role);
