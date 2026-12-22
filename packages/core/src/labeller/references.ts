@@ -1591,6 +1591,10 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);
+  // "You gain life equal to target creature's power. The next time that creature would deal
+  // damage": a target named only in the amount is named too.
+  const of = r.amount?.of;
+  if (of && of.kind !== 'player' && of.select === 'target' && !r.object) add(of, false);
   // "Reveal cards until you reveal a land card": the card found is named too, where the cards went.
   const until = r.conditions?.find((c) => c.kind === 'until');
   const found =

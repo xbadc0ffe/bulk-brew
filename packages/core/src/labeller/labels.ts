@@ -1063,13 +1063,23 @@ interface Ctx {
   pile?: number;
   /** How many times a repeatable ability works where the card fixes it (CardLabel.uses). */
   uses?: number;
+  /** The mana each counter its cost removes was bought with (`storedPrice`). */
+  stored?: number;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
 function labelRepeats(ctx: Ctx, recs: EffectRecord[]): boolean {
   // The monarch draws at each of your end steps for as long as you stay the monarch.
   if (recs.some((r) => verbOf(r) === 'monarch')) return true;
+  // "Return this card ... with a +1/+1 counter on it": the counters come with the card as it
+  // enters, once each time, and leave with it (Phoenix Chick, Dodecapod).
+  if (recs.length && recs.every(entersWithCounters)) return false;
   return ctx.repeatable && !recs.some((r) => ctx.once?.has(r));
+}
+
+/** Counters the card itself gets as it is put onto the battlefield ("with two +1/+1 counters"). */
+function entersWithCounters(r: EffectRecord): boolean {
+  return verbOf(r) === 'put-counters' && hasRider(r, 'with-counters') && isSelfRecord(r);
 }
 
 /** One record with where it sits and its objects resolved. */
@@ -1100,9 +1110,12 @@ function faceTypeLine(card: LabelCard, face: number): string {
   return card.faces?.[face]?.typeLine ?? card.typeLine;
 }
 
-/** A trigger only on the card's own entering, dying, or leaving, joined by "or". */
+/**
+ * A trigger only on the card's own entering, dying, leaving, or mutating, joined by "or": a
+ * mutate creature mutates as it is cast, and again only as another mutate card is cast onto it.
+ */
 const OWN_ONCE_EVENTS =
-  /^(?:~|this (?:creature|artifact|enchantment|permanent))(?: (?:enters|dies|leaves the battlefield|is put into a graveyard from the battlefield)(?:,| or|$))+$/;
+  /^(?:~|this (?:creature|artifact|enchantment|permanent))(?: (?:enters|dies|mutates|leaves the battlefield|is put into a graveyard from the battlefield)(?:,| or|$))+$/;
 
 function repeatableOf(
   shape: AbilityShape,
@@ -1173,6 +1186,29 @@ function counterUses(costText: string, recs: EffectRecord[]): number | undefined
     total += r.amount!.value;
   }
   return Math.floor(total / per);
+}
+
+/**
+ * "{3}: Put an ice counter on this enchantment. Remove an ice counter from this enchantment: Add
+ * {C}": counters the card's own abilities sell for mana, and only those, store mana bought before
+ * (Iceberg, Gemstone Array). The mana one counter cost, the least of those prices.
+ */
+function storedPrice(costText: string, abs: AbilityEffects[]): number | undefined {
+  const m = REMOVE_OWN.exec(costText);
+  const kind = m?.[2]?.toLowerCase();
+  if (!kind || kind === '+1/+1' || kind === '-1/-1') return undefined;
+  let price: number | undefined;
+  for (const b of abs)
+    for (const r of sentencesOf(b).flatMap(recordsIn)) {
+      if (r.verb !== 'put-counters' || r.counter?.toLowerCase() !== kind || !isSelfRecord(r))
+        continue;
+      if (r.detail === 'as-enters') continue;
+      const mana = readCost(costOf(b))?.cost.mana;
+      const n = typeof r.amount?.value === 'number' ? r.amount.value : undefined;
+      if (shapeOf(b) !== 'activated' || typeof mana !== 'number' || !mana || !n) return undefined;
+      price = Math.min(price ?? Infinity, mana / n);
+    }
+  return price;
 }
 
 /** A record on the card itself, as printed or by reference. */
@@ -1281,6 +1317,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       return n !== undefined && n > 1 ? n : undefined;
     };
     const uses = usesHere();
+    const stored = shape === 'activated' ? storedPrice(cost?.cost.text ?? '', abs) : undefined;
     let speed: LabelSpeed | undefined;
     if (shape === 'spell' || shape === 'additionalCost') speed = spellSpeed(typeLine);
     else if (shape === 'activated')
@@ -1316,6 +1353,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(gated ? { choice: `at level ${level}` } : {}),
       repeatable: repeatableHere(),
       ...(uses !== undefined ? { uses } : {}),
+      ...(stored !== undefined ? { stored } : {}),
       ...(speed ? { speed } : {}),
       partial: sentencesOf(a).some(isUnread),
       granted: false,
@@ -1851,10 +1889,15 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           (x) =>
             x.path[prefix.length] === from.sentence && x.path[prefix.length + 1] === from.effect,
         );
+        // A target named only in the amount ("equal to target creature's power") counts too.
+        const of = there?.rec.amount?.of;
         const objects = there
-          ? [there.object, there.other, tokenObject(there.rec)].filter(
-              (x): x is EffectObject => !!x && !isPlayerObject(x),
-            )
+          ? [
+              there.object,
+              there.other,
+              tokenObject(there.rec),
+              !there.object && of && objectSelect(of) === 'target' ? of : undefined,
+            ].filter((x): x is EffectObject => !!x && !isPlayerObject(x))
           : [];
         const found = resolvedObject(o, objects);
         if (objectSelect(found) !== 'referenced') return found;
@@ -2294,6 +2337,23 @@ function givenAwaySide(who: string, env: SideEnv): LabelSide {
   return (who === 'controller') !== !!env.ctx.flip ? 'opponents' : 'yours';
 }
 
+/**
+ * The record harms its object, or names again one an earlier record harmed: "Exile another target
+ * nonland permanent. If you controlled it, return it ... Otherwise, its controller creates a 2/2
+ * Detective" (Unyielding Gatekeeper): that controller is the exiled permanent's, an opponent.
+ */
+function harmedHere(list: Info[], i: number, rules: CompiledLabelRules): boolean {
+  let x: Info | undefined = list[i];
+  for (let hop = 0; x && hop < 3; hop++) {
+    if (rules.harmVerbs.has(verbOf(x.rec))) return true;
+    const o = objectOf(x.rec);
+    const at = o && objectSelect(o) === 'referenced' ? objectRef(o)?.at : undefined;
+    if (!at || at.ability !== undefined) return false;
+    x = list.find((y) => y.path.at(-2) === at.sentence && y.path.at(-1) === at.effect);
+  }
+  return false;
+}
+
 function playerSide(who: string | undefined, env: SideEnv): LabelSide {
   if (who === 'you') return 'yours';
   if (who && OPPONENT_WHO.has(who)) return 'opponents';
@@ -2303,6 +2363,8 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     for (let i = env.at - 1; i >= 0; i--) {
       const w = whoOf(env.list[i]!.rec);
       if (w && w !== 'you' && !REFERENCED_WHO.has(w)) return playerSide(w, { ...env, at: i });
+      // "Clash with an opponent. ... Otherwise, that player gains control": the opponent.
+      if (/\bclash with an opponent\b/i.test(env.list[i]!.rec.text)) return 'opponents';
       // "Enchanted permanent's controller sacrifices ..., then that player loses 1 life";
       // "that creature's controller sacrifices it. If the player does, they create a token":
       // the same player, on the side the record that named them gave.
@@ -2341,7 +2403,7 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
       if (!prev.object || isPlayerObject(prev.object) || !objectOf(prev.rec)) continue;
       // "Its controller searches their library": that player's own acts name no new object.
       if (whoOf(prev.rec) === who) continue;
-      const aim: LabelAim = env.rules.harmVerbs.has(verbOf(prev.rec)) ? 'harm' : 'help';
+      const aim: LabelAim = harmedHere(env.list, i, env.rules) ? 'harm' : 'help';
       return objectSide(prev.object, aim);
     }
     return triggerSide(env.ctx.trigger) ?? aimSide(env.aim);
@@ -2625,6 +2687,16 @@ const OTHER_LIBRARY =
   /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) (?:graveyard, hand, and )?library\b/i;
 
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
+  /** Control goes to you, not to "that player" an opponent ("Otherwise, that player gains control"). */
+  notToOpponent: (i, ctx, env) =>
+    whoOf(i.rec) !== 'that-player' ||
+    playerSide('that-player', {
+      aim: 'harm',
+      ctx,
+      list: env.list,
+      at: env.at,
+      rules: env.rules,
+    }) !== 'opponents',
   /**
    * The exiled object does not come back in the same ability: to the battlefield (a blink), or
    * to its owner's hand (Worlds Within Worlds, a bounce).
@@ -2662,7 +2734,10 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   /** Makes more mana than its cost spends; given to a land, more than the land makes anyway. */
   netMana: (i, ctx) =>
     (manaAdded(i.rec) ?? 1) >
-    costMana(ctx) + (ctx.receiver && objectTypes(ctx.receiver).includes('land') ? 1 : 0),
+    costMana(ctx) +
+      (ctx.stored ?? 0) *
+        (typeof ctx.cost?.cost.counters === 'number' ? ctx.cost.cost.counters : 1) +
+      (ctx.receiver && objectTypes(ctx.receiver).includes('land') ? 1 : 0),
   /** Untaps more lands than the mana its cost spends: each land makes its mana again. */
   netUntap: (i, ctx) => (i.object ? groupSize(i.object) : 1) > costMana(ctx),
   /** Mana you can spend in your main phase (see usefulMana). */
@@ -2961,6 +3036,13 @@ function harmfulStats(i: Info): boolean {
   if (!m || !i.object || isSelf(i.object) || objectWhose(i.object) === 'yours') return false;
   if (objectLimits(i.object).includes('holder')) return false;
   const [n, t] = [m[1]!, m[2]!];
+  // "+4/-X, where X is its toughness minus 1"; "+4/-4" only "if target creature has toughness 5
+  // or greater": the creature lives (Blood Lust).
+  if (riderTexts(i.rec, 'where-x').some((x) => /\btoughness minus [1-9]/i.test(x))) return false;
+  const floor = conditionTexts(i.rec)
+    .map((c) => /\btoughness (\d+) or greater\b/i.exec(c)?.[1])
+    .find(Boolean);
+  if (floor && t !== 'X' && Number(floor) > Number(t)) return false;
   if (t === 'X') return true;
   return n !== 'X' && Number(t) >= Number(n);
 }
@@ -3286,6 +3368,9 @@ interface ReaderEnv {
 const COST_MINUS =
   /\b(?:blight (\d+|X)|put (a|an|one|two|three|\d+|X) -1\/-1 counters? on (~|this (?:creature|permanent)|(?:a|an|another|target) (?:[a-z]+ )*creature you control))/i;
 
+/** A return of the exiled card only on your side or your choice: "if you controlled it", a gift. */
+const OWN_BRANCH = /^if (?:you controlled it|the gift wasn't promised)$/i;
+
 const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
   cardAdvantage: 'unit',
   cardFlow: 'unit',
@@ -3340,8 +3425,28 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
       if (verbOf(info.rec) !== 'exile' || !o) return;
       if (isPlayerObject(o) || /^(?:card-in-|spell|ability)/.test(objectKind(o))) return;
       const back = returnOf(list, at);
+      // "If you controlled it, return it to the battlefield" (Unyielding Gatekeeper), "If the
+      // gift wasn't promised, return that card" (Parting Gust): the exile of theirs stands, and
+      // your own permanent comes back on that branch, a blink of yours.
+      if (back === undefined) {
+        const i = list.findIndex(
+          (x, j) =>
+            j > at &&
+            MOVE_BACK.has(verbOf(x.rec)) &&
+            toOf(x.rec) === 'battlefield' &&
+            objectSelect(objectOf(x.rec) ?? o) === 'referenced' &&
+            conditionTexts(x.rec).some((c) => OWN_BRANCH.test(c)),
+        );
+        if (i < 0 || isSelf(o)) return;
+        const d = draftOf(def, ctx, [info, list[i]!], 'yours', objectScope(o));
+        out.push({
+          ...d,
+          conditions: d.conditions.filter((c) => !/^if you controlled it$/i.test(c)),
+        });
+        return;
+      }
       // Returned transformed, the card flips to its other face: no blink (Boseiju Reaches Skyward).
-      if (back === undefined || detailOf(list[back]!.rec) === 'transformed') return;
+      if (detailOf(list[back]!.rec) === 'transformed') return;
       // A double-faced card comes back front face up, so its back face exiling and returning
       // itself flips it too (Sheoldred's Saga: "Exile this Saga, then return it").
       if (isSelf(o) && ctx.face > 0) return;
@@ -3498,6 +3603,32 @@ const groupSize = (o: EffectObject, select = objectSelect(o)) =>
  * graveyard and the rest into your hand": a group of a fixed size, less what the group's other
  * parts took.
  */
+/**
+ * "Separate them into two piles. An opponent chooses one of those piles. Put that pile into your
+ * hand": you keep the smaller half of the cards split when an opponent picks the pile (Steam
+ * Augury, Split the Spoils), the larger when you do (Fact or Fiction).
+ */
+function pileShare(list: Info[], at: number): { n: number; kind: string } | undefined {
+  const split = list
+    .slice(0, at)
+    .map((x) => objectOf(x.rec))
+    .find((o) => o && /^card/.test(objectKind(o)) && objectSelect(o) !== 'referenced');
+  const n = split && amountValue(split.count);
+  if (!split || typeof n !== 'number') return undefined;
+  const theyPick = list
+    .slice(0, at)
+    .some(
+      (x) =>
+        verbOf(x.rec) === 'choose' &&
+        whoOf(x.rec) !== 'you' &&
+        /\bchooses one of\b/i.test(x.rec.text ?? ''),
+    );
+  return {
+    n: theyPick ? Math.floor(n / 2) : Math.ceil(n / 2),
+    kind: objectKind(split) === 'card-in-graveyard' ? 'regrowth' : 'look',
+  };
+}
+
 function restSize(list: Info[], at: number, printed: EffectObject, group: EffectObject): number {
   const whole = groupSize(group, objectSelect(printed));
   const from = objectRef(printed)?.at;
@@ -3555,8 +3686,15 @@ function cardCounts(
       // A one-shot grant to several creatures ("up to two target creatures each gain
       // 'Whenever this creature deals combat damage ..., draw a card'") works once on each,
       // and so do two tokens made once: each Blood token discards and draws.
+      // "All Slivers have 'When this permanent enters, draw a card'": each Sliver is a card of
+      // its own that the draw replaces, one card each, not two.
+      const ownEach =
+        !!ctx.receiver &&
+        objectSelect(ctx.receiver) === 'each' &&
+        OWN_ONCE_EVENTS.test(ctx.trigger?.normalized ?? '');
       const times =
-        again * (ctx.granted && !ctx.repeatable && ctx.receiver ? groupSize(ctx.receiver) : 1);
+        again *
+        (ctx.granted && !ctx.repeatable && ctx.receiver && !ownEach ? groupSize(ctx.receiver) : 1);
       mine.spent += (ctx.cost?.discards ?? 0) * times + spends * (again - 1);
       mine.recast += spends * (again - 1);
       // "You draw a card, or that player discards a card": another player picks the branch.
@@ -3587,6 +3725,10 @@ function cardCounts(
           if (bouncedBack(list, at)) return;
           const printed = objectOf(info.rec)!;
           const part = objectRef(printed)?.part;
+          const share = /^(?:one|that|the|all cards from (?:the|that)) pile\b/i.test(printed.text)
+            ? pileShare(list, at)
+            : undefined;
+          if (share) return gain(share.n, share.kind);
           gain(
             // "Put one of them into your hand": the cards kept, not those looked at. "All Elf
             // cards revealed this way": a group of open size.
@@ -3684,11 +3826,17 @@ function cardCounts(
     });
     const t = mine.found.some((f) => f.gain || f.kind !== 'discard') ? mine : theirs;
     if (!t.found.some((f) => f.gain || FLOW_KINDS.has(f.kind))) continue;
-    const first = t.found.find((f) => f.gain) ?? t.found.find((f) => f.kind !== 'discard')!;
-    const { ctx, list } = members[first.member]!;
     // The card promises only what it always gains: beside a sure gain, one that may not come
     // adds nothing (Foreshadow); of two branches, the lesser counts (Predict).
     const sure = t.gained - t.unsure;
+    const unsureAt = (f: Tally['found'][number]) =>
+      f.gain && unsureGain(members[f.member]!.list[f.at]!.rec, members[f.member]!.ctx);
+    // The first sure gain leads where there is one, so its amount and object are the label's.
+    const first =
+      (sure > 0 ? t.found.find((f) => f.gain && !unsureAt(f)) : undefined) ??
+      t.found.find((f) => f.gain) ??
+      t.found.find((f) => f.kind !== 'discard')!;
+    const { ctx, list } = members[first.member]!;
     const counted =
       sure > 0
         ? sure
@@ -3700,7 +3848,11 @@ function cardCounts(
     const casts = Math.min(...members.map((m) => m.times ?? 1));
     const net = (counted - t.spent + t.recast) / casts;
     const chosen = t.found.some((f) => f.gain && (f.kind === 'regrowth' || f.kind === 'search'));
-    const infos = t.found.filter((f) => f.member === first.member).map((f) => list[f.at]!);
+    // A gain that may not come adds nothing beside a sure one, nor its condition: Roots of
+    // Wisdom's "If you can't, draw a card" leaves the return it backs up unconditional.
+    const infos = t.found
+      .filter((f) => f.member === first.member && !(sure > 0 && unsureAt(f)))
+      .map((f) => list[f.at]!);
     // Tireless Tracker's Clues: each one draws once, but the card makes them again and again.
     const again =
       labelRepeats(
@@ -4023,7 +4175,13 @@ function counterMarks(e: CardEffects): Map<string, Mark> {
         const k = counterOf(r);
         const o = objectOf(r);
         if (verbOf(r) !== 'put-counters' || !k || !o || isPlayerObject(o) || isSelf(o)) continue;
-        if (objectSelect(o) === 'each' || seen.get(k) === null) seen.set(k, null);
+        // "Whenever a creature or land becomes tapped, put an hourglass counter on it": each
+        // one in turn, anyone's, so what has the counter is all of them (Temporal Distortion).
+        const everyOne =
+          objectSelect(o) === 'referenced' &&
+          objectRef(o)?.rule === 'trigger' &&
+          objectWhose(o) === 'any';
+        if (objectSelect(o) === 'each' || everyOne || seen.get(k) === null) seen.set(k, null);
         else if (!seen.has(k))
           seen.set(k, {
             ...(whoOf(r) === 'each-player' ? { side: 'both' as const } : {}),
@@ -4192,6 +4350,10 @@ function mostKept(t: TokenSpec, conditions: string[]): number | undefined {
   return undefined;
 }
 
+/** "As long as it entered this turn", said of the card itself. */
+const ENTERED_THIS_TURN =
+  /^as long as (?:~|it|he|she|this (?:creature|aura|enchantment|artifact|permanent|planeswalker)) entered this turn$/i;
+
 function finish(
   d: Draft,
   pathOf: Map<Info, number[]>,
@@ -4201,7 +4363,13 @@ function finish(
   const recs = d.infos.map((i) => i.rec);
   const first = recs[0];
   const token = d.def.label === 'token-maker' && first ? tokenOf(first) : undefined;
-  const duration = d.infos[0]?.duration ?? (first ? durationOf(first) : undefined);
+  // "As long as this creature entered this turn, creatures you control have haste": the turn
+  // the card enters, once (Keldon Strike Team).
+  const enteredTurn = d.conditions.some((c) => ENTERED_THIS_TURN.test(c));
+  if (enteredTurn) d = { ...d, conditions: d.conditions.filter((c) => !ENTERED_THIS_TURN.test(c)) };
+  const duration = enteredTurn
+    ? 'end-of-turn'
+    : (d.infos[0]?.duration ?? (first ? durationOf(first) : undefined));
   const stats = first ? statsOf(first) : undefined;
   const keywords = (
     first ? (d.tokenKeywordRe ? (tokenOf(first)?.keywords ?? []) : keywordsOf(first)) : []
@@ -4224,8 +4392,10 @@ function finish(
     ability: ctx.ability,
     ...(ctx.face ? { face: ctx.face } : {}),
     records: d.infos.map((i) => pathOf.get(i) ?? i.path),
-    repeatable: labelRepeats(ctx, recs),
-    ...(ctx.uses !== undefined && labelRepeats(ctx, recs) ? { uses: ctx.uses } : {}),
+    repeatable: !enteredTurn && labelRepeats(ctx, recs),
+    ...(ctx.uses !== undefined && !enteredTurn && labelRepeats(ctx, recs)
+      ? { uses: ctx.uses }
+      : {}),
     ...(ctx.speed ? { speed: ctx.speed } : {}),
     ...(ctx.cost ? { cost: ctx.cost.cost } : {}),
     ...(ctx.trigger ? { trigger: ctx.trigger.text } : {}),

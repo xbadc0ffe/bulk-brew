@@ -397,7 +397,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "set": {
             "kind": "destroy"
@@ -427,7 +427,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "test": ["notReturned", "notReplacement", "notOnReturned"],
           "set": {
@@ -457,7 +457,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "test": ["killsInstead"],
           "set": {
@@ -481,7 +481,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "set": {
             "kind": "tuck"
@@ -494,7 +494,7 @@
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "set": {
             "kind": "burn"
@@ -507,7 +507,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "test": ["lowersToughness", "notReplacement"],
           "set": {
@@ -520,7 +520,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "test": ["harmfulStats", "notReplacement"],
           "set": {
@@ -534,7 +534,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "set": {
             "kind": "minus-counters"
@@ -548,7 +548,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-", "^attached-to$"]
           },
           "test": ["untilLeaves"],
           "set": {
@@ -2384,9 +2384,39 @@
     },
     {
       "label": "steal",
-      "definition": "You gain control of an opposing permanent for good (kind lasting) or while the card stays (kind while); an exchange of control counts. A steal for a turn is tempo.",
+      "definition": "You gain control of an opposing permanent for good (kind lasting) or while the card stays (kind while); an exchange of control counts, as kind exchange. A steal for a turn is tempo.",
       "aim": "harm",
       "rules": [
+        {
+          "verbs": ["gain-control"],
+          "detail": ["exchange"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "notWho": [
+            "target-opponent",
+            "each-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "test": ["notToOpponent"],
+          "set": {
+            "kind": "exchange"
+          },
+          "note": "\"Exchange control of target creature you control and target creature an opponent controls\": you give one back, so it is told apart from a plain steal."
+        },
         {
           "verbs": ["gain-control"],
           "object": {
@@ -2410,6 +2440,7 @@
             "defending-player",
             "each-other-player"
           ],
+          "test": ["notToOpponent"],
           "duration": ["while"],
           "set": {
             "kind": "while"
@@ -2438,6 +2469,7 @@
             "defending-player",
             "each-other-player"
           ],
+          "test": ["notToOpponent"],
           "duration": ["lasting", "none"],
           "set": {
             "kind": "lasting"

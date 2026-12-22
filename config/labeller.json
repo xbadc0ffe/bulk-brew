@@ -6826,6 +6826,11 @@
       "source": "Arterial Alchemy"
     },
     {
+      "token": "Heartwood",
+      "text": "{T}: Add {R} or {G}.",
+      "source": "Heartwood Crafter // Soul Tether"
+    },
+    {
       "token": "Powerstone",
       "text": "{T}: Add {C}. This mana can't be spent to cast a nonartifact spell.",
       "source": "Arbalest Engineers"

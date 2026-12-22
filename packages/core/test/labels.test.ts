@@ -1302,10 +1302,11 @@ describe('rules from the second role check', () => {
     expectLabel('Unstable Mutation', { label: 'pump', side: 'yours' });
   });
 
-  it('reads an exile whose return is on a branch as removal, not a blink', () => {
-    // "If the gift wasn't promised, return that creature to the battlefield".
+  it('reads an exile whose return is on a branch as removal, a blink of yours only on your branch', () => {
+    // "If the gift wasn't promised, return that creature to the battlefield": removal of theirs,
+    // and a blink of yours when you keep the gift.
     expectLabel('Parting Gust', { label: 'removal', kind: 'exile', side: 'opponents' });
-    expectNo('Parting Gust', 'blink');
+    expectLabel('Parting Gust', { label: 'blink', side: 'yours' });
     // "you may pay {3}{B}. If you don't, return that card to the battlefield".
     expectLabel('Koya, Death from Above', { label: 'removal', kind: 'exile' });
     expectNo('Koya, Death from Above', 'blink');
