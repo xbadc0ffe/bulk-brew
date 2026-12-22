@@ -49,5 +49,6 @@ Read down the table with care:
 | 2026-12-22 | The land count's cheap mana sources read labels | 64 | 21.52 | 1.33 | 0.42 | 0.31 | 8.27 | 5.71 | | 0 |
 | 2026-12-22 | Theme jobs that passed the card check and the panel read the labeller's reading | 64 | 21.53 | 1.25 | 0.42 | 0.31 | 8.28 | 5.71 | | 0 |
 | 2026-12-22 | The labeller reads gates, way outs, and more sentence shapes | 64 | 21.56 | 1.2 | 0.42 | 0.31 | 8.3 | 5.71 | | 0 |
+| 2026-12-22 | Counterspell and repeatable card advantage read labels, after a fresh card check of every item | 64 | 21.55 | 1.28 | 0.42 | 0.31 | 8.44 | 5.69 | | 0 |
 
-The last row is the current baseline, `2026-12-22-4b1cf87.json`.
+The last row is the current baseline, `2026-12-22-32d6c87.json`.
