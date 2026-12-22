@@ -171,3 +171,33 @@ describe('label rules that came with the marks', () => {
     expect(keyword?.keywords?.sort()).toEqual(['trample', 'vigilance']);
   });
 });
+
+describe('ways out and the breadth of a lock', () => {
+  it('reads another player state or an exception as a way out, not a condition', () => {
+    const fall = labelsOf('Fall from Favor', 'lockdown')[0];
+    expect(fall?.condition).toBeUndefined();
+    expect(fall?.unless?.text).toBe('unless that player is the monarch');
+    const fetters = labelsOf("Faith's Fetters", 'lockdown').find((l) => l.kind === 'activate');
+    expect(fetters?.condition).toBeUndefined();
+    expect(fetters?.unless?.text).toBe("unless they're mana abilities");
+    const galleon = labelsOf('Armored Galleon', 'drawback')[0];
+    expect(galleon?.condition).toBeUndefined();
+    expect(galleon?.unless?.text).toBe('unless defending player controls an Island');
+  });
+
+  it("keeps another player's act a condition beside its way out", () => {
+    const shard = labelsOf('Crystal Shard', 'tempo')[0];
+    expect(shard?.condition).toBe('unless its controller pays {1}');
+    expect(shard?.unless).toEqual({ text: 'unless its controller pays {1}', mana: 1 });
+    const gambit = labelsOf('Decoy Gambit', 'tempo')[0];
+    expect(gambit?.condition).toMatch(/^unless its controller has you draw a card/);
+  });
+
+  it('keeps any nonland permanent on a lock Aura that makes it a Treasure', () => {
+    const lock = labelsOf('Minimus Containment', 'lockdown')[0];
+    expect(lock?.side).toBe('opponents');
+    expect(lock?.object).toEqual(['permanent']);
+    expect(lock?.limits).toEqual(['not-type:land']);
+    expect(lock?.condition).toBeUndefined();
+  });
+});

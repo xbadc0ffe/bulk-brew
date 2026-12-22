@@ -2359,11 +2359,11 @@ describe('drawbacks: harms the card does to you or itself', () => {
     expectLabel('Goblin Raider', { label: 'drawback', kind: 'cant-block', repeatable: true });
     expectLabel('Bloodrock Cyclops', { label: 'drawback', kind: 'must-attack' });
     expectLabel('Mogg Flunkies', { label: 'drawback', kind: 'cant-attack-block' });
-    expectLabel('Sea Serpent', {
-      label: 'drawback',
-      kind: 'cant-attack',
-      condition: /unless defending player controls an Island/,
-    });
+    // The opponent's Island is a way out, not a condition: the drawback holds without one.
+    expectLabel('Sea Serpent', { label: 'drawback', kind: 'cant-attack' });
+    expect(
+      labelsOf('Sea Serpent').find((l) => l.label === 'drawback' && l.kind === 'cant-attack'),
+    ).toMatchObject({ unless: { text: 'unless defending player controls an Island' } });
     expectLabel('Colossus of Sardia', { label: 'drawback', kind: 'no-untap', ability: 1 });
   });
 

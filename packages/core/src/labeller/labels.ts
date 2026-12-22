@@ -81,6 +81,7 @@ import {
 import type {
   AbilityEffects,
   CardEffects,
+  EffectCondition,
   EffectRecord,
   GrantedAbility,
   KeywordAbility,
@@ -313,9 +314,13 @@ export interface CardLabel {
   cards?: { gained: number; spent: number };
   optional?: true;
   /**
-   * A way out the player it acts against may take, a payment or an act of theirs ("unless its
-   * controller pays {3}"), as printed, with the generic mana it asks where that is all it asks.
-   * On a label whose definition has `ownTerms` it is no condition; on any other it is one too.
+   * A way out the effect holds against, as printed: a payment or an act another player may make
+   * ("unless its controller pays {3}"), a state of theirs ("unless that player is the monarch"),
+   * or an exception of what it covers ("unless they're mana abilities"), with the generic mana it
+   * asks where a plain payment is all it asks. A state or an exception is no condition: the
+   * effect holds wherever it does not. Another player's act is their choice, so it is a
+   * condition too, except on a label whose definition has `ownTerms` (a soft counter). An
+   * "unless" of your own act or state is only a condition.
    */
   unless?: { text: string; mana?: number | 'X' };
   /** It comes from an ability the card grants in quotes. */
@@ -3067,16 +3072,33 @@ function labelConditions(i: Info, ctx: Pick<Ctx, 'names'>): string[] {
 
 /** "Its controller pays {1} for each ...", "they sacrifice a creature or discard a card": another player's act. */
 const OTHERS_ACT =
-  /^(?:(?:its|their|that (?:spell|creature|permanent|card|ability)'s|enchanted \w+'s) controller|that player|they|any player|an opponent|defending player|target (?:player|opponent)) (?:pays?|sacrifices?|discards?|exiles?|returns?|reveals?|puts?|has .+ deals?|taps?|removes?|gives?|draws?|loses?|mills?)\b/i;
+  /^(?:(?:its|their|that (?:spell|creature|permanent|card|ability)'s|enchanted \w+'s) controller|that player|they|any player|a player|an opponent|defending player|target (?:player|opponent)) (?:pays?|sacrifices?|discards?|exiles?|returns?|reveals?|puts?|has .+ (?:deals?|draws?)|taps?|removes?|gives?|draws?|loses?|mills?)\b/i;
+
+/** "Unless that player is the monarch", "unless defending player controls an Island": another player's state. */
+const OTHERS_STATE =
+  /^(?:(?:its|their|that (?:spell|creature|permanent|card|ability|source)'s|enchanted \w+'s|equipped \w+'s) controller|that player|they|any player|an opponent|each opponent|defending player|target (?:player|opponent)|one of their opponents) (?:is|are|has|have|controls?|was|were|had)\b/i;
+
+/** "Unless they're mana abilities": an exception of what the effect covers. */
+const EXCEPTION = /^(?:they're|they are|it's|it is) (?:a )?mana abilit(?:y|ies)$/i;
+
+/** "Unless that player is the monarch", "unless they're mana abilities": a way out that is no act. */
+function stateOut(c: EffectCondition): boolean {
+  return (
+    !c.action && !OTHERS_ACT.test(c.text) && (OTHERS_STATE.test(c.text) || EXCEPTION.test(c.text))
+  );
+}
 
 /**
- * The way out another player may take ("unless its controller pays {3}"), with the generic mana
- * it asks where a plain payment of generic mana is all it asks.
+ * The way out the effect holds against ("unless its controller pays {3}", "unless that player is
+ * the monarch", "unless they're mana abilities"), with the generic mana it asks where a plain
+ * payment of generic mana is all it asks.
  */
 function wayOut(infos: Info[]): CardLabel['unless'] {
   const outs = infos.flatMap((i) =>
     recordConditions(i.rec).filter(
-      (c) => c.kind === 'unless' && (c.action ? c.action.who !== 'you' : OTHERS_ACT.test(c.text)),
+      (c) =>
+        c.kind === 'unless' &&
+        (c.action ? c.action.who !== 'you' : OTHERS_ACT.test(c.text) || stateOut(c)),
     ),
   );
   if (!outs.length) return undefined;
@@ -3125,11 +3147,21 @@ function draftOf(
     limits.push('kicked');
     all = all.filter((t) => !TARGET_KICKED.test(t) || casterChoice(t, ctx));
   }
-  // A soft counter is a counter with a price: the price is the label's own term.
+  // A soft counter is a counter with a price: the price is the label's own term. Another
+  // player's state or an exception is a way out on any label: the lock holds wherever "that
+  // player is the monarch" does not (Fall from Favor).
   if (def.ownTerms && unless) {
     const outs = new Set(unless.text.split('; '));
     all = all.filter((t) => !outs.has(t));
   }
+  const states = new Set(
+    infos.flatMap((i) =>
+      recordConditions(i.rec)
+        .filter((c) => c.kind === 'unless' && stateOut(c))
+        .map((c) => `unless ${c.text}`),
+    ),
+  );
+  if (states.size) all = all.filter((t) => !states.has(t));
   const conditions = all.filter((t) => !casterChoice(t, ctx));
   const choices = all.filter((t) => casterChoice(t, ctx));
   const amount = main ? amountOf(main.rec) : undefined;
