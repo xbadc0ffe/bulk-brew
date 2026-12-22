@@ -859,6 +859,8 @@ interface Ctx {
   face: number;
   /** The card's names as its text may print them. */
   names: string[];
+  /** The card has kicker, so "if it was kicked" is the caster's choice, not the target's. */
+  kicks?: boolean;
   shape: AbilityShape;
   cost?: CostRead;
   trigger?: PartText;
@@ -1050,6 +1052,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ability: i,
       face: faceOf(a),
       names,
+      ...(card.keywords.some((k) => /^(?:multi)?kicker$/i.test(k)) ? { kicks: true } : {}),
       shape,
       ...(cost ? { cost } : {}),
       ...(trigger ? { trigger } : {}),
@@ -1176,6 +1179,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     ability: outer.ability,
     face: outer.face,
     names: outer.names,
+    ...(outer.kicks ? { kicks: true } : {}),
     shape,
     ...(cost ? { cost } : {}),
     ...(trigger ? { trigger } : {}),
@@ -1312,6 +1316,7 @@ function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
     ability: outer.ability,
     face: outer.face,
     names: outer.names,
+    ...(outer.kicks ? { kicks: true } : {}),
     shape,
     ...(cost ? { cost } : {}),
     ...(trigger ? { trigger } : {}),
@@ -2579,8 +2584,8 @@ function draftOf(
       ),
     ),
   ].filter((x): x is string => !!x);
-  const conditions = all.filter((t) => !casterChoice(t, ctx.names));
-  const choices = all.filter((t) => casterChoice(t, ctx.names));
+  const conditions = all.filter((t) => !casterChoice(t, ctx));
+  const choices = all.filter((t) => casterChoice(t, ctx));
   const amount = main ? amountOf(main.rec) : undefined;
   return {
     def,
@@ -2601,12 +2606,14 @@ function draftOf(
  * A condition that asks only whether the caster paid one of the card's own optional costs:
  * "if it was kicked", "if this spell was bargained", "if the gift was promised".
  */
-function casterChoice(t: string, names: string[]): boolean {
+function casterChoice(t: string, ctx: Pick<Ctx, 'names' | 'kicks'>): boolean {
   const m =
-    /^if (it|this (?:spell|creature|card|permanent)|~|he|she|.+?) was (?:kicked(?: twice| with its .+ kicker)?|bargained)$/.exec(
+    /^if (it|this (?:spell|creature|card|permanent)|~|he|she|.+?) was (kicked(?: twice| with its .+ kicker)?|bargained)$/.exec(
       t,
     );
-  if (m) return /^(?:it|this \w+|~|he|she)$/.test(m[1]!) || names.includes(m[1]!);
+  // "Counter target spell if it was kicked": without kicker of its own, "it" is the target.
+  if (m && m[2]!.startsWith('kicked') && !ctx.kicks) return false;
+  if (m) return /^(?:it|this \w+|~|he|she)$/.test(m[1]!) || ctx.names.includes(m[1]!);
   return /^if (?:the gift (?:was|wasn't) promised|this spell's additional cost was paid|evidence was collected)$/.test(
     t,
   );
@@ -2861,8 +2868,8 @@ const groupSize = (o: EffectObject, select = objectSelect(o)) =>
  * A gain that may not come: on a condition the caster does not choose ("if a card with the
  * chosen name was milled this way"), or on an "Otherwise" branch or another player's choice.
  */
-function unsureGain(rec: EffectRecord, names: string[]): boolean {
-  if (conditionTexts(rec).some((c) => !casterChoice(c, names))) return true;
+function unsureGain(rec: EffectRecord, ctx: Pick<Ctx, 'names' | 'kicks'>): boolean {
+  if (conditionTexts(rec).some((c) => !casterChoice(c, ctx))) return true;
   return ['otherwise', 'if-they-do', 'if-they-dont'].some((k) => hasRider(rec, k));
 }
 
@@ -2903,7 +2910,7 @@ function cardCounts(
         const verb = verbOf(info.rec);
         const gain = (n: number, kind: string) => {
           t.gained += n * times;
-          if (unsureGain(info.rec, ctx.names) || (othersPick && hasRider(info.rec, 'or'))) {
+          if (unsureGain(info.rec, ctx) || (othersPick && hasRider(info.rec, 'or'))) {
             t.unsure += n * times;
             if (hasRider(info.rec, 'otherwise')) t.otherwise += n * times;
           }

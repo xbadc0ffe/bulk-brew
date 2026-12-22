@@ -14111,6 +14111,29 @@ const RECORDS: CardRecord[] = [
     rank: 13906,
     rarity: 'uncommon',
   },
+  {
+    id: '93d0691f-17b8-458b-a624-e182fc481f49',
+    name: "Ertai's Trickery",
+    layout: 'normal',
+    mv: 1,
+    typeLine: 'Instant',
+    text: 'Counter target spell if it was kicked.',
+    colors: ['U'],
+    identity: ['U'],
+    keywords: [],
+    types: ['instant'],
+    tags: [
+      'hate',
+      'hate-kicker',
+      'hate-set-mechanic',
+      'single-minded-hate',
+      'single-target-instant-sorcery',
+    ],
+    img: '544e3575-9fb6-41f7-a4e6-f8460dfae344',
+    manaCost: '{U}',
+    rank: 31820,
+    rarity: 'uncommon',
+  },
 ];
 
 export const LABEL_CARD: Record<string, CardRecord> = Object.fromEntries(

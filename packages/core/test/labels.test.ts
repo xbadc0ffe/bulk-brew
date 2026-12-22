@@ -1108,6 +1108,13 @@ describe('rules from the second role check', () => {
     expect(l.choice).toBe('if it was kicked');
   });
 
+  it('reads "if it was kicked" on a card without kicker as a condition on the target', () => {
+    // "Counter target spell if it was kicked."
+    const l = labelsOf("Ertai's Trickery").find((x) => x.label === 'counterspell')!;
+    expect(l.condition).toBe('if it was kicked');
+    expect(l.choice).toBeUndefined();
+  });
+
   it('reads annihilator as an edict on each attack', () => {
     // "Annihilator 2 (Whenever this creature attacks, defending player sacrifices two permanents".
     expectLabel("Ulamog's Crusher", {
