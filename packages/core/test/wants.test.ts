@@ -1,0 +1,300 @@
+// The wants reader: expectations written from each card's printed text (the
+// guideline is docs/guides/wants.md), before the reader was run on the card,
+// never from its output.
+import { describe, expect, it } from 'vitest';
+import cardNeeds from '../../../config/card-needs.json';
+import labeller from '../../../config/labeller.json';
+import type { CardNeedsConfig } from '../src/card-needs.ts';
+import { cardEffects } from '../src/labeller/effects.ts';
+import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
+import type { EffectObject } from '../src/labeller/phrases.ts';
+import { cardWants, readWants, type CardWant } from '../src/labeller/wants.ts';
+import { checkWants } from '../src/labeller/wants-grammar.ts';
+import type { CardRecord } from '../src/types.ts';
+import { WANT_CARD } from './wants-cards.ts';
+
+const NEEDS = cardNeeds as unknown as CardNeedsConfig;
+const LABELLER = labeller as unknown as LabellerConfig;
+const GRAMMAR = compileGrammar(LABELLER, NEEDS);
+
+function card(name: string): CardRecord {
+  const c = WANT_CARD[name];
+  if (!c) throw new Error(`no fixture record for ${name}`);
+  return c;
+}
+
+function wantsOf(name: string): CardWant[] {
+  const c = card(name);
+  return cardWants(c, cardEffects(c, GRAMMAR), GRAMMAR);
+}
+
+/** An object in a few words: "~" for the card itself, else its kind, card types, and subtypes. */
+function obj(o: EffectObject): string {
+  if (o.select === 'self' || o.kind === 'self') return '~';
+  const types = o.types?.length ? `(${o.types.join('/')})` : '';
+  const subs = o.limits.filter((l) => l.startsWith('subtype:')).map((l) => l.slice(8));
+  return `${o.kind}${types}${subs.length ? `[${subs.join(',')}]` : ''}`;
+}
+
+/** A want in one line: place, event or state, strength, who, object, count, self, opponents. */
+function brief(w: CardWant): string {
+  if (w.unread !== undefined) return `${w.from} unread`;
+  const parts: string[] = [w.from, w.event ?? w.state ?? '?', w.strength];
+  if (w.who) parts.push(w.who);
+  if (w.object) parts.push(obj(w.object));
+  if (w.threshold === 'each') parts.push('each');
+  else if (w.threshold !== undefined) parts.push(`${w.atMost ? '<=' : '>='}${w.threshold}`);
+  if (w.self) parts.push(w.madeBy ? `self(${w.madeBy.join(',')})` : 'self');
+  if (w.opponents) parts.push('opp');
+  return parts.join(' ');
+}
+
+const briefs = (name: string) => wantsOf(name).map(brief).sort();
+
+/** Each card's wants, written from its printed text. */
+const EXPECTED: Record<string, string[]> = {
+  // Trigger events.
+  'Archmage Emeritus': [
+    'trigger cast needs you spell(instant/sorcery)',
+    'trigger copy needs you spell(instant/sorcery)',
+  ],
+  'Nadir Kraken': ['trigger draw needs you'],
+  'Blood Artist': ['trigger dies needs you ~ self', 'trigger dies scales any creature'],
+  'Soul Warden': ['trigger enters needs any creature'],
+  'Prosperous Innkeeper': ['trigger enters needs you ~ self', 'trigger enters needs you creature'],
+  Guttersnipe: ['trigger cast needs you spell(instant/sorcery)'],
+  Megrim: ['trigger discard needs opponent card-in-hand opp'],
+  'Eidolon of Blossoms': [
+    'trigger enters needs you ~ self',
+    'trigger enters scales you enchantment',
+  ],
+  'Steppe Lynx': ['trigger enters needs you land'],
+  'Sheoldred, the Apocalypse': ['trigger draw needs you', 'trigger draw needs opponent opp'],
+  'Pitiless Plunderer': ['trigger dies needs you creature'],
+  'Sanguine Bond': ['trigger gain-life needs you'],
+  'Sigil of the Empty Throne': ['trigger cast needs you spell(enchantment)'],
+  'Young Pyromancer': ['trigger cast needs you spell(instant/sorcery)'],
+  'Beastmaster Ascension': [
+    'trigger attack needs you creature',
+    'condition counters needs you ~ >=7 self(0)',
+    'effect control scales you creature each',
+  ],
+  "Sidisi's Faithful": [
+    'effect sacrifice bonus you creature',
+    'trigger sacrifice needs you creature',
+  ],
+  'Smothering Tithe': ['trigger draw needs opponent opp'],
+  'Mentor of the Meek': ['trigger enters needs you creature'],
+  'Tireless Tracker': [
+    'trigger enters needs you land',
+    'trigger sacrifice needs you artifact[Clue]',
+  ],
+  'Dictate of Erebos': ['trigger dies needs you creature'],
+  'Mayhem Devil': ['trigger sacrifice needs any permanent'],
+  'Zulaport Cutthroat': ['trigger dies needs you ~ self', 'trigger dies scales you creature'],
+  'Intruder Alarm': ['trigger enters needs any creature'],
+  "Cathars' Crusade": [
+    'effect control scales you creature each',
+    'trigger enters needs you creature',
+  ],
+  'Aetherworks Marvel': [
+    'cost counters needs you >=6 self(0)',
+    'trigger put-into-graveyard needs you permanent',
+  ],
+  // Pieces no template reads: unread, never guessed.
+  'Elim Garak, Simple Tailor': ['trigger unread'],
+  'Rebellion of the Flamekin': ['trigger unread'],
+  'Battlefield Scavenger': ['trigger unread'],
+  // Near misses: what the card does is not what it wants.
+  'Goblin Guide': ['trigger attack needs you ~ self'],
+  'Phyrexian Arena': [],
+  Divination: [],
+  'Mind Rot': [],
+  Mulldrifter: ['trigger enters needs you ~ self'],
+  'Llanowar Elves': [],
+  'Doom Blade': [],
+  'Wall of Omens': ['trigger enters needs you ~ self'],
+  'Fleshbag Marauder': ['trigger enters needs you ~ self'],
+  'Thought Scour': [],
+  'Lightning Bolt': [],
+  Bitterblossom: [],
+  'Sakura-Tribe Elder': ['cost sacrifice needs you ~ self'],
+  // Conditions, ability words among them.
+  Werebear: ['condition graveyard needs you card-in-graveyard >=7'],
+  'Carapace Forger': ['condition control needs you artifact >=3'],
+  'Traverse the Ulvenwald': ['condition graveyard bonus you card-in-graveyard >=4'],
+  'Gibbering Fiend': [
+    'condition graveyard needs you card-in-graveyard >=4',
+    'trigger enters needs you ~ self',
+  ],
+  'Savage Punch': ['condition control bonus you creature', 'effect control needs you creature'],
+  'Storm Fleet Arsonist': [
+    'condition attack needs you creature',
+    'trigger enters needs you ~ self',
+  ],
+  'Narnam Renegade': ['condition leaves needs you permanent'],
+  'Tragic Slip': ['condition dies bonus any creature'],
+  'Fiery Impulse': ['condition graveyard bonus you card-in-graveyard(instant/sorcery) >=2'],
+  'Candlegrove Witch': ['condition control needs you creature >=3'],
+  'Erebos, God of the Dead': ['condition devotion drawback you >=5', 'cost life needs you >=2'],
+  'Felidar Sovereign': ['condition life needs you >=40 self(1)'],
+  'Serra Ascendant': ['condition life needs you >=30 self(0)'],
+  'Guul Draz Vampire': ['condition life needs opponent <=10 opp'],
+  "Jace's Phantasm": ['condition graveyard needs opponent card-in-graveyard >=10 opp'],
+  'Sea Serpent': [
+    'condition control drawback opponent land[Island] opp',
+    'trigger control drawback you land[Island]',
+  ],
+  'Blooming Marsh': ['condition control drawback you land <=2'],
+  'Hardened Scales': ['condition put-counters needs you creature'],
+  'Rhox Faithmender': ['condition gain-life needs you self(0)'],
+  'Barbarian Ring': [
+    'condition graveyard needs you card-in-graveyard >=7',
+    'cost sacrifice needs you ~ self',
+  ],
+  'Lord of the Pit': ['effect sacrifice drawback you creature'],
+  "Arguel's Blood Fast // Temple of Aclazotz": [
+    'condition life needs you <=5',
+    // The back face gains life: another ability of the card makes what the cost spends.
+    'cost life needs you >=2 self(3)',
+    'cost sacrifice needs you creature',
+  ],
+  'Kird Ape': ['condition control needs you land[Forest]'],
+  'Rest for the Weary': ['condition enters bonus you land'],
+  // Costs.
+  'Viscera Seer': ['cost sacrifice needs you creature'],
+  'Bone Splinters': ['cost sacrifice needs you creature'],
+  'Tormenting Voice': ['cost discard needs you card-in-hand'],
+  'Lightning Axe': ['cost discard bonus you card-in-hand'],
+  'Costly Plunder': ['cost sacrifice needs you permanent(artifact/creature)'],
+  'Springleaf Drum': ['cost control needs you creature'],
+  'Spike Feeder': ['cost counters needs you ~ self(0)', 'cost counters needs you ~ self(0)'],
+  'Treasure Cruise': ['cost graveyard scales you card-in-graveyard each'],
+  Frogmite: ['cost control scales you artifact each'],
+  'Stoke the Flames': ['cost control scales you creature each'],
+  'Monastery Swiftspear': ['trigger cast needs you spell'],
+  'Undercity Scavenger': ['effect sacrifice needs you creature', 'trigger enters needs you ~ self'],
+  'Seasoned Pyromancer': ['cost exile needs you ~ self', 'trigger enters needs you ~ self'],
+  'Ghirapur Aether Grid': ['cost control needs you artifact >=2'],
+  // What effects count or act on of your own.
+  Gravedigger: [
+    'effect graveyard needs you card-in-graveyard(creature)',
+    'trigger enters needs you ~ self',
+  ],
+  'Raise Dead': ['effect graveyard needs you card-in-graveyard(creature)'],
+  'Goblin Matron': [
+    // The effect layer reads "a Goblin card" as a creature card.
+    'effect library needs you card-in-library(creature)[Goblin]',
+    'trigger enters needs you ~ self',
+  ],
+  Bonesplitter: ['effect control needs you creature'],
+  'Goblin King': ['effect control scales you creature[Goblin] each'],
+  'Glorious Anthem': ['effect control scales you creature each'],
+  'Gray Merchant of Asphodel': [
+    'effect devotion scales you each',
+    'trigger enters needs you ~ self',
+  ],
+  'Exotic Disease': ['effect control scales you land each'],
+  'Collective Unconscious': ['effect control scales you creature each'],
+  'Archangel of Thune': [
+    'effect control scales you creature each',
+    'trigger gain-life needs you self(1)',
+  ],
+};
+
+describe('cardWants', () => {
+  it('has at least seventy cards with expectations', () => {
+    expect(Object.keys(EXPECTED).length).toBeGreaterThanOrEqual(70);
+  });
+
+  for (const [name, expected] of Object.entries(EXPECTED))
+    it(name, () => {
+      expect(briefs(name)).toEqual([...expected].sort());
+    });
+
+  it('reads the object a trigger names', () => {
+    const [cast] = wantsOf('Archmage Emeritus');
+    expect(cast!.object?.types).toEqual(['instant', 'sorcery']);
+    const sram = wantsOf('Sram, Senior Edificer');
+    expect(sram.map((w) => [w.from, w.event, w.strength, w.who])).toEqual([
+      ['trigger', 'cast', 'needs', 'you'],
+    ]);
+    const tracker = wantsOf('Tireless Tracker').find((w) => w.event === 'sacrifice');
+    expect(tracker?.object?.limits).toContain('subtype:Clue');
+  });
+
+  it('reads a kicker cost as an upside', () => {
+    expect(wantsOf('Goblin Barrage').map((w) => [w.from, w.event, w.strength])).toEqual([
+      ['cost', 'sacrifice', 'bonus'],
+    ]);
+  });
+
+  it('keeps the printed words of each want', () => {
+    expect(wantsOf('Kird Ape')[0]!.text).toBe('you control a Forest');
+    const lynx = wantsOf('Steppe Lynx')[0]!;
+    const c = card('Steppe Lynx');
+    expect(lynx.text).toBe('a land you control enters');
+    expect(cardEffects(c, GRAMMAR).text.slice(lynx.start, lynx.end)).toBe(lynx.text);
+    expect(wantsOf('Viscera Seer')[0]!.text).toBe('Sacrifice a creature');
+  });
+
+  it('says which ability an ability word condition belongs to', () => {
+    const [w] = wantsOf('Werebear');
+    expect(w!.ability).toBe(1);
+    expect(w!.text).toBe('there are seven or more cards in your graveyard');
+  });
+
+  it('names the counter kind and the color', () => {
+    const quest = wantsOf('Beastmaster Ascension').find((w) => w.state === 'counters');
+    expect(quest?.counter).toBe('quest');
+    const energy = wantsOf('Aetherworks Marvel').find((w) => w.state === 'counters');
+    expect(energy?.counter).toBe('energy');
+    const devotion = wantsOf('Erebos, God of the Dead').find((w) => w.state === 'devotion');
+    expect(devotion?.color).toBe('B');
+    expect(wantsOf('Gray Merchant of Asphodel').find((w) => w.state === 'devotion')?.color).toBe(
+      'B',
+    );
+  });
+
+  it('lists every trigger, condition, and cost part as a piece', () => {
+    const c = card('Barbarian Ring');
+    const { pieces } = readWants(c, cardEffects(c, GRAMMAR), GRAMMAR);
+    expect(pieces.map((p) => [p.place, p.normalized, p.wants, p.unread])).toEqual([
+      ['activated-cost', '{T}', 0, undefined],
+      ['activation-condition', 'there are seven or more cards in your graveyard', 1, undefined],
+      ['activated-cost', '{R}', 0, undefined],
+      ['activated-cost', '{T}', 0, undefined],
+      ['activated-cost', 'Sacrifice ~', 1, undefined],
+    ]);
+    const garak = card('Elim Garak, Simple Tailor');
+    const read = readWants(garak, cardEffects(garak, GRAMMAR), GRAMMAR);
+    expect(read.pieces.map((p) => [p.from, p.unread])).toEqual([['trigger', 'you face a dilemma']]);
+  });
+
+  it('never reads the tags', () => {
+    for (const name of ['Blood Artist', 'Werebear', 'Viscera Seer', 'Goblin King']) {
+      const c = card(name);
+      const bare = { ...c, tags: [] };
+      expect(cardWants(bare, cardEffects(bare, GRAMMAR), GRAMMAR).map(brief)).toEqual(
+        wantsOf(name).map(brief),
+      );
+    }
+  });
+});
+
+describe('checkWants', () => {
+  it('accepts the shipped grammar', () => {
+    expect(checkWants(labeller)).toEqual([]);
+    expect(checkLabeller(labeller, NEEDS)).toEqual([]);
+  });
+
+  it('reports a missing key, an unknown event, and a bad placeholder', () => {
+    expect(checkWants({ verbs: {} })).toEqual(['"wants" must be an object']);
+    const broken = JSON.parse(JSON.stringify(labeller)) as { wants: { triggers: unknown[] } };
+    broken.wants.triggers.push({ re: '{object} glows', event: 'glow' });
+    broken.wants.triggers.push({ re: '{thing} glows', none: true });
+    const problems = checkWants(broken);
+    expect(problems.some((p) => p.includes('"glow" is not an event'))).toBe(true);
+    expect(problems.some((p) => p.includes('unknown placeholder {thing}'))).toBe(true);
+  });
+});

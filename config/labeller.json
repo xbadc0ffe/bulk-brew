@@ -7221,7 +7221,8 @@
         "wants": ["gain-life"],
         "verbs": ["gain-life"],
         "who": true,
-        "labels": ["lifegain", "drain"]
+        "labels": ["lifegain", "drain"],
+        "cardKeywords": ["lifelink"]
       },
       {
         "wants": ["gain-life"],
@@ -7421,7 +7422,8 @@
         "verbs": ["gain-life"],
         "who": true,
         "atMost": false,
-        "labels": ["lifegain"]
+        "labels": ["lifegain"],
+        "cardKeywords": ["lifelink"]
       },
       {
         "wants": ["life"],
