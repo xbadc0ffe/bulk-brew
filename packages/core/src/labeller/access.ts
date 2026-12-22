@@ -172,9 +172,12 @@ const singular = (text: string): boolean =>
  */
 export function resolvedObject(o: EffectObject, earlier: EffectObject[]): EffectObject {
   if (o.select !== 'referenced') return o;
+  // "The rest" are the cards not picked: not the pick ("a creature card from among them").
+  const rest = o.ref?.part === 'rest';
   for (let i = earlier.length - 1; i >= 0; i--) {
     const a = earlier[i]!;
     if (a.select === 'referenced' || a.kind === 'player') continue;
+    if (rest && (a.ref?.part === 'some' || a.ref?.part === 'one')) continue;
     const fits =
       a.kind === o.kind ||
       // A referenced card has moved: "those cards" in exile are the cards exiled from a library.

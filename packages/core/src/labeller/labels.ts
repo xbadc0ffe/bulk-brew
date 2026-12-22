@@ -2728,6 +2728,9 @@ function draftOf(
   const main = infos[0];
   const o = main?.object;
   const limits = o ? [...objectLimits(o), ...altLimits(o)] : [];
+  // "Target player mills three cards": the side is the aim's, and the caster may pick
+  // themselves; the limit lets a reader that wants your own graveyard filled count it.
+  if (!o && main && whoOf(main.rec) === 'target-player') limits.push('target-player');
   for (const i of infos)
     for (const t of riderTexts(i.rec, 'spend-only')) limits.push(`spend-only: ${t}`);
   const all = [
@@ -2844,9 +2847,30 @@ interface ReaderEnv {
 }
 
 /** Readers that run per ability; the card count runs per unit (cardCounts). */
+const COST_MINUS =
+  /\b(?:blight (\d+|X)|put (a|an|one|two|three|\d+|X) -1\/-1 counters? on (~|this (?:creature|permanent)|(?:a|an|another|target) (?:[a-z]+ )*creature you control))/i;
+
 const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
   cardAdvantage: 'unit',
   cardFlow: 'unit',
+  /** "Blight 1" or "Put a -1/-1 counter on a creature you control" in a cost: on your own. */
+  costMinusCounters: ({ def, ctx }) => {
+    // A cost given to a creature that may be an opponent's is theirs to pay (Sinking Feeling).
+    if (ctx.flip || ctx.both) return [];
+    if (ctx.granted && ctx.receiver && objectWhose(ctx.receiver) !== 'yours') return [];
+    const m = COST_MINUS.exec(ctx.cost?.cost.text ?? '');
+    if (!m) return [];
+    const n = (m[1] ?? m[2]!).toLowerCase();
+    const value = n === 'x' ? ('X' as const) : (COUNT_WORDS[n] ?? Number(n));
+    const self = /^(?:~|this )/.test(m[3] ?? '');
+    return [
+      draftOf(def, ctx, [], 'yours', 'one', {
+        kind: m[1] ? 'blight' : 'cost',
+        amount: { value },
+        object: [self ? 'self' : 'creature'],
+      }),
+    ];
+  },
   /** Opponents lose life (or take damage) and you gain life in one ability. */
   drain: ({ def, ctx, list, rules }) => {
     const sideAt = (at: number, aim: LabelAim) => sideOf(list[at]!, { aim, ctx, list, at, rules });

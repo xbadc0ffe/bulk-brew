@@ -1379,6 +1379,18 @@
           "note": "\"Look at the top card of target player's library. You may put that card into that player's graveyard\" (Lurking Informant): another player's library, as a target player's is."
         },
         {
+          "verbs": ["put-into-graveyard"],
+          "object": {
+            "kinds": ["card-in-library"],
+            "whose": ["yours"]
+          },
+          "set": {
+            "kind": "dig",
+            "side": "yours"
+          },
+          "note": "\"Look at the top three cards of your library, then put one of them into your hand and the rest into your graveyard\" (Organ Hoarder): cards chosen from, the rest filling your graveyard."
+        },
+        {
           "verbs": ["put-counters"],
           "counter": ["rad"],
           "noObject": true,
@@ -1649,6 +1661,43 @@
           "repeatable-p1-p1-counters",
           "repeatable-proliferate"
         ]
+      }
+    },
+    {
+      "label": "minus-counters",
+      "definition": "Puts -1/-1 counters on your own creatures, the card itself included: blight, entering with them, persist's return, an upkeep counter, or a cost. -1/-1 counters on opposing creatures are removal.",
+      "aim": "harm",
+      "reader": "costMinusCounters",
+      "rules": [
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "detail": ["blight"],
+          "set": {
+            "kind": "blight",
+            "side": "yours"
+          },
+          "note": "\"You may blight 1\" (Dream Seizer): a -1/-1 counter on a creature you control."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "detail": ["as-enters"],
+          "side": ["yours"],
+          "set": {
+            "kind": "enters"
+          },
+          "note": "\"This creature enters with a -1/-1 counter on it\" (Flitterwing Nuisance)."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counter": ["-1/-1"],
+          "side": ["yours"],
+          "note": "\"Put three -1/-1 counters on target creature you control\" (Exemplar of Strength), persist's return."
+        }
+      ],
+      "tags": {
+        "anyTags": ["gains-m1-m1-counters"]
       }
     },
     {

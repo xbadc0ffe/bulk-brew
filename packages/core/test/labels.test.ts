@@ -1433,8 +1433,48 @@ describe('keywords from the table and the ways of milling', () => {
     // and all other cards revealed this way into your graveyard."
     expectLabel('Hermit Druid', { label: 'mill', side: 'yours', repeatable: true });
     // "Reveal the top four cards ... You may put ... into your hand. Put the rest into your
-    // graveyard.": cards chosen from stay a put into the graveyard.
-    expectNo('Vessel of Nascency', 'mill');
+    // graveyard.": cards chosen from fill your graveyard as kind dig, the rest of the top four.
+    expectLabel('Vessel of Nascency', {
+      label: 'mill',
+      kind: 'dig',
+      side: 'yours',
+      object: ['card-in-library'],
+      limits: ['top'],
+    });
+  });
+
+  it('reads the rest of cards looked at put into your graveyard as mill kind dig', () => {
+    // "look at the top three cards of your library, then put one of them into your hand and the
+    // rest into your graveyard."
+    expectLabel('Organ Hoarder', { label: 'mill', kind: 'dig', side: 'yours', scope: 'all' });
+    // "You may put a land card from among them into your hand. Put the rest into your graveyard."
+    expectLabel('Satyr Wayfinder', { label: 'mill', kind: 'dig', object: ['card-in-library'] });
+    // "look at that many cards from the top of your library ... Put the rest on the bottom": the
+    // library is yours, so is the card gained.
+    expectLabel('Doomskar Warrior', { label: 'card-advantage', kind: 'look', side: 'yours' });
+  });
+
+  it('marks a player-verb label whose player is a target the caster picks', () => {
+    // "Target player mills X cards": aimed at the opponents, yours to pick for your own graveyard.
+    expectLabel('Font of Progress', {
+      label: 'mill',
+      side: 'opponents',
+      limits: ['target-player'],
+    });
+    expectLabel('Ancestral Recall', { label: 'card-advantage', limits: ['target-player'] });
+  });
+
+  it('reads dredge as self-mill and the card returning itself', () => {
+    // "Dredge 3 (If you would draw a card, you may mill three cards instead. If you do, return
+    // this card from your graveyard to your hand.)"
+    expectLabel('Shambling Shell', {
+      label: 'mill',
+      side: 'yours',
+      amount: 3,
+      keyword: 'dredge',
+      optional: true,
+    });
+    expectLabel('Shambling Shell', { label: 'recursion', keyword: 'dredge' });
   });
 
   it('reads the older wording of mill', () => {
@@ -2519,6 +2559,70 @@ describe('every creature type', () => {
       label: 'creature-type',
       ability: 1,
       duration: 'end-of-turn',
+    });
+  });
+});
+
+describe('-1/-1 counters on your own creatures', () => {
+  it('reads blight, in a cost or an effect', () => {
+    // "{1}{R}, {T}, Blight 1: This creature deals 2 damage to each opponent."
+    expectLabel('Sting-Slinger', {
+      label: 'minus-counters',
+      kind: 'blight',
+      side: 'yours',
+      amount: 1,
+      repeatable: true,
+    });
+    // "When this creature enters, you may blight 1. If you do, each opponent discards a card."
+    expectLabel('Dream Seizer', { label: 'minus-counters', kind: 'blight', optional: true });
+  });
+
+  it('reads a -1/-1 counter put on a creature you control as a cost', () => {
+    // "Put a -1/-1 counter on this creature: Untap this creature."
+    expectLabel('Devoted Druid', {
+      label: 'minus-counters',
+      kind: 'cost',
+      object: ['self'],
+      repeatable: true,
+    });
+    // Given to enchanted creature, which may be an opponent's: theirs to pay.
+    expectNo('Sinking Feeling', 'minus-counters');
+  });
+
+  it('reads entering with them, counters on your own, and persist', () => {
+    expectLabel('Flitterwing Nuisance', { label: 'minus-counters', kind: 'enters' });
+    // "put three -1/-1 counters on target creature you control".
+    expectLabel('Exemplar of Strength', { label: 'minus-counters', side: 'yours', amount: 3 });
+    expectLabel('Aerie Ouphes', { label: 'minus-counters', keyword: 'persist', object: ['self'] });
+  });
+
+  it('keeps them off the +1/+1 counters label', () => {
+    for (const name of ['Sting-Slinger', 'Flitterwing Nuisance', 'Exemplar of Strength'])
+      expect(
+        labelsOf(name).filter((l) => l.label === 'counters'),
+        name,
+      ).toEqual([]);
+  });
+});
+
+describe('+1/+1 counters from megamorph and tribute', () => {
+  it('reads megamorph as a +1/+1 counter as the card is turned face up', () => {
+    expectLabel('Ainok Survivalist', {
+      label: 'counters',
+      keyword: 'megamorph',
+      object: ['self'],
+      amount: 1,
+      repeatable: false,
+    });
+  });
+
+  it('reads tribute as counters on the card, if the opponent pays it', () => {
+    expectLabel('Ornitharch', {
+      label: 'counters',
+      keyword: 'tribute',
+      side: 'yours',
+      amount: 2,
+      condition: /pays tribute/,
     });
   });
 });
