@@ -17,6 +17,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
 | A change to the card score on the reading     | `npm run score:compare`                         | whether it ranks similar cards better           |
 | Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana    | whether the rule reads labels                   |
+| Moving a theme job from tags to labels        | `npm run themes:compare`, then eval and panel   | whether a style's setup or payoff reads labels  |
 
 ## Principles
 
@@ -86,29 +87,31 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 
 A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving a new set made the same way; a pool kind is refused as a prefix. Reruns are byte-identical. Pools record the pack and config that made them, and the command warns on a mismatch.
 
-| Set   | Pools                                   | Made with                                                           | Use                |
-| ----- | --------------------------------------- | ------------------------------------------------------------------- | ------------------ |
-| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                                      | development        |
-| none  | `plain-11` to `plain-30`                | `review:pools`                                                      | held out, used     |
-| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                       | held out, used     |
-| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`            | held out, used     |
-| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                 | held out, used     |
-| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                                     | development        |
-| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                | development        |
-| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                           | held out, used     |
-| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                           | held out, used     |
-| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                           | held out, used     |
-| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                           | rubric development |
-| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                           | calibration, used  |
-| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                           | held out, used     |
-| `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                           | held out, used     |
-| `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
-| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                           | calibration, used  |
-| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                           | calibration, used  |
-| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                           | held out, used     |
-| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
-| `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                           | held out, used     |
-| `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6` | held out, used     |
+| Set   | Pools                                   | Made with                                                            | Use                |
+| ----- | --------------------------------------- | -------------------------------------------------------------------- | ------------------ |
+| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                                       | development        |
+| none  | `plain-11` to `plain-30`                | `review:pools`                                                       | held out, used     |
+| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                        | held out, used     |
+| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`             | held out, used     |
+| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                  | held out, used     |
+| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                                      | development        |
+| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                 | development        |
+| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                            | held out, used     |
+| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                            | held out, used     |
+| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                            | held out, used     |
+| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                            | rubric development |
+| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                            | calibration, used  |
+| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                            | held out, used     |
+| `nw1` | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                            | held out, used     |
+| `nw2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `kc1` | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                            | calibration, used  |
+| `kc2` | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                            | calibration, used  |
+| `kp1` | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                            | held out, used     |
+| `kt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `kp2` | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                            | held out, used     |
+| `kt2` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
+| `tc1` | 12 plain                                | `--seed-prefix tc1 --plain 12 --themes 0`                            | calibration, used  |
+| `tl1` | 12 plain, 18 theme, 6 tribe             | `--seed-prefix tl1 --plain 12 --themes 1 --rotate-themes --tribes 6` | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -194,7 +197,7 @@ Both middle rungs keep the lands and the commander (`algos/ladder.ts`). The dilu
 
 The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
 
-The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72.
+The current rubric, pair packets, and ladder passed on `kc2` (batch `cal-kc2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 16 of 18, real decks 14 of 18; diluted over random 17 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18 (p 0.000008). Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 31 of 72 (39 of 72 on `kc1`, so 70 of 144 over the two). Real decks beat the builder's 6 of 6 at 100 and at 60 and 3 of 6 at 40. The ladder before it, with the diluted rung's swaps toward the pool's weakest cards, failed on `kc1` only on diluted over random (8 of 18); the rubric passed on `ix2` with the first ladder. The current judges passed again on `tc1` (batch `cal-tc1`, 56 judge calls, 8 of them second judges) at 100 and 60 only, since that run had no 40-card draft decks for the real rung: random piles decent 0 of 12, the builder's decks 11 of 12, real decks 11 of 12; each known rung over the one below 12 of 12 (p 0.0005); real decks over the builder's 11 of 12. Second judges picked the same deck in 8 of 8 pairs, and judges picked A in 26 of 48. It passed again on `cq1` (80 judge calls, 8 of them second judges): random piles decent 1 of 18, the builder's decks 13 of 18, real decks 17 of 18; diluted over random 16 of 18, weakened over diluted 18 of 18, the builder's deck over weakened 18 of 18, and real decks over the builder's 14 of 18; second judges picked the same deck in 8 of 8 pairs, and judges picked A in 29 of 72.
 
 ### Sampling a batch
 
@@ -340,7 +343,18 @@ npm run needs:compare -- --packets --items need-death,supply-discard --seed <new
 
 The same method as `roles:compare`, for card needs on the labeller's reading (`config/card-needs.json`, `wants`). Each family of resources has two items: `need-<family>` (what a card needs from the rest of the deck) and `supply-<family>` (what it supplies, at 60 cards), each read by the text reader and by the wants and labels as a deck reads them, over the read cards of the labelled pack. A card where the two readings name different resources falls in both one-sided groups and is drawn in the first. Each card in a packet carries its own question naming what the one side says and the other does not ("Does this card depend on cards of the creature type Elf from the rest of the deck to do its job?"). The need packets state the rule of what a need is (`docs/builder.md`, "What a need is"): ordinary play (creatures dying, a draw each turn, a land, casting creature spells, attacking) is no need unless the card asks for more of it, and a lord's own copy does not supply its kind. Two readings that name resources a deck counts alike ("cast:tribe:Elf" and "tribe:Elf") agree. The same two-to-one rule on both groups decides each item: a family's needs read wants when its need item passes, its supply reads labels when its supply item passes. A failing item gets its pairing fixed by principle and a fresh seed, at most three rounds, or stays on the text reader with the reason in the family's `why`. Card needs reach the builder, so then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, as for a role.
 
-`roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
+## themes:compare
+
+```sh
+npm run themes:compare -- --packets   # blind packets in data/review/themes/packets/, key beside them
+npm run themes:compare -- --collect   # the judges' answers into eval/themes-on-labels.json
+npm run themes:compare                # counts and verdicts into eval/themes-on-labels.md
+npm run themes:compare -- --packets --jobs tokens-payoff,spells-setup --seed <new seed>   # judge jobs again on a fresh sample
+```
+
+The same method as `roles:compare`, for the theme jobs in `config/theme-rules.json`: each style's setup and payoff side (`<style>-<side>`, the tribe template as `tribes`) with rules over the reading (its own `labels`, or a `themeCandidate` in the verdict file) against its tag and text rules, over the read cards of the labelled pack outside the Un-sets, at 60 or at 100 cards, each form with its own exclude rules. A tribe card is on a side when it is for any creature type it names. The judge reads the job's purpose (`PURPOSES` in `themes-compare.ts`, from `docs/builder.md` "Per style") and answers whether the card does it; the same two-to-one rule on both groups decides. A failing side gets its rules fixed by principle and a fresh seed, at most two rounds, or keeps its tag and text rules, with its candidate and the reason in the verdict file. Theme jobs reach the builder and the bulk baseline, so then run `npm run theme:bulk`, `npm run eval` on the labelled and the unlabelled pack, and the blind panel with themed and tribe requests.
+
+`roles:compare`, `display-tags:compare`, `strength:compare`, `needs:compare`, and `themes:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
 ## score:compare
 

@@ -90,6 +90,7 @@ import {
   type ManaBase,
 } from './lands.ts';
 import type { CardIndex } from './pack.ts';
+import { cardIsRead } from './reading.ts';
 import {
   effectiveQuotas,
   scanPossible,
@@ -100,6 +101,7 @@ import {
 } from './scan.ts';
 import {
   matchCard,
+  themeBulkBlock,
   themeRulesFor,
   tribeBulkOf,
   type CompiledStyle,
@@ -1927,9 +1929,11 @@ function payoffMeasure(floor: ThemeFloor): PayoffKey {
  */
 function richness(ctx: GrowContext, plan: ThemePlan, pool: Tally): number {
   const type = tribeOf(plan.style);
+  // Read cards meet the theme rules' label rules, so they read against the baseline over the reading.
+  const read = ctx.cards.some((c) => cardIsRead(c.facts.card));
   const bulk = type
-    ? tribeBulkOf(ctx.config.themeBulk, type)
-    : ctx.config.themeBulk?.styles[plan.style];
+    ? tribeBulkOf(ctx.config.themeBulk, type, read)
+    : themeBulkBlock(ctx.config.themeBulk, read)?.styles[plan.style];
   if (!bulk) return 1;
   const expected = emptyTally();
   const distinct = emptyTally();

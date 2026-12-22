@@ -48,4 +48,4 @@ Read down the table with care:
 | 2026-12-22 | Base-setting weaken Auras are removal, a card's own kind meets its count, deaths counted this turn are ordinary, and anthem reads tags | 64 | 21.42 | 1.2 | 0.42 | 0.31 | 8.34 | 5.71 | | 0 |
 | 2026-12-22 | The land count's cheap mana sources read labels | 64 | 21.52 | 1.33 | 0.42 | 0.31 | 8.27 | 5.71 | | 0 |
 
-The last row is the current baseline, `2026-12-22-1d736cb.json`.
+The last row is the current baseline, `PENDING`.

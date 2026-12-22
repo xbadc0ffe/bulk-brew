@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest';
 import type { COLOR_CLASSES } from '@bulk-brew/core';
 import { parsePack, type CardRecord, type DataPack } from '@bulk-brew/core';
 import { PACK_FILE } from '../src/build.ts';
-import { loadConfigDir, pinnedPackVersion, themeBulkPinProblem } from '../src/check-config.ts';
+import {
+  loadConfigDir,
+  pinnedPackVersion,
+  themeBulkPinProblem,
+  themeBulkReadingProblem,
+} from '../src/check-config.ts';
 import { ROOT } from '../src/corpus.ts';
 import { computeThemeBulk } from '../src/theme-bulk.ts';
 
@@ -132,6 +137,23 @@ describe('the bulk baseline', () => {
     expect(tribes.Elf!.U).toBeUndefined();
   });
 
+  it('adds the same read over the reading when the pack carries one, and none without', () => {
+    expect(bulk.read).toBeUndefined();
+    // A reading header with empty tables reads every card as labelled with nothing (copies,
+    // since reading ties the records it reads).
+    const reading = { form: 1, grammar: 'g', labels: 'l', wants: 'w' };
+    const read = { ...PACK, reading, cards: CARDS.map((c) => ({ ...c })) } as DataPack;
+    const withReading = computeThemeBulk(read, CONFIG);
+    expect(withReading.styles).toEqual(bulk.styles);
+    expect(withReading.read?.reading).toBe('f1.gg.ll.ww');
+    // Tokens setup reads labels, and the token maker has none: over the reading it makes nothing.
+    expect(bulk.styles.tokens!.W.setupWeight).toBeGreaterThan(0);
+    expect(withReading.read!.styles.tokens!.W.setupWeight).toBe(0);
+    // Graveyard setup stays on its tag rules, so the looters loot in both.
+    expect(withReading.read!.styles.graveyard).toEqual(bulk.styles.graveyard);
+    expect(withReading.version).not.toBe(bulk.version);
+  });
+
   it('records the data and rules it came from, and versions the content', () => {
     expect(bulk).toMatchObject({
       dataVersion: 'test-pack',
@@ -151,6 +173,23 @@ describe('the shipped baseline and the pin', () => {
     expect(themeBulkPinProblem(CONFIG, pinnedPackVersion())).toBeUndefined();
   });
 
+  it('names the reading and the fix when the baseline over it does not fit the pack', () => {
+    const reading = { form: 1, grammar: '8', labels: '5', wants: '3' };
+    const { read: _, ...none } = CONFIG.themeBulk!;
+    const at = (r: string | undefined) => ({
+      ...CONFIG,
+      themeBulk: r ? { ...none, read: { reading: r, styles: {} } } : none,
+    });
+    expect(themeBulkReadingProblem(at('f1.g8.l5.w3'), { reading })).toBeUndefined();
+    expect(themeBulkReadingProblem(at('f1.g7.l5.w3'), {})).toBeUndefined();
+    expect(themeBulkReadingProblem(at('f1.g7.l5.w3'), { reading })).toMatch(
+      /read with the reading f1\.g7\.l5\.w3, but data\/packs\/cards\.json carries f1\.g8\.l5\.w3; run npm run theme:bulk/,
+    );
+    expect(themeBulkReadingProblem(at(undefined), { reading })).toMatch(
+      /no baseline over the reading/,
+    );
+  });
+
   it('names both packs and the fix when they differ', () => {
     const stale = { ...CONFIG, themeBulk: { ...CONFIG.themeBulk!, dataVersion: '2000-01-01' } };
     expect(themeBulkPinProblem(stale, '2000-01-08')).toMatch(
@@ -166,7 +205,11 @@ describe.skipIf(!LOCAL_PACK || LOCAL_PACK.version !== CONFIG.themeBulk?.dataVers
   'the shipped baseline',
   () => {
     it('is what npm run theme:bulk writes for its pack and the rules', { timeout: 60_000 }, () => {
-      expect(computeThemeBulk(LOCAL_PACK!, CONFIG)).toEqual(CONFIG.themeBulk);
+      const { version: _v, read, ...base } = computeThemeBulk(LOCAL_PACK!, CONFIG);
+      const { version: _s, read: shippedRead, ...shipped } = CONFIG.themeBulk!;
+      expect(base).toEqual(shipped);
+      // A local pack with another reading (labels:apply after a labeller edit, or none) reads its own.
+      if (read && read.reading === shippedRead?.reading) expect(read).toEqual(shippedRead);
     });
   },
 );

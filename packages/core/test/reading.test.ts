@@ -497,11 +497,12 @@ describe('packs with and without the reading', () => {
     });
   });
 
-  it('builds the same decks from either when no role, strength effect, or land rule reads labels, so the fields alone change nothing', () => {
+  it('builds the same decks from either when no role, strength effect, land rule, or theme job reads labels, so the fields alone change nothing', () => {
     const withFields = new CardIndex(labelled());
     const without = new CardIndex(plain());
-    // Roles, strength effects, and land rules are the consumers of the reading (roles.test.ts, lands-labels.test.ts); on tags they leave the decks as they were.
+    // Roles, strength effects, land rules, and theme jobs are the consumers of the reading; on tags they leave the decks as they were.
     const { labels: _land, ...landRules } = CONFIG_BUNDLE.landRules;
+    const { read: _read, ...themeBulk } = CONFIG_BUNDLE.themeBulk!;
     const onTags = {
       ...CONFIG_BUNDLE,
       landRules,
@@ -513,6 +514,19 @@ describe('packs with and without the reading', () => {
         ...CONFIG_BUNDLE.cardStrength,
         effects: CONFIG_BUNDLE.cardStrength.effects.map(({ labels: _, ...e }) => e),
       },
+      themeRules: {
+        ...CONFIG_BUNDLE.themeRules,
+        styles: Object.fromEntries(
+          Object.entries(CONFIG_BUNDLE.themeRules.styles).map(([id, { labels: _, ...s }]) => [
+            id,
+            s,
+          ]),
+        ),
+        ...(CONFIG_BUNDLE.themeRules.tribes
+          ? { tribes: (({ labels: _, ...t }) => t)(CONFIG_BUNDLE.themeRules.tribes) }
+          : {}),
+      },
+      themeBulk,
     };
     for (const size of [60, 40, 20] as const) {
       const request = { size, colors: ['W' as const], settings: SETTINGS, id: 'x', createdAt: 'x' };
