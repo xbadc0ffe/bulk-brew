@@ -1071,6 +1071,8 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Arrest', { label: 'lockdown', kind: 'attack-block' });
     // "... and its activated abilities can't be activated": "its" is the enchanted creature.
     expectLabel('Arrest', { label: 'lockdown', kind: 'activate', side: 'opponents' });
+    // "Whenever Grunn attacks alone, double its power and toughness": "its" is Grunn.
+    expectLabel('Grunn, the Lonely King', { label: 'pump', kind: 'stats', object: ['self'] });
     expectLabel('Forced Worship', { label: 'lockdown', kind: 'attack' });
     expectLabel('Demotion', { label: 'lockdown', kind: 'block' });
     expectLabel('Stupefying Touch', { label: 'lockdown', kind: 'activate' });

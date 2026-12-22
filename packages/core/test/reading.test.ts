@@ -356,10 +356,12 @@ describe('the table form', () => {
     const readings = REAL.map(readingOf);
     const a = encodeReadings(readings);
     expect(encodeReadings(readings)).toEqual(a);
-    const uses = (i: number) =>
-      readings
-        .flatMap((r) => r.labels)
-        .filter((l) => JSON.stringify(encodeLabel(l)) === JSON.stringify(a.labelTable[i])).length;
+    // Each label's entry, written once: counting per entry over every label is slow.
+    const written = readings.flatMap((r) => r.labels).map((l) => JSON.stringify(encodeLabel(l)));
+    const uses = (i: number) => {
+      const entry = JSON.stringify(a.labelTable[i]);
+      return written.filter((w) => w === entry).length;
+    };
     for (let i = 1; i < a.labelTable.length; i++)
       expect(uses(i - 1)).toBeGreaterThanOrEqual(uses(i));
     expect(a.labelTable.some((e) => JSON.stringify(e) === JSON.stringify(removal))).toBe(true);

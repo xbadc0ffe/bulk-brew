@@ -5478,7 +5478,8 @@
     {
       "verb": "double",
       "subject": "player",
-      "re": "doubles? (?:its|their) power and toughness",
+      "re": "doubles? its power and toughness",
+      "object": "it",
       "set": {
         "detail": "power-and-toughness"
       }
@@ -5486,7 +5487,26 @@
     {
       "verb": "double",
       "subject": "player",
-      "re": "doubles? (?:its|their) power",
+      "re": "doubles? their power and toughness",
+      "object": "them",
+      "set": {
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? its power",
+      "object": "it",
+      "set": {
+        "detail": "power"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? their power",
+      "object": "them",
       "set": {
         "detail": "power"
       }
