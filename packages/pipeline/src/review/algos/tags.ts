@@ -5,7 +5,7 @@
 // block is computed again from the pack with those rules, so a pool's
 // richness reads both sides of its ratio the same way. REVIEW_TAGS_STYLES
 // names the styles to take back ("tokens,tribes"; "aristocrats.payoff" for one
-// side); by default every style. docs/evaluation.md, "Theme jobs on the reading".
+// side); by default every style. docs/evaluation.md, "Versions and the runner".
 
 import {
   buildDeck,

@@ -5,8 +5,8 @@
   "themes": {
     "tokens-setup": {
       "seed": "themes-on-labels-2",
-      "decision": "labels",
-      "why": "",
+      "decision": "tags",
+      "why": "Passed the card check; taken back after the blind panel (`thp1-themes`, Tokens pairs 4 to 5, decent of its style 4 of 9 against 5). The reading counts temporary, conditional, or one-shot token makers as engines (Kavaron Harrier's attacker sacrificed after combat, Glimmer Seeker's one token, Druid's Call, Mirrorhall Mimic, Lazotep Quarry, Golem Foundry), which in the pairs it lost took slots from team pumps and steadier makers.",
       "cards": {
         "fc8c54c4-a436-43cc-888b-f4ba3e751c16": {
           "name": "Highspire Artisan",
@@ -236,6 +236,103 @@
           "answer": "arguable",
           "why": "One big Elemental token, not many bodies."
         }
+      },
+      "themeCandidate": {
+        "setup": [
+          {
+            "job": "token engine",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "condition": false,
+                "notCost": ["sacrifice-self", "exile-self", "discard-self", "energy"],
+                "notAbilityWant": {
+                  "events": ["cast", "gain-life"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "token engine",
+            "weight": 2,
+            "repeatable": true,
+            "keywords": ["Myriad"]
+          },
+          {
+            "job": "token engine fed by another resource",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"]
+              }
+            ]
+          },
+          {
+            "job": "token engine every player shares",
+            "weight": 1,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["both"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"]
+              }
+            ]
+          },
+          {
+            "job": "burst of two or more tokens",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"],
+                "minAmount": 2
+              }
+            ]
+          },
+          {
+            "job": "creature plus one token",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "count scaler on a sweeper",
+            "labels": [
+              {
+                "anyLabels": ["sweeper"],
+                "abilityWant": {
+                  "states": ["control"],
+                  "kinds": ["creature"],
+                  "strengths": ["scales"],
+                  "self": true
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "tokens-payoff": {
@@ -1451,8 +1548,8 @@
     },
     "aristocrats-setup": {
       "seed": "themes-on-labels-2",
-      "decision": "labels",
-      "why": "",
+      "decision": "tags",
+      "why": "Passed the card check; taken back after the blind panel (`thp1-themes`, Aristocrats pairs 1 to 8; best-fit pairs 0 to 9 with the payoff side). The reading finds many more token engines and counts each as fodder at full weight (Aether Swooper, Retreat to Emeria, Growing Ranks, Endless Evil, Phabine, Boss's Confidant), and reads Eldrazi Monument's forced upkeep sacrifice as a repeatable outlet. The setup side counts outlets and fodder alike, so its decks met the setup floor with fewer real outlets (Phyrexian Altar, Viscera Seer, Skull Catapult left out). A fix needs outlets counted apart from fodder, more than a change of rules.",
       "cards": {
         "4fc0f58c-5f7f-4a32-8f14-cae696672beb": {
           "name": "Parasitic Implant",
@@ -1736,12 +1833,143 @@
           "answer": "yes",
           "why": "Cheap creature that returns itself from the graveyard once with delirium."
         }
+      },
+      "themeCandidate": {
+        "setup": [
+          {
+            "job": "repeatable outlet",
+            "weight": 2,
+            "priority": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": true,
+                "objects": ["creature", "permanent"]
+              }
+            ]
+          },
+          {
+            "job": "one-shot outlet",
+            "weight": 0.5,
+            "priority": 2,
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": false,
+                "objects": ["creature", "permanent"]
+              },
+              {
+                "want": {
+                  "spends": ["sacrifice"],
+                  "kinds": ["creature", "permanent"],
+                  "who": ["you"],
+                  "from": ["cost"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "token engine fodder",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "condition": false,
+                "notCost": ["sacrifice-self", "exile-self", "discard-self", "energy"],
+                "notAbilityWant": {
+                  "events": ["cast", "gain-life"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "token engine fed by deaths or another resource",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours", "both"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"]
+              }
+            ]
+          },
+          {
+            "job": "token burst fodder",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"],
+                "minAmount": 2
+              }
+            ]
+          },
+          {
+            "job": "fodder with a death trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["self"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "fodder with a death trigger",
+            "weight": 1,
+            "types": ["creature"],
+            "keywords": ["Afterlife", "Persist", "Undying", "Haunt"]
+          },
+          {
+            "job": "self-recurring fodder",
+            "weight": 1,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["reanimation", "recursion"],
+                "objects": ["self", "card-in-graveyard"],
+                "notAbilityWant": {
+                  "states": ["graveyard"],
+                  "from": ["condition"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "creature plus one token",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ]
       }
     },
     "aristocrats-payoff": {
       "seed": "themes-on-labels-2",
-      "decision": "labels",
-      "why": "",
+      "decision": "tags",
+      "why": "Passed the card check; taken back with Aristocrats setup after the blind panel (`thp1-themes`, Aristocrats pairs 1 to 8), since the panel judges the style's decks, not one side. In best fit (`thp1-plain`) it lost 6 of 6 pairs alone: Gadrak, the Crown-Scourge counts the creatures that died this turn at weight 1 over the reading (morbid, 0.5, on tags), so the off-plan gate kept a strong body out of decks without Aristocrats setup.",
       "cards": {
         "5acf1424-6886-4777-be9c-a845502e08bd": {
           "name": "Fleshmad Steed",
@@ -2037,12 +2265,149 @@
           "answer": "arguable",
           "why": "Amasses only when it or another creature with power 4 or more dies."
         }
+      },
+      "themeCandidate": {
+        "payoff": [
+          {
+            "job": "drain or value on each death",
+            "weight": 2,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature", "permanent"],
+                  "from": ["trigger", "effect"],
+                  "self": true,
+                  "notLimits": ["^(?!another$|token$|not-subtype:|not-type:)"],
+                  "opponents": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "sacrifice trigger",
+            "weight": 2,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["sacrifice"],
+                  "kinds": ["creature", "permanent", "token"],
+                  "from": ["trigger"],
+                  "who": ["you"],
+                  "self": true,
+                  "notLimits": ["^(?!another$|token$|not-subtype:|not-type:)"]
+                }
+              }
+            ],
+            "notKeywords": ["Exploit"]
+          },
+          {
+            "job": "counts creatures that died this turn",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies", "leaves"],
+                  "kinds": ["creature"],
+                  "from": ["effect"],
+                  "strengths": ["scales"],
+                  "self": true,
+                  "notLimits": ["^(?!another$|nontoken$|token$|not-subtype:|not-type:)"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "drain or value when a token leaves",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["leaves"],
+                  "kinds": ["creature", "permanent"],
+                  "limits": ["^token$"],
+                  "from": ["trigger"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "nontoken deaths only",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature", "permanent"],
+                  "from": ["trigger", "effect"],
+                  "self": true,
+                  "notLimits": ["^(?!another$|nontoken$|token$|not-subtype:|not-type:)"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "death trigger for some of your creatures",
+            "weight": 0.5,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature"],
+                  "from": ["trigger"],
+                  "self": true,
+                  "notLimits": [
+                    "^(attached|damaged-by-self|enchanted|equipped|attacking|blocking|attacking\\|blocking|in-combat-with-self|goaded|face-down|commander)$"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "job": "morbid: rewards a death this turn",
+            "weight": 0.5,
+            "priority": 1,
+            "labels": [
+              {
+                "want": {
+                  "events": ["dies"],
+                  "kinds": ["creature", "permanent"],
+                  "from": ["condition"],
+                  "self": true,
+                  "notLimits": ["^(?!another$|nontoken$|token$|not-subtype:|not-type:)"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["leaves"],
+                  "kinds": ["permanent"],
+                  "types": ["artifact", "creature"],
+                  "from": ["condition"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "gravestorm",
+            "weight": 0.5,
+            "priority": 1,
+            "keywords": ["Gravestorm"]
+          }
+        ]
       }
     },
     "graveyard-setup": {
       "seed": "themes-on-labels-2",
       "decision": "tags",
-      "why": "Passed the card check; taken back after the blind panel (`tl1-panel`, Graveyard pairs 4 to 8). Sacrifice and discard outlets with nothing in the deck to feed (Ashnod's Altar, Culling Dais, Key to the City, The Underworld Cookbook, Draconian Cylix) took slots, and Demonic Taskmaster's forced upkeep sacrifice reads as a free sacrifice outlet.",
+      "why": "Passed the card check; taken back after the blind panel (`tl1-panel`, Graveyard pairs 4 to 8). Sacrifice and discard outlets with nothing in the deck to feed (Ashnod's Altar, Culling Dais, Key to the City, The Underworld Cookbook, Draconian Cylix) took slots; an outlet needs fodder, which is a card need rather than a theme job. The label rules also add outlets the tag rules lack (outlets that cost mana, at 0.5; Gut, True Soul Zealot's sacrifice on attack), and the labeller reads Demonic Taskmaster's forced upkeep sacrifice as both a drawback and a sacrifice outlet.",
       "cards": {
         "91486e70-94e4-431f-8899-fef019bb206e": {
           "name": "Tezzeret's Ambition",
@@ -5585,7 +5950,7 @@
     "auras-setup": {
       "seed": "themes-on-labels-2",
       "decision": "tags",
-      "why": "Passed the card check; taken back after the blind panel (`tl1-panel`, Voltron pairs 3 to 7). The reading drops \"if it's black\" from Ring of Xathrid's counter, and the rules admit attachments that add little (Nemesis Mask, Beastmaster's Magemark, Guardian's Magemark); those took slots from stronger cards.",
+      "why": "Passed the card check; taken back after the blind panel (`tl1-panel`, Voltron pairs 3 to 7). The labeller now reads Ring of Xathrid's black-creature condition. The rest are gaps in the label rules: Equipment counts by wanting an equipped creature alone, so Nemesis Mask, whose lure has no label, counts; the Magemarks' buff to every enchanted creature reads as a buff Aura; and Equipment that grants shroud (Lightning Greaves, Neurok Stealthsuit) is not left out, as the tag rules leave it out. The last cannot be said over the reading (rules over the reading read no text, and a label clause cannot ask for a keyword it grants), so Voltron stays on tags until the clause format can.",
       "cards": {
         "23b518ab-561f-4551-8270-082cde99b993": {
           "name": "Patriarch's Desire",
@@ -7776,8 +8141,8 @@
     },
     "burn-setup": {
       "seed": "themes-on-labels-2",
-      "decision": "labels",
-      "why": "",
+      "decision": "tags",
+      "why": "Passed the card check; taken back after the blind panel (`thp1-themes`, Burn pairs 1 to 8, decent of its style 2 of 6 against 4). The reading finds punishers the text rules miss (Sheoldred, the Apocalypse; Psychic Venom; Kaervek the Merciless; The Frightful Four) and gives them the punisher weight, 2, against 1 for a burn spell, so they pushed out burn that hits the face (Lava Spike, Skullcrack, Nettle Drone, Suq'Ata Firewalker). The card check judged them burn's setup; the panel says they should weigh less than the spells, which is a weight for both forms to settle.",
       "cards": {
         "95bedd11-ed01-4cb1-bcdb-c5f9fdba8c79": {
           "name": "Spreading Flames",
@@ -8139,6 +8504,256 @@
           "answer": "yes",
           "why": "Repeatable damage to an opponent, at least 1 each activation."
         }
+      },
+      "themeCandidate": {
+        "setup": [
+          {
+            "job": "burn spell that can hit a player",
+            "weight": 1,
+            "types": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "objects": ["any", "player"]
+              },
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage", "life-loss"],
+                "sides": ["opponents"],
+                "limits": ["^target-(player|opponent)$"],
+                "notSameAbility": {
+                  "anyLabels": ["card-flow", "card-advantage"]
+                }
+              },
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "notSameCard": {
+                  "anyLabels": [
+                    "removal",
+                    "tempo",
+                    "counterspell",
+                    "land-destruction",
+                    "graveyard-hate",
+                    "steal",
+                    "edict",
+                    "lockdown",
+                    "fight"
+                  ]
+                }
+              },
+              {
+                "anyLabels": ["drain"],
+                "sides": ["opponents"],
+                "notSameAbility": {
+                  "anyLabels": ["card-flow", "card-advantage"]
+                }
+              },
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["life-loss"],
+                "sides": ["opponents"],
+                "notSameCard": {
+                  "anyLabels": [
+                    "removal",
+                    "tempo",
+                    "counterspell",
+                    "land-destruction",
+                    "graveyard-hate",
+                    "steal",
+                    "edict",
+                    "lockdown",
+                    "fight"
+                  ]
+                },
+                "notSameAbility": {
+                  "anyLabels": ["card-flow", "card-advantage"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "pinger that reaches a player",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "repeatable": true,
+                "costs": ["tap"],
+                "notCost": ["sacrifice-self"]
+              }
+            ]
+          },
+          {
+            "job": "punisher on opponent actions",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage", "drain"],
+                "sides": ["opponents"],
+                "repeatable": true,
+                "abilityWant": {
+                  "who": ["opponent"],
+                  "from": ["trigger"],
+                  "events": [
+                    "cast",
+                    "draw",
+                    "attack",
+                    "enters",
+                    "gain-life",
+                    "play",
+                    "activate",
+                    "discard",
+                    "sacrifice",
+                    "search",
+                    "tap",
+                    "untap"
+                  ],
+                  "opponents": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "symmetric punisher, multiplayer",
+            "weight": 2,
+            "priority": 1,
+            "repeatable": true,
+            "sizes": [100],
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage", "drain"],
+                "sides": ["opponents", "both"],
+                "repeatable": true,
+                "abilityWant": {
+                  "who": ["opponent", "any"],
+                  "from": ["trigger"],
+                  "events": [
+                    "cast",
+                    "draw",
+                    "attack",
+                    "enters",
+                    "gain-life",
+                    "play",
+                    "activate",
+                    "discard",
+                    "sacrifice",
+                    "search",
+                    "tap",
+                    "untap"
+                  ],
+                  "opponents": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "one-shot damage on a body",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "objects": ["any", "player"],
+                "repeatable": false
+              },
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage", "life-loss"],
+                "sides": ["opponents"],
+                "limits": ["^target-(player|opponent)$"],
+                "repeatable": false,
+                "notSameAbility": {
+                  "anyLabels": ["card-flow", "card-advantage"]
+                }
+              },
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["damage"],
+                "sides": ["opponents"],
+                "notSameCard": {
+                  "anyLabels": [
+                    "removal",
+                    "tempo",
+                    "counterspell",
+                    "land-destruction",
+                    "graveyard-hate",
+                    "steal",
+                    "edict",
+                    "lockdown",
+                    "fight"
+                  ]
+                },
+                "repeatable": false
+              },
+              {
+                "anyLabels": ["drain"],
+                "sides": ["opponents"],
+                "repeatable": false,
+                "notSameAbility": {
+                  "anyLabels": ["card-flow", "card-advantage"]
+                }
+              },
+              {
+                "anyLabels": ["player-damage"],
+                "kinds": ["life-loss"],
+                "sides": ["opponents"],
+                "notSameCard": {
+                  "anyLabels": [
+                    "removal",
+                    "tempo",
+                    "counterspell",
+                    "land-destruction",
+                    "graveyard-hate",
+                    "steal",
+                    "edict",
+                    "lockdown",
+                    "fight"
+                  ]
+                },
+                "repeatable": false,
+                "notSameAbility": {
+                  "anyLabels": ["card-flow", "card-advantage"]
+                }
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "rewards instants and sorceries in the graveyard",
+            "labels": [
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "types": ["instant", "sorcery"],
+                  "strengths": ["scales"]
+                }
+              },
+              {
+                "want": {
+                  "states": ["graveyard"],
+                  "types": ["instant", "sorcery"],
+                  "from": ["condition"]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "burn-payoff": {
@@ -9052,8 +9667,8 @@
     },
     "landfall-payoff": {
       "seed": "themes-on-labels-2",
-      "decision": "labels",
-      "why": "",
+      "decision": "tags",
+      "why": "Passed the card check; taken back after the blind panel (`thp1-themes`, Landfall pairs 0 to 9). The reading makes cards that reward a land only on the side into full payoffs (Staff of the Flame Magus, The Endstone) and weighs some real landfall creatures lower (Architect of the Untamed's energy read as a one-turn reward, 0.5 against 1), so its decks ran fewer working payoffs.",
       "cards": {
         "65d4ebdb-8757-4e5e-9411-d78597e20d57": {
           "name": "Pia Nalaar, Consul of Revival",
@@ -9241,6 +9856,116 @@
           "answer": "yes",
           "why": "Landfall makes it lose defender for the turn so the 5/5 can attack, a one-turn bonus."
         }
+      },
+      "themeCandidate": {
+        "payoff": [
+          {
+            "job": "lasting reward per land",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": [
+                  "token-maker",
+                  "counters",
+                  "lifegain",
+                  "card-advantage",
+                  "card-flow",
+                  "player-damage",
+                  "drain",
+                  "removal",
+                  "tempo",
+                  "mill",
+                  "ramp",
+                  "sweeper",
+                  "tutor"
+                ],
+                "abilityWant": {
+                  "events": ["enters", "play"],
+                  "kinds": ["land"],
+                  "who": ["you"],
+                  "self": true
+                }
+              },
+              {
+                "anyLabels": [
+                  "token-maker",
+                  "counters",
+                  "lifegain",
+                  "card-advantage",
+                  "card-flow",
+                  "player-damage",
+                  "drain",
+                  "removal",
+                  "tempo",
+                  "mill",
+                  "ramp",
+                  "sweeper",
+                  "tutor"
+                ],
+                "abilityWant": {
+                  "events": ["enters", "play"],
+                  "types": ["land"],
+                  "who": ["you"],
+                  "self": true
+                }
+              }
+            ]
+          },
+          {
+            "job": "one-turn reward per land",
+            "weight": 0.5,
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters", "play"],
+                  "kinds": ["land"],
+                  "who": ["you"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["enters", "play"],
+                  "types": ["land"],
+                  "who": ["you"],
+                  "self": true,
+                  "from": ["trigger"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "land-this-turn threshold",
+            "weight": 0.25,
+            "labels": [
+              {
+                "want": {
+                  "events": ["enters", "play"],
+                  "kinds": ["land"],
+                  "who": ["you"],
+                  "self": true,
+                  "from": ["condition"]
+                }
+              },
+              {
+                "want": {
+                  "events": ["enters", "play"],
+                  "types": ["land"],
+                  "who": ["you"],
+                  "self": true,
+                  "from": ["condition"]
+                }
+              }
+            ]
+          },
+          {
+            "job": "landfall ability the reading gives nothing for",
+            "weight": 0.5,
+            "priority": -1,
+            "keywords": ["Landfall"]
+          }
+        ]
       }
     },
     "mill-setup": {
@@ -10451,7 +11176,7 @@
     "bigCreatures-setup": {
       "seed": "themes-on-labels-3",
       "decision": "tags",
-      "why": "Passed the card check; taken back after the blind panel (`tl1-panel`, Ramp pairs 1 to 4). A mana rock or mana creature meets one job here where the tag rules gave it two (lasting ramp and taps for mana), so its decks ran fewer mana sources (Great Forest Druid, Darksteel Ingot, Izzet Locket left out).",
+      "why": "Passed the card check; taken back after the blind panel (`tl1-panel`, Ramp pairs 1 to 4). Not a count of jobs: the builder reads one best rule per card, and a mana rock gets the same job, weight, and credit in both forms. Rebuilt on held-out Ramp requests, the decks move on which cards get the job. Over the reading, land ramp that waits on a revealed land or an attack (Explorer's Scope, Starfleet Communicator) and a cost reducer for one chosen creature type (Herald's Horn) come in, as do two misreads: Summon: G.F. Ifrit's chapters read as repeatable mana, and Hithlain Rope's land search read as yours though the Rope then goes to another player. Rules asking for no condition and no attack, and leaving out a chosen type, remove the first three, but the misreads stay, so it stays on tags. On tags, mana filters (Prophetic Prism, Giant's Boulder) meet the taps-for-mana rule, which the card check judged not ramp.",
       "cards": {
         "5f4138e9-5471-467f-a15e-89e9e7929f0c": {
           "name": "Elvish Pioneer",
