@@ -80,7 +80,7 @@ These follow the guides and the defects on record; each is one line of config an
 ## Where it lives and how it ships
 
 - **Code**: `packages/core/src/labeller/`, pure and deterministic like the rest of the core. Grammar (verbs, templates, vocabulary) and label definitions are config files.
-- **Pack**: built. The pipeline writes labels, wants, and an unread flag into each card as optional fields with no schema bump (SPEC "Data pack"; `packages/core/src/reading.ts` decodes them).
+- **Pack**: built. The pipeline writes the reading into the pack with no schema bump: each distinct label and want once in pack-level tables, and each card pointing at them (SPEC "Data pack"; `packages/core/src/reading.ts` decodes them).
 - **Fallback**: a pack without the field (an old cached one) has no labels, and each consumer falls back to the tags it reads today. The apps do not run the labeller: its grammar is about 270 kB, and its regular expressions use an inline flag change not proven on WebKit.
 - **What this buys**: label fixes and a new set's mechanics reach the iOS app with the weekly pack instead of an App Store release, and Scryfall renaming a tag can no longer drop cards.
 - **What stays in the core at build time**: everything that depends on the deck. Whether a need is met, and so whether a label is earned in a deck, is decided against the deck's supply as today.

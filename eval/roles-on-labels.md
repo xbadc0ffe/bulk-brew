@@ -1,6 +1,6 @@
 # Roles on labels
 
-Written by `npm run roles:compare` from `config/roles.json` version 5 on data 2026-12-21.s2.l5-2-2. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run roles:compare` from `config/roles.json` version 5 on data 2026-12-21.s2.l5-2-2.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per role
 
