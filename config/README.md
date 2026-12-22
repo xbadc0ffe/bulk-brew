@@ -189,23 +189,26 @@ Each role in `roles.json` has `id`, `label`, `description`, `match`, and may hav
 
 A label clause takes the card fields of a matcher clause (`anyKeywords`, `types`, `anyTypes`, `excludeTypes`, `typeLineAny`, `excludeTypeLine`, `minMv`, `maxMv`), never tags or `derived`, which read tags. With `anyLabels`, one label of the card must also meet every label field given:
 
-| Field            | The label                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `anyLabels`      | Is one of these (`labels.json`).                                                                                                                                             |
-| `kinds`          | Has one of these kinds; a label with no kind fails. `notKinds`: none of these; a label with no kind passes.                                                                  |
-| `sides`          | Has one of these sides (`yours`, `opponents`, `both`).                                                                                                                       |
-| `scopes`         | Has one of these scopes (`one`, `several`, `all`).                                                                                                                           |
-| `speeds`         | Has one of these speeds (`instant`, `sorcery`); a static or triggered ability, which has none, fails.                                                                        |
-| `repeatable`     | Is repeatable (`true`) or one-shot (`false`).                                                                                                                                |
-| `objects`        | Acts on one of these (a card type, `any`, `self`, `card-in-library`, ...); a label with no object fails.                                                                     |
-| `notLimits`      | Has no limit matching one of these regular expressions (a hoser's `color:U`, `keyword:flying`).                                                                              |
-| `notCost`        | Comes from an ability whose cost has none of these parts (`discard-self` for cycling, `tap`).                                                                                |
-| `sameAbility`    | Shares its ability with another label meeting this clause's label fields (an overrun: a team pump and a keyword grant).                                                      |
-| `notSameAbility` | Shares its ability with no other label meeting them (a "can't block" that comes with a pump on the same creature is an Aura for your own creature, not an answer to theirs). |
-| `notNeeds`       | Needs none of these (`combat`: an answer only to a creature in combat with the card).                                                                                        |
-| `condition`      | Has a condition (`true`) or none (`false`).                                                                                                                                  |
-| `maxCostMana`    | Comes from an ability whose cost has at most this much mana ("{4}, {T}" is 4); a spell's has none.                                                                           |
-| `faces`          | Is printed on one of these faces (0 the front): `[0]` leaves out a back face's ability.                                                                                      |
+| Field            | The label                                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anyLabels`      | Is one of these (`labels.json`).                                                                                                                                              |
+| `kinds`          | Has one of these kinds; a label with no kind fails. `notKinds`: none of these; a label with no kind passes.                                                                   |
+| `sides`          | Has one of these sides (`yours`, `opponents`, `both`).                                                                                                                        |
+| `scopes`         | Has one of these scopes (`one`, `several`, `all`).                                                                                                                            |
+| `speeds`         | Has one of these speeds (`instant`, `sorcery`); a static or triggered ability, which has none, fails.                                                                         |
+| `repeatable`     | Is repeatable (`true`) or one-shot (`false`).                                                                                                                                 |
+| `objects`        | Acts on one of these (a card type, `any`, `self`, `card-in-library`, ...); a label with no object fails.                                                                      |
+| `notLimits`      | Has no limit matching one of these regular expressions (a hoser's `color:U`, `keyword:flying`).                                                                               |
+| `notCost`        | Comes from an ability whose cost has none of these parts (`discard-self` for cycling, `tap`).                                                                                 |
+| `sameAbility`    | Shares its ability with another label meeting this clause's label fields (an overrun: a team pump and a keyword grant).                                                       |
+| `notSameAbility` | Shares its ability with no other label meeting them (a "can't block" that comes with a pump on the same creature is an Aura for your own creature, not an answer to theirs).  |
+| `notNeeds`       | Needs none of these (`combat`: an answer only to a creature in combat with the card).                                                                                         |
+| `condition`      | Has a condition (`true`) or none (`false`).                                                                                                                                   |
+| `maxCostMana`    | Comes from an ability whose cost has at most this much mana ("{4}, {T}" is 4); a spell's has none.                                                                            |
+| `minAmount`      | Has an amount of at least this where the amount is a number (`2`: "1 damage" fails, X passes).                                                                                |
+| `faces`          | Is printed on one of these faces (0 the front): `[0]` leaves out a back face's ability.                                                                                       |
+| `notKeywords`    | Grants none of these keywords (`haste`: a haste spell is no combat trick); a label that grants none passes.                                                                   |
+| `notSameCard`    | No other label of the card meets these label fields (a card that pumps your own creature for good, an Aura or Equipment, is not an answer to theirs through another ability). |
 
 Card advantage and ramp have `labels`. Removal, sweeper, and cheap interaction stay on `match` because they failed the blind card-level check; the clauses they were judged with are kept in `eval/roles-on-labels.json`. The finishers and the evasive threat stay on `match`: `evasion-grant` now tells full (`unblockable`), partial, and keyword evasion apart by kind, but no clause for them has been judged; the early creature reads no tags.
 

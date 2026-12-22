@@ -11,6 +11,9 @@
 // Usage: npm run roles:compare                 counts and verdicts into eval/roles-on-labels.md
 //        npm run roles:compare -- --packets    blind packets for the judges in data/review/roles/
 //        npm run roles:compare -- --collect    the judges' answers into eval/roles-on-labels.json
+// With --packets: --roles a,b writes only those roles; --seed s draws them a fresh sample with
+// that seed, whose answers replace the role's old ones on --collect; --unjudged packs only the
+// sampled cards no judge has answered yet (after a reading change moved the sample).
 // A role left on tags keeps the clauses it was judged with as `candidate` in the verdict file.
 
 import { createHash } from 'node:crypto';
@@ -38,6 +41,7 @@ const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const SUMMARY = path.join(ROOT, 'eval', 'roles-on-labels.md');
 const VERDICTS = path.join(ROOT, 'eval', 'roles-on-labels.json');
 const WORK = path.join(ROOT, 'data', 'review', 'roles');
+const KEY = path.join(WORK, 'key.json');
 
 export const SAMPLE_SIZE = 30;
 const SEED = 'roles-on-labels-1';
@@ -72,6 +76,8 @@ export interface JudgedCard {
 }
 
 export interface RoleVerdicts {
+  /** The role's own sample seed, when it was judged again with a fresh one. */
+  seed?: string;
   /** "labels" when the role moved, "tags" when it stays; `why` says why. */
   decision: 'labels' | 'tags';
   why: string;
@@ -90,9 +96,19 @@ export interface VerdictFile {
 }
 
 const isBulk = (c: CardRecord) => c.rarity === 'common' || c.rarity === 'uncommon';
+/** Each role's seed: its own, else the file's. Set by main before anything is drawn. */
+const seeds = new Map<string, string>();
+const seedOf = (role: string) => seeds.get(role) ?? SEED;
 const rank = (role: string, id: string, salt = '') =>
-  createHash('sha256').update(`${SEED}|${role}|${id}${salt}`).digest('hex');
+  createHash('sha256')
+    .update(`${seedOf(role)}|${role}|${id}${salt}`)
+    .digest('hex');
 const arg = (name: string) => process.argv.includes(`--${name}`);
+/** The value after `--name`, if given. */
+const option = (name: string) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+};
 
 /** The label clauses a role is compared with: its own, or the candidate it was judged with. */
 function clausesOf(role: RoleDef, verdicts: VerdictFile | undefined): LabelClause[] | undefined {
@@ -203,6 +219,17 @@ function main(): number {
     return 1;
   }
   const verdicts = loadVerdicts();
+  for (const [id, v] of Object.entries(verdicts?.roles ?? {})) if (v.seed) seeds.set(id, v.seed);
+  // A fresh seed for the roles named: their packets, and on --collect their answers, use it.
+  const only = option('roles')?.split(',');
+  const fresh = option('seed');
+  if (fresh) for (const id of only ?? []) seeds.set(id, fresh);
+  // Collecting reads the answers to the packets as they were drawn.
+  if (arg('collect') && existsSync(KEY))
+    for (const [id, seed] of Object.entries(
+      (JSON.parse(readFileSync(KEY, 'utf8')) as { seeds?: Record<string, string> }).seeds ?? {},
+    ))
+      seeds.set(id, seed);
   const cards = pack.cards.filter((c) => !c.unset && cardIsRead(c));
   const splits: { split: Split; tags: CardRecord[]; labels: CardRecord[] }[] = [];
   for (const role of config.roles.roles) {
@@ -216,7 +243,9 @@ function main(): number {
     });
   }
 
-  if (arg('packets')) return writePackets(splits, index.dataVersion);
+  const chosen = only ? splits.filter((s) => only.includes(s.split.role.id)) : splits;
+  if (arg('packets'))
+    return writePackets(chosen, index.dataVersion, arg('unjudged') ? verdicts : undefined);
   if (arg('collect')) return collect(splits, index.dataVersion, verdicts);
 
   const out: string[] = [
@@ -251,7 +280,12 @@ function main(): number {
     '',
     '## Verdicts',
     '',
-    `Each one-sided group got a seeded sample of up to ${SAMPLE_SIZE} cards, commons and uncommons first (\`${SEED}\`). A fresh judge per role read each card's printed text against the role's purpose below, without knowing which side gave it the role, and answered yes, no, or arguable. On a tags-only card a no means the new reading is right and a yes that the old one was; on a labels-only card the other way round. A role moves to labels when, in each group with cards, "new right" is at least ${CLEAR_RATIO} times "old right" (and above 0). The answers, with a reason for each, are in \`eval/roles-on-labels.json\`.`,
+    `Each one-sided group got a seeded sample of up to ${SAMPLE_SIZE} cards, commons and uncommons first (\`${SEED}\`, or the role's own seed where it was judged again: ${
+      splits
+        .filter((s) => seeds.has(s.split.role.id))
+        .map((s) => `${s.split.role.id} \`${seedOf(s.split.role.id)}\``)
+        .join(', ') || 'none'
+    }). A fresh judge per role read each card's printed text against the role's purpose below, without knowing which side gave it the role, and answered yes, no, or arguable. On a tags-only card a no means the new reading is right and a yes that the old one was; on a labels-only card the other way round. A role moves to labels when, in each group with cards, "new right" is at least ${CLEAR_RATIO} times "old right" (and above 0). The answers, with a reason for each, are in \`eval/roles-on-labels.json\`.`,
     '',
   ];
   const rows: (string | number)[][] = [];
@@ -358,10 +392,14 @@ function main(): number {
   return bad ? 1 : 0;
 }
 
-/** One blind packet per role: its purpose and its sampled cards in a seeded order, with a key apart. */
+/**
+ * One blind packet per role: its purpose and its sampled cards in a seeded order, with a key
+ * apart. Given the verdicts, only the sampled cards they have no answer for.
+ */
 function writePackets(
   splits: { split: Split; tags: CardRecord[]; labels: CardRecord[] }[],
   dataVersion: string,
+  judged: VerdictFile | undefined,
 ): number {
   const dir = path.join(WORK, 'packets');
   mkdirSync(dir, { recursive: true });
@@ -369,10 +407,13 @@ function writePackets(
   const key: Record<string, Record<string, { id: string; group: Group }>> = {};
   for (const s of splits) {
     const id = s.split.role.id;
+    const answered = judged?.roles[id]?.cards ?? {};
     const items = [
       ...s.tags.map((c) => ({ c, group: 'tags' as Group })),
       ...s.labels.map((c) => ({ c, group: 'labels' as Group })),
-    ].sort((a, b) => (rank(id, a.c.id, ':order') < rank(id, b.c.id, ':order') ? -1 : 1));
+    ]
+      .filter(({ c, group }) => answered[c.id]?.group !== group)
+      .sort((a, b) => (rank(id, a.c.id, ':order') < rank(id, b.c.id, ':order') ? -1 : 1));
     if (!items.length) continue;
     key[id] = {};
     const label = s.split.role.label;
@@ -393,21 +434,26 @@ function writePackets(
     });
     writeFileSync(path.join(dir, `${id}.md`), body.join('\n'));
   }
+  const roleSeeds = Object.fromEntries(Object.keys(key).map((id) => [id, seedOf(id)]));
   writeFileSync(
-    path.join(WORK, 'key.json'),
-    JSON.stringify({ seed: SEED, dataVersion, key }, null, 2) + '\n',
+    KEY,
+    JSON.stringify({ seed: SEED, seeds: roleSeeds, dataVersion, key }, null, 2) + '\n',
   );
   console.log(`wrote ${Object.keys(key).length} packets to ${path.relative(ROOT, dir)}`);
   return 0;
 }
 
-/** Merge the judges' answers into the verdict file, keeping each role's decision and candidate. */
+/**
+ * Merge the judges' answers into the verdict file, keeping each role's decision and candidate.
+ * A role whose packet was drawn with a new seed starts over with its new answers alone.
+ */
 function collect(
   splits: { split: Split; tags: CardRecord[]; labels: CardRecord[] }[],
   dataVersion: string,
   old: VerdictFile | undefined,
 ): number {
-  const keyFile = JSON.parse(readFileSync(path.join(WORK, 'key.json'), 'utf8')) as {
+  const keyFile = JSON.parse(readFileSync(KEY, 'utf8')) as {
+    seeds?: Record<string, string>;
     key: Record<string, Record<string, { id: string; group: Group }>>;
   };
   const out: VerdictFile = {
@@ -427,11 +473,14 @@ function collect(
       { answer: Answer; why: string }
     >;
     const prev = out.roles[id];
+    const seed = keyFile.seeds?.[id] ?? SEED;
+    const reseeded = seed !== (prev?.seed ?? SEED);
     const role: RoleVerdicts = {
+      ...(seed !== SEED ? { seed } : {}),
       decision: prev?.decision ?? 'labels',
       why: prev?.why ?? '',
+      cards: reseeded ? {} : { ...(prev?.cards ?? {}) },
       ...(prev?.candidate ? { candidate: prev.candidate } : {}),
-      cards: { ...(prev?.cards ?? {}) },
     };
     const names = new Map([...s.tags, ...s.labels].map((c) => [c.id, c.name]));
     for (const [n, { id: cardId, group }] of Object.entries(key)) {

@@ -887,6 +887,17 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Mystic Subdual', { label: 'lockdown', kind: 'weaken' });
   });
 
+  it('"if it\'s an artifact" narrows what the record acts on', () => {
+    // "Tap target permanent. If it's an artifact, destroy it."
+    expectLabel('Topple the Statue', {
+      label: 'removal',
+      object: ['artifact'],
+      condition: /artifact/,
+    });
+    expectLabel('Topple the Statue', { label: 'tempo', kind: 'tap', object: ['permanent'] });
+    expectNo('Topple the Statue', 'land-destruction');
+  });
+
   it('a player exiling one of their own is an edict, not removal', () => {
     // "Target opponent exiles a creature they control."
     expectLabel('Doomfall', { label: 'edict', kind: 'exile', side: 'opponents' });

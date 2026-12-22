@@ -179,6 +179,48 @@ describe('label clauses', () => {
     expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
   });
 
+  it('read the amount of a label with minAmount', () => {
+    const at = (n?: number | string): CardRecord =>
+      ({
+        ...wrath!,
+        labels: [{ l: 'removal', k: 'burn', f: 'o', ...(n !== undefined ? { n } : {}) }],
+      }) as CardRecord;
+    const kill = { anyLabels: ['removal'], minAmount: 2 };
+    // "Deals 1 damage to any target" kills little; 2, X, or no number passes.
+    expect(labelClauseMatches(at(1), kill)).toBe(false);
+    expect(labelClauseMatches(at(2), kill)).toBe(true);
+    expect(labelClauseMatches(at('X'), kill)).toBe(true);
+    expect(labelClauseMatches(at(), kill)).toBe(true);
+  });
+
+  it('read the keywords a label grants with notKeywords', () => {
+    const at = (w: string[]): CardRecord =>
+      ({ ...wrath!, labels: [{ l: 'pump', k: 'keyword', f: 'I', w }] }) as CardRecord;
+    const trick = { anyLabels: ['pump'], notKeywords: ['haste'] };
+    // "Target creature gains haste until end of turn" is no combat trick; first strike is.
+    expect(labelClauseMatches(at(['haste']), trick)).toBe(false);
+    expect(labelClauseMatches(at(['first strike']), trick)).toBe(true);
+    expect(
+      labelClauseMatches({ ...wrath! }, { anyLabels: ['sweeper'], notKeywords: ['haste'] }),
+    ).toBe(true);
+  });
+
+  it('read every other label of the card with notSameCard', () => {
+    // An Equipment that pumps your creature and taps a blocker when it attacks.
+    const bat = {
+      ...wrath!,
+      labels: [
+        { l: 'pump', k: 'stats', o: ['creature'], f: 'r' },
+        { l: 'tempo', k: 'tap', o: ['creature'], f: 'ro', a: 1 },
+      ],
+    } as CardRecord;
+    const answer = { anyLabels: ['tempo'], sides: ['opponents' as const] };
+    const own = { anyLabels: ['pump'], sides: ['yours' as const], repeatable: true };
+    expect(labelClauseMatches(bat, answer)).toBe(true);
+    expect(labelClauseMatches(bat, { ...answer, notSameAbility: own })).toBe(true);
+    expect(labelClauseMatches(bat, { ...answer, notSameCard: own })).toBe(false);
+  });
+
   it('read another label of the same ability with sameAbility and notSameAbility', () => {
     const pump = { anyLabels: ['pump'], kinds: ['stats'], scopes: ['all' as const] };
     const keyword = { anyLabels: ['pump'], kinds: ['keyword'] };

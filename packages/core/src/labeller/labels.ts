@@ -1080,6 +1080,14 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
       const oth = otherOf(rec);
       const info: Info = { rec, path: [...prefix, si, ri] };
       if (o) info.object = resolve(o);
+      // "Tap target permanent. If it's an artifact, destroy it": the destroy acts on an artifact.
+      const narrow = conditionTexts(rec)
+        .map((c) =>
+          /^if it's an? (artifact|creature|enchantment|land|planeswalker|battle)$/i.exec(c),
+        )
+        .find(Boolean)?.[1];
+      if (narrow && o && info.object && objectSelect(o) === 'referenced')
+        info.object = withView(info.object, { types: [narrow.toLowerCase()] });
       if (src) info.source = resolve(src);
       if (oth) info.other = resolve(oth);
       if (o && info.object) {

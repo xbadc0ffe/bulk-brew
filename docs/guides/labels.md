@@ -40,6 +40,8 @@ Whose a permanent is, where the text leaves it open, follows what the card does 
 - A harm on what the same ability just helped (a pump, a keyword, an untap, a +1/+1 counter, put or returned onto the battlefield: the vocabulary's `helpVerbs`) is a drawback on your own: Shallow Grave's and Scampire's exile, War Barge's destroy. Not when the ability steals or goads (Blind with Anger, Bhaal), and not when the two are alternatives ("Otherwise").
 - The creature "put onto the battlefield with" the card is yours (Diabolic Servitude).
 
+A condition "if it's an artifact" (or another card type) on a record that acts on a permanent named before narrows that permanent to the type: Topple the Statue's "Tap target permanent. If it's an artifact, destroy it" destroys an artifact, so it is no creature removal or land destruction.
+
 Overload reads the spell twice: as printed, and with "each" for "target", carrying the overload cost and the condition "if cast for its overload cost". Electrickery is removal for one and a sweeper on opponents; Cyclonic Rift is tempo for one and for all.
 
 Repeatability is per ability, not per branch: Doom Foretold's "If that player can't, ... then you sacrifice this enchantment" leaves the whole trigger repeatable, the Knight included.
