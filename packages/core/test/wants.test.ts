@@ -579,6 +579,11 @@ const EXPECTED: Record<string, string[]> = {
     'effect control needs you creature',
     'trigger enters needs you ~ self',
   ],
+  // "That land" is the landfall land, not the damage's target.
+  'Akoum Hellkite': ['condition control bonus you land[Mountain]', 'trigger enters needs you land'],
+  // A stat greater than a count wants the count low, which nothing supplies; "less than" scales.
+  'Ensnaring Bridge': [],
+  'Nightmare Unmaking': ['effect hand scales you card-in-hand each'],
 };
 
 describe('cardWants', () => {

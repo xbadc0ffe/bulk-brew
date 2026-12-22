@@ -774,19 +774,22 @@ function referent(
   // An Equipment's creature is yours, and so is a helping Aura's.
   const side = (o: EffectObject): EffectObject =>
     equipped(o) || (enchanted(o) && cc.aura === 'help') ? { ...o, whose: 'yours' } : o;
-  for (const r of before) {
-    const o = r.object;
-    if (o && o.kind !== 'player' && o.select !== 'referenced') return side(o);
-  }
+  // "That land" is a land: not the damage's "any target" (Akoum Hellkite's landfall land).
+  const noun = /^(?:that|the) (\w+)\b/i.exec(words)?.[1]?.toLowerCase();
+  const named = (o: EffectObject) =>
+    !noun ||
+    !(PERMANENT_KINDS.has(noun) || noun === 'card' || noun === 'spell') ||
+    o.kind === noun ||
+    !!o.types?.includes(noun) ||
+    (noun === 'permanent' && PERMANENT_KINDS.has(o.kind)) ||
+    (noun === 'card' && o.kind.startsWith('card'));
+  const fit = (o: EffectObject | undefined): o is EffectObject =>
+    !!o && o.kind !== 'player' && o.select !== 'referenced' && named(o);
+  for (const r of before) if (fit(r.object)) return side(r.object);
   const read = trig ? readTrigger(shortName(trig, cc), cc) : undefined;
   for (const h of read?.hits ?? [])
-    for (const d of draftsOf(h, [], cc.g))
-      if (d.object && d.object.kind !== 'player') return side(d.object);
-  if (at < 0)
-    for (const r of recs) {
-      const o = r.object;
-      if (o && o.kind !== 'player' && o.select !== 'referenced') return side(o);
-    }
+    for (const d of draftsOf(h, [], cc.g)) if (fit(d.object)) return side(d.object);
+  if (at < 0) for (const r of recs) if (fit(r.object)) return side(r.object);
   return undefined;
 }
 
@@ -1873,8 +1876,14 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
     if (count) push(r, count, 'scales');
     else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".
-    if (r.object && /\bthe number of\b/i.test(r.object.text))
-      for (const d of innerCounts(r.object.text, cc.g, env)) push(r, d, 'scales');
+    // A stat greater than the count ("power greater than the number of cards in your hand") asks
+    // the count to stay low, which nothing supplies: only the other comparisons are wants.
+    if (r.object && /\bthe number of\b/i.test(r.object.text)) {
+      const words = (r.object.compare ?? [])
+        .filter((c) => />/.test(c.limit))
+        .reduce((t, c) => t.replace(c.text, ''), r.object.text);
+      for (const d of innerCounts(words, cc.g, env)) push(r, d, 'scales');
+    }
     const o = r.object && otherSide(r.object, env.other);
     // "If ~ would enter, sacrifice two untapped lands instead": the lands it pays with.
     if (
