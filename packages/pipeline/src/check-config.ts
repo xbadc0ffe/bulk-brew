@@ -27,8 +27,12 @@ import {
   type Color,
   type DataManifest,
   type DataPack,
+  type LabellerConfig,
+  type LabelsConfig,
+  type WantsConfig,
 } from '@bulk-brew/core';
 import { PACK_FILE } from './build.ts';
+import { labellerProblems, readLabellerFiles } from './label-pack.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CONFIG_DIR = path.join(ROOT, 'config');
@@ -88,10 +92,13 @@ function main(): number {
   const settings: unknown = JSON.parse(
     readFileSync(path.join(CONFIG_DIR, 'settings.defaults.json'), 'utf8'),
   );
+  // The labeller's files are not part of the builder's config or its version: only the pipeline reads them.
+  const labeller = readLabellerFiles(CONFIG_DIR);
   const problems = [
     ...validateConfig(config),
     ...validateDisplayTags(displayTags, config),
     ...validateSettings(settings),
+    ...labellerProblems(labeller),
   ];
   if (problems.length) {
     console.error(`config has ${problems.length} problem(s):`);
@@ -99,6 +106,10 @@ function main(): number {
     return 1;
   }
   console.log(`config ${configVersion(config)} is valid`);
+  const g = labeller.grammar as LabellerConfig & { wants: WantsConfig };
+  console.log(
+    `labeller config is valid: grammar ${g.version}, wants ${g.wants.version}, labels ${(labeller.labels as LabelsConfig).version}`,
+  );
 
   const pinned = pinnedPackVersion();
   const bulkProblem = themeBulkPinProblem(config, pinned);

@@ -1,6 +1,7 @@
 // Domain types shared by the data pipeline, the builder, and both app shells.
 // Keep this file free of logic. Changes here are schema changes: bump
-// DATA_SCHEMA_VERSION when the data pack shape changes.
+// DATA_SCHEMA_VERSION when the data pack shape changes in a way older readers
+// cannot ignore; an added optional field they ignore needs none.
 
 import type { ThemeFloor } from './theme-rules.ts';
 
@@ -121,6 +122,76 @@ export interface CardRecord {
   flavorNames?: string[];
   /** Scryfall printing id of the default image. Build URLs with imageUrl(). */
   img: string;
+  /**
+   * The labeller's labels, what each ability does, in the pack's compact form;
+   * read them with `cardLabelsOf` (reading.ts). Absent when the card has none
+   * and in packs the pipeline did not label (`DataPack.labeller` says which).
+   * Optional fields older readers ignore, like `flavorNames`, so no new schema.
+   */
+  labels?: PackLabel[];
+  /** The labeller's wants, what each ability depends on; read them with `cardWantsOf`. */
+  wants?: PackWant[];
+  /**
+   * Set when the labeller left part of the card unread: 1 an effect sentence,
+   * 2 a trigger, condition, or cost its wants reader could not read, 3 both.
+   * Absent on a card read whole.
+   */
+  unread?: number;
+}
+
+/**
+ * One label as the pack carries it: short keys, defaults left out, no text.
+ * `cardLabelsOf` expands it; SPEC.md "Data pack" lists the keys and letters.
+ */
+export interface PackLabel {
+  /** The label id from config/labels.json. */
+  l: string;
+  /** The label's sub-kind ("destroy", "burn"). */
+  k?: string;
+  /** The kinds or card types it acts on ("creature", "self"). */
+  o?: string[];
+  /** Amount: a number or X. */
+  n?: number | 'X';
+  /** Flags, one letter each (LABEL_FLAGS in reading.ts); absent when none is set. */
+  f?: string;
+  /** Object limits ("color:R", "power<=2"). */
+  m?: string[];
+  /** Cost parts beyond casting, one letter each (COST_CODES in reading.ts), in printed order. */
+  p?: string;
+  /** Ability index; absent for 0. */
+  a?: number;
+}
+
+/**
+ * One want as the pack carries it: short keys, defaults left out, no text.
+ * `cardWantsOf` expands it; SPEC.md "Data pack" lists the keys and letters.
+ */
+export interface PackWant {
+  /** The event it wants ("dies", "draw"). */
+  e?: string;
+  /** The state it wants ("control", "graveyard"). */
+  s?: string;
+  /** The object's kind ("creature", "self", "card-in-graveyard"). */
+  o?: string;
+  /** The object's card types, when it names several or heads a card, spell, or permanent. */
+  t?: string[];
+  /** Subtypes the object names, any one of them ("Elf"). */
+  b?: string[];
+  /** Flags, one letter each (WANT_FLAGS in reading.ts); absent when none is set. */
+  f?: string;
+  /** How many the text asks for, or each one. */
+  n?: number | 'each';
+  /** The kind of counter ("+1/+1"). */
+  k?: string;
+  /** Ability index; absent for 0. */
+  a?: number;
+}
+
+/** The labeller configs a pack's labels and wants were read with (config/labeller.json, config/labels.json). */
+export interface LabellerVersions {
+  grammar: string;
+  labels: string;
+  wants: string;
 }
 
 /** The whole shipped database. */
@@ -131,6 +202,11 @@ export interface DataPack {
   version: string;
   builtAt: string;
   cardCount: number;
+  /**
+   * Present when the pipeline labelled the cards: the config versions it
+   * read them with. A pack without it has no labels or wants at all.
+   */
+  labeller?: LabellerVersions;
   cards: CardRecord[];
 }
 
