@@ -1201,10 +1201,19 @@ describe('rules from the second role check', () => {
 });
 
 describe('rules from the second role check: their edges', () => {
-  it('keeps a delayed harm after a power-only pump a drawback', () => {
-    // "+4/+0 until end of turn. Destroy that creature at the beginning of the next end step."
+  it('reads a delayed harm after a power-only pump as removal too', () => {
+    // "Target attacking or blocking creature gets +4/+0 until end of turn. Destroy that
+    // creature at the beginning of the next end step."
     expectLabel('Blood Frenzy', { label: 'pump', side: 'yours' });
-    expectNo('Blood Frenzy', 'removal');
+    expectLabel('Blood Frenzy', {
+      label: 'removal',
+      kind: 'destroy',
+      side: 'opponents',
+      limits: ['attacking|blocking'],
+    });
+    // "Target creature gains trample and gets +X/+0 ... destroy that creature if it attacked
+    // this turn": trample helps it, so the destroy is the price.
+    expectNo('Berserk', 'removal');
   });
 
   it("reads an Aura's own enters counters as a help and its condition's permanent as attached", () => {
@@ -1792,5 +1801,198 @@ describe('mana a trigger adds', () => {
     expectNo('Fire Sages', 'ramp');
     expectLabel('Pygmy Hippo', { label: 'ritual' });
     expectNo('Pygmy Hippo', 'ramp');
+  });
+});
+
+describe('sides, objects, and kinds from the strength and display tag checks', () => {
+  it('reads a delayed destroy of your own creature as no removal', () => {
+    // "Target creature you control with toughness less than this creature's power gains flying
+    // until end of turn. Destroy that creature at the beginning of the next end step."
+    expectNo('Stone Giant', 'removal');
+    expectLabel('Stone Giant', { label: 'evasion-grant', side: 'yours', partial: false });
+  });
+
+  it("reads a card given to an opponent as it enters from that opponent's side", () => {
+    // "When this creature enters, an opponent gains control of it. At the beginning of your
+    // upkeep, each opponent creates a 1/1 white Soldier creature token."
+    expectLabel('Akroan Horse', { label: 'token-maker', side: 'yours', repeatable: true });
+    // "Xantcha enters under the control of an opponent of your choice. ... {3}: Xantcha's
+    // controller loses 2 life and you draw a card. Any player may activate this ability."
+    expectLabel('Xantcha, Sleeper Agent', { label: 'player-damage', side: 'opponents' });
+    expectLabel('Xantcha, Sleeper Agent', { label: 'card-advantage', side: 'yours' });
+  });
+
+  it('gives what the owner of a taken permanent gets to that owner', () => {
+    // "The owner of target nonenchantment permanent shuffles it into their library, then
+    // exiles the top card of their library. If it's a land card, they put it onto the
+    // battlefield."
+    expectNo('Audacious Swap', 'ramp');
+    expectLabel('Audacious Swap', { label: 'removal', side: 'opponents' });
+    // "Whenever this creature becomes blocked by a creature, that creature's controller
+    // sacrifices it at end of combat. If the player does, they create a 0/2 ... Wall".
+    expectLabel('Basalt Golem', { label: 'token-maker', side: 'opponents' });
+  });
+
+  it("reads a search of another player's library as no tutor", () => {
+    // "search that player's library for an artifact card and exile it ... you may play that card."
+    expectNo('Thada Adel, Acquisitor', 'tutor');
+    expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
+  });
+  it('reads "exile it instead" after a harm that kills as removal of kind exile too', () => {
+    // "Target creature gets -13/-13 until end of turn. If that creature would die this turn,
+    // exile it instead."
+    expectLabel('Bleed Dry', { label: 'removal', kind: 'shrink' });
+    expectLabel('Bleed Dry', { label: 'removal', kind: 'exile', side: 'opponents' });
+    // The dying is what the ability does, so it is no condition.
+    const exiles = labelsOf('Bleed Dry').filter((l) => l.kind === 'exile');
+    expect(exiles.map((l) => l.condition)).toEqual([undefined]);
+    // "All creatures get -2/-2 until end of turn. If a creature would die this turn, exile it
+    // instead."
+    expectLabel('Flaying Tendrils', {
+      label: 'sweeper',
+      kind: 'exile',
+      side: 'both',
+      scope: 'all',
+    });
+    // "Lava Coil deals 4 damage to target creature. If that creature would die this turn,
+    // exile it instead."
+    expectLabel('Lava Coil', { label: 'removal', kind: 'exile' });
+    expectLabel('Lava Coil', { label: 'removal', kind: 'burn', amount: 4 });
+  });
+
+  it('reads an exile whose cards go back to hand as a bounce', () => {
+    // "Exile all creatures. ... Then put all cards exiled this way into their owners' hands."
+    expectNo('Worlds Within Worlds', 'sweeper', 'removal', 'card-advantage');
+    expectLabel('Worlds Within Worlds', { label: 'tempo', kind: 'bounce', scope: 'all' });
+  });
+
+  it("reads the permanent whose countered ability came from it as the source's types", () => {
+    // "counter target activated or triggered ability from an artifact or enchantment source.
+    // If a permanent's ability is countered this way, destroy that permanent."
+    expectLabel('Green Slime', { label: 'removal', object: ['artifact', 'enchantment'] });
+    expectNo('Green Slime', 'land-destruction');
+    expectLabel('Green Slime', { label: 'counterspell', side: 'opponents' });
+  });
+
+  it('keeps a permanent put on top of its library tempo, as the guideline says', () => {
+    expectLabel('Gone Missing', { label: 'tempo', kind: 'tuck-top' });
+    expectLabel('Temporal Spring', { label: 'tempo', kind: 'tuck-top' });
+    // "Put target permanent an opponent controls on top of its owner's library. That opponent
+    // may put an artifact, creature, enchantment, or land card from their hand onto the
+    // battlefield."
+    expectLabel('Metamorphose', { label: 'tempo', kind: 'tuck-top', side: 'opponents' });
+    expectNo('Metamorphose', 'ramp', 'removal');
+  });
+
+  it('reads an answer only to a creature attacking or blocking with that limit', () => {
+    // "When enchanted creature blocks, destroy it."
+    expectLabel('Dwindle', { label: 'removal', ability: 2, limits: ['blocking'] });
+    // "Prevent all damage target attacking or blocking creature would deal this turn. If that
+    // creature is black or red, destroy it."
+    expectLabel("Inquisitor's Snare", {
+      label: 'removal',
+      limits: ['attacking|blocking', 'color:B|R'],
+    });
+    // "Destroy target permanent if it's red."
+    expectLabel('Hydroblast', { label: 'removal', ability: 2, limits: ['color:R'] });
+    expectNo('Hydroblast', 'land-destruction');
+  });
+
+  it('reads a sacrifice that waits on an event the holder brings about as no edict', () => {
+    // "permanents your opponents control gain 'When this permanent deals damage to the player
+    // who cast Hellish Rebuke, sacrifice this permanent. You lose 2 life.'"
+    expectNo('Hellish Rebuke', 'edict');
+    // "has 'When this creature becomes the target of a spell or ability, sacrifice it.'"
+    expectNo('Dismiss into Dream', 'edict');
+    // At the beginning of the upkeep it comes by itself.
+    expectLabel('Pendrell Flux', { label: 'edict', side: 'opponents' });
+  });
+
+  it('reads two chosen creatures dealing damage to each other as a fight', () => {
+    // "Choose target creature you control and target creature an opponent controls. Each of
+    // those creatures deals damage equal to its toughness to the other."
+    expectNo('Grim Contest', 'removal');
+    expectLabel('Grim Contest', {
+      label: 'fight',
+      side: 'opponents',
+      needs: ['creature-you-control'],
+    });
+  });
+  it("reads the owner's choice of top or bottom of the library as tempo", () => {
+    // "Target creature's owner puts it on their choice of the top or bottom of their library."
+    expectLabel('Dire Downdraft', { label: 'tempo', kind: 'tuck-top', side: 'opponents' });
+    expectNo('Dire Downdraft', 'removal');
+  });
+
+  it('reads counters of a spell or ability, and a spell taken off the stack, as counterspells', () => {
+    // "Counter target spell, activated ability, or triggered ability."
+    expectLabel('Deny the Witch', { label: 'counterspell', side: 'opponents' });
+    // "Counter target spell or ability that targets a creature."
+    expectLabel('Diplomatic Escort', { label: 'counterspell', repeatable: true });
+    expectLabel('Not of This World', { label: 'counterspell', limits: ['targets-yours'] });
+    // Channel: "Counter target spell or ability unless its controller pays {3}."
+    expectLabel('Mirrorshell Crab', { label: 'counterspell', condition: /pays \{3\}/ });
+    // "For each spell and ability your opponents control, counter it unless its controller pays {4}."
+    expectLabel('Whirlwind Denial', { label: 'counterspell', side: 'opponents' });
+    // "Exile all other spells and counter all abilities."
+    expectLabel('Summary Dismissal', { label: 'counterspell', object: ['spell'] });
+    // "The owner of target spell or creature puts it on their choice of the top or bottom of
+    // their library."
+    expectLabel('Swat Away', { label: 'counterspell', side: 'opponents' });
+    expectLabel('Swat Away', { label: 'tempo', kind: 'tuck-top' });
+    expectLabel('Sudden Setback', { label: 'counterspell', side: 'opponents' });
+    // "Counter target spell. If that spell is countered this way, put it on top of its
+    // owner's library instead": one counter, with no condition of its own.
+    const lapse = labelsOf('Memory Lapse').filter((l) => l.label === 'counterspell');
+    expect(lapse.map((l) => l.condition)).toEqual([undefined]);
+  });
+  it('reads a card returning itself while it is in your graveyard as recursion', () => {
+    // "Whenever one or more creatures you control deal combat damage to a player, if this card
+    // is in your graveyard, you may pay {3}. If you do, return this card to your hand."
+    expectLabel('Pyrewild Shaman', { label: 'recursion', side: 'yours', repeatable: true });
+    expectLabel("Auntie's Snitch", { label: 'recursion', side: 'yours' });
+    // "{3}{G}: Roll a d20. Activate only if this card is in your graveyard." Its rows return it.
+    expectLabel('Loathsome Troll', { label: 'recursion', ability: 3 });
+  });
+
+  it('reads a card cast from a graveyard, or a land put from one, as using the graveyard', () => {
+    // "you may cast target instant or sorcery card with mana value X from a graveyard without
+    // paying its mana cost"
+    expectLabel('Halo Forager', { label: 'card-advantage', kind: 'regrowth', side: 'yours' });
+    // "Put target land card from a graveyard onto the battlefield under your control."
+    expectLabel('Restore', { label: 'reanimation', side: 'yours', object: ['land'] });
+  });
+
+  it("reads a card put from another player's library into their graveyard as mill", () => {
+    // "Look at the top card of target player's library. You may put that card into that
+    // player's graveyard."
+    expectLabel('Lurking Informant', { label: 'mill', side: 'opponents', repeatable: true });
+  });
+
+  it('reads where a search puts what it finds, not what it leaves', () => {
+    // "Search your library and graveyard for five cards and exile the rest. Put the chosen
+    // cards on top of your library in any order."
+    expectLabel('Doomsday', { label: 'tutor', kind: 'library-top' });
+    expectNo('Doomsday', 'removal');
+  });
+
+  it('reads an Aura that takes what it enchants as used up with it', () => {
+    // "At the beginning of your upkeep, enchanted creature's controller sacrifices it and you
+    // create a 1/1 colorless Phyrexian Myr artifact creature token."
+    expectLabel('Parasitic Implant', { label: 'token-maker', repeatable: false });
+    expectLabel('Parasitic Implant', { label: 'edict', repeatable: false });
+  });
+  it("gives a keyword that adds to a spell the spell's speed", () => {
+    // "Awaken 4—{5}{U} (If you cast this spell for {5}{U}, also put four +1/+1 counters on
+    // target land you control ...)" on a sorcery.
+    expectLabel('Coastal Discovery', { label: 'counters', speed: 'sorcery', amount: 4 });
+  });
+
+  it('counts the draws of tokens an ability discards for with that discard', () => {
+    // "When this creature enters, you may discard a card. If you do, investigate twice."
+    expectLabel('Resonance Technician', { label: 'card-flow', cards: [2, 1] });
+    expectNo('Resonance Technician', 'card-advantage');
+    // "Draw a card. Investigate.": no discard, so the Clue counts alone, as before.
+    expectNo('Deduce', 'card-advantage');
   });
 });

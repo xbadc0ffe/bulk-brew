@@ -727,6 +727,12 @@ const BRANCH_RIDERS = [
  */
 function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
   return recs.filter((r, i) => {
+    // Exiled and returned in the same ability, it comes back with its Aura (Flickerform).
+    if (/\bAura\b/.test(typeLine) && takesEnchanted(r))
+      return (
+        verbOf(r) !== 'exile' ||
+        !recs.slice(i + 1).some((x) => verbOf(x) === 'put-onto-battlefield')
+      );
     const o = objectOf(r);
     if (!o || !isSelf(o)) return false;
     const v = verbOf(r);
@@ -740,6 +746,20 @@ function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
       );
     });
   });
+}
+
+const AURA_SPENT = new Set(['sacrifice', 'force-sacrifice', 'destroy', 'exile', 'tuck', 'bounce']);
+
+/**
+ * "Destroy enchanted creature", "enchanted creature's controller sacrifices it": the Aura goes
+ * with what it enchants, so it is used up too (Parasitic Implant makes its Myr once).
+ */
+function takesEnchanted(r: EffectRecord): boolean {
+  const o = objectOf(r);
+  if (!o || !AURA_SPENT.has(verbOf(r))) return false;
+  if (objectSelect(o) === 'attached') return true;
+  const owner = whoRefObject(r);
+  return objectSelect(o) === 'referenced' && !!owner && objectSelect(owner) === 'attached';
 }
 
 /** A use of the card that may not happen: it has a condition or sits on a branch. */
@@ -847,6 +867,10 @@ interface Ctx {
   tokenDeath?: boolean;
   /** Records on the branch of a use of the card itself (`onceRecords`): they work once. */
   once?: Set<EffectRecord>;
+  /** The card gives itself to an opponent as it enters (`givenAway`): its controller is that opponent. */
+  givenAway?: boolean;
+  /** The ability works only while the card is in your graveyard: "~" there is the card in it. */
+  inGraveyard?: boolean;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -870,6 +894,10 @@ interface Info {
   duration?: string;
   /** The object a "controller" or "owner" belongs to, resolved ("enchanted creature's controller"). */
   owner?: EffectObject;
+  /** "If that creature would die this turn, exile it instead" after what kills it: exiles it. */
+  killsInstead?: boolean;
+  /** "Each of those creatures deals damage ... to the other": two creatures, each the source. */
+  mutual?: boolean;
 }
 
 function faceTypeLine(card: LabelCard, face: number): string {
@@ -924,6 +952,18 @@ function cardNames(card: LabelCard): string[] {
     .filter((n, i, all) => n.length > 2 && all.indexOf(n) === i);
 }
 
+/** An instant's or a sorcery's speed, from its type line. */
+function spellSpeed(typeLine: string): LabelSpeed | undefined {
+  return /\bInstant\b/.test(typeLine)
+    ? 'instant'
+    : /\bSorcery\b/.test(typeLine)
+      ? 'sorcery'
+      : undefined;
+}
+
+const IN_GRAVEYARD = /^(?:this card|~|this creature) is in your graveyard\b/;
+const ONLY_IN_GRAVEYARD = /\bonly if (?:this card|~|this creature) is in your graveyard\b/i;
+
 function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRules): Ctx[] {
   const abs = abilitiesOf(e);
   const names = cardNames(card);
@@ -954,12 +994,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       return repeatableOf(shape, cost, word, trigger, own);
     };
     let speed: LabelSpeed | undefined;
-    if (shape === 'spell' || shape === 'additionalCost')
-      speed = /\bInstant\b/.test(typeLine)
-        ? 'instant'
-        : /\bSorcery\b/.test(typeLine)
-          ? 'sorcery'
-          : undefined;
+    if (shape === 'spell' || shape === 'additionalCost') speed = spellSpeed(typeLine);
     else if (shape === 'activated')
       speed =
         notes.includes('sorcery-speed') || (cost?.cost.parts ?? []).includes('loyalty')
@@ -971,6 +1006,10 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     const theirTurn = [...sentencesOf(head), ...(p ? sentencesOf(a) : [])].some((s) =>
       THEIR_TURN.test(sentenceText(s)),
     );
+    // "If this card is in your graveyard", "Activate only if ~ is in your graveyard".
+    const inGraveyard =
+      IN_GRAVEYARD.test(condition?.text ?? '') ||
+      sentencesOf(head).some((s) => ONLY_IN_GRAVEYARD.test(sentenceText(s)));
     return {
       ability: i,
       face: faceOf(a),
@@ -987,18 +1026,69 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       // A transforming card's land back face is a land the card became, not one it was played as.
       landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
       ...(theirTurn ? { theirTurn } : {}),
+      ...(inGraveyard ? { inGraveyard } : {}),
     };
   });
-  // A die result row works as often as the ability that rolls the die.
+  // A die result row works as often as the ability that rolls the die, and from where it does.
   out.forEach((c, i) => {
     if (!dieRow(sentencesOf(abs[i]!))) return;
     for (let j = i - 1; j >= 0; j--)
       if (!dieRow(sentencesOf(abs[j]!))) {
         c.repeatable = out[j]!.repeatable;
+        if (out[j]!.inGraveyard) c.inGraveyard = true;
         break;
       }
   });
   return out;
+}
+
+/**
+ * A card that gives itself to an opponent as it enters ("When this creature enters, an opponent
+ * gains control of it", "~ enters under the control of an opponent of your choice") is that
+ * opponent's for its other abilities: their "you" is the opponent, so their sides turn round
+ * (Akroan Horse's upkeep tokens are yours). An ability any player may activate keeps "you" as
+ * whoever activates it; only the card's controller is the opponent (Xantcha, Sleeper Agent).
+ * A trigger on casting the card happens before it enters, and stays yours.
+ */
+function markGivenAway(e: CardEffects, ctxs: Ctx[]): void {
+  const abs = abilitiesOf(e);
+  const giving = abs.findIndex((a, i) => {
+    const ctx = ctxs[i]!;
+    const entering =
+      ctx.shape === 'static' ||
+      (ctx.shape === 'triggered' && /^~ enters$/.test(ctx.trigger?.normalized ?? ''));
+    return (
+      entering &&
+      !ctx.condition &&
+      sentencesOf(a)
+        .flatMap(recordsIn)
+        .some((r) => {
+          const o = objectOf(r);
+          return (
+            verbOf(r) === 'gain-control' &&
+            !!o &&
+            isSelf(o) &&
+            OPPONENT_WHO.has(whoOf(r) ?? '') &&
+            !isOptional(r) &&
+            !conditionTexts(r).length &&
+            !BRANCH_RIDERS.some((k) => hasRider(r, k))
+          );
+        })
+    );
+  });
+  if (giving < 0) return;
+  const face = faceOf(abs[giving]!);
+  abs.forEach((a, i) => {
+    const ctx = ctxs[i]!;
+    if (i === giving || faceOf(a) !== face) return;
+    if (/^you cast ~/.test(ctx.trigger?.normalized ?? '')) return;
+    ctx.givenAway = true;
+    const head = parentOf(a) !== undefined ? abs[parentOf(a)!]! : a;
+    const anyPlayer = [...sentencesOf(head), ...sentencesOf(a)]
+      .flatMap(noteKinds)
+      .includes('any-player');
+    if (!anyPlayer) ctx.flip = true;
+  });
 }
 
 /** Words that keep an ability to an opponent's turn: "Activate only during an opponent's upkeep". */
@@ -1175,7 +1265,10 @@ function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
         ? card.keywords.includes('Flash')
           ? 'instant'
           : 'sorcery'
-        : undefined;
+        : // A keyword that adds to the spell as it resolves (awaken) has the spell's speed.
+          shape === 'spell' || shape === 'additionalCost'
+          ? spellSpeed(faceTypeLine(card, outer.face))
+          : undefined;
   return {
     ability: outer.ability,
     face: outer.face,
@@ -1308,6 +1401,21 @@ function withView(o: EffectObject, v: AttachedView): EffectObject {
   };
 }
 
+/** A pump of power alone ("+4/+0"): it keeps nothing alive. */
+const POWER_ONLY = /^\+(?:\d+|X|\*)\/\+?0$/;
+
+const PERMANENT_TYPES = new Set([
+  'artifact',
+  'creature',
+  'enchantment',
+  'land',
+  'planeswalker',
+  'battle',
+]);
+
+const COLOR_CONDITION =
+  /^if (?:it's|it is|that creature is|that permanent is|that spell is) (white|blue|black|red|green)(?: or (white|blue|black|red|green))?$/i;
+
 /** Verbs whose object is an opponent's even after a help: a steal, a goad. */
 const AIMED_AT_THEIRS = new Set(['gain-control', 'goad']);
 
@@ -1410,6 +1518,38 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         .find(Boolean)?.[1];
       if (narrow && o && info.object && objectSelect(o) === 'referenced')
         info.object = withView(info.object, { types: [narrow.toLowerCase()] });
+      // "Destroy target permanent if it's red", "If that creature is black or red, destroy it":
+      // only an object of those colors.
+      const colors = conditionTexts(rec)
+        .map((c) => COLOR_CONDITION.exec(c))
+        .find(Boolean)
+        ?.slice(1)
+        .filter((c): c is string => !!c)
+        .map((c) => COLOR_LETTER[c.toLowerCase()]!);
+      if (
+        colors &&
+        o &&
+        info.object &&
+        rules?.harmVerbs.has(verbOf(rec)) &&
+        ['referenced', 'target'].includes(objectSelect(o))
+      )
+        info.object = withView(info.object, { limits: [`color:${colors.join('|')}`] });
+      // "Counter target ability from an artifact or enchantment source. If a permanent's ability
+      // is countered this way, destroy that permanent": the permanent is that source, not the
+      // ability.
+      if (
+        o &&
+        objectSelect(o) === 'referenced' &&
+        conditionTexts(rec).some((c) => /^if a permanent's ability is countered this way$/i.test(c))
+      ) {
+        const countered = [...out].reverse().find((x) => verbOf(x.rec) === 'counter')?.object;
+        const types = (countered ? objectLimits(countered) : [])
+          .map((l) => /^source:(.+)$/.exec(l)?.[1])
+          .find(Boolean)
+          ?.split(/,? or |, /)
+          .filter((t) => PERMANENT_TYPES.has(t));
+        info.object = types?.length ? withView(o, { types }) : o;
+      }
       if (src) info.source = resolve(src);
       // "The next time target creature would deal damage this turn, prevent that damage."
       const hit = conditionEvents(rec).find((e) => e.event === 'damage');
@@ -1428,8 +1568,37 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         const pair = fightPair(out);
         if (pair) [info.object, info.other] = pair;
       }
+      // "Choose target creature you control and target creature an opponent controls. Each of
+      // those creatures deals damage equal to its toughness to the other": a fight.
+      if (src && o && /^each of those creatures$/i.test(src.text) && /^the other$/i.test(o.text)) {
+        const pair = fightPair(out);
+        if (pair) {
+          const mineFirst = objectWhose(pair[1]) !== 'yours';
+          [info.source, info.object] = mineFirst ? pair : [pair[1], pair[0]];
+          info.mutual = true;
+        }
+      }
       const owner = whoRefObject(rec);
       if (owner && objectSelect(owner) !== 'referenced') info.owner = resolve(owner);
+      // "When enchanted creature blocks, destroy it", "Whenever a creature attacks, ~ deals 1
+      // damage to it": the harm finds only a creature in that combat role.
+      const role = combatRole(trigger);
+      if (
+        role &&
+        o &&
+        objectRef(o)?.rule === 'trigger' &&
+        info.object &&
+        !isSelf(info.object) &&
+        !isPlayerObject(info.object) &&
+        rules?.harmVerbs.has(verbOf(rec)) &&
+        !objectLimits(info.object).some((l) => /^(?:attacking|blocking)/.test(l))
+      )
+        info.object = { ...info.object, limits: [...objectLimits(info.object), role] };
+      const killed = killedBefore(rec, out);
+      if (killed) {
+        info.object = { ...killed, text: info.object?.text ?? killed.text };
+        info.killsInstead = true;
+      }
       if (o && info.object) {
         const limits = objectLimits(info.object);
         // "Exile each permanent with the most votes": the one the vote chose.
@@ -1485,13 +1654,17 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
                     )
                 : undefined;
           // "Gets +2/+2 as long as it's a Vampire. Otherwise, it gets -2/-2": one or the other.
-          // "Gets +2/+0 ... deals 2 damage to that creature": more power does not keep it
-          // alive, so a harm right after is meant; one at the next end step is the price.
+          // "Gets +2/+0 ... deals 2 damage to that creature", "+4/+0 ... destroy that creature
+          // at the beginning of the next end step": more power keeps nothing alive, so the harm
+          // is meant, unless the ability helps it otherwise too (Berserk's trample).
           const powerOnly =
             !!from &&
+            out
+              .filter((x) => x.object && !isPlayerObject(x.object) && !isSelf(x.object))
+              .filter((x) => helps(x.rec, rules))
+              .every((x) => verbOf(x.rec) === 'pump' && POWER_ONLY.test(statsOf(x.rec) ?? '')) &&
             verbOf(from.rec) === 'pump' &&
-            /^\+(?:\d+|X|\*)\/\+?0$/.test(statsOf(from.rec) ?? '') &&
-            !hasRider(rec, 'delayed');
+            POWER_ONLY.test(statsOf(from.rec) ?? '');
           if (
             from &&
             helps(from.rec, rules) &&
@@ -1523,6 +1696,52 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
     });
   });
   return out;
+}
+
+/**
+ * The combat role of a trigger's subject, when that is not the card itself and the trigger names
+ * no other creature: "enchanted creature blocks" is `blocking`, "a creature without flying
+ * attacks you" `attacking`. In "blocks or becomes blocked by a creature" or "blocks a creature",
+ * "that creature" may be the other one.
+ */
+function combatRole(trigger: string): string | undefined {
+  const m =
+    /^(.+?) (attacks or blocks|attacks|blocks)(?: (?:~|this \w+|you|you or a planeswalker you control))?$/.exec(
+      trigger,
+    );
+  if (!m || /~|\bthis \w+/.test(m[1]!)) return undefined;
+  return { 'attacks or blocks': 'attacking|blocking', attacks: 'attacking', blocks: 'blocking' }[
+    m[2]!
+  ];
+}
+
+/** Verbs that can make a creature die, so a replacement "exile it instead" exiles it. */
+const KILL_VERBS = new Set(['destroy', 'damage', 'shrink', 'put-counters', 'pump', 'set-stats']);
+
+/**
+ * What an "exile it instead" replacement exiles when the same ability kills first: the object
+ * the dying refers back to ("If that creature would die this turn": Bleed Dry), or for any
+ * creature dying ("If a creature would die this turn": Flaying Tendrils) the last one it harms.
+ */
+function killedBefore(rec: EffectRecord, before: Info[]): EffectObject | undefined {
+  if (verbOf(rec) !== 'exile' || !hasRider(rec, 'instead')) return undefined;
+  const dies = conditionEvents(rec).find((e) => e.event === 'dies')?.object;
+  if (!dies) return undefined;
+  const kills = before.filter(
+    (x) =>
+      KILL_VERBS.has(verbOf(x.rec)) &&
+      x.object &&
+      !isPlayerObject(x.object) &&
+      !isSelf(x.object) &&
+      objectTypes(x.object).some((t) => t === 'creature' || t === 'permanent'),
+  );
+  if (objectSelect(dies) !== 'referenced') return kills[kills.length - 1]?.object;
+  const at = objectRef(dies)?.at;
+  if (!at || at.ability !== undefined) return undefined;
+  return kills.find((x) => {
+    const [s, e] = x.path.slice(-2);
+    return s === at.sentence && e === at.effect;
+  })?.object;
 }
 
 /** The two creatures "those creatures fight each other" names: the last two targeted or chosen. */
@@ -1608,6 +1827,20 @@ interface SideEnv {
   rules: CompiledLabelRules;
 }
 
+/**
+ * The aim a record gives what it acts on: a harm aims at an opponent's. "The owner of target
+ * permanent shuffles it into their library ... they put it onto the battlefield": the owner the
+ * shuffle aimed at, whatever label asks.
+ */
+const recordAim = (rec: EffectRecord, env: SideEnv): LabelAim =>
+  env.rules.harmVerbs.has(verbOf(rec)) ? 'harm' : env.aim;
+
+/** The card's own controller or owner, once it has given itself to an opponent (`markGivenAway`). */
+function givenAwaySide(who: string, env: SideEnv): LabelSide {
+  // Read before the ability's sides turn round: the controller is the opponent, the owner you.
+  return (who === 'controller') !== !!env.ctx.flip ? 'opponents' : 'yours';
+}
+
 function playerSide(who: string | undefined, env: SideEnv): LabelSide {
   if (who === 'you') return 'yours';
   if (who && OPPONENT_WHO.has(who)) return 'opponents';
@@ -1617,17 +1850,32 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     for (let i = env.at - 1; i >= 0; i--) {
       const w = whoOf(env.list[i]!.rec);
       if (w && w !== 'you' && !REFERENCED_WHO.has(w)) return playerSide(w, { ...env, at: i });
-      // "Enchanted permanent's controller sacrifices ..., then that player loses 1 life."
-      const named = env.list[i]!.owner;
-      if (w && REFERENCED_WHO.has(w) && named && !isPlayerObject(named))
-        return objectSide(named, env.aim);
+      // "Enchanted permanent's controller sacrifices ..., then that player loses 1 life";
+      // "that creature's controller sacrifices it. If the player does, they create a token":
+      // the same player, on the side the record that named them gave.
+      if (w === 'controller' || w === 'owner')
+        return playerSide(w, { ...env, at: i, aim: recordAim(env.list[i]!.rec, env) });
     }
     return triggerSide(env.ctx.trigger, true) ?? aimSide(env.aim);
   }
   if (who === 'controller' || who === 'owner') {
     // "Enchanted creature's controller", "target creature's owner": the object the text names.
     const named = env.list[env.at]?.owner;
-    if (named && !isPlayerObject(named)) return objectSide(named, env.aim);
+    if (named && isSelf(named) && env.ctx.givenAway) return givenAwaySide(who, env);
+    if (named && !isPlayerObject(named))
+      return objectSide(named, recordAim(env.list[env.at]!.rec, env));
+    // "Its controller may sacrifice it": the controller of what this record harms.
+    const own = env.list[env.at];
+    const ownRaw = own ? objectOf(own.rec) : undefined;
+    if (
+      own?.object &&
+      ownRaw &&
+      objectSelect(ownRaw) === 'referenced' &&
+      !isPlayerObject(own.object) &&
+      !isSelf(own.object) &&
+      env.rules.harmVerbs.has(verbOf(own.rec))
+    )
+      return objectSide(own.object, 'harm');
     // The controller of the object the ability acted on last, as that record aimed it.
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
@@ -1787,6 +2035,35 @@ function returnOf(list: Info[], at: number, fresh = false): number | undefined {
   return undefined;
 }
 
+/** The raw object of `rec` points back at `to`, a record of the same ability ("exiled this way"). */
+function pointsAt(rec: EffectRecord, to: Info): boolean {
+  const o = objectOf(rec);
+  const at = o ? objectRef(o)?.at : undefined;
+  const [s, e] = to.path.slice(-2);
+  return !!at && at.ability === undefined && at.sentence === s && at.effect === e;
+}
+
+/**
+ * The record that puts what `list[at]` exiled into its owner's hand ("Exile all creatures ...
+ * Then put all cards exiled this way into their owners' hands"): the exile does not last.
+ */
+function returnedToHand(list: Info[], at: number): number | undefined {
+  for (let i = at + 1; i < list.length; i++) {
+    const x = list[i]!;
+    if (!['put-into-hand', 'bounce'].includes(verbOf(x.rec)) || !pointsAt(x.rec, list[at]!))
+      continue;
+    return onBranch(x.rec, list[at]!.rec) ? undefined : i;
+  }
+  return undefined;
+}
+
+/** Cards put into hand that the same ability exiled from the battlefield: bounced, not gained. */
+function bouncedBack(list: Info[], at: number): boolean {
+  const from = list.find((x) => pointsAt(list[at]!.rec, x));
+  const o = from ? objectOf(from.rec) : undefined;
+  return !!from && verbOf(from.rec) === 'exile' && !!o && !/^card|^spell/.test(objectKind(o));
+}
+
 /** `rec` has a condition or a branch rider that `than` does not have. */
 function onBranch(rec: EffectRecord, than: EffectRecord): boolean {
   const conds = new Set(conditionTexts(than));
@@ -1850,10 +2127,37 @@ function sacrificesForMana(rec: EffectRecord): boolean {
   );
 }
 
+/** A search of a library another player owns: "search that player's library", "target opponent's". */
+const OTHER_LIBRARY =
+  /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) library\b/i;
+
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
-  /** The exiled object does not come back in the same ability (that is a blink). */
+  /**
+   * The exiled object does not come back in the same ability: to the battlefield (a blink), or
+   * to its owner's hand (Worlds Within Worlds, a bounce).
+   */
   notReturned: (i, _c, env) =>
-    returnOf(env.list, env.at, true) === undefined && i.duration !== 'saga',
+    returnOf(env.list, env.at, true) === undefined &&
+    returnedToHand(env.list, env.at) === undefined &&
+    i.duration !== 'saga',
+  /** Put into its owner's hand after the exile, and not onto the battlefield after that. */
+  returnedToHand: (_i, _c, env) =>
+    returnedToHand(env.list, env.at) !== undefined &&
+    returnOf(env.list, env.at, true) === undefined,
+  /** "If that creature would die this turn, exile it instead" after what kills it (infosOf). */
+  killsInstead: (i) => !!i.killsInstead,
+  /** Into another player's graveyard: "put that card into that player's graveyard", not "the rest into your graveyard". */
+  notYourGraveyard: (i) => !/\byour graveyard\b/i.test(recordText(i.rec)),
+  /** Not what the trigger names ("Whenever a player casts a spell, that player exiles it"). */
+  notTriggerObject: (i) => {
+    const raw = objectOf(i.rec);
+    return !raw || objectRef(raw)?.rule !== 'trigger';
+  },
+  /** No counter before it in the ability: "If that spell is countered this way, exile it" is the same counter. */
+  notCountered: (_i, _c, env) =>
+    !env.list.slice(0, env.at).some((x) => verbOf(x.rec) === 'counter'),
+  /** Two creatures deal damage to each other: a fight by damage (Grim Contest). */
+  mutual: (i) => !!i.mutual,
   lowersToughness: (i) => lowersToughness(statsOf(i.rec)),
   /** Not the land card's own printed ability: every land makes mana. */
   nonlandSource: (_i, ctx) => !ctx.landSource,
@@ -1899,9 +2203,10 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     const t = i.object?.types;
     return !(t && t.length > 0 && t.every((x) => x === 'land'));
   },
-  /** It comes from a graveyard: the card's zone, or a trigger on its dying. */
+  /** It comes from a graveyard: the card's zone, a trigger on its dying, or an ability that works there. */
   fromGraveyard: (i, ctx) =>
     (i.object !== undefined && objectKind(i.object) === 'card-in-graveyard') ||
+    !!ctx.inGraveyard ||
     /^~ (?:dies|is put into (?:a|your) graveyard)\b/.test(ctx.trigger?.normalized ?? ''),
   tokenCopy: (i) => !!tokenOf(i.rec)?.copyOf,
   /** Not the creature the same ability just took ("gain control ... It gains haste"). */
@@ -1925,6 +2230,8 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   },
   /** A quoted ability given to an opponent or their permanent: its "you" is that opponent. */
   givenToOpponent: (_i, ctx) => !!ctx.flip,
+  /** A trigger at a step ("At the beginning of your upkeep"): it comes by itself, every turn. */
+  atStep: (_i, ctx) => /^the beginning of\b/.test(ctx.trigger?.normalized ?? ''),
   notGivenToOpponent: (_i, ctx) => !ctx.flip,
   /**
    * Not a sacrifice the player may decline ("Each player may sacrifice a creature", "target
@@ -1954,6 +2261,15 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
         MOVE_VERBS.has(verbOf(x.rec)) &&
         sideOf(x, { aim: 'help', ctx, list: env.list, at: k, rules: env.rules }) === 'opponents',
     ),
+  /**
+   * The searcher's own library: not "search that player's library" (Thada Adel, Acquisitor),
+   * unless that is each player's in turn ("For each player, search that player's library").
+   */
+  ownLibrary: (i) => {
+    if (!OTHER_LIBRARY.test(recordText(i.rec))) return true;
+    const each = amountOf(i.rec)?.each;
+    return !!each && objectKind(each) === 'player' && objectWhose(each) === 'any';
+  },
   /** Not a token's own trigger on dying ("When this token dies, it deals 1 damage"). */
   notTokenDeath: (_i, ctx) => !ctx.tokenDeath,
   /** Not an ability that works only on an opponent's turn: no more mana on yours. */
@@ -2027,6 +2343,10 @@ const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number 
   destination: (env) => {
     for (let i = env.at + 1; i < env.list.length; i++) {
       const rec = env.list[i]!.rec;
+      // "Search your library and graveyard for five cards and exile the rest": the rest are
+      // not what the search finds (Doomsday puts its five on top).
+      const ro = objectOf(rec);
+      if (ro && objectRef(ro)?.part === 'rest') continue;
       const v = verbOf(rec);
       const to = toOf(rec);
       if (v === 'put-into-hand') return { kind: 'hand', extra: i };
@@ -2092,7 +2412,10 @@ function draftOf(
     // "For as long as this creature remains on the battlefield" is how long it lasts, not a condition.
     ...infos.flatMap((i) =>
       conditionTexts(i.rec).filter(
-        (t) => durationOf(i.rec) !== 'while' || !selfPresence(t, ctx.names),
+        (t) =>
+          (durationOf(i.rec) !== 'while' || !selfPresence(t, ctx.names)) &&
+          // "If that creature would die this turn": what the same ability does to it.
+          !(i.killsInstead && /\bwould die\b/.test(t)),
       ),
     ),
   ].filter((x): x is string => !!x);
@@ -2431,6 +2754,8 @@ function cardCounts(
           gain(Math.max(1, t.spent), 'draw');
         else if (verb === 'draw') gain(countValue(amountOf(info.rec)), 'draw');
         else if (verb === 'put-into-hand' && o && /^card/.test(objectKind(o))) {
+          // Cards the same ability exiled from the battlefield go back: a bounce, no gain.
+          if (bouncedBack(list, at)) return;
           const printed = objectOf(info.rec)!;
           const part = objectRef(printed)?.part;
           gain(
@@ -2442,6 +2767,18 @@ function cardCounts(
             list.slice(0, at).some((x) => verbOf(x.rec) === 'search') ? 'search' : 'look',
           );
         } else if (verb === 'return-from-graveyard' && toOf(info.rec) === 'hand' && o && !isSelf(o))
+          gain(objectCount(o), 'regrowth');
+        // "You may cast target instant or sorcery card from a graveyard": that card, as if
+        // returned to hand. A standing permission ("You may play lands from your graveyard") is not.
+        else if (
+          PLAY_VERBS.has(verb) &&
+          o &&
+          objectKind(o) === 'card-in-graveyard' &&
+          !isSelf(o) &&
+          objectSelect(o) !== 'each' &&
+          // "If this card is in your graveyard ..., you may cast it": the card itself.
+          !(ctx.inGraveyard && objectRef(objectOf(info.rec)!)?.rule === 'unresolved')
+        )
           gain(objectCount(o), 'regrowth');
         else if (
           verb === 'play-from-zone' &&
@@ -2887,6 +3224,7 @@ export function cardLabels(
   card: LabelCard,
 ): CardLabel[] {
   const ctxs = printedContexts(effects, card, rules);
+  markGivenAway(effects, ctxs);
   const names = cardNames(card);
   const abs = abilitiesOf(effects);
   const views = attachedViews(effects, card, rules);
@@ -2965,7 +3303,18 @@ export function cardLabels(
           verb: verbOf(info.rec),
           ...(holder === 'both' ? { both: true } : {}),
         });
-        units.push([{ ctx: gctx, list: inner }]);
+        // A token that uses itself up (a Clue, a Blood token), made by an ability that discards
+        // for it, counts its cards with that ability: Resonance Technician's "you may discard a
+        // card. If you do, investigate twice" pays for the two Clues' draws.
+        const maker =
+          made &&
+          (readCost(costOf(g))?.cost.parts ?? []).includes('sacrifice-self') &&
+          ((ctx.cost?.discards ?? 0) > 0 ||
+            list.some((x) => verbOf(x.rec) === 'discard' && (whoOf(x.rec) ?? 'you') === 'you'))
+            ? units.find((u) => u.some((m) => m.ctx === ctx))
+            : undefined;
+        if (maker) maker.push({ ctx: gctx, list: inner });
+        else units.push([{ ctx: gctx, list: inner }]);
         visit(gctx, inner, depth + 1);
       });
     });

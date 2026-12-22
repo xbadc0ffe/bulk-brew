@@ -187,8 +187,38 @@
           "set": { "kind": "exile" }
         },
         {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["killsInstead"],
+          "set": { "kind": "exile" },
+          "note": "\"Target creature gets -13/-13 until end of turn. If that creature would die this turn, exile it instead\": it goes to exile."
+        },
+        {
           "verbs": ["tuck"],
           "notTo": ["library-top"],
+          "notDetail": ["top-or-bottom"],
           "object": {
             "kinds": [
               "creature",
@@ -374,8 +404,38 @@
           "side": ["opponents", "both"]
         },
         {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "types": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["killsInstead"],
+          "set": { "kind": "exile" },
+          "side": ["opponents", "both"],
+          "note": "\"All creatures get -2/-2 until end of turn. If a creature would die this turn, exile it instead\"."
+        },
+        {
           "verbs": ["tuck"],
           "notTo": ["library-top"],
+          "notDetail": ["top-or-bottom"],
           "object": {
             "kinds": [
               "creature",
@@ -459,6 +519,26 @@
       "aim": "harm",
       "rules": [
         {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["returnedToHand"],
+          "set": { "kind": "bounce" },
+          "note": "\"Exile all creatures ... Then put all cards exiled this way into their owners' hands\": back in hand."
+        },
+        {
           "verbs": ["bounce"],
           "object": {
             "kinds": [
@@ -494,6 +574,26 @@
             "notSelect": ["self"]
           },
           "set": { "kind": "tuck-top" }
+        },
+        {
+          "verbs": ["tuck"],
+          "detail": ["top-or-bottom"],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "set": { "kind": "tuck-top" },
+          "note": "\"Its owner puts it on their choice of the top or bottom of their library\": the owner may draw it again."
         },
         {
           "verbs": ["tap"],
@@ -802,6 +902,14 @@
         },
         {
           "verbs": ["damage"],
+          "test": ["mutual"],
+          "source": { "whose": ["yours"] },
+          "object": { "kinds": ["creature"], "whose": ["any", "opponent"] },
+          "set": { "kind": "fight", "needs": ["creature-you-control"] },
+          "note": "\"Each of those creatures deals damage equal to its toughness to the other\": a fight."
+        },
+        {
+          "verbs": ["damage"],
           "source": {
             "kinds": ["creature"],
             "whose": ["yours"],
@@ -994,10 +1102,36 @@
     },
     {
       "label": "counterspell",
-      "definition": "Counters a spell or an ability other than itself. A counter the caster can pay for keeps that as its condition.",
+      "definition": "Counters a spell or an ability other than itself, or takes a spell off the stack into exile or its owner's library. A counter the caster can pay for keeps that as its condition.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["counter"], "object": { "kinds": ["spell", "ability"], "notSelect": ["self"] } }
+        {
+          "verbs": ["counter"],
+          "object": { "kinds": ["spell", "ability"], "notSelect": ["self"] }
+        },
+        {
+          "verbs": ["counter"],
+          "object": { "kinds": ["object"], "types": ["spell", "ability"], "notSelect": ["self"] },
+          "test": ["notTriggerObject"],
+          "note": "\"Counter target spell or ability\", \"target spell, activated ability, or triggered ability\"."
+        },
+        {
+          "verbs": ["exile", "tuck"],
+          "object": { "kinds": ["spell"], "whose": ["any", "opponent"], "notSelect": ["self"] },
+          "test": ["notReplacement", "notCountered", "notTriggerObject"],
+          "note": "\"Exile all other spells\": stopped as a counter stops them. Not the countered spell exiled (\"If that spell is countered this way, exile it\")."
+        },
+        {
+          "verbs": ["exile", "tuck"],
+          "object": {
+            "kinds": ["permanent", "object"],
+            "types": ["spell"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "test": ["notReplacement", "notCountered", "notTriggerObject"],
+          "note": "\"The owner of target spell or creature puts it on their choice of the top or bottom of their library\"."
+        }
       ],
       "tags": { "anyTags": ["counterspell"] }
     },
@@ -1014,6 +1148,13 @@
       "aim": "harm",
       "rules": [
         { "verbs": ["mill"] },
+        {
+          "verbs": ["put-into-graveyard"],
+          "object": { "kinds": ["card-in-library"], "whose": ["any", "opponent"] },
+          "test": ["notYourGraveyard"],
+          "set": { "side": "opponents" },
+          "note": "\"Look at the top card of target player's library. You may put that card into that player's graveyard\" (Lurking Informant): another player's library, as a target player's is."
+        },
         {
           "verbs": ["put-counters"],
           "counter": ["rad"],
@@ -1393,6 +1534,11 @@
           "verbs": ["put-onto-battlefield"],
           "object": { "kinds": ["card"], "select": ["attached"] },
           "note": "An Aura can enchant a card only in a graveyard (Animate Dead)."
+        },
+        {
+          "verbs": ["land-to-battlefield"],
+          "object": { "kinds": ["card-in-graveyard"], "notSelect": ["self"] },
+          "note": "\"Put target land card from a graveyard onto the battlefield under your control\" (Restore)."
         }
       ],
       "tags": { "anyTags": ["reanimate"], "notTags": ["reanimate-self"], "related": ["recursion"] }
@@ -1427,7 +1573,7 @@
         {
           "verbs": ["search"],
           "object": { "kinds": ["card-in-library", "card"] },
-          "test": ["notOnlyLand", "notForOpponent"],
+          "test": ["notOnlyLand", "notForOpponent", "ownLibrary"],
           "side": ["yours", "both"],
           "set": { "kindOf": "destination" }
         }
@@ -1489,8 +1635,8 @@
         {
           "verbs": ["sacrifice"],
           "object": { "notLimits": ["^made-here$"] },
-          "test": ["givenToOpponent"],
-          "note": "An Aura gives enchanted creature \"At the beginning of your upkeep, sacrifice a creature\": its controller's loss."
+          "test": ["givenToOpponent", "atStep"],
+          "note": "An Aura gives enchanted creature \"At the beginning of your upkeep, sacrifice a creature\": its controller's loss. One that waits on what its controller does (\"When this creature becomes the target of a spell or ability, sacrifice it\") is no edict."
         }
       ],
       "tags": { "anyTags": ["removal-sacrifice"], "related": ["removal", "sweeper"] }

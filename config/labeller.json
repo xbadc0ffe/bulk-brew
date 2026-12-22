@@ -948,6 +948,14 @@
         "limit": "power>self"
       },
       {
+        "re": "with toughness less than ~'s power",
+        "limit": "toughness<self-power"
+      },
+      {
+        "re": "with toughness less than ~'s toughness",
+        "limit": "toughness<self"
+      },
+      {
         "re": "with {kw}",
         "limit": "keyword:{kw}"
       },
@@ -1199,6 +1207,10 @@
       {
         "re": "that targets? (?:~|it)",
         "limit": "targets-self"
+      },
+      {
+        "re": "from an? {text} source",
+        "limit": "source:{text}"
       },
       {
         "re": "with total mana value {n} or less",
@@ -2465,7 +2477,7 @@
     {
       "verb": "put-into-hand",
       "subject": "player",
-      "re": "puts? {object} into (?:your|their|his or her|its owner's|their owner's) hands?",
+      "re": "puts? {object} into (?:your|their|his or her|its owner's|their owner's|their owners') hands?",
       "set": {
         "to": "hand"
       }
@@ -4201,6 +4213,13 @@
       "re": "enters? tapped"
     },
     {
+      "verb": "gain-control",
+      "subject": "object",
+      "re": "enters? under the control of an opponent of your choice",
+      "set": { "who": "opponent", "detail": "enters" },
+      "note": "Xantcha, Sleeper Agent: the chosen opponent controls it from the start."
+    },
+    {
       "verb": "play-from-zone",
       "subject": "player",
       "re": "(?:may )?(?:play lands and cast spells|play lands|cast spells|play those cards|play them|cast them|play that card|cast that card|look at and play those cards) from the top of (?:your|their) library",
@@ -4299,7 +4318,8 @@
       "subject": "player",
       "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
       "set": {
-        "to": "library"
+        "to": "library",
+        "detail": "top-or-bottom"
       }
     },
     {
