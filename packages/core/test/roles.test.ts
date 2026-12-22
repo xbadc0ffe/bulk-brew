@@ -100,6 +100,9 @@ describe('roles on the labeller reading', () => {
       'Prey Upon': ['removal', 'cheapInteraction'],
       'Diabolic Edict': ['removal', 'cheapInteraction'],
       'Control Magic': ['removal'],
+      // A lasting Aura that makes it a 1/1 with no abilities is removal; -2/-0 is not.
+      Frogify: ['removal', 'cheapInteraction'],
+      Despondency: ['cheapInteraction'],
       // A pinger used at will kills small creatures; one damage once does not.
       'Prodigal Pyromancer': ['removal'],
       'Mogg Fanatic': [],
@@ -354,7 +357,6 @@ describe('strength effects on the labeller reading', () => {
     'card draw',
     'cantrip or looting',
     'mana source',
-    'anthem',
     'recursion',
     'protection',
     'drawback',
@@ -386,7 +388,8 @@ describe('strength effects on the labeller reading', () => {
       'Path to Exile': ['removal', 'exile removal'],
       Vindicate: ['removal', 'removal that hits any nonland permanent'],
       'Divine Verdict': ['removal', 'removal only for attackers or blockers'],
-      'Glorious Anthem': ['anthem'],
+      // Anthem reads tags: its card check failed (eval/strength-on-labels.md).
+      'Glorious Anthem': [],
       'Gods Willing': ['protection'],
       // "At the beginning of the next end step, destroy that creature": a drawback on your own creature.
       'Stone Giant': ['drawback'],

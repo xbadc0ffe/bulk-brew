@@ -14,6 +14,7 @@ import { cardLabels, compileLabels, type LabelsConfig } from '../src/labeller/la
 import { readWants } from '../src/labeller/wants.ts';
 import {
   labelSupplies,
+  makesItsOwn,
   needFamilyOf,
   needsOnWants,
   supplyOnWants,
@@ -21,7 +22,13 @@ import {
   type WantsPairing,
 } from '../src/needs-wants.ts';
 import { CardIndex } from '../src/pack.ts';
-import { encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
+import {
+  cardLabelsOf,
+  cardWantsOf,
+  encodeReadings,
+  placedWants,
+  READING_FORM,
+} from '../src/reading.ts';
 import type { CardRecord } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { WANT_CARD } from './wants-cards.ts';
@@ -76,6 +83,7 @@ const NAMES = [
   'Gemhide Sliver',
   'Pack Rat',
   'Mayhem Devil',
+  'Ember-Fist Zubera',
 ];
 const CARDS = readCards(NAMES);
 const card = (n: string) => CARDS.get(n)!;
@@ -129,8 +137,20 @@ describe('needs from wants', () => {
     expect(needs(card('Mayhem Devil'))).toContain('death:sacrifice');
   });
 
+  it('leave out the event of a count that grows with ordinary play', () => {
+    // "Equal to the number of Zubera that died this turn": every game has deaths to count.
+    expect(needs(card('Ember-Fist Zubera'))).toEqual([]);
+    const plain = clone(CONFIG);
+    plain.cardNeeds.wants!.ordinary = plain.cardNeeds.wants!.ordinary!.filter(
+      (c) => !c.from?.includes('effect'),
+    );
+    expect(wantNeeds(card('Ember-Fist Zubera'), plain).map((n) => n.ref.anyOf.join('|'))).toEqual([
+      'death',
+    ]);
+  });
+
   it("count a lord's own kind as others it wants, never as met by itself", () => {
-    // "All Slivers have ..." on a Sliver, and Pack Rat counting Rats: one of the kind is not the count.
+    // "All Slivers have ..." on a Sliver: one of the kind is not the count.
     const gem = wantNeeds(card('Gemhide Sliver'), CONFIG);
     expect(gem.map((n) => `${n.family}:${n.ref.anyOf.join('|')}`)).toEqual(['tribe:tribe:Sliver']);
     expect(gem[0]!.ref.other).toBe(true);
@@ -139,7 +159,16 @@ describe('needs from wants', () => {
       a.refs.filter((r) => r.anyOf.includes('tribe:Sliver')),
     );
     expect(sliverRefs.map((r) => [r.kind, r.self])).toEqual([['need', false]]);
-    expect(needs(card('Pack Rat'))).toContain('tribe:tribe:Rat');
+  });
+
+  it('meet a count of a kind the card keeps making itself', () => {
+    // Pack Rat counts Rats and copies itself again and again: it asks the deck for no Rats.
+    expect(needs(card('Pack Rat'))).not.toContain('tribe:tribe:Rat');
+    const rat = card('Pack Rat');
+    const counted = cardWantsOf(rat).find((w) => w.state === 'control')!;
+    expect(makesItsOwn(counted, cardLabelsOf(rat))).toBe(true);
+    // Without its maker the same count is a need again.
+    expect(makesItsOwn(counted, [])).toBe(false);
   });
 
   it('keep "another" and leave out wants the card meets itself', () => {
@@ -276,7 +305,7 @@ describe('pairing validation', () => {
       'cardNeeds: wants.pairs[0]: "not a resource" is not a resource id or template',
       'cardNeeds: wants.pairs[1].want.events: must be a non-empty list of strings',
       'cardNeeds: wants.ordinary[0].maxThreshold: must be a whole number of at least 1',
-      'cardNeeds: wants.ordinary[0].from: must list only "trigger" and "condition"',
+      'cardNeeds: wants.ordinary[0].from: must list only "trigger" and "condition", or also "effect" with strengths ["scales"]',
       'cardNeeds: wants.supply[0].labels[0]: label fields need "anyLabels"',
       'cardNeeds: wants.supply[0].labels[0]: empty clause would match every card',
       'cardNeeds: wants.supply[0].labels[0]: a supply clause needs "anyLabels" or "want"',

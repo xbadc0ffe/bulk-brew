@@ -51,6 +51,12 @@ describe('validateConfig', () => {
     expect(labels({ notLimits: ['('] })).toEqual([
       'roles.removal.labels[0].notLimits: bad regular expression "("',
     ]);
+    expect(labels({ stats: ['('] })).toEqual([
+      'roles.removal.labels[0].stats: bad regular expression "("',
+    ]);
+    expect(labels({ stats: [] })).toEqual([
+      'roles.removal.labels[0].stats: must be a non-empty list of strings',
+    ]);
     expect(labels({ notSameAbility: { sides: ['yours'] } })).toEqual([
       'roles.removal.labels[0].notSameAbility: must be a clause with "anyLabels"',
     ]);

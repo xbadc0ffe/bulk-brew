@@ -1,0 +1,1292 @@
+{
+  "note": "Blind card checks of single builder rules (docs/builder.md, \"What a label earns\" and \"What a need is\"): each card with its group and each judge's answer and reason. Packets were written from the cards the rule changes, commons and uncommons first, in a seeded order.",
+  "checks": {
+    "c1-limits": {
+      "seed": "c1-limits-1",
+      "question": "Does it depend on creatures dying from the rest of the deck? (yes: the rule is right)",
+      "judges": 1,
+      "cards": [
+        {
+          "name": "Trophy Hunter",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Its job is pinging fliers; the growth trigger is on opposing fliers it damaged dying, which the opponents provide."
+            }
+          ]
+        },
+        {
+          "name": "Idol of False Gods",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It makes its own Spawn to sacrifice, but eight counters is far more than ordinary play gives, and in practice it wants many Eldrazi deaths from other spawn and scion makers."
+            }
+          ]
+        },
+        {
+          "name": "Undead Augur",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on itself and on Zombies dying, which happens in ordinary combat and removal in a Zombie deck."
+            }
+          ]
+        },
+        {
+          "name": "Kithkin Mourncaller",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Attacking Kithkin or Elves die in ordinary combat in a deck of those types; it needs the creature types, not extra deaths."
+            }
+          ]
+        },
+        {
+          "name": "Pawn of Ulamog",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on itself and on nontoken creatures dying, which ordinary play gives."
+            }
+          ]
+        },
+        {
+          "name": "Prowess of the Fair",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Waits for nontoken Elves to die, which happens in ordinary combat and to removal in an Elf deck."
+            }
+          ]
+        },
+        {
+          "name": "Totentanz, Swarm Piper",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on itself and on nontoken creatures dying in ordinary play; sacrifice helps but is not required."
+            }
+          ]
+        },
+        {
+          "name": "Warbeast of Gorgoroth",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on its own death and on big creatures dying in ordinary combat."
+            }
+          ]
+        },
+        {
+          "name": "Judith, the Scourge Diva",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The anthem does its job alone, and the ping triggers on ordinary creature deaths."
+            }
+          ]
+        },
+        {
+          "name": "Koll, the Forgemaster",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Deaths come from ordinary play; what it needs is Auras and Equipment, not extra deaths."
+            }
+          ]
+        },
+        {
+          "name": "Guardian of the Forgotten",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A 4/4 vigilance on its own; the trigger needs modified creatures, while deaths are ordinary."
+            }
+          ]
+        },
+        {
+          "name": "Dauthi Ghoul",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Its job is being an evasive shadow attacker; growing on shadow deaths is a small rider."
+            }
+          ]
+        },
+        {
+          "name": "Kardur, Doomscourge",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It forces opponents to attack itself, and attacking creatures of any player die in ordinary combat."
+            }
+          ]
+        },
+        {
+          "name": "Skirk Drill Sergeant",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on itself and any Goblin dying, which ordinary play gives in a Goblin deck."
+            }
+          ]
+        },
+        {
+          "name": "Archghoul of Thraben",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on itself and on Zombies you control dying in ordinary combat and removal."
+            }
+          ]
+        },
+        {
+          "name": "Sultai Flayer",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Its own toughness is 4, and big creatures die in ordinary play; the lifegain is a rider on a 3/4 body."
+            }
+          ]
+        },
+        {
+          "name": "Rakish Crew",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own outlaw, and outlaws die in ordinary play; the need is the outlaw types, not extra deaths."
+            }
+          ]
+        },
+        {
+          "name": "Vengeful Dead",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on itself and any Zombie dying, which ordinary play gives."
+            }
+          ]
+        },
+        {
+          "name": "Laid to Rest",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Waits for Humans or countered creatures to die, which happens in ordinary play in a deck of those."
+            }
+          ]
+        },
+        {
+          "name": "Ghoulish Procession",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Any player's nontoken creature dying, once a turn, is given by ordinary combat and removal."
+            }
+          ]
+        },
+        {
+          "name": "Criminal Enterprise",
+          "group": "subtype",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Villain, and its trigger waits for ordinary deaths of Villains."
+            }
+          ]
+        },
+        {
+          "name": "Akki Ember-Keeper",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Deaths come from ordinary play; what it needs is modified creatures."
+            }
+          ]
+        },
+        {
+          "name": "Yedora, Grave Gardener",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on ordinary nontoken creature deaths; a 5/5 that turns losses into lands without needing sacrifice."
+            }
+          ]
+        },
+        {
+          "name": "Rayblade Trooper",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It places its own counter, and countered creatures die in ordinary play."
+            }
+          ]
+        },
+        {
+          "name": "Baneblade Scoundrel // Baneclaw Marauder",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The death trigger is on opposing blockers dying, which the opponents provide."
+            }
+          ]
+        },
+        {
+          "name": "Magnanimous Magistrate",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Returns creatures that die in ordinary combat and removal; no extra deaths needed."
+            }
+          ]
+        },
+        {
+          "name": "Meltstrider Eulogist",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Deaths come from ordinary play; the need is +1/+1 counters, not extra deaths."
+            }
+          ]
+        },
+        {
+          "name": "Shay Cormac",
+          "group": "other",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The death trigger is on opposing creatures with bounty counters, which the opponents provide."
+            }
+          ]
+        },
+        {
+          "name": "Alharu, Solemn Ritualist",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It places its own counters, and those creatures die in ordinary play."
+            }
+          ]
+        },
+        {
+          "name": "Golgari Germination",
+          "group": "nontoken",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Triggers on ordinary nontoken creature deaths; no sacrifice needed."
+            }
+          ]
+        }
+      ]
+    },
+    "c2-weaken": {
+      "seed": "c2-weaken-1",
+      "question": "Does it have the removal role? (yes: the rule is right)",
+      "judges": 3,
+      "cards": [
+        {
+          "name": "Mourning",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -2 power; the creature still attacks, blocks and keeps its abilities."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0; the creature keeps its abilities, still attacks for something and blocks."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0; the creature keeps its abilities, still blocks, and big ones still hit hard."
+            }
+          ]
+        },
+        {
+          "name": "Kasmina's Transmutation",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Turns any threat into a vanilla 1/1, but it can still attack for 1 and block."
+            },
+            {
+              "answer": "arguable",
+              "why": "Turns it into a vanilla 1/1, which blanks a bomb, but it still attacks and blocks."
+            },
+            {
+              "answer": "yes",
+              "why": "Turns any creature into a vanilla 1/1, which leaves only a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Sensory Deprivation",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -3 power; big threats still hit, and it still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts small and mid attackers, but abilities and blocking stay and big creatures still hit."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts most attackers, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Slimebind",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-4 power zeroes most attackers, but the creature still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-4/-0 stops most attackers, but the creature keeps its abilities and still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "-4/-0 stops most attacks, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Reprobation",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A 0/1 with no abilities is fully neutralized; at most a chump blocker."
+            },
+            {
+              "answer": "yes",
+              "why": "A 0/1 with no abilities: the threat is gone for good."
+            },
+            {
+              "answer": "yes",
+              "why": "Makes it a 0/1 with no abilities, a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Frogify",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Turns any threat into a vanilla 1/1, but it can still attack for 1 and block."
+            },
+            {
+              "answer": "arguable",
+              "why": "Vanilla 1/1 blanks its abilities and size, but it can still attack and block."
+            },
+            {
+              "answer": "yes",
+              "why": "Makes it a vanilla 1/1, which leaves only a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Fresh Start",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-5 power and no abilities neuters most creatures, but it still blocks and huge ones keep some power."
+            },
+            {
+              "answer": "yes",
+              "why": "-5/-0 and no abilities leaves a vanilla creature that deals no damage; only a blocker remains."
+            },
+            {
+              "answer": "arguable",
+              "why": "Strips abilities and most power, but leaves a creature that still blocks with its full toughness."
+            }
+          ]
+        },
+        {
+          "name": "Reduce in Stature",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Base 0/2 stops it dealing damage, but it keeps its abilities and still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Base 0/2 stops its damage, but it keeps all abilities and still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Shrinks it to 0/2 but it keeps its abilities, so ability-based threats remain."
+            }
+          ]
+        },
+        {
+          "name": "Fear of Death",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Power loss grows with your graveyard, so it may or may not zero the creature; it still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Power loss depends on your graveyard; small early, big later, and abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-X/-0 grows with your graveyard but starts small, and the creature keeps abilities and blocks."
+            }
+          ]
+        },
+        {
+          "name": "Amphibian Downpour",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Turns any threat into a vanilla 1/1, but it can still attack for 1 and block."
+            },
+            {
+              "answer": "arguable",
+              "why": "Same as Frogify: vanilla 1/1 that still attacks and blocks; storm can hit several."
+            },
+            {
+              "answer": "yes",
+              "why": "Makes it a vanilla 1/1 at instant speed, leaving only a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Quantum Reduction",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-5 power and no abilities neuters most creatures, but it still blocks and huge ones keep some power."
+            },
+            {
+              "answer": "yes",
+              "why": "-5/-0 and no abilities leaves a harmless vanilla body; only a blocker remains."
+            },
+            {
+              "answer": "arguable",
+              "why": "Strips abilities and most power, but leaves a creature that still blocks with its full toughness."
+            }
+          ]
+        },
+        {
+          "name": "Sea Legs",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -2 power on an opposing non-Pirate; mostly a combat trick."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0 on a non-Pirate; mainly a Pirate trick."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0 on a non-Pirate; a minor combat trick, not an answer."
+            }
+          ]
+        },
+        {
+          "name": "Aether Meltdown",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-4 power zeroes most attackers, but the creature still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-4/-0 stops most attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-4/-0 stops most attacks, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Lignify",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Removes every ability and all power, but leaves the opponent a 0/4 blocker."
+            },
+            {
+              "answer": "yes",
+              "why": "A 0/4 with no abilities can never deal damage; only a wall is left."
+            },
+            {
+              "answer": "arguable",
+              "why": "Removes abilities and power, but leaves the opponent a 0/4 wall."
+            }
+          ]
+        },
+        {
+          "name": "Spontaneous Mutation",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Power loss depends on your graveyard size; often a trick early, an answer late; it still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Power loss depends on your graveyard size; weak early, and abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-X/-0 by your graveyard size can be small early; the creature keeps abilities and blocks."
+            }
+          ]
+        },
+        {
+          "name": "Agoraphobia",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-5 power zeroes most attackers, but the creature still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-5/-0 stops most attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-5/-0 stops most attacks, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Deep Freeze",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Can never attack and loses its abilities, but leaves the opponent a 0/4 wall."
+            },
+            {
+              "answer": "yes",
+              "why": "A 0/4 defender with no abilities: cannot attack or do anything but block."
+            },
+            {
+              "answer": "arguable",
+              "why": "Can't attack and loses abilities, but leaves the opponent a 0/4 wall."
+            }
+          ]
+        },
+        {
+          "name": "Eaten by Piranhas",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Turns any threat into a vanilla 1/1, but it can still attack for 1 and block."
+            },
+            {
+              "answer": "arguable",
+              "why": "Vanilla 1/1 blanks it, but it still attacks and blocks."
+            },
+            {
+              "answer": "yes",
+              "why": "Makes it a vanilla 1/1 at instant speed, leaving only a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Torment",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -3 power; big threats still hit, and it still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts small and mid attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts most attackers, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Cast into Darkness",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "-2 power and can't block; the creature still attacks and keeps its abilities."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0 and can't block; it still attacks with its abilities."
+            },
+            {
+              "answer": "no",
+              "why": "-2/-0 and can't block helps you attack past it; it does not answer the creature."
+            }
+          ]
+        },
+        {
+          "name": "Disturbing Conversion",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Power loss grows with the target's controller's graveyard; it still blocks and keeps abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "Power loss depends on the controller's graveyard; varies a lot, and abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-X/-0 by its controller's graveyard can be small early; the creature keeps abilities and blocks."
+            }
+          ]
+        },
+        {
+          "name": "Chant of the Skifsang",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Zeroes the power of almost anything, but it still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "Zeroes any creature's power, but it keeps all abilities and still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "-13/-0 ends its attacks, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Illusory Wrappings",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Base 0/2 stops it dealing damage, but it keeps its abilities and still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Base 0/2 stops its damage, but it keeps all abilities and still blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Shrinks it to 0/2 but it keeps its abilities, so ability-based threats remain."
+            }
+          ]
+        },
+        {
+          "name": "Stasis Field",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Can never attack, has no abilities and no power; the threat is gone."
+            },
+            {
+              "answer": "yes",
+              "why": "A 0/2 defender with no abilities: cannot attack or do anything but block."
+            },
+            {
+              "answer": "yes",
+              "why": "0/2 defender with no abilities: it can never attack and only chump-blocks."
+            }
+          ]
+        },
+        {
+          "name": "Burden of Proof",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Shrinks an opposing creature to base 1/1, but it keeps its abilities and still attacks and blocks."
+            },
+            {
+              "answer": "arguable",
+              "why": "Base 1/1 shrinks it, but it keeps its abilities and can still attack and block."
+            },
+            {
+              "answer": "arguable",
+              "why": "Makes a non-Detective a 1/1 but it keeps its abilities."
+            }
+          ]
+        },
+        {
+          "name": "Pin to the Earth",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-6 power zeroes most attackers, but the creature still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-6/-0 stops nearly all attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-6/-0 stops most attacks, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Despondency",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -2 power; the creature still attacks, blocks and keeps its abilities."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0; the creature keeps its abilities and still attacks and blocks."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0; recursion does not make it an answer."
+            }
+          ]
+        },
+        {
+          "name": "Retro-Mutation",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Can't attack, 0/1 with no abilities; at most a chump blocker."
+            },
+            {
+              "answer": "yes",
+              "why": "A 0/1 that can't attack and has no abilities: effectively gone."
+            },
+            {
+              "answer": "yes",
+              "why": "0/1 that can't attack and has no abilities, a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Spider-Man No More",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Defender and no abilities; a 1/1 wall is no longer a threat."
+            },
+            {
+              "answer": "yes",
+              "why": "A 1/1 defender with no abilities: cannot attack and does nothing but block."
+            },
+            {
+              "answer": "yes",
+              "why": "1/1 defender with no abilities: it can never attack and barely blocks."
+            }
+          ]
+        },
+        {
+          "name": "Ichthyomorphosis",
+          "group": "base",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "A 0/1 with no abilities is fully neutralized; at most a chump blocker."
+            },
+            {
+              "answer": "yes",
+              "why": "A 0/1 with no abilities: the threat is gone for good."
+            },
+            {
+              "answer": "yes",
+              "why": "Makes it a 0/1 with no abilities, a harmless body."
+            }
+          ]
+        },
+        {
+          "name": "Mists of Littjara",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -3 power; big threats still hit, and it still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts small and mid attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts most attackers, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Mystic Subdual",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Strips abilities but only -2 power; a big creature still hits hard."
+            },
+            {
+              "answer": "arguable",
+              "why": "Removes abilities but only -2/-0, so big bodies still attack well."
+            },
+            {
+              "answer": "arguable",
+              "why": "Strips abilities, but only -2/-0, so big creatures still attack well."
+            }
+          ]
+        },
+        {
+          "name": "Greel's Caress",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -3 power; big threats still hit, and it still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts small and mid attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts most attackers, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Tightening Coils",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "-6 power and no flying zeroes most attackers, but it still blocks and keeps other abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-6/-0 and no flying stops its attacks, but other abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-6/-0 and no flying stops most attacks, but it keeps other abilities and still blocks."
+            }
+          ]
+        },
+        {
+          "name": "Song of Stupefaction",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "Power loss grows with permanent cards in your graveyard; it still blocks and keeps abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "Power loss depends on permanent cards in your graveyard; varies, and abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-X/-0 counts only permanent cards in your graveyard, often small; it keeps abilities and blocks."
+            }
+          ]
+        },
+        {
+          "name": "Binding Geist // Spectral Binding",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "The creature only shrinks power by 2 on attack; the back face is a -2/-0 Aura."
+            },
+            {
+              "answer": "no",
+              "why": "A creature with a temporary -2/-0 on attack; the back face is only a -2/-0 Aura."
+            },
+            {
+              "answer": "no",
+              "why": "Only -2/-0, on attack for a turn or as an Aura; not an answer."
+            }
+          ]
+        },
+        {
+          "name": "Torpor Dust",
+          "group": "minus",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Only -3 power; big threats still hit, and it still blocks and keeps its abilities."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts small and mid attackers, but abilities and blocking stay."
+            },
+            {
+              "answer": "arguable",
+              "why": "-3/-0 blunts most attackers, but the creature keeps its abilities and still blocks."
+            }
+          ]
+        }
+      ]
+    },
+    "c3-self": {
+      "seed": "c3-self-1",
+      "question": "Does it depend on the named kind from the rest of the deck? (no: the rule is right)",
+      "judges": 1,
+      "cards": [
+        {
+          "name": "Cleveland Booker, Empath",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Landfall makes its own Worm creatures every land drop; the {8} team pump is an expensive rider."
+            }
+          ]
+        },
+        {
+          "name": "Saheeli, Jewel of Avishkar",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Thopters from noncreature spells; haste for Thopters is aimed at those tokens."
+            }
+          ]
+        },
+        {
+          "name": "Scuttletide",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Crabs on demand; the delirium boost applies to them."
+            }
+          ]
+        },
+        {
+          "name": "Thundering Spineback",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "A 5/5 finisher that makes its own 3/3 Dinosaurs; the lord bonus on other Dinosaurs is extra."
+            }
+          ]
+        },
+        {
+          "name": "Rotwidow Pack",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It is a Spider and makes a Spider each activation, so the drain count grows on its own; other Spiders only add a little."
+            }
+          ]
+        },
+        {
+          "name": "Darling of the Masses",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes a Citizen every attack, and the +1/+0 lord covers those tokens."
+            }
+          ]
+        },
+        {
+          "name": "Sunhome Guildmage",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Soldier tokens; the team pump is one of two mana sinks and works on any creatures you have."
+            }
+          ]
+        },
+        {
+          "name": "Conclave Guildmage",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Elf Knights; granting trample to the team is a rider."
+            }
+          ]
+        },
+        {
+          "name": "Propagator Drone",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Spawn tokens, which get evolve from it; other token makers are a bonus."
+            }
+          ]
+        },
+        {
+          "name": "Quintorius, Field Historian",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Spirit tokens; the Spirit lord covers them. Its real need is cards leaving the graveyard, not Spirits."
+            }
+          ]
+        },
+        {
+          "name": "The Hunger Tide Rises",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Chapter IV fetches a creature card from your deck, and more creatures to sacrifice beyond its three Insects mean a bigger hit."
+            }
+          ]
+        },
+        {
+          "name": "Liliana's Devotee",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Zombies when a creature died; the Zombie +1/+0 is a small rider."
+            }
+          ]
+        },
+        {
+          "name": "Black Panther, Vanguard",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its only ability triggers on another nontoken Hero entering, which must come from other creature cards in the deck."
+            }
+          ]
+        },
+        {
+          "name": "Storm-Kiln Artist",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Its job is making Treasures from instants and sorceries, which also feed its power; other artifacts add a little."
+            }
+          ]
+        },
+        {
+          "name": "Battle Cry Goblin",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its pump is a Goblin team boost that mostly pays off with other Goblins; its own token needs a big attack first."
+            }
+          ]
+        },
+        {
+          "name": "Sumala Rumblers",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its power counts the creatures you control; alone it is a 1/4."
+            }
+          ]
+        },
+        {
+          "name": "Wayfaring Temple",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "Its size counts your creatures and populate needs a creature token already there; alone it is a 1/1 that does nothing."
+            }
+          ]
+        },
+        {
+          "name": "Combine Chrysalis",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "It makes no tokens on its own: flying needs tokens and the Beast ability needs a token to sacrifice."
+            }
+          ]
+        },
+        {
+          "name": "Prava of the Steel Legion",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Soldier tokens, which its anthem pumps; extra tokens from the deck are a bonus."
+            }
+          ]
+        },
+        {
+          "name": "Sporoloth Ancient",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It puts spore counters on itself and makes Saprolings on its own; other creatures only matter with spore counters from elsewhere."
+            }
+          ]
+        },
+        {
+          "name": "Child of the Pack // Savage Packmate",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Wolves; the night-side +1/+0 to others is a rider."
+            }
+          ]
+        },
+        {
+          "name": "Imperious Perfect",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes an Elf every turn for {G}, so the lord always has Elves to pump; more from the deck is extra."
+            }
+          ]
+        },
+        {
+          "name": "Selesnya Guildmage",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Saprolings; the team pump works on whatever creatures you have."
+            }
+          ]
+        },
+        {
+          "name": "War Effort",
+          "group": "general",
+          "answers": [
+            {
+              "answer": "yes",
+              "why": "It makes no creatures until you attack with your own, and its anthem scales with the creatures the deck provides."
+            }
+          ]
+        },
+        {
+          "name": "Thranduil, Sindarin Liege // Silvan Rally",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "Landfall makes an Elf each land drop, and its adventure finds lands, so the lord feeds itself."
+            }
+          ]
+        },
+        {
+          "name": "At Knifepoint",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It makes its own Mercenary outlaws, but first strike for outlaws is half the card and mostly matters with the deck's own outlaws."
+            }
+          ]
+        },
+        {
+          "name": "Death-Priest of Myrkul",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "arguable",
+              "why": "It makes its own Skeletons when creatures die, but its +1/+1 lord over three types is the main payoff of a 4-mana 2/2."
+            }
+          ]
+        },
+        {
+          "name": "Nemata, Grove Guardian",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Saprolings and sacrifices them to pump the rest."
+            }
+          ]
+        },
+        {
+          "name": "Graf Harvest",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Zombies from creature cards in the graveyard, and menace covers them."
+            }
+          ]
+        },
+        {
+          "name": "Extricator of Sin // Extricator of Flesh",
+          "group": "tribe",
+          "answers": [
+            {
+              "answer": "no",
+              "why": "It makes its own Eldrazi Horror tokens and becomes an Eldrazi itself; vigilance for Eldrazi is a rider."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
