@@ -388,7 +388,8 @@ const partsText = (parts: { name?: string; label?: string; value: number }[], n 
   [...parts]
     .sort((x, y) => Math.abs(y.value) - Math.abs(x.value))
     .slice(0, n)
-    .map((p) => `${p.name ?? p.label} ${p.value > 0 ? '+' : ''}${p.value}`)
+    // A body of */* would read as emphasis in Markdown.
+    .map((p) => `${(p.name ?? p.label)!.replace(/\*/g, '\\*')} ${p.value > 0 ? '+' : ''}${p.value}`)
     .join(', ');
 
 /** Judges' agreement with each other on the pairs two judges answered. */
@@ -557,7 +558,7 @@ export function report(input: ReportInput): string {
   }
 
   lines.push(...rankChanges(pool, config, s), '');
-  lines.push(...stillWrong([...fresh, ...freshWeak], config, s), '');
+  lines.push(...stillWrong([...fresh, ...freshWeak], config, s));
   return `${lines.join('\n')}\n`;
 }
 
