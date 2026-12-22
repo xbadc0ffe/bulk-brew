@@ -1,0 +1,633 @@
+{
+  "batch": 1,
+  "cards": [
+    {
+      "name": "Vision of Love",
+      "oracleId": "70c96b50-ac2b-493d-bd15-fc66eb767111",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "You may sacrifice an artifact or discard a card.",
+              "note": "A choice of two actions under one \"you may\": one record each, both optional.",
+              "effects": [
+                {
+                  "verb": "sacrifice",
+                  "optional": true,
+                  "object": { "kind": "artifact", "select": "chosen", "whose": "yours" }
+                },
+                { "verb": "discard", "who": "you", "amount": 1, "optional": true }
+              ]
+            },
+            {
+              "text": "If you do, draw two cards.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 2 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wild Unraveling",
+      "oracleId": "dd1a4219-437b-494f-ae0e-1d3181ffcd63",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Counter target spell.",
+              "effects": [
+                {
+                  "verb": "counter",
+                  "object": { "kind": "spell", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Iona's Judgment",
+      "oracleId": "abbfbe50-4caf-48d0-b8f1-f2c9212bcd2f",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile target creature or enchantment.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["creature", "enchantment"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Power Struggle",
+      "oracleId": "159789a3-cef3-4260-9ea4-65856df5c523",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "During each player's upkeep, that player exchanges control of random target artifact, creature or land he or she controls, for control of random target permanent of the same type that a random opponent controls.",
+              "note": "An exchange of control is gain-control by its definition. Which of the two permanents is the object and which the other is not settled, and the exchange has no stated duration, so only the player is stated.",
+              "effects": [{ "verb": "gain-control", "who": "that-player" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Snap",
+      "oracleId": "ac914d98-221e-426c-8a50-342896b15f9e",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Return target creature to its owner's hand.",
+              "effects": [
+                {
+                  "verb": "bounce",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            },
+            {
+              "text": "Untap up to two lands.",
+              "note": "Not targeted, any lands: chosen, whose any.",
+              "effects": [
+                {
+                  "verb": "untap",
+                  "object": {
+                    "kind": "land",
+                    "select": "chosen",
+                    "whose": "any",
+                    "count": 2,
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saving Grasp",
+      "oracleId": "f7a4458a-7e8a-46bb-b62d-991c606c7a15",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Return target creature you own to your hand.",
+              "note": "\"You own\" is not \"you control\", so whose is left out.",
+              "effects": [
+                { "verb": "bounce", "object": { "kind": "creature", "select": "target" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Peppersmoke",
+      "oracleId": "071733a2-6dc6-4b6e-8ed6-a130d14657fd",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If you control a Faerie, draw a card.",
+              "effects": [{ "verb": "draw", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Silkbind Faerie",
+      "oracleId": "fbf4ce62-26f1-4886-952a-efdc1f4946b6",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Tap target creature.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mine Raider",
+      "oracleId": "5d575b78-3d7b-4860-abc3-e99e429279a1",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a Treasure token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haazda Snare Squad",
+      "oracleId": "2a174adc-0536-4e12-a6fe-c44305822714",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {W}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you do, tap target creature an opponent controls.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Coastal Hornclaw",
+      "oracleId": "27d672a7-f73b-483d-80a3-a4cd2a9855f2",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gains flying until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["flying"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Arcane Subtraction",
+      "oracleId": "4b5806fa-430f-4b78-b874-63d01a8a9de5",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets -4/-0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "-4/-0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [{ "text": "Learn.", "effects": [{ "verb": "learn", "who": "you" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Galvanic Bombardment",
+      "oracleId": "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Galvanic Bombardment deals X damage to target creature, where X is 2 plus the number of cards named Galvanic Bombardment in your graveyard.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": "X",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Undercity Uprising",
+      "oracleId": "53e540b5-8338-4b21-a61a-c5b7fe652a6e",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Creatures you control gain deathtouch until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["deathtouch"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "Then target creature you control fights target creature you don't control.",
+              "effects": [
+                {
+                  "verb": "fight",
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" },
+                  "other": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roil Eruption",
+      "oracleId": "6798163a-864f-4844-96b1-77585a7e7ab4",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Roil Eruption deals 3 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 3,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            },
+            {
+              "text": "If this spell was kicked, it deals 5 damage instead.",
+              "note": "\"it\" is the spell itself, so the source is left out; the recipient is the same target, not written, so the object is left out.",
+              "effects": [{ "verb": "damage", "amount": 5 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nausea",
+      "oracleId": "2b8abae2-dd15-41ee-81ae-6a463723b43e",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "All creatures get -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "each", "whose": "any" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Devour Intellect",
+      "oracleId": "abf8264e-d020-4939-8092-83469b1a2244",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target opponent discards a card.",
+              "effects": [{ "verb": "discard", "who": "target-opponent", "amount": 1 }]
+            },
+            {
+              "text": "If mana from a Treasure was spent to cast this spell, instead that player reveals their hand, you choose a nonland card from it, then that player discards that card.",
+              "note": "Three actions: the reveal of a hand (no object stated), the choice of a card in that hand, and the discard of the chosen card (a reference, so neither amount nor object is stated).",
+              "effects": [
+                { "verb": "reveal", "who": "that-player" },
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": { "kind": "card-in-hand", "select": "chosen" }
+                },
+                { "verb": "discard", "who": "that-player" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Burning Inquiry",
+      "oracleId": "af98156b-3064-4f16-940e-10039241f2b0",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player draws three cards, then discards three cards at random.",
+              "effects": [
+                { "verb": "draw", "who": "each-player", "amount": 3 },
+                { "verb": "discard", "who": "each-player", "amount": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kithkin Zephyrnaut",
+      "oracleId": "f69e9629-a7f7-4241-bf0c-c8def7d19d66",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may look at the top card of your library.",
+              "effects": [{ "verb": "look", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If it shares a creature type with this creature, you may reveal it.",
+              "effects": [
+                {
+                  "verb": "reveal",
+                  "who": "you",
+                  "optional": true,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "If you do, this creature gets +2/+2 and gains flying and vigilance until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["flying", "vigilance"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bigfin Bouncer",
+      "oracleId": "4e473298-0b67-42b8-90a8-3bcdd73da473",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "return target creature an opponent controls to its owner's hand.",
+              "effects": [
+                {
+                  "verb": "bounce",
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stirring Bard",
+      "oracleId": "2583836d-7fd3-47b3-9b69-6814efe54a90",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you take the initiative.",
+              "note": "Taking the initiative is the venture verb by its definition.",
+              "effects": [{ "verb": "venture", "who": "you" }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature gains menace and haste until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "keywords": ["menace", "haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skeleton Archer",
+      "oracleId": "3792763c-7aa0-4055-b8a1-3257e0443ef1",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals 1 damage to any target.",
+              "note": "\"it\" is the card itself: the source is left out.",
+              "effects": [
+                { "verb": "damage", "amount": 1, "object": { "kind": "any", "select": "target" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Implement of Examination",
+      "oracleId": "0baf75b3-cc02-47cc-873a-8d5f17da0ec9",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tattermunge Duo",
+      "oracleId": "a56d13b5-a84d-4629-b9ec-4f407ee62596",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature gets +1/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature gains forestwalk until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["forestwalk"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Growth Cycle",
+      "oracleId": "ec714e79-10ec-43ea-a0ff-f8c9083fe015",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets +3/+3 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+3/+3",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "It gets an additional +2/+2 until end of turn for each card named Growth Cycle in your graveyard.",
+              "note": "What is counted is cards in your graveyard, objects, so the amount is for-each.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "select": "referenced" },
+                  "stats": "+2/+2",
+                  "amount": "for-each",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

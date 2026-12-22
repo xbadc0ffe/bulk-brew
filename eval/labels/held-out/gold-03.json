@@ -1,0 +1,506 @@
+{
+  "batch": 3,
+  "cards": [
+    {
+      "name": "Gearseeker Serpent",
+      "oracleId": "fdbd8a95-1dc8-4df2-bab0-a93d1941a405",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature can't be blocked this turn.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fungal Colossus",
+      "oracleId": "ce25dd89-dcc7-4576-b148-ef4c1cd5290c",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This spell costs {X} less to cast, where X is the number of differently named lands you control.",
+              "note": "An effect on the spell itself, so no duration. X counts land names, not objects, and is a mana amount, so the amount is left out.",
+              "effects": [{ "verb": "cost-change", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skittering Surveyor",
+      "oracleId": "85364398-923c-4ee9-8519-576fce1c26f7",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+              "effects": [
+                {
+                  "verb": "search",
+                  "who": "you",
+                  "optional": true,
+                  "object": { "types": ["land"] }
+                },
+                { "verb": "reveal", "who": "you", "object": { "select": "referenced" } },
+                { "verb": "put-into-hand", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "River Darter",
+      "oracleId": "939a6815-bed1-43b0-bf4d-f0581ba0fed5",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature can't be blocked by Dinosaurs.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Skyblinder Staff",
+      "oracleId": "3fea3d1a-067b-4eae-8433-f7e1e7b724a3",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature gets +1/+0 and can't be blocked by creatures with flying.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+1/+0",
+                  "duration": "while"
+                },
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shipwreck Sentry",
+      "oracleId": "f05575f8-4961-4780-83fc-3584d9146a14",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "As long as an artifact entered the battlefield under your control this turn, this creature can attack as though it didn't have defender.",
+              "note": "Attacking as though it lacked defender changes what the creature may do: a rule change on an object (restrict).",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kami's Flare",
+      "oracleId": "d76fc3aa-3962-4d64-a082-765e09bcdf25",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Kami's Flare deals 3 damage to target creature or planeswalker.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 3,
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["creature", "planeswalker"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Kami's Flare also deals 2 damage to that permanent's controller if you control a modified creature.",
+              "note": "Damage to a player: the recipient is left out.",
+              "effects": [
+                { "verb": "damage", "source": { "kind": "self", "select": "self" }, "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lose Hope",
+      "oracleId": "4f6dbd90-f7fe-4adf-a00f-27573c0bd5c4",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            { "text": "Scry 2.", "effects": [{ "verb": "scry", "who": "you", "amount": 2 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mental Note",
+      "oracleId": "e8d5f31c-7abf-4fbb-977e-8353a97daf7a",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Mill two cards.",
+              "effects": [{ "verb": "mill", "who": "you", "amount": 2 }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            { "text": "Draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gempalm Polluter",
+      "oracleId": "bd532f8d-789f-4ee1-a2f3-ae30e8282c76",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may have target player lose life equal to the number of Zombies on the battlefield.",
+              "note": "\"Equal to\" a number: the amount is left out.",
+              "effects": [{ "verb": "lose-life", "who": "target-player", "optional": true }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grasping Scoundrel",
+      "oracleId": "d8c3298f-da96-46ee-8b46-ce1d0df95f62",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+0 as long as it's attacking.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vampire Neonate",
+      "oracleId": "c0045925-25bf-403c-b721-5f05ba30985b",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Each opponent loses 1 life and you gain 1 life.",
+              "effects": [
+                { "verb": "lose-life", "who": "each-opponent", "amount": 1 },
+                { "verb": "gain-life", "who": "you", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tributary Vaulter",
+      "oracleId": "991f4eec-cf3e-4554-ba88-c44bb0d255f0",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "another target Merfolk you control gets +2/+0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "select": "target", "whose": "yours" },
+                  "stats": "+2/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bulwark Giant",
+      "oracleId": "f606bd15-b380-447f-b147-72f811266593",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you gain 5 life.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 5 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chaos Spewer",
+      "oracleId": "77217a66-4ba8-443f-b915-178cfcc233e1",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may pay {2}.",
+              "effects": [{ "verb": "pay", "who": "you", "optional": true }]
+            },
+            {
+              "text": "If you don't, blight 2.",
+              "note": "Blight 2 puts two -1/-1 counters on a creature you control.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "-1/-1",
+                  "amount": 2,
+                  "object": { "kind": "creature", "select": "chosen", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vedalken Aethermage",
+      "oracleId": "271b37b6-b60b-4687-bd82-ecacf3b66cb3",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "return target Sliver to its owner's hand.",
+              "effects": [{ "verb": "bounce", "object": { "select": "target", "whose": "any" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gallant Citizen",
+      "oracleId": "2fcb1c1c-6157-4955-b899-e8a8b337d188",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Returned Reveler",
+      "oracleId": "f90df69a-d53f-44b1-833a-5223d2e6c296",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "each player mills three cards.",
+              "effects": [{ "verb": "mill", "who": "each-player", "amount": 3 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tundra Kavu",
+      "oracleId": "b0b7d88b-694b-4bbe-888d-05245e7d1c3e",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target land becomes a Plains or an Island until end of turn.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "land", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ranger's Longbow",
+      "oracleId": "4b9abe7f-050f-4d0a-bc01-f442164f95de",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature gets +2/+1 and has reach.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "stats": "+2/+1",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "keywords": ["reach"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Whipstitched Zombie",
+      "oracleId": "c498f0ff-812a-4106-834b-f43a0a7e0bac",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice this creature unless you pay {B}.",
+              "note": "The payment is the unless condition, not an effect of its own.",
+              "effects": [{ "verb": "sacrifice", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gandalf, Wandering Wizard",
+      "oracleId": "c996bc53-184d-4dc3-8244-e8d9528516a0",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Gandalf's owner shuffles him into their library and draws three cards.",
+              "note": "\"him\" is the card itself: the tucked object is left out. Shuffled in, so `to` is library.",
+              "effects": [
+                { "verb": "tuck", "to": "library" },
+                { "verb": "draw", "who": "owner", "amount": 3 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trestle Troll",
+      "oracleId": "8661d773-3b92-4fcf-8ffc-aced1ff7be8a",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Regenerate this creature.",
+              "effects": [{ "verb": "regenerate", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Endangered Armodon",
+      "oracleId": "68879437-bbe2-4e99-b17b-ddec30bfd3d0",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice this creature.",
+              "effects": [{ "verb": "sacrifice", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Halimar Excavator",
+      "oracleId": "fd3e37c9-93bf-4f3e-a279-22afbffd8d43",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "target player mills X cards, where X is the number of Allies you control.",
+              "effects": [{ "verb": "mill", "who": "target-player", "amount": "X" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

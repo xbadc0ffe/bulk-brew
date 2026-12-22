@@ -1,0 +1,716 @@
+{
+  "batch": 5,
+  "cards": [
+    {
+      "name": "_____ Balls of Fire",
+      "oracleId": "82c2a58b-0ee2-454b-9ddd-670c1e788166",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put a name sticker on it.",
+              "note": "\"it\" is the card itself: the object is left out.",
+              "effects": [{ "verb": "sticker", "optional": true }]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it deals damage equal to the number of o's in name stickers on this enchantment to any target.",
+              "note": "\"it\" is the card itself, so the source is left out; what is counted is letters, so the amount is left out.",
+              "effects": [{ "verb": "damage", "object": { "kind": "any", "select": "target" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Angel of the Ruins",
+      "oracleId": "14878a5f-7983-4133-a1a7-9d539531e092",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "exile up to two target artifacts and/or enchantments.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["artifact", "enchantment"],
+                    "select": "target",
+                    "whose": "any",
+                    "count": 2,
+                    "upTo": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Urza's Rage",
+      "oracleId": "363f8c66-fe0c-44b9-987d-1d160e3f9c54",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "This spell can't be countered.",
+              "effects": [{ "verb": "restrict", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Urza's Rage deals 3 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 3,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            },
+            {
+              "text": "If this spell was kicked, instead it deals 10 damage to that permanent or player and the damage can't be prevented.",
+              "note": "\"it\" is the spell itself, so the source is left out. \"The damage can't be prevented\" qualifies this damage, not an effect of its own.",
+              "effects": [{ "verb": "damage", "amount": 10, "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ruinous Waterbending",
+      "oracleId": "7d3a0216-871b-4c1b-adb1-de99b832f577",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "All creatures get -2/-2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": { "kind": "creature", "select": "each", "whose": "any" },
+                  "stats": "-2/-2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "If this spell's additional cost was paid, whenever a creature dies this turn, you gain 1 life.",
+              "note": "A delayed trigger for the rest of the turn; its effect is the life gain.",
+              "effects": [{ "verb": "gain-life", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mogis's Marauder",
+      "oracleId": "7a8bfc6b-0a24-42ad-a2c5-ac8d29d4c1b9",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "up to X target creatures each gain intimidate and haste until end of turn, where X is your devotion to black.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any",
+                    "count": "X",
+                    "upTo": true
+                  },
+                  "keywords": ["intimidate", "haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Naomi, Pillar of Order",
+      "oracleId": "cd6018de-5791-4c13-b134-38c410f04872",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 2/2 white Samurai creature token with vigilance.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "2/2",
+                  "keywords": ["vigilance"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fretwork Colony",
+      "oracleId": "95f5ddb6-e3e5-4b35-88ac-eae192783eda",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature can't block.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "self", "select": "self" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a +1/+1 counter on this creature and you lose 1 life.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                },
+                { "verb": "lose-life", "who": "you", "amount": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cradle Clearcutter",
+      "oracleId": "225f53ef-da42-47a0-b773-d2aad3338c72",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Add an amount of {G} equal to this creature's power.",
+              "effects": [{ "verb": "add-mana" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transporter Malfunction",
+      "oracleId": "6eb9865e-513c-43c6-81e1-6ad000e9c48e",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Transporter Malfunction deals 3 damage to any target.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 3,
+                  "object": { "kind": "any", "select": "target" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Crimson Roc",
+      "oracleId": "acc7d3b8-60f2-4f3b-9cf9-b6b39627d8f6",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "this creature gets +1/+0 and gains first strike until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "self", "select": "self" },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "self", "select": "self" },
+                  "keywords": ["first strike"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kazuul, Tyrant of the Cliffs",
+      "oracleId": "f8bf3d91-cb50-48ce-88c6-cdcb37b64b57",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 3/3 red Ogre creature token unless that creature's controller pays {3}.",
+              "note": "The payment is the unless condition, not an effect of its own.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "3/3" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fishing Pole",
+      "oracleId": "2c1d3e9e-213e-492a-ad5a-91139d70bc0f",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Equipped creature has \"{1}, {T}, Tap Fishing Pole: Put a bait counter on Fishing Pole.\"",
+              "effects": [
+                {
+                  "verb": "grant-ability",
+                  "object": { "kind": "creature", "select": "attached" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "remove a bait counter from this Equipment.",
+              "effects": [
+                {
+                  "verb": "remove-counters",
+                  "counter": "bait",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            },
+            {
+              "text": "If you do, create a 1/1 blue Fish creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Narcissism",
+      "oracleId": "59cd56d2-42f3-44de-b1b8-a5f9105dcaa8",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature gets +2/+2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature gets +2/+2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Jolly Balloon Man",
+      "oracleId": "82ea519f-0e14-43d3-bf46-a1c5352e9600",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a token that's a copy of another target creature you control, except it's a 1/1 red Balloon creature in addition to its other colors and types and it has flying and haste.",
+              "note": "A token copy is one create-token record; the exception makes the token 1/1 with flying and haste.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "1/1",
+                  "keywords": ["flying", "haste"]
+                }
+              ]
+            },
+            {
+              "text": "Sacrifice it at the beginning of the next end step.",
+              "note": "\"it\" is the token, not the card.",
+              "effects": [{ "verb": "sacrifice", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gustcloak Skirmisher",
+      "oracleId": "5c9f4fde-b96f-41bf-b214-f83511df1f8e",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may untap it and remove it from combat.",
+              "effects": null,
+              "why": "Removing a creature from combat has no verb; untap would cover only half the sentence."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Witch Hunter",
+      "oracleId": "5fc1f04a-2c39-4b3a-b62e-6e30c3d8a583",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature deals 1 damage to target player or planeswalker.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": 1,
+                  "object": { "select": "target" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Return target creature an opponent controls to its owner's hand.",
+              "effects": [
+                {
+                  "verb": "bounce",
+                  "object": { "kind": "creature", "select": "target", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Riptide Chronologist",
+      "oracleId": "e1c6e606-c4e4-4067-8cb9-46753785dfeb",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Untap all creatures of the creature type of your choice.",
+              "note": "The type choice belongs to the object, as in the first set: one record.",
+              "effects": [
+                {
+                  "verb": "untap",
+                  "object": { "kind": "creature", "select": "each", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jem Lightfoote, Sky Explorer",
+      "oracleId": "5802aa98-a9b7-4b0d-9d7c-c3938701870d",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            { "text": "draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Torch Song",
+      "oracleId": "69826a0d-3ec9-47e7-b129-2fc13b41a07e",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put a verse counter on this enchantment.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "optional": true,
+                  "counter": "verse",
+                  "amount": 1,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "It deals X damage to any target, where X is the number of verse counters on this enchantment.",
+              "note": "\"It\" is the card itself: the source is left out.",
+              "effects": [
+                { "verb": "damage", "amount": "X", "object": { "kind": "any", "select": "target" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fatestitcher",
+      "oracleId": "55765934-07be-4f03-a2e8-8292c0b601ae",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "You may tap or untap another target permanent.",
+              "effects": [
+                {
+                  "verb": "tap",
+                  "optional": true,
+                  "object": { "kind": "permanent", "select": "target", "whose": "any" }
+                },
+                {
+                  "verb": "untap",
+                  "optional": true,
+                  "object": { "kind": "permanent", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Builder's Blessing",
+      "oracleId": "33a64de1-dc78-43d3-b89e-b4b13049e174",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Untapped creatures you control get +0/+2.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "stats": "+0/+2",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Aether Gust",
+      "oracleId": "ecf1e378-d6bc-4ee0-800e-eb8a955d781f",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Choose target spell or permanent that's red or green.",
+              "note": "Spell or permanent: the kind is not settled, so it is left out.",
+              "effects": [
+                { "verb": "choose", "who": "you", "object": { "select": "target", "whose": "any" } }
+              ]
+            },
+            {
+              "text": "Its owner puts it on their choice of the top or bottom of their library.",
+              "note": "Top or bottom is the owner's choice, so `to` is left out.",
+              "effects": [{ "verb": "tuck", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Builder's Talent",
+      "oracleId": "0b19082c-8f80-448b-9e1b-0f324a159409",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 0/4 white Wall creature token with defender.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "0/4",
+                  "keywords": ["defender"]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Level 2", "effects": null, "why": "Gaining a Class level has no verb." }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "nonland permanents you control enter, put a +1/+1 counter on target creature you control.",
+              "note": "The structure layer ends the trigger at the comma inside \"noncreature, nonland\"; the effect is the counter.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Level 3", "effects": null, "why": "Gaining a Class level has no verb." }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "return target noncreature, nonland permanent card from your graveyard to the battlefield.",
+              "note": "\"Noncreature, nonland permanent card\" names no card type, so `types` is left out.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "battlefield",
+                  "object": { "kind": "card-in-graveyard", "select": "target", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ancient Lumberknot",
+      "oracleId": "d714f1f6-539e-4a2a-b738-226854d7ff09",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Each creature you control with toughness greater than its power assigns combat damage equal to its toughness rather than its power.",
+              "note": "Combat damage assigned by toughness is the change-rule definition's own example.",
+              "effects": [
+                {
+                  "verb": "change-rule",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nacatl Hunt-Pride",
+      "oracleId": "094bc780-3c37-4863-b6ed-e2d16ed94544",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature can't block this turn.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature blocks this turn if able.",
+              "note": "A rule on what it must do: restrict.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

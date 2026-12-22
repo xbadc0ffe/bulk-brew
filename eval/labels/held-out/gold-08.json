@@ -1,0 +1,827 @@
+{
+  "batch": 8,
+  "cards": [
+    {
+      "name": "Soul Diviner",
+      "oracleId": "a7c5318f-e579-447e-9109-7d2e4b3d2c17",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Draw a card.", "effects": [{ "verb": "draw", "who": "you", "amount": 1 }] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sedgemoor Witch",
+      "oracleId": "25dce517-ac0a-4577-89ed-04296c7c4069",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a 1/1 black and green Pest creature token with \"When this token dies, you gain 1 life.\"",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "1/1" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blot Out the Sky",
+      "oracleId": "ded78090-c6a1-4c9d-b7b9-b433b1d963b6",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Create X tapped 2/1 white and black Inkling creature tokens with flying.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": "X",
+                  "stats": "2/1",
+                  "keywords": ["flying"],
+                  "tapped": true
+                }
+              ]
+            },
+            {
+              "text": "If X is 6 or more, destroy all noncreature, nonland permanents.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "permanent", "select": "each", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mob Verdict",
+      "oracleId": "cb91e09e-f7fb-44bc-b78f-de29705bd2d6",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Each player secretly votes for another player, then those votes are revealed.",
+              "note": "Revealing the votes is part of the vote, not a reveal of cards: one record.",
+              "effects": [{ "verb": "vote", "who": "each-player" }]
+            },
+            {
+              "text": "For each vote an opponent received, Mob Verdict deals 2 damage to that player and each creature that player controls.",
+              "note": "Two recipients, the player and their creatures: one record each. The damage is 2 for each vote, and votes are not objects, so the amount is left out.",
+              "effects": [
+                { "verb": "damage", "source": { "kind": "self", "select": "self" } },
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "object": { "kind": "creature", "select": "each" }
+                }
+              ]
+            },
+            {
+              "text": "For each vote you received, draw a card.",
+              "note": "What is counted is votes, not an object, so the amount is left out.",
+              "effects": [{ "verb": "draw", "who": "you" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Zirilan of the Claw",
+      "oracleId": "3aeb28ac-8ed2-4a90-a631-d84361ac6acc",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for a Dragon permanent card, put that card onto the battlefield, then shuffle.",
+              "note": "A Dragon permanent card names a subtype, not a card type, so the search object is left out.",
+              "effects": [
+                { "verb": "search", "who": "you" },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            },
+            {
+              "text": "That Dragon gains haste until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "referenced" },
+                  "keywords": ["haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "Exile it at the beginning of the next end step.",
+              "effects": [{ "verb": "exile", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The Blackstaff of Waterdeep",
+      "oracleId": "a4faed58-4b1b-4cab-8a12-4fcd20b320ab",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "You may choose not to untap The Blackstaff of Waterdeep during your untap step.",
+              "note": "Not untapping is the freeze verb; \"you may\" governs it.",
+              "effects": [
+                {
+                  "verb": "freeze",
+                  "optional": true,
+                  "object": { "kind": "self", "select": "self" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Another target nontoken artifact you control becomes a 4/4 artifact creature for as long as The Blackstaff of Waterdeep remains tapped.",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "object": { "kind": "artifact", "select": "target", "whose": "yours" },
+                  "stats": "4/4",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Disorder in the Court",
+      "oracleId": "5e7586dd-d42e-4ac6-adb8-d46b6cdef923",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile X target creatures, then investigate X times.",
+              "note": "Investigating X times creates X Clue tokens.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": { "kind": "creature", "select": "target", "whose": "any", "count": "X" }
+                },
+                { "verb": "create-token", "who": "you", "amount": "X" }
+              ]
+            },
+            {
+              "text": "Return the exiled cards to the battlefield tapped under their owners' control at the beginning of the next end step.",
+              "note": "From exile to the battlefield: put-onto-battlefield.",
+              "effects": [
+                {
+                  "verb": "put-onto-battlefield",
+                  "tapped": true,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Yasmin Khan",
+      "oracleId": "93637599-d9b4-4f7e-a5c0-5a92656e941e",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Exile the top card of your library.",
+              "effects": [
+                { "verb": "exile", "object": { "kind": "card-in-library", "whose": "yours" } }
+              ]
+            },
+            {
+              "text": "Until your next end step, you may play it.",
+              "note": "A permission from a one-shot effect, so \"you may\" is optional; the zone is not written, so `from` is left out.",
+              "effects": [
+                {
+                  "verb": "play-from-zone",
+                  "who": "you",
+                  "optional": true,
+                  "duration": "next-end-step"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stadium Headliner",
+      "oracleId": "d8cfa20a-343e-4661-9f5a-a8265f6917a8",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "It deals damage equal to the number of creatures you control to target creature.",
+              "note": "\"It\" is the card itself (sacrificed as the cost): the source is left out. \"Equal to the number of\" leaves the amount out.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goro-Goro, Disciple of Ryusei",
+      "oracleId": "b80df711-af51-4f9a-9a3f-f7a4cddc9c2c",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Creatures you control gain haste until end of turn.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "keywords": ["haste"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a 5/5 red Dragon Spirit creature token with flying.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "5/5",
+                  "keywords": ["flying"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leonin Shikari",
+      "oracleId": "857d94f7-113c-45a4-a88a-5d087347d57f",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "You may activate equip abilities any time you could cast an instant.",
+              "note": "Changes the timing rule for equip abilities: change-rule. A static permission, so no `optional`.",
+              "effects": [{ "verb": "change-rule" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Saheeli Rai",
+      "oracleId": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            { "text": "Scry 1.", "effects": [{ "verb": "scry", "who": "you", "amount": 1 }] },
+            {
+              "text": "Saheeli Rai deals 1 damage to each opponent.",
+              "effects": [
+                { "verb": "damage", "source": { "kind": "self", "select": "self" }, "amount": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a token that's a copy of target artifact or creature you control, except it's an artifact in addition to its other types.",
+              "note": "A token copy is a token: one create-token record; the exception is part of the token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            },
+            {
+              "text": "That token gains haste.",
+              "note": "No duration is written and the effect lasts indefinitely; the duration's kind is not settled, so it is left out.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "referenced" },
+                  "keywords": ["haste"]
+                }
+              ]
+            },
+            {
+              "text": "Exile it at the beginning of the next end step.",
+              "effects": [{ "verb": "exile", "object": { "select": "referenced" } }]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for up to three artifact cards with different names, put them onto the battlefield, then shuffle.",
+              "effects": [
+                {
+                  "verb": "search",
+                  "who": "you",
+                  "object": { "types": ["artifact"], "count": 3, "upTo": true }
+                },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shattered Sanctum",
+      "oracleId": "c854ecb0-cc60-4c48-a9aa-7f2348a7a8c6",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This land enters tapped unless you control two or more other lands.",
+              "effects": [
+                { "verb": "enters-tapped", "object": { "kind": "self", "select": "self" } }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [{ "text": "Add {W} or {B}.", "effects": [{ "verb": "add-mana" }] }]
+        }
+      ]
+    },
+    {
+      "name": "Regal Caracal",
+      "oracleId": "aa571676-b390-4b8a-baea-4c4cd60c01f6",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Other Cats you control get +1/+1 and have lifelink.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": { "select": "each", "whose": "yours" },
+                  "stats": "+1/+1",
+                  "duration": "while"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "each", "whose": "yours" },
+                  "keywords": ["lifelink"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create two 1/1 white Cat creature tokens with lifelink.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 2,
+                  "stats": "1/1",
+                  "keywords": ["lifelink"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "The War in Heaven",
+      "oracleId": "5924cbb0-19b5-449c-a7c5-722e744a54f8",
+      "abilities": [
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "You draw three cards and you lose 3 life.",
+              "effects": [
+                { "verb": "draw", "who": "you", "amount": 3 },
+                { "verb": "lose-life", "who": "you", "amount": 3 }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Mill three cards.",
+              "effects": [{ "verb": "mill", "who": "you", "amount": 3 }]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Choose up to three target creature cards with total mana value 8 or less in your graveyard.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "target",
+                    "whose": "yours",
+                    "count": 3,
+                    "upTo": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Return each of them to the battlefield with a necrodermis counter on it.",
+              "note": "Each card returns and gets a necrodermis counter: two effects, as with exiling a card with counters on it.",
+              "effects": [
+                {
+                  "verb": "return-from-graveyard",
+                  "to": "battlefield",
+                  "object": { "select": "referenced" }
+                },
+                {
+                  "verb": "put-counters",
+                  "counter": "necrodermis",
+                  "amount": 1,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "They're artifacts in addition to their other types.",
+              "note": "No duration is written and the effect lasts indefinitely; the duration's kind is not settled, so it is left out.",
+              "effects": [{ "verb": "become-type", "object": { "select": "referenced" } }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Deadeye Navigator",
+      "oracleId": "ebef6d84-b724-4a84-bcde-8eb6dc06717d",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "As long as Deadeye Navigator is paired with another creature, each of those creatures has \"{1}{U}: Exile this creature, then return it to the battlefield under your control.\"",
+              "note": "\"Each of those creatures\" is the card and the creature paired with it: a reference.",
+              "effects": [
+                {
+                  "verb": "grant-ability",
+                  "object": { "kind": "creature", "select": "referenced" },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pool of Vigorous Growth",
+      "oracleId": "f1304825-b424-4bb8-8d29-a9f1b1fa163b",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a token that's a copy of a random creature card with mana value X.",
+              "note": "A token copy is a token: one create-token record. The random card is picked from outside the game, not by a coin flip or die roll, so no random record.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1 }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shellshock",
+      "oracleId": "f406630b-d9f1-4fc5-b3f3-5327384b2901",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "For each opponent, choose up to one target creature that player controls.",
+              "note": "\"That player\" is each opponent in turn, so every target is a creature an opponent controls.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "opponent",
+                    "upTo": true
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Shellshock deals X damage to each of those creatures.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": { "kind": "self", "select": "self" },
+                  "amount": "X",
+                  "object": { "kind": "creature", "select": "referenced" }
+                }
+              ]
+            },
+            {
+              "text": "You create a Mutagen token for each creature dealt damage this way.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": "for-each" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rex, Cyber-Hound",
+      "oracleId": "7ad52f9c-48d8-486f-90b7-73ce5cb3b9db",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "they mill two cards and you get {E}{E} .",
+              "note": "\"They\" is the player dealt combat damage.",
+              "effects": [
+                { "verb": "mill", "who": "that-player", "amount": 2 },
+                { "verb": "put-counters", "counter": "energy", "amount": 2 }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Choose target creature card in a graveyard.",
+              "effects": [
+                {
+                  "verb": "choose",
+                  "who": "you",
+                  "object": {
+                    "kind": "card-in-graveyard",
+                    "types": ["creature"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Exile it with a brain counter on it.",
+              "note": "The card is exiled and gets a brain counter: two effects. \"It\" is the chosen card.",
+              "effects": [
+                { "verb": "exile", "object": { "select": "referenced" } },
+                {
+                  "verb": "put-counters",
+                  "counter": "brain",
+                  "amount": 1,
+                  "object": { "select": "referenced" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Rex has all activated abilities of all cards in exile with brain counters on them.",
+              "effects": null,
+              "why": "Grants other cards' abilities, not a keyword and not an ability written in quotes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contamination",
+      "oracleId": "4013b4c2-c9ed-4d14-90f0-97214ec1fded",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "sacrifice this enchantment unless you sacrifice a creature.",
+              "note": "The creature sacrifice is the unless condition, not an effect of its own.",
+              "effects": [{ "verb": "sacrifice", "object": { "kind": "self", "select": "self" } }]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "If a land is tapped for mana, it produces {B} instead of any other type and amount.",
+              "note": "A replacement: the land adds {B} instead of the mana it would produce.",
+              "effects": [{ "verb": "add-mana" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lost Legacy",
+      "oracleId": "532f3f03-37af-46b6-bafb-031e9a3df056",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Choose a nonartifact, nonland card name.",
+              "effects": [{ "verb": "choose", "who": "you" }]
+            },
+            {
+              "text": "Search target player's graveyard, hand, and library for any number of cards with that name and exile them.",
+              "effects": [
+                { "verb": "search", "who": "you" },
+                { "verb": "exile", "object": { "select": "referenced" } }
+              ]
+            },
+            {
+              "text": "That player shuffles, then draws a card for each card exiled from their hand this way.",
+              "effects": [
+                { "verb": "shuffle", "who": "that-player" },
+                { "verb": "draw", "who": "that-player", "amount": "for-each" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tetzimoc, Primal Death",
+      "oracleId": "7565c101-a479-4812-9d18-63918084bfca",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put a prey counter on target creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "prey",
+                  "amount": 1,
+                  "object": { "kind": "creature", "select": "target", "whose": "any" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "destroy each creature your opponents control with a prey counter on it.",
+              "effects": [
+                {
+                  "verb": "destroy",
+                  "object": { "kind": "creature", "select": "each", "whose": "opponent" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hellkite Courser",
+      "oracleId": "c5abd58f-3e00-447b-a978-64cb88ad501b",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "you may put a commander you own from the command zone onto the battlefield.",
+              "note": "From the command zone onto the battlefield: put-onto-battlefield. The commander is one the player picks.",
+              "effects": [
+                {
+                  "verb": "put-onto-battlefield",
+                  "optional": true,
+                  "object": { "select": "chosen" }
+                }
+              ]
+            },
+            {
+              "text": "It gains haste.",
+              "note": "\"It\" is the commander. No duration is written and the effect lasts indefinitely; the duration's kind is not settled, so it is left out.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": { "select": "referenced" },
+                  "keywords": ["haste"]
+                }
+              ]
+            },
+            {
+              "text": "Return it to the command zone at the beginning of the next end step.",
+              "effects": null,
+              "why": "Putting a card into the command zone has no verb: bounce is to a hand, tuck to a library."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moggcatcher",
+      "oracleId": "4845dc21-7534-4896-b298-4d44cd7a3b27",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Search your library for a Goblin permanent card, put it onto the battlefield, then shuffle.",
+              "note": "A Goblin permanent card names a subtype, not a card type, so the search object is left out.",
+              "effects": [
+                { "verb": "search", "who": "you" },
+                { "verb": "put-onto-battlefield", "object": { "select": "referenced" } },
+                { "verb": "shuffle", "who": "you" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roar of Endless Song",
+      "oracleId": "a3570093-3c16-42e7-a83d-2ff611a891b5",
+      "abilities": [
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Create a 5/5 green Elephant creature token.",
+              "effects": [{ "verb": "create-token", "who": "you", "amount": 1, "stats": "5/5" }]
+            }
+          ]
+        },
+        {
+          "shape": "chapter",
+          "sentences": [
+            {
+              "text": "Double the power and toughness of each creature you control until end of turn.",
+              "effects": [
+                {
+                  "verb": "double",
+                  "object": { "kind": "creature", "select": "each", "whose": "yours" },
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
