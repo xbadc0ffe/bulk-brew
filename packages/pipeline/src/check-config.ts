@@ -78,10 +78,15 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
 }
 
 /**
- * Label ids and kinds in the roles' label clauses that labels.json does not
- * have. A kind is checked only for a label whose rules all set it by name.
+ * Label ids and kinds in the roles' label clauses, and the display tags' when
+ * given, that labels.json does not have. A kind is checked only for a label
+ * whose rules all set it by name.
  */
-export function roleLabelProblems(config: BulkBrewConfig, labels: LabelsConfig): string[] {
+export function roleLabelProblems(
+  config: BulkBrewConfig,
+  labels: LabelsConfig,
+  displayTags?: DisplayTagsConfig,
+): string[] {
   const known = new Map<string, Set<string> | undefined>();
   for (const l of labels.labels) {
     const rules = l.rules ?? [];
@@ -102,9 +107,13 @@ export function roleLabelProblems(config: BulkBrewConfig, labels: LabelsConfig):
           problems.push(`${where}: no label in "${c.anyLabels!.join(', ')}" has kind "${k}"`);
     }
   };
-  for (const r of config.roles.roles)
-    r.labels?.forEach((c, i) => {
-      const w = `roles.${r.id}.labels[${i}]`;
+  const owners = [
+    ...config.roles.roles.map((r) => ({ where: `roles.${r.id}`, labels: r.labels })),
+    ...(displayTags?.tags ?? []).map((t) => ({ where: `display-tags.${t.id}`, labels: t.labels })),
+  ];
+  for (const o of owners)
+    o.labels?.forEach((c, i) => {
+      const w = `${o.where}.labels[${i}]`;
       check(w, c);
       if (c.sameAbility) check(`${w}.sameAbility`, c.sameAbility);
       if (c.notSameAbility) check(`${w}.notSameAbility`, c.notSameAbility);
@@ -136,7 +145,7 @@ function main(): number {
     ...validateDisplayTags(displayTags, config),
     ...validateSettings(settings),
     ...labellerProblems(labeller),
-    ...roleLabelProblems(config, labeller.labels as LabelsConfig),
+    ...roleLabelProblems(config, labeller.labels as LabelsConfig, displayTags),
   ];
   if (problems.length) {
     console.error(`config has ${problems.length} problem(s):`);

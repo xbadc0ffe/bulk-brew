@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest';
+import cardNeeds from '../../../config/card-needs.json';
 import shipped from '../../../config/display-tags.json';
+import labeller from '../../../config/labeller.json';
+import labelsConfig from '../../../config/labels.json';
 import { factsFor } from '../src/candidates.ts';
+import type { CardNeedsConfig } from '../src/card-needs.ts';
 import {
   displayTagReferences,
   displayTagsFor,
   validateDisplayTags,
   type DisplayTagsConfig,
 } from '../src/display-tags.ts';
+import { cardEffects, fullyRead } from '../src/labeller/effects.ts';
+import { compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
+import { cardLabels, compileLabels, type LabelsConfig } from '../src/labeller/labels.ts';
+import { readWants } from '../src/labeller/wants.ts';
 import { CardIndex } from '../src/pack.ts';
+import { encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
+import type { CardRecord, DataPack } from '../src/types.ts';
 import { CONFIG_BUNDLE as CONFIG, PACK } from './builder-fixtures.ts';
+import { LABEL_CARD } from './label-cards.ts';
 
 const SHIPPED = shipped as unknown as DisplayTagsConfig;
 const index = new CardIndex(PACK);
@@ -48,5 +59,164 @@ describe('display tags', () => {
     expect(problems).toMatch(/c: needs roles, styles, or match/);
     expect(problems).toMatch(/duplicate id/);
     expect(problems).toMatch(/d: match\[0\]: unknown key "anyTag"/);
+  });
+});
+
+// The same fixture cards read by the labeller as a pack carries them (as in roles.test.ts).
+const NEEDS = cardNeeds as unknown as CardNeedsConfig;
+const LABELLER = labeller as unknown as LabellerConfig;
+const GRAMMAR = compileGrammar(LABELLER, NEEDS);
+const RULES = compileLabels(labelsConfig as unknown as LabelsConfig, LABELLER);
+const NAMES = ['Opt', 'Divination', 'Merfolk Looter', 'Unsummon', 'Murder', 'Llanowar Elves'];
+
+function labelPack(names: string[], labelled: boolean): CardRecord[] {
+  const cards = names.map((n) => LABEL_CARD[n]!);
+  const enc = encodeReadings(
+    cards.map((card) => {
+      const e = cardEffects(card, GRAMMAR);
+      return {
+        labels: cardLabels(e, RULES, card),
+        wants: placedWants(readWants(card, e, GRAMMAR)),
+        effectsRead: fullyRead(e),
+      };
+    }),
+  );
+  const out = cards.map((c, i) => ({ ...c, ...enc.cards[i] }));
+  const pack: DataPack = {
+    schema: 2,
+    version: '2026-12-21',
+    builtAt: '2026-12-21T00:00:00Z',
+    cardCount: out.length,
+    cards: out,
+    ...(labelled
+      ? {
+          reading: { form: READING_FORM, grammar: '4', labels: '1', wants: '1' },
+          labelTable: enc.labelTable,
+          wantTable: enc.wantTable,
+        }
+      : {}),
+  };
+  new CardIndex(pack);
+  return out;
+}
+
+const tagsOf = (cards: CardRecord[], tags = SHIPPED) => {
+  const idx = new CardIndex({ schema: 2, version: '', builtAt: '', cardCount: 0, cards: [] });
+  return Object.fromEntries(
+    cards.map((c) => [
+      c.name,
+      displayTagsFor(c, factsFor(idx, CONFIG, c), tags, CONFIG).map((t) => t.label),
+    ]),
+  );
+};
+const withoutLabels: DisplayTagsConfig = {
+  ...SHIPPED,
+  tags: SHIPPED.tags.map(({ labels: _l, ...t }) => t),
+};
+
+describe('display tags on the labeller reading', () => {
+  it('reads a tag from its label clauses where the pack carries the reading', () => {
+    const got = tagsOf(labelPack(NAMES, true));
+    // Card advantage gains cards; a cantrip and a looter only move them.
+    expect(got['Divination']).toContain('Card advantage');
+    expect(got['Divination']).not.toContain('Card flow');
+    for (const name of ['Opt', 'Merfolk Looter']) {
+      expect(got[name], name).toContain('Card flow');
+      expect(got[name], name).not.toContain('Card advantage');
+    }
+    // Bounce is Control, not Removal, on labels.
+    expect(got['Unsummon']).toContain('Control');
+    expect(got['Unsummon']).not.toContain('Removal');
+    expect(got['Murder']).toContain('Removal');
+    expect(got['Llanowar Elves']).toContain('Ramp');
+  });
+
+  it('reads every tag from its tag matcher on a pack without the reading', () => {
+    const cards = labelPack(Object.keys(LABEL_CARD), false);
+    expect(tagsOf(cards)).toEqual(tagsOf(cards, withoutLabels));
+    // The split holds on tags too: a cantrip is Card flow, not Card advantage.
+    expect(tagsOf(cards)['Opt']).toContain('Card flow');
+    expect(tagsOf(cards)['Opt']).not.toContain('Card advantage');
+  });
+
+  it('falls back to the tag matcher for a card not read whole', () => {
+    const [opt] = labelPack(['Opt'], true);
+    // Opt read as giving no labels at all.
+    const blank = { ...opt!, L: [] as number[] };
+    const unread = { ...blank, unread: 1 };
+    new CardIndex({
+      schema: 2,
+      version: '',
+      builtAt: '',
+      cardCount: 2,
+      cards: [blank, unread],
+      reading: { form: READING_FORM, grammar: '4', labels: '1', wants: '1' },
+      labelTable: [],
+      wantTable: [],
+    });
+    expect(tagsOf([blank])['Opt']).not.toContain('Card flow');
+    expect(tagsOf([unread])['Opt']).toContain('Card flow');
+  });
+});
+
+describe('earnRoles', () => {
+  const tag: DisplayTagsConfig = {
+    version: 'x',
+    tags: [
+      {
+        id: 'x',
+        label: 'X',
+        description: '',
+        earnRoles: ['cardAdvantage'],
+        match: [{ anyTags: ['draw'] }],
+      },
+    ],
+  };
+  const [divination] = labelPack(['Divination'], false);
+  const facts = factsFor(index, CONFIG, divination!);
+  const shown = (earned?: boolean) =>
+    displayTagsFor(
+      divination!,
+      facts,
+      tag,
+      CONFIG,
+      earned === undefined ? undefined : { earned: () => earned, size: 60 },
+    ).length > 0;
+
+  it('never gives a tag, but takes it away in a deck that does not earn the role', () => {
+    expect(facts.roles).toContain('cardAdvantage');
+    expect(shown()).toBe(true);
+    expect(shown(true)).toBe(true);
+    expect(shown(false)).toBe(false);
+  });
+});
+
+describe('display tag validation', () => {
+  it('reports label clauses with no match, bad label keys, and unknown earn roles', () => {
+    const bad: DisplayTagsConfig = {
+      version: 'x',
+      tags: [
+        {
+          id: 'a',
+          label: 'A',
+          description: '',
+          roles: ['removal'],
+          labels: [{ anyLabels: ['x'] }],
+        },
+        {
+          id: 'b',
+          label: 'B',
+          description: '',
+          match: [{ anyTags: ['draw'] }],
+          labels: [{ anyLabel: ['x'] } as never],
+        },
+        { id: 'c', label: 'C', description: '', roles: ['removal'], earnRoles: ['nope'] },
+      ],
+    };
+    const problems = validateDisplayTags(bad, CONFIG).join('\n');
+    expect(problems).toMatch(/a: labels need a match to fall back on/);
+    expect(problems).toMatch(/b: labels\[0\]: unknown key "anyLabel"/);
+    expect(problems).toMatch(/c: unknown role nope/);
+    expect(problems).toMatch(/c: earnRoles need a match to check/);
   });
 });
