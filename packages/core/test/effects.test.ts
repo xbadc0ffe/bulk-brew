@@ -10,7 +10,7 @@ import {
   type SentenceEffects,
 } from '../src/labeller/effects.ts';
 import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
-import type { EffectObject } from '../src/labeller/phrases.ts';
+import { parseObject, type EffectObject } from '../src/labeller/phrases.ts';
 import { ruleText } from '../src/theme-rules.ts';
 import { EFFECTS_CARD, effectsCard } from './effects-cards.ts';
 
@@ -395,6 +395,95 @@ describe('effects layer', () => {
         JSON.stringify(cardEffects(card, GRAMMAR)),
       );
   });
+});
+
+// Object phrases with alternatives, written from the words: limits shared by
+// every alternative stay on the object; an alternative's own limits stay with it.
+const PHRASES: Record<
+  string,
+  { kind: string; types?: string[]; limits: string[]; alts?: unknown }
+> = {
+  'target creature': { kind: 'creature', limits: [] },
+  'target artifact creature': { kind: 'creature', limits: ['type:artifact'] },
+  'target red or white creature': { kind: 'creature', limits: ['color:R|W'] },
+  'target creature or Vehicle': {
+    kind: 'permanent',
+    types: ['creature', 'artifact'],
+    limits: [],
+    alts: [
+      { type: 'creature', limits: [] },
+      { type: 'artifact', limits: ['subtype:Vehicle'] },
+    ],
+  },
+  'target red creature or red planeswalker': {
+    kind: 'permanent',
+    types: ['creature', 'planeswalker'],
+    limits: ['color:R'],
+  },
+  'target red creature or white planeswalker': {
+    kind: 'permanent',
+    types: ['creature', 'planeswalker'],
+    limits: [],
+    alts: [
+      { type: 'creature', limits: ['color:R'] },
+      { type: 'planeswalker', limits: ['color:W'] },
+    ],
+  },
+  'target artifact, creature, or enchantment with mana value 3 or less': {
+    kind: 'permanent',
+    types: ['artifact', 'creature', 'enchantment'],
+    limits: ['mv<=3'],
+  },
+  'an untapped artifact or creature you control': {
+    kind: 'permanent',
+    types: ['artifact', 'creature'],
+    limits: ['untapped'],
+  },
+  'a Mountain or Plains card': {
+    kind: 'card',
+    types: ['land'],
+    limits: ['subtype:Mountain|Plains'],
+  },
+  'a basic land card or Gate card': {
+    kind: 'card',
+    types: ['land'],
+    limits: [],
+    alts: [
+      { type: 'land', limits: ['supertype:basic'] },
+      { type: 'land', limits: ['subtype:Gate'] },
+    ],
+  },
+  'another nontoken artifact creature or Vehicle': {
+    kind: 'permanent',
+    types: ['creature', 'artifact'],
+    limits: ['another', 'nontoken'],
+    alts: [
+      { type: 'creature', limits: ['type:artifact'] },
+      { type: 'artifact', limits: ['subtype:Vehicle'] },
+    ],
+  },
+  'target land or nonblack creature': {
+    kind: 'permanent',
+    types: ['land', 'creature'],
+    limits: [],
+    alts: [
+      { type: 'land', limits: [] },
+      { type: 'creature', limits: ['not-color:B'] },
+    ],
+  },
+  'a creature card or land card': { kind: 'card', types: ['creature', 'land'], limits: [] },
+};
+
+describe('object phrases', () => {
+  for (const [t, want] of Object.entries(PHRASES))
+    it(`reads "${t}"`, () => {
+      const o = parseObject(t, GRAMMAR);
+      expect(o && { kind: o.kind, types: o.types, limits: o.limits, alts: o.alts }).toEqual({
+        types: undefined,
+        alts: undefined,
+        ...want,
+      });
+    });
 });
 
 describe('labeller grammar', () => {

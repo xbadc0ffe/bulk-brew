@@ -53,8 +53,8 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | put-into-hand         | 883        | 437                   |
 | search                | 860        | 464                   |
 | enters-tapped         | 828        | 475                   |
-| put-onto-battlefield  | 808        | 215                   |
 | bounce                | 807        | 545                   |
+| put-onto-battlefield  | 800        | 208                   |
 | tap                   | 780        | 573                   |
 | protect               | 772        | 381                   |
 | untap                 | 717        | 403                   |
@@ -71,8 +71,8 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | prevent-damage        | 476        | 318                   |
 | tuck                  | 458        | 259                   |
 | scry                  | 441        | 307                   |
+| land-to-battlefield   | 434        | 254                   |
 | set-stats             | 432        | 175                   |
-| land-to-battlefield   | 426        | 247                   |
 | freeze                | 384        | 266                   |
 | gain-control          | 375        | 139                   |
 | transform             | 360        | 163                   |
@@ -165,4 +165,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 191 ms per 1,000 cards (6.5 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `9cc0ee13f985717b`.
+Reading: 194 ms per 1,000 cards (6.6 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `dae8f27241294f9a`.

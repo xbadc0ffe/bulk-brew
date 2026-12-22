@@ -71,12 +71,24 @@ export interface EffectObject {
   /** "Two target creatures": how many. */
   count?: Amount;
   upTo?: true;
-  /** Color, type, stat, state, and keyword limits ("color:R", "power<=2", "attacking", "another"). */
+  /** Color, type, stat, state, and keyword limits ("color:R", "power<=2", "attacking", "another"); with `alts`, those all alternatives share. */
   limits: string[];
+  /**
+   * Alternatives with limits of their own ("creature or Vehicle", "basic land card or Gate card"):
+   * the object is any one of them, and must also meet `limits`. Absent when the alternatives
+   * differ only in type ("artifact, creature, or enchantment with mana value 3 or less"), which `types` says.
+   */
+  alts?: Alternative[];
   /** The words read, normalized. */
   text: string;
   /** A reference ("it", "that card", "the rest"): how the reference step resolved it. */
   ref?: ObjectRef;
+}
+
+/** One alternative of an object: its type and the limits only it has ("subtype:Vehicle"). */
+export interface Alternative {
+  type: string;
+  limits: string[];
 }
 
 export interface TokenSpec {
@@ -440,7 +452,7 @@ function assemble(
   g: Grammar,
 ): EffectObject | undefined {
   const limits = [...o.limits];
-  let whose = o.whose;
+  const whose = o.whose;
   // Colors: joined by "or" any of them, by "and" all of them.
   const colors = ws.filter((w) => w.cls === 'color' && !w.neg);
   if (colors.length) {
@@ -467,30 +479,153 @@ function assemble(
     else if (w.cls === 'adj' && w.limit) limits.push(w.limit);
   }
   // The noun phrase: alternatives split by separators; a trailing noun is the category of all.
-  const heads = ws.filter((w) => HEADS.has(w.cls) && !w.neg);
+  let heads = ws.filter((w) => HEADS.has(w.cls) && !w.neg);
   if (!heads.length) return undefined;
   let category: Word | undefined;
   const lastHead = heads[heads.length - 1]!;
   if (lastHead.cls === 'noun' && heads.length > 1 && lastHead.sep === '') category = heads.pop();
   else if (lastHead.cls === 'noun' && heads.length === 1 && lastHead.kind !== 'player')
     category = heads.pop();
+  // "A basic land card or Gate card": the category said again in an earlier alternative.
+  const repeated = category
+    ? heads.filter((h) => h.cls === 'noun' && h.value === category.value)
+    : [];
+  if (repeated.length) heads = heads.filter((h) => !repeated.includes(h));
   const alts: Word[][] = [];
   for (const h of heads) {
     const prev = alts[alts.length - 1];
     if (!prev || segOf.get(h) !== segOf.get(prev[0]!)) alts.push([h]);
     else prev.push(h);
   }
-  const typeOf = (w: Word): string => {
-    if (w.cls === 'type') return w.value;
-    if (w.cls === 'sub') return g.subtypes.get(w.value)!.type;
-    if (w.cls === 'group') return 'creature';
-    return w.kind ?? 'permanent';
+  if (alts.length > 1) {
+    const own = alternatives(ws, alts, segOf, [category, ...repeated], g);
+    limits.splice(o.limits.length);
+    limits.push(...own.shared);
+    return finish(t, alts, category, o, limits, own.whose ?? whose, g, own.alts);
+  }
+  return finish(t, alts, category, o, limits, whose, g);
+}
+
+function typeOf(w: Word, g: Grammar): string {
+  if (w.cls === 'type') return w.value;
+  if (w.cls === 'sub') return g.subtypes.get(w.value)!.type;
+  if (w.cls === 'group') return 'creature';
+  return w.kind ?? 'permanent';
+}
+
+/** The limits a run of words before a noun sets: colors, negations, supertypes, adjectives, subtypes, and types besides the head. */
+function wordLimits(
+  words: Word[],
+  head: Word | undefined,
+  g: Grammar,
+): { limits: string[]; whose?: Whose } {
+  const limits: string[] = [];
+  let whose: Whose | undefined;
+  const colors = words.filter((w) => w.cls === 'color' && !w.neg);
+  if (colors.length) {
+    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
+    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
+  }
+  const subs: string[] = [];
+  for (const w of words) {
+    if (w.neg) {
+      const k =
+        w.cls === 'color'
+          ? 'color'
+          : w.cls === 'super'
+            ? 'supertype'
+            : w.cls === 'type'
+              ? 'type'
+              : 'subtype';
+      limits.push(`not-${k}:${w.value}`);
+    } else if (w.cls === 'super') limits.push(`supertype:${w.value}`);
+    else if (w.cls === 'adj' && w.limit) limits.push(w.limit);
+    else if (w.cls === 'sub') subs.push(w.value);
+    else if (w.cls === 'group') subs.push(...(g.groups.get(w.value) ?? []));
+    else if (w.cls === 'type' && w !== head) limits.push(`type:${w.value}`);
+    if (w.cls === 'noun' && w.limit) limits.push(w.limit);
+    if (w.whose) whose = w.whose;
+  }
+  if (subs.length) limits.push(`subtype:${[...new Set(subs)].join('|')}`);
+  return { limits: [...new Set(limits)], ...(whose ? { whose } : {}) };
+}
+
+/**
+ * Each alternative's own limits, when the words give them: "red creature or white planeswalker",
+ * "creature or Vehicle". Words before the first noun that no later alternative repeats are shared
+ * ("untapped artifact or creature"), as are limits every alternative has. Undefined when nothing
+ * differs between the alternatives but their types.
+ */
+function alternatives(
+  ws: Word[],
+  alts: Word[][],
+  segOf: Map<Word, number>,
+  skip: (Word | undefined)[],
+  g: Grammar,
+): { shared: string[]; alts?: Alternative[]; whose?: Whose } {
+  const segs = alts.map((a) => segOf.get(a[0]!)!);
+  const groups: Word[][] = alts.map(() => []);
+  for (const w of ws) {
+    if (skip.includes(w)) continue;
+    const s = segOf.get(w)!;
+    // A word in a run with no noun of its own goes with the next noun ("black or red creature or Vehicle").
+    let i = segs.findIndex((x) => x >= s);
+    if (i < 0) i = alts.length - 1;
+    groups[i]!.push(w);
+  }
+  const firstHead = ws.indexOf(alts[0]![0]!);
+  const bare = alts.slice(1).every((a, i) => groups[i + 1]!.length === a.length && a.length === 1);
+  const noCategory = !skip.slice(1).some(Boolean);
+  const prefix = bare && noCategory ? groups[0]!.filter((w) => ws.indexOf(w) < firstHead) : [];
+  const shared = wordLimits(prefix, undefined, g);
+  const own = alts.map((a, i) => {
+    const words = groups[i]!.filter((w) => !prefix.includes(w));
+    return wordLimits(words, a[a.length - 1]!, g);
+  });
+  const common = own[0]!.limits.filter((l) => own.every((x) => x.limits.includes(l)));
+  const whose = shared.whose ?? own.find((x) => x.whose)?.whose;
+  const sharedLimits = [...shared.limits, ...common];
+  const rest = own.map((x) => x.limits.filter((l) => !common.includes(l)));
+  if (rest.every((x) => !x.length)) return { shared: sharedLimits, ...(whose ? { whose } : {}) };
+  // "A Mountain or Plains card", "Goblins and Orcs": a subtype names its type, so one limit says it.
+  if (rest.every((x) => x.length === 1 && x[0]!.startsWith('subtype:'))) {
+    const subs = rest.flatMap((x) => x[0]!.slice('subtype:'.length).split('|'));
+    return {
+      shared: [...sharedLimits, `subtype:${[...new Set(subs)].join('|')}`],
+      ...(whose ? { whose } : {}),
+    };
+  }
+  return {
+    shared: sharedLimits,
+    alts: alts.map((a, i) => ({ type: typeOf(a[a.length - 1]!, g), limits: rest[i]! })),
+    ...(whose ? { whose } : {}),
   };
+}
+
+function finish(
+  t: string,
+  alts: Word[][],
+  category: Word | undefined,
+  o: {
+    select: Select;
+    upTo: boolean;
+    count?: Amount | undefined;
+    limits: string[];
+    whose?: Whose | undefined;
+    zone?: string | undefined;
+  },
+  limits: string[],
+  whose: Whose | undefined,
+  g: Grammar,
+  own?: Alternative[],
+): EffectObject {
   const subs: string[] = [];
   const altTypes: string[] = [];
   for (const alt of alts) {
     const head = alt[alt.length - 1]!;
-    altTypes.push(typeOf(head));
+    altTypes.push(typeOf(head, g));
+    // With alternatives read one by one, their words are already in their limits.
+    if (alts.length > 1) continue;
     for (const w of alt) {
       if (w.cls === 'sub') subs.push(w.value);
       if (w.cls === 'group') subs.push(...(g.groups.get(w.value) ?? []));
@@ -553,6 +688,7 @@ function assemble(
     ...(o.count ? { count: o.count } : {}),
     ...(o.upTo ? { upTo: true as const } : {}),
     limits: [...new Set(limits)],
+    ...(own ? { alts: own } : {}),
     text: t,
   };
 }
