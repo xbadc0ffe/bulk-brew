@@ -1776,6 +1776,34 @@ function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
   return o?.kind === 'spell' ? { ...o, whose: 'yours' } : undefined;
 }
 
+/**
+ * The permanents of yours whose abilities "spend this mana only to activate ..." names
+ * ("abilities of Elementals", "an ability of an artifact source", "equip abilities"); undefined
+ * for any ability or one of no kind read. The card's own mana ability makes the mana, so the card
+ * is not one of them.
+ */
+function sourcesOf(words: string, cc: CardCtx): EffectObject | undefined {
+  let w = words.trim();
+  if (/^(?:an? )?equip abilit(?:y|ies)$/i.test(w)) w = 'Equipment';
+  else {
+    const m = /^(?:an? )?abilit(?:y|ies) of (.+)$/i.exec(w);
+    if (!m) return undefined;
+    w = m[1]!;
+  }
+  // "Elemental sources" are Elementals, "a source of the chosen type" a permanent of it.
+  const plural = /\bsources\b/i.test(w);
+  w = w
+    .replace(/^(an? )source\b/i, '$1permanent')
+    .replace(/ sources?\b/i, '')
+    .trim();
+  if (plural && !/^(?:an?|the) /i.test(w)) w = `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
+  const read = readObject(`${w} you control`, cc)?.objects;
+  const o = read?.length === 1 ? read[0] : undefined;
+  if (!o || o.whose !== 'yours' || o.kind === 'spell' || o.kind.startsWith('card')) return;
+  if (o.kind === 'permanent' && !o.limits.length) return;
+  return { ...o, select: 'each', limits: [...o.limits, 'another'], text: words };
+}
+
 function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   const recs = recordsOf(a);
   const env: CountEnv = { recs, other: otherPlayer(a, cc.w), ownTurn: ownTurnOnly(a) };
@@ -1952,15 +1980,29 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
           : undefined;
     if (copied && yours)
       push(r, { state: 'control', object: copied, who: 'you' }, mainStrength(r, k));
-    // "Spend this mana only to cast an artifact spell": spells of that kind; where the mana may
-    // also go to abilities, they are a bonus.
+    // "Spend this mana only to cast an artifact spell": spells of that kind. Where the mana may
+    // also go elsewhere (any ability, a foretell), they are a bonus; where only to abilities of a
+    // kind ("or activate abilities of Elementals"), the mana does nothing without that kind, so
+    // the spells stay needed and the sources are a bonus. Mana only for a kind's abilities needs
+    // its sources.
     const spendOnly = r.verb === 'add-mana' && r.riders?.find((y) => y.kind === 'spend-only');
     if (spendOnly) {
-      const m = /\bonly to cast (.+?)(?: or (?:to )?activate\b.*)?$/i.exec(spendOnly.text);
-      const spell = m && spellOf(m[1]!, cc);
-      const abilities = /\bor (?:to )?activate\b/i.test(spendOnly.text);
+      const body = /\bonly (?:to )?(.+)$/i.exec(spendOnly.text)?.[1] ?? '';
+      const uses = body.split(/,? (?:or|and) (?:to )?(?=(?:cast|activate|foretell|pay|turn)\b)/i);
+      const cast = uses.map((h) => /^cast (.+)$/i.exec(h)?.[1]).find((h) => h);
+      const act = uses.map((h) => /^activate (.+)$/i.exec(h)?.[1]).find((h) => h);
+      const spell = cast && spellOf(cast, cc);
+      const sources = act && sourcesOf(act, cc);
+      // Uses other than the spells and a kind's abilities.
+      const elsewhere = uses.length - (cast ? 1 : 0) - (sources ? 1 : 0) > 0;
       if (spell)
-        push(r, { event: 'cast', object: spell, who: 'you' }, abilities ? 'bonus' : 'needs');
+        push(r, { event: 'cast', object: spell, who: 'you' }, elsewhere ? 'bonus' : 'needs');
+      if (sources)
+        push(
+          r,
+          { state: 'control', object: sources, who: 'you' },
+          uses.length > 1 ? 'bonus' : 'needs',
+        );
     }
     // "When you next cast an instant or sorcery spell this turn, copy that spell": the spell; the
     // delayed trigger does nothing without it.

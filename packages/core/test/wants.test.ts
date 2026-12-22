@@ -523,6 +523,27 @@ const EXPECTED: Record<string, string[]> = {
   // Copying a target spell, mana spent only on spells, and the next spell cast want spells.
   Twincast: ['effect cast needs you spell(instant/sorcery)'],
   'Guidelight Optimizer': ['effect cast bonus you spell(artifact)'],
+  'Automated Artificer': ['effect cast bonus you spell(artifact)'],
+  // Mana for spells or abilities of one kind does nothing without that kind: the spells are
+  // needed, the sources' abilities a bonus; mana only for a kind's abilities needs its sources.
+  Smokebraider: [
+    'effect cast needs you spell(creature)[Elemental]',
+    'effect control bonus you creature[Elemental]',
+  ],
+  'Woodland Weavemaster': [
+    'effect cast needs you spell(creature)[Elf]',
+    'effect control bonus you creature[Elf]',
+    'trigger enters needs you creature[Elf]',
+  ],
+  'Freya Crescent': [
+    'effect cast needs you spell(artifact)[Equipment]',
+    'effect control bonus you artifact[Equipment]',
+  ],
+  'Soldevi Machinist': ['effect control needs you artifact'],
+  // Mana that may also foretell, or go to spells the reader cannot name, makes the rest a bonus.
+  'Karfell Harbinger': ['effect cast bonus you spell(instant/sorcery)'],
+  'Brotherhood Headquarters': ['effect control bonus you creature[Assassin]'],
+  'Sunken Citadel': ['effect control needs you land'],
   'Cormela, Glamour Thief': [
     'effect cast needs you spell(instant/sorcery)',
     'effect graveyard needs you card-in-graveyard(instant/sorcery)',
