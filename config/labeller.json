@@ -7003,6 +7003,11 @@
         "event": ["attack", "block"]
       },
       {
+        "re": "{object} attacks? the player with the most life or tied for most life",
+        "event": "attack",
+        "note": "Dethrone's trigger: which opponent to attack is a choice, so only the attack is wanted."
+      },
+      {
         "re": "~ and at least {n} other creatures? attacks?",
         "event": "attack",
         "object": "another creature you control"
@@ -7485,6 +7490,16 @@
       }
     ],
     "conditions": [
+      {
+        "re": "no opponent has more life than that player",
+        "none": true,
+        "note": "After \"attacks a player\": which opponent to attack is a choice, not a deck want."
+      },
+      {
+        "re": "you pay its upkeep cost for each age counter on it",
+        "none": true,
+        "note": "Cumulative upkeep in quotes or granted: the holder pays mana, which no card makes."
+      },
       {
         "re": "{object} was countered by a spell or ability an opponent controlled",
         "event": "countered",

@@ -555,6 +555,11 @@ const EXPECTED: Record<string, string[]> = {
   "Multani's Presence": ['trigger countered needs opponent spell opp'],
   // Metalcraft that stops the opponent's blockers is a bonus, not a drawback.
   'Concussive Bolt': ['condition control bonus you artifact >=3'],
+  // Which opponent to attack is a choice: only the attack is wanted.
+  'Undercover Butler': ['trigger attack needs you ~ self'],
+  'Guild Artisan': ['effect control scales you creature each', 'trigger attack needs you ~ self'],
+  // A granted cumulative upkeep is paid with mana.
+  'Balduvian Shaman': [],
   // "If you would create a Clue, Food, or Treasure token": the piece cut at the comma names only
   // a Clue, narrower than the card, so it stays unread.
   'Academy Manufactor': ['condition unread'],
