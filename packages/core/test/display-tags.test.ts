@@ -140,9 +140,9 @@ describe('display tags on the labeller reading', () => {
   });
 
   it('falls back to the tag matcher for a card not read whole', () => {
-    const [opt] = labelPack(['Opt'], true);
-    // Opt read as giving no labels at all.
-    const blank = { ...opt!, L: [] as number[] };
+    const [unsummon] = labelPack(['Unsummon'], true);
+    // Unsummon read as giving no labels at all: its bounce tag is Control.
+    const blank = { ...unsummon!, L: [] as number[] };
     const unread = { ...blank, unread: 1 };
     new CardIndex({
       schema: 2,
@@ -154,8 +154,21 @@ describe('display tags on the labeller reading', () => {
       labelTable: [],
       wantTable: [],
     });
-    expect(tagsOf([blank])['Opt']).not.toContain('Card flow');
-    expect(tagsOf([unread])['Opt']).toContain('Card flow');
+    expect(tagsOf([blank])['Unsummon']).not.toContain('Control');
+    expect(tagsOf([unread])['Unsummon']).toContain('Control');
+  });
+
+  it('reads a tag without label clauses from its tag matcher on a labelled pack', () => {
+    const cards = labelPack(NAMES, true);
+    const onTags = SHIPPED.tags.filter((t) => t.match && !t.labels).map((t) => t.label);
+    expect(onTags).toContain('Card flow');
+    const got = tagsOf(cards);
+    const want = tagsOf(cards, withoutLabels);
+    for (const c of cards)
+      expect(
+        got[c.name]!.filter((l) => onTags.includes(l)),
+        c.name,
+      ).toEqual(want[c.name]!.filter((l) => onTags.includes(l)));
   });
 });
 

@@ -11,6 +11,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | A builder change that moves decks players see | the blind panel on new held-out pools          | whether it ships                                |
 | Beside the panel                              | `npm run review:check`, `npm run review:agree` | sanity gates, never a decent rate               |
 | Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel   | whether the role reads labels                   |
+| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval      | whether the tag reads labels                    |
 
 ## Principles
 
@@ -249,6 +250,17 @@ npm run roles:compare -- --packets --roles ramp --unjudged   # only the sampled 
 ```
 
 It needs a pack with the labeller's reading (`labels:apply`). For each role with label clauses in `config/roles.json`, or a `candidate` in the verdict file, every card falls on one side: both, tags only, or labels only, the labels read as a deck reads them (a card the labeller did not read whole keeps the tags' roles its labels miss). Each one-sided group gets a seeded sample of 30, commons and uncommons first. A fresh agent per role judges its packet blind, by the role's purpose (`PURPOSES` in `roles-compare.ts`; a new role needs one) and the card's text alone: does the card have the role? A yes on a tags-only card says the tags were right; a no says the labels are. A role reads labels only when the labels are right clearly more often (two to one) on both groups; otherwise its definition is fixed by principle and judged again, or it stays on tags with its judged clauses kept as `candidate` in the verdict file. A role judged again gets a new seed, kept in the verdict file as its own `seed`, so its fresh sample was never looked at while its definition was fixed; on `--collect` its new answers replace the old ones. When a reading change moves a few cards into a sample, `--unjudged` packs just those for a fresh judge. The command exits 1 when a role on labels fails its sample. Then run `npm run eval` on the labelled and the unlabelled pack and the blind panel, `shipped` on the commit before the move and the labelled pack.
+
+## display-tags:compare
+
+```sh
+npm run display-tags:compare -- --packets   # blind packets in data/review/display-tags/packets/, key beside them
+npm run display-tags:compare -- --collect   # the judges' answers into eval/display-tags-on-labels.json
+npm run display-tags:compare                # counts and verdicts into eval/display-tags-on-labels.md
+npm run display-tags:compare -- --packets --tags removal,tutor --seed <new seed>   # judge tags again on a fresh sample
+```
+
+The same method as `roles:compare`, for the short tags in `config/display-tags.json`: each tag with label clauses (or a `candidate` in the verdict file) and a matcher, read alone, with its roles and styles counted on both sides. The judge reads what the tag is meant to tell a player looking at the card (`PURPOSES` in `display-tags-compare.ts`) and answers whether the card should show it. The same two-to-one rule on both groups decides. Display tags never reach the builder, so `npm run eval` on the labelled and the unlabelled pack must show no deltas; there is no panel.
 
 ## Card and deck diagnostics
 
