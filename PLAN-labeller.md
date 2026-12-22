@@ -53,6 +53,8 @@ This is not a rules engine. It does not model the stack, layers, timing, or how 
 
 ### Two sides of every resource
 
+Built: `packages/core/src/labeller/wants.ts` (`cardWants`), guideline in `docs/guides/wants.md`. Pairing wants with makers stays with the builder.
+
 Cards interact through resources: cards drawn, tokens, life gained, creatures dying, +1/+1 counters, artifacts, the graveyard, a creature type. The reading records both sides for each ability, from one shared list of resources:
 
 - **Makes**: what the ability produces or does (draws cards, makes tokens, gains life, sacrifices a creature).
