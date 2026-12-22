@@ -1006,6 +1006,7 @@ function readKeywords(cc: CardCtx, i: number, a: AbilityEffects): void {
         ...(object ? { object } : {}),
         ...(who ? { who } : {}),
         ...(kw.strength === 'scales' ? { threshold: 'each' as const } : {}),
+        ...(kw.qualifier ? { qualifiers: [kw.qualifier] } : {}),
       });
       cc.wants.push({
         text: k.text,
@@ -1117,7 +1118,8 @@ function equipped(o: EffectObject | undefined): boolean {
 function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   const recs = recordsOf(a);
   // "When ~ dies, exile it, then return ...": what it does to itself first is not the point.
-  const first = recs.find((r) => !isSelf(r.object)) ?? recs[0];
+  // "You may pay {2}. If you do, proliferate": the payment is not the point either.
+  const first = recs.find((r) => !isSelf(r.object) && r.verb !== 'pay') ?? recs[0];
   const seen = new Set<string>();
   const push = (r: EffectRecord, d: Draft, strength: WantStrength) => {
     const key = `${d.event ?? d.state}|${d.object?.text ?? ''}|${d.who ?? ''}|${d.counter ?? ''}`;
@@ -1143,9 +1145,16 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
     const dependent = dependsOn(k);
     // A target it must choose ("target creature you control") is needed to cast or activate it.
     const target = r.object?.select === 'target' && !r.object.upTo;
-    if (r.object?.upTo) return 'bonus';
-    return r === first || dependent || target ? 'needs' : 'bonus';
+    // "Up to one target creature you control" is a bonus where the rest works without it
+    // (Winterthorn Blessing also taps); where the rest goes through those creatures, it is needed.
+    if (r.object?.upTo) return recs.some((x) => x !== r && !refersBack(x)) ? 'bonus' : 'needs';
+    // What "if you do" leads to is what the ability is for.
+    const payoff = r.riders?.some((y) => y.kind === 'if-you-do' || y.kind === 'when-you-do');
+    return r === first || dependent || target || payoff ? 'needs' : 'bonus';
   };
+  // A record that acts through what an earlier one named ("They deal damage ...").
+  const refersBack = (x: EffectRecord) =>
+    x.object?.select === 'referenced' || x.source?.select === 'referenced';
   // "Exile two cards from your graveyard. If you can't, sacrifice ~": not having them harms you.
   const failHarms = (k: number) =>
     recs

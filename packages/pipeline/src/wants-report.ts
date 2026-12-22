@@ -297,6 +297,8 @@ export function wantsReport(): { summary: string; workList: string } {
       const s = sigs.get(sig) ?? { n: 0, cards: new Set(), want: w };
       s.n++;
       s.cards.add(r.card.id);
+      // The makers are counted for the plainest want of the group, not one with a rare limit.
+      if ((w.object?.limits.length ?? 0) < (s.want.object?.limits.length ?? 0)) s.want = w;
       sigs.set(sig, s);
     }
     if (any) cardsWithWants++;

@@ -79,6 +79,8 @@ export interface WantKeyword {
   strength: WantStrength;
   /** The words after a "—" are a cost, read by the cost templates (Kicker—Sacrifice a creature). */
   cost?: boolean;
+  /** A qualifier from `qualifiers` ("this-turn" for storm). */
+  qualifier?: string;
   note?: string;
 }
 
@@ -365,6 +367,8 @@ export function checkWants(data: unknown): string[] {
       problems.push(`${at}: "${String(k.event)}" is not an event in "events"`);
     if (k.state !== undefined && !cfg.states?.[k.state as string])
       problems.push(`${at}: "${String(k.state)}" is not a state in "states"`);
+    if (k.qualifier !== undefined && !cfg.qualifiers?.[k.qualifier as string])
+      problems.push(`${at}: "${String(k.qualifier)}" is not a qualifier in "qualifiers"`);
     if (!k.cost && k.event === undefined && k.state === undefined)
       problems.push(`${at}: give "event", "state", or "cost": true`);
   }

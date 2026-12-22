@@ -238,6 +238,10 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // Counting the target player's hand is not a want of your own.
   'Tibalt, the Fiend-Blooded': [],
+  // The creatures it pumps deal the damage, so "up to two" are still needed.
+  'Tandem Takedown': ['effect control needs you creature'],
+  // Proliferate is what "If you do" pays for.
+  'Tainted Observer': ['effect counters needs you', 'trigger enters needs you creature'],
 };
 
 describe('cardWants', () => {

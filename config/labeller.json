@@ -5763,7 +5763,13 @@
       {
         "re": "you cast your first {object} (?:each turn|during each of your turns|during each opponent's turn)",
         "event": "cast",
-        "who": "you"
+        "who": "you",
+        "qualifier": "first-each-turn"
+      },
+      {
+        "re": "{who} casts? (?:their|your) first {object} each turn",
+        "event": "cast",
+        "qualifier": "first-each-turn"
       },
       {
         "re": "you cast or cycle {object}",
@@ -7195,7 +7201,8 @@
         "event": "cast",
         "object": "a spell",
         "who": "any",
-        "strength": "scales"
+        "strength": "scales",
+        "qualifier": "this-turn"
       },
       {
         "keyword": "surge",
