@@ -40,6 +40,14 @@ export {
 export type { Amount, EffectObject, ManaSpec, TokenSpec } from './labeller/phrases.ts';
 export * from './labeller/effects.ts';
 export * from './labeller/labels.ts';
+export * from './labeller/wants.ts';
+export {
+  checkWants,
+  compileWants,
+  type MakerRule,
+  type WantsConfig,
+  type WantTemplate,
+} from './labeller/wants-grammar.ts';
 export * from './card-needs.ts';
 export * from './deck-credits.ts';
 export * from './deck-themes.ts';

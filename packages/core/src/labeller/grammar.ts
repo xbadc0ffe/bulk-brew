@@ -7,6 +7,7 @@
 import { pluralOf, type CardNeedsConfig } from '../card-needs.ts';
 import type { StructureConfig } from './structure.ts';
 import { escapeRe } from './text.ts';
+import { checkWants } from './wants-grammar.ts';
 
 // ---------------------------------------------------------------- the format
 
@@ -757,6 +758,7 @@ export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] 
   if (!Array.isArray(cfg.events)) problems.push('"events" must be a list');
   if (!Array.isArray(cfg.templates)) problems.push('"templates" must be a list');
   if (!Array.isArray(cfg.refine)) problems.push('"refine" must be a list');
+  problems.push(...checkWants(data));
   // Templates compile once the shapes they are built from are there.
   if (problems.length === 0 && needs) compile(cfg, needs, problems);
   return problems;
