@@ -56,7 +56,9 @@ Repeatability is per ability, not per branch: Doom Foretold's "If that player ca
 
 **fight**: a creature you control fights an opposing creature, or deals damage equal to its power to one (kind `bite`). It needs a creature, recorded in `needs`: `creature-you-control`, or `self` when the card fights. Not fight: a creature dealing a fixed amount (removal), and a creature that deals damage through a quoted ability it was given (Bladeback Sliver's ping is removal and player damage), which is the creature acting on its own. Examples: Prey Upon, Ram Through (bite), Go for Blood, Ulvenwald Tracker (repeatable).
 
-**edict**: an opponent, or every player, sacrifices permanents of their choice. Side both when you sacrifice too. Examples: Diabolic Edict, Fleshbag Marauder (both), Liliana of the Veil's -2.
+**edict**: an opponent, or every player, sacrifices or exiles permanents of their choice (kind `exile` for an exile: Doomfall, Swallow the Hero Whole). Side both when you sacrifice too. Examples: Diabolic Edict, Fleshbag Marauder (both), Liliana of the Veil's -2.
+
+When a player other than you acts on a permanent "they control" that they choose, the side is that player's: "each player returns a creature they control to its owner's hand" is both (Curfew), as is "each player may put two +1/+1 counters on a creature they control" (Orzhov Advokist).
 
 **steal**: you gain control of an opposing permanent for good (kind `lasting`: Agent of Treachery) or while the card stays (kind `while`: Control Magic, Sower of Temptation). Until end of turn is tempo (`threaten`). One won or lost on a condition keeps it (Captivating Glance's clash).
 

@@ -1235,6 +1235,9 @@ function sideOf(info: Info, env: SideEnv): LabelSide {
       /^card-in-(?:library|hand|graveyard)$/.test(objectKind(o))
     )
       return playerSide(who, env);
+    // "Each player exiles a creature they control": each acts on their own.
+    if (who && who !== 'you' && objectWhose(o) === 'any' && objectSelect(o) === 'chosen')
+      return playerSide(who, env);
     return objectSide(o, env.aim);
   }
   if (o && isPlayerObject(o)) return playerSide(objectWho(o) ?? whoOf(info.rec), env);

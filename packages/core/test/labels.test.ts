@@ -887,6 +887,15 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Mystic Subdual', { label: 'lockdown', kind: 'weaken' });
   });
 
+  it('a player exiling one of their own is an edict, not removal', () => {
+    // "Target opponent exiles a creature they control."
+    expectLabel('Doomfall', { label: 'edict', kind: 'exile', side: 'opponents' });
+    expectNo('Doomfall', 'removal');
+    // "Each player exiles a creature they control."
+    expectLabel('Swallow the Hero Whole', { label: 'edict', kind: 'exile', side: 'both' });
+    expectNo('Swallow the Hero Whole', 'removal');
+  });
+
   it('a vote picks one; each player marking one is several, not all', () => {
     // "Each player votes for a nonland permanent you don't control. Exile each permanent with the most votes."
     expectLabel("Council's Judgment", {

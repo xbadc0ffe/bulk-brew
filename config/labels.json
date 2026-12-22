@@ -136,6 +136,14 @@
         },
         {
           "verbs": ["exile"],
+          "notWho": [
+            "each-player",
+            "each-opponent",
+            "target-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
           "object": {
             "kinds": [
               "creature",
@@ -1146,9 +1154,37 @@
     },
     {
       "label": "edict",
-      "definition": "Makes an opponent, or every player, sacrifice permanents of their choice.",
+      "definition": "Makes an opponent, or every player, sacrifice or exile permanents of their choice (kind exile for an exile).",
       "aim": "harm",
-      "rules": [{ "verbs": ["force-sacrifice"], "side": ["opponents", "both"] }],
+      "rules": [
+        { "verbs": ["force-sacrifice"], "side": ["opponents", "both"] },
+        {
+          "verbs": ["exile"],
+          "who": [
+            "each-player",
+            "each-opponent",
+            "target-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "object": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token"
+            ],
+            "select": ["chosen"]
+          },
+          "side": ["opponents", "both"],
+          "set": { "kind": "exile" },
+          "note": "\"Target opponent exiles a creature they control\": their choice, as an edict."
+        }
+      ],
       "tags": { "anyTags": ["removal-sacrifice"], "related": ["removal", "sweeper"] }
     },
     {
