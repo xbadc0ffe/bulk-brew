@@ -15,6 +15,7 @@ import {
   cardRoleIds,
   isCreature,
   isLand,
+  manaCostsOf,
   type BulkBrewConfig,
   type CardIndex,
   type CardRecord,
@@ -177,13 +178,24 @@ export function cardText(card: CardRecord): string {
   return faceLine(card);
 }
 
+/**
+ * Pairs drawn to test where the first score was weak: a creature against a
+ * spell of one role, an X spell against fixed-cost spells of its role, and two
+ * removal spells of one mana value that differ in speed or terms.
+ */
+export type WeakSpot = 'creature-spell' | 'x-spell' | 'removal-terms';
+
 /** A judged pair: the two cards' oracle ids, in the order the judge saw them. */
 export interface ScorePair {
   id: string;
   group: string;
   half: Half;
-  /** `main` is the within-role test set, `sanity` the panel on pairs where the two scores disagree. */
-  set: 'main' | 'sanity';
+  /**
+   * `main` is the within-role test set, `sanity` the panel on pairs where the
+   * two scores disagree, `weak` the pairs drawn for a weak spot.
+   */
+  set: 'main' | 'sanity' | 'weak';
+  spot?: WeakSpot;
   a: string;
   b: string;
   names: [string, string];
@@ -228,18 +240,33 @@ export function samplePairs(
   seed: string,
   taken: Set<string>,
   accept: (a: CardRecord, b: CardRecord) => boolean = () => true,
+  options: {
+    /** Cards to leave out (an earlier round's), and the mana value test in place of closeMv. */
+    exclude?: ReadonlySet<string>;
+    close?: ((a: CardRecord, b: CardRecord) => boolean) | undefined;
+    /** Cards that may open a pair (all by default): the rarer side of a weak spot. */
+    opener?: ((c: CardRecord) => boolean) | undefined;
+  } = {},
 ): [CardRecord, CardRecord][] {
+  const close = options.close ?? closeMv;
   const cards = pool
-    .filter((m) => m.groups.includes(group.id) && halfOf(m.card.id) === half)
+    .filter(
+      (m) =>
+        m.groups.includes(group.id) &&
+        halfOf(m.card.id) === half &&
+        !options.exclude?.has(m.card.id),
+    )
     .map((m) => m.card)
     .sort((x, y) => (x.id < y.id ? -1 : 1));
+  const openers = options.opener ? cards.filter(options.opener) : cards;
+  if (!openers.length) return [];
   const rand = rng(hash32(`${seed}:${group.id}:${half}`));
   const uses = new Map<string, number>();
   const out: [CardRecord, CardRecord][] = [];
   const key = (x: CardRecord, y: CardRecord) =>
     x.id < y.id ? `${x.id}|${y.id}` : `${y.id}|${x.id}`;
   for (let tries = 0; out.length < count && tries < count * 200; tries++) {
-    const a = cards[Math.floor(rand() * cards.length)]!;
+    const a = openers[Math.floor(rand() * openers.length)]!;
     if ((uses.get(a.id) ?? 0) >= 2) continue;
     const share = group.share
       ? new Set([...labelSet(a)].filter((l) => group.share!.includes(l)))
@@ -248,7 +275,7 @@ export function samplePairs(
       (b) =>
         b.id !== a.id &&
         (uses.get(b.id) ?? 0) < 2 &&
-        closeMv(a, b) &&
+        close(a, b) &&
         !taken.has(key(a, b)) &&
         !sameText(a, b) &&
         (!share || [...labelSet(b)].some((l) => share.has(l))) &&
@@ -266,6 +293,72 @@ export function samplePairs(
   }
   return out;
 }
+
+/** The number of {X} in the card's (first face's) mana cost. */
+export function xCount(card: CardRecord): number {
+  return (manaCostsOf(card)[0] ?? '').match(/\{X\}/g)?.length ?? 0;
+}
+
+/**
+ * An X spell against a fixed-cost one it stands in for: the fixed card costs
+ * what the X spell costs with X from 1 to 3.
+ */
+function xPartner(a: CardRecord, b: CardRecord): boolean {
+  const [x, f] = xCount(a) > 0 ? [a, b] : [b, a];
+  const n = xCount(x);
+  if (n === 0 || xCount(f) > 0) return false;
+  return f.mv >= x.mv + n && f.mv <= x.mv + 3 * n;
+}
+
+/** What a removal spell's answer asks: its speed, a condition, its limits, and what it needs. */
+function removalTerms(card: CardRecord): string {
+  const ls = cardLabelsOf(card).filter((l) => l.label === 'removal');
+  const instant =
+    card.types.includes('instant') ||
+    card.keywords.includes('Flash') ||
+    ls.some((l) => l.speed === 'instant');
+  const cond = ls.length > 0 && ls.every((l) => l.condition);
+  const limits = [...new Set(ls.flatMap((l) => l.limits))].sort().join(',');
+  const needs = [...new Set(ls.flatMap((l) => l.needs ?? []))].sort().join(',');
+  return `${instant}|${cond}|${limits}|${needs}`;
+}
+
+export interface WeakSpotPlan {
+  spot: WeakSpot;
+  /** Pairs per role group over both halves. */
+  groups: Record<string, number>;
+  accept: (a: CardRecord, b: CardRecord) => boolean;
+  close?: (a: CardRecord, b: CardRecord) => boolean;
+  opener?: (c: CardRecord) => boolean;
+}
+
+/**
+ * The weak spots' draws. Creature against spell: 60 over the roles both fill,
+ * about in proportion to the main set (cheap interaction holds no creature).
+ * X spells: 30 over the roles that hold them, by how many they hold (ramp
+ * holds one). Removal terms: 30 pairs of one mana value and both creatures or
+ * both not, whose removal differs in speed, condition, limits, or what it needs.
+ */
+export const WEAK_SPOTS: readonly WeakSpotPlan[] = [
+  {
+    spot: 'creature-spell',
+    groups: { removal: 20, sweeper: 4, 'card-advantage': 14, 'card-flow': 10, ramp: 12 },
+    accept: (a, b) => isCreature(a) !== isCreature(b),
+  },
+  {
+    spot: 'x-spell',
+    groups: { removal: 12, interaction: 8, 'card-advantage': 4, sweeper: 4, 'card-flow': 2 },
+    accept: xPartner,
+    close: xPartner,
+    opener: (c) => xCount(c) > 0,
+  },
+  {
+    spot: 'removal-terms',
+    groups: { removal: 30 },
+    accept: (a, b) => isCreature(a) === isCreature(b) && removalTerms(a) !== removalTerms(b),
+    close: (a, b) => a.mv === b.mv,
+  },
+];
 
 // ---- 17Lands games-in-hand win rates ----
 

@@ -752,8 +752,9 @@ export interface BulkBrewConfig {
   /** Plan profiles and tag data learned from real decks (config/learned/), when bundled. */
   learned?: LearnedConfig;
   /**
-   * The card score on the reading (config/card-score.json, card-score.ts), when loaded. No
-   * builder reads it yet, so it is not part of the config version and the apps do not bundle it.
+   * The card score on the reading (config/card-score.json, card-score.ts), when loaded. The
+   * builder reads it only when its switch is on, so only then is it part of the config
+   * version. The apps do not bundle it.
    */
   cardScore?: CardScoreConfig;
 }
@@ -778,7 +779,7 @@ export const CONFIG_FILES: Record<
 /** The bulk baseline in config/, written by npm run theme:bulk; optional like the learned files. */
 export const THEME_BULK_FILE = 'theme-bulk.json';
 
-/** The card score's file in config/; optional, since no builder reads it yet. */
+/** The card score's file in config/; optional, since builds read it only with its switch on. */
 export const CARD_SCORE_FILE = 'card-score.json';
 
 /** Files in config/learned/ for each part of the learned config. */
@@ -803,6 +804,8 @@ export function configVersion(c: BulkBrewConfig): string {
     `n${c.cardNeeds.version}`,
     ...(c.themeBulk ? [`q${c.themeBulk.version}`] : []),
     ...learned,
+    // Builds read the card score only with its switch on.
+    ...(c.cardScore?.builder?.withinSlot ? [`v${c.cardScore.version}`] : []),
   ].join('.');
 }
 
