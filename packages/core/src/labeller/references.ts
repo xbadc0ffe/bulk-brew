@@ -264,12 +264,13 @@ export function plural(o: EffectObject): boolean {
 }
 
 /** An object in a zone: a card there, or a permanent when it is the battlefield. */
-function inZone(o: EffectObject, zone: string, yours: boolean): EffectObject {
+/** `control`: whose the object is once it enters ("under your control", "under their control"). */
+function inZone(o: EffectObject, zone: string, control: Whose | false): EffectObject {
   // "The top two cards of your library" are not on top of anything once they leave it.
   if (zone !== 'library' && o.limits.some((l) => l === 'top' || l === 'bottom'))
     o = { ...o, limits: o.limits.filter((l) => l !== 'top' && l !== 'bottom') };
   if (zone === 'battlefield') {
-    const side = yours ? { whose: 'yours' as Whose } : {};
+    const side = control ? { whose: control } : {};
     if (o.select === 'self' || o.kind === 'self') return { ...o, kind: 'self', ...side };
     if (!isCardish(o)) return { ...o, ...side };
     const { types, ...rest } = o;
@@ -1483,6 +1484,8 @@ function resolveRecord(
 
 /** "Creatures they control", "lands that player controls": the qualifier that names a player. */
 const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
+/** "The top card of their library" when you act: a zone of a player named before. */
+const THEIR_ZONE = /\btheir (?:library|hand|graveyard)\b/i;
 
 /**
  * Whose an object is when the clause says so by a player: "sacrifice a land" is the sacrificing
@@ -1504,6 +1507,10 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
       : o;
   if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
     return actor === 'any' ? o : { ...o, whose: actor };
+  if (r.who === 'you' && isCardish(o) && THEIR_ZONE.test(o.text)) {
+    const whose = resolveWho('that-player', undefined, r, ctx).whose;
+    return whose === 'any' ? o : { ...o, whose };
+  }
   const m = THEY_CONTROL.exec(o.text);
   if (!m) return o;
   const whose =
@@ -1550,13 +1557,21 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
       key: `p:${r.object.text}`,
     });
   const zone = zoneAfter(r);
-  const yours = /\bunder your control\b/i.test(r.text);
+  // "Target opponent puts target creature card from your graveyard onto the battlefield under
+  // their control": theirs from then on.
+  const theirs =
+    r.who && r.who !== 'you' && /\bunder (?:their|that player's) control\b/i.test(r.text)
+      ? sideOfWho(r)
+      : 'any';
+  const control: Whose | false = /\bunder your control\b/i.test(r.text)
+    ? 'yours'
+    : theirs !== 'any' && theirs;
   const add = (o: EffectObject, moves: boolean, extra: Partial<Mention> = {}) =>
     step.objects.push({
       at,
       rule: 'previous',
       named: o,
-      now: moves && zone && zone !== 'dies' ? inZone(o, zone, yours) : o,
+      now: moves && zone && zone !== 'dies' ? inZone(o, zone, control) : o,
       ...(moves && zone === 'dies' ? { dies: true } : {}),
       ...(o.ref?.part === 'one' || o.ref?.part === 'some'
         ? { part: o.ref.part }
@@ -1608,7 +1623,7 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
             ? r.object.kind.slice(8)
             : undefined;
       const side = { ...o, whose: o.whose === 'any' ? r.object.whose : o.whose };
-      const card = z ? inZone(side, z, yours) : side;
+      const card = z ? inZone(side, z, control) : side;
       step.objects.push({ at, rule: 'previous', named: card, now: card, prefer: true });
     }
   }

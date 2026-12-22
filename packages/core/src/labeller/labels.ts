@@ -1020,6 +1020,8 @@ interface Ctx {
   ownEnters?: boolean;
   /** How many cards the once-filled pile of cards "exiled with ~" holds, when printed. */
   pile?: number;
+  /** Records a delayed "whenever" trigger repeats on each event (`perEventRecords`), with its words. */
+  perEvent?: Map<EffectRecord, string>;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -1156,6 +1158,28 @@ function spellSpeed(typeLine: string): LabelSpeed | undefined {
       : undefined;
 }
 
+const WHENEVER_DELAYED = /\bwhenever (.+?) this (turn|combat), /i;
+/** An event that comes once: one named object's, "one or more" at a time, your attack. */
+const ONE_EVENT =
+  /^(?:that|this|target|the|it|its|either of those|one or more)\b|^you (?:attack|next)\b/i;
+
+/**
+ * "Whenever a creature you control deals combat damage to a player this turn, draw a card": a
+ * delayed trigger that does its work on each event, an open number of times (Flitterwing
+ * Nuisance). One on an event that comes once ("Whenever that creature deals combat damage to a
+ * player this turn", "Whenever you attack this turn") is not.
+ */
+function perEventRecords(sentences: SentenceEffects[]): Map<EffectRecord, string> {
+  const out = new Map<EffectRecord, string>();
+  for (const s of sentences) {
+    const m = WHENEVER_DELAYED.exec(sentenceText(s));
+    if (!m || ONE_EVENT.test(m[1]!)) continue;
+    for (const r of recordsIn(s))
+      if (hasRider(r, 'delayed')) out.set(r, `whenever ${m[1]} this ${m[2]}`);
+  }
+  return out;
+}
+
 const IN_GRAVEYARD = /^(?:this card|~|this creature) is in your graveyard\b/;
 const ONLY_IN_GRAVEYARD = /\bonly if (?:this card|~|this creature) is in your graveyard\b/i;
 const ACTIVATE_IF =
@@ -1274,6 +1298,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(condition ? [`if ${condition.text}`] : []),
       ...activateIf([...sentencesOf(head), ...(p ? sentencesOf(a) : [])], names),
     ];
+    const perEvent = perEventRecords(sentencesOf(a));
     return {
       ability: i,
       face: faceOf(a),
@@ -1295,6 +1320,7 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(inGraveyard ? { inGraveyard } : {}),
       ...(shapeOf(a) === 'mode' && p ? { mode: true } : {}),
       ...(ownEnters ? { ownEnters } : {}),
+      ...(perEvent.size ? { perEvent } : {}),
     };
   });
   // Cards "exiled with ~" come only from the card's own exiles. When those happen once, so does
@@ -1820,7 +1846,11 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
             )
           : [];
         const found = resolvedObject(o, objects);
-        if (objectSelect(found) !== 'referenced') return found;
+        // "... onto the battlefield under their control. Goad it": a permanent of theirs now.
+        if (objectSelect(found) !== 'referenced')
+          return there && givesControl(there.rec) && objectWhose(o) !== 'any'
+            ? { ...found, kind: o.kind, whose: o.whose }
+            : found;
         // "Destroy that creature. Otherwise, it gets +3/+3": a reference to a reference is
         // whose that one was found to be (Paroxysm's enchanted creature).
         const chained = objects.find(
@@ -2279,6 +2309,9 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
   if (who && OPPONENT_WHO.has(who)) return 'opponents';
   if (who && BOTH_WHO.has(who)) return 'both';
   if (who === 'that-player') {
+    // "That opponent may put ... onto the battlefield" (Metamorphose): an opponent, whoever it is.
+    const self = env.list[env.at];
+    if (self && /^(?:then,? )?that opponent\b/i.test(recordText(self.rec))) return 'opponents';
     // "That player" is the last player named before it other than you.
     for (let i = env.at - 1; i >= 0; i--) {
       const w = whoOf(env.list[i]!.rec);
@@ -2339,6 +2372,20 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
 const OWN_ATTACK =
   /^(?:~|this (?:creature|vehicle)|you|(?:a|one or more|another) (?:other )?creatures? you control) (?!.*\bopponents?\b).*\battacks?\b/i;
 
+/**
+ * "Target opponent puts target creature card from your graveyard onto the battlefield under
+ * their control": it enters under the acting player's control, not yours.
+ */
+function givesControl(rec: EffectRecord): boolean {
+  const who = whoOf(rec);
+  return (
+    !!who &&
+    who !== 'you' &&
+    toOf(rec) === 'battlefield' &&
+    /\bunder (?:their|that player's) control\b/i.test(rec.text ?? '')
+  );
+}
+
 function sideOf(info: Info, env: SideEnv): LabelSide {
   if (info.side) return info.side;
   const verb = verbOf(info.rec);
@@ -2347,6 +2394,7 @@ function sideOf(info: Info, env: SideEnv): LabelSide {
     // "Its controller may ... put that card onto the battlefield": a card from a player's own
     // library, hand, or graveyard is on that player's side.
     const who = whoOf(info.rec);
+    if (givesControl(info.rec)) return playerSide(who!, env);
     if (
       who &&
       who !== 'you' &&
@@ -2522,6 +2570,22 @@ function pointsAt(rec: EffectRecord, to: Info): boolean {
   return !!at && at.ability === undefined && at.sentence === s && at.effect === e;
 }
 
+/** `pointsAt`, or through records that name the same object in turn ("It gains haste. Goad it. ... exile it"). */
+function pointsThrough(rec: EffectRecord, to: Info, list: Info[]): boolean {
+  let r: EffectRecord | undefined = rec;
+  for (let n = 0; r && n < list.length; n++) {
+    if (pointsAt(r, to)) return true;
+    const o = objectOf(r);
+    const at = o && objectSelect(o) === 'referenced' ? objectRef(o)?.at : undefined;
+    if (!at || at.ability !== undefined) return false;
+    r = list.find((x) => {
+      const [s, e] = x.path.slice(-2);
+      return s === at.sentence && e === at.effect;
+    })?.rec;
+  }
+  return false;
+}
+
 /**
  * The record that puts what `list[at]` exiled into its owner's hand ("Exile all creatures ...
  * Then put all cards exiled this way into their owners' hands"): the exile does not last.
@@ -2676,7 +2740,7 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
         (x) =>
           ON_BATTLEFIELD_VERBS.has(verbOf(x.rec)) &&
           (verbOf(x.rec) !== 'return-from-graveyard' || toOf(x.rec) === 'battlefield') &&
-          (pointsAt(i.rec, x) || (isSelfRecord(i.rec) && isSelfRecord(x.rec))),
+          (pointsThrough(i.rec, x, env.list) || (isSelfRecord(i.rec) && isSelfRecord(x.rec))),
       ),
   manaToken: (i, _c, env) =>
     makesManaToken(i.rec, env.rules) ||
@@ -2745,6 +2809,11 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   atStep: (_i, ctx) => /^the beginning of\b/.test(ctx.trigger?.normalized ?? ''),
   notGivenToOpponent: (_i, ctx) => !ctx.flip,
   yourUpkeep: (_i, ctx) => /^the beginning of your upkeep$/.test(ctx.trigger?.normalized ?? ''),
+  /** The card names land among what the object may be ("land and/or legendary permanent cards"). */
+  mayBeLand: (i) =>
+    !!i.object &&
+    (objectTypes(i.object).includes('land') ||
+      (i.object.alts ?? []).some((a) => a.type === 'land')),
   /**
    * Not damage prevented only to come back as -1/-1 counters ("Put a -1/-1 counter on this
    * creature for each 1 damage prevented this way": Phyrexian Hydra): nothing is kept safe.
@@ -3120,7 +3189,10 @@ function draftOf(
   }
   const conditions = all.filter((t) => !casterChoice(t, ctx));
   const choices = all.filter((t) => casterChoice(t, ctx));
-  const amount = main ? amountOf(main.rec) : undefined;
+  const printed = main ? amountOf(main.rec) : undefined;
+  // Each event the delayed trigger sees gives it again: an open number.
+  const each = main ? ctx.perEvent?.get(main.rec) : undefined;
+  const amount = printed && each && !printed.text ? { ...printed, text: each } : printed;
   return {
     def,
     ctx,
@@ -3526,11 +3598,13 @@ function cardCounts(
         const t = side === 'opponents' ? theirs : mine;
         const o = info.object;
         const verb = verbOf(info.rec);
+        // A delayed "whenever" trigger works an open number of times: counted as two.
+        const per = ctx.perEvent?.has(info.rec) ? VARIABLE_COUNT : 1;
         const gain = (n: number, kind: string) => {
-          t.gained += n * times;
+          t.gained += n * times * per;
           if (unsureGain(info.rec, ctx) || (othersPick && hasRider(info.rec, 'or'))) {
-            t.unsure += n * times;
-            if (hasRider(info.rec, 'otherwise')) t.otherwise += n * times;
+            t.unsure += n * times * per;
+            if (hasRider(info.rec, 'otherwise')) t.otherwise += n * times * per;
           }
           t.found.push({ member: mi, at, kind, gain: true });
           t.sides.add(side);
@@ -3599,7 +3673,7 @@ function cardCounts(
         } else if (verb === 'discard' && side !== 'opponents') {
           const n = countValue(amountOf(info.rec), o ? objectCount(o) : 1);
           const conditions = conditionTexts(info.rec);
-          t.spent += again * avoidableDiscard(conditions, n);
+          t.spent += again * per * avoidableDiscard(conditions, n);
           // Its "unless" is the price's, not a condition on the cards gained.
           if (!conditions.length) t.found.push({ member: mi, at, kind: 'discard', gain: false });
         } else if (
@@ -4197,17 +4271,37 @@ function joinLimits(a: string[], b: string[]): string[] {
   return out;
 }
 
+/** Alternative types that name no narrower kind of the object. */
+const GENERIC_ALTERNATIVES = new Set(['card', 'permanent', 'object', 'spell']);
+
 /**
  * What an object's alternatives narrow it to, joined as two records' limits are ("Saproling
- * creatures and other Treefolk creatures" is `subtype:Saproling|Treefolk`).
+ * creatures and other Treefolk creatures" is `subtype:Saproling|Treefolk`). When every
+ * alternative narrows the object in its own way, one limit says each, joined by "|", an
+ * alternative's own limits by "+": Icy Reception's "target creature or legendary spell" is
+ * `type:creature|supertype:legendary`. One alternative that does not narrow it ("target
+ * spell or ability") leaves the object whole.
  */
 function altLimits(o: EffectObject): string[] {
   const alts = o.alts ?? [];
   if (alts.length < 2) return [];
-  return alts
+  const joined = alts
     .map((a) => a.limits)
     .reduce(joinLimits)
     .filter((x) => !o.limits.includes(x));
+  if (joined.length) return joined;
+  const types = objectTypes(o);
+  // A subtype names its type: "Mountain" is `subtype:Mountain`, no `type:land` beside it.
+  const parts = alts.map((a) => [
+    ...(types.includes(a.type) ||
+    GENERIC_ALTERNATIVES.has(a.type) ||
+    a.limits.some((l) => l.startsWith('subtype:'))
+      ? []
+      : [`type:${a.type}`]),
+    ...a.limits.filter((l) => !o.limits.includes(l)),
+  ]);
+  if (parts.some((p) => p.length === 0)) return [];
+  return [[...new Set(parts.map((p) => p.join('+')))].join('|')];
 }
 
 /**

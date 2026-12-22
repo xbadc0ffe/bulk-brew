@@ -166,3 +166,88 @@ describe('a sacrifice of your own in a trigger', () => {
     expect(one('God-Eternal Bontu', 'sacrifice-outlet').side).toBe('yours');
   });
 });
+
+describe('a delayed "whenever" trigger', () => {
+  it('works on each event, an open number of times', () => {
+    // "Whenever a creature you control deals combat damage to a player or planeswalker this
+    // turn, draw a card": card advantage, two cards counted.
+    const draw = one('Flitterwing Nuisance', 'card-advantage');
+    expect(draw.cards).toEqual({ gained: 2, spent: 0 });
+    expect(draw.amount?.text).toMatch(/^whenever a creature you control deals combat damage/);
+    // "Whenever a nontoken creature you control dies this turn, create a 1/1 black Rat".
+    expect(one('Gnawing Crescendo', 'token-maker').amount?.text).toBe(
+      'whenever a nontoken creature you control dies this turn',
+    );
+  });
+
+  it('on one named creature works once', () => {
+    // "Whenever that creature deals combat damage to a player this turn, you draw two cards."
+    const draw = one('Azra Oddsmaker', 'card-advantage');
+    expect(draw.cards?.gained).toBe(2);
+    expect(draw.amount?.text).toBeUndefined();
+  });
+});
+
+describe('a put onto the battlefield that may be a land', () => {
+  it('is ramp', () => {
+    // "You may put any number of land and/or legendary permanent cards with mana value X or
+    // less from among them onto the battlefield."
+    expect(one("Kamahl's Druidic Vow", 'ramp').kind).toBe('land');
+    // "If you're the monarch, instead you may put a creature or land card from your hand onto
+    // the battlefield."
+    expect(all('Court of Bounty', 'ramp').map((l) => l.condition)).toEqual([
+      undefined,
+      "if you're the monarch",
+    ]);
+  });
+
+  it('is not yours when that opponent puts it', () => {
+    // "That opponent may put an artifact, creature, enchantment, or land card from their hand
+    // onto the battlefield."
+    expect(all('Metamorphose', 'ramp')).toEqual([]);
+    // "That opponent draws three cards."
+    expect(one('Rules of Acquisition', 'card-advantage', 1).side).toBe('opponents');
+  });
+});
+
+describe('what an object of two kinds may be', () => {
+  it('is one limit when each kind narrows it', () => {
+    // "Counter target creature or legendary spell unless its controller pays {3}."
+    expect(one('Icy Reception', 'counterspell').limits).toEqual([
+      'type:creature|supertype:legendary',
+    ]);
+    // "A Swamp, Mountain, black permanent, or red permanent": a subtype names its type.
+    expect(one('Royal Decree', 'tempo').limits).toEqual(['subtype:Mountain|color:B|color:R']);
+  });
+});
+
+describe('"their" zone when you act', () => {
+  it("is the named opponent's", () => {
+    // "Choose target opponent. ... you may play the top card of their library".
+    const fx = cardEffects(card('Xanathar, Guild Kingpin'), GRAMMAR);
+    const play = fx.abilities[0]!.sentences[1]!.effects.find((r) => r.verb === 'play-from-zone')!;
+    expect(play.object?.whose).toBe('opponent');
+    // "Choose an artifact or creature card from their graveyard. Exile the chosen cards."
+    expect(one('Dreams of Steel and Oil', 'graveyard-hate').side).toBe('opponents');
+  });
+
+  it('keeps a quoted "exile it instead" on the stolen land from graveyard hate', () => {
+    // "Put a land card from their graveyard onto the battlefield tapped under your control. It
+    // gains 'If this land would leave the battlefield, exile it instead ...'"
+    expect(all('Realmbreaker, the Invasion Tree', 'graveyard-hate')).toEqual([]);
+    expect(one('Realmbreaker, the Invasion Tree', 'reanimation').side).toBe('yours');
+  });
+});
+
+describe('a permanent put under their control', () => {
+  it("is the acting player's from then on", () => {
+    // "Target opponent ... puts target nonlegendary creature card from your graveyard onto the
+    // battlefield under their control. It gains haste. Goad it. At the beginning of the next
+    // end step, exile it."
+    const name = 'The Beamtown Bullies';
+    expect(one(name, 'reanimation').side).toBe('opponents');
+    expect(one(name, 'goad').side).toBe('opponents');
+    expect(all(name, 'pump')).toEqual([]);
+    expect(all(name, 'removal')).toEqual([]);
+  });
+});

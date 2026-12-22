@@ -1225,6 +1225,18 @@
           }
         },
         {
+          "verbs": ["put-onto-battlefield"],
+          "object": {
+            "kinds": ["card-in-library", "card-in-hand"]
+          },
+          "test": ["nonlandSource", "notTheirTurn", "mayBeLand"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "land"
+          },
+          "note": "\"Any number of land and/or legendary permanent cards\" (Kamahl's Druidic Vow), \"a creature or land card from your hand\": a land among what it may put. A plain \"permanent card\" names no land."
+        },
+        {
           "verbs": ["extra-land-drop"],
           "test": ["nonlandSource", "notTheirTurn"],
           "side": ["yours", "both"],
@@ -2655,15 +2667,18 @@
           "object": {
             "kinds": ["card-in-graveyard"],
             "whose": ["opponent"],
-            "notSelect": ["self"]
-          }
+            "notSelect": ["self"],
+            "notLimits": ["^holder$"]
+          },
+          "note": "Not a quoted ability's \"exile it instead\" on the card it is on (Realmbreaker's land): that card is on the battlefield, not in a graveyard."
         },
         {
           "verbs": ["exile", "tuck"],
           "object": {
             "kinds": ["card-in-graveyard"],
             "whose": ["any"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^holder$"]
           },
           "test": ["notYourGraveyard"],
           "note": "Necropotence's \"exile that card from your graveyard\" is your own."

@@ -584,17 +584,21 @@ describe('the stack, hands, and libraries', () => {
   });
 
   // "Creature or legendary spell", "triggered ability or colorless spell": the last noun's words
-  // are its own, so neither is a legendary creature or a colorless ability.
+  // are its own, so neither is a legendary creature or a colorless ability. Each alternative
+  // that narrows the object is said in one limit, joined by "|".
   it('what a counter of two kinds can counter', () => {
     const one = (name: string) => labelsOf(name).find((l) => l.label === 'counterspell')!;
-    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([['spell'], []]);
+    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([
+      ['spell'],
+      ['type:creature|supertype:legendary'],
+    ]);
     expect([one('Consign to Memory').object, one('Consign to Memory').limits]).toEqual([
       ['ability', 'spell'],
       [],
     ]);
     // "A Swamp, Mountain, black permanent, or red permanent" is no black and red Mountain.
     const tap = labelsOf('Royal Decree').find((l) => l.label === 'tempo')!;
-    expect([tap.object, tap.limits]).toEqual([['permanent'], []]);
+    expect([tap.object, tap.limits]).toEqual([['permanent'], ['subtype:Mountain|color:B|color:R']]);
   });
 
   it("discard of an opponent's hand", () => {
@@ -2654,8 +2658,14 @@ describe('a cost that removes counters the card only enters with', () => {
     expectLabel('Icatian Javelineers', { label: 'removal', repeatable: false });
     // "A +1/+1 counter on it for each creature card in your graveyard" is no fixed count.
     expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
-    // "Remove a counter from this creature" after "enters with a -1/-1 counter on it": once.
-    expectLabel('Flitterwing Nuisance', { label: 'card-flow', kind: 'draw', repeatable: false });
+    // "Remove a counter from this creature" after "enters with a -1/-1 counter on it": once. Its
+    // "Whenever a creature you control deals combat damage ... this turn, draw a card" draws
+    // an open number of cards.
+    expectLabel('Flitterwing Nuisance', {
+      label: 'card-advantage',
+      kind: 'draw',
+      repeatable: false,
+    });
   });
 
   it('repeats for +1/+1 counters, which the deck adds too', () => {
