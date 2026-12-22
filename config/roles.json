@@ -1,5 +1,5 @@
 {
-  "version": "3",
+  "version": "4",
   "roles": [
     {
       "id": "removal",
@@ -10,50 +10,6 @@
           "anyTags": ["removal-creature", "removal-planeswalker"],
           "excludeTags": ["sweeper"]
         }
-      ],
-      "labels": [
-        {
-          "anyLabels": ["removal"],
-          "sides": ["opponents"],
-          "scopes": ["one", "several"],
-          "objects": ["creature", "permanent", "any"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ]
-        },
-        {
-          "anyLabels": ["fight"],
-          "sides": ["opponents"],
-          "objects": ["creature", "any", "self"]
-        },
-        {
-          "anyLabels": ["edict"],
-          "sides": ["opponents", "both"],
-          "objects": ["creature", "permanent"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
-        },
-        {
-          "anyLabels": ["lockdown"],
-          "sides": ["opponents"],
-          "kinds": ["restrict", "freeze"],
-          "objects": ["creature", "permanent"],
-          "notSameAbility": {
-            "anyLabels": ["pump"],
-            "sides": ["yours"]
-          }
-        },
-        {
-          "anyLabels": ["steal"],
-          "sides": ["opponents"],
-          "repeatable": true,
-          "objects": ["creature", "permanent"],
-          "notCost": ["tap"],
-          "typeLineAny": ["Aura"]
-        }
       ]
     },
     {
@@ -63,23 +19,6 @@
       "match": [
         {
           "allTags": ["sweeper", "removal-creature"]
-        }
-      ],
-      "labels": [
-        {
-          "anyLabels": ["sweeper"],
-          "sides": ["opponents", "both"],
-          "objects": ["creature", "permanent", "any"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^same-name$",
-            "^chosen-type$",
-            "^named:",
-            "^not-type:creature$"
-          ]
         }
       ]
     },
@@ -152,41 +91,6 @@
           ],
           "excludeTypes": ["creature", "land"],
           "maxMv": 2
-        }
-      ],
-      "labels": [
-        {
-          "anyLabels": ["removal", "fight", "tempo", "edict", "lockdown"],
-          "sides": ["opponents"],
-          "objects": ["creature", "permanent", "any", "self"],
-          "notLimits": [
-            "^(color|subtype|keyword|type|supertype):",
-            "^(token|multicolored)$",
-            "^in-combat-with-self$",
-            "^no-keyword:flanking$",
-            "^not-type:creature$"
-          ],
-          "notSameAbility": {
-            "anyLabels": ["pump"],
-            "sides": ["yours"]
-          },
-          "excludeTypes": ["creature", "land"],
-          "maxMv": 2
-        },
-        {
-          "anyLabels": ["counterspell"],
-          "sides": ["opponents"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "excludeTypes": ["creature", "land"],
-          "maxMv": 2
-        },
-        {
-          "anyLabels": ["pump", "counters", "protection"],
-          "sides": ["yours"],
-          "speeds": ["instant"],
-          "anyTypes": ["instant"],
-          "maxMv": 2,
-          "objects": ["creature", "self", "any", "permanent"]
         }
       ]
     },
