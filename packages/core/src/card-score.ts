@@ -5,9 +5,9 @@
 // the reason for it. The score is meant to order similar cards (two removal
 // spells, two 3-drop creatures) and only that: its scale across roles means
 // nothing. It has two views of the same parts: the body view for a creature
-// slot, the role view (the body a tapering bonus) for a role. No builder reads
-// it unless the builder's switch in the config turns it on
-// (docs/guides/card-strength.md).
+// slot, the role view (the body a tapering bonus) for a role. The builder
+// reads it only when its switch in the config is on, and then only to order
+// cards within a slot (peerStrengths; docs/guides/card-strength.md).
 
 import { isCreature, isLand, manaCostsOf } from './matchers.ts';
 import {
@@ -131,6 +131,12 @@ export interface CardScoreConfig {
     share: number;
     why: string;
   };
+  /**
+   * The builder's switch: when on (and the pack carries the reading), the
+   * builder's choices within a slot read the score's order instead of
+   * strength's. Off until the eval and the panel back it.
+   */
+  builder: { withinSlot: boolean; why: string };
   /** Share of common and uncommon creatures that N damage (or -N/-N) kills, by N from 0. */
   killShare: { byAmount: number[]; why: string };
   labels: Record<string, LabelValue>;
@@ -640,6 +646,51 @@ export function scoreView(s: CardScore, view: ScoreView): number {
 
 const labelKey = (l: ReadLabel) => `${l.label}/${l.kind ?? ''}`;
 
+/** Whether the builder's choices within a slot read the score: its switch on and the pack read. */
+export function scoreChoosesWithinSlot(cfg: CardScoreConfig | undefined, read: boolean): boolean {
+  return read && cfg?.builder?.withinSlot === true;
+}
+
+/** A card the builder ranks among its peers: `group` names its slot and kind. */
+export interface PeerCard {
+  id: string;
+  card: CardRecord;
+  strength: number;
+  group: string;
+}
+
+/**
+ * Each card's strength in each view, reassigned within its group in the
+ * score's order: the best-scoring card takes the group's highest strength,
+ * and so on. Strength's own values stay, so a choice among peers follows the
+ * score while every choice across groups weighs what it weighed before.
+ */
+export function peerStrengths(
+  peers: readonly PeerCard[],
+  cfg: CardScoreConfig,
+  structure: StructureConfig,
+): Map<string, Record<ScoreView, number>> {
+  const out = new Map<string, Record<ScoreView, number>>();
+  const groups = new Map<string, PeerCard[]>();
+  for (const x of peers) groups.set(x.group, [...(groups.get(x.group) ?? []), x]);
+  for (const g of groups.values()) {
+    const values = g.map((x) => x.strength).sort((a, b) => b - a);
+    const scores = new Map(g.map((x) => [x.id, cardScore(x.card, cfg, structure)]));
+    for (const view of ['role', 'body'] as const) {
+      const at = (x: PeerCard) => scoreView(scores.get(x.id)!, view);
+      const order = [...g].sort(
+        (a, b) => at(b) - at(a) || b.strength - a.strength || (a.id < b.id ? -1 : 1),
+      );
+      order.forEach((x, i) => {
+        const o = out.get(x.id) ?? { role: x.strength, body: x.strength };
+        o[view] = values[i]!;
+        out.set(x.id, o);
+      });
+    }
+  }
+  return out;
+}
+
 /** A mana cost's mana value: numbers count as printed, X as nothing, every other symbol as one ({2/W} as two). */
 export function costMv(cost: string): number {
   let mv = 0;
@@ -771,6 +822,9 @@ export function checkCardScore(c: CardScoreConfig): string[] {
   nums('manaValue', c.manaValue, ['creature', 'noncreature', 'exponent']);
   nums('amounts', c.amounts, ['x', 'varies']);
   nums('x', c.x, ['mana', 'threshold', 'flex']);
+  if (typeof c.builder?.withinSlot !== 'boolean')
+    out.push('builder.withinSlot: must be true or false');
+  why('builder', c.builder);
   nums('views', c.views, ['bodyCap', 'creatureMana']);
   if (isNum(c.views?.bodyCap) && c.views.bodyCap <= 0) out.push('views.bodyCap: must be above 0');
   why('choices', c.choices);

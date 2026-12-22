@@ -61,6 +61,7 @@ import {
   type CardFacts,
 } from './candidates.ts';
 import { creditsFor, unsupportedCards } from './deck-credits.ts';
+import { peerStrengths, scoreChoosesWithinSlot } from './card-score.ts';
 import { cardStrength } from './strength.ts';
 import {
   castChance,
@@ -755,6 +756,14 @@ interface GrowCard {
   value: number;
   /** Value over the pool's best cards of the same slot and kind: quality among its peers. */
   q: number;
+  /**
+   * The value a choice among peers reads: for a role (`role`), for a slot, a
+   * theme, or a need (`slot`, `slotQ`). Strength's value unless the card
+   * score's switch is on (peerStrengths).
+   */
+  roleValue: number;
+  slotValue: number;
+  slotQ: number;
   /** Job per style the pool could pay for (poolJobs), aligned with the defs' styles. */
   jobs: readonly (Job | undefined)[];
   gate: CardGate;
@@ -1030,6 +1039,7 @@ export function growContext(
   // Strength and "or pay" prices read every card the pool holds; jobs only what a deck can hold.
   const priceSupply = poolSupply(candidates, config, size, colors, lead, true);
   const cards: GrowCard[] = [];
+  const strengths = new Map<string, number>();
   for (const cand of candidates) {
     const f = cand.facts;
     if (!f.spell) continue;
@@ -1048,6 +1058,7 @@ export function growContext(
         ? cardStrength(priced, config.cardStrength, new Set(unearned)).score
         : f.strength;
     const p = cast(priced);
+    strengths.set(f.card.id, Math.max(0, strength));
     cards.push({
       cand,
       facts: f,
@@ -1058,6 +1069,9 @@ export function growContext(
       cast: p,
       value: Math.max(0, strength) * p,
       q: 0,
+      roleValue: 0,
+      slotValue: 0,
+      slotQ: 0,
       jobs,
       gate,
     });
@@ -1077,6 +1091,26 @@ export function growContext(
     kinds.map((v) => mean(v.sort((a, b) => b - a).slice(0, top)) || fallback),
   );
   for (const c of cards) c.q = c.value / levels[c.slot]![c.facts.creature ? 1 : 0]!;
+  // The card score's switch: among peers (one slot, one kind), the score's order on strength's values.
+  const peers =
+    config.cardScore && scoreChoosesWithinSlot(config.cardScore, index.read)
+      ? peerStrengths(
+          cards.map((c) => ({
+            id: c.id,
+            card: c.facts.card,
+            strength: strengths.get(c.id)!,
+            group: `${c.slot}:${c.facts.creature ? 1 : 0}`,
+          })),
+          config.cardScore,
+          config,
+        )
+      : undefined;
+  for (const c of cards) {
+    const p = peers?.get(c.id);
+    c.roleValue = p ? p.role * c.cast : c.value;
+    c.slotValue = p ? p.body * c.cast : c.value;
+    c.slotQ = p ? c.slotValue / levels[c.slot]![c.facts.creature ? 1 : 0]! : c.q;
+  }
   const ctx: GrowContext = {
     request,
     size,
@@ -1636,7 +1670,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     const pick = best(
       ctx.cards,
       (c) => open(c, 'payoff'),
-      (c) => gain(cur(ctx, d).plan, jobOf(c), payoffTargets) * (c.q + EPS) * room(c),
+      (c) => gain(cur(ctx, d).plan, jobOf(c), payoffTargets) * (c.slotQ + EPS) * room(c),
     );
     if (!pick) break;
     add(ctx, d, pick, `Payoff: ${jobOf(pick)!.job}`);
@@ -1657,7 +1691,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     const pick = best(
       ctx.cards,
       (c) => open(c, 'setup'),
-      (c) => gain(cur(ctx, d).plan, jobOf(c), setupTargets) * (c.q + EPS) * room(c),
+      (c) => gain(cur(ctx, d).plan, jobOf(c), setupTargets) * (c.slotQ + EPS) * room(c),
     );
     if (!pick) break;
     add(ctx, d, pick, `Setup: ${jobOf(pick)!.job}`);
@@ -1668,7 +1702,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
   while (!coversPlan(ctx, plan, cur(ctx, d).plan, undefined)) {
     const seeded = [...new Set(d.seedCopies)]
       .map((id) => ctx.byId.get(id)!)
-      .sort((x, y) => x.value - y.value || (x.id < y.id ? -1 : 1));
+      .sort((x, y) => x.slotValue - y.slotValue || (x.id < y.id ? -1 : 1));
     const drop = seeded.find((c) => {
       const after = { ...cur(ctx, d).plan };
       addJob(after, jobOf(c), -1);
@@ -1730,7 +1764,7 @@ function fillRoles(ctx: GrowContext, plan: Plan, d: GrowDeck, shape: Shape, slot
           earnsRole(ctx, d, c, role) &&
           supported(ctx, d, c) &&
           gateOpen(ctx, plan, d, c),
-        (c) => c.value * planPull(ctx, plan, d, c),
+        (c) => c.roleValue * planPull(ctx, plan, d, c),
       );
       if (!pick) break;
       add(ctx, d, pick, ctx.roleLabels.get(role) ?? role);
@@ -1806,7 +1840,7 @@ function fillCurve(
     }
     const inSlot = (c: GrowCard) => slot < 0 || c.slot === slot;
     // Within a slot, strength; across slots, quality among peers, so price does not decide.
-    const score = (c: GrowCard) => (slot >= 0 ? c.value : c.q) * planPull(ctx, plan, d, c);
+    const score = (c: GrowCard) => (slot >= 0 ? c.slotValue : c.q) * planPull(ctx, plan, d, c);
     const pick =
       (wantCreature
         ? best(ctx.cards, (c) => base(c) && inSlot(c) && c.facts.creature, score)
@@ -2532,7 +2566,7 @@ function replacementFor(
     const pick = best(
       ctx.cards,
       (c) => c.facts.roles.includes(role) && ok(c) && earnsRole(ctx, d, c, role),
-      (c) => c.value * planPull(ctx, plan, d, c),
+      (c) => c.roleValue * planPull(ctx, plan, d, c),
     );
     if (pick) return { c: pick, why };
   }
@@ -2544,7 +2578,7 @@ function replacementFor(
       ctx.cards,
       (c) =>
         c.jobs[plan.index]?.as === as && ok(c) && earns(ctx, d, c.facts.card, c.gate, credit, 1),
-      (c) => c.jobs[plan.index]!.weight * c.q,
+      (c) => c.jobs[plan.index]!.weight * c.slotQ,
     );
     if (pick) return { c: pick, why: `${side[1]}: ${pick.jobs[plan.index]!.job}` };
   }
@@ -2552,7 +2586,7 @@ function replacementFor(
   const inSlot = best(
     ctx.cards,
     (c) => ok(c) && c.slot === out.slot,
-    (c) => c.value * planPull(ctx, plan, d, c),
+    (c) => c.slotValue * planPull(ctx, plan, d, c),
   );
   if (inSlot) return { c: inSlot, why: curveWhy(out.slot) };
   const any = best(ctx.cards, ok, (c) => c.q * planPull(ctx, plan, d, c));
@@ -2649,7 +2683,7 @@ function feedNeeds(
           supplies(s) &&
           supported(ctx, d, s, 1, true) &&
           gateOpen(ctx, plan, d, s),
-        (s) => s.value * planPull(ctx, plan, d, s),
+        (s) => s.slotValue * planPull(ctx, plan, d, s),
       );
       if (!inn) break;
       // The copy that goes: never the card or a supplier. First a curve copy,

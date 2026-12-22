@@ -47,6 +47,7 @@ import {
 } from './lands.ts';
 // A cycle: grow.ts reuses this file's reporting and checks, and buildDeck routes to it.
 // Both use the other's exports only inside functions, never at load time.
+import { peerStrengths, scoreChoosesWithinSlot, type ScoreView } from './card-score.ts';
 import { buildGrowDeck, growBuilds } from './grow.ts';
 import {
   colorsLabel,
@@ -194,6 +195,8 @@ interface Ctx {
   onLabels: boolean;
   /** Learned card selection: plan fit, pairs, combos (see select.ts). */
   selection: Selection | undefined;
+  /** Strength in the card score's order among peers, when its switch is on (peerStrengths). */
+  peers: Map<string, Record<ScoreView, number>> | undefined;
 }
 
 /** Where real decks of a plan sit for each role and card type, as shares of their spells. */
@@ -674,6 +677,7 @@ function pickBest(
   why: string | ((c: Candidate) => string),
   kind: PickKind,
   relax: Relax = 'none',
+  view?: ScoreView,
 ): boolean {
   const t = tally(state, ctx);
   const targets = curveTargets(ctx.curveShape, state.slots);
@@ -691,7 +695,8 @@ function pickBest(
     const id = c.facts.card.id;
     let v = values.get(id);
     if (v === undefined) {
-      v = c.facts.strength - (ctx.penalty.get(id) ?? 0);
+      const peer = view && ctx.peers?.get(id)?.[view];
+      v = (peer ?? c.facts.strength) - (ctx.penalty.get(id) ?? 0);
       if (sel) v += per * learnedGain(ctx, t, id, state.slots);
       values.set(id, v);
     }
@@ -755,6 +760,7 @@ function fillRoles(state: State, ctx: Ctx, level: 'min' | 'target', kind: PickKi
           roleLabel(ctx, roleId),
           kind,
           relax,
+          'role',
         );
         if (!ok) break;
       }
@@ -785,14 +791,14 @@ function fillTheme(state: State, ctx: Ctx): void {
     const pick = (c: Candidate) => isPayoff(c) && ok(c);
     while (
       count(isPayoff) < want.payoffs &&
-      pickBest(state, ctx, pick, theme.payoffWhy, 'theme', relax)
+      pickBest(state, ctx, pick, theme.payoffWhy, 'theme', relax, 'body')
     );
   }
   for (const [ok, relax] of passes) {
     const pick = (c: Candidate) => isEnabler(c) && ok(c);
     while (
       count(isEnabler) < want.enablers &&
-      pickBest(state, ctx, pick, theme.enablerWhy, 'theme', relax)
+      pickBest(state, ctx, pick, theme.enablerWhy, 'theme', relax, 'body')
     );
   }
 }
@@ -916,14 +922,14 @@ function fillSecondary(state: State, ctx: Ctx): void {
     const pick = (c: Candidate) => sec.isPayoff(c) && ok(c);
     while (
       count(sec.isPayoff) < sec.want.payoffs &&
-      pickBest(state, ctx, pick, payoffWhy, 'theme', relax)
+      pickBest(state, ctx, pick, payoffWhy, 'theme', relax, 'body')
     );
   }
   for (const [ok, relax] of passes) {
     const pick = (c: Candidate) => sec.isEnabler(c) && ok(c);
     while (
       count(sec.isEnabler) < sec.want.enablers &&
-      pickBest(state, ctx, pick, enablerWhy, 'theme', relax)
+      pickBest(state, ctx, pick, enablerWhy, 'theme', relax, 'body')
     );
   }
 }
@@ -1446,6 +1452,20 @@ function contextFor(
             spells,
             archetype.kind === 'synergy' ? archetype.id : undefined,
             size,
+          )
+        : undefined,
+    // The card score's switch: among peers (one curve slot, one kind), the score's order on strength's values.
+    peers:
+      config.cardScore && scoreChoosesWithinSlot(config.cardScore, index.read)
+        ? peerStrengths(
+            spells.map((c) => ({
+              id: c.facts.card.id,
+              card: c.facts.card,
+              strength: c.facts.strength,
+              group: `${Math.max(1, Math.min(7, c.facts.bucket))}:${c.facts.creature ? 1 : 0}`,
+            })),
+            config.cardScore,
+            config,
           )
         : undefined,
   };
