@@ -751,6 +751,8 @@ function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
     const v = verbOf(r);
     // "Hold for Ransom's controller sacrifices it": the card spends itself too.
     if (v === 'sacrifice' || v === 'tuck' || v === 'force-sacrifice') return true;
+    // "An opponent gains control of this artifact": it is no longer yours to use (Wishclaw Talisman).
+    if (v === 'gain-control') return whoOf(r) === 'opponent';
     if (v === 'transform') return !/\bPlaneswalker\b/.test(typeLine);
     if (v !== 'exile') return false;
     return !recs.slice(i + 1).some((x) => {

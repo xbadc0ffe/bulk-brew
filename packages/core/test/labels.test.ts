@@ -2338,3 +2338,10 @@ describe('more uses the strength checks found wrong', () => {
     expect(explores.map((l) => l.ability)).toEqual([1]);
   });
 });
+
+describe('an ability that gives the card to an opponent', () => {
+  it('uses it up for you', () => {
+    // "Search your library for a card, put it into your hand, then shuffle. An opponent gains control of this artifact."
+    expectLabel('Wishclaw Talisman', { label: 'card-advantage', repeatable: false });
+  });
+});
