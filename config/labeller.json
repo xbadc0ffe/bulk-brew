@@ -5557,6 +5557,23 @@
       }
     },
     {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except {text}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "(?:may )?enters? as a copy of {object2}, except {text}",
+      "set": {
+        "detail": "clone"
+      }
+    },
+    {
       "verb": "double",
       "subject": "player",
       "re": "doubles? (?:its|their) power and toughness",

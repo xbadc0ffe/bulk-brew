@@ -611,6 +611,9 @@ const EXPECTED: Record<string, string[]> = {
   // "Any creature on the battlefield": one the player picks.
   Clone: ['copy o=creature/chosen/any who=you opt d=clone'],
   'Body Double': ['copy o=card-in-graveyard/chosen/any who=you opt d=clone'],
+  // A clone's "except" keeps its words, as a "becomes a copy" does.
+  'Phyrexian Metamorph': ['copy o=permanent/chosen/any who=you opt d=clone'],
+  "Dack's Duplicate": ['copy o=creature/chosen/any who=you opt d=clone'],
   // Two targets joined by "and", the second a list of kinds: two objects, not five.
   'Thwart the Grave': [
     'cost-change o=self/self/yours n=text m={1} dur=while d=less',
@@ -1183,6 +1186,15 @@ describe('a player subject whose verb marks no person', () => {
     const text =
       "Until end of turn, target player can't cast spells, you may look at the top card of your library any time, and you may play the top card of your library.";
     expect(records(text)).toEqual(['restrict target-player', 'look you', 'play-from-zone you']);
+  });
+});
+
+describe("a clone's exception", () => {
+  it('keeps the words after "except"', () => {
+    const [copy] = read("Dack's Duplicate").abilities.flatMap((a) =>
+      a.sentences.flatMap((s) => s.effects),
+    );
+    expect(copy!.words).toBe('it has haste and dethrone');
   });
 });
 
