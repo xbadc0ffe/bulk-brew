@@ -666,6 +666,8 @@ describe('creatures and combat', () => {
       speed: 'sorcery',
     });
     expectLabel('Big Score', { label: 'token-maker', kind: 'noncreature' });
+    // The first tokens each turn become copies of a creature: copy tokens, on that condition.
+    expectLabel('Esix, Fractal Bloom', { label: 'token-maker', kind: 'copy', ability: 1 });
   });
 
   it('pump: temporary or lasting, one or the team', () => {

@@ -1665,6 +1665,12 @@
         "rider": "delayed"
       },
       {
+        "re": "the first time {condition}, {rest}",
+        "condition": "if",
+        "rider": "first-time",
+        "note": "\"The first time you would create one or more tokens each turn, ... instead\": a replacement once a turn"
+      },
+      {
         "re": "in addition, {rest}",
         "rider": "in-addition"
       },

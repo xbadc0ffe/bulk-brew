@@ -655,6 +655,11 @@ const EXPECTED: Record<string, string[]> = {
     'copy o=spell/target/any n=2',
     'note:new-targets',
   ],
+  // A replacement the first time an event happens each turn.
+  'Esix, Fractal Bloom': [
+    'choose o=creature/chosen/any who=you opt + create-token who=you n=text tok=textx opt',
+  ],
+  'Mirrormind Crown': ['create-token who=you n=text tok=textx opt'],
   // An act with an amount of its own done twice would need two amounts: unread.
   'Glissa, Herald of Predation': [
     'note:choose-modes',
@@ -1282,6 +1287,23 @@ describe('prevention and combat words', () => {
       text: "Rule Test deals X damage to any target. If X is 5 or more, this spell can't be countered and the damage can't be prevented.",
     };
     expect(cardEffects(card, GRAMMAR).abilities[0]!.sentences[1]!.effects).toEqual([]);
+  });
+
+  // "The first time you would create one or more tokens each turn, ... instead": a replacement
+  // on that event, once a turn.
+  it('reads "the first time ... would" as a replacement once a turn', () => {
+    const esix = records('Esix, Fractal Bloom');
+    expect(esix.map((r) => r.verb)).toEqual(['choose', 'create-token']);
+    expect(esix[1]!.riders?.map((r) => r.kind)).toEqual(['instead', 'first-time']);
+    expect(esix[1]!.conditions?.map((c) => [c.kind, c.event?.event])).toEqual([
+      ['if', 'create-token'],
+    ]);
+    // The "as long as" no longer runs over the replacement's own words.
+    const crown = records('Mirrormind Crown')[0]!;
+    expect(crown.conditions?.map((c) => [c.kind, c.text])).toEqual([
+      ['if', 'you would create one or more tokens each turn'],
+      ['as-long-as', 'this Equipment is attached to a creature'],
+    ]);
   });
 
   it('reads "this combat" as a duration and a trailing "during your turn" as a condition', () => {
