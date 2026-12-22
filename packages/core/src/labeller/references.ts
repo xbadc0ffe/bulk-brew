@@ -1465,7 +1465,7 @@ function resolveRecord(
     r.object = { ...r.object, whose: r.whoRef.whose };
   if (r.object) r.object = ownedBy(r.object, r, ctx, true);
   if (r.other) r.other = ownedBy(r.other, r, ctx, false);
-  if (r.amount?.each) r.amount = { ...r.amount, each: ownedBy(r.amount.each, r, ctx, false) };
+  if (r.amount?.each) r.amount = { ...r.amount, each: countOwnedBy(r.amount.each, r, ctx) };
   ctx.steps.push(mentions(r, at, ctx));
   // The card itself moves with what this ability does to it.
   if (r.object?.select === 'self') {
@@ -1511,6 +1511,37 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
       ? actor
       : resolveWho('that-player', undefined, r, ctx).whose;
   return whose === 'any' ? o : { ...o, whose };
+}
+
+/**
+ * A count over what a player controls, where that player is the one the record names: "deals
+ * damage to that player equal to the number of snow lands they control", "that player loses 1
+ * life for each artifact they control". The count is that player's own, in turn for each player
+ * the record reaches: the limit `named-player`, with that player's side. "They" there is the
+ * record's player (the one who acts, or the player object), not one named before.
+ */
+function countOwnedBy(o: EffectObject, r: EffectRecord, ctx: Ctx): EffectObject {
+  const m = o.whose === 'any' && o.select !== 'self' ? THEY_CONTROL.exec(o.text) : null;
+  if (!m) return ownedBy(o, r, ctx, false);
+  // The player the record hits; never you, whose things are "you control".
+  const player =
+    r.object?.kind === 'player' && !r.who && r.object.select !== 'you' && r.object.who !== 'you'
+      ? r.object
+      : undefined;
+  const they = m[1]!.toLowerCase() === 'they';
+  // "That player loses 1 life for each artifact they control": the player who acts.
+  const acts =
+    !!r.who && r.who !== 'you' && (they || /^(?:that|target)-(?:player|opponent)$/.test(r.who));
+  // "Deals damage to target player equal to the number of lands that player controls": the
+  // player hit, "that player" being the one just named.
+  const hit = !!player;
+  if (!acts && !hit) return ownedBy(o, r, ctx, false);
+  const whose = acts ? sideOfWho(r) : player!.whose;
+  return {
+    ...o,
+    whose,
+    limits: o.limits.includes('named-player') ? o.limits : [...o.limits, 'named-player'],
+  };
 }
 
 function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
@@ -1700,6 +1731,15 @@ function walk(sentences: SentenceEffects[], ctx: Ctx, ability: number): void {
     let list: { r: EffectRecord; step: Step }[] = [];
     s.effects.forEach((r, ei) => {
       resolveRecord(r, ctx, { ability, sentence: si, effect: ei }, prevWho);
+      // "It enters with a flying counter on it if ... The same is true for first strike": the
+      // copy's "it" is the one its record names, which its own words ("The same is true") don't.
+      const orig = r.copyOf
+        ? ctx.all[r.copyOf.ability ?? ability]?.sentences[r.copyOf.sentence]?.effects[
+            r.copyOf.effect
+          ]
+        : undefined;
+      if (orig?.object?.ref && r.object?.ref && orig.object.text === r.object.text)
+        r.object = orig.object;
       for (const ga of r.granted ?? []) resolveGranted(ga, ctx.g, ctx.norm, ctx.all);
       // "Search for an Island card, a Swamp card, and a Mountain card" is read as one record per
       // object: the last of them names all of them, and the group ("those cards").

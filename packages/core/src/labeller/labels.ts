@@ -943,8 +943,13 @@ function onlyAsItEnters(sentences: SentenceEffects[]): boolean {
     !sentences.some((s) => /\bturn (?:this creature|~|it) face down\b/i.test(s.normalized)) &&
     sentences.every((s, i) => {
       const t = s.normalized.trim();
+      // "The same is true for first strike": copies of an earlier sentence act when it does.
+      const recs = recordsIn(s);
+      const copies =
+        recs.length > 0 &&
+        recs.every((r) => r.copyOf && r.copyOf.ability === undefined && r.copyOf.sentence < i);
       // The first sentence may be unread: its text still says when the ability acts.
-      return (i > 0 && FOLLOWS.test(t)) || AS_IT_ENTERS.test(t);
+      return (i > 0 && (FOLLOWS.test(t) || copies)) || AS_IT_ENTERS.test(t);
     })
   );
 }

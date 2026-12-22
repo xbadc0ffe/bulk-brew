@@ -41,6 +41,8 @@ export interface ReferenceEntry {
   select: Select;
   whose?: Whose;
   limit?: string;
+  /** "Up to three targets", "one or two targets": at most its number ("any number of": no number). */
+  upTo?: boolean;
 }
 
 export interface PlayerEntry {

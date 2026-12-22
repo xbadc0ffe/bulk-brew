@@ -329,6 +329,18 @@
         "upTo": true
       },
       {
+        "re": "(?:one|two|three|four), (?:one|two|three|four|five), or {n} other target",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
+        "re": "(?:one|two|three|four|five) or {n} other target",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
         "re": "(?:one|two|three|four|five) or {n} target",
         "select": "target",
         "upTo": true
@@ -638,7 +650,45 @@
         "select": "referenced"
       },
       {
-        "re": "{n} or {n} targets|any number of targets|any number of other targets|up to {n} targets|{n} targets",
+        "re": "(?:each of )?(?:one|two|three|four|five) or {n} targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "(?:each of )?(?:one|two|three|four), (?:one|two|three|four|five), or {n} targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "(?:each of )?up to {n} other targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
+        "re": "(?:each of )?up to {n} targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "any number of other targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
+        "re": "any number of targets",
+        "kind": "any",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "(?:each of )?{n} targets",
         "kind": "any",
         "select": "target"
       },
@@ -658,11 +708,6 @@
         "select": "self"
       },
       {
-        "re": "{n}, {n}, or {n} targets",
-        "kind": "any",
-        "select": "target"
-      },
-      {
         "re": "the other|the others|the other one",
         "kind": "card",
         "select": "referenced"
@@ -671,11 +716,6 @@
         "re": "{n}",
         "kind": "card",
         "select": "referenced"
-      },
-      {
-        "re": "each of up to {n} targets|each of {n} targets",
-        "kind": "any",
-        "select": "target"
       }
     ],
     "players": [
@@ -2574,7 +2614,12 @@
     {
       "verb": "damage",
       "subject": "source",
-      "re": "deals? {amount} damage divided as you choose among {object}"
+      "re": "deals? {amount} damage divided (?:as you choose|evenly, rounded down,) among {object}"
+    },
+    {
+      "verb": "damage",
+      "subject": "source",
+      "re": "deals? damage equal to {quantity} divided as (?:you choose|its controller chooses) among {object}"
     },
     {
       "verb": "damage",
@@ -4103,6 +4148,14 @@
       "verb": "put-counters",
       "subject": "player",
       "re": "distributes? {counter} among {object}",
+      "set": {
+        "detail": "distribute"
+      }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "distributes? {counter} equal to {quantity} among {object}",
       "set": {
         "detail": "distribute"
       }

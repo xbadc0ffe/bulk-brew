@@ -2054,7 +2054,14 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       .slice(k + 1)
       .some((x) => x.riders?.some((y) => y.kind === 'if-you-dont') && harmsOwner(x, cc.w));
   recs.forEach((r, k) => {
-    const count = countDraft(r, cc.g, env) ?? partyCount(countWords(r), cc);
+    // "Deals damage to that player equal to the number of snow lands they control", where that
+    // player may be you: the count is each victim's own, which the card wants of no deck.
+    const victims =
+      cc.w.harmVerbs.has(r.verb) &&
+      !!r.amount?.each?.limits.includes('named-player') &&
+      r.amount.each.whose === 'any' &&
+      env.other !== 'opponent';
+    const count = victims ? undefined : (countDraft(r, cc.g, env) ?? partyCount(countWords(r), cc));
     if (count) push(r, count, 'scales');
     else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".

@@ -573,6 +573,7 @@ function reference(t: string, g: Grammar): EffectObject | undefined {
       whose: q.whose ?? e.whose ?? 'any',
       select: e.select,
       ...(n !== undefined && n !== 1 ? { count: { value: n } } : {}),
+      ...(e.upTo ? { upTo: true as const } : {}),
       limits: [...new Set(limits)],
       ...(q.compare ? { compare: q.compare } : {}),
       text: t,
@@ -728,12 +729,30 @@ function assemble(t: string, ws: Word[], o: Framing, g: Grammar): EffectObject |
   }
   if (alts.length > 1) {
     const own = alternatives(ws, alts, segOf, [category, ...repeated], g);
-    limits.splice(o.limits.length);
-    limits.push(...own.shared);
-    return finish(t, alts, category, o, limits, own.whose ?? whose, g, own.alts);
+    // "Target artifact, enchantment, or creature with flying": a qualifier only a creature can
+    // meet belongs to the last alternative, the creature, not to every one before it.
+    const headType = (a: Word[]) => typeOf(a[a.length - 1]!, g);
+    const lone =
+      headType(alts[alts.length - 1]!) === 'creature' &&
+      alts.some((a) => headType(a) !== 'creature')
+        ? o.limits.filter((l) => CREATURE_ONLY.test(l))
+        : [];
+    limits.splice(0, limits.length, ...o.limits.filter((l) => !lone.includes(l)), ...own.shared);
+    let altList = own.alts;
+    if (lone.length) {
+      const base = altList ?? alts.map((a) => ({ type: headType(a), limits: [] as string[] }));
+      altList = base.map((x, i) =>
+        i === base.length - 1 ? { ...x, limits: [...x.limits, ...lone] } : x,
+      );
+    }
+    return finish(t, alts, category, o, limits, own.whose ?? whose, g, altList);
   }
   return finish(t, alts, category, o, limits, whose, g);
 }
+
+/** Limits only a creature meets: a stat, a creature keyword, a combat role. */
+const CREATURE_ONLY =
+  /^(?:power|toughness)\b|^(?:no-)?keyword:|^(?:attacking|blocking|blocked|unblocked)(?:\||$)/;
 
 function typeOf(w: Word, g: Grammar): string {
   if (w.cls === 'type') return w.value;
@@ -1079,7 +1098,7 @@ export function parseCounter(
   const choice = counterChoice(t, g);
   if (choice) return { amount: { value: 1 }, choice };
   const m = new RegExp(
-    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
+    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}|that many))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
     'i',
   ).exec(t);
   if (!m) return undefined;
