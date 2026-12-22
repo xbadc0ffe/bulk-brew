@@ -2074,6 +2074,15 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
     expect(stun.map((r) => r.object?.kind)).toEqual(['creature', 'creature']);
   });
 
+  it("reads an Aura's enchant line as a keyword line, however it names what it enchants", () => {
+    // "Enchant Giant you control", "Enchant creature, land, or planeswalker", "Enchant opponent".
+    for (const name of ["Giant's Grasp", 'Imprisoned in the Moon', 'Overencumbered']) {
+      const first = cardEffects(LABEL_CARD[name]!, GRAMMAR).abilities[0]!;
+      expect(first.shape).toBe('keyword');
+      expect(first.sentences).toEqual([]);
+    }
+  });
+
   it('reads damage prevented to and by one object as two records', () => {
     // "Prevent all combat damage that would be dealt to and dealt by that creature this turn."
     const maze = recs('Maze of Ith').filter((r) => r.verb === 'prevent-damage');

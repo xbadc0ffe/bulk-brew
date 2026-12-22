@@ -508,6 +508,17 @@ export function effectStructure(card: CardRecord, config: StructureConfig): Effe
   const names = selfNames(card);
   const abilities = base.abilities.map((a, i): EffectAbilityStructure => {
     const spell = spellFace(card, a.face);
+    // "Enchant Giant you control", "Enchant creature, land, or planeswalker": an Aura's enchant
+    // line is a keyword line naming what it may enchant, however it names it, not a grant.
+    if (
+      a.shape === 'static' &&
+      !a.abilityWord &&
+      card.keywords.includes('Enchant') &&
+      /^Enchant [^.;:"]+$/.test(a.body.normalized)
+    ) {
+      const { cost: _o, trigger: _t, condition: _d, ...rest } = a;
+      return { ...rest, shape: 'keyword', keywords: [a.body], sentences: [] };
+    }
     const station = /^(\d+)\+ \| /.exec(a.text);
     if (station) {
       const read = readLine(
