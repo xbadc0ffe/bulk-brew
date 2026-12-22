@@ -44,6 +44,7 @@ function brief(w: CardWant): string {
   if (w.object) parts.push(obj(w.object));
   if (w.threshold === 'each') parts.push('each');
   else if (w.threshold !== undefined) parts.push(`${w.atMost ? '<=' : '>='}${w.threshold}`);
+  if (w.spends) parts.push(`spends:${w.spends}`);
   if (w.self) parts.push(w.madeBy ? `self(${w.madeBy.join(',')})` : 'self');
   if (w.opponents) parts.push('opp');
   return parts.join(' ');
@@ -80,7 +81,7 @@ const EXPECTED: Record<string, string[]> = {
     'effect control scales you creature each',
   ],
   "Sidisi's Faithful": [
-    'effect sacrifice bonus you creature',
+    'effect control bonus you creature spends:sacrifice',
     'trigger sacrifice needs you creature',
   ],
   'Smothering Tithe': ['trigger draw needs opponent opp'],
@@ -101,10 +102,11 @@ const EXPECTED: Record<string, string[]> = {
     'cost counters needs you >=6 self(0)',
     'trigger put-into-graveyard needs you permanent',
   ],
+  // You face a dilemma as you choose modes; exert is a choice as a creature attacks.
+  'Elim Garak, Simple Tailor': ['trigger choose-modes needs you'],
+  'Battlefield Scavenger': ['trigger exert needs you creature'],
   // Pieces no template reads: unread, never guessed.
-  'Elim Garak, Simple Tailor': ['trigger unread'],
   'Rebellion of the Flamekin': ['trigger unread'],
-  'Battlefield Scavenger': ['trigger unread'],
   // Near misses: what the card does is not what it wants.
   'Goblin Guide': ['trigger attack needs you ~ self'],
   'Phyrexian Arena': [],
@@ -152,28 +154,31 @@ const EXPECTED: Record<string, string[]> = {
     'condition graveyard needs you card-in-graveyard >=7',
     'cost sacrifice needs you ~ self',
   ],
-  'Lord of the Pit': ['effect sacrifice drawback you creature'],
+  'Lord of the Pit': ['effect control drawback you creature spends:sacrifice'],
   "Arguel's Blood Fast // Temple of Aclazotz": [
     'condition life needs you <=5',
     // The back face gains life: another ability of the card makes what the cost spends.
     'cost life needs you >=2 self(3)',
-    'cost sacrifice needs you creature',
+    'cost control needs you creature spends:sacrifice',
   ],
   'Kird Ape': ['condition control needs you land[Forest]'],
   'Rest for the Weary': ['condition enters bonus you land'],
   // Costs.
-  'Viscera Seer': ['cost sacrifice needs you creature'],
-  'Bone Splinters': ['cost sacrifice needs you creature'],
-  'Tormenting Voice': ['cost discard needs you card-in-hand'],
-  'Lightning Axe': ['cost discard bonus you card-in-hand'],
-  'Costly Plunder': ['cost sacrifice needs you permanent(artifact/creature)'],
+  'Viscera Seer': ['cost control needs you creature spends:sacrifice'],
+  'Bone Splinters': ['cost control needs you creature spends:sacrifice'],
+  'Tormenting Voice': ['cost hand needs you card-in-hand spends:discard'],
+  'Lightning Axe': ['cost hand bonus you card-in-hand spends:discard'],
+  'Costly Plunder': ['cost control needs you permanent(artifact/creature) spends:sacrifice'],
   'Springleaf Drum': ['cost control needs you creature'],
   'Spike Feeder': ['cost counters needs you ~ self(0)', 'cost counters needs you ~ self(0)'],
   'Treasure Cruise': ['cost graveyard scales you card-in-graveyard each'],
   Frogmite: ['cost control scales you artifact each'],
   'Stoke the Flames': ['cost control scales you creature each'],
   'Monastery Swiftspear': ['trigger cast needs you spell'],
-  'Undercity Scavenger': ['effect sacrifice needs you creature', 'trigger enters needs you ~ self'],
+  'Undercity Scavenger': [
+    'effect control needs you creature spends:sacrifice',
+    'trigger enters needs you ~ self',
+  ],
   'Seasoned Pyromancer': ['cost exile needs you ~ self', 'trigger enters needs you ~ self'],
   'Ghirapur Aether Grid': ['cost control needs you artifact >=2'],
   // What effects count or act on of your own.
@@ -224,8 +229,8 @@ describe('cardWants', () => {
   });
 
   it('reads a kicker cost as an upside', () => {
-    expect(wantsOf('Goblin Barrage').map((w) => [w.from, w.event, w.strength])).toEqual([
-      ['cost', 'sacrifice', 'bonus'],
+    expect(wantsOf('Goblin Barrage').map((w) => [w.from, w.state, w.spends, w.strength])).toEqual([
+      ['cost', 'control', 'sacrifice', 'bonus'],
     ]);
   });
 
@@ -266,9 +271,14 @@ describe('cardWants', () => {
       ['activated-cost', '{T}', 0, undefined],
       ['activated-cost', 'Sacrifice ~', 1, undefined],
     ]);
-    const garak = card('Elim Garak, Simple Tailor');
-    const read = readWants(garak, cardEffects(garak, GRAMMAR), GRAMMAR);
-    expect(read.pieces.map((p) => [p.from, p.unread])).toEqual([['trigger', 'you face a dilemma']]);
+    // "Whenever you clash": no template reads it; "if you won" wants nothing ("if you do" is a
+    // rider of the effect layer, not a condition).
+    const rebellion = card('Rebellion of the Flamekin');
+    const read = readWants(rebellion, cardEffects(rebellion, GRAMMAR), GRAMMAR);
+    expect(read.pieces.map((p) => [p.from, p.wants, p.unread])).toEqual([
+      ['trigger', 0, 'you clash'],
+      ['condition', 0, undefined],
+    ]);
   });
 
   it('never reads the tags', () => {

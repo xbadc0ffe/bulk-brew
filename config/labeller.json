@@ -5204,7 +5204,10 @@
       "crew": "A Vehicle becomes crewed or a Mount becomes saddled.",
       "attach": "An Aura or Equipment becomes attached to a permanent.",
       "day-night": "Day becomes night or night becomes day.",
-      "unlock": "A player unlocks a door of a Room."
+      "unlock": "A player unlocks a door of a Room.",
+      "exert": "A player exerts a creature as it attacks.",
+      "choose-modes": "A player chooses one or more modes for a spell or ability (facing a dilemma).",
+      "tuck": "A card is put on the top or bottom of its owner's library."
     },
     "states": {
       "control": "A player controls permanents: one, a number of them, or none.",
@@ -5259,7 +5262,9 @@
       "evidence": "Cards exiled from a graveyard with total mana value N or more.",
       "untapped": "Enters untapped.",
       "tapped": "Enters tapped.",
-      "during-combat": "Only during combat or one of its steps."
+      "during-combat": "Only during combat or one of its steps.",
+      "opponent-source": "Caused by a spell or ability an opponent controls.",
+      "stickered": "A permanent with a sticker on it."
     },
     "sides": {
       "you": [
@@ -5352,7 +5357,7 @@
     ],
     "triggers": [
       {
-        "re": "the beginning of (?:the |the Horde's |your |each |each player's |each opponent's |each other player's |enchanted player's |that player's |target player's |the chosen player's |your next |the next |its controller's |each of your |each of your opponents' )?(?:first |second |precombat |postcombat |next |final )?(?:upkeep|end step|draw step|main phase|combat|cleanup step|turn|end of combat step|declare blockers step|declare attackers step)(?: on (?:your|each|each opponent's|their|its controller's) turn)?(?: of (?:enchanted creature's|enchanted enchantment's|enchanted permanent's|enchanted artifact's|enchanted land's|equipped creature's) controller| of each player)?",
+        "re": "the beginning of (?:the |the Horde's |your |each |each player's |each opponent's |each other player's |enchanted player's |that player's |target player's |the chosen player's |your next |the next |its controller's |each of your |each of your opponents' )?(?:first |second |precombat |postcombat |next |final )?(?:upkeep|end step|draw step|main phases?|combat|cleanup step|turn|end of combat step|declare blockers step|declare attackers step)(?: on (?:your|each|each opponent's|their|its controller's) turn)?(?: of (?:enchanted creature's|enchanted enchantment's|enchanted permanent's|enchanted artifact's|enchanted land's|equipped creature's) controller| of each player)?",
         "none": true,
         "note": "A phase: it comes every turn."
       },
@@ -5925,6 +5930,25 @@
       {
         "re": "{object} (?:becomes?|is) crewed",
         "event": "crew"
+      },
+      {
+        "re": "you exert {object}",
+        "event": "exert",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "you face a dilemma",
+        "event": "choose-modes",
+        "who": "you",
+        "note": "You face a dilemma as you choose one or more modes for a spell or ability."
+      },
+      {
+        "re": "a spell or ability an opponent controls causes you to discard {object}",
+        "event": "discard",
+        "who": "you",
+        "zone": "hand",
+        "qualifier": "opponent-source"
       }
     ],
     "conditions": [
@@ -6325,7 +6349,7 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "{who} (?:'ve|have|has) drawn {n} or more cards this turn",
+        "re": "{who}(?:'ve| have| has) drawn {n} or more cards this turn",
         "event": "draw",
         "qualifier": "this-turn"
       },
@@ -6424,7 +6448,7 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "{who} (?:'ve |have |has )?cast {object} this turn",
+        "re": "{who}(?:'ve| have| has)? cast {object} this turn",
         "event": "cast",
         "qualifier": "this-turn"
       },
@@ -6436,7 +6460,7 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "{who} (?:'ve |have |has )?cast {n} or more {object} this turn",
+        "re": "{who}(?:'ve| have| has)? cast {n} or more {object} this turn",
         "event": "cast"
       },
       {
@@ -6511,7 +6535,7 @@
         "note": "The day and night of werewolves: the table's pace."
       },
       {
-        "re": "{who} (?:'re|are|is) the monarch",
+        "re": "{who}(?:'re| are| is) the monarch",
         "state": "monarch",
         "who": "you"
       },
@@ -6602,6 +6626,10 @@
         "state": "counters"
       },
       {
+        "re": "there (?:is|are) exactly {n} {counter} counters? on {object}",
+        "state": "counters"
+      },
+      {
         "re": "there are no {counter} counters on {object}",
         "state": "counters",
         "atMost": true,
@@ -6688,6 +6716,49 @@
         "who": "you",
         "zone": "hand",
         "atMost": true
+      },
+      {
+        "re": "a spell or ability an opponent controls causes you to discard {object}",
+        "event": "discard",
+        "who": "you",
+        "zone": "hand",
+        "qualifier": "opponent-source"
+      },
+      {
+        "re": "you have an enduring story",
+        "state": "control",
+        "who": "you",
+        "object": "an artifact, legendary permanent, or Saga you control",
+        "threshold": 3,
+        "note": "Storied: three or more artifacts, legendaries, and/or Sagas."
+      },
+      {
+        "re": "you control a stickered permanent",
+        "state": "control",
+        "who": "you",
+        "object": "a permanent you control",
+        "qualifier": "stickered"
+      },
+      {
+        "re": "(?:~|it) is attached to a creature",
+        "state": "control",
+        "who": "you",
+        "object": "a creature you control"
+      },
+      {
+        "re": "you have {n} or more opponents",
+        "none": true,
+        "note": "Table size: nothing another card adds."
+      },
+      {
+        "re": "(?:chaos|planeswalk) gets more votes(?: or the vote is tied)?|~ is an? [A-Z][a-z]+",
+        "none": true,
+        "note": "Table size, a vote, or the card's own type: nothing another card adds."
+      },
+      {
+        "re": "you pay (?:\\{[^}]+\\})+ more to cast (?:it|~|this spell)",
+        "none": true,
+        "note": "An extra mana payment."
       }
     ],
     "costs": [
@@ -6937,10 +7008,8 @@
       },
       {
         "re": "put {object} on (?:the bottom|top) of (?:your|its owner's) library",
-        "event": "put-into-graveyard",
-        "who": "you",
-        "zone": "graveyard",
-        "strength": "needs"
+        "event": "tuck",
+        "who": "you"
       },
       {
         "re": "exert ~",
@@ -7523,6 +7592,10 @@
         "wants": ["dealt-damage"],
         "verbs": ["damage", "fight"],
         "fit": "object"
+      },
+      {
+        "wants": ["exert"],
+        "cardKeywords": ["exert"]
       }
     ]
   }

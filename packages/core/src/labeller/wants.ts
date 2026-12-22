@@ -73,6 +73,8 @@ export interface CardWant extends Span {
   color?: string;
   /** Qualifiers from the grammar ("this-turn", "first-each-turn"). */
   qualifiers?: string[];
+  /** A cost or effect pays with the object (sacrifice, discard, exile, tuck): the want is the thing spent. */
+  spends?: string;
   strength: WantStrength;
   /** The card meets it by itself: it is the object, or another of its abilities makes it (`madeBy`). */
   self?: true;
@@ -320,7 +322,15 @@ const TRIGGER_SEPS = [
   ' and when ',
   ' and at ',
 ];
-const CONDITION_SEPS = [', or ', ' or ', ' and only if ', ', only if ', ', and ', ' and '];
+const CONDITION_SEPS = [
+  ' or if ',
+  ', or ',
+  ' or ',
+  ' and only if ',
+  ', only if ',
+  ', and ',
+  ' and ',
+];
 const COST_SEPS = [', or ', ' or '];
 
 // ---------------------------------------------------------------- wants from a hit
@@ -337,6 +347,21 @@ const isSelf = (o: EffectObject | undefined) => !!o && (o.select === 'self' || o
 type Draft = Omit<CardWant, 'ability' | 'from' | 'strength' | 'text' | 'start' | 'end'> & {
   strength?: WantStrength;
 };
+
+/** Acts a cost or effect pays with: what it wants is the thing it spends. */
+const SPENDS = new Set(['sacrifice', 'discard', 'exile', 'tuck']);
+
+/**
+ * "Sacrifice a creature" wants a creature to sacrifice, not other sacrifices: the event becomes
+ * the state of the thing spent, and the act is kept. Spending the card itself stays an event.
+ */
+function spent(d: Draft): Draft {
+  if (!d.event || !SPENDS.has(d.event) || !d.object || isSelf(d.object)) return d;
+  const state = stateOf(d.object);
+  if (!state) return d;
+  const { event, ...rest } = d;
+  return { ...rest, state, spends: event };
+}
 
 /** The wants one matched template gives: one per event and object. */
 function draftsOf(hit: Hit, qualifiers: string[]): Draft[] {
@@ -461,7 +486,8 @@ function addPiece(
   }
   const out: CardWant[] = [];
   for (const hit of read.hits)
-    for (const raw of draftsOf(hit, read.qualifiers)) {
+    for (const drafted of draftsOf(hit, read.qualifiers)) {
+      const raw = cc.w.costs.includes(hit.c) ? spent(drafted) : drafted;
       const d = adjust ? adjust(raw, hit) : raw;
       if (!d) continue;
       const { strength: forced, ...rest } = d;
@@ -673,6 +699,18 @@ function spellSiblings(cc: CardCtx, i: number): EffectRecord[] {
     .flatMap(recordsOf);
 }
 
+/** "If able" is a rules phrase, not a condition; "if able unless ..." keeps the "unless" part. */
+function ableCut(part: TextPart, cc: CardCtx): TextPart | null | undefined {
+  if (!/^able\b/i.test(part.normalized)) return undefined;
+  const m = /^able,? unless /i.exec(part.normalized);
+  if (!m) return null;
+  const end = part.normalized.replace(/[."]+$/, '').length;
+  return {
+    ...spanIn(part, m[0].length, end, cc),
+    normalized: part.normalized.slice(m[0].length, end),
+  };
+}
+
 const COUNTED_CONDITIONS = new Set(['if', 'unless', 'as-long-as', 'during', 'kicked']);
 
 function readConditions(cc: CardCtx, i: number, a: AbilityEffects): void {
@@ -696,13 +734,20 @@ function readConditions(cc: CardCtx, i: number, a: AbilityEffects): void {
         const carrying = all.filter((x) =>
           x.conditions?.some((y) => y.start === c.start && y.end === c.end && y.kind === c.kind),
         );
+        let part = partOf(c, cc);
+        let kind = c.kind;
+        const able = ableCut(part, cc);
+        if (able === null) continue;
+        if (able) {
+          part = able;
+          kind = 'unless';
+        }
         const { strength, invert } = conditionStrength(
-          c.kind,
+          kind,
           carrying,
           [...all, ...spellSiblings(cc, i)],
           cc.w,
         );
-        const part = partOf(c, cc);
         if (c.event) {
           const evs = eventDrafts(c.event, cc);
           const out = evs.map((d): CardWant => ({
@@ -789,9 +834,9 @@ const HARM_WORDS =
 function readUnreadSentence(cc: CardCtx, i: number, a: AbilityEffects, s: SentenceEffects): void {
   const t = s.normalized.replace(/\.$/, '');
   const lead = /^(if|as long as|unless) /i.exec(t);
-  let from = -1;
-  let to = -1;
-  let kind = '';
+  let from: number;
+  let to: number;
+  let kind: string;
   if (lead) {
     const comma = splits(t, ', ')[0];
     if (comma === undefined) return;
@@ -805,6 +850,7 @@ function readUnreadSentence(cc: CardCtx, i: number, a: AbilityEffects, s: Senten
     to = t.length;
     kind = m[2]!.toLowerCase();
   }
+  if (/^able\b/i.test(t.slice(from))) return;
   const rest = lead ? t.slice(to + 2) : t.slice(0, from);
   const harm = HARM_WORDS.test(rest);
   if (kind === 'unless' && !harm) return;
@@ -939,17 +985,20 @@ function readKeywords(cc: CardCtx, i: number, a: AbilityEffects): void {
         object = o[0];
       }
       const who: WantWho | undefined = kw.who ?? (object ? WHOSE_WHO[object.whose] : undefined);
+      const d = spent({
+        ...(kw.event ? { event: kw.event } : {}),
+        ...(kw.state ? { state: kw.state } : {}),
+        ...(object ? { object } : {}),
+        ...(who ? { who } : {}),
+        ...(kw.strength === 'scales' ? { threshold: 'each' as const } : {}),
+      });
       cc.wants.push({
         text: k.text,
         start: k.start,
         end: k.end,
         ability: i,
         from: kw.from,
-        ...(kw.event ? { event: kw.event } : {}),
-        ...(kw.state ? { state: kw.state } : {}),
-        ...(object ? { object } : {}),
-        ...(who ? { who } : {}),
-        ...(kw.strength === 'scales' ? { threshold: 'each' as const } : {}),
+        ...d,
         strength: kw.strength,
       });
       break;
@@ -1118,7 +1167,11 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
         .slice(k + 1)
         .some((x) => x.riders?.some((y) => y.kind === 'if-you-do'));
       const strength: WantStrength = r.optional || dependent ? 'needs' : 'drawback';
-      push(r, { event: 'sacrifice', object: { ...o, whose: 'yours' }, who: 'you' }, strength);
+      push(
+        r,
+        spent({ event: 'sacrifice', object: { ...o, whose: 'yours' }, who: 'you' }),
+        strength,
+      );
       return;
     }
     // "Target creature you control fights ...", "+1/+1 counter on target creature you control".
@@ -1404,6 +1457,7 @@ function markSelf(cc: CardCtx): void {
     // "As long as you control an artifact" on an artifact; not a cost, paid before it is out.
     if (
       want.from !== 'cost' &&
+      !want.spends &&
       want.state === 'control' &&
       want.object &&
       !want.atMost &&
@@ -1417,6 +1471,8 @@ function markSelf(cc: CardCtx): void {
     const by = new Set<number>();
     cc.e.abilities.forEach((a, j) => {
       if (j === want.ability) return;
+      // A spell's effects come after its costs are paid.
+      if (want.from === 'cost' && a.shape === 'spell') return;
       const makes = allRecords(a.sentences).some(
         (r) => recordMakes(r, want, cc.g) && (!onSelf || isSelf(r.object)),
       );

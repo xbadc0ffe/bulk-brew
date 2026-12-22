@@ -74,6 +74,9 @@ function records(sentences: SentenceEffects[], out: EffectRecord[] = []): Effect
 }
 
 /** A want in a few words: what, whose, which. */
+/** A cost part of mana symbols, a tap or untap symbol, or loyalty: nothing for another card to give. */
+const PLAIN_COST = /^(?:(?:\{[^}]+\})+|[+−-]?(?:\d+|x))$/i;
+
 export function wantKey(w: CardWant): string {
   const o = w.object;
   const limits = (o?.limits ?? []).filter((l) =>
@@ -188,6 +191,7 @@ export function wantsReport(): { summary: string; workList: string } {
         add(`${pop}|all`, !p.unread);
         add(`${pop}|${p.from}`, !p.unread);
         add(`${pop}|place:${p.place}`, !p.unread);
+        if (p.from === 'cost' && !PLAIN_COST.test(p.normalized)) add(`${pop}|paid`, !p.unread);
       }
       if (p.unread !== undefined && !r.card.unset) {
         const key = `${p.place}\t${p.unread}`;
@@ -302,6 +306,7 @@ export function wantsReport(): { summary: string; workList: string } {
       [
         covRow('all', 'All pieces'),
         ...FROMS.map((f) => covRow(f, `All ${f}s`)),
+        covRow('paid', 'Costs other than mana, tapping, and loyalty'),
         ...placeOrder.map((p) => covRow(`place:${p}`, p)),
       ],
     ),
