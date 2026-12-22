@@ -2209,3 +2209,10 @@ describe('card gains the strength check found wrong', () => {
     expectNo('Elfhame Sanctuary', 'card-advantage');
   });
 });
+
+describe("a trigger on the card's own once-only events", () => {
+  it('works once whatever its opening word', () => {
+    // "Whenever this creature enters or dies, create a 1/1 green Saproling creature token."
+    expectLabel('Undercellar Myconid', { label: 'token-maker', repeatable: false });
+  });
+});

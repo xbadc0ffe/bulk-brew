@@ -930,6 +930,10 @@ function faceTypeLine(card: LabelCard, face: number): string {
   return card.faces?.[face]?.typeLine ?? card.typeLine;
 }
 
+/** A trigger only on the card's own entering, dying, or leaving, joined by "or". */
+const OWN_ONCE_EVENTS =
+  /^(?:~|this (?:creature|artifact|enchantment|permanent))(?: (?:enters|dies|leaves the battlefield|is put into a graveyard from the battlefield)(?:,| or|$))+$/;
+
 function repeatableOf(
   shape: AbilityShape,
   cost: CostRead | undefined,
@@ -952,6 +956,9 @@ function repeatableOf(
     case 'triggered':
       // Oracle text opens a trigger that happens once ("enters", "dies") with "When";
       // "When X and whenever Y" and "When X and at the beginning of Y" happen again.
+      // "Whenever this creature enters or dies": each of the card's own once-only events
+      // happens once, whatever the opening word.
+      if (OWN_ONCE_EVENTS.test(trigger?.normalized ?? '')) return false;
       return (
         word !== 'when' ||
         /\bwhenever\b|\band at the beginning of\b/i.test(trigger?.normalized ?? '')
