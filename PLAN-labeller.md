@@ -38,7 +38,7 @@ A sentence no template reads is marked `unread` with its normalized shape. It is
 
 This is not a rules engine. It does not model the stack, layers, timing, or how a game plays out; it only records what the text says the card does.
 
-**3. Labels.** A label is a rule over effect records, not a pattern over text. Label definitions are config; our guidelines for each are in `docs/guides/`. A label carries the ability it came from and its attributes:
+**3. Labels.** Built for what an ability does: `packages/core/src/labeller/labels.ts` (`cardLabels(effects, rules, card)`), rules in `config/labels.json`, guideline in `docs/guides/labels.md`, agreement with tags in `eval/labels-compare.md`. A label is a rule over effect records, not a pattern over text. Label definitions are config; our guidelines for each are in `docs/guides/`. A label carries the ability it came from and its attributes:
 
 | Attribute    | Meaning                                                                      |
 | ------------ | ---------------------------------------------------------------------------- |
