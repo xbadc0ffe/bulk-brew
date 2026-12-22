@@ -30,7 +30,8 @@
       "look",
       "arrange",
       "shuffle",
-      "pay"
+      "pay",
+      "put-into-hand"
     ],
     "harmVerbs": [
       "destroy",
@@ -75,9 +76,17 @@
         "wither",
         "reach"
       ],
-      "protection": ["hexproof.*", "shroud", "indestructible", "protection from .+", "ward.*"],
+      "protection": [
+        "hexproof.*",
+        "shroud",
+        "indestructible",
+        "protection from .+",
+        "ward.*",
+        "shield"
+      ],
       "lifelink": ["lifelink"]
-    }
+    },
+    "onceAbilityWords": ["Power-up", "Exhaust"]
   },
   "labels": [
     {
@@ -107,9 +116,11 @@
               "token"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["each", "self"]
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "destroy" }
+          "set": { "kind": "destroy" },
+          "test": ["notReplacement"]
         },
         {
           "verbs": ["exile"],
@@ -133,9 +144,10 @@
               "token"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["each", "self"]
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
           },
-          "test": ["notReturned"],
+          "test": ["notReturned", "notReplacement"],
           "set": { "kind": "exile" }
         },
         {
@@ -161,32 +173,38 @@
               "token"
             ],
             "whose": ["any", "opponent"],
-            "notSelect": ["each", "self"]
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "tuck" }
+          "set": { "kind": "tuck" },
+          "test": ["notReplacement"]
         },
         {
           "verbs": ["damage"],
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
             "whose": ["any", "opponent"],
-            "notSelect": ["each", "self"]
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
           },
           "notSource": {
             "kinds": ["creature"],
             "whose": ["yours"],
-            "select": ["target", "chosen", "referenced", "each"]
+            "select": ["target", "chosen", "referenced", "each"],
+            "notLimits": ["^holder$"]
           },
-          "set": { "kind": "burn" }
+          "set": { "kind": "burn" },
+          "test": ["notReplacement"]
         },
         {
           "verbs": ["shrink"],
           "object": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
-            "notSelect": ["each", "self"]
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
           },
-          "test": ["lowersToughness"],
+          "test": ["lowersToughness", "notReplacement"],
           "set": { "kind": "shrink" }
         },
         {
@@ -195,9 +213,11 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
-            "notSelect": ["each", "self"]
+            "notSelect": ["each", "self"],
+            "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "shrink" }
+          "set": { "kind": "shrink" },
+          "test": ["notReplacement"]
         }
       ],
       "tags": {
@@ -208,9 +228,14 @@
           "removal-enchantment",
           "removal-battle",
           "removal-nonland",
-          "removal-permanent"
+          "removal-permanent",
+          "removal-token",
+          "removal-equipment",
+          "removal-aura",
+          "removal-vehicle",
+          "removal-spacecraft"
         ],
-        "notTags": ["sweeper"],
+        "ignoreTags": ["sweeper"],
         "related": ["sweeper", "tempo", "lockdown", "fight", "edict", "steal", "land-destruction"]
       }
     },
@@ -240,9 +265,12 @@
               "permanent",
               "token"
             ],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "destroy" }
+          "set": { "kind": "destroy" },
+          "test": ["notReplacement"],
+          "side": ["opponents", "both"]
         },
         {
           "verbs": ["exile"],
@@ -265,10 +293,12 @@
               "permanent",
               "token"
             ],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
           },
-          "test": ["notReturned"],
-          "set": { "kind": "exile" }
+          "test": ["notReturned", "notReplacement"],
+          "set": { "kind": "exile" },
+          "side": ["opponents", "both"]
         },
         {
           "verbs": ["tuck"],
@@ -283,29 +313,46 @@
               "permanent",
               "token"
             ],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "tuck" }
+          "set": { "kind": "tuck" },
+          "test": ["notReplacement"],
+          "side": ["opponents", "both"]
         },
         {
           "verbs": ["damage"],
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent"],
-            "select": ["each"]
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
           },
-          "set": { "kind": "burn" }
+          "set": { "kind": "burn" },
+          "test": ["notReplacement"],
+          "side": ["opponents", "both"]
         },
         {
           "verbs": ["shrink"],
-          "object": { "kinds": ["creature", "permanent"], "select": ["each"] },
-          "test": ["lowersToughness"],
-          "set": { "kind": "shrink" }
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
+          },
+          "test": ["lowersToughness", "notReplacement"],
+          "set": { "kind": "shrink" },
+          "side": ["opponents", "both"]
         },
         {
           "verbs": ["put-counters"],
           "counter": ["-1/-1"],
-          "object": { "kinds": ["creature", "permanent"], "select": ["each"] },
-          "set": { "kind": "shrink" }
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "select": ["each"],
+            "notLimits": ["^made-here$"]
+          },
+          "set": { "kind": "shrink" },
+          "test": ["notReplacement"],
+          "side": ["opponents", "both"]
         }
       ],
       "tags": { "anyTags": ["sweeper"], "related": ["removal", "tempo", "edict", "stax"] }
@@ -454,11 +501,19 @@
           "set": { "kind": "fight", "needs": ["self"] }
         },
         {
+          "verbs": ["fight"],
+          "object": { "limits": ["^holder$"] },
+          "sideFrom": "other",
+          "set": { "kind": "fight", "needs": ["creature-you-control"] },
+          "note": "A creature given \"this creature fights\" fights for you."
+        },
+        {
           "verbs": ["damage"],
           "source": {
             "kinds": ["creature"],
             "whose": ["yours"],
-            "select": ["target", "chosen", "referenced", "each"]
+            "select": ["target", "chosen", "referenced", "each"],
+            "notLimits": ["^holder$"]
           },
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent", "any"],
@@ -477,6 +532,7 @@
       "tags": {
         "anyTags": ["card-advantage"],
         "notTags": ["cantrip"],
+        "where": { "side": ["yours", "both"] },
         "related": ["card-flow", "tutor", "recursion"]
       }
     },
@@ -487,6 +543,7 @@
       "reader": "cardFlow",
       "tags": {
         "anyTags": ["cantrip", "loot", "rummage", "scry", "surveil", "top-deck-manipulation"],
+        "where": { "side": ["yours", "both"] },
         "related": ["card-advantage"]
       }
     },
@@ -519,6 +576,12 @@
           "tokenSubtypes": ["Powerstone"],
           "side": ["yours", "both"],
           "set": { "kind": "token" }
+        },
+        {
+          "verbs": ["create-token"],
+          "tokenSubtypes": ["Lander"],
+          "side": ["yours", "both"],
+          "set": { "kind": "land" }
         }
       ],
       "tags": {
@@ -529,7 +592,8 @@
           "tutor-land-to-battlefield",
           "extra-land",
           "multi-land-ramp",
-          "repeatable-powerstones"
+          "repeatable-powerstones",
+          "mana-increaser"
         ],
         "notTags": ["donate-mana", "donate-rampant-growth"],
         "related": ["ritual", "mana-token"],
@@ -594,7 +658,7 @@
       "definition": "A player gains life, or your creatures gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
       "aim": "help",
       "rules": [
-        { "verbs": ["gain-life"] },
+        { "verbs": ["gain-life"], "test": ["notReplacement"] },
         {
           "verbs": ["grant-keyword"],
           "keywordSet": "lifelink",
@@ -604,14 +668,13 @@
       ],
       "tags": {
         "anyTags": ["lifegain"],
-        "notTags": ["opponent-lifegain"],
         "where": { "side": ["yours", "both"] },
         "related": ["drain"]
       }
     },
     {
       "label": "drain",
-      "definition": "In one ability, opponents lose life or are dealt damage and you gain life.",
+      "definition": "In one ability, opponents lose life or are dealt damage and you gain life. When every player both gains and loses, it is not a drain.",
       "aim": "harm",
       "reader": "drain",
       "tags": { "anyTags": ["drain-life"], "related": ["player-damage", "lifegain"] }
@@ -637,7 +700,7 @@
       "rules": [{ "verbs": ["create-token"], "set": { "kindOf": "tokenKind" } }],
       "tags": {
         "anyTags": ["repeatable-token-generator"],
-        "where": { "repeatable": true },
+        "where": { "side": ["yours", "both"], "repeatable": true },
         "related": ["mana-token"]
       }
     },
@@ -650,14 +713,23 @@
           "verbs": ["pump"],
           "side": ["yours", "both"],
           "test": ["notStolen"],
-          "set": { "kind": "stats" }
+          "set": { "kind": "stats" },
+          "object": { "notLimits": ["^made-here$"] }
         },
         {
           "verbs": ["grant-keyword"],
           "keywordSet": "combat",
           "side": ["yours", "both"],
           "test": ["notStolen"],
-          "set": { "kind": "keyword" }
+          "set": { "kind": "keyword" },
+          "object": { "notLimits": ["^made-here$"] }
+        },
+        {
+          "verbs": ["put-counters"],
+          "counterSet": "combat",
+          "side": ["yours", "both"],
+          "set": { "kind": "counter" },
+          "object": { "notLimits": ["^made-here$"] }
         }
       ],
       "tags": {
@@ -678,7 +750,8 @@
           "vanilla-aura",
           "french-vanilla-aura",
           "vanilla-equipment",
-          "french-vanilla-equipment"
+          "french-vanilla-equipment",
+          "ethereal-armor"
         ],
         "where": { "notSelf": true },
         "related": ["counters", "protection", "evasion-grant"]
@@ -690,8 +763,13 @@
       "aim": "help",
       "rules": [
         { "verbs": ["put-counters"], "counter": ["+1/+1"], "side": ["yours", "both"] },
-        { "verbs": ["proliferate"], "set": { "kind": "proliferate" } },
-        { "verbs": ["amass"], "set": { "kind": "amass" } }
+        { "verbs": ["proliferate"], "set": { "kind": "proliferate", "scope": "several" } },
+        { "verbs": ["amass"], "set": { "kind": "amass" } },
+        {
+          "verbs": ["explore"],
+          "set": { "kind": "explore" },
+          "note": "A +1/+1 counter when the revealed card is not a land."
+        }
       ],
       "tags": {
         "anyTags": [
@@ -705,21 +783,47 @@
     },
     {
       "label": "protection",
-      "definition": "Keeps your own permanents safe: hexproof, shroud, indestructible, protection, ward, phasing out, regeneration, or damage prevented.",
+      "definition": "Keeps your own permanents safe: hexproof, shroud, indestructible, protection, ward, shield counters, phasing out, regeneration, or damage prevented (a fog keeps every creature safe, side both). Protecting you, the player, is not this.",
       "aim": "help",
       "rules": [
-        { "verbs": ["protect"], "side": ["yours", "both"], "set": { "kind": "protect" } },
+        {
+          "verbs": ["protect"],
+          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "side": ["yours", "both"],
+          "set": { "kind": "protect" }
+        },
         {
           "verbs": ["grant-keyword"],
           "keywordSet": "protection",
+          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
           "side": ["yours", "both"],
           "set": { "kind": "keyword" }
         },
-        { "verbs": ["regenerate"], "side": ["yours", "both"], "set": { "kind": "regenerate" } },
+        {
+          "verbs": ["put-counters"],
+          "counterSet": "protection",
+          "side": ["yours", "both"],
+          "set": { "kind": "counter" },
+          "object": { "notLimits": ["^made-here$"] }
+        },
+        {
+          "verbs": ["regenerate"],
+          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "side": ["yours", "both"],
+          "set": { "kind": "regenerate" }
+        },
         {
           "verbs": ["prevent-damage"],
-          "object": { "whose": ["yours"] },
+          "object": { "notKinds": ["player"], "notLimits": ["^made-here$"] },
+          "side": ["yours", "both"],
           "set": { "kind": "prevent" }
+        },
+        {
+          "verbs": ["prevent-damage"],
+          "noObject": true,
+          "set": { "kind": "prevent", "side": "both", "scope": "all" },
+          "note": "A fog (\"prevent all combat damage\") keeps every creature safe.",
+          "detail": ["combat"]
         }
       ],
       "tags": {
@@ -735,10 +839,16 @@
           "gives-hexproof",
           "gives-shroud",
           "gives-protection",
-          "gives-ward"
+          "gives-ward",
+          "damage-prevention-creature",
+          "damage-prevention-permanent",
+          "damage-prevention-planeswalker",
+          "fog",
+          "fog-selective"
         ],
         "where": { "notSelf": true },
-        "related": ["pump"]
+        "related": ["pump"],
+        "nearTags": ["damage-prevention"]
       }
     },
     {
@@ -746,11 +856,24 @@
       "definition": "Makes your creatures hard to block: flying, menace, fear, intimidate, shadow, skulk, horsemanship, landwalk, or can't be blocked.",
       "aim": "help",
       "rules": [
-        { "verbs": ["grant-keyword"], "keywordSet": "evasion", "side": ["yours", "both"] },
+        {
+          "verbs": ["grant-keyword"],
+          "keywordSet": "evasion",
+          "side": ["yours", "both"],
+          "object": { "notLimits": ["^made-here$"] }
+        },
         {
           "verbs": ["restrict"],
           "detail": ["be-blocked", "blocked-only-by", "menace-like"],
-          "side": ["yours", "both"]
+          "side": ["yours", "both"],
+          "object": { "notLimits": ["^made-here$"] }
+        },
+        {
+          "verbs": ["put-counters"],
+          "counterSet": "evasion",
+          "side": ["yours", "both"],
+          "set": { "kind": "counter" },
+          "object": { "notLimits": ["^made-here$"] }
         }
       ],
       "tags": {
@@ -776,11 +899,15 @@
         {
           "verbs": ["return-from-graveyard"],
           "to": ["battlefield"],
-          "object": { "notSelect": ["self"] }
+          "object": { "notSelect": ["self"], "notLimits": ["^holder$"] }
         },
         {
           "verbs": ["put-onto-battlefield"],
-          "object": { "kinds": ["card-in-graveyard"], "notSelect": ["self"] }
+          "object": {
+            "kinds": ["card-in-graveyard"],
+            "notSelect": ["self"],
+            "notLimits": ["^holder$"]
+          }
         },
         {
           "verbs": ["put-onto-battlefield"],
@@ -833,9 +960,16 @@
     },
     {
       "label": "sacrifice-outlet",
-      "definition": "Lets you sacrifice permanents other than the card itself: as a cost of an ability or spell, or as part of its effect. A card that sacrifices only itself is no outlet.",
+      "definition": "Lets you sacrifice permanents other than the card itself, of your choosing: as a cost of an ability or spell, or as part of its effect. A card that sacrifices only itself, or \"sacrifice it at the next end step\" for what the same ability made or brought back, is no outlet.",
       "aim": "help",
-      "rules": [{ "verbs": ["sacrifice"], "object": { "notSelect": ["self"] }, "side": ["yours"] }],
+      "rules": [
+        {
+          "verbs": ["sacrifice"],
+          "object": { "notSelect": ["self"], "notLimits": ["^made-here$", "^holder$"] },
+          "side": ["yours"],
+          "notReferenced": true
+        }
+      ],
       "reader": "costSacrifice",
       "tags": { "anyTags": ["sacrifice-outlet"] }
     },
@@ -885,7 +1019,9 @@
           "theft-land",
           "theft-enchantment",
           "theft-nonland",
-          "theft-planeswalker"
+          "theft-planeswalker",
+          "threaten",
+          "exchange-control"
         ]
       }
     },
@@ -943,20 +1079,30 @@
             "types": ["land"],
             "kinds": ["land", "permanent"],
             "whose": ["any", "opponent"],
-            "notSelect": ["self"]
+            "notSelect": ["self"],
+            "notLimits": ["^made-here$"]
           },
-          "test": ["notReturned"]
+          "test": ["notReturned", "notReplacement"]
         },
         {
           "verbs": ["destroy", "exile"],
           "object": {
             "types": ["permanent"],
             "kinds": ["permanent"],
-            "notLimits": ["^not-type:land$"],
+            "notLimits": [
+              "^not-type:land$",
+              "^color:",
+              "^(?:multi|mono)colored$",
+              "^mv>=?[1-9]",
+              "^mv=[1-9]",
+              "^(?:power|toughness|total-pt)",
+              "^token$",
+              "^made-here$"
+            ],
             "whose": ["any", "opponent"],
             "notSelect": ["self"]
           },
-          "test": ["notReturned"]
+          "test": ["notReturned", "notReplacement"]
         }
       ],
       "tags": { "anyTags": ["removal-land"] }

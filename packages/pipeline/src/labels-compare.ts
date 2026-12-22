@@ -130,6 +130,7 @@ function cardBlock(r: CardRead, mapping: TagMapping): string[] {
     ...(mapping.anyTags ?? []),
     ...(mapping.allTags ?? []),
     ...(mapping.notTags ?? []),
+    ...(mapping.ignoreTags ?? []),
     ...(mapping.nearTags ?? []),
   ]);
   const text = c.faces?.length
@@ -198,6 +199,7 @@ function main(): number {
     if (!m) continue;
     const sides: Record<Side, CardRead[]> = { both: [], ours: [], theirs: [] };
     for (const r of reads) {
+      if (m.ignoreTags?.some((t) => r.tags.has(t))) continue;
       const ours = r.labels.some((l) => l.label === def.label && oursFits(l, m.where));
       const theirs = theirsFits(r.tags, m);
       if (ours && theirs) sides.both.push(r);
@@ -276,8 +278,10 @@ function main(): number {
   out.push(
     '### Tags compared',
     '',
+    'A card is theirs when it has any of the tags and none of the "not with" ones. A card with a "left out" tag is in neither list: the tags cannot tell (a sweeper tag on a card that also has single-target removal). Our labels count only with the attributes named.',
+    '',
     table(
-      ['Label', 'Tags (any of)', 'Not with', 'Our labels counted'],
+      ['Label', 'Tags (any of)', 'Not with', 'Cards left out', 'Our labels counted'],
       splits.map((s) => {
         const m = s.def.tags!;
         const w = m.where;
@@ -287,6 +291,7 @@ function main(): number {
             ', ',
           ),
           (m.notTags ?? []).join(', ') || '-',
+          (m.ignoreTags ?? []).join(', ') || '-',
           [
             w?.side ? `side ${w.side.join(' or ')}` : '',
             w?.repeatable !== undefined ? (w.repeatable ? 'repeatable' : 'one-shot') : '',
@@ -309,23 +314,20 @@ function main(): number {
   out.push(
     '## Checked by hand',
     '',
-    `The ${SAMPLED_LABELS} labels with the most disagreement in the whole pack each get a seeded sample of ${SAMPLE_SIZE} fully read cards from each one-sided list. Each card was read against its printed text and given a verdict: we are right (the tag misses it or marks it wrongly), the tag is right (our rule is wrong), or a definition difference (both are right under their own definitions). The verdicts live in \`eval/labels-compare-checked.json\`; "moved" counts checked cards that are no longer on that side, because a rule was fixed after the check.`,
+    `The ${SAMPLED_LABELS} labels with the most disagreement in the whole pack each got a seeded sample of ${SAMPLE_SIZE} fully read cards from each one-sided list. Each card was read against its printed text and given a verdict: we are right (the tag misses the card or marks it wrongly), the tag is right (our label is wrong, or misses the card), or a definition difference (both are right under their own meanings). The verdicts, with a note on each card, live in \`eval/labels-compare-checked.json\` and count as given at the check; "moved" counts checked cards no longer on that side, because a rule was fixed after the check.`,
     '',
   );
   const verdictRows: (string | number)[][] = [];
   const notes: string[] = [];
-  for (const s of sampled) {
+  for (const s of splits.filter((x) => checked.labels[x.def.label])) {
     for (const side of ['ours', 'theirs'] as const) {
       const got = checked.labels[s.def.label]?.[side] ?? {};
       const still = new Set(s.sides[side].map((r) => r.card.name));
       const tally: Record<Verdict, number> = { ours: 0, tag: 0, definition: 0 };
       let moved = 0;
-      for (const [name, v] of Object.entries(got).sort(([a], [b]) => a.localeCompare(b))) {
-        if (!still.has(name)) {
-          moved++;
-          continue;
-        }
+      for (const [name, v] of Object.entries(got)) {
         tally[v.verdict]++;
+        if (!still.has(name)) moved++;
       }
       const n = Object.keys(got).length;
       verdictRows.push([
@@ -339,17 +341,18 @@ function main(): number {
       ]);
     }
     const ex = checked.labels[s.def.label];
-    const pick = (side: 'ours' | 'theirs', verdict: Verdict) =>
+    const pick = (side: 'ours' | 'theirs', verdict: Verdict, n: number) =>
       Object.entries(ex?.[side] ?? {})
         .filter(([, v]) => v.verdict === verdict)
         .sort(([a], [b]) => a.localeCompare(b))
-        .slice(0, 2)
+        .slice(0, n)
         .map(([name, v]) => `${name} (${v.note})`);
     const lines = [
-      ...pick('ours', 'ours').map((x) => `we are right on ${x}`),
-      ...pick('theirs', 'tag').map((x) => `the tag is right on ${x}`),
-      ...pick('ours', 'definition').map((x) => `definition: ${x}`),
-      ...pick('theirs', 'definition').map((x) => `definition: ${x}`),
+      ...pick('ours', 'ours', 1).map((x) => `only we mark ${x}`),
+      ...pick('ours', 'tag', 1).map((x) => `we were wrong on ${x}`),
+      ...pick('theirs', 'tag', 2).map((x) => `we miss ${x}`),
+      ...pick('ours', 'definition', 1).map((x) => `definition: ${x}`),
+      ...pick('theirs', 'definition', 1).map((x) => `definition: ${x}`),
     ];
     if (lines.length) notes.push(`- **${s.def.label}**: ${lines.join('; ')}.`);
   }

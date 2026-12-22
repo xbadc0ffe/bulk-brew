@@ -629,6 +629,91 @@ describe('lands, rules, and the game', () => {
   });
 });
 
+// Rules fixed after the hand check against Scryfall tags; expectations from the printed text.
+describe('rules from the tag comparison', () => {
+  it('a replacement changes another event and is no answer or life gain', () => {
+    expectNo('Rest in Peace', 'removal', 'sweeper');
+    expectLabel('Rest in Peace', { label: 'graveyard-hate', scope: 'all' });
+    expectNo('Honor Troll', 'lifegain');
+  });
+
+  it('explore and clash look at the top card', () => {
+    expectLabel('Merfolk Branchwalker', { label: 'counters', kind: 'explore' });
+    expectLabel('Merfolk Branchwalker', { label: 'card-flow', kind: 'explore' });
+    expectLabel('Broken Ambitions', { label: 'card-flow', kind: 'clash' });
+  });
+
+  it('a quoted ability given to a group works on each of them', () => {
+    expectLabel('Armor Sliver', {
+      label: 'pump',
+      scope: 'all',
+      granted: true,
+      repeatable: true,
+      limits: ['subtype:Sliver'],
+    });
+    expectLabel('Mindlash Sliver', { label: 'sacrifice-outlet', scope: 'all', granted: true });
+  });
+
+  it('a fog protects every creature; prevention is protection', () => {
+    expectLabel('Lull', { label: 'protection', kind: 'prevent', side: 'both', scope: 'all' });
+  });
+
+  it('a drain needs your gain and their loss', () => {
+    expectNo('Collapsing Borders', 'drain');
+  });
+
+  it('how often: chapters, power-up, "when and whenever", one-shot grants, spent selves', () => {
+    expectLabel('Summon: Knights of Round', {
+      label: 'token-maker',
+      repeatable: true,
+      tokenCount: 3,
+    });
+    expectLabel('Summon: Knights of Round', { label: 'pump', repeatable: false });
+    expectLabel('Ultron Drone', { label: 'token-maker', repeatable: false });
+    expectLabel('Rendmaw, Creaking Nest', { label: 'token-maker', repeatable: true, side: 'both' });
+    expectLabel('Launch the Fleet', { label: 'token-maker', repeatable: false, granted: true });
+    expectLabel("Trickster's Talisman", {
+      label: 'token-maker',
+      kind: 'copy',
+      repeatable: false,
+      granted: true,
+    });
+    expectLabel('Splinter Twin', { label: 'token-maker', kind: 'copy', repeatable: true });
+    expectLabel('Venomous Brutalizer', {
+      label: 'counters',
+      kind: 'proliferate',
+      scope: 'several',
+      repeatable: false,
+    });
+  });
+
+  it('removing what the ability made is no answer and no outlet', () => {
+    expectNo('Splinter Twin', 'removal');
+    expectNo('Kindred Charge', 'removal', 'sacrifice-outlet');
+    expectLabel('Kindred Charge', { label: 'token-maker', kind: 'copy' });
+    expectNo('Fatal Frenzy', 'sacrifice-outlet');
+  });
+
+  it('costs read as alternatives; a discard you may avoid costs nothing', () => {
+    expectLabel('Final Payment', { label: 'sacrifice-outlet', cost: ['sacrifice'] });
+    expectLabel('Final Payment', { label: 'removal', kind: 'destroy' });
+    expectLabel('Chart a Course', { label: 'card-advantage', cards: [2, 0] });
+  });
+
+  it('keyword counters, Lander tokens, mana a land makes anyway', () => {
+    expectLabel('Void Beckoner', { label: 'pump', kind: 'counter' });
+    expectLabel('Dauntless Scrapbot', { label: 'ramp', kind: 'land' });
+    expectLabel('Dauntless Scrapbot', { label: 'graveyard-hate', side: 'opponents' });
+    expectNo('Abundant Growth', 'ramp');
+    expectLabel('Abundant Growth', { label: 'card-flow', cards: [1, 0] });
+  });
+
+  it('a colored permanent is no land', () => {
+    expectLabel('Celestial Purge', { label: 'removal', kind: 'exile' });
+    expectNo('Celestial Purge', 'land-destruction');
+  });
+});
+
 describe('determinism', () => {
   it('the same card gives the same labels', () => {
     for (const n of ['Charming Prince', 'Pestilence', "Elspeth, Sun's Champion"])

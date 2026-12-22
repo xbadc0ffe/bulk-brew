@@ -28,8 +28,11 @@ export const parentOf = (a: AbilityEffects): number | undefined => a.parent;
 export const faceOf = (a: AbilityEffects): number => a.face;
 export const sentencesOf = (a: AbilityEffects | GrantedAbility): SentenceEffects[] => a.sentences;
 export const recordsIn = (s: SentenceEffects): EffectRecord[] => s.effects;
+export const sentenceText = (s: SentenceEffects): string => s.text;
 export const isUnread = (s: SentenceEffects): boolean => s.unread !== undefined;
 export const noteKinds = (s: SentenceEffects): string[] => (s.notes ?? []).map((n) => n.kind);
+export const chaptersOf = (a: AbilityEffects): number[] | undefined => a.chapters;
+export const abilityWordOf = (a: AbilityEffects): string | undefined => a.abilityWord;
 
 /** A printed part of an ability (cost, trigger, condition): as printed, and as read ("~" for the card). */
 export interface PartText {
@@ -79,6 +82,8 @@ export const toOf = (r: EffectRecord): string | undefined => r.to;
 export const detailOf = (r: EffectRecord): string | undefined => r.detail;
 export const isOptional = (r: EffectRecord): boolean => !!r.optional;
 export const grantedOf = (r: EffectRecord): GrantedAbility[] => r.granted ?? [];
+export const hasRider = (r: EffectRecord, kind: string): boolean =>
+  (r.riders ?? []).some((x) => x.kind === kind);
 
 /** The record's conditions as "kind text" ("if it's red", "unless its controller pays {3}"). */
 export function conditionTexts(r: EffectRecord): string[] {

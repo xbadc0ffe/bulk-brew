@@ -11,7 +11,9 @@
 import type { CardRecord } from '../types.ts';
 import {
   abilitiesOf,
+  abilityWordOf,
   amountOf,
+  chaptersOf,
   conditionOf,
   conditionTexts,
   costOf,
@@ -23,6 +25,7 @@ import {
   grantedOf,
   grantedShape,
   grantedTriggerWord,
+  hasRider,
   isOptional,
   isPlayerObject,
   isSelf,
@@ -45,6 +48,7 @@ import {
   resolvedObject,
   riderTexts,
   sentencesOf,
+  sentenceText,
   shapeOf,
   sourceOf,
   statsOf,
@@ -52,6 +56,7 @@ import {
   tokenOf,
   triggerOf,
   triggerWord,
+  VARIABLE_COUNT,
   verbOf,
   whoOf,
   type Amount,
@@ -115,9 +120,22 @@ export interface LabelRule {
   aim?: LabelAim;
   /** Read the side from the record's second object ("fights target creature you don't control"). */
   sideFrom?: 'other';
+  /** A keyword set in the vocabulary: the record's counter kind must be in it ("a flying counter"). */
+  counterSet?: string;
+  /** The record has no object ("Prevent all combat damage"). */
+  noObject?: boolean;
+  /** The object as printed is not a reference back ("sacrifice it at the next end step"). */
+  notReferenced?: boolean;
   /** Named record tests in this file, all of which must hold (RECORD_TESTS). */
   test?: string[];
-  set?: { kind?: string; kindOf?: string; needs?: string[] };
+  /** What the label gets: a kind (or `kindOf`, read from the record), needs, and a side or scope the record cannot say. */
+  set?: {
+    kind?: string;
+    kindOf?: string;
+    needs?: string[];
+    side?: LabelSide;
+    scope?: LabelScope;
+  };
   note?: string;
 }
 
@@ -126,6 +144,8 @@ export interface TagMapping {
   anyTags?: string[];
   allTags?: string[];
   notTags?: string[];
+  /** Cards with any of these tags are left out of the comparison: the tags cannot tell. */
+  ignoreTags?: string[];
   /** Only our labels with these attributes count in the comparison. */
   where?: { side?: LabelSide[]; repeatable?: boolean; notSelf?: boolean };
   /** Our other labels that hold the meaning of a card only the tags mark. */
@@ -156,6 +176,8 @@ export interface LabelsVocabulary {
   harmVerbs: string[];
   /** Named keyword lists, as regular expressions over whole keywords. */
   keywordSets: Record<string, string[]>;
+  /** Ability words whose ability works once, a rule kept only in reminder text ("Exhaust"). */
+  onceAbilityWords: string[];
 }
 
 export interface LabelsConfig {
@@ -219,8 +241,8 @@ export interface CardLabel {
 }
 
 /** The facts of the card the label layer reads besides its effects; never its tags. */
-export type LabelCard = Pick<CardRecord, 'typeLine' | 'keywords'> & {
-  faces?: { typeLine: string }[];
+export type LabelCard = Pick<CardRecord, 'name' | 'typeLine' | 'keywords' | 'layout'> & {
+  faces?: { name: string; typeLine: string }[];
 };
 
 /** Cost parts, the closed list. */
@@ -248,8 +270,7 @@ export const COST_PARTS = [
 
 interface CompiledRule extends LabelRule {
   keywordRe?: RegExp;
-  limitRe?: RegExp[];
-  notLimitRe?: RegExp[];
+  counterRe?: RegExp;
 }
 
 interface CompiledLabel extends Omit<LabelDefinition, 'rules'> {
@@ -263,6 +284,7 @@ export interface CompiledLabelRules {
   manaTokens: Set<string>;
   playerVerbs: Set<string>;
   harmVerbs: Set<string>;
+  onceAbilityWords: Set<string>;
 }
 
 // ---------------------------------------------------------------- checking
@@ -294,6 +316,9 @@ const RULE_KEYS = new Set([
   'side',
   'aim',
   'sideFrom',
+  'counterSet',
+  'noObject',
+  'notReferenced',
   'test',
   'set',
   'note',
@@ -337,7 +362,7 @@ export function checkLabels(data: unknown, labeller?: { verbs: Record<string, st
   const v = cfg.vocabulary;
   if (!isObject(v)) problems.push('"vocabulary" must be an object');
   else {
-    for (const k of ['manaTokens', 'playerVerbs', 'harmVerbs'] as const)
+    for (const k of ['manaTokens', 'playerVerbs', 'harmVerbs', 'onceAbilityWords'] as const)
       if (!isStrings(v[k])) problems.push(`vocabulary.${k}: must be a list of strings`);
     for (const k of ['playerVerbs', 'harmVerbs'] as const)
       for (const x of isStrings(v[k]) ? v[k] : []) knownVerb(`vocabulary.${k}`, x);
@@ -381,7 +406,14 @@ export function checkLabels(data: unknown, labeller?: { verbs: Record<string, st
     if (l.tags !== undefined) {
       if (!isObject(l.tags)) problems.push(`${at}.tags: must be an object`);
       else
-        for (const k of ['anyTags', 'allTags', 'notTags', 'related', 'nearTags'] as const)
+        for (const k of [
+          'anyTags',
+          'allTags',
+          'notTags',
+          'ignoreTags',
+          'related',
+          'nearTags',
+        ] as const)
           if (l.tags[k] !== undefined && !isStrings(l.tags[k]))
             problems.push(`${at}.tags.${k}: must be a list of strings`);
     }
@@ -460,14 +492,28 @@ function checkRule(
       !(r.keywordSet in cfg.vocabulary.keywordSets))
   )
     problems.push(`${at}.keywordSet: "${String(r.keywordSet)}" is not in vocabulary.keywordSets`);
+  if (
+    r.counterSet !== undefined &&
+    (typeof r.counterSet !== 'string' ||
+      !isObject(cfg.vocabulary?.keywordSets) ||
+      !(r.counterSet in cfg.vocabulary.keywordSets))
+  )
+    problems.push(`${at}.counterSet: "${String(r.counterSet)}" is not in vocabulary.keywordSets`);
+  for (const k of ['noObject', 'notReferenced'] as const)
+    if (r[k] !== undefined && typeof r[k] !== 'boolean')
+      problems.push(`${at}.${k}: must be true or false`);
   if (r.set !== undefined) {
     if (!isObject(r.set)) problems.push(`${at}.set: must be an object`);
     else {
       for (const k of Object.keys(r.set))
-        if (!['kind', 'kindOf', 'needs'].includes(k))
+        if (!['kind', 'kindOf', 'needs', 'side', 'scope'].includes(k))
           problems.push(`${at}.set: unknown field "${k}"`);
       if (r.set.kindOf !== undefined && !(String(r.set.kindOf) in KIND_OF))
         problems.push(`${at}.set.kindOf: unknown "${String(r.set.kindOf)}"`);
+      if (r.set.side !== undefined && !SIDES.has(String(r.set.side)))
+        problems.push(`${at}.set.side: must be yours, opponents, or both`);
+      if (r.set.scope !== undefined && !['one', 'several', 'all'].includes(String(r.set.scope)))
+        problems.push(`${at}.set.scope: must be one, several, or all`);
       if (r.set.needs !== undefined && !isStrings(r.set.needs))
         problems.push(`${at}.set.needs: must be a list`);
     }
@@ -495,16 +541,14 @@ export function compileLabels(
     manaTokens: new Set(cfg.vocabulary.manaTokens),
     playerVerbs: new Set(cfg.vocabulary.playerVerbs),
     harmVerbs: new Set(cfg.vocabulary.harmVerbs),
+    onceAbilityWords: new Set(cfg.vocabulary.onceAbilityWords),
     labels: cfg.labels.map((l, index) => ({
       ...l,
       index,
       rules: (l.rules ?? []).map((r) => ({
         ...r,
         ...(r.keywordSet ? { keywordRe: whole(sets[r.keywordSet]!) } : {}),
-        ...(r.object?.limits ? { limitRe: r.object.limits.map((x) => new RegExp(x)) } : {}),
-        ...(r.object?.notLimits
-          ? { notLimitRe: r.object.notLimits.map((x) => new RegExp(x)) }
-          : {}),
+        ...(r.counterSet ? { counterRe: whole(sets[r.counterSet]!) } : {}),
       })),
     })),
   };
@@ -543,7 +587,11 @@ function readCost(p: PartText | undefined): CostRead | undefined {
   const add = (x: string) => {
     if (!parts.includes(x)) parts.push(x);
   };
-  for (const raw of p.normalized.split(/,\s*(?![^"]*")/)) {
+  // A part may offer alternatives ("pay 5 life or sacrifice a creature"): each is read.
+  const pieces = p.normalized
+    .split(/,\s*(?![^"]*")/)
+    .flatMap((x) => x.split(/\s+or (?=(?:sacrifice|discard|pay|exile|tap|remove|return) )/i));
+  for (const raw of pieces) {
     const t = raw.trim().replace(/^and /i, '');
     const lower = t.toLowerCase();
     if (!t) continue;
@@ -590,6 +638,38 @@ const VARIABLE_DISCARD = 2;
 /** Cost parts that use the card itself up, so the ability works once. */
 const SELF_SPENT = new Set(['sacrifice-self', 'exile-self', 'discard-self']);
 
+/** Riders that put a record on a branch the ability may not take. */
+const BRANCH_RIDERS = [
+  'if-they-do',
+  'if-they-dont',
+  'if-you-dont',
+  'otherwise',
+  'die-result',
+  'instead',
+];
+
+/**
+ * The effect always uses the card itself up ("you may sacrifice ~. If you do, ...",
+ * "transform this enchantment"). A branch that may not happen ("If that player can't,
+ * ... sacrifice ~") leaves the rest repeatable; labels are per ability, not per branch.
+ */
+function spendsSelf(sentences: SentenceEffects[], typeLine: string): boolean {
+  return sentences.some((s) =>
+    recordsIn(s).some((r) => {
+      const o = objectOf(r);
+      if (!o || !isSelf(o)) return false;
+      if (conditionTexts(r).length || BRANCH_RIDERS.some((k) => hasRider(r, k))) return false;
+      const v = verbOf(r);
+      // A planeswalker that transforms turns back.
+      return (
+        v === 'sacrifice' ||
+        v === 'exile' ||
+        (v === 'transform' && !/\bPlaneswalker\b/.test(typeLine))
+      );
+    }),
+  );
+}
+
 // ---------------------------------------------------------------- abilities
 
 interface Ctx {
@@ -606,6 +686,8 @@ interface Ctx {
   landSource: boolean;
   /** A quoted ability given to an opponent or their object: its "you" is that opponent. */
   flip?: boolean;
+  /** For a quoted ability: what it is given to, which its "this creature" means. */
+  receiver?: EffectObject;
 }
 
 /** One record with where it sits and its objects resolved. */
@@ -621,13 +703,19 @@ function faceTypeLine(card: LabelCard, face: number): string {
   return card.faces?.[face]?.typeLine ?? card.typeLine;
 }
 
-function repeatableOf(shape: AbilityShape, cost: CostRead | undefined, word: string | undefined) {
+function repeatableOf(
+  shape: AbilityShape,
+  cost: CostRead | undefined,
+  word: string | undefined,
+  trigger: PartText | undefined,
+) {
   switch (shape) {
     case 'activated':
       return !(cost?.cost.parts ?? []).some((p) => SELF_SPENT.has(p));
     case 'triggered':
-      // Oracle text opens a trigger that happens once ("enters", "dies") with "When".
-      return word !== 'when';
+      // Oracle text opens a trigger that happens once ("enters", "dies") with "When";
+      // "When X and whenever Y" happens again.
+      return word !== 'when' || /\bwhenever\b/i.test(trigger?.normalized ?? '');
     case 'static':
     case 'level':
       return true;
@@ -636,7 +724,7 @@ function repeatableOf(shape: AbilityShape, cost: CostRead | undefined, word: str
   }
 }
 
-function printedContexts(e: CardEffects, card: LabelCard): Ctx[] {
+function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRules): Ctx[] {
   const abs = abilitiesOf(e);
   return abs.map((a, i) => {
     const p = parentOf(a) !== undefined ? abs[parentOf(a)!] : undefined;
@@ -650,6 +738,14 @@ function printedContexts(e: CardEffects, card: LabelCard): Ctx[] {
     const condition = conditionOf(a) ?? (p ? conditionOf(p) : undefined);
     const word = triggerWord(e, triggerOf(a) ? a : head);
     const notes = [...sentencesOf(head), ...(p ? sentencesOf(a) : [])].flatMap(noteKinds);
+    const word2 = abilityWordOf(a) ?? abilityWordOf(head);
+    const repeatableHere = () => {
+      // A chapter that names two or more chapter numbers runs that many times.
+      if (shape === 'chapter') return (chaptersOf(a) ?? chaptersOf(head) ?? []).length > 1;
+      if (word2 !== undefined && rules.onceAbilityWords.has(word2)) return false;
+      if (spendsSelf(sentencesOf(a), typeLine)) return false;
+      return repeatableOf(shape, cost, word, trigger);
+    };
     let speed: LabelSpeed | undefined;
     if (shape === 'spell' || shape === 'additionalCost')
       speed = /\bInstant\b/.test(typeLine)
@@ -671,16 +767,28 @@ function printedContexts(e: CardEffects, card: LabelCard): Ctx[] {
       ...(cost ? { cost } : {}),
       ...(trigger ? { trigger } : {}),
       ...(condition ? { condition: `if ${condition.text}` } : {}),
-      repeatable: repeatableOf(shape, cost, word),
+      repeatable: repeatableHere(),
       ...(speed ? { speed } : {}),
       partial: sentencesOf(a).some(isUnread),
       granted: false,
-      landSource: /\bLand\b/.test(typeLine),
+      // A transforming card's land back face is a land the card became, not one it was played as.
+      landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
     };
   });
 }
 
-function grantedContext(outer: Ctx, g: GrantedAbility, theirs: boolean): Ctx {
+interface GrantedFrom {
+  /** It is given to an opponent or their object. */
+  theirs: boolean;
+  /** What it is given to (the object, or the token made). */
+  receiver?: EffectObject;
+  /** The giving record's duration and verb. */
+  duration?: string;
+  verb: string;
+}
+
+function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
+  const { theirs, receiver } = from;
   const shape = grantedShape(g);
   const cost = readCost(costOf(g));
   const trigger = triggerOf(g);
@@ -691,38 +799,82 @@ function grantedContext(outer: Ctx, g: GrantedAbility, theirs: boolean): Ctx {
   const conditions = [outer.condition, cond ? `if ${cond.text}` : undefined].filter(
     (x): x is string => !!x,
   );
+  const grantedRepeatable = () => {
+    // Given until end of turn by a one-shot, it works that turn only.
+    if (!outer.repeatable && from.duration === 'end-of-turn') return false;
+    if (spendsSelf(sentencesOf(g), '') || (cost?.cost.parts ?? []).some((p) => SELF_SPENT.has(p)))
+      return false;
+    // Each token a repeatable ability makes brings its own copy.
+    if (outer.repeatable && from.verb === 'create-token') return true;
+    return repeatableOf(shape, cost, grantedTriggerWord(g), trigger);
+  };
   return {
     ability: outer.ability,
     shape,
     ...(cost ? { cost } : {}),
     ...(trigger ? { trigger } : {}),
     ...(conditions.length ? { condition: conditions.join('; ') } : {}),
-    repeatable: repeatableOf(shape, cost, grantedTriggerWord(g)),
+    repeatable: grantedRepeatable(),
     ...(speed ? { speed } : {}),
     partial: outer.partial,
     granted: true,
     landSource: false,
     ...(!!outer.flip !== theirs ? { flip: true } : {}),
+    ...(receiver ? { receiver } : {}),
   };
 }
 
-/** The records of a list of sentences in order, objects resolved against those before. */
-function infosOf(sentences: SentenceEffects[], prefix: number[] = []): Info[] {
+/** The tokens a record makes, as an object later words can point back at ("exile them"). */
+function tokenObject(rec: EffectRecord): EffectObject | undefined {
+  const t = tokenOf(rec);
+  if (!t) return undefined;
+  const who = whoOf(rec);
+  return {
+    kind: 'token',
+    types: t.types.length ? t.types : ['token'],
+    whose: !who || who === 'you' ? 'yours' : OPPONENT_WHO.has(who) ? 'opponent' : 'any',
+    select: 'each',
+    count: t.count,
+    // Marks a token this ability made: removing it again is no answer and no outlet.
+    limits: ['made-here'],
+    text: t.text,
+  };
+}
+
+/**
+ * The records of a list of sentences in order, objects resolved against those
+ * before. In a quoted ability, "this creature" is what the ability is given to.
+ */
+function infosOf(
+  sentences: SentenceEffects[],
+  prefix: number[] = [],
+  receiver?: EffectObject,
+  names: string[] = [],
+): Info[] {
   const out: Info[] = [];
   const earlier: EffectObject[] = [];
-  sentences.forEach((s, si) =>
+  sentences.forEach((s, si) => {
+    // The effect layer writes both "this creature" and the card's own name as "~"; only
+    // the name still means the card that gives the ability.
+    const named = names.some((n) => sentenceText(s).includes(n));
+    const resolve = (o: EffectObject) =>
+      receiver && isSelf(o) && !named
+        ? // Marked, so rules can still tell "this creature" from another object.
+          { ...receiver, limits: [...objectLimits(receiver), 'holder'], text: o.text }
+        : resolvedObject(o, earlier);
     recordsIn(s).forEach((rec, ri) => {
       const o = objectOf(rec);
       const src = sourceOf(rec);
       const oth = otherOf(rec);
       const info: Info = { rec, path: [...prefix, si, ri] };
-      if (o) info.object = resolvedObject(o, earlier);
-      if (src) info.source = resolvedObject(src, earlier);
-      if (oth) info.other = resolvedObject(oth, earlier);
+      if (o) info.object = resolve(o);
+      if (src) info.source = resolve(src);
+      if (oth) info.other = resolve(oth);
       out.push(info);
-      for (const x of [info.object, info.other]) if (x && !isPlayerObject(x)) earlier.push(x);
-    }),
-  );
+      for (const x of [info.object, info.other, tokenObject(rec)])
+        if (x && !isPlayerObject(x)) earlier.push(x);
+    });
+  });
   return out;
 }
 
@@ -818,12 +970,22 @@ function scopeOf(info: Info, rules: CompiledLabelRules): LabelScope {
 
 // ---------------------------------------------------------------- matching
 
-function matchObject(
-  m: ObjectMatch | undefined,
-  o: EffectObject | undefined,
-  limitRe?: RegExp[],
-  notLimitRe?: RegExp[],
-): boolean {
+/** Each object match's limit patterns, compiled once. */
+const limitPatterns = new WeakMap<ObjectMatch, { yes?: RegExp[]; no?: RegExp[] }>();
+
+function patternsOf(m: ObjectMatch) {
+  let p = limitPatterns.get(m);
+  if (!p) {
+    p = {
+      ...(m.limits ? { yes: m.limits.map((x) => new RegExp(x)) } : {}),
+      ...(m.notLimits ? { no: m.notLimits.map((x) => new RegExp(x)) } : {}),
+    };
+    limitPatterns.set(m, p);
+  }
+  return p;
+}
+
+function matchObject(m: ObjectMatch | undefined, o: EffectObject | undefined): boolean {
   if (!m) return true;
   if (!o) return false;
   if (m.kinds && !m.kinds.includes(objectKind(o))) return false;
@@ -833,8 +995,9 @@ function matchObject(
   if (m.select && !m.select.includes(objectSelect(o))) return false;
   if (m.notSelect?.includes(objectSelect(o))) return false;
   const limits = objectLimits(o);
-  if (limitRe && !limits.some((x) => limitRe.some((re) => re.test(x)))) return false;
-  if (notLimitRe && limits.some((x) => notLimitRe.some((re) => re.test(x)))) return false;
+  const { yes, no } = patternsOf(m);
+  if (yes && !limits.some((x) => yes.some((re) => re.test(x)))) return false;
+  if (no && limits.some((x) => no.some((re) => re.test(x)))) return false;
   return true;
 }
 
@@ -846,7 +1009,7 @@ const hasNot = (list: string[] | undefined, v: string | undefined) =>
 function matchRule(r: CompiledRule, info: Info, ctx: Ctx, test: TestEnv): boolean {
   const rec = info.rec;
   if (!r.verbs.includes(verbOf(rec))) return false;
-  if (!matchObject(r.object, info.object, r.limitRe, r.notLimitRe)) return false;
+  if (!matchObject(r.object, info.object)) return false;
   if (r.source && !matchObject(r.source, info.source)) return false;
   if (r.notSource && info.source && matchObject(r.notSource, info.source)) return false;
   if (r.other && !matchObject(r.other, info.other)) return false;
@@ -856,6 +1019,12 @@ function matchRule(r: CompiledRule, info: Info, ctx: Ctx, test: TestEnv): boolea
   if (!has(r.counter, counterOf(rec))) return false;
   if (r.duration && !r.duration.includes(durationOf(rec) ?? 'none')) return false;
   if (r.keywordRe && !keywordsOf(rec).some((k) => r.keywordRe!.test(k))) return false;
+  if (r.counterRe && !r.counterRe.test(counterOf(rec) ?? '')) return false;
+  if (r.noObject && objectOf(rec)) return false;
+  if (r.notReferenced) {
+    const raw = objectOf(rec);
+    if (raw && objectSelect(raw) === 'referenced') return false;
+  }
   if (r.tokenSubtypes && !(tokenOf(rec)?.subtypes ?? []).some((s) => r.tokenSubtypes!.includes(s)))
     return false;
   if (!has(r.shapes, ctx.shape) || !hasNot(r.notShapes, ctx.shape)) return false;
@@ -910,9 +1079,18 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   lowersToughness: (i) => lowersToughness(statsOf(i.rec)),
   /** Not the land card's own printed ability: every land makes mana. */
   nonlandSource: (_i, ctx) => !ctx.landSource,
-  /** Makes more mana than its cost spends. */
+  /** Makes more mana than its cost spends; given to a land, more than the land makes anyway. */
   netMana: (i, ctx) =>
-    (manaAdded(i.rec) ?? 1) > manaSymbols(ctx.cost?.cost.text ?? '').reduce((a, b) => a + b, 0),
+    (manaAdded(i.rec) ?? 1) >
+    manaSymbols(ctx.cost?.cost.text ?? '').reduce((a, b) => a + b, 0) +
+      (ctx.receiver && objectTypes(ctx.receiver).includes('land') ? 1 : 0),
+  /**
+   * Not a replacement ("If a card would be put into a graveyard, exile it instead"): it
+   * changes another event. A kicked "destroy all creatures instead" is no replacement.
+   */
+  notReplacement: (i) =>
+    detailOf(i.rec) !== 'replacement' &&
+    !(hasRider(i.rec, 'instead') && conditionTexts(i.rec).some((t) => /\bwould\b/i.test(t))),
   manaToken: (i, _c, env) => makesManaToken(i.rec, env.rules),
   /** A search for something more than a land card. */
   notOnlyLand: (i) => {
@@ -937,11 +1115,12 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
 
 /** Named ways a rule's `set.kindOf` reads the kind from the record. */
 const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number }> = {
-  tokenKind: (env) => ({
-    kind: (tokenOf(env.list[env.at]!.rec)?.types ?? []).includes('creature')
-      ? 'creature'
-      : 'noncreature',
-  }),
+  tokenKind: (env) => {
+    const t = tokenOf(env.list[env.at]!.rec);
+    // A copy's types are the copied object's, which the record does not hold.
+    if (t?.copyOf && !t.types.length) return { kind: 'copy' };
+    return { kind: (t?.types ?? []).includes('creature') ? 'creature' : 'noncreature' };
+  },
   /** Where a searched card goes: the next record that moves it. */
   destination: (env) => {
     for (let i = env.at + 1; i < env.list.length; i++) {
@@ -1025,13 +1204,13 @@ function ruleDrafts(
       const aim = r.aim ?? def.aim;
       const sideInfo: Info =
         r.sideFrom === 'other' && info.other ? { ...info, object: info.other } : info;
-      const side = sideOf(sideInfo, { aim, ctx, list, at, rules });
+      const side = r.set?.side ?? sideOf(sideInfo, { aim, ctx, list, at, rules });
       if (r.side && !r.side.includes(side)) continue;
       const k = r.set?.kindOf ? KIND_OF[r.set.kindOf]!(env) : undefined;
       const infos = k?.extra !== undefined ? [info, list[k.extra]!] : [info];
       const kind = k?.kind ?? r.set?.kind;
       out.push(
-        draftOf(def, ctx, infos, side, scopeOf(info, rules), {
+        draftOf(def, ctx, infos, side, r.set?.scope ?? scopeOf(info, rules), {
           ...(kind ? { kind } : {}),
           ...(r.set?.needs ? { needs: r.set.needs } : {}),
           ...(r.keywordRe ? { keywordRe: r.keywordRe } : {}),
@@ -1060,7 +1239,7 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
   drain: ({ def, ctx, list, rules }) => {
     const sideAt = (at: number, aim: LabelAim) => sideOf(list[at]!, { aim, ctx, list, at, rules });
     const gain = list.findIndex(
-      (i, at) => verbOf(i.rec) === 'gain-life' && sideAt(at, 'help') !== 'opponents',
+      (i, at) => verbOf(i.rec) === 'gain-life' && sideAt(at, 'help') === 'yours',
     );
     const loss = list.findIndex(
       (i, at) =>
@@ -1068,7 +1247,7 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
           (verbOf(i.rec) === 'damage' &&
             !!i.object &&
             ['player', 'any'].includes(objectKind(i.object)))) &&
-        sideAt(at, 'harm') !== 'yours',
+        sideAt(at, 'harm') === 'opponents',
     );
     if (gain < 0 || loss < 0) return [];
     return [
@@ -1099,8 +1278,22 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
     return out;
   },
   /** A cost that sacrifices permanents other than the card. */
-  costSacrifice: ({ def, ctx }) =>
-    (ctx.cost?.sacrifices ?? []).map((words) => {
+  costSacrifice: ({ def, ctx }) => [
+    // "All Slivers have 'Sacrifice this permanent: ...'": each of them can be sacrificed.
+    ...(ctx.receiver &&
+    !isSelf(ctx.receiver) &&
+    objectScope(ctx.receiver) !== 'one' &&
+    // A Treasure or Spawn sacrificing itself spends only itself.
+    !objectLimits(ctx.receiver).includes('made-here') &&
+    (ctx.cost?.cost.parts ?? []).includes('sacrifice-self')
+      ? [
+          draftOf(def, ctx, [], 'yours', objectScope(ctx.receiver), {
+            object: objectTypes(ctx.receiver),
+            limits: objectLimits(ctx.receiver),
+          }),
+        ]
+      : []),
+    ...(ctx.cost?.sacrifices ?? []).map((words) => {
       const another = /\banother\b|\bother\b/.test(words);
       const n = /^(\w+)/.exec(words)?.[1] ?? '';
       const count = COUNT_WORDS[n] ?? (/^\d+$/.test(n) ? Number(n) : 2);
@@ -1115,6 +1308,7 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
         limits: another ? ['another'] : [],
       });
     }),
+  ],
 };
 
 /** Abilities whose cards are counted together: a spell face's lines, or one ability. */
@@ -1140,7 +1334,14 @@ interface Tally {
   sides: Set<LabelSide>;
 }
 
+/** Records that move cards without gaining any. */
+const FLOW_KINDS = new Set(['scry', 'surveil', 'arrange', 'explore', 'clash']);
+
 /** Card advantage and card flow, read per unit by the count in the guideline. */
+/** How many objects: "all Elf cards" or "creatures you control" are a group of open size. */
+const groupSize = (o: EffectObject, select = objectSelect(o)) =>
+  select === 'each' && !o.count ? VARIABLE_COUNT : objectCount(o);
+
 function cardCounts(
   units: Member[][],
   defs: { advantage?: CompiledLabel; flow?: CompiledLabel },
@@ -1152,20 +1353,24 @@ function cardCounts(
     const theirs: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
     members.forEach(({ ctx, list }, mi) => {
       mine.spent += ctx.cost?.discards ?? 0;
+      // A one-shot grant to several creatures ("up to two target creatures each gain
+      // 'Whenever this creature deals combat damage ..., draw a card'") works once on each.
+      const times = ctx.granted && !ctx.repeatable && ctx.receiver ? groupSize(ctx.receiver) : 1;
       list.forEach((info, at) => {
         const side = sideOf(info, { aim: 'help', ctx, list, at, rules });
         const t = side === 'opponents' ? theirs : mine;
         const o = info.object;
         const verb = verbOf(info.rec);
         const gain = (n: number, kind: string) => {
-          t.gained += n;
+          t.gained += n * times;
           t.found.push({ member: mi, at, kind, gain: true });
           t.sides.add(side);
         };
         if (verb === 'draw') gain(countValue(amountOf(info.rec)), 'draw');
         else if (verb === 'put-into-hand' && o && /^card/.test(objectKind(o)))
           gain(
-            objectCount(o),
+            // "All Elf cards revealed this way": a group of open size.
+            groupSize(o, objectSelect(objectOf(info.rec)!)),
             list.slice(0, at).some((x) => verbOf(x.rec) === 'search') ? 'search' : 'look',
           );
         else if (verb === 'return-from-graveyard' && toOf(info.rec) === 'hand' && o && !isSelf(o))
@@ -1178,6 +1383,8 @@ function cardCounts(
         )
           gain(objectCount(o), 'impulse');
         else if (verb === 'discard' && side !== 'opponents') {
+          // A discard the card lets you avoid ("unless you attacked") is not a sure cost.
+          if (conditionTexts(info.rec).length) return;
           t.spent += countValue(amountOf(info.rec), o ? objectCount(o) : 1);
           t.found.push({ member: mi, at, kind: 'discard', gain: false });
         } else if (verb === 'tuck' && o && objectKind(o) === 'card-in-hand') {
@@ -1186,16 +1393,25 @@ function cardCounts(
         } else if (
           verb === 'scry' ||
           verb === 'surveil' ||
-          // Putting a searched card on top is where a tutor sends it, not flow.
-          (verb === 'arrange' && !list.slice(0, at).some((x) => verbOf(x.rec) === 'search'))
+          // Explore is a land into your hand or a surveil 1.
+          verb === 'explore' ||
+          // Putting a searched card on top is where a tutor sends it, not flow; a
+          // random order orders nothing.
+          (verb === 'arrange' &&
+            !hasRider(info.rec, 'random-order') &&
+            !list.slice(0, at).some((x) => verbOf(x.rec) === 'search'))
         ) {
           t.found.push({ member: mi, at, kind: verb, gain: false });
+          t.sides.add(side);
+        } else if (verb === 'reveal' && detailOf(info.rec) === 'clash') {
+          // Clash is a scry 1 for you.
+          t.found.push({ member: mi, at, kind: 'clash', gain: false });
           t.sides.add(side);
         }
       });
     });
     const t = mine.found.some((f) => f.gain || f.kind !== 'discard') ? mine : theirs;
-    if (!t.found.some((f) => f.gain || ['scry', 'surveil', 'arrange'].includes(f.kind))) continue;
+    if (!t.found.some((f) => f.gain || FLOW_KINDS.has(f.kind))) continue;
     const first = t.found.find((f) => f.gain) ?? t.found.find((f) => f.kind !== 'discard')!;
     const { ctx, list } = members[first.member]!;
     const net = t.gained - t.spent;
@@ -1310,7 +1526,11 @@ export function cardLabels(
   rules: CompiledLabelRules,
   card: LabelCard,
 ): CardLabel[] {
-  const ctxs = printedContexts(effects, card);
+  const ctxs = printedContexts(effects, card, rules);
+  // The card's names as its text may print them: whole, and a legend's short name.
+  const names = [card.name, ...(card.faces ?? []).map((f) => f.name)]
+    .flatMap((n) => (n ? [n, n.split(',')[0]!] : []))
+    .filter((n, i, all) => n.length > 2 && all.indexOf(n) === i);
   const lists = abilitiesOf(effects).map((a) => infosOf(sentencesOf(a)));
   const drafts: Draft[] = [];
   const pathOf = new Map<Info, number[]>();
@@ -1334,10 +1554,19 @@ export function cardLabels(
       const theirs =
         (info.object !== undefined && objectWhose(info.object) === 'opponent') ||
         (who !== undefined && OPPONENT_WHO.has(who));
+      const made = tokenObject(info.rec);
+      const receiver =
+        made ?? (info.object && !isPlayerObject(info.object) ? info.object : undefined);
       grantedOf(info.rec).forEach((g, gi) => {
-        const inner = infosOf(sentencesOf(g));
+        const inner = infosOf(sentencesOf(g), [], receiver, names);
         for (const x of inner) pathOf.set(x, [...(pathOf.get(info) ?? info.path), gi, ...x.path]);
-        const gctx = grantedContext(ctx, g, theirs);
+        const duration = durationOf(info.rec);
+        const gctx = grantedContext(ctx, g, {
+          theirs,
+          ...(receiver ? { receiver } : {}),
+          ...(duration ? { duration } : {}),
+          verb: verbOf(info.rec),
+        });
         units.push([{ ctx: gctx, list: inner }]);
         visit(gctx, inner, depth + 1);
       });
