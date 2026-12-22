@@ -5153,5 +5153,2375 @@
       },
       "then": "tuck"
     }
-  ]
+  ],
+  "wants": {
+    "version": "1",
+    "events": {
+      "enters": "A permanent enters the battlefield (landfall is a land entering).",
+      "leaves": "A permanent leaves the battlefield.",
+      "dies": "A permanent is put into a graveyard from the battlefield (a creature dies).",
+      "put-into-graveyard": "A card is put into a graveyard from anywhere.",
+      "leaves-graveyard": "A card leaves a graveyard.",
+      "attack": "A creature attacks, or a player attacks with creatures.",
+      "block": "A creature blocks.",
+      "blocked": "A creature becomes blocked.",
+      "damage": "An object deals damage (combat damage when qualified).",
+      "dealt-damage": "An object or a player is dealt damage.",
+      "tap": "A permanent becomes tapped.",
+      "untap": "A permanent becomes untapped.",
+      "target": "A permanent becomes the target of a spell or ability.",
+      "cast": "A player casts a spell.",
+      "copy": "A player copies a spell.",
+      "activate": "A player activates an ability.",
+      "play": "A player plays a land.",
+      "draw": "A player draws a card.",
+      "discard": "A player discards a card.",
+      "cycle": "A player cycles a card.",
+      "gain-life": "A player gains life.",
+      "lose-life": "A player loses life.",
+      "sacrifice": "A player sacrifices a permanent.",
+      "create-token": "A player creates a token.",
+      "put-counters": "Counters are put on a permanent or a player.",
+      "remove-counters": "Counters are removed from a permanent.",
+      "mill": "Cards are put into a graveyard from a library.",
+      "exile": "An object is exiled.",
+      "bounce": "A permanent is returned to its owner's hand.",
+      "scry": "A player scries.",
+      "surveil": "A player surveils.",
+      "search": "A player searches a library.",
+      "explore": "A creature explores.",
+      "connive": "A creature connives.",
+      "venture": "A player ventures into the dungeon or completes one.",
+      "ring-tempts": "The Ring tempts a player.",
+      "proliferate": "A player proliferates.",
+      "monarch": "A player becomes the monarch.",
+      "random": "A player rolls a die or flips a coin.",
+      "crime": "A player commits a crime: targets an opponent or what they own.",
+      "expend": "A player spends their Nth total mana in a turn.",
+      "transform": "A permanent transforms.",
+      "turned-face-up": "A face-down permanent is turned face up.",
+      "mutate": "A creature mutates.",
+      "crew": "A Vehicle becomes crewed or a Mount becomes saddled.",
+      "attach": "An Aura or Equipment becomes attached to a permanent.",
+      "day-night": "Day becomes night or night becomes day.",
+      "unlock": "A player unlocks a door of a Room."
+    },
+    "states": {
+      "control": "A player controls permanents: one, a number of them, or none.",
+      "graveyard": "Cards in a graveyard: a number, or kinds among them.",
+      "hand": "Cards in a hand: a number, none, or more than another player.",
+      "library": "The cards of your library: what a search or a reveal finds more often in a deck with more of them.",
+      "revealed": "The card an ability reveals or looks at is of a kind: a deck with more of them hits more often.",
+      "exile": "Cards in exile.",
+      "life": "A player's life total.",
+      "devotion": "Your devotion to a color: mana symbols in the costs of permanents you control.",
+      "power": "The total power of creatures you control.",
+      "counters": "Counters on a permanent or a player (energy and poison counters on a player).",
+      "attached": "An Aura or Equipment attached to the permanent.",
+      "commander": "Your commander is on the battlefield under your control.",
+      "monarch": "You are the monarch.",
+      "initiative": "You have the initiative.",
+      "city-blessing": "You have the city's blessing: ten or more permanents.",
+      "party": "A full party: a Cleric, a Rogue, a Warrior, and a Wizard.",
+      "dungeon": "You completed a dungeon.",
+      "toughness": "The total toughness of creatures you control."
+    },
+    "qualifiers": {
+      "this-turn": "It happened this turn.",
+      "last-turn": "It happened last turn.",
+      "this-combat": "It happened this combat.",
+      "first-each-turn": "Only the first time each turn.",
+      "your-turn": "Only during your turn.",
+      "opponents-turn": "Only during an opponent's turn.",
+      "combat": "Combat damage.",
+      "noncombat": "Noncombat damage.",
+      "to-player": "Damage to a player or an opponent.",
+      "alone": "A creature attacks or blocks alone.",
+      "unblocked": "An attacker is not blocked.",
+      "saddled": "The attacker is saddled.",
+      "from-hand": "A spell cast from a hand.",
+      "not-from-hand": "A spell cast from anywhere other than a hand.",
+      "from-graveyard": "From a graveyard.",
+      "from-exile": "From exile.",
+      "from-battlefield": "From the battlefield.",
+      "from-library": "From a library.",
+      "for-mana": "Tapped for mana.",
+      "extra-draw": "A card drawn beyond the first in each draw step.",
+      "card-types": "Card types among the cards.",
+      "mana-values": "Different mana values among the cards.",
+      "different-powers": "Creatures with different powers.",
+      "basic-types": "Basic land types among the lands.",
+      "more-than-you": "An opponent has more than you.",
+      "more-than-opponent": "You have more than an opponent.",
+      "above-start": "Life above your starting life total.",
+      "whole-hand": "The whole hand.",
+      "behold": "Revealed from hand or chosen from among permanents you control.",
+      "evidence": "Cards exiled from a graveyard with total mana value N or more.",
+      "untapped": "Enters untapped.",
+      "tapped": "Enters tapped.",
+      "during-combat": "Only during combat or one of its steps."
+    },
+    "sides": {
+      "you": [
+        "you",
+        "each-player",
+        "target-player",
+        "player",
+        "you-and-target-opponent",
+        "chosen-player"
+      ],
+      "opponent": [
+        "target-opponent",
+        "each-opponent",
+        "opponent",
+        "random-opponent",
+        "each-player",
+        "target-player",
+        "player",
+        "defending-player",
+        "each-other-player",
+        "each-attacking-opponent",
+        "you-and-target-opponent",
+        "chosen-player",
+        "controller",
+        "owner",
+        "that-player"
+      ]
+    },
+    "tails": [
+      {
+        "re": "for the first time each turn|for the first time this turn|for the first time",
+        "qualifier": "first-each-turn"
+      },
+      {
+        "re": "during your turn",
+        "qualifier": "your-turn"
+      },
+      {
+        "re": "during an opponent's turn|during each opponent's turn|during their turn",
+        "qualifier": "opponents-turn"
+      },
+      {
+        "re": "this turn",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "this combat",
+        "qualifier": "this-combat"
+      },
+      {
+        "re": "last turn",
+        "qualifier": "last-turn"
+      },
+      {
+        "re": "from anywhere other than (?:your|their) hand",
+        "qualifier": "not-from-hand"
+      },
+      {
+        "re": "from your hand|from their hand",
+        "qualifier": "from-hand"
+      },
+      {
+        "re": "from your graveyard|from a graveyard",
+        "qualifier": "from-graveyard"
+      },
+      {
+        "re": "from exile",
+        "qualifier": "from-exile"
+      },
+      {
+        "re": "except the first one (?:you|they) draw in each of (?:your|their) draw steps",
+        "qualifier": "extra-draw"
+      },
+      {
+        "re": "alone",
+        "qualifier": "alone"
+      },
+      {
+        "re": "and (?:isn't|aren't) blocked",
+        "qualifier": "unblocked"
+      },
+      {
+        "re": "while saddled",
+        "qualifier": "saddled"
+      },
+      {
+        "re": "during (?:the declare attackers step|the declare blockers step|combat)",
+        "qualifier": "during-combat"
+      }
+    ],
+    "triggers": [
+      {
+        "re": "the beginning of (?:the |the Horde's |your |each |each player's |each opponent's |each other player's |enchanted player's |that player's |target player's |the chosen player's |your next |the next |its controller's |each of your |each of your opponents' )?(?:first |second |precombat |postcombat |next |final )?(?:upkeep|end step|draw step|main phase|combat|cleanup step|turn|end of combat step|declare blockers step|declare attackers step)(?: on (?:your|each|each opponent's|their|its controller's) turn)?(?: of (?:enchanted creature's|enchanted enchantment's|enchanted permanent's|enchanted artifact's|enchanted land's|equipped creature's) controller| of each player)?",
+        "none": true,
+        "note": "A phase: it comes every turn."
+      },
+      {
+        "re": "end of combat|the end of combat",
+        "none": true,
+        "note": "A phase."
+      },
+      {
+        "re": "~ becomes? (?:monstrous|renowned|level \\d+|crewed|saddled|plotted|prepared|harnessed)|you (?:fully )?unlock ~|you crank ~|you unlock this door|~ becomes? suspected|~ is (?:unlocked|harnessed)",
+        "none": true,
+        "note": "The card's own step: its own abilities make it."
+      },
+      {
+        "re": "(?:day becomes night or night becomes day|day becomes night|night becomes day)",
+        "event": "day-night"
+      },
+      {
+        "re": "{object} (?:enters?|comes? into play)(?: the battlefield)?",
+        "event": "enters"
+      },
+      {
+        "re": "{object} enters?(?: the battlefield)? under your control",
+        "event": "enters",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} enters(?: the battlefield)? under (?:an opponent's|your opponents') control",
+        "event": "enters",
+        "whose": "opponent"
+      },
+      {
+        "re": "{object} enters(?: the battlefield)? untapped",
+        "event": "enters",
+        "qualifier": "untapped"
+      },
+      {
+        "re": "{object} enters(?: the battlefield)? tapped",
+        "event": "enters",
+        "qualifier": "tapped"
+      },
+      {
+        "re": "{object} enters(?: the battlefield)? (?:from your graveyard|from a graveyard)",
+        "event": "enters",
+        "qualifier": "from-graveyard"
+      },
+      {
+        "re": "{object} enters(?: the battlefield)? from exile",
+        "event": "enters",
+        "qualifier": "from-exile"
+      },
+      {
+        "re": "you (?:fully )?unlock {object}",
+        "event": "unlock",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "{who} puts? {object} onto the battlefield",
+        "event": "enters"
+      },
+      {
+        "re": "the creature (?:it|~) haunts dies",
+        "none": true,
+        "note": "Haunt: the card's own step."
+      },
+      {
+        "re": "the (?:\\w+ )?(?:plan|lore|time) counter is (?:put on|removed from) ~(?: while it's exiled)?",
+        "none": true,
+        "note": "The card's own counters."
+      },
+      {
+        "re": "~ (?:phases in|phases out|becomes unattached(?: from a permanent)?|has flying)",
+        "none": true,
+        "note": "The card itself."
+      },
+      {
+        "re": "{object} (?:leaves|leave) the battlefield",
+        "event": "leaves"
+      },
+      {
+        "re": "{object} (?:leaves|leave) your graveyard",
+        "event": "leaves-graveyard",
+        "zone": "graveyard",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} (?:leaves|leave) (?:a|an opponent's) graveyard",
+        "event": "leaves-graveyard",
+        "zone": "graveyard"
+      },
+      {
+        "re": "{object} (?:dies|die)",
+        "event": "dies"
+      },
+      {
+        "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards? from the battlefield",
+        "event": "dies"
+      },
+      {
+        "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards? from anywhere",
+        "event": "put-into-graveyard"
+      },
+      {
+        "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards? from (?:your|a|their) library",
+        "event": "mill",
+        "zone": "library"
+      },
+      {
+        "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards? from (?:your|a|their) hand",
+        "event": "discard",
+        "zone": "hand"
+      },
+      {
+        "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards?",
+        "event": "put-into-graveyard"
+      },
+      {
+        "re": "{object} (?:is|are) put into exile from the battlefield",
+        "event": "exile"
+      },
+      {
+        "re": "{object} (?:is|are) put into exile(?: from anywhere)?",
+        "event": "exile"
+      },
+      {
+        "re": "{object} (?:is|are) exiled",
+        "event": "exile"
+      },
+      {
+        "re": "{object} (?:is|are) returned to (?:its|their) owners?'s? hands?",
+        "event": "bounce"
+      },
+      {
+        "re": "{object} attacks? you(?: or a planeswalker you control| or a battle you protect)*",
+        "event": "attack",
+        "whose": "opponent"
+      },
+      {
+        "re": "{object} attacks?(?: a player| an opponent| a planeswalker| a battle)?(?: or (?:a planeswalker|a battle))?",
+        "event": "attack"
+      },
+      {
+        "re": "{object} attacks? or blocks?",
+        "event": ["attack", "block"]
+      },
+      {
+        "re": "~ and at least {n} other creatures? attacks?",
+        "event": "attack",
+        "object": "another creature you control"
+      },
+      {
+        "re": "you attack",
+        "event": "attack",
+        "object": "a creature you control"
+      },
+      {
+        "re": "you attack (?:a player|an opponent|one or more players|a planeswalker|a battle)",
+        "event": "attack",
+        "object": "a creature you control"
+      },
+      {
+        "re": "you attack with {object}",
+        "event": "attack",
+        "whose": "yours"
+      },
+      {
+        "re": "you attack (?:a player|an opponent) with {object}",
+        "event": "attack",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} blocks? or becomes? blocked by {object}",
+        "event": ["block", "blocked"]
+      },
+      {
+        "re": "{object} blocks? {object}",
+        "event": "block"
+      },
+      {
+        "re": "{object} blocks?(?: a creature)?",
+        "event": "block"
+      },
+      {
+        "re": "{object} blocks? or becomes? blocked(?: by a creature)?",
+        "event": ["block", "blocked"]
+      },
+      {
+        "re": "{object} becomes? blocked(?: by (?:a creature|one or more creatures|a creature with power \\d+ or greater))?",
+        "event": "blocked"
+      },
+      {
+        "re": "{object} deals? combat damage to (?:a player|an opponent|one or more players|that player|defending player|a player or (?:a )?planeswalker|a player or battle|an opponent or (?:a )?planeswalker|a player, planeswalker, or battle|an opponent or battle|you)",
+        "event": "damage",
+        "qualifier": "to-player"
+      },
+      {
+        "re": "{object} deals? combat damage(?: to (?:a creature|a creature or planeswalker))?",
+        "event": "damage",
+        "qualifier": "combat"
+      },
+      {
+        "re": "{object} deals? (?:noncombat )?damage to (?:a player|an opponent|one or more players|that player|a player or planeswalker|an opponent or planeswalker|target player|you)",
+        "event": "damage",
+        "qualifier": "to-player"
+      },
+      {
+        "re": "{object} deals? (?:noncombat )?damage(?: to (?:a creature|a permanent|another creature|a creature or planeswalker|any target|a creature an opponent controls|one or more creatures))?",
+        "event": "damage"
+      },
+      {
+        "re": "{object} deals? (?:combat |noncombat )?damage to {object}",
+        "event": "damage"
+      },
+      {
+        "re": "(?:a source|a source an opponent controls|a spell or ability an opponent controls) deals damage to {object}",
+        "event": "dealt-damage"
+      },
+      {
+        "re": "you're dealt (?:combat |noncombat )?damage",
+        "event": "dealt-damage",
+        "who": "opponent"
+      },
+      {
+        "re": "enchanted player is attacked",
+        "event": "attack",
+        "object": "a creature you control"
+      },
+      {
+        "re": "(?:a player|you) attacks? enchanted player",
+        "event": "attack",
+        "object": "a creature you control"
+      },
+      {
+        "re": "(?:a player|you) attacks? enchanted player with {n} or more creatures",
+        "event": "attack",
+        "object": "a creature you control"
+      },
+      {
+        "re": "{object} attacks? enchanted player",
+        "event": "attack"
+      },
+      {
+        "re": "{object} (?:is|are) dealt (?:combat |noncombat )?damage",
+        "event": "dealt-damage"
+      },
+      {
+        "re": "{object} becomes? tapped",
+        "event": "tap"
+      },
+      {
+        "re": "{object} becomes? untapped",
+        "event": "untap"
+      },
+      {
+        "re": "{object} (?:is|are) tapped for mana",
+        "event": "tap",
+        "qualifier": "for-mana"
+      },
+      {
+        "re": "you tap {object} for mana",
+        "event": "tap",
+        "qualifier": "for-mana",
+        "whose": "yours"
+      },
+      {
+        "re": "a player taps {object} for mana",
+        "event": "tap",
+        "qualifier": "for-mana"
+      },
+      {
+        "re": "{object} becomes? the target of (?:a spell or ability|a spell|an ability|an aura spell|an instant or sorcery spell|a spell or ability that targets only it)(?: you control)",
+        "event": "target",
+        "who": "you"
+      },
+      {
+        "re": "{object} becomes? the target of (?:a spell or ability|a spell|an ability|an aura spell|an instant or sorcery spell) (?:an opponent controls|your opponents control)",
+        "event": "target",
+        "who": "opponent"
+      },
+      {
+        "re": "{object} becomes? the target of (?:a spell or ability|a spell|an ability|an aura spell|an instant or sorcery spell|a spell or ability for the first time each turn)",
+        "event": "target",
+        "who": "any"
+      },
+      {
+        "re": "{object} (?:is|are) turned face up",
+        "event": "turned-face-up"
+      },
+      {
+        "re": "{object} transforms?(?: into ~)?",
+        "event": "transform"
+      },
+      {
+        "re": "{object} mutates?",
+        "event": "mutate"
+      },
+      {
+        "re": "{object} explores?",
+        "event": "explore"
+      },
+      {
+        "re": "{object} connives?",
+        "event": "connive"
+      },
+      {
+        "re": "{object} becomes? (?:attached to|equipped to) (?:a creature|a permanent)",
+        "event": "attach"
+      },
+      {
+        "re": "{object} becomes? (?:enchanted|equipped)",
+        "event": "attach"
+      },
+      {
+        "re": "{object} exploits? {object}",
+        "event": "sacrifice",
+        "who": "you",
+        "whose": "yours",
+        "object": "a creature you control"
+      },
+      {
+        "re": "you cast your (?:second|third) spell each turn",
+        "event": "cast",
+        "who": "you",
+        "object": "a spell",
+        "threshold": 2
+      },
+      {
+        "re": "you cast your first spell (?:during each opponent's turn|each turn|during each of your turns)",
+        "event": "cast",
+        "who": "you",
+        "object": "a spell"
+      },
+      {
+        "re": "{who} casts? {object}",
+        "event": "cast"
+      },
+      {
+        "re": "{who} casts? or cop(?:y|ies) {object}",
+        "event": ["cast", "copy"]
+      },
+      {
+        "re": "{who} copies {object}",
+        "event": "copy"
+      },
+      {
+        "re": "{who} casts? {object} that targets (?:~|only ~|one or more creatures you control|a creature you control)",
+        "event": "cast"
+      },
+      {
+        "re": "{who} casts? {object} with mana value {n} or (?:greater|more)",
+        "event": "cast"
+      },
+      {
+        "re": "{who} casts? {object} with (?:\\{[^}]+\\})+ in its mana cost",
+        "event": "cast"
+      },
+      {
+        "re": "{who} casts? {object} that has (?:an? )?[a-z]+",
+        "event": "cast"
+      },
+      {
+        "re": "{who} casts? a kicked spell",
+        "event": "cast",
+        "object": "a spell"
+      },
+      {
+        "re": "you next cast {object}",
+        "event": "cast",
+        "who": "you"
+      },
+      {
+        "re": "you cast your first {object} (?:each turn|during each of your turns|during each opponent's turn)",
+        "event": "cast",
+        "who": "you"
+      },
+      {
+        "re": "you cast or cycle {object}",
+        "event": ["cast", "cycle"],
+        "who": "you"
+      },
+      {
+        "re": "{who} draws? (?:a card|one or more cards|cards)",
+        "event": "draw"
+      },
+      {
+        "re": "{who} draws? (?:their|your) (?:second|third) card (?:each|in a) turn",
+        "event": "draw",
+        "threshold": 2
+      },
+      {
+        "re": "{who} draws? (?:their|your) first card each turn",
+        "event": "draw"
+      },
+      {
+        "re": "{who} gains? life",
+        "event": "gain-life"
+      },
+      {
+        "re": "{who} gains? or loses? life",
+        "event": ["gain-life", "lose-life"]
+      },
+      {
+        "re": "{who} loses? life",
+        "event": "lose-life"
+      },
+      {
+        "re": "{who} discards? {object}",
+        "event": "discard",
+        "zone": "hand"
+      },
+      {
+        "re": "{who} cycles? or discards? {object}",
+        "event": ["cycle", "discard"],
+        "zone": "hand"
+      },
+      {
+        "re": "{who} cycles? {object}",
+        "event": "cycle",
+        "zone": "hand"
+      },
+      {
+        "re": "{who} sacrifices? {object}",
+        "event": "sacrifice"
+      },
+      {
+        "re": "{who} creates? {object}",
+        "event": "create-token"
+      },
+      {
+        "re": "{who} (?:scry|scries)",
+        "event": "scry"
+      },
+      {
+        "re": "{who} surveils?",
+        "event": "surveil"
+      },
+      {
+        "re": "{who} (?:scry|scries) or surveils?",
+        "event": ["scry", "surveil"]
+      },
+      {
+        "re": "{who} searches? (?:their|your) library",
+        "event": "search"
+      },
+      {
+        "re": "{who} plays? {object}",
+        "event": "play"
+      },
+      {
+        "re": "{who} activates? (?:an|a) (?:ability|loyalty ability)",
+        "event": "activate"
+      },
+      {
+        "re": "{who} activates? (?:an|a) (?:ability|loyalty ability) of {object}",
+        "event": "activate"
+      },
+      {
+        "re": "{who} activates? an ability that isn't a mana ability",
+        "event": "activate"
+      },
+      {
+        "re": "{who} activates? an? (?:exhaust|loyalty|boast|channel|cycling) ability",
+        "event": "activate"
+      },
+      {
+        "re": "{who} activates? an ability of {object} that isn't a mana ability",
+        "event": "activate"
+      },
+      {
+        "re": "{who} commits? a crime",
+        "event": "crime"
+      },
+      {
+        "re": "{who} becomes? the monarch",
+        "event": "monarch"
+      },
+      {
+        "re": "{who} expends? {n}",
+        "event": "expend"
+      },
+      {
+        "re": "{who} proliferates?",
+        "event": "proliferate"
+      },
+      {
+        "re": "you get (?:one or more )?(?:\\{E\\})+",
+        "event": "put-counters",
+        "who": "you",
+        "counter": "energy"
+      },
+      {
+        "re": "you get {n} or more (?:\\{E\\})+",
+        "event": "put-counters",
+        "who": "you",
+        "counter": "energy"
+      },
+      {
+        "re": "you tap {object}",
+        "event": "tap",
+        "who": "you"
+      },
+      {
+        "re": "~ (?:crews|saddles) {object}",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} becomes? attached to {object}",
+        "event": "attach"
+      },
+      {
+        "re": "{who} (?:rolls? (?:a die|one or more dice|a d20|a d6|a \\d+(?: or higher)?)|flips? (?:a coin|one or more coins)|wins? a coin flip)",
+        "event": "random"
+      },
+      {
+        "re": "the ring tempts you",
+        "event": "ring-tempts",
+        "who": "you"
+      },
+      {
+        "re": "{who} (?:ventures? into the dungeon|completes? a dungeon)",
+        "event": "venture"
+      },
+      {
+        "re": "{who} (?:puts?|put) one or more {counter} counters on {object}",
+        "event": "put-counters"
+      },
+      {
+        "re": "{who} (?:puts?|put) one or more counters on {object}",
+        "event": "put-counters"
+      },
+      {
+        "re": "(?:one or more|an?) {counter} counters? (?:is|are) put on {object}",
+        "event": "put-counters"
+      },
+      {
+        "re": "{n} or more {counter} counters are put on {object}",
+        "event": "put-counters"
+      },
+      {
+        "re": "one or more counters are put on {object}",
+        "event": "put-counters"
+      },
+      {
+        "re": "(?:one or more|an?) {counter} counters? (?:is|are) removed from {object}",
+        "event": "remove-counters"
+      },
+      {
+        "re": "the last {counter} counter is removed from {object}",
+        "event": "remove-counters"
+      },
+      {
+        "re": "{object} (?:is|are) created",
+        "event": "create-token"
+      },
+      {
+        "re": "you control no {object}",
+        "state": "control",
+        "whose": "yours",
+        "threshold": 0,
+        "atMost": true
+      },
+      {
+        "re": "you control {object}",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} (?:becomes?|is) crewed",
+        "event": "crew"
+      }
+    ],
+    "conditions": [
+      {
+        "re": "(?:during|only during) (?:your|an opponent's|each opponent's|each of your|their|any|each|the|that player's) (?:turns?|upkeep(?: step)?|draw step|end step|combat|main phase|declare attackers step|declare blockers step|end of combat step)(?:,? before (?:attackers are declared|the end step|combat))?|during turns other than yours|during combat(?: after blockers are declared)?|during your turn before attackers are declared",
+        "none": true,
+        "note": "Timing."
+      },
+      {
+        "re": "(?:only )?(?:as a sorcery|as an instant|once each turn|once|twice each turn|\\w+ times each turn|no more than (?:once|twice|\\w+ times) each turn|any time you could cast (?:a sorcery|an instant)|before (?:attackers are declared|combat))",
+        "none": true,
+        "note": "Timing of an activation."
+      },
+      {
+        "re": "{who} pays? (?:\\{[^}]+\\})+(?: instead| before that step| more)?",
+        "none": true,
+        "note": "A player chooses to pay: nothing your deck supplies."
+      },
+      {
+        "re": "{who} pays? \\w+ life",
+        "none": true,
+        "note": "A player chooses to pay: nothing your deck supplies."
+      },
+      {
+        "re": "{who} pays? x",
+        "none": true,
+        "note": "A player chooses to pay: nothing your deck supplies."
+      },
+      {
+        "re": "{who} pays? (?:\\{[^}]+\\})+ for each card in your graveyard",
+        "state": "graveyard",
+        "who": "you",
+        "object": "a card in your graveyard",
+        "threshold": "each",
+        "strength": "scales"
+      },
+      {
+        "re": "{who} pays? (?:\\{[^}]+\\})+ for each card in your hand",
+        "state": "hand",
+        "who": "you",
+        "object": "a card in your hand",
+        "threshold": "each",
+        "strength": "scales"
+      },
+      {
+        "re": "(?:they|that player|its controller|an opponent|that creature's controller|any player|target opponent|target player|each opponent|the player) (?:pays?|sacrifices?|discards?|exiles?|has ~ deal|have ~ deal|loses?|reveals?) .+",
+        "none": true,
+        "note": "A punisher: the opponent's choice."
+      },
+      {
+        "re": "it's (?:your|not your|an opponent's|their|not their) turn|it isn't (?:your|their) turn|it's not their turn|it's your (?:main phase|combat phase)",
+        "none": true,
+        "note": "Timing."
+      },
+      {
+        "re": "(?:you cast|you've cast) (?:this spell|~|it) (?:during your main phase|during an opponent's turn|during combat|this turn)|you cast this spell during your main phase",
+        "none": true,
+        "note": "Timing of the card itself."
+      },
+      {
+        "re": "(?:you cast it|you cast ~|you cast this spell|it was cast|~ was cast|this spell was cast)(?: from (?:your hand|a graveyard|your graveyard|exile|anywhere other than your hand))?|(?:it|~|this creature|this spell) entered from your graveyard or you cast it from your graveyard|it wasn't cast|~ wasn't cast",
+        "none": true,
+        "note": "How the card itself came: its own play."
+      },
+      {
+        "re": "(?:it|~|this spell|this creature|that spell|this permanent) was (?:kicked|bargained|cast using teamwork|foretold|cast using its \\w+ cost|evoked|blitzed|dashed|bestowed|cast for its \\w+ cost)(?: with its (?:\\{[^}]+\\})+ kicker)?(?: twice)?|(?:it|~) escaped|tribute wasn't paid|the gift was promised|the gift wasn't promised|(?:this spell's|its) additional cost was paid|(?:it|this spell|~) was paid for with (?:\\{[^}]+\\})+|(?:it|this spell|~|that spell) was kicked( \\w+ times)?|(?:~'s|its|this spell's|his|her|their) (?:[a-z-]+ )?cost was paid|evidence was collected|an? [A-Za-z]+ was beheld|(?:it|they) (?:was|were) cast using [a-z-]+|a spell was warped this turn",
+        "none": true,
+        "note": "The card's own optional payment."
+      },
+      {
+        "re": "(?:at least \\w+ |\\w+ or more )?(?:(?:\\{[^}]+\\})+ |mana )(?:was|were) spent to cast (?:it|~|this spell|that spell|this creature)|at least (?:\\w+|x) mana was spent to cast (?:it|~|this spell|that spell)|(?:\\w+ or more|at least \\w+) mana (?:was|were) spent to cast (?:it|~|this spell|that spell)|no mana was spent to cast (?:it|~|this spell)|at least (?:\\w+) (?:white |blue |black |red |green |colorless )?mana (?:of the same color )?was spent to cast (?:it|~|this spell)|any of that mana is spent on .+",
+        "none": true,
+        "note": "The card's own mana payment."
+      },
+      {
+        "re": "mana from {object} was spent to (?:cast (?:it|~|this spell)|activate this ability)",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "(?:you|they|that player|the player|its controller|an opponent|a player|he or she|you both|each player) (?:do|does|don't|doesn't|did|didn't|can't|cannot|can|win|wins|lose|loses|win the flip|lose the flip|won the flip|lost the flip|win the clash|won|lost)|(?:no one|nobody) does|x is (?:\\w+|\\d+) or (?:more|greater|less)|x is (?:\\w+|\\d+)|x is greater than \\w+|it's the (?:first|second|third|fourth|fifth) time|this is the (?:first|second|third|fourth|fifth) time this ability has resolved this turn|this is the (?:first|second|third) time ~ has (?:\\w+ )+this turn|you chose .+|no player (?:did|does)|you weren't the monarch|you rolled (?:a |an )?\\d+(?: or (?:higher|lower))?|the result is .+|you pay|you controlled (?:it|that permanent|that creature)|this ability has been activated .+|you don't put (?:the card|it|that card|them|a card) (?:into your hand|onto the battlefield)|you didn't put a card into your hand this way|~ is the first spell you've cast this game|~ is your Ring-bearer|~ isn't prepared|there are \\w+ or more cards exiled with ~",
+        "none": true,
+        "note": "A choice or result inside the ability."
+      },
+      {
+        "re": ".+ this way(?: this turn)?",
+        "none": true,
+        "note": "Refers back to the ability's own result."
+      },
+      {
+        "re": "this card is in your opening hand|~ is in your opening hand|it's on the battlefield|~ is on the battlefield|(?:~|it|this card|this creature) is (?:in your graveyard|in your hand|in exile|suspended|still on the battlefield|on the stack|face down)|(?:~|it|this card) remains? (?:exiled|on the battlefield|tapped)|(?:that card|they|the exiled card|the exiled cards) remains? exiled|(?:~|this creature|this artifact|this enchantment|this land|this \\w+) remains? (?:tapped|on the battlefield)|you control (?:~|this creature|this artifact|this enchantment|this permanent|this \\w+)|(?:it|they|that card|those cards|any of those cards|the exiled cards?) remains? exiled(?:, and .+)?",
+        "none": true,
+        "note": "Where the card itself is."
+      },
+      {
+        "re": "(?:~|it|this creature|this permanent|this land|this artifact|that creature|enchanted creature|equipped creature) (?:is|isn't|was|wasn't) (?:tapped|untapped|attacking|blocking|blocked|unblocked|attacking alone|blocking alone|attacking or blocking|attacking and isn't blocked|monstrous|renowned|a creature|an enchantment|an artifact|a land|not a creature|face down|face up|suspected|saddled|goaded|transformed|the commander)|(?:~|it|this creature) (?:entered|attacked|blocked|attacked or blocked|didn't attack|wasn't blocked|didn't block)(?: (?:this turn|this combat|the battlefield this turn|or blocked this combat))?|it's (?:attacking|blocking|untapped|tapped|attacking alone|a creature|not a creature|a token|your commander)|(?:~|this creature|it|that creature) (?:is|was) (?:a token|a creature)|this land entered this turn|it entered this turn",
+        "none": true,
+        "note": "The state of the card itself or the object the ability acts on."
+      },
+      {
+        "re": "it's (?:a|an) {object}",
+        "state": "revealed"
+      },
+      {
+        "re": "(?:that card|the revealed card|the card|it) is (?:a|an) {object}",
+        "state": "revealed"
+      },
+      {
+        "re": "(?:it|that creature|that card|the card|that permanent|that spell|the exiled card|the revealed card|the chosen creature|target creature|that land|this creature|the creature|it was) (?:is|was|isn't|wasn't|'s|has|had|shares|doesn't have|had) .+|it's (?:an? |not an? )?.+|it has .+|it doesn't have .+|it shares .+|they share .+|they're .+|it targets .+|that spell targets .+|its mana value is .+|its power is .+|that card's mana value is .+|(?:its|that spell's|that creature's|that permanent's|that card's|enchanted creature's|his|her) (?:mana value|power|toughness) (?:is|was) .+|the (?:sacrificed|exiled|discarded|revealed|milled|chosen|destroyed) (?:creature|card|permanent|artifact|land) (?:was|is) .+|\\w+ or more damage was dealt to it this turn|(?:a creature|\\w+ or more creatures) (?:is|are) attacking(?: you)?|it hasn't dealt damage yet|a card exiled with ~ has .+",
+        "none": true,
+        "note": "A fact about the object the ability acts on, not about the deck. Revealed cards are read before this."
+      },
+      {
+        "re": "you control {object}",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "you control {object} or {object}",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "you don't control {object}",
+        "state": "control",
+        "whose": "yours",
+        "threshold": 0,
+        "atMost": true
+      },
+      {
+        "re": "your team controls {object}",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "you control {object}, rather than pay (?:~'s|this spell's) mana cost",
+        "state": "control",
+        "whose": "yours",
+        "strength": "bonus"
+      },
+      {
+        "re": "you control(?:led)? {object} as you cast ~",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "you revealed {object} or controlled {object} as you cast ~",
+        "state": "hand",
+        "who": "you",
+        "zone": "hand"
+      },
+      {
+        "re": "you control {n} or more creatures with different powers",
+        "state": "control",
+        "object": "creatures you control",
+        "qualifier": "different-powers"
+      },
+      {
+        "re": "you control {n} or more lands with the same name",
+        "state": "control",
+        "object": "lands you control"
+      },
+      {
+        "re": "you control more {object} than {who}",
+        "state": "control",
+        "whose": "yours",
+        "qualifier": "more-than-opponent"
+      },
+      {
+        "re": "{who} controls? more {object} than you",
+        "state": "control",
+        "qualifier": "more-than-you"
+      },
+      {
+        "re": "{who} controls? {object}",
+        "state": "control"
+      },
+      {
+        "re": "{object} (?:is|are) on the battlefield",
+        "state": "control",
+        "who": "any"
+      },
+      {
+        "re": "there (?:is|are) {object} on the battlefield",
+        "state": "control",
+        "who": "any"
+      },
+      {
+        "re": "{object} you control (?:has|have) total power {n} or greater",
+        "state": "power",
+        "who": "you"
+      },
+      {
+        "re": "creatures you control have total power {n} or greater",
+        "state": "power",
+        "who": "you",
+        "object": "creatures you control"
+      },
+      {
+        "re": "creatures you control have total toughness {n} or greater",
+        "state": "toughness",
+        "who": "you",
+        "object": "creatures you control"
+      },
+      {
+        "re": "the total power of creatures you control is {n} or greater",
+        "state": "power",
+        "who": "you",
+        "object": "creatures you control"
+      },
+      {
+        "re": "~'s power is {n} or greater",
+        "none": true,
+        "note": "The card's own size."
+      },
+      {
+        "re": "~ has power {n} or greater",
+        "none": true,
+        "note": "The card's own size."
+      },
+      {
+        "re": "~'s power is greater than its base power",
+        "none": true,
+        "note": "The card's own size."
+      },
+      {
+        "re": "there (?:is|are) {object} in your graveyard",
+        "state": "graveyard",
+        "zone": "graveyard",
+        "who": "you"
+      },
+      {
+        "re": "there's {object} in your graveyard",
+        "state": "graveyard",
+        "zone": "graveyard",
+        "who": "you"
+      },
+      {
+        "re": "{object} (?:is|are) in your graveyard",
+        "state": "graveyard",
+        "zone": "graveyard",
+        "who": "you"
+      },
+      {
+        "re": "you have {object} in your graveyard",
+        "state": "graveyard",
+        "zone": "graveyard",
+        "who": "you"
+      },
+      {
+        "re": "{who} (?:has|have) {object} in (?:their|your) graveyards?",
+        "state": "graveyard",
+        "zone": "graveyard"
+      },
+      {
+        "re": "there are {n} or more card types among cards in your graveyard",
+        "state": "graveyard",
+        "who": "you",
+        "object": "a card in your graveyard",
+        "qualifier": "card-types"
+      },
+      {
+        "re": "there are {n} or more mana values among cards in your graveyard",
+        "state": "graveyard",
+        "who": "you",
+        "object": "a card in your graveyard",
+        "qualifier": "mana-values"
+      },
+      {
+        "re": "there are {n} or more instant and/or sorcery cards in your graveyard",
+        "state": "graveyard",
+        "who": "you",
+        "object": "an instant or sorcery card in your graveyard"
+      },
+      {
+        "re": "{who} (?:has|have) {object} in (?:hand|(?:their|your) hand)",
+        "state": "hand",
+        "zone": "hand"
+      },
+      {
+        "re": "{who} (?:has|have) fewer than {n} cards in (?:hand|(?:their|your) hand)",
+        "state": "hand",
+        "object": "a card",
+        "zone": "hand",
+        "atMost": true,
+        "offset": -1
+      },
+      {
+        "re": "{who} (?:has|have) more cards in hand than (?:each opponent|that player|an opponent|each other player)",
+        "state": "hand",
+        "object": "a card",
+        "zone": "hand",
+        "qualifier": "more-than-opponent"
+      },
+      {
+        "re": "{who} (?:has|have) more cards in hand than you",
+        "state": "hand",
+        "object": "a card",
+        "zone": "hand",
+        "qualifier": "more-than-you"
+      },
+      {
+        "re": "your library has no cards in it|there are no cards in your library",
+        "state": "library",
+        "who": "you",
+        "object": "a card in your library",
+        "threshold": 0,
+        "atMost": true
+      },
+      {
+        "re": "{who} (?:has|have) {n} or (?:less|fewer) life",
+        "state": "life",
+        "atMost": true
+      },
+      {
+        "re": "{who} (?:has|have) {n} or more life",
+        "state": "life"
+      },
+      {
+        "re": "{who} (?:has|have) at least {n} life more than (?:your|their) starting life total",
+        "state": "life",
+        "qualifier": "above-start"
+      },
+      {
+        "re": "{who} (?:has|have) more life than (?:your|their) starting life total",
+        "state": "life",
+        "who": "you",
+        "qualifier": "above-start"
+      },
+      {
+        "re": "your life total is greater than your starting life total",
+        "state": "life",
+        "who": "you",
+        "qualifier": "above-start"
+      },
+      {
+        "re": "{who} (?:has|have) less life than (?:you|that player)",
+        "state": "life",
+        "atMost": true
+      },
+      {
+        "re": "your life total is less than (?:your starting life total|half your starting life total)",
+        "state": "life",
+        "atMost": true,
+        "who": "you"
+      },
+      {
+        "re": "{who} (?:has|have) more life than (?:you|each other player|each opponent)",
+        "state": "life"
+      },
+      {
+        "re": "{who} (?:has|have) more life than (?:an opponent|that player)",
+        "state": "life",
+        "qualifier": "more-than-opponent"
+      },
+      {
+        "re": "{who} (?:has|have) exactly {n} life",
+        "state": "life"
+      },
+      {
+        "re": "{who} (?:gained|has gained|have gained|'ve gained) life this turn",
+        "event": "gain-life",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} (?:gained|has gained|have gained|'ve gained) {n} or more life this turn",
+        "event": "gain-life",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} lost life this turn",
+        "event": "lose-life",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} (?:gained or lost|lost or gained) life this turn",
+        "event": ["gain-life", "lose-life"],
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} lost life last turn",
+        "event": "lose-life",
+        "qualifier": "last-turn"
+      },
+      {
+        "re": "{who} (?:was|were|has been|have been) dealt (?:combat |noncombat )?damage this turn",
+        "event": "dealt-damage",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} (?:was|were) dealt (?:combat |noncombat )?damage last turn",
+        "event": "dealt-damage",
+        "qualifier": "last-turn"
+      },
+      {
+        "re": "{who} lost {n} or more life this turn",
+        "event": "lose-life",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} (?:'ve|have|has) drawn {n} or more cards this turn",
+        "event": "draw",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you've drawn {n} or more cards this turn",
+        "event": "draw",
+        "who": "you",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} drew {n} or more cards this turn",
+        "event": "draw",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} attacked(?: with (?:a creature|one or more creatures))? this turn",
+        "event": "attack",
+        "object": "a creature you control",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you attacked with {object} this (?:turn|combat)",
+        "event": "attack",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you attacked with creatures with total power {n} or greater this combat",
+        "state": "power",
+        "who": "you",
+        "object": "creatures you control"
+      },
+      {
+        "re": "{object} (?:died|has died) this turn",
+        "event": "dies",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} died under your control this turn",
+        "event": "dies",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} you controlled (?:left the battlefield|died) this turn",
+        "event": "leaves",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} left the battlefield under your control this turn",
+        "event": "leaves",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} (?:left the battlefield|was put into a graveyard from the battlefield) this turn",
+        "event": "leaves",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} died under an opponent's control this turn",
+        "event": "dies",
+        "whose": "opponent",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} entered the battlefield under your control this turn",
+        "event": "enters",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you had {object} enter the battlefield under your control this turn",
+        "event": "enters",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} entered the battlefield this turn",
+        "event": "enters",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} (?:left|has left) your graveyard this turn",
+        "event": "leaves-graveyard",
+        "zone": "graveyard",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you(?:'ve| have)? sacrificed {object} this turn",
+        "event": "sacrifice",
+        "who": "you",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} (?:'ve |have |has )?cast {object} this turn",
+        "event": "cast",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you(?:'ve| have)? cast {n} or more spells this turn",
+        "event": "cast",
+        "who": "you",
+        "object": "a spell",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} (?:'ve |have |has )?cast {n} or more {object} this turn",
+        "event": "cast"
+      },
+      {
+        "re": "you(?:'ve| have)? (?:scried or surveilled|surveilled or scried) this turn",
+        "event": ["scry", "surveil"],
+        "who": "you",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you put (?:a|one or more) counters? on {object} this turn",
+        "event": "put-counters",
+        "who": "you",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "(?:a|an) {counter} counter was put on {object} this turn",
+        "event": "put-counters",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you didn't attack with a creature this turn|you didn't attack this turn",
+        "event": "attack",
+        "who": "you",
+        "object": "a creature you control",
+        "strength": "drawback"
+      },
+      {
+        "re": "you didn't cast a spell this turn|you haven't cast a spell this turn",
+        "none": true,
+        "note": "An ambush: nothing to supply."
+      },
+      {
+        "re": "~ dealt (?:combat )?damage to (?:an opponent|a player) this turn",
+        "event": "damage",
+        "object": "~",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you haven't cast a spell from your hand this turn",
+        "none": true,
+        "note": "Timing: nothing to supply."
+      },
+      {
+        "re": "you descended this turn",
+        "event": "put-into-graveyard",
+        "who": "you",
+        "object": "a permanent card in your graveyard",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you discarded {object} this turn",
+        "event": "discard",
+        "who": "you",
+        "zone": "hand",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you(?:'ve)? committed a crime this turn",
+        "event": "crime",
+        "who": "you",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "you(?:'ve)? created a token this turn",
+        "event": "create-token",
+        "who": "you",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "(?:a player cast|a player has cast) (?:two|\\w+) or more spells last turn|no spells were cast last turn",
+        "none": true,
+        "note": "The day and night of werewolves: the table's pace."
+      },
+      {
+        "re": "{who} (?:'re|are|is) the monarch",
+        "state": "monarch",
+        "who": "you"
+      },
+      {
+        "re": "you're the monarch",
+        "state": "monarch",
+        "who": "you"
+      },
+      {
+        "re": "there is no monarch",
+        "none": true,
+        "note": "A fact of the game."
+      },
+      {
+        "re": "you have the initiative",
+        "state": "initiative",
+        "who": "you"
+      },
+      {
+        "re": "you have the city's blessing",
+        "state": "city-blessing",
+        "who": "you"
+      },
+      {
+        "re": "you have a full party",
+        "state": "party",
+        "who": "you",
+        "object": "a Cleric, Rogue, Warrior, or Wizard you control"
+      },
+      {
+        "re": "you control your commander|your commander is on the battlefield",
+        "state": "commander",
+        "who": "you"
+      },
+      {
+        "re": "you(?:'ve| have) completed a dungeon",
+        "state": "dungeon",
+        "who": "you"
+      },
+      {
+        "re": "your devotion to {color} is less than {n}",
+        "state": "devotion",
+        "who": "you",
+        "strength": "drawback"
+      },
+      {
+        "re": "your devotion to {color} and {color} is less than {n}",
+        "state": "devotion",
+        "who": "you",
+        "strength": "drawback"
+      },
+      {
+        "re": "your devotion to {color} is {n} or greater",
+        "state": "devotion",
+        "who": "you"
+      },
+      {
+        "re": "{who} (?:has|have) {n} or more poison counters",
+        "state": "counters",
+        "counter": "poison"
+      },
+      {
+        "re": "{who} (?:has|have) {n} or more {counter} counters",
+        "state": "counters"
+      },
+      {
+        "re": "{object} (?:has|had) (?:a|an|one or more|no) {counter} counters? on (?:it|them)",
+        "state": "counters"
+      },
+      {
+        "re": "{object} (?:has|had) {n} or more {counter} counters on (?:it|them)",
+        "state": "counters"
+      },
+      {
+        "re": "{object} (?:has|had) (?:a counter|counters|one or more counters) on (?:it|them)",
+        "state": "counters"
+      },
+      {
+        "re": "{object} (?:has|had) {n} or more counters on (?:it|them)",
+        "state": "counters"
+      },
+      {
+        "re": "there (?:is|are) (?:a|an|one or more) {counter} counters? on {object}",
+        "state": "counters"
+      },
+      {
+        "re": "there are {n} or more {counter} counters on {object}",
+        "state": "counters"
+      },
+      {
+        "re": "there are no {counter} counters on {object}",
+        "state": "counters",
+        "atMost": true,
+        "threshold": 0
+      },
+      {
+        "re": "it (?:has|had) (?:a|an|one or more) {counter} counters? on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it (?:has|had) {n} or more {counter} counters on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it (?:has|had) (?:counters|a counter|one or more counters) on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "it (?:has|had) {n} or more counters on it",
+        "state": "counters",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "~ is (?:equipped|equipped by an Equipment)",
+        "state": "attached",
+        "object": "an Equipment you control"
+      },
+      {
+        "re": "~ is enchanted",
+        "state": "attached",
+        "object": "an Aura"
+      },
+      {
+        "re": "{n} or more {object} are attached to (?:it|~)",
+        "state": "attached"
+      },
+      {
+        "re": "(?:~ is|he's|she's) equipped",
+        "state": "attached",
+        "object": "an Equipment you control"
+      },
+      {
+        "re": "~ is enchanted or equipped|~ is equipped or enchanted",
+        "state": "attached",
+        "object": "an Aura or Equipment"
+      },
+      {
+        "re": "~ is paired with another creature",
+        "state": "control",
+        "object": "another creature you control"
+      },
+      {
+        "re": "(?:enchanted|equipped) (?:creature|permanent) is {color}",
+        "state": "control",
+        "object": "a creature you control"
+      },
+      {
+        "re": "(?:enchanted|equipped) (?:creature|permanent) is (?:a|an) {object}",
+        "state": "control",
+        "whose": "yours"
+      },
+      {
+        "re": "{who} controls? no {object}",
+        "state": "control",
+        "threshold": 0,
+        "atMost": true
+      },
+      {
+        "re": "you have no cards in hand",
+        "state": "hand",
+        "object": "a card",
+        "who": "you",
+        "zone": "hand",
+        "atMost": true,
+        "threshold": 0
+      },
+      {
+        "re": "you have {n} or (?:fewer|less) cards in hand",
+        "state": "hand",
+        "object": "a card",
+        "who": "you",
+        "zone": "hand",
+        "atMost": true
+      }
+    ],
+    "costs": [
+      {
+        "re": "(?:pay )?(?:\\{E\\})+",
+        "state": "counters",
+        "counter": "energy",
+        "who": "you"
+      },
+      {
+        "re": "pay {n} \\{E\\}",
+        "state": "counters",
+        "counter": "energy",
+        "who": "you"
+      },
+      {
+        "re": "pay (?:\\w+ )?energy",
+        "state": "counters",
+        "counter": "energy",
+        "who": "you"
+      },
+      {
+        "re": "(?:pay )?(?:\\{[^}]+\\})+",
+        "none": true,
+        "note": "Mana, tap, untap: the card's own payment."
+      },
+      {
+        "re": "pay (?:\\{[^}]+\\})+ for each .+",
+        "none": true,
+        "note": "Mana."
+      },
+      {
+        "re": "put (?:a|an|one|\\w+) (?:[+-]\\d+/[+-]\\d+ |[a-z]+ )?counters? on ~",
+        "none": true,
+        "note": "The card spends itself."
+      },
+      {
+        "re": "put (?:a|an) {counter} counter on {object}",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "pay half your life(?:, rounded up)?",
+        "state": "life",
+        "who": "you"
+      },
+      {
+        "re": "unattach (?:~|an? [A-Za-z]+ from ~)",
+        "none": true,
+        "note": "The card spends itself."
+      },
+      {
+        "re": "roll a d\\d+",
+        "none": true,
+        "note": "A die."
+      },
+      {
+        "re": "[+−-]?(?:\\d+|X)",
+        "none": true,
+        "note": "Loyalty."
+      },
+      {
+        "re": "sacrifice {object}",
+        "event": "sacrifice",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "sacrifice {n} (?:other )?permanents",
+        "event": "sacrifice",
+        "who": "you",
+        "object": "a permanent you control"
+      },
+      {
+        "re": "discard {object}",
+        "event": "discard",
+        "who": "you",
+        "zone": "hand"
+      },
+      {
+        "re": "discard {object} at random",
+        "event": "discard",
+        "who": "you",
+        "zone": "hand"
+      },
+      {
+        "re": "discard your hand",
+        "event": "discard",
+        "who": "you",
+        "object": "a card in your hand",
+        "qualifier": "whole-hand"
+      },
+      {
+        "re": "exile {object} from your graveyard",
+        "event": "exile",
+        "who": "you",
+        "zone": "graveyard",
+        "whose": "yours"
+      },
+      {
+        "re": "exile {object} from your hand",
+        "event": "exile",
+        "who": "you",
+        "zone": "hand",
+        "whose": "yours"
+      },
+      {
+        "re": "exile the top (?:creature )?card of your graveyard",
+        "state": "graveyard",
+        "who": "you",
+        "object": "a card in your graveyard"
+      },
+      {
+        "re": "exile {object} from (?:a|your) graveyard or (?:your hand|from your hand)",
+        "event": "exile",
+        "who": "you",
+        "zone": "graveyard",
+        "whose": "yours"
+      },
+      {
+        "re": "exile the top (?:card|\\w+ cards) of your library",
+        "none": true,
+        "note": "Every deck has a library."
+      },
+      {
+        "re": "exile {object}",
+        "event": "exile",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "pay {n} life",
+        "state": "life",
+        "who": "you"
+      },
+      {
+        "re": "pay life equal to .+|pay x life",
+        "state": "life",
+        "who": "you"
+      },
+      {
+        "re": "tap {object}",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "untap {object}",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "remove (?:a|an|all|any number of|x|one) {counter} counters? from {object}",
+        "state": "counters",
+        "who": "you"
+      },
+      {
+        "re": "remove {n} {counter} counters from {object}",
+        "state": "counters",
+        "who": "you"
+      },
+      {
+        "re": "remove (?:a|an|one|x|all|any number of) counters? from {object}",
+        "state": "counters",
+        "who": "you"
+      },
+      {
+        "re": "remove {n} counters from {object}",
+        "state": "counters",
+        "who": "you"
+      },
+      {
+        "re": "remove (?:a|an|one|x) {counter} counters? from among {object}",
+        "state": "counters",
+        "who": "you"
+      },
+      {
+        "re": "remove {n} {counter} counters from among {object}",
+        "state": "counters",
+        "who": "you"
+      },
+      {
+        "re": "return {object} to (?:its|their) owners?'s? hands?",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "return {object} you control to (?:its|their) owners?'s? hands?",
+        "state": "control",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "reveal {object} from your hand",
+        "state": "hand",
+        "who": "you",
+        "zone": "hand"
+      },
+      {
+        "re": "behold {object}",
+        "state": "control",
+        "who": "you",
+        "whose": "yours",
+        "qualifier": "behold"
+      },
+      {
+        "re": "behold {n} {object}",
+        "state": "control",
+        "who": "you",
+        "whose": "yours",
+        "qualifier": "behold"
+      },
+      {
+        "re": "mill (?:a card|\\w+ cards)",
+        "none": true,
+        "note": "Every deck has a library."
+      },
+      {
+        "re": "collect evidence {n}",
+        "state": "graveyard",
+        "who": "you",
+        "object": "a card in your graveyard",
+        "qualifier": "evidence"
+      },
+      {
+        "re": "forage",
+        "state": "graveyard",
+        "who": "you",
+        "object": "a card in your graveyard",
+        "threshold": 3
+      },
+      {
+        "re": "blight {n}",
+        "state": "control",
+        "who": "you",
+        "object": "a creature you control"
+      },
+      {
+        "re": "waterbend (?:\\{[^}]+\\})+",
+        "state": "control",
+        "who": "you",
+        "object": "an artifact or creature you control",
+        "strength": "bonus"
+      },
+      {
+        "re": "put {object} on (?:the bottom|top) of (?:your|its owner's) library",
+        "event": "put-into-graveyard",
+        "who": "you",
+        "zone": "graveyard",
+        "strength": "needs"
+      },
+      {
+        "re": "exert ~",
+        "none": true,
+        "note": "The card spends itself."
+      }
+    ],
+    "keywords": [
+      {
+        "keyword": "affinity for",
+        "from": "cost",
+        "state": "control",
+        "read": true,
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "improvise",
+        "from": "cost",
+        "state": "control",
+        "object": "an artifact you control",
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "convoke",
+        "from": "cost",
+        "state": "control",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "delve",
+        "from": "cost",
+        "state": "graveyard",
+        "object": "a card in your graveyard",
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "emerge",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "casualty",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "bargain",
+        "from": "cost",
+        "event": "sacrifice",
+        "object": "an artifact, enchantment, or token you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "exploit",
+        "from": "effect",
+        "event": "sacrifice",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "devour",
+        "from": "effect",
+        "event": "sacrifice",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "evolve",
+        "from": "trigger",
+        "event": "enters",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "prowess",
+        "from": "trigger",
+        "event": "cast",
+        "object": "a noncreature spell",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "madness",
+        "from": "cost",
+        "event": "discard",
+        "object": "~",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "champion",
+        "from": "effect",
+        "state": "control",
+        "read": true,
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "crew",
+        "from": "cost",
+        "state": "control",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "saddle",
+        "from": "cost",
+        "state": "control",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "mutate",
+        "from": "cost",
+        "state": "control",
+        "object": "a non-Human creature you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "storm",
+        "from": "effect",
+        "event": "cast",
+        "object": "a spell",
+        "who": "you",
+        "strength": "scales"
+      },
+      {
+        "keyword": "surge",
+        "from": "cost",
+        "event": "cast",
+        "object": "a spell",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "spectacle",
+        "from": "cost",
+        "event": "lose-life",
+        "who": "opponent",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "ascend",
+        "from": "condition",
+        "state": "city-blessing",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "exalted",
+        "from": "trigger",
+        "event": "attack",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "needs"
+      },
+      {
+        "keyword": "harmonize",
+        "from": "cost",
+        "state": "control",
+        "object": "a creature you control",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "kicker",
+        "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "multikicker",
+        "from": "cost",
+        "cost": true,
+        "strength": "scales"
+      },
+      {
+        "keyword": "flashback",
+        "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "escape",
+        "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "buyback",
+        "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "entwine",
+        "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "cycling",
+        "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "retrace",
+        "from": "cost",
+        "event": "discard",
+        "object": "a land card",
+        "who": "you",
+        "strength": "bonus"
+      },
+      {
+        "keyword": "jump-start",
+        "from": "cost",
+        "event": "discard",
+        "object": "a card",
+        "who": "you",
+        "strength": "bonus"
+      }
+    ],
+    "boostVerbs": [
+      "pump",
+      "grant-keyword",
+      "grant-ability",
+      "put-counters",
+      "protect",
+      "regenerate"
+    ],
+    "harmVerbs": [
+      "sacrifice",
+      "destroy",
+      "exile",
+      "bounce",
+      "tuck",
+      "lose-life",
+      "discard",
+      "damage",
+      "tap",
+      "freeze",
+      "enters-tapped",
+      "restrict",
+      "lose-abilities",
+      "shrink",
+      "skip",
+      "lose-game",
+      "counter",
+      "mill"
+    ],
+    "makers": [
+      {
+        "wants": ["draw"],
+        "verbs": ["draw"],
+        "who": true,
+        "labels": ["card-advantage", "card-flow"]
+      },
+      {
+        "wants": ["gain-life"],
+        "verbs": ["gain-life"],
+        "who": true,
+        "labels": ["lifegain", "drain"]
+      },
+      {
+        "wants": ["gain-life"],
+        "verbs": ["grant-keyword"],
+        "keywords": ["lifelink"]
+      },
+      {
+        "wants": ["lose-life"],
+        "verbs": ["lose-life"],
+        "who": true,
+        "labels": ["drain", "player-damage"]
+      },
+      {
+        "wants": ["discard"],
+        "verbs": ["discard"],
+        "who": true,
+        "labels": ["discard"]
+      },
+      {
+        "wants": ["cycle"],
+        "cardKeywords": [
+          "cycling",
+          "landcycling",
+          "typecycling",
+          "basic landcycling",
+          "plainscycling",
+          "islandcycling",
+          "swampcycling",
+          "mountaincycling",
+          "forestcycling",
+          "wizardcycling",
+          "slivercycling"
+        ]
+      },
+      {
+        "wants": ["sacrifice", "dies", "leaves", "put-into-graveyard"],
+        "verbs": ["sacrifice"],
+        "who": true,
+        "fit": "object",
+        "labels": ["sacrifice-outlet"]
+      },
+      {
+        "wants": ["sacrifice", "dies", "leaves"],
+        "verbs": ["force-sacrifice"],
+        "fit": "object",
+        "labels": ["edict"]
+      },
+      {
+        "wants": ["dies", "leaves"],
+        "verbs": ["destroy", "fight"],
+        "fit": "object",
+        "labels": ["removal", "sweeper"]
+      },
+      {
+        "wants": ["leaves", "exile"],
+        "verbs": ["exile"],
+        "fit": "object"
+      },
+      {
+        "wants": ["leaves", "bounce"],
+        "verbs": ["bounce"],
+        "fit": "object"
+      },
+      {
+        "wants": ["create-token"],
+        "verbs": ["create-token", "amass"],
+        "who": true,
+        "labels": ["token-maker", "mana-token"]
+      },
+      {
+        "wants": ["enters", "control"],
+        "verbs": ["create-token"],
+        "fit": "token",
+        "labels": ["token-maker"]
+      },
+      {
+        "wants": ["enters", "control"],
+        "verbs": ["put-onto-battlefield", "return-from-graveyard", "land-to-battlefield"],
+        "to": ["battlefield"],
+        "fit": "object",
+        "labels": ["reanimation", "blink"]
+      },
+      {
+        "wants": ["enters", "control"],
+        "verbs": ["land-to-battlefield", "put-onto-battlefield"],
+        "fit": "object",
+        "labels": ["ramp"]
+      },
+      {
+        "wants": ["control"],
+        "verbs": ["gain-control"],
+        "fit": "object",
+        "labels": ["steal"]
+      },
+      {
+        "wants": [
+          "enters",
+          "control",
+          "cast",
+          "attack",
+          "damage",
+          "block",
+          "library",
+          "revealed",
+          "play",
+          "attached",
+          "power",
+          "unlock"
+        ],
+        "card": true
+      },
+      {
+        "wants": ["put-counters", "counters"],
+        "verbs": ["put-counters", "proliferate"],
+        "fit": "counter",
+        "labels": ["counters"]
+      },
+      {
+        "wants": ["remove-counters"],
+        "verbs": ["remove-counters"]
+      },
+      {
+        "wants": ["mill", "graveyard", "put-into-graveyard"],
+        "verbs": ["mill", "surveil"],
+        "who": true,
+        "atMost": false,
+        "labels": ["mill"]
+      },
+      {
+        "wants": ["graveyard", "put-into-graveyard"],
+        "verbs": ["discard", "put-into-graveyard"],
+        "who": true,
+        "atMost": false
+      },
+      {
+        "wants": ["leaves-graveyard"],
+        "verbs": [
+          "return-from-graveyard",
+          "exile",
+          "put-into-hand",
+          "put-onto-battlefield",
+          "play-from-zone",
+          "tuck",
+          "cast-free"
+        ],
+        "fit": "object",
+        "labels": ["recursion", "reanimation", "graveyard-hate"]
+      },
+      {
+        "wants": ["exile"],
+        "verbs": ["exile"],
+        "who": true,
+        "labels": ["removal", "graveyard-hate"]
+      },
+      {
+        "wants": ["tap"],
+        "verbs": ["tap"],
+        "fit": "object",
+        "labels": ["tempo"]
+      },
+      {
+        "wants": ["untap"],
+        "verbs": ["untap"],
+        "fit": "object"
+      },
+      {
+        "wants": ["target"],
+        "verbs": [
+          "pump",
+          "grant-keyword",
+          "grant-ability",
+          "protect",
+          "put-counters",
+          "attach",
+          "untap",
+          "regenerate"
+        ],
+        "select": ["target"],
+        "fit": "object",
+        "labels": ["pump", "protection"]
+      },
+      {
+        "wants": ["hand"],
+        "verbs": ["draw", "put-into-hand", "return-from-graveyard"],
+        "who": true,
+        "atMost": false,
+        "labels": ["card-advantage"]
+      },
+      {
+        "wants": ["hand"],
+        "verbs": ["discard"],
+        "who": true,
+        "atMost": true
+      },
+      {
+        "wants": ["life"],
+        "verbs": ["gain-life"],
+        "who": true,
+        "atMost": false,
+        "labels": ["lifegain"]
+      },
+      {
+        "wants": ["life"],
+        "verbs": ["lose-life", "pay"],
+        "who": true,
+        "atMost": true,
+        "labels": ["drain", "player-damage"]
+      },
+      {
+        "wants": ["devotion"],
+        "card": true
+      },
+      {
+        "wants": ["copy"],
+        "verbs": ["copy"],
+        "labels": ["copy"]
+      },
+      {
+        "wants": ["search"],
+        "verbs": ["search"],
+        "who": true,
+        "labels": ["tutor"]
+      },
+      {
+        "wants": ["scry"],
+        "verbs": ["scry"],
+        "who": true
+      },
+      {
+        "wants": ["surveil"],
+        "verbs": ["surveil"],
+        "who": true
+      },
+      {
+        "wants": ["explore"],
+        "verbs": ["explore"]
+      },
+      {
+        "wants": ["connive"],
+        "verbs": ["connive"]
+      },
+      {
+        "wants": ["venture", "dungeon"],
+        "verbs": ["venture"]
+      },
+      {
+        "wants": ["ring-tempts"],
+        "verbs": ["ring-tempts"]
+      },
+      {
+        "wants": ["proliferate"],
+        "verbs": ["proliferate"]
+      },
+      {
+        "wants": ["monarch"],
+        "verbs": ["monarch"]
+      },
+      {
+        "wants": ["random"],
+        "verbs": ["random"]
+      },
+      {
+        "wants": ["transform"],
+        "verbs": ["transform"]
+      },
+      {
+        "wants": ["day-night"],
+        "verbs": ["become-day-night"]
+      },
+      {
+        "wants": ["attach"],
+        "verbs": ["attach"]
+      },
+      {
+        "wants": ["play"],
+        "verbs": ["extra-land-drop", "play-from-zone"]
+      },
+      {
+        "wants": ["crime"],
+        "labels": [
+          "removal",
+          "discard",
+          "mill",
+          "drain",
+          "player-damage",
+          "edict",
+          "steal",
+          "tempo",
+          "lockdown"
+        ]
+      },
+      {
+        "wants": ["expend"],
+        "labels": ["ramp", "ritual"]
+      },
+      {
+        "wants": ["dealt-damage"],
+        "verbs": ["damage", "fight"],
+        "fit": "object"
+      }
+    ]
+  }
 }
