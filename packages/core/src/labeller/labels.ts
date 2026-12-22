@@ -2117,7 +2117,10 @@ function returnOf(list: Info[], at: number, fresh = false): number | undefined {
       (verbOf(x.rec) === 'put-onto-battlefield' ||
         (verbOf(x.rec) === 'land-to-battlefield' && pointsAt(x.rec, list[at]!))) &&
       o &&
-      (objectSelect(o) === 'referenced' || /^(?:it|them|that card|those cards)$/i.test(o.text)) &&
+      (objectSelect(o) === 'referenced' ||
+        /^(?:it|them|that card|those cards)$/i.test(o.text) ||
+        // "Exile this creature. Return this creature to the battlefield ...": the card itself.
+        (isSelf(o) && !!list[at]!.object && isSelf(list[at]!.object!))) &&
       !objectKind(o).startsWith('card-in-graveyard') &&
       // A card revealed from a library in its place is another card (Chaotic Transformation):
       // with `fresh` it counts as a return, since its controller gets a permanent back.

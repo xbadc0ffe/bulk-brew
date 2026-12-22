@@ -2315,3 +2315,11 @@ describe('a "for each" count followed by a grant', () => {
     expectLabel('Thran Power Suit', { label: 'protection', side: 'yours' });
   });
 });
+
+describe('a self exile returned by name', () => {
+  it('is a self blink', () => {
+    // "exile this creature. Return this creature to the battlefield ... at the beginning of the next end step."
+    expectLabel('Saltskitter', { label: 'blink', kind: 'self' });
+    expectNo('Saltskitter', 'drawback');
+  });
+});
