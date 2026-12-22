@@ -308,3 +308,23 @@ describe('reflexive triggers and the card an intervening "if" names', () => {
     );
   });
 });
+
+describe('the lands and Hidden enchantments a fresh card check named', () => {
+  it("reads a state trigger on an opponent's creature as a want on the opponent", () => {
+    // "When an opponent controls a creature with power 4 or greater, if this permanent is an
+    // enchantment, it becomes a 4/4 Beast creature."
+    const [w] = wants('Hidden Predators');
+    expect(w?.unread).toBeUndefined();
+    expect(w?.state).toBe('control');
+    expect(w?.who).toBe('opponent');
+    expect(w?.object?.limits).toEqual(['power>=4']);
+    expect(records('Hidden Predators')[0]?.object?.select).toBe('self');
+  });
+
+  it('reads the spells a one-turn flash permission names', () => {
+    // "{2}{G}, {T}: You may cast creature spells this turn as though they had flash."
+    const flash = records('Winding Canyons').find((r) => r.detail === 'flash')!;
+    expect(flash.object?.types).toEqual(['creature']);
+    expect(flash.duration?.kind).toBe('end-of-turn');
+  });
+});

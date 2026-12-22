@@ -4629,7 +4629,7 @@
     {
       "verb": "restrict",
       "subject": "player",
-      "re": "(?:may )?cast spells this turn as though they had flash",
+      "re": "(?:may )?cast {object} this turn as though (?:it|they) had flash",
       "set": {
         "detail": "flash",
         "duration": "end-of-turn"
@@ -7815,6 +7815,13 @@
         "re": "you control {object}",
         "state": "control",
         "whose": "yours"
+      },
+      {
+        "re": "an opponent controls {object}",
+        "state": "control",
+        "who": "opponent",
+        "whose": "opponent",
+        "note": "A state trigger on what an opponent has (Hidden Predators)."
       },
       {
         "re": "{object} (?:becomes?|is) crewed",
