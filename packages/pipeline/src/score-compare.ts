@@ -33,6 +33,7 @@ import {
   QUESTION,
   readGameData,
   samplePairs,
+  WEAK_SPOTS,
   type Half,
   type PairAnswer,
   type PairsFile,
@@ -42,11 +43,39 @@ import {
 import { fit, report, sanityPairs } from './score-report.ts';
 
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
-const PAIRS_FILE = path.join(ROOT, 'eval', 'score-pairs.json');
 const WINRATES_FILE = path.join(ROOT, 'eval', 'score-winrates.json');
 const PAGE = path.join(ROOT, 'eval', 'score-compare.md');
 const WORK = path.join(ROOT, 'data', 'review', 'score');
-const SEED = 'score-pairs-1';
+
+/** A round of judged pairs: its file, its seed, and the folder of its packets and answers. */
+interface Round {
+  n: number;
+  file: string;
+  seed: string;
+  work: string;
+}
+
+/**
+ * Round 1 designed and first measured the score; round 2 is fresh evidence
+ * drawn after that half had been seen: new cards where the pool allows, and
+ * the weak spots.
+ */
+const ROUNDS: readonly Round[] = [
+  { n: 1, file: path.join(ROOT, 'eval', 'score-pairs.json'), seed: 'score-pairs-1', work: WORK },
+  {
+    n: 2,
+    file: path.join(ROOT, 'eval', 'score-pairs-2.json'),
+    seed: 'score-pairs-2',
+    work: path.join(WORK, 'round-2'),
+  },
+];
+
+function roundOf(): Round {
+  const n = arg('round') ?? '1';
+  const r = ROUNDS.find((x) => String(x.n) === n);
+  if (!r) throw new Error(`no round ${n}; rounds are ${ROUNDS.map((x) => x.n).join(', ')}`);
+  return r;
+}
 /** Pairs per judge's packet. */
 const PACKET = 20;
 /** Main pairs a second judge answers: a fifth. */
@@ -62,25 +91,54 @@ function load() {
   return { pack, index, config };
 }
 
-const readPairs = (): PairsFile => JSON.parse(readFileSync(PAIRS_FILE, 'utf8')) as PairsFile;
-const writePairs = (f: PairsFile) => writeFileSync(PAIRS_FILE, `${JSON.stringify(f, null, 2)}\n`);
+const readPairs = (r: Round): PairsFile => JSON.parse(readFileSync(r.file, 'utf8')) as PairsFile;
+const writePairs = (r: Round, f: PairsFile) =>
+  writeFileSync(r.file, `${JSON.stringify(f, null, 2)}\n`);
 
 function samplePairsFile(): void {
-  if (existsSync(PAIRS_FILE) && !flag('force')) {
-    console.error(`${path.relative(ROOT, PAIRS_FILE)} exists; --force samples it again`);
+  const r = roundOf();
+  if (existsSync(r.file) && !flag('force')) {
+    console.error(`${path.relative(ROOT, r.file)} exists; --force samples it again`);
     process.exitCode = 1;
     return;
   }
   const { pack, config } = load();
   const pool = members(pack.cards, config);
   const taken = new Set<string>();
+  // A later round leaves out the cards earlier rounds judged, where the pool has enough others.
+  const seen = new Set<string>();
+  for (const e of ROUNDS.filter((x) => x.n < r.n && existsSync(x.file)))
+    for (const p of readPairs(e).pairs) {
+      seen.add(p.a).add(p.b);
+      taken.add(p.a < p.b ? `${p.a}|${p.b}` : `${p.b}|${p.a}`);
+    }
+  const earlier = new Set(seen);
+  const tag = r.n > 1 ? `r${r.n}-` : '';
   const pairs: ScorePair[] = [];
+  const draw = (
+    g: (typeof GROUPS)[number],
+    half: Half,
+    count: number,
+    seed: string,
+    accept?: Parameters<typeof samplePairs>[6],
+    options: Parameters<typeof samplePairs>[7] = {},
+  ) => {
+    const fresh = samplePairs(pool, g, half, count, seed, taken, accept, {
+      ...options,
+      exclude: seen,
+    });
+    if (fresh.length >= count || !seen.size) return fresh;
+    return [
+      ...fresh,
+      ...samplePairs(pool, g, half, count - fresh.length, `${seed}:top-up`, taken, accept, options),
+    ];
+  };
   for (const g of GROUPS)
     for (const half of ['design', 'held-out'] as Half[]) {
-      const drawn = samplePairs(pool, g, half, Math.round(g.pairs / 2), SEED, taken);
+      const drawn = draw(g, half, Math.round(g.pairs / 2), r.seed);
       drawn.forEach(([a, b], i) =>
         pairs.push({
-          id: `${g.id}-${half === 'design' ? 'd' : 'h'}${String(i + 1).padStart(2, '0')}`,
+          id: `${tag}${g.id}-${half === 'design' ? 'd' : 'h'}${String(i + 1).padStart(2, '0')}`,
           group: g.id,
           half,
           set: 'main',
@@ -91,33 +149,65 @@ function samplePairsFile(): void {
         }),
       );
     }
+  if (r.n > 1) {
+    // The weak spots' pairs avoid every card judged so far, this round's main pairs included.
+    for (const p of pairs) seen.add(p.a).add(p.b);
+    for (const w of WEAK_SPOTS)
+      for (const [gid, n] of Object.entries(w.groups))
+        for (const half of ['design', 'held-out'] as Half[]) {
+          const g = GROUPS.find((x) => x.id === gid)!;
+          const drawn = draw(g, half, Math.round(n / 2), `${r.seed}:${w.spot}`, w.accept, {
+            close: w.close,
+            opener: w.opener,
+          });
+          for (const p of drawn.flat()) seen.add(p.id);
+          drawn.forEach(([a, b], i) =>
+            pairs.push({
+              id: `${tag}${w.spot}-${g.id}-${half === 'design' ? 'd' : 'h'}${String(i + 1).padStart(2, '0')}`,
+              group: g.id,
+              half,
+              set: 'weak',
+              spot: w.spot,
+              a: a.id,
+              b: b.id,
+              names: [a.name, b.name],
+              answers: [],
+            }),
+          );
+        }
+  }
   // A fifth of each half gets a second judge, for agreement.
-  const rand = rng(hash32(`${SEED}:second`));
+  const rand = rng(hash32(`${r.seed}:second`));
   for (const half of ['design', 'held-out'] as Half[]) {
     const ofHalf = pairs.filter((p) => p.half === half);
     const n = Math.round(ofHalf.length * SECOND_SHARE);
     const order = ofHalf.map((p) => ({ p, r: rand() })).sort((x, y) => x.r - y.r);
     for (const { p } of order.slice(0, n)) p.second = true;
   }
-  writePairs({ seed: SEED, question: QUESTION, pairs });
+  writePairs(r, { seed: r.seed, question: QUESTION, pairs });
   const by = new Map<string, number>();
-  for (const p of pairs) by.set(p.group, (by.get(p.group) ?? 0) + 1);
+  for (const p of pairs) {
+    const k = p.spot ? `${p.spot} ${p.group}` : p.group;
+    by.set(k, (by.get(k) ?? 0) + 1);
+  }
+  const reused = pairs.filter((p) => earlier.has(p.a) || earlier.has(p.b)).length;
   console.log(
-    `wrote ${pairs.length} pairs (${[...by].map(([g, n]) => `${g} ${n}`).join(', ')}), ${pairs.filter((p) => p.second).length} for a second judge`,
+    `wrote ${pairs.length} pairs (${[...by].map(([g, n]) => `${g} ${n}`).join(', ')}), ${pairs.filter((p) => p.second).length} for a second judge${r.n > 1 ? `; ${reused} pairs hold a card an earlier round judged` : ''}`,
   );
 }
 
 function sampleSanity(): void {
+  const r = roundOf();
   const { pack, config } = load();
-  const file = readPairs();
+  const file = readPairs(r);
   if (file.pairs.some((p) => p.set === 'sanity') && !flag('force')) {
     console.error('the sanity panel is already sampled; --force samples it again');
     process.exitCode = 1;
     return;
   }
   file.pairs = file.pairs.filter((p) => p.set !== 'sanity');
-  file.pairs.push(...sanityPairs(pack, config, file, `${SEED}:sanity`));
-  writePairs(file);
+  file.pairs.push(...sanityPairs(pack, config, file, `${r.seed}:sanity`));
+  writePairs(r, file);
   console.log(`wrote ${file.pairs.filter((p) => p.set === 'sanity').length} sanity pairs`);
 }
 
@@ -150,30 +240,33 @@ interface KeyEntry {
 }
 
 function writePackets(batch: string): void {
+  const r = roundOf();
   const { index } = load();
-  const file = readPairs();
+  const file = readPairs(r);
+  // The weak spots' pairs are judged with the main set, mixed into the same packets.
+  const judgedSet = (p: ScorePair) => p.set === 'main' || p.set === 'weak';
   const want = file.pairs.filter((p) =>
     batch === 'main'
-      ? p.set === 'main' && !p.answers.some((a) => a.judge.startsWith('main'))
+      ? judgedSet(p) && !p.answers.some((a) => a.judge.startsWith('main'))
       : batch === 'second'
-        ? p.set === 'main' && p.second && !p.answers.some((a) => a.judge.startsWith('second'))
+        ? judgedSet(p) && p.second && !p.answers.some((a) => a.judge.startsWith('second'))
         : p.set === 'sanity' && !p.answers.length,
   );
   if (!want.length) {
     console.log(`no ${batch} pairs left to judge`);
     return;
   }
-  // Packets mix groups and halves, in a seeded order.
-  const rand = rng(hash32(`${SEED}:packets:${batch}`));
+  // Packets mix groups, halves, and sets, in a seeded order.
+  const rand = rng(hash32(`${r.seed}:packets:${batch}`));
   const order = want.map((p) => ({ p, r: rand() })).sort((x, y) => x.r - y.r);
-  const dir = path.join(WORK, 'packets', batch);
+  const dir = path.join(r.work, 'packets', batch);
   mkdirSync(dir, { recursive: true });
-  mkdirSync(path.join(WORK, 'keys'), { recursive: true });
-  mkdirSync(path.join(WORK, 'answers', batch), { recursive: true });
+  mkdirSync(path.join(r.work, 'keys'), { recursive: true });
+  mkdirSync(path.join(r.work, 'answers', batch), { recursive: true });
   const keys: Record<string, KeyEntry[]> = {};
   for (let k = 0; k * PACKET < order.length; k++) {
     const name = `${batch}-${String(k + 1).padStart(2, '0')}`;
-    const answers = path.relative(ROOT, path.join(WORK, 'answers', batch, `${name}.json`));
+    const answers = path.relative(ROOT, path.join(r.work, 'answers', batch, `${name}.json`));
     const lines = [PROMPT(answers)];
     keys[name] = [];
     order.slice(k * PACKET, (k + 1) * PACKET).forEach(({ p }, i) => {
@@ -189,20 +282,20 @@ function writePackets(batch: string): void {
     });
     writeFileSync(path.join(dir, `${name}.md`), lines.join('\n'));
   }
-  writeFileSync(path.join(WORK, 'keys', `${batch}.json`), `${JSON.stringify(keys, null, 2)}\n`);
+  writeFileSync(path.join(r.work, 'keys', `${batch}.json`), `${JSON.stringify(keys, null, 2)}\n`);
   console.log(
     `wrote ${Object.keys(keys).length} packets of ${batch} (${want.length} pairs) in ${path.relative(ROOT, dir)}`,
   );
 }
 
 function collect(batch: string): void {
-  const file = readPairs();
-  const keys = JSON.parse(readFileSync(path.join(WORK, 'keys', `${batch}.json`), 'utf8')) as Record<
-    string,
-    KeyEntry[]
-  >;
+  const r = roundOf();
+  const file = readPairs(r);
+  const keys = JSON.parse(
+    readFileSync(path.join(r.work, 'keys', `${batch}.json`), 'utf8'),
+  ) as Record<string, KeyEntry[]>;
   const byId = new Map(file.pairs.map((p) => [p.id, p]));
-  const dir = path.join(WORK, 'answers', batch);
+  const dir = path.join(r.work, 'answers', batch);
   let n = 0;
   const problems: string[] = [];
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
@@ -236,7 +329,7 @@ function collect(batch: string): void {
       n++;
     }
   }
-  writePairs(file);
+  writePairs(r, file);
   console.log(
     `collected ${n} answers of ${batch}${problems.length ? `; problems:\n${problems.join('\n')}` : ''}`,
   );
@@ -308,7 +401,7 @@ async function main(): Promise<void> {
   const input = {
     pack,
     config,
-    pairs: readPairs(),
+    pairs: readPairs(ROUNDS[0]!),
     winRates: existsSync(WINRATES_FILE)
       ? (JSON.parse(readFileSync(WINRATES_FILE, 'utf8')) as WinRatesFile)
       : undefined,
