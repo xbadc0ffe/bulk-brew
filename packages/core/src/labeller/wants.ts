@@ -84,6 +84,11 @@ export interface CardWant extends Span {
   /** It wants something of the opponents: your deck cannot supply it directly. */
   opponents?: true;
   /**
+   * The trigger names the card itself as the other choice ("~ or another creature you control
+   * dies"): this want is the other half, and the card's own half is a want of its own.
+   */
+  orSelf?: true;
+  /**
    * A want of an ability the card gives in quotes to another permanent, a token, or you (an
    * emblem): `ability` is the card's ability that gives it, and "~" there is what holds it.
    */
@@ -698,15 +703,22 @@ function readTriggers(cc: CardCtx, i: number, a: AbilityEffects): void {
   const read = readTrigger(shortName(part.normalized, cc), cc);
   const harmful = purelyHarmful(a, cc.w) && !keptFor(cc, i);
   // "~ or another Elf you control enters": the card fires it alone, so each Elf adds to it.
-  const selfAlt =
-    !!read && read.hits.some((h) => draftsOf(h, [], cc.g).some((d) => isSelf(d.object)));
+  const selfDrafts = (read?.hits ?? []).flatMap((h) =>
+    draftsOf(h, [], cc.g).filter((d) => isSelf(d.object)),
+  );
+  const selfAlt = selfDrafts.length > 0;
+  // The other half of the same event is marked, so a reader can tell it from "another" alone.
+  const selfEvents = new Set(selfDrafts.map((d) => d.event));
   addPiece(cc, i, 'trigger', part, part.normalized, read, 'needs', (d) => {
     if (harmful && !isSelf(d.object)) {
       // "When you control no Islands, sacrifice ~": it wants Islands, or it harms you.
       const inv = d.state ? inverted(d) : undefined;
       return inv ? harmOff(inv) : undefined;
     }
-    if (selfAlt && d.event && !isSelf(d.object) && !d.strength) return { ...d, strength: 'scales' };
+    if (selfAlt && !isSelf(d.object)) {
+      const half = d.event && selfEvents.has(d.event) ? { ...d, orSelf: true as const } : d;
+      return d.event && !d.strength ? { ...half, strength: 'scales' as const } : half;
+    }
     return d;
   });
 }

@@ -757,6 +757,15 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
     );
   });
 
+  it('tells "~ or another creature" from "another creature" alone', () => {
+    const or = one('Zulaport Cutthroat', (x) => x.event === 'dies' && !x.self);
+    expect(or.orSelf).toBe(true);
+    expect(or.object!.limits).toContain('another');
+    const alone = one('Pitiless Plunderer', (x) => x.event === 'dies');
+    expect(alone.orSelf).toBeUndefined();
+    expect(alone.object!.limits).toContain('another');
+  });
+
   it('carries the counter kind a replacement names', () => {
     for (const name of ['Hardened Scales', 'Corpsejack Menace'])
       expect(one(name, (x) => x.event === 'put-counters').counter).toBe('+1/+1');

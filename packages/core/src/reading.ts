@@ -103,6 +103,8 @@ export const WANT_FLAGS = {
   self: 'x',
   opponents: 'v',
   granted: 'g',
+  /** The other half of "~ or another creature dies" (`CardWant.orSelf`). */
+  orSelf: 'r',
 } as const;
 
 /** A token as a consumer reads it: `LabelToken` without its colors, keywords, name, or text. */
@@ -156,9 +158,14 @@ export interface ReadLabel {
   token?: ReadToken;
 }
 
-/** A want's object as a consumer reads it: `EffectObject` without how it is chosen or its text. */
+/** A want's object as a consumer reads it: `EffectObject` without its text. */
 export interface ReadWantObject {
   kind: string;
+  /**
+   * How it is chosen: target, each, chosen, attached, referenced, you, or self. Absent in a pack
+   * written before the reading carried it.
+   */
+  select?: string;
   types?: string[];
   /** The subtypes its limits and alternatives name, any one of them ("Elf"). */
   subtypes?: string[];
@@ -199,6 +206,8 @@ export interface ReadWant {
   opponents: boolean;
   /** It belongs to an ability the card gives in quotes to another permanent, a token, or you. */
   granted: boolean;
+  /** The other half of "~ or another creature you control dies": the card's own half is a want of its own. */
+  orSelf?: true;
   /** Where in the ability it stands; absent for an effect's want and a keyword's. */
   place?: PiecePlace;
 }
@@ -280,11 +289,14 @@ export function encodeWant(w: PlacedWant): PackWant | undefined {
   if (w.self) f += F.self;
   if (w.opponents) f += F.opponents;
   if (w.granted) f += F.granted;
+  if (w.orSelf) f += F.orSelf;
   const out: PackWant = {};
   if (w.event) out.e = w.event;
   if (w.state) out.s = w.state;
   if (o) {
     out.o = o.kind;
+    // The card itself is always "self"; anything else says how it is chosen.
+    if (o.kind !== 'self') out.g = o.select;
     if (o.types?.length) out.t = [...o.types];
     if (o.limits.length) out.m = [...o.limits];
     if (o.alts?.length)
@@ -537,11 +549,14 @@ function readWant(p: PackWant, ability: number): ReadWant {
     opponents: has(F.opponents),
     granted: has(F.granted),
   };
+  if (has(F.orSelf)) out.orSelf = true;
   if (p.e !== undefined) out.event = p.e;
   if (p.s !== undefined) out.state = p.s;
   if (p.o !== undefined) {
     const whose = has(F.objectOpponents) ? 'opponent' : has(F.objectAnyones) ? 'any' : 'yours';
     const o: ReadWantObject = { kind: p.o, whose, limits: p.m ? [...p.m] : [] };
+    const select = p.o === 'self' ? 'self' : p.g;
+    if (select !== undefined) o.select = select;
     if (p.t) o.types = [...p.t];
     if (p.x)
       o.alts = p.x.map((a) => {

@@ -206,6 +206,8 @@ export interface PackWant {
   s?: string;
   /** The object's kind ("creature", "self", "card-in-graveyard"). */
   o?: string;
+  /** How the object is chosen ("target", "each", "chosen"); left out for the card itself. */
+  g?: string;
   /** The object's card types, when it names several or heads a card, spell, or permanent. */
   t?: string[];
   /** The object's limits ("subtype:Elf", "another", "power<=2"). */
