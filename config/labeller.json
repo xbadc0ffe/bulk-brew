@@ -1646,6 +1646,12 @@
         "rider": "when-you-do"
       },
       {
+        "re": "when(?:ever)? (?=you [^,]+ this way, ){condition}, {rest}",
+        "rider": "when-you-do",
+        "condition": "if",
+        "note": "\"When you discard a nonland card this way, ...\": a reflexive trigger, if what was done or found was that."
+      },
+      {
         "re": "until end of turn, {rest}",
         "duration": "end-of-turn"
       },

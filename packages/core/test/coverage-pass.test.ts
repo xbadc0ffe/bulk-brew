@@ -257,3 +257,54 @@ describe('counts read into amounts', () => {
     expect(pump.each?.whose).toBe('yours');
   });
 });
+
+describe('lists of counters', () => {
+  it('reads each kind in a list of counters as its own record', () => {
+    // "Put two +1/+1 counters and a flying counter on target creature".
+    const put = records('Kheru Goldkeeper').filter((r) => r.verb === 'put-counters');
+    expect(put.map((r) => [r.counter, r.amount?.value])).toEqual([
+      ['+1/+1', 2],
+      ['flying', 1],
+    ]);
+    expect(put.every((r) => r.object?.select === 'target')).toBe(true);
+    // "This artifact enters with a +1/+1 counter, a flying counter, a deathtouch counter, and a
+    // shield counter on it".
+    const enters = records("Agent's Toolkit").filter((r) => r.detail === 'as-enters');
+    expect(enters.map((r) => r.counter)).toEqual(['+1/+1', 'flying', 'deathtouch', 'shield']);
+  });
+
+  it('reads a keyword counter of two words', () => {
+    // "Put a double strike counter on Mai".
+    const [put] = records('Mai, Jaded Edge').filter((r) => r.verb === 'put-counters');
+    expect(put?.counter).toBe('double strike');
+    expect(put?.object?.select).toBe('self');
+  });
+});
+
+describe('reflexive triggers and the card an intervening "if" names', () => {
+  it('reads "When you discard a nonland card this way" as a reflexive trigger', () => {
+    expect(unread('Teo, Spirited Glider')).toEqual([]);
+    const put = records('Teo, Spirited Glider').find((r) => r.verb === 'put-counters')!;
+    expect(put.riders?.map((r) => r.kind)).toContain('when-you-do');
+    expect(put.conditions?.map((c) => c.kind)).toEqual(['if']);
+    expect(put.object?.whose).toBe('yours');
+  });
+
+  it('reads "it" after "if this permanent is an enchantment" as the card', () => {
+    // "When an opponent casts an enchantment spell, if this permanent is an enchantment, it
+    // becomes a 5/5 Treefolk creature": the card becomes the creature, not the spell.
+    const [become] = records('Hidden Ancients');
+    expect(become?.verb).toBe('become-type');
+    expect(become?.object?.select).toBe('self');
+  });
+
+  it('reads "it" after "if you cast a creature spell this way" as that spell, yours', () => {
+    const grant = records('Thundermane Dragon').find((r) => r.verb === 'grant-keyword')!;
+    expect(grant.object?.select).toBe('referenced');
+    expect(grant.object?.kind).toBe('spell');
+    expect(grant.object?.whose).toBe('yours');
+    expect(labels('Thundermane Dragon').some((l) => l.label === 'pump' && l.side === 'yours')).toBe(
+      true,
+    );
+  });
+});

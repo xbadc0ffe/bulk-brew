@@ -417,7 +417,7 @@ function readPlaceholder(
       case 'mana':
         return parseMana(t, g);
       case 'counter':
-        return parseCounter(t, g);
+        return parseCounter(t, g) ?? counterList(t, g);
       case 'token': {
         const granted: GrantedDraft[] = [];
         const tokens = parseTokens(
@@ -756,6 +756,9 @@ function readRidered(
           return readPlaceholder(c, ph, a, b);
         });
         if (!caps) continue;
+        // "With a +1/+1 counter and a flying counter on it": a list of counters is one record per
+        // kind, which a rider on one record cannot make.
+        if (caps.some((x) => x.ph === 'counter' && (x.value as { list?: unknown }).list)) continue;
         const restCap = caps.find((x) => x.ph === 'rest')!;
         const read = restCap.value as Read;
         // "Trample as long as you control a Beast, haste as long as ...": a trailing condition
@@ -926,6 +929,30 @@ function unlessAction(c: Ctx, from: number, to: number): ConditionAction | undef
   };
 }
 
+/** One kind of counter in a list, with how many. */
+interface Counted {
+  kind: string;
+  amount: Amount;
+}
+
+/**
+ * "Two +1/+1 counters and a flying counter", "a +1/+1 counter, a reach counter, and a
+ * deathtouch counter": each kind with its number, or undefined unless every item reads.
+ */
+function counterList(t: string, g: Grammar): { amount: Amount; list: Counted[] } | undefined {
+  const parts = t.split(/, and |, | and /);
+  if (parts.length < 2) return undefined;
+  const list: Counted[] = [];
+  for (const p of parts) {
+    const one = parseCounter(p, g);
+    if (!one?.kind || one.choice) return undefined;
+    list.push({ kind: one.kind, amount: one.amount });
+  }
+  return new Set(list.map((x) => x.kind)).size === list.length
+    ? { amount: list[0]!.amount, list }
+    : undefined;
+}
+
 function applyRider(
   c: Ctx,
   d: Draft,
@@ -1054,6 +1081,7 @@ function build(
   applySet(base, t.set);
   let objects: EffectObject[] | undefined;
   let tokens: TokenSpec[] | undefined;
+  let counters: Counted[] | undefined;
   const subject: Subject = {};
   // The player's qualifier ("each player who can't"): a condition on what that player does.
   let whoCond: Qualifier | undefined;
@@ -1134,7 +1162,11 @@ function build(
         base.mana = val as ManaSpec;
         break;
       case 'counter': {
-        const cv = val as { kind?: string; amount: Amount; choice?: string[] };
+        const cv = val as { kind?: string; amount: Amount; choice?: string[]; list?: Counted[] };
+        if (cv.list) {
+          counters = cv.list;
+          break;
+        }
         if (cv.kind) base.counter = cv.kind;
         if (cv.choice) choice(base, cap);
         base.amount = { ...cv.amount, ...(base.amount ?? {}) };
@@ -1230,15 +1262,22 @@ function build(
   const recs: Draft[] = [];
   const objs: (EffectObject | undefined)[] = objects ?? [undefined];
   const toks: (TokenSpec | undefined)[] = tokens ?? [undefined];
+  const cnts: (Counted | undefined)[] = counters ?? [undefined];
   for (const o of objs)
-    for (const tk of toks) {
-      const d: Draft = { ...base, ...(o ? { object: o } : {}), ...(tk ? { token: tk } : {}) };
-      // "Deals 2 damage to each player who sacrificed a Plains this way": the damage's condition.
-      const q = o && QUALIFIED.get(o);
-      if (q) d.conditions = qualified(q);
-      if (tk && !d.amount) d.amount = tk.count;
-      recs.push(d);
-    }
+    for (const tk of toks)
+      for (const cn of cnts) {
+        const d: Draft = {
+          ...base,
+          ...(o ? { object: o } : {}),
+          ...(tk ? { token: tk } : {}),
+          ...(cn ? { counter: cn.kind, amount: { ...cn.amount, ...(base.amount ?? {}) } } : {}),
+        };
+        // "Deals 2 damage to each player who sacrificed a Plains this way": the damage's condition.
+        const q = o && QUALIFIED.get(o);
+        if (q) d.conditions = qualified(q);
+        if (tk && !d.amount) d.amount = tk.count;
+        recs.push(d);
+      }
   for (const a of t.also ?? []) {
     const d: Draft = { verb: a.verb, from, to };
     if (base.who) d.who = base.who;

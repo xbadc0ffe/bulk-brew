@@ -1116,7 +1116,7 @@ export function parseCounter(
   const choice = counterChoice(t, g);
   if (choice) return { amount: { value: 1 }, choice };
   const m = new RegExp(
-    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}|that many))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
+    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}|that many))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|first strike|double strike|[a-z]+) )?counters?$`,
     'i',
   ).exec(t);
   if (!m) return undefined;

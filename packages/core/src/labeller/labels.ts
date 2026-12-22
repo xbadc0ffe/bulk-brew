@@ -1791,8 +1791,10 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           earlier.filter((x) => objectWhose(x) === whose),
         );
         if (objectSelect(mine) !== 'referenced') return mine;
+        // "If you cast a creature spell this way, it gains haste": the condition says whose.
+        if (ref === 'condition') return { ...resolvedObject(o, earlier), whose: o.whose };
       }
-      // "Addendum — ... put a +1/+1 counter on each of those creatures": a reference to a record
+      // "Addendum —... put a +1/+1 counter on each of those creatures": a reference to a record
       // of another ability (Unbreakable Formation's "Creatures you control").
       const at = objectRef(o)?.at;
       if (objectSelect(o) === 'referenced' && at?.ability !== undefined && opts.objectAt) {

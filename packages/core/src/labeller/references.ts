@@ -162,6 +162,8 @@ interface Mention {
   group?: boolean;
   /** Named only in passing ("as long as you control exactly one creature"): a demonstrative may point at it, not a pronoun. */
   weak?: boolean;
+  /** A spell the condition says you cast ("if you cast a creature spell this way"): "it" is that spell. */
+  cast?: boolean;
 }
 
 interface PlayerMention {
@@ -432,6 +434,8 @@ function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
 
 function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (m.named.kind === 'player') return false;
+  // "If you cast a creature spell this way, it gains haste": the one spell cast.
+  if (m.cast && f.kind === 'pronoun' && !f.plural) return m.made !== 'copy';
   // "Cards milled this way", "a creature destroyed this way": what that record acted on, one or more.
   if (m.weak && f.kind !== 'demonstrative') return false;
   // Another ability's set ("cards exiled with ~") is found only by the linked rule.
@@ -885,14 +889,22 @@ function ownStep(
           m.verb,
         )
       )
-        for (const o of objectsIn(x, g, p.whose))
+        for (const found of objectsIn(x, g, p.whose)) {
+          const cast = /^cast/.test(m.verb);
+          // The caster's spell: "if you cast a creature spell this way".
+          const o =
+            cast && found.whose === 'any' && p.whose !== 'any'
+              ? { ...found, whose: p.whose }
+              : found;
           if (o.select !== 'referenced')
             step.objects.push({
               rule: 'condition',
-              named: /^cast/.test(m.verb) && o.kind === 'card' ? { ...o, kind: 'spell' } : o,
+              named: cast && o.kind === 'card' ? { ...o, kind: 'spell' } : o,
               now: o,
               weak: true,
+              ...(cast ? { cast: true } : {}),
             });
+        }
       continue;
     }
     const parsed = subj === '~' ? SELF : parseObject(subj, g);
@@ -1211,8 +1223,13 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   // 3b. cost: "Sacrifice a creature: ... the sacrificed creature's power"
   const paid = nearFirst ? pick(ctx.cost.objects.filter((x) => fits(f, o, x))) : undefined;
   if (paid) return stated(paid, alt, { rule: 'cost' });
-  // 4. trigger, then the intervening "if"
-  for (const st of [ctx.trigger, ctx.iff]) {
+  // 4. trigger, then the intervening "if"; an "if" whose subject is the card names it last
+  // ("When an opponent casts an enchantment spell, if ~ is an enchantment, it becomes a 5/5").
+  const iffSelf =
+    f.kind === 'pronoun' &&
+    !f.plural &&
+    ctx.iff.objects.some((x) => x.subject && x.named.select === 'self');
+  for (const st of iffSelf ? [ctx.iff, ctx.trigger] : [ctx.trigger, ctx.iff]) {
     const m = pick(st.objects.filter((x) => fits(f, o, x)));
     if (m) return stated(m, alt, { rule: m.rule, ...(f.part ? { part: f.part } : {}) });
   }
