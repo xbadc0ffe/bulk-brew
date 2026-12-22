@@ -78,8 +78,8 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
 }
 
 /**
- * Label ids and kinds in the roles' and strength effects' label clauses, and the display tags' when
- * given, that labels.json does not have, and want events and states that the
+ * Label ids and kinds in the roles' and strength effects' label clauses, the
+ * card needs pairing's, and the display tags' when given, that labels.json does not have, and want events and states that the
  * wants vocabulary (labeller.json `wants`) does not have, when given. A kind is
  * checked only for a label whose rules all set it by name.
  */
@@ -124,6 +124,11 @@ export function roleLabelProblems(
       labels: e.labels,
     })),
     ...(displayTags?.tags ?? []).map((t) => ({ where: `display-tags.${t.id}`, labels: t.labels })),
+    // The card needs pairing's labels that supply a resource; its wants follow.
+    ...(config.cardNeeds.wants?.supply ?? []).map((s, i) => ({
+      where: `card-needs.wants.supply[${i}]`,
+      labels: s.labels,
+    })),
   ];
   for (const o of owners)
     o.labels?.forEach((c, i) => {
@@ -133,6 +138,9 @@ export function roleLabelProblems(
       if (c.notSameAbility) check(`${w}.notSameAbility`, c.notSameAbility);
       if (c.notSameCard) check(`${w}.notSameCard`, c.notSameCard);
     });
+  config.cardNeeds.wants?.pairs.forEach((p, i) =>
+    check(`card-needs.wants.pairs[${i}]`, { want: p.want }),
+  );
   return [...new Set(problems)];
 }
 

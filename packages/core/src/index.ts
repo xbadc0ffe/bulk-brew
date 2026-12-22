@@ -51,6 +51,7 @@ export {
 } from './labeller/wants-grammar.ts';
 export * from './reading.ts';
 export * from './card-needs.ts';
+export * from './needs-wants.ts';
 export * from './deck-credits.ts';
 export * from './deck-themes.ts';
 export * from './replace.ts';

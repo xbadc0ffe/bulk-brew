@@ -299,13 +299,15 @@ export class LabelCheck {
   /**
    * One blind packet per item: `header` (what the judge reads before the
    * cards) and its sampled cards in a seeded order, with a key apart. Given
-   * the verdicts, only the sampled cards they have no answer for.
+   * the verdicts, only the sampled cards they have no answer for. A
+   * `question` asks each card its own, under its text.
    */
   writePackets(
     drawn: Drawn[],
     dataVersion: string,
     judged: VerdictFile | undefined,
     header: (id: string) => string[],
+    question?: (id: string, card: CardRecord) => string,
   ): number {
     const dir = path.join(this.o.work, 'packets');
     mkdirSync(dir, { recursive: true });
@@ -333,6 +335,7 @@ export class LabelCheck {
         const n = String(i + 1);
         key[id]![n] = { id: c.id, group };
         body.push(`## Card ${n}`, '', cardText(c), '');
+        if (question) body.push(`Question: ${question(id, c)}`, '');
       });
       writeFileSync(path.join(dir, `${id}.md`), body.join('\n'));
     }

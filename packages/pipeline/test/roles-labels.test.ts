@@ -31,4 +31,23 @@ describe('roleLabelProblems', () => {
       'roles.removal.labels[2].sameAbility.anyLabels: no label "pmp" in labels.json',
     ]);
   });
+
+  it("checks the card needs pairing's supply labels and its wants' events and states", () => {
+    const c = structuredClone(CONFIG);
+    const w = c.cardNeeds.wants!;
+    w.supply[0]!.labels = [{ anyLabels: ['token-makr'] }];
+    w.pairs[0]!.want = { events: ['gain-lif'] };
+    w.pairs[1]!.want = { states: ['controls'] };
+    const wants = (
+      JSON.parse(readFileSync(path.join(ROOT, 'config', 'labeller.json'), 'utf8')) as {
+        wants: Parameters<typeof roleLabelProblems>[3];
+      }
+    ).wants;
+    expect(roleLabelProblems(CONFIG, LABELS, undefined, wants)).toEqual([]);
+    expect(roleLabelProblems(c, LABELS, undefined, wants)).toEqual([
+      'card-needs.wants.supply[0].labels[0].anyLabels: no label "token-makr" in labels.json',
+      'card-needs.wants.pairs[0].want.events: no event "gain-lif" in the wants',
+      'card-needs.wants.pairs[1].want.states: no state "controls" in the wants',
+    ]);
+  });
 });
