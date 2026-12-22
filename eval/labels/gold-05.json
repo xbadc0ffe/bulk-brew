@@ -166,12 +166,13 @@
           "sentences": [
             {
               "text": "you may return this card from your graveyard to your hand.",
+              "corrected": "Was kind self. The card itself in a graveyard is both self and card-in-graveyard by the EffectObject kinds, which do not settle which wins; select self stays.",
               "effects": [
                 {
                   "verb": "return-from-graveyard",
                   "optional": true,
                   "to": "hand",
-                  "object": { "kind": "self", "select": "self" }
+                  "object": { "select": "self" }
                 }
               ]
             }
@@ -538,6 +539,7 @@
           "sentences": [
             {
               "text": "another target creature you control fights up to one target creature an opponent controls.",
+              "corrected": "Was count 1. The README's own convention states count only above one; \"up to one\" is upTo with the singular default.",
               "effects": [
                 {
                   "verb": "fight",
@@ -546,7 +548,6 @@
                     "kind": "creature",
                     "select": "target",
                     "whose": "opponent",
-                    "count": 1,
                     "upTo": true
                   }
                 }

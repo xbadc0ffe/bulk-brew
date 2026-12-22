@@ -143,13 +143,8 @@
           "sentences": [
             {
               "text": "Angel spells and Human spells you cast cost {1} less to cast for each +1/+1 counter on this creature.",
-              "note": "Two object phrases joined by and: one record each.",
+              "corrected": "Was two records. Both nouns share one qualifier (\"you cast\") and one effect, so they are one group of spells, one object; separate records are for different recipients, as in each creature and each player.",
               "effects": [
-                {
-                  "verb": "cost-change",
-                  "object": { "kind": "spell", "whose": "yours" },
-                  "duration": "while"
-                },
                 {
                   "verb": "cost-change",
                   "object": { "kind": "spell", "whose": "yours" },
@@ -652,7 +647,8 @@
           "sentences": [
             {
               "text": "You may look at the top card of your library any time.",
-              "effects": [{ "verb": "look", "who": "you", "amount": 1 }]
+              "corrected": "Was amount 1. The card looked at is the object, and a single object states no count.",
+              "effects": [{ "verb": "look", "who": "you" }]
             }
           ]
         },
@@ -685,6 +681,7 @@
           "sentences": [
             {
               "text": "choose up to one target creature.",
+              "corrected": "Was count 1. The README's own convention states count only above one; \"up to one\" is upTo with the singular default.",
               "effects": [
                 {
                   "verb": "choose",
@@ -693,7 +690,6 @@
                     "kind": "creature",
                     "select": "target",
                     "whose": "any",
-                    "count": 1,
                     "upTo": true
                   }
                 }

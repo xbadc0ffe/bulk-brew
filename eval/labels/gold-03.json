@@ -38,8 +38,9 @@
           "sentences": [
             {
               "text": "A deck can have any number of cards named Slime Against Humanity.",
-              "note": "Lifts the deck construction limit on copies: a game rule, like the legend rule.",
-              "effects": [{ "verb": "change-rule" }]
+              "note": "Lifts the deck construction limit on copies: a deck-building rule, not an effect in the game.",
+              "corrected": "Was change-rule. Its definition and examples are rules of play (combat damage, the legend rule); a deck-building permission is no effect in the game, so it is a note.",
+              "effects": []
             }
           ]
         }
@@ -390,7 +391,8 @@
           "sentences": [
             {
               "text": "Reveal the top four cards of your library.",
-              "effects": [{ "verb": "reveal", "who": "you", "amount": 4 }]
+              "corrected": "Was amount 4. The revealed cards are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "reveal", "who": "you", "object": { "count": 4 } }]
             },
             {
               "text": "You may put an artifact, creature, enchantment, land, or planeswalker card from among them into your hand.",

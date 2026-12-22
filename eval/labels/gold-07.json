@@ -239,7 +239,8 @@
           "sentences": [
             {
               "text": "reveal the top card of your library.",
-              "effects": [{ "verb": "reveal", "who": "you", "amount": 1 }]
+              "corrected": "Was amount 1. The revealed card is the object, and a single object states no count.",
+              "effects": [{ "verb": "reveal", "who": "you" }]
             },
             {
               "text": "If a creature card is revealed this way, you may have creatures you control other than this creature become copies of that card until end of turn.",
@@ -575,7 +576,8 @@
             {
               "text": "If you would draw a card, look at the top three cards of your library instead.",
               "note": "A replacement: the draw does not happen, the look does.",
-              "effects": [{ "verb": "look", "who": "you", "amount": 3 }]
+              "corrected": "Was amount 3. The cards looked at are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "look", "who": "you", "object": { "count": 3 } }]
             },
             {
               "text": "Put one of those cards into your hand and the rest on the bottom of your library in any order.",

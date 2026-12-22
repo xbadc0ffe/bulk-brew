@@ -102,7 +102,8 @@
           "sentences": [
             {
               "text": "Look at the top X cards of your library, where X is the number of artifacts you control.",
-              "effects": [{ "verb": "look", "who": "you", "amount": "X" }]
+              "corrected": "Was amount X. The cards looked at are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "look", "who": "you", "object": { "count": "X" } }]
             },
             {
               "text": "Put one of those cards into your hand and the rest on the bottom of your library in any order.",
@@ -252,6 +253,7 @@
             },
             {
               "text": "This enchantment deals 2 damage to up to one target creature.",
+              "corrected": "Was count 1. The README's own convention states count only above one; \"up to one\" is upTo with the singular default.",
               "effects": [
                 {
                   "verb": "damage",
@@ -261,7 +263,6 @@
                     "kind": "creature",
                     "select": "target",
                     "whose": "any",
-                    "count": 1,
                     "upTo": true
                   }
                 }
@@ -355,7 +356,8 @@
             {
               "text": "The owner of target spell or nonland permanent puts it on their choice of the top or bottom of their library.",
               "note": "Top or bottom is the owner's choice, so `to` is left out.",
-              "effects": [{ "verb": "tuck", "object": { "select": "target" } }]
+              "corrected": "Was select target. The thing put is \"it\", and the README's own convention reads a pronoun for anything but the card as referenced.",
+              "effects": [{ "verb": "tuck", "object": { "select": "referenced" } }]
             }
           ]
         }
@@ -468,7 +470,8 @@
           "sentences": [
             {
               "text": "reveal the top four cards of your library.",
-              "effects": [{ "verb": "reveal", "who": "you", "amount": 4 }]
+              "corrected": "Was amount 4. The revealed cards are the object, and EffectObject.count is how many of it.",
+              "effects": [{ "verb": "reveal", "who": "you", "object": { "count": 4 } }]
             },
             {
               "text": "Put all Soldier cards revealed this way into your hand and the rest on the bottom of your library in any order.",
