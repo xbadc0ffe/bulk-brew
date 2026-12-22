@@ -141,7 +141,7 @@ export interface CardRecord {
 
 /**
  * One label as the pack carries it: short keys, defaults left out, no text.
- * `cardLabelsOf` expands it; SPEC.md "Data pack" lists the keys and letters.
+ * `cardLabelsOf` (reading.ts) expands it; the letters are listed there.
  */
 export interface PackLabel {
   /** The label id from config/labels.json. */
@@ -164,7 +164,7 @@ export interface PackLabel {
 
 /**
  * One want as the pack carries it: short keys, defaults left out, no text.
- * `cardWantsOf` expands it; SPEC.md "Data pack" lists the keys and letters.
+ * `cardWantsOf` (reading.ts) expands it; the letters are listed there.
  */
 export interface PackWant {
   /** The event it wants ("dies", "draw"). */

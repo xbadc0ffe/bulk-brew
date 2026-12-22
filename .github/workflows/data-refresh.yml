@@ -1,8 +1,9 @@
 name: Refresh card data
 
-# Weekly: fetch Scryfall bulk data, rebuild the pack, check config against it,
-# publish it as a release, pin it in data/manifest.json, rebuild the bulk
-# baseline, and redeploy the web app.
+# Weekly: fetch Scryfall bulk data, rebuild and label the pack, check config
+# against it, publish it as a release, pin it in data/manifest.json, rebuild the
+# bulk baseline, redeploy the web app, and put the labeller's report numbers in
+# the run's summary.
 
 on:
   schedule:
@@ -28,7 +29,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data:fetch
-      - run: npm run data:build
+      # The build also labels every card (the labeller's labels, wants, and unread flag);
+      # a labeller config with problems fails it here, before anything is published.
+      - id: build
+        run: npm run data:build
       # Scryfall renames and drops Tagger tags. config:check reads the pack just built
       # in data/packs/ and exits 1 when config names a tag it lacks; failing here stops
       # the run before anything is published, pinned, or committed.
@@ -58,3 +62,25 @@ jobs:
           git commit -m "Card data $VERSION"
           git push
           gh workflow run deploy-web.yml --ref main
+      # The labeller's reports on the pack just built, for this run's summary only. They
+      # rewrite report files in this checkout (eval/*.md, eval/labels/results.md) and
+      # write data/review/, so they run last: the commit above has already taken only the
+      # files it names, the release holds only the pack and its manifest, and nothing
+      # after them stages, commits, or uploads. A report that fails or hangs is noted
+      # in the summary and never fails the run.
+      - name: Labeller reports
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set +e
+          {
+            echo "## Labeller reports on pack $(node -p "require('./data/packs/manifest.json').version")"
+            for report in labels:report labels:gold labels:compare wants:report; do
+              echo "### npm run $report"
+              echo '```'
+              npm run --silent "$report" 2>&1 | grep -v '^wrote '
+              echo "(exit ${PIPESTATUS[0]})"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

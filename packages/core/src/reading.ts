@@ -4,9 +4,10 @@
 // keys, yes-or-no and small choices as letters in one flags string, defaults
 // left out, no text: what each ability makes and wants, never how the card
 // words it. The apps never run the labeller (its grammar is large and stays out
-// of the bundle), so this file imports only its types. The keys and letters
-// are listed in SPEC.md, "Data pack". A later change adds keys or letters and
-// never gives an old one a new meaning, so older readers stay right.
+// of the bundle), so this file imports only its types. The keys are on
+// PackLabel and PackWant (types.ts), the letters below; SPEC.md "Data pack"
+// describes the fields. A later change adds keys or letters and never gives an
+// old one a new meaning, so older readers stay right.
 
 import type { Whose } from './labeller/grammar.ts';
 import type { CardLabel, LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
