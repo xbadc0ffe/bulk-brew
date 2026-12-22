@@ -2687,6 +2687,25 @@
     {
       "verb": "lose-abilities",
       "subject": "object",
+      "re": "loses? all other abilities",
+      "note": "Other than those the same effect gives."
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all other card types",
+      "set": { "detail": "lose-card-types" }
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all other card types and abilities",
+      "set": { "detail": "lose-card-types" },
+      "also": [{ "verb": "lose-abilities" }]
+    },
+    {
+      "verb": "lose-abilities",
+      "subject": "object",
       "re": "loses? {keywords}"
     },
     {
@@ -3198,6 +3217,11 @@
       "verb": "play-from-zone",
       "subject": "player",
       "re": "may (?:play|cast) {object}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? {types} with {keywords}"
     },
     {
       "verb": "become-type",
@@ -3789,11 +3813,6 @@
       }
     },
     {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? {types} with {keywords}"
-    },
-    {
       "verb": "pay",
       "subject": "player",
       "re": "forages?",
@@ -4110,6 +4129,11 @@
       "verb": "lose-abilities",
       "subject": "object",
       "re": "loses? {keywords} and can't have or gain {keywords}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} with {keywords}"
     },
     {
       "verb": "become-type",
@@ -5305,6 +5329,18 @@
           "verb": "set-stats"
         }
       ]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} with base power and toughness {stats}",
+      "also": [{ "verb": "set-stats" }]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} with base power and toughness {stats} in addition to (?:its|their) other types",
+      "also": [{ "verb": "set-stats" }]
     },
     {
       "verb": "become-type",

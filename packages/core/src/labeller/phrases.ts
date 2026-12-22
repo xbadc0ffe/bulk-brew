@@ -1260,15 +1260,15 @@ export function parseBecome(
 ): Omit<TokenSpec, 'count'> | undefined {
   const am = /^(?:an? )/.exec(t);
   const body = am ? t.slice(am[0].length) : t;
-  const base = am ? am[0].length : 0;
   const w = tokenWords(body, g, 'type');
   if (!w) return undefined;
   const spec: Omit<TokenSpec, 'count'> = { ...w.spec, text: t };
   const rest = w.rest;
   if (!rest) return spec;
-  const wm = /^ with (.+)$/.exec(rest);
+  // The type words take the space after them, so "with" may start the rest.
+  const wm = /^ ?with (.+)$/.exec(rest);
   if (!wm) return undefined;
-  const from = base + body.length - rest.length + 6;
+  const from = t.length - wm[1]!.length;
   const list = withList(wm[1]!, g, (q) => {
     const i = t.indexOf(q, from);
     return i >= 0 && quote(i, i + q.length);

@@ -535,6 +535,26 @@ const EXPECTED: Record<string, string[]> = {
     'put-counters o=creature/target/any who=you n=1',
     'note:sorcery-speed',
   ],
+  // A static "is a ..." type change, with what the words make it ("with flying", base 1/1).
+  'Wind Zendikon': [
+    'become-type o=land/attached/any kw=flying dur=while',
+    'note:still-land',
+    'return-from-graveyard o=card-in-graveyard/referenced/any to=hand',
+  ],
+  Frogify: [
+    'lose-abilities o=creature/attached/any dur=while + become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=1/1 dur=while',
+  ],
+  'Ensoul Artifact': [
+    'become-type o=artifact/attached/any dur=while + set-stats o=artifact/attached/any stats=5/5 dur=while',
+  ],
+  Lignify: [
+    'become-type o=creature/attached/any dur=while + set-stats o=creature/attached/any stats=0/4 dur=while + lose-abilities o=creature/attached/any dur=while',
+  ],
+  // A name the type change gives ("named Humble Merchant") is beyond the type reader.
+  'Honest Work': [
+    'tap o=creature/attached/any + remove-counters o=creature/referenced/any who=you n=text c=any',
+    'UNREAD',
+  ],
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
