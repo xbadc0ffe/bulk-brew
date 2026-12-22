@@ -790,7 +790,7 @@ const BRANCH_RIDERS = [
 /**
  * Records that use the card itself up for good: it is sacrificed, exiled and not returned in
  * the same ability (a self-blink comes back; one returned transformed does not), shuffled into
- * or put under its library, or transformed (a planeswalker that transforms turns back).
+ * or put under its library, transformed (a planeswalker that transforms turns back), or flipped.
  */
 function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
   return recs.filter((r, i) => {
@@ -808,6 +808,8 @@ function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
     // "An opponent gains control of this artifact": it is no longer yours to use (Wishclaw Talisman).
     if (v === 'gain-control') return whoOf(r) === 'opponent';
     if (v === 'transform') return !/\bPlaneswalker\b/.test(typeLine);
+    // A flip card stays flipped.
+    if (v === 'flip') return true;
     if (v !== 'exile') return false;
     return !recs.slice(i + 1).some((x) => {
       const xo = objectOf(x);
@@ -2533,7 +2535,7 @@ function sacrificesForMana(rec: EffectRecord): boolean {
 
 /** A search of a library another player owns: "search that player's library", "target opponent's". */
 const OTHER_LIBRARY =
-  /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) library\b/i;
+  /\bsearch(?:es)? (?:that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's|its controller's|its owner's) (?:graveyard, hand, and )?library\b/i;
 
 const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boolean> = {
   /**

@@ -342,9 +342,12 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // An instant that pumps attackers works on either side's attack: no want.
   'Army of Allah': [],
-  // Counts in an object's limits or in a sentence the effect layer left unread; its own cost
-  // (or another ability) puts the counters. Yisan's search sentence is unread by the effect layer.
-  'Yisan, the Wanderer Bard': ['effect counters scales you ~ each self(0)'],
+  // Counts in an object's limits; its own cost (or another ability) puts the counters. Yisan's
+  // search wants creature cards to find.
+  'Yisan, the Wanderer Bard': [
+    'effect counters scales you ~ each self(0)',
+    'effect library needs you card-in-library(creature)',
+  ],
   'Ratchet Bomb': [
     'cost control needs you ~ spends:sacrifice self',
     'effect counters scales you ~ each self(0)',
@@ -592,9 +595,10 @@ const EXPECTED: Record<string, string[]> = {
   'Shimmer Myr': ['effect cast scales you spell(artifact) each'],
   "Yeva, Nature's Herald": ['effect cast scales you spell(creature) each'],
   'Tidal Barracuda': [],
-  // Two kinds of spells read as one kind (blue and red) are no want.
-  'Gandalf the White': ['condition unread'],
-  'Sunscape Familiar': [],
+  // Two kinds of spells read as one kind (legendary artifacts) are no want; two colors read as
+  // alternatives (color:G|U) are. Gandalf's extra-trigger line is read, and no want rule reads it.
+  'Gandalf the White': [],
+  'Sunscape Familiar': ['effect cast scales you spell each'],
   // Mana for spells or abilities of one kind does nothing without that kind: the spells are
   // needed, the sources' abilities a bonus; mana only for a kind's abilities needs its sources.
   Smokebraider: [

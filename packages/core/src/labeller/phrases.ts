@@ -5,6 +5,7 @@
 // subtypes). Pure: no DOM, Node, or network.
 
 import type { CompiledWord, DeterminerEntry, Grammar, Select, Whose } from './grammar.ts';
+import { freeText } from './kept.ts';
 import { splitTop } from './text.ts';
 
 // ---------------------------------------------------------------- the model
@@ -208,7 +209,7 @@ const STATS = 'power|toughness|mana value|loyalty';
 /** The object a possessive names: "its" is "it", "their" is "them", "that creature's" is "that creature". */
 export function possessor(t: string, g: Grammar): EffectObject | undefined {
   const w = t.toLowerCase();
-  if (w === 'its' || w === 'his or her') return parseObject('it', g);
+  if (w === 'its' || w === 'his or her' || w === 'his' || w === 'her') return parseObject('it', g);
   if (w === 'their') return parseObject('them', g);
   const m = /^(.+?)(?:'s|s')$/.exec(t);
   return m ? parseObject(m[1]!, g) : undefined;
@@ -376,9 +377,16 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
   const and = / and /.exec(t);
   if (and && reference(t.slice(0, and.index), g)) return undefined;
   const p = parsePlayer(t, g);
-  if (p)
+  if (p) {
+    // "Choose two target players": as an object the count is kept, which the player word drops.
+    const q = quantified(t, g, zone);
+    if (q?.kind === 'player' && (q.count || q.upTo)) return q;
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
+  }
   const o = quantified(t, g, zone) ?? either(t, g, zone);
+  // "A Hero or noncreature spell": a subtype and a negated type joined by "or" read as one
+  // creature that is no creature; such words are left unread.
+  if (o && !o.alts && o.types?.some((x) => o.limits.includes(`not-type:${x}`))) return undefined;
   return o && attachedOne(o, g) ? attached(o) : o;
 }
 
@@ -484,10 +492,25 @@ function qualifiers(t: string, pos: number, g: Grammar): Qualified | undefined {
   return out;
 }
 
-/** An amount a stat is compared with: a count, a stat of an object, or words the vocabulary holds. */
+/**
+ * An amount a stat is compared with: a number or X, a count, a stat of an object, or words the
+ * vocabulary holds. Kept as text: a count of what is no object ("the number of colors of mana
+ * spent to cast this spell", "the amount of life you gained this turn"), the greatest stat among
+ * a group, and a sum ("1 plus the sacrificed creature's mana value"), which no amount adds up.
+ */
 function amountOf(t: string, g: Grammar): Amount | undefined {
-  return parseStat(t, g) ?? parseCountOf(t, g) ?? (g.amounts.test(t) ? { text: t } : undefined);
+  const n = numberOf(t, g);
+  if (n !== undefined) return { value: n };
+  const sum = /^(\w+) plus (.+)$/i.exec(t);
+  if (sum && numberOf(sum[1]!, g) !== undefined && amountOf(sum[2]!, g)) return { text: t };
+  return (
+    parseStat(t, g) ??
+    parseCountOf(t, g) ??
+    (g.amounts.test(t) || (COUNTED.test(t) && freeText(t, g)) ? { text: t } : undefined)
+  );
 }
+
+const COUNTED = new RegExp(`^the (?:(?:number|amount) of|greatest (?:${STATS}) among) `, 'i');
 
 /**
  * "With mana value less than or equal to the number of lands you control from your hand": a
@@ -627,6 +650,17 @@ function quantified(t: string, g: Grammar, zone: string | undefined): EffectObje
   );
 }
 
+/**
+ * "Black and red creatures" are both colors; "blue spells and red spells" are either, as each
+ * color has its noun: "and" joins colors only when it joins one color word to the next.
+ */
+function colorLimit(ws: Word[], colors: Word[]): string {
+  const both = colors
+    .slice(1)
+    .some((w) => w.sep === 'and' && ws[ws.indexOf(w) - 1]?.cls === 'color');
+  return `color:${[...new Set(colors.map((w) => w.value))].join(both ? '&' : '|')}`;
+}
+
 /** What the determiner and the qualifiers say of an object, beside its words. */
 interface Framing {
   select: Select;
@@ -643,10 +677,7 @@ function assemble(t: string, ws: Word[], o: Framing, g: Grammar): EffectObject |
   const whose = o.whose;
   // Colors: joined by "or" any of them, by "and" all of them.
   const colors = ws.filter((w) => w.cls === 'color' && !w.neg);
-  if (colors.length) {
-    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
-    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
-  }
+  if (colors.length) limits.push(colorLimit(ws, colors));
   // Each separator starts an alternative: "red creature or red planeswalker" is two.
   const segOf = new Map<Word, number>();
   ws.forEach((w, i) =>
@@ -710,10 +741,7 @@ function wordLimits(
   const limits: string[] = [];
   let whose: Whose | undefined;
   const colors = words.filter((w) => w.cls === 'color' && !w.neg);
-  if (colors.length) {
-    const join = colors.slice(1).some((w) => w.sep === 'and') ? '&' : '|';
-    limits.push(`color:${[...new Set(colors.map((w) => w.value))].join(join)}`);
-  }
+  if (colors.length) limits.push(colorLimit(words, colors));
   const subs: string[] = [];
   for (const w of words) {
     if (w.neg) {
@@ -903,6 +931,16 @@ function sharedTarget(parts: string[]): string[] | undefined {
 export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject[] | undefined {
   const one = parseObject(t, g, zone);
   if (one) return [one];
+  // "Target creature card and up to one target Cleric, Rogue, Warrior, or Wizard creature card
+  // from your graveyard": two items, the second a list of kinds the comma split would break.
+  const pair = splitTop(t, ' and ');
+  if (pair.length === 2 && !pair[0]!.includes(', ') && pair[1]!.includes(', ')) {
+    const right = parseObject(pair[1]!, g, zone);
+    const where = ZONED.exec(pair[1]!)?.[0];
+    let left = parseObject(pair[0]!, g, zone);
+    if (left?.kind === 'card' && where) left = parseObject(pair[0]! + where, g, zone) ?? left;
+    if (left && right) return [left, right];
+  }
   const split = splitTop(t, ', ').flatMap((p, i, all) => {
     const q = i === all.length - 1 ? p.replace(/^(?:and|or|and\/or) /, '') : p;
     // "~, all creatures and planeswalkers with mana value 3 or less, and ...": an item of the
@@ -917,15 +955,16 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   // shares the first's, and its controller qualifier is the whole list's.
   const last = parts[parts.length - 1]!;
   const shared = DETERMINED.test(last) ? undefined : CONTROLLED.exec(last)?.[0];
-  // "Target creature card and all other cards with the same name from your graveyard": the
-  // last item's zone is also that of an earlier card with none of its own.
+  // "Target creature card and all other cards with the same name from your graveyard", "Spider
+  // spells and noncreature spells from the top of your library": the last item's zone is also
+  // that of an earlier card or spell with none of its own.
   const where = ZONED.exec(last)?.[0];
   const out: EffectObject[] = [];
   for (const [i, p] of parts.entries()) {
     const own = shared && i < parts.length - 1 && !/\bcontrols?\b/.test(p);
     const with_ = own ? parseObject(p + shared, g, zone) : undefined;
     let o = (with_?.kind === 'player' ? undefined : with_) ?? parseObject(p, g, zone);
-    if (o?.kind === 'card' && where && i < parts.length - 1)
+    if ((o?.kind === 'card' || o?.kind === 'spell') && where && i < parts.length - 1)
       o = parseObject(p + where, g, zone) ?? o;
     if (!o) return undefined;
     out.push(o);
@@ -933,7 +972,8 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   return out;
 }
 
-const ZONED = / from (?:your|their|its owner's|that player's|target player's|a) graveyard$/i;
+const ZONED =
+  / from (?:(?:your|their|its owner's|that player's|target player's|a) graveyard|the top of (?:your|their) library)$/i;
 
 const DETERMINED =
   /^(?:an?|each|all|target|another|up to|any|one|two|three|four|five|x|\d+|the|that|those|these|this|your|their|its)\b/i;
