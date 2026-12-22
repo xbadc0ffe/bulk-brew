@@ -5458,6 +5458,18 @@
         "event": "dies"
       },
       {
+        "re": "{object} (?:is|are) put into your graveyard from anywhere",
+        "event": "put-into-graveyard",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} (?:is|are) put into an opponent's graveyard from anywhere",
+        "event": "put-into-graveyard",
+        "who": "opponent",
+        "whose": "opponent"
+      },
+      {
         "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards? from anywhere",
         "event": "put-into-graveyard"
       },
@@ -5470,6 +5482,18 @@
         "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards? from (?:your|a|their) hand",
         "event": "discard",
         "zone": "hand"
+      },
+      {
+        "re": "{object} (?:is|are) put into your graveyard",
+        "event": "put-into-graveyard",
+        "who": "you",
+        "whose": "yours"
+      },
+      {
+        "re": "{object} (?:is|are) put into an opponent's graveyard",
+        "event": "put-into-graveyard",
+        "who": "opponent",
+        "whose": "opponent"
       },
       {
         "re": "{object} (?:is|are) put into (?:a|your|an opponent's|its owner's|their owners'?) graveyards?",
@@ -5679,11 +5703,18 @@
         "object": "a creature you control"
       },
       {
-        "re": "you cast your (?:second|third) spell each turn",
+        "re": "{who} casts? (?:their|your) second spell each turn",
         "event": "cast",
-        "who": "you",
         "object": "a spell",
-        "threshold": 2
+        "threshold": 2,
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} casts? (?:their|your) third spell each turn",
+        "event": "cast",
+        "object": "a spell",
+        "threshold": 3,
+        "qualifier": "this-turn"
       },
       {
         "re": "you cast your first spell (?:during each opponent's turn|each turn|during each of your turns)",
@@ -5744,9 +5775,16 @@
         "event": "draw"
       },
       {
-        "re": "{who} draws? (?:their|your) (?:second|third) card (?:each|in a) turn",
+        "re": "{who} draws? (?:their|your) second card (?:each|in a) turn",
         "event": "draw",
-        "threshold": 2
+        "threshold": 2,
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{who} draws? (?:their|your) third card (?:each|in a) turn",
+        "event": "draw",
+        "threshold": 3,
+        "qualifier": "this-turn"
       },
       {
         "re": "{who} draws? (?:their|your) first card each turn",
@@ -6032,6 +6070,11 @@
         "re": "(?:you|they|that player|the player|its controller|an opponent|a player|he or she|you both|each player) (?:do|does|don't|doesn't|did|didn't|can't|cannot|can|win|wins|lose|loses|win the flip|lose the flip|won the flip|lost the flip|win the clash|won|lost)|(?:no one|nobody) does|x is (?:\\w+|\\d+) or (?:more|greater|less)|x is (?:\\w+|\\d+)|x is greater than \\w+|it's the (?:first|second|third|fourth|fifth) time|this is the (?:first|second|third|fourth|fifth) time this ability has resolved this turn|this is the (?:first|second|third) time ~ has (?:\\w+ )+this turn|you chose .+|no player (?:did|does)|you weren't the monarch|you rolled (?:a |an )?\\d+(?: or (?:higher|lower))?|the result is .+|you pay|you controlled (?:it|that permanent|that creature)|this ability has been activated .+|you don't put (?:the card|it|that card|them|a card) (?:into your hand|onto the battlefield)|you didn't put a card into your hand this way|~ is the first spell you've cast this game|~ is your Ring-bearer|~ isn't prepared|there are \\w+ or more cards exiled with ~",
         "none": true,
         "note": "A choice or result inside the ability."
+      },
+      {
+        "re": "{object} (?:was|is|were) (?:milled|revealed|put into your graveyard from your library) this way",
+        "state": "revealed",
+        "note": "What the ability's own mill or reveal turned up: the deck's make-up."
       },
       {
         "re": ".+ this way(?: this turn)?",
@@ -7108,7 +7151,7 @@
       },
       {
         "keyword": "madness",
-        "from": "cost",
+        "from": "trigger",
         "event": "discard",
         "object": "~",
         "who": "you",
@@ -7151,7 +7194,7 @@
         "from": "effect",
         "event": "cast",
         "object": "a spell",
-        "who": "you",
+        "who": "any",
         "strength": "scales"
       },
       {
@@ -7257,7 +7300,8 @@
       "grant-ability",
       "put-counters",
       "protect",
-      "regenerate"
+      "regenerate",
+      "untap"
     ],
     "harmVerbs": [
       "sacrifice",
@@ -7278,6 +7322,25 @@
       "lose-game",
       "counter",
       "mill"
+    ],
+    "ownEvents": [
+      "enters",
+      "leaves",
+      "dies",
+      "attack",
+      "block",
+      "blocked",
+      "cast",
+      "play",
+      "damage",
+      "tap",
+      "untap",
+      "transform",
+      "turned-face-up",
+      "exert",
+      "mutate",
+      "cycle",
+      "activate"
     ],
     "makers": [
       {

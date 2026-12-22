@@ -348,6 +348,13 @@ type Draft = Omit<CardWant, 'ability' | 'from' | 'strength' | 'text' | 'start' |
   strength?: WantStrength;
 };
 
+/** "Pay {E}{E}{E}": as many energy as symbols. */
+function energyCount(d: Draft, text: string): Draft {
+  if (d.counter !== 'energy' || d.threshold !== undefined) return d;
+  const n = (text.match(/\{E\}/g) ?? []).length;
+  return n > 1 ? { ...d, threshold: n } : d;
+}
+
 /** Acts a cost or effect pays with: what it wants is the thing it spends. */
 const SPENDS = new Set(['sacrifice', 'discard', 'exile', 'tuck']);
 
@@ -394,7 +401,8 @@ function draftsOf(hit: Hit, qualifiers: string[]): Draft[] {
   const playerSide = t.zone !== undefined || hit.caps.some((c) => c.ph === 'who');
   const out: Draft[] = [];
   for (const raw of objects) {
-    let o = raw;
+    // An Equipment's "equipped creature" is yours: equip attaches only to your creatures.
+    let o = equipped(raw) ? { ...raw!, whose: 'yours' as const } : raw;
     if (o && o.kind === 'player') {
       // "Whenever an opponent ..." read as an object: the player is who.
       who = who ?? WHOSE_WHO[o.whose];
@@ -487,7 +495,7 @@ function addPiece(
   const out: CardWant[] = [];
   for (const hit of read.hits)
     for (const drafted of draftsOf(hit, read.qualifiers)) {
-      const raw = cc.w.costs.includes(hit.c) ? spent(drafted) : drafted;
+      const raw = cc.w.costs.includes(hit.c) ? spent(energyCount(drafted, hit.text)) : drafted;
       const d = adjust ? adjust(raw, hit) : raw;
       if (!d) continue;
       const { strength: forced, ...rest } = d;
@@ -507,6 +515,7 @@ function recordsOf(a: AbilityEffects): EffectRecord[] {
 function harmsOwner(r: EffectRecord, w: WantsGrammar): boolean {
   if (!w.harmVerbs.has(r.verb)) return false;
   const o = r.object;
+  if (r.verb === 'bounce' && isSelf(o)) return false;
   if (o && (isSelf(o) || (o.kind !== 'player' && o.whose === 'yours' && o.select !== 'target')))
     return true;
   if (o?.kind === 'player') return o.who === 'you';
@@ -649,6 +658,12 @@ function eventDrafts(ev: ReplacedEvent, cc: CardCtx): Draft[] {
     by &&
     by.kind !== 'player' &&
     (isSelf(by) || by.select === 'referenced')
+  )
+    return [];
+  // "If a source an opponent controls would deal damage to you, prevent ...": no gain.
+  if (
+    ev.event === 'damage' &&
+    !(by && (by.kind === 'player' ? by.who === 'you' : by.whose === 'yours'))
   )
     return [];
   // "If you would draw a card": the player who acts; "if a creature you control would die": the object.
@@ -1036,12 +1051,20 @@ function countDraft(r: EffectRecord, g: Grammar): Draft | undefined {
   const a = r.amount;
   // "Where X is ...": the count is in the rider when the amount is X.
   const text = (a?.text ?? r.riders?.find((x) => x.kind === 'where-x')?.text)
-    ?.replace(/^(?:1|one) plus /i, '')
+    ?.replace(/^(?:1|one) plus |^(?:half|twice) /i, '')
+    .replace(/, rounded (?:up|down)$/i, '')
     .trim();
   const o = a?.each ?? (text ? parseCountOf(text, g)?.each : undefined);
   if (o && o.select !== 'referenced' && !isSelf(o) && !o.limits.includes('this-way')) {
     const state = stateOf(o);
     if (!state) return undefined;
+    // "The number of cards in target player's hand": another player's, not your own.
+    if (
+      ZONE_STATE[o.kind] &&
+      o.whose !== 'yours' &&
+      /\b(?:target|that) (?:player|opponent)'s\b/i.test(o.text)
+    )
+      return undefined;
     return { state, object: o, who: WHOSE_WHO[o.whose], threshold: 'each' };
   }
   // "Equal to the number of +1/+1 counters on ~".
@@ -1093,7 +1116,8 @@ function equipped(o: EffectObject | undefined): boolean {
 
 function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   const recs = recordsOf(a);
-  const first = recs[0];
+  // "When ~ dies, exile it, then return ...": what it does to itself first is not the point.
+  const first = recs.find((r) => !isSelf(r.object)) ?? recs[0];
   const seen = new Set<string>();
   const push = (r: EffectRecord, d: Draft, strength: WantStrength) => {
     const key = `${d.event ?? d.state}|${d.object?.text ?? ''}|${d.who ?? ''}|${d.counter ?? ''}`;
@@ -1110,19 +1134,80 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       strength,
     });
   };
-  // A record the ability needs: its first, unless it is optional with nothing depending on it.
-  const mainStrength = (r: EffectRecord, k: number): WantStrength => {
-    const dependent = recs
+  const dependsOn = (k: number) =>
+    recs
       .slice(k + 1)
       .some((x) => x.riders?.some((y) => y.kind === 'if-you-do' || y.kind === 'when-you-do'));
-    return r === first || dependent ? 'needs' : 'bonus';
+  // A record the ability needs: its first, unless it is optional with nothing depending on it.
+  const mainStrength = (r: EffectRecord, k: number): WantStrength => {
+    const dependent = dependsOn(k);
+    // A target it must choose ("target creature you control") is needed to cast or activate it.
+    const target = r.object?.select === 'target' && !r.object.upTo;
+    if (r.object?.upTo) return 'bonus';
+    return r === first || dependent || target ? 'needs' : 'bonus';
   };
+  // "Exile two cards from your graveyard. If you can't, sacrifice ~": not having them harms you.
+  const failHarms = (k: number) =>
+    recs
+      .slice(k + 1)
+      .some(
+        (x) =>
+          x.conditions?.some((c) => /^you (?:can't|cannot|don't)$/i.test(c.text)) &&
+          harmsOwner(x, cc.w),
+      );
   recs.forEach((r, k) => {
     const count = countDraft(r, cc.g);
     if (count) push(r, count, 'scales');
     const o = r.object;
     if (r.replacement) return;
+    if (r.verb === 'proliferate' && (r.who === 'you' || r.who === undefined))
+      push(r, { state: 'counters', who: 'you' }, mainStrength(r, k));
+    const energy = r.verb === 'pay' && /^(?:\{E\})+$/.test(r.mana?.text ?? '');
+    if (energy) {
+      const n = (r.mana!.text.match(/\{E\}/g) ?? []).length;
+      push(
+        r,
+        { state: 'counters', who: 'you', counter: 'energy', ...(n > 1 ? { threshold: n } : {}) },
+        mainStrength(r, k),
+      );
+    }
     if (!o || isSelf(o) || o.select === 'referenced' || o.kind === 'player') return;
+    // "Target Goblin gets +2/+2": a pump only for one creature type wants that type.
+    if (
+      cc.w.boostVerbs.has(r.verb) &&
+      o.select === 'target' &&
+      o.whose === 'any' &&
+      PERMANENT_KINDS.has(o.kind) &&
+      o.limits.some((l) => l.startsWith('subtype:'))
+    ) {
+      push(
+        r,
+        { state: 'control', object: { ...o, whose: 'yours' }, who: 'you' },
+        mainStrength(r, k),
+      );
+      return;
+    }
+    // "Each Sliver creature card in your graveyard has unearth": more of those cards.
+    if (
+      cc.w.boostVerbs.has(r.verb) &&
+      o.select === 'each' &&
+      o.kind === 'card-in-graveyard' &&
+      o.whose === 'yours'
+    ) {
+      push(r, { state: 'graveyard', object: o, who: 'you', threshold: 'each' }, 'scales');
+      return;
+    }
+    // "Giant spells you cast cost {1} less": each one cast.
+    if (
+      r.verb === 'cost-change' &&
+      r.detail === 'less' &&
+      o.kind === 'spell' &&
+      o.whose === 'yours' &&
+      (o.types?.length || o.limits.length)
+    ) {
+      push(r, { event: 'cast', object: o, who: 'you', threshold: 'each' }, 'scales');
+      return;
+    }
     // "Other Elves you control get +1/+1": a lord wants more of what it boosts.
     if (
       cc.w.boostVerbs.has(r.verb) &&
@@ -1149,14 +1234,32 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
     if (o.select !== 'target' && o.select !== 'chosen') return;
     // "Return target creature card from your graveyard": the cards it takes back.
     if (o.kind === 'card-in-graveyard' && o.whose === 'yours') {
-      push(r, { state: 'graveyard', object: o, who: 'you' }, mainStrength(r, k));
+      const n = typeof o.count?.value === 'number' && o.count.value > 1 ? o.count.value : 0;
+      // Exiled as fuel ("exile two cards from your graveyard. If you can't, ..."; "you may exile
+      // ... If you do"), not to be cast or played from exile.
+      const exiles =
+        r.verb === 'exile' &&
+        (r.who === 'you' || r.who === undefined) &&
+        (failHarms(k) || (!!r.optional && dependsOn(k)));
+      push(
+        r,
+        {
+          state: 'graveyard',
+          object: o,
+          who: 'you',
+          ...(n ? { threshold: n } : {}),
+          ...(exiles ? { spends: 'exile' } : {}),
+        },
+        failHarms(k) ? 'drawback' : mainStrength(r, k),
+      );
       return;
     }
     // "Search your library for an Elf card": the cards it finds, when it names a subtype.
     if (
       r.verb === 'search' &&
       o.kind === 'card-in-library' &&
-      o.limits.some((l) => l.startsWith('subtype:'))
+      (o.limits.some((l) => l.startsWith('subtype:')) ||
+        (!!o.types?.length && !o.types.includes('land')))
     ) {
       push(r, { state: 'library', object: o, who: 'you' }, mainStrength(r, k));
       return;
@@ -1174,12 +1277,9 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       );
       return;
     }
-    // "Target creature you control fights ...", "+1/+1 counter on target creature you control".
-    if (
-      o.whose === 'yours' &&
-      PERMANENT_KINDS.has(o.kind) &&
-      (cc.w.boostVerbs.has(r.verb) || r.verb === 'fight')
-    )
+    // "Target creature you control fights ...", "exile target creature you control, then return
+    // it": what it acts on of your own.
+    if (o.whose === 'yours' && PERMANENT_KINDS.has(o.kind) && o.select === 'target')
       push(r, { state: 'control', object: o, who: 'you' }, mainStrength(r, k));
   });
   // A bite: "target creature you control deals damage equal to its power".
@@ -1458,8 +1558,13 @@ function markSelf(cc: CardCtx): void {
   for (const want of cc.wants) {
     if (want.unread || want.opponents) continue;
     const onSelf = isSelf(want.object);
-    // Counters on the card itself are met only where it puts them there.
-    if (onSelf && want.state !== 'counters') {
+    // The card's own events ("when ~ enters") and what it pays with itself are its own; counters
+    // on it, a target on it, damage dealt to it, or a discard of it come from somewhere.
+    if (
+      onSelf &&
+      want.state !== 'counters' &&
+      (want.from === 'cost' || !!want.state || cc.w.ownEvents.has(want.event ?? ''))
+    ) {
       want.self = true;
       continue;
     }
@@ -1470,7 +1575,7 @@ function markSelf(cc: CardCtx): void {
       want.state === 'control' &&
       want.object &&
       !want.atMost &&
-      want.threshold === undefined &&
+      (want.threshold === undefined || want.threshold === 'each') &&
       !want.object.limits.includes('another') &&
       cardMakes(cc.card, want, cc.g)
     ) {
@@ -1478,8 +1583,9 @@ function markSelf(cc: CardCtx): void {
       continue;
     }
     const by = new Set<number>();
+    const own = cc.e.abilities[want.ability]!;
     cc.e.abilities.forEach((a, j) => {
-      if (j === want.ability) return;
+      if (j === want.ability || apart(cc, own, a)) return;
       // A spell's effects come after its costs are paid.
       if (want.from === 'cost' && a.shape === 'spell') return;
       const makes = allRecords(a.sentences).some(
@@ -1495,6 +1601,15 @@ function markSelf(cc: CardCtx): void {
   }
 }
 
+/**
+ * Abilities never on hand together: two modes of one "choose one", or the faces of a modal
+ * double-faced card.
+ */
+function apart(cc: CardCtx, a: AbilityEffects, b: AbilityEffects): boolean {
+  if (a.parent !== undefined && a.parent === b.parent) return true;
+  return cc.card.layout === 'modal_dfc' && a.face !== b.face;
+}
+
 /** The card's own keyword abilities that make a want ("lifelink" makes life gained). */
 function keywordMakers(want: CardWant, cc: CardCtx): number[] {
   const key = want.event ?? want.state;
@@ -1504,15 +1619,17 @@ function keywordMakers(want: CardWant, cc: CardCtx): number[] {
     .flatMap((m) => m.cardKeywords!);
   if (!words.length) return [];
   const out: number[] = [];
+  // A keyword printed as a sentence ("You may exert this creature as it attacks").
+  const held = cc.card.keywords.map((k) => k.toLowerCase()).filter((k) => words.includes(k));
   cc.e.abilities.forEach((a, j) => {
-    if (
-      j !== want.ability &&
-      (a.keywords ?? []).some((k) => {
-        const n = k.normalized.toLowerCase();
-        return words.some((w) => n === w || n.startsWith(`${w} `) || n.startsWith(`${w}—`));
-      })
-    )
-      out.push(j);
+    if (j === want.ability) return;
+    const line = (a.keywords ?? []).some((k) => {
+      const n = k.normalized.toLowerCase();
+      return words.some((w) => n === w || n.startsWith(`${w} `) || n.startsWith(`${w}—`));
+    });
+    const sentence =
+      !a.keywords?.length && held.some((k) => new RegExp(`\\b${k}\\b`, 'i').test(a.text));
+    if (line || sentence) out.push(j);
   });
   return out;
 }

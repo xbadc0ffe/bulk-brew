@@ -104,7 +104,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // You face a dilemma as you choose modes; exert is a choice as a creature attacks.
   'Elim Garak, Simple Tailor': ['trigger choose-modes needs you'],
-  'Battlefield Scavenger': ['trigger exert needs you creature'],
+  // It exerts itself (ability 0).
+  'Battlefield Scavenger': ['trigger exert needs you creature self(0)'],
   // Pieces no template reads: unread, never guessed.
   'Rebellion of the Flamekin': ['trigger unread'],
   // Near misses: what the card does is not what it wants.
@@ -201,10 +202,42 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Exotic Disease': ['effect control scales you land each'],
   'Collective Unconscious': ['effect control scales you creature each'],
+  // A creature: its counters land on itself too.
   'Archangel of Thune': [
-    'effect control scales you creature each',
+    'effect control scales you creature each self',
     'trigger gain-life needs you self(1)',
   ],
+  // Cases the precision sample turned up.
+  // Madness wants another card to make you discard it.
+  'Broken Concentration': ['trigger discard bonus you ~'],
+  // A shield against an opponent's damage gains nothing from more damage.
+  'Protection of the Hekma': [],
+  // Exiling itself first is not the point: the return needs creature cards.
+  'Moldgraf Monstrosity': [
+    'effect graveyard needs you card-in-graveyard(creature) >=2',
+    'trigger dies needs you ~ self',
+  ],
+  // Storm counts every player's spells; the exile is to cast the card, not to pay.
+  'Storm of Memories': [
+    'effect cast scales any spell each',
+    'effect graveyard needs you card-in-graveyard(instant/sorcery)',
+  ],
+  'Vizier of the True': ['trigger exert needs you creature self(0)'],
+  // "Your graveyard": yours; its own mill makes it.
+  'Crawling Sensation': ['trigger put-into-graveyard needs you card(land) self(0)'],
+  // A Rat itself.
+  'Pack Rat': [
+    'cost hand needs you card-in-hand spends:discard',
+    'effect control scales you creature[Rat] each self',
+  ],
+  'Conversion Apparatus': ['cost counters needs you >=3 self(1)'],
+  // The front exiles two as fuel or dies; the back's mill never meets the front (one face only).
+  'Egon, God of Death // Throne of Death': [
+    'cost graveyard needs you card-in-graveyard(creature) spends:exile self(2)',
+    'effect graveyard drawback you card-in-graveyard >=2 spends:exile',
+  ],
+  // Counting the target player's hand is not a want of your own.
+  'Tibalt, the Fiend-Blooded': [],
 };
 
 describe('cardWants', () => {
@@ -226,6 +259,14 @@ describe('cardWants', () => {
     ]);
     const tracker = wantsOf('Tireless Tracker').find((w) => w.event === 'sacrifice');
     expect(tracker?.object?.limits).toContain('subtype:Clue');
+  });
+
+  it('reads a trigger that returns the card to hand as a want', () => {
+    const cartouche = wantsOf('Trial of Strength').find((w) => !w.self);
+    expect(cartouche?.event).toBe('enters');
+    expect(cartouche?.who).toBe('you');
+    expect(cartouche?.strength).toBe('needs');
+    expect(cartouche?.object?.limits).toContain('subtype:Cartouche');
   });
 
   it('reads a kicker cost as an upside', () => {

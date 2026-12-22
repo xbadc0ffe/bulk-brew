@@ -127,6 +127,8 @@ export interface WantsConfig {
   boostVerbs: string[];
   /** Effect verbs that harm the card's owner when they act on it or its things: an "unless" over one is a drawback. */
   harmVerbs: string[];
+  /** Events a card goes through by itself ("when ~ enters", "whenever ~ attacks"): on the card, it meets them alone. */
+  ownEvents: string[];
   makers: MakerRule[];
 }
 
@@ -150,6 +152,7 @@ export interface WantsGrammar {
   keywords: (WantKeyword & { fixed?: EffectObject })[];
   boostVerbs: Set<string>;
   harmVerbs: Set<string>;
+  ownEvents: Set<string>;
   makers: MakerRule[];
   sides: Record<'you' | 'opponent', Set<string>>;
 }
@@ -320,6 +323,9 @@ export function checkWants(data: unknown): string[] {
     for (const v of cfg[k] ?? [])
       if (!verbs[v]) problems.push(`wants.${k}: "${v}" is not a verb in "verbs"`);
   }
+  if (!isStrings(cfg.ownEvents)) problems.push('wants.ownEvents: must be a list of events');
+  for (const e of cfg.ownEvents ?? [])
+    if (!cfg.events?.[e]) problems.push(`wants.ownEvents: "${e}" is not an event in "events"`);
   if (!Array.isArray(cfg.tails)) problems.push('wants.tails: must be a list');
   for (const [i, t] of (cfg.tails ?? []).entries()) {
     const at = `wants.tails[${i}]`;
@@ -422,6 +428,7 @@ export function compileWants(g: Grammar): WantsGrammar {
     keywords,
     boostVerbs: new Set(cfg.boostVerbs),
     harmVerbs: new Set(cfg.harmVerbs),
+    ownEvents: new Set(cfg.ownEvents),
     makers: cfg.makers,
     sides: { you: new Set(cfg.sides.you), opponent: new Set(cfg.sides.opponent) },
   };

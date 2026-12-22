@@ -9,7 +9,7 @@
 // Usage: npm run wants:report
 
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   cardEffects,
@@ -40,6 +40,39 @@ import { loadLabeller, table } from './labels-report.ts';
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const SUMMARY = path.join(ROOT, 'eval', 'wants-coverage.md');
 const WORK_LIST = path.join(ROOT, 'data', 'review', 'labels', 'wants-unread.md');
+/** Hand-checked verdicts on the seeded samples, kept by hand. */
+const CHECKED = path.join(ROOT, 'eval', 'wants-checked.json');
+
+/** One hand check: what was read, the verdict counts, and what was found. */
+interface HandCheck {
+  title: string;
+  sample: string;
+  /** Columns of verdict counts, one row per reading (before and after fixes). */
+  columns: string[];
+  rows: { when: string; counts: number[] }[];
+  findings: string[];
+}
+
+function handChecks(): string[] {
+  if (!existsSync(CHECKED)) return [];
+  const checks = JSON.parse(readFileSync(CHECKED, 'utf8')) as { checks: HandCheck[] };
+  const out: string[] = [];
+  for (const c of checks.checks)
+    out.push(
+      `## ${c.title}`,
+      '',
+      c.sample,
+      '',
+      table(
+        ['Reading', ...c.columns],
+        c.rows.map((r) => [r.when, ...r.counts]),
+      ),
+      '',
+      ...c.findings.map((f) => `- ${f}`),
+      '',
+    );
+  return out;
+}
 /** Seed for the comparison samples, so a rerun lists the same cards. */
 const SEED = 'wants-5150';
 /** The precision sample: cards without Un-sets with at least one read want. */
@@ -77,7 +110,7 @@ function records(sentences: SentenceEffects[], out: EffectRecord[] = []): Effect
 
 /** A want in a few words: what, whose, which. */
 /** A cost part of mana symbols, a tap or untap symbol, or loyalty: nothing for another card to give. */
-const PLAIN_COST = /^(?:(?:\{[^}]+\})+|[+−-]?(?:\d+|x))$/i;
+export const PLAIN_COST = /^(?:(?:\{[^}]+\})+|[+−-]?(?:\d+|x))$/i;
 
 export function wantKey(w: CardWant): string {
   const o = w.object;
@@ -138,7 +171,11 @@ function oldRefs(card: CardRecord, config: BulkBrewConfig): string[] {
   return out;
 }
 
-function wantLine(w: CardWant): string {
+/** "Creature or Vehicle": each alternative with its own limits. */
+const alts = (o: NonNullable<CardWant['object']>) =>
+  o.alts ? ` (any of: ${o.alts.map((x) => [x.type, ...x.limits].join(' ')).join('; ')})` : '';
+
+export function wantLine(w: CardWant): string {
   if (w.unread) return `unread ${w.from}: "${w.text}"`;
   const o = w.object;
   const bits = [
@@ -146,7 +183,7 @@ function wantLine(w: CardWant): string {
     w.strength,
     wantKey(w),
     o && !isSelfObject(w)
-      ? `object "${o.text}"${o.limits.length ? ` [${o.limits.join(', ')}]` : ''}`
+      ? `object "${o.text}"${o.limits.length ? ` [${o.limits.join(', ')}]` : ''}${alts(o)}`
       : '',
     w.threshold !== undefined ? `threshold ${w.threshold}` : '',
     w.color ? `color ${w.color}` : '',
@@ -359,6 +396,7 @@ export function wantsReport(): { summary: string; workList: string } {
       [[both, oldOnly.length, newOnly.length, neither]],
     ),
     '',
+    ...handChecks(),
   ];
 
   const work: string[] = [
@@ -404,7 +442,13 @@ export function wantsReport(): { summary: string; workList: string } {
       hash(`${PRECISION_SEED}:${a.card.id}`) < hash(`${PRECISION_SEED}:${b.card.id}`) ? -1 : 1,
     )
     .slice(0, PRECISION))
-    work.push(...describe(r).filter((l) => !l.startsWith('- old: ')));
+    work.push(
+      ...describe(r).filter((l) => !l.startsWith('- old: ')),
+      ...r.pieces
+        .filter((p) => !p.unread && p.wants === 0 && !PLAIN_COST.test(p.normalized))
+        .map((p) => `- reads as wanting nothing: ${p.place} "${p.text}"`),
+      '',
+    );
   return { summary: lines.join('\n'), workList: work.join('\n') };
 }
 
