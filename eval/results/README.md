@@ -50,5 +50,6 @@ Read down the table with care:
 | 2026-12-22 | Theme jobs that passed the card check and the panel read the labeller's reading | 64 | 21.53 | 1.25 | 0.42 | 0.31 | 8.28 | 5.71 | | 0 |
 | 2026-12-22 | The labeller reads gates, way outs, and more sentence shapes | 64 | 21.56 | 1.2 | 0.42 | 0.31 | 8.3 | 5.71 | | 0 |
 | 2026-12-22 | Tokens, Aristocrats, Burn, Landfall, and +1/+1 counters jobs back on tags after the themed panel | 64 | 21.58 | 1.23 | 0.42 | 0.31 | 8.27 | 5.7 | | 0 |
+| 2026-12-22 | A creature dying needs deaths again, a death that only scales is a soft need, and a maker that only adds to others' tokens does not meet its count | 64 | 21.59 | 1.22 | 0.42 | 0.31 | 8.23 | 5.71 | | 0 |
 
-The last row is the current baseline, `PENDING`.
+The last row is the current baseline, `2026-12-22-1c75675.json`.
