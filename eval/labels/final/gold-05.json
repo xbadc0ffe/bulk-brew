@@ -1096,9 +1096,7 @@
           "state": "control",
           "strength": "needs",
           "who": "you",
-          "object": {
-            "kind": "token"
-          }
+          "corrected": "The object kind token is left out: the existing sets leave the kind out for a noun that is only a token (\"target token you control\"), so the conventions do not settle it."
         },
         {
           "ability": 1,
@@ -1106,9 +1104,7 @@
           "state": "control",
           "strength": "needs",
           "who": "you",
-          "object": {
-            "kind": "token"
-          }
+          "corrected": "The object kind token is left out: the existing sets leave the kind out for a noun that is only a token (\"target token you control\"), so the conventions do not settle it."
         },
         {
           "ability": 2,
@@ -1116,9 +1112,7 @@
           "state": "control",
           "strength": "needs",
           "who": "you",
-          "object": {
-            "kind": "token"
-          }
+          "corrected": "The object kind token is left out: the existing sets leave the kind out for a noun that is only a token (\"target token you control\"), so the conventions do not settle it."
         }
       ]
     },

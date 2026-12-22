@@ -69,7 +69,7 @@ Aligned sentences whose ability shape differs from the gold's (not part of the c
 
 ## Final set (records, labels and wants)
 
-Precision 97.0%. Cards whose every gold sentence agrees (match or agreed-unread): 122 of 144 (84.7%).
+Precision 97.4%. Cards whose every gold sentence agrees (match or agreed-unread): 123 of 144 (85.4%).
 
 Held out: counts only, no card names. Its misses are in `data/review/labels/gold-misses-final.md` (not committed), which is not read while the reader or its grammar, the label rules, the wants grammar or the guidelines are being changed.
 
@@ -77,10 +77,10 @@ Held out: counts only, no card names. Its misses are in `data/review/labels/gold
 
 | Population     | Sentences | match       | unread    | wrong    | over-read | agreed-unread | missing  | Precision | Cards agreeing |
 | -------------- | --------- | ----------- | --------- | -------- | --------- | ------------- | -------- | --------- | -------------- |
-| All            | 250       | 226 (90.4%) | 15 (6.0%) | 5 (2.0%) | 2 (0.8%)  | 2 (0.8%)      | 0 (0.0%) | 97.0%     | 122 of 144     |
+| All            | 250       | 227 (90.8%) | 15 (6.0%) | 4 (1.6%) | 2 (0.8%)  | 2 (0.8%)      | 0 (0.0%) | 97.4%     | 123 of 144     |
 | common         | 89        | 86 (96.6%)  | 2 (2.2%)  | 0 (0.0%) | 0 (0.0%)  | 1 (1.1%)      | 0 (0.0%) | 100.0%    | 54 of 56       |
 | uncommon       | 81        | 75 (92.6%)  | 4 (4.9%)  | 2 (2.5%) | 0 (0.0%)  | 0 (0.0%)      | 0 (0.0%) | 97.4%     | 43 of 49       |
-| rare or mythic | 80        | 65 (81.3%)  | 9 (11.3%) | 3 (3.8%) | 2 (2.5%)  | 1 (1.3%)      | 0 (0.0%) | 92.9%     | 25 of 39       |
+| rare or mythic | 80        | 66 (82.5%)  | 9 (11.3%) | 2 (2.5%) | 2 (2.5%)  | 1 (1.3%)      | 0 (0.0%) | 94.3%     | 26 of 39       |
 
 ### Wrong sentences by field
 
@@ -90,7 +90,6 @@ A wrong sentence counts once under each field that differed; `count` is the numb
 | ------------ | --------- |
 | amount       | 1         |
 | count        | 1         |
-| keywords     | 1         |
 | object       | 1         |
 | object.whose | 1         |
 | verb         | 1         |
@@ -129,22 +128,22 @@ Labels with a stated attribute wrong, by attribute (a label counts once under ea
 
 ### Wants
 
-Expected wants 126: found 101, missing 20, a stated field wrong 5. Recall 80.2%. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): 1, on 1 of 54 such cards. Cards with every expected want found and no false want: 103 of the 124 cards that expect a want or want nothing (83.1%). Read reader wants the gold does not list (not errors): 16; pieces the reader left unread: 5.
+Expected wants 126: found 104, missing 20, a stated field wrong 2. Recall 82.5%. False wants (a want the card does not meet by itself, on a card the gold says wants nothing): 1, on 1 of 54 such cards. Cards with every expected want found and no false want: 104 of the 124 cards that expect a want or want nothing (83.9%). Read reader wants the gold does not list (not errors): 16; pieces the reader left unread: 5.
 
 All wants, then by place, by strength, and the ten events and states the gold expects most:
 
 | Wants             | Expected | Found | Missing | Field wrong | Recall |
 | ----------------- | -------- | ----- | ------- | ----------- | ------ |
-| All               | 126      | 101   | 20      | 5           | 80.2%  |
+| All               | 126      | 104   | 20      | 2           | 82.5%  |
 | from trigger      | 50       | 47    | 3       | 0           | 94.0%  |
 | from effect       | 43       | 34    | 8       | 1           | 79.1%  |
-| from cost         | 18       | 9     | 6       | 3           | 50.0%  |
+| from cost         | 18       | 12    | 6       | 0           | 66.7%  |
 | from condition    | 15       | 11    | 3       | 1           | 73.3%  |
-| strength needs    | 93       | 77    | 13      | 3           | 82.8%  |
+| strength needs    | 93       | 80    | 13      | 0           | 86.0%  |
 | strength scales   | 23       | 19    | 3       | 1           | 82.6%  |
 | strength bonus    | 9        | 4     | 4       | 1           | 44.4%  |
 | strength drawback | 1        | 1     | 0       | 0           | 100.0% |
-| state control     | 49       | 36    | 9       | 4           | 73.5%  |
+| state control     | 49       | 39    | 9       | 1           | 79.6%  |
 | enters            | 26       | 25    | 1       | 0           | 96.2%  |
 | state graveyard   | 10       | 7     | 3       | 0           | 70.0%  |
 | attack            | 6        | 5     | 1       | 0           | 83.3%  |
@@ -157,9 +156,8 @@ All wants, then by place, by strength, and the ten events and states the gold ex
 
 Wants with a stated field wrong, by field (a want counts once under each field that differed):
 
-| Field       | Wants |
-| ----------- | ----- |
-| object.kind | 3     |
-| opponents   | 1     |
-| self        | 1     |
-| who         | 1     |
+| Field     | Wants |
+| --------- | ----- |
+| opponents | 1     |
+| self      | 1     |
+| who       | 1     |

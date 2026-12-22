@@ -1698,13 +1698,13 @@
               "effects": [
                 {
                   "verb": "protect",
-                  "keywords": ["protection"],
                   "object": {
                     "kind": "player"
                   },
                   "duration": "end-of-turn"
                 }
-              ]
+              ],
+              "corrected": "The keywords are left out: the existing sets state no keywords on a protect record for a protection grant (\"gain protection from that player\"), since whether the value is the bare keyword or the keyword with its quality is not settled."
             }
           ]
         }
