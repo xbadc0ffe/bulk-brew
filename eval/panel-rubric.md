@@ -90,6 +90,31 @@ A pair packet holds two decks of one size: two builds for the same request (the 
 
 There is no tie. When the decks are very close, pick the side whose differing cards you would rather play, and say `slight`. Which deck is A means nothing; do not favor either letter.
 
+<!-- themed:start -->
+
+## Themed requests
+
+This section applies only when the requested style is a theme or a creature type ("Requested style: Tokens.", "Requested style: Elf tribe."), never when it is none, Aggro, Midrange, or Control. The player picked that theme by name, so a deck that does not play it has failed them, however well it plays otherwise. Run tests 1 to 6 exactly as above, then this one on each deck.
+
+### 7. Theme
+
+Read the style's line in the packet, then count from the cards' text, copies included, as in test 6:
+
+- **Setup:** cards that build what the style counts or rewards in most games: token makers for Tokens, creatures of the type (and makers of tokens of the type) for a tribe, instants and sorceries for Spellslinger. A one-off rider is not setup.
+- **Payoffs:** cards that reward or spend what the setup builds. For each one, ask whether this deck gives it what it needs: setup of the kind it names, enough for it to work in most games. A payoff that waits on something the deck barely has counts as nothing.
+- A card that does both jobs counts once. A commander that does either job is always there: count it as three copies.
+- A style whose own cards are the plan and pay themselves off (Evasion's evasive attackers, Burn's burn spells, Mill's mill cards) counts those cards as payoffs too.
+
+Fails: fewer cards serving the theme (setup plus the payoffs that count) than about one spell in three: 20 at 100, 12 at 60, 8 at 40, 4 at 20; fewer payoffs that count than 6 at 100, 4 at 60, 3 at 40, 2 at 20; or setup too thin for the payoffs it has, so that most of them sit idle in most games.
+
+Test 7 stands apart from the six: it never enters `failures`, `decent`, or `score`. For a themed request it changes three things:
+
+- `decent_of_style` is true exactly when the deck is decent and passes test 7.
+- In a pair, pick the better deck of the requested style. A deck that passes test 7 beats one that fails it. When both pass or both fail, pick as under Pairs, weighing how fully each plays the theme (more payoffs whose needs are met, more setup feeding them) beside how many games it would win. This replaces "A requested style line does not change the pick."
+- `reason` says which decks pass test 7, then what decided the pick.
+
+<!-- themed:end -->
+
 ## Size notes
 
 - **100 (Commander).** One copy of each card except basics. Games are multiplayer and slower, so judge by turn 6 or 7, and expect more answers, card draw, and ramp than at 60. The plan should work with the commander.
