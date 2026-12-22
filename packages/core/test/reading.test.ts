@@ -438,6 +438,10 @@ describe('the table form', () => {
     });
     expect(labelTrigger(upkeep, wants)).toEqual({ events: ['step'], narrow: false, own: false });
     expect(labelTrigger(own, wants)).toEqual({ events: ['attack'], narrow: false, own: true });
+    // Prowess's "a noncreature spell" leaves one type out: not narrow.
+    const prowess = { ...want, ability: 1, event: 'cast', granted: true as const };
+    const noncreature = { ...object, kind: 'spell', limits: ['not-type:creature'] };
+    expect(labelTrigger(watched, [{ ...prowess, object: noncreature }])!.narrow).toBe(false);
     expect(labelTrigger(built, wants)).toBeUndefined();
     expect(encodeLabel(watched, labelTrigger(watched, wants))).toMatchObject({
       f: 'rgn',

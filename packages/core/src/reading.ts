@@ -304,7 +304,10 @@ function encodeToken(t: LabelToken): PackToken {
   return out;
 }
 
-/** Limits on what a trigger watches for that say only which one or whose it is: they narrow nothing. */
+/**
+ * Limits on what a trigger watches for that say only which one or whose it is; one that leaves
+ * out a type or subtype ("a noncreature spell", "a non-Human creature") narrows nothing much either.
+ */
 const NOT_NARROWING = new Set([
   'another',
   'nontoken',
@@ -342,7 +345,13 @@ export function labelTrigger(l: CardLabel, wants: readonly PlacedWant[]): ReadTr
   if (!events.length) events.push('other');
   return {
     events,
-    narrow: own.some((w) => !w.self && (w.object?.limits ?? []).some((x) => !NOT_NARROWING.has(x))),
+    narrow: own.some(
+      (w) =>
+        !w.self &&
+        (w.object?.limits ?? []).some(
+          (x) => !NOT_NARROWING.has(x) && !/^not-(?:type|subtype):/.test(x),
+        ),
+    ),
     own: own.length > 0 && own.every((w) => w.self),
   };
 }

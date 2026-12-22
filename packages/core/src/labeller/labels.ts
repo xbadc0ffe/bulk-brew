@@ -2769,12 +2769,13 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   notAfterTap: (i, _c, env) =>
     !env.list.slice(0, env.at).some((x) => verbOf(x.rec) === 'tap' && pointsAt(i.rec, x)),
   /**
-   * The cost removes the kind of counter the ability puts ("Remove a +1/+1 counter from this
-   * creature: Put a +1/+1 counter on target creature", Spike Rogue): the counter moves.
+   * The cost removes the kind of counter the ability puts on one creature ("Remove a +1/+1
+   * counter from this creature: Put a +1/+1 counter on target creature", Spike Rogue): the
+   * counter moves. One on each other creature makes more (Mikaeus, the Lunarch).
    */
   costRemovesSame: (i, ctx) => {
     const kind = i.rec.counter;
-    if (!kind) return false;
+    if (!kind || (i.object && objectSelect(i.object) === 'each')) return false;
     const m = /\bremove (?:a|an|one|two|three|\w+) (\S+) counters? from\b/i.exec(
       ctx.cost?.cost.text ?? '',
     );
