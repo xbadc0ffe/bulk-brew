@@ -1942,6 +1942,10 @@
       "note": "x-not-zero"
     },
     {
+      "re": "(?:you may )?cast ~ only if {condition}",
+      "note": "cast-only"
+    },
+    {
       "re": "cast ~ only {text}",
       "note": "cast-only"
     },

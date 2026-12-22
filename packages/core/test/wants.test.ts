@@ -271,10 +271,10 @@ const EXPECTED: Record<string, string[]> = {
   'Vizier of the True': ['trigger exert needs you creature self(0)'],
   // "Your graveyard": yours; its own mill makes it.
   'Crawling Sensation': ['trigger put-into-graveyard needs you card(land) self(0)'],
-  // A Rat itself.
+  // A Rat itself, and its copies are Rats.
   'Pack Rat': [
     'cost hand needs you card-in-hand spends:discard',
-    'effect control scales you creature[Rat] each self',
+    'effect control scales you creature[Rat] each self(1)',
   ],
   'Conversion Apparatus': ['cost counters needs you >=3 self(1)'],
   // The front exiles two as fuel or dies; the back's mill never meets the front (one face only).
@@ -305,9 +305,10 @@ const EXPECTED: Record<string, string[]> = {
   'Utopia Sprawl': ['effect control needs you land[Forest]', 'trigger tap needs you land[Forest]'],
   'Awaken the Ancient': ['effect control needs you land[Mountain]'],
   'Animate Wall': ['effect control needs you creature[Wall]'],
+  // What an Aura enchants leaving takes the Aura too: its own event.
   'Genju of the Cedars': [
     'effect control needs you land[Forest]',
-    'trigger put-into-graveyard needs you land[Forest]',
+    'trigger put-into-graveyard needs you land[Forest] self',
   ],
   'Spreading Algae': [
     'trigger dies needs you ~ self',
@@ -320,7 +321,7 @@ const EXPECTED: Record<string, string[]> = {
   "Curator's Ward": [
     'condition unread',
     'effect control needs you permanent',
-    'trigger leaves needs you permanent',
+    'trigger leaves needs you permanent self',
   ],
   'Frenzied Fugue': ['trigger enters needs you ~ self'],
   Pacifism: [],
@@ -571,7 +572,7 @@ const EXPECTED: Record<string, string[]> = {
   'Song of the Worldsoul': ['effect control needs you creature', 'trigger cast needs you spell'],
   'Wayfaring Temple': [
     'effect control needs you creature',
-    'effect control scales you creature each self',
+    'effect control scales you creature each self(1)',
     'trigger damage needs you ~ self',
   ],
   'Anointed Procession': ['condition create-token needs you'],
