@@ -944,7 +944,8 @@ function repeatableOf(
   sentences: SentenceEffects[] = [],
 ) {
   const notes = sentences.flatMap(noteKinds);
-  if (notes.includes(ONCE_NOTE)) return false;
+  // "You may reveal this card from your opening hand": once, as the game begins.
+  if (notes.includes(ONCE_NOTE) || notes.includes('opening-hand')) return false;
   switch (shape) {
     case 'activated':
       // Monstrosity and adapt change the card once: "If this creature isn't monstrous".
@@ -3468,6 +3469,13 @@ function exiledPermanent(info: Info, list: Info[]): boolean {
 }
 
 /** Labels of one ability, cost, and kind that fall on the same side join into one. */
+/** A fixed count, not "for each opponent" or X. */
+const plainAmount = (a: CardLabel['amount']): boolean => !!a && !a.text && !a.each && !a.stat;
+
+/** Two record paths in one sentence: the same path but for the last step. */
+const sameSentence = (a: number[] | undefined, b: number[] | undefined): boolean =>
+  !!a && !!b && a.length === b.length && a.slice(0, -1).every((x, i) => x === b[i]);
+
 function merge(labels: CardLabel[]): CardLabel[] {
   const out: CardLabel[] = [];
   const byKey = new Map<string, CardLabel>();
@@ -3480,6 +3488,18 @@ function merge(labels: CardLabel[]): CardLabel[] {
       out.push(l);
       continue;
     }
+    // "Create a 1/1 Dinosaur ... and a 1/1 Human Soldier": two tokens, not one. Only in one
+    // sentence: a later one may replace the first ("If you're the monarch, ... instead").
+    const [a, b] = [m.amount?.value, l.amount?.value];
+    if (
+      m.label === 'token-maker' &&
+      typeof a === 'number' &&
+      typeof b === 'number' &&
+      plainAmount(m.amount) &&
+      plainAmount(l.amount) &&
+      sameSentence(m.records[0], l.records[0])
+    )
+      m.amount = { ...m.amount!, value: a + b };
     m.records.push(...l.records);
     if (l.object) m.object = [...new Set([...(m.object ?? []), ...l.object])];
     m.limits = joinLimits(m.limits, l.limits);

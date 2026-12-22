@@ -2247,3 +2247,16 @@ describe('a back face that exiles and returns itself', () => {
     expectNo('Sheoldred // The True Scriptures', 'blink');
   });
 });
+
+describe('token counts and opening-hand abilities', () => {
+  it('adds the tokens one sentence makes', () => {
+    // "Create a 1/1 red Dinosaur creature token with haste and a 1/1 white Human Soldier creature token."
+    const l = labelsOf('Forbidden Friendship').find((x) => x.label === 'token-maker')!;
+    expect(l.amount?.value).toBe(2);
+  });
+
+  it('reads an ability from the opening hand as once', () => {
+    // "You may reveal this card from your opening hand. If you do, at the beginning of the first upkeep, create ..."
+    expectLabel('Chancellor of the Forge', { label: 'token-maker', ability: 0, repeatable: false });
+  });
+});
