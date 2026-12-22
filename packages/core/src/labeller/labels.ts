@@ -1050,6 +1050,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     granted: true,
     once: onceRecords(sentencesOf(g), ''),
     landSource: false,
+    ...(g.keyword ? { keyword: g.keyword } : {}),
     ...(outer.both || from.both ? { both: true } : !!outer.flip !== theirs ? { flip: true } : {}),
     ...(made ? { madeToken: true } : {}),
     ...(outer.repeatable && made ? { madeAgain: true } : {}),
@@ -2253,6 +2254,10 @@ function cardCounts(
         again * (ctx.granted && !ctx.repeatable && ctx.receiver ? groupSize(ctx.receiver) : 1);
       mine.spent += (ctx.cost?.discards ?? 0) * times + spends * (again - 1);
       mine.recast += spends * (again - 1);
+      // "You draw a card, or that player discards a card": another player picks the branch.
+      const othersPick = list.some(
+        (i) => hasRider(i.rec, 'or') && (whoOf(i.rec) ?? 'you') !== 'you',
+      );
       list.forEach((info, at) => {
         const side = sideOf(info, { aim: 'help', ctx, list, at, rules });
         const t = side === 'opponents' ? theirs : mine;
@@ -2260,7 +2265,7 @@ function cardCounts(
         const verb = verbOf(info.rec);
         const gain = (n: number, kind: string) => {
           t.gained += n * times;
-          if (unsureGain(info.rec, ctx.names)) {
+          if (unsureGain(info.rec, ctx.names) || (othersPick && hasRider(info.rec, 'or'))) {
             t.unsure += n * times;
             if (hasRider(info.rec, 'otherwise')) t.otherwise += n * times;
           }

@@ -2264,6 +2264,12 @@
     {
       "verb": "create-token",
       "subject": "player",
+      "re": "puts? {token} onto the battlefield",
+      "note": "Older wording of create."
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
       "re": "investigates?",
       "set": {
         "token": {
@@ -2313,7 +2319,13 @@
       "re": "populates?",
       "set": {
         "detail": "populate",
-        "amount": 1
+        "amount": 1,
+        "token": {
+          "count": { "value": 1 },
+          "types": ["creature"],
+          "subtypes": [],
+          "text": "a copy of a creature token you control"
+        }
       }
     },
     {
@@ -3321,6 +3333,11 @@
       "verb": "remove-counters",
       "subject": "player",
       "re": "removes? {counter} from {object}"
+    },
+    {
+      "verb": "double",
+      "re": "double the number of \\+1/\\+1 counters on {object}",
+      "set": { "counter": "+1/+1" }
     },
     {
       "verb": "double",
@@ -4457,7 +4474,23 @@
       "set": {
         "counter": "+1/+1",
         "detail": "endure"
-      }
+      },
+      "also": [
+        {
+          "verb": "create-token",
+          "set": {
+            "detail": "endure",
+            "token": {
+              "count": { "value": 1 },
+              "colors": ["W"],
+              "types": ["creature"],
+              "subtypes": ["Spirit"],
+              "text": "a white Spirit creature token"
+            }
+          }
+        }
+      ],
+      "note": "Counters or a Spirit token as big, by the player's choice."
     },
     {
       "verb": "put-counters",
@@ -4476,6 +4509,14 @@
       "set": {
         "detail": "escape"
       }
+    },
+    {
+      "verb": "put-counters",
+      "subject": "object",
+      "re": "enters? with your choice of {counter} on (?:it|them) or {keywords}",
+      "set": { "detail": "as-enters" },
+      "also": [{ "verb": "grant-keyword" }],
+      "note": "Riot: one or the other."
     },
     {
       "verb": "put-counters",
@@ -4549,8 +4590,24 @@
           "set": {
             "amount": 1
           }
+        },
+        {
+          "verb": "create-token",
+          "set": {
+            "detail": "recruit",
+            "token": {
+              "count": { "value": 1 },
+              "power": "1",
+              "toughness": "1",
+              "colors": ["W"],
+              "types": ["creature"],
+              "subtypes": ["Human", "Soldier"],
+              "text": "a 1/1 white Human Soldier creature token"
+            }
+          }
         }
-      ]
+      ],
+      "note": "The token comes when the discarded card is not a land."
     },
     {
       "verb": "exile",
@@ -6122,6 +6179,118 @@
       "param": "none",
       "none": "A type rule: the card is every creature type.",
       "source": "Amoeboid Changeling"
+    },
+    {
+      "keyword": "fabricate",
+      "param": "number",
+      "text": "When ~ enters, put {param} +1/+1 counters on it or create {param} 1/1 colorless Servo artifact creature tokens.",
+      "source": "Angel of Invention"
+    },
+    {
+      "keyword": "squad",
+      "param": "cost",
+      "text": "When ~ enters, create a token that's a copy of ~ for each time you paid its squad cost.",
+      "source": "Arco-Flagellant"
+    },
+    {
+      "keyword": "mobilize",
+      "param": "number",
+      "text": "Whenever ~ attacks, create {param} tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.",
+      "source": "Bone-Cairn Butcher"
+    },
+    {
+      "keyword": "living weapon",
+      "param": "none",
+      "text": "When ~ enters, create a 0/0 black Phyrexian Germ creature token, then attach ~ to it.",
+      "source": "Batterbone"
+    },
+    {
+      "keyword": "for mirrodin!",
+      "param": "none",
+      "text": "When ~ enters, create a 2/2 red Rebel creature token, then attach ~ to it.",
+      "source": "Barbed Batterfist"
+    },
+    {
+      "keyword": "afterlife",
+      "param": "number",
+      "text": "When ~ dies, create {param} 1/1 white and black Spirit creature tokens with flying.",
+      "source": "Debtors' Transport"
+    },
+    {
+      "keyword": "outlast",
+      "param": "cost",
+      "text": "{param}, {T}: Put a +1/+1 counter on ~. Activate only as a sorcery.",
+      "source": "Ainok Bond-Kin"
+    },
+    {
+      "keyword": "training",
+      "param": "none",
+      "text": "Whenever ~ attacks with another creature with greater power, put a +1/+1 counter on ~.",
+      "source": "Apprentice Sharpshooter"
+    },
+    {
+      "keyword": "dethrone",
+      "param": "none",
+      "text": "Whenever ~ attacks the player with the most life or tied for most life, put a +1/+1 counter on ~.",
+      "source": "Enraged Revolutionary"
+    },
+    {
+      "keyword": "graft",
+      "param": "number",
+      "text": [
+        "~ enters with {param} +1/+1 counters on it.",
+        "Whenever another creature enters, you may move a +1/+1 counter from ~ onto that creature."
+      ],
+      "source": "Aquastrand Spider"
+    },
+    {
+      "keyword": "riot",
+      "param": "none",
+      "text": "~ enters with your choice of a +1/+1 counter on it or haste.",
+      "source": "Burning-Tree Vandal"
+    },
+    {
+      "keyword": "increment",
+      "param": "none",
+      "text": "Whenever you cast a spell, if the amount of mana you spent is greater than ~'s power or toughness, put a +1/+1 counter on ~.",
+      "source": "Ambitious Augmenter"
+    },
+    {
+      "keyword": "sunburst",
+      "param": "none",
+      "text": "~ enters with a +1/+1 counter on it for each color of mana spent to cast it.",
+      "noncreature": "~ enters with a charge counter on it for each color of mana spent to cast it.",
+      "source": "Etched Oracle"
+    },
+    {
+      "keyword": "transfigure",
+      "param": "cost",
+      "text": "{param}, Sacrifice ~: Search your library for a creature card with the same mana value as ~, put that card onto the battlefield, then shuffle. Activate only as a sorcery.",
+      "source": "Fleshwrither"
+    },
+    {
+      "keyword": "wizardcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Wizard card, reveal it, put it into your hand, then shuffle.",
+      "source": "Step Through"
+    },
+    {
+      "keyword": "slivercycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Sliver card, reveal it, put it into your hand, then shuffle.",
+      "source": "Homing Sliver"
+    },
+    {
+      "keyword": "halflingcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for a Halfling card, reveal it, put it into your hand, then shuffle.",
+      "source": "Hobbit Hole"
+    },
+    {
+      "keyword": "artifact landcycling",
+      "param": "cost",
+      "text": "{param}, Discard ~: Search your library for an artifact land card, reveal it, put it into your hand, then shuffle.",
+      "source": "Sojourner's Companion"
     },
     {
       "keyword": "partner",

@@ -228,7 +228,7 @@ const EXPECTED: Record<string, string[]> = {
   'Relentless Advance': ['amass who=you n=3'],
   'Kalonian Hydra': [
     'put-counters o=self/self/yours n=4 c=+1/+1 d=as-enters',
-    'double o=creature/each/yours',
+    'double o=creature/each/yours c=+1/+1',
   ],
   'Bolt Bend': [
     'cost-change o=self/self/yours m={3} dur=while d=less',

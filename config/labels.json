@@ -1120,7 +1120,7 @@
     },
     {
       "label": "counters",
-      "definition": "Puts +1/+1 counters on your own creatures (the card itself included), proliferates, or amasses.",
+      "definition": "Puts +1/+1 counters on your own creatures (the card itself included), moves or doubles them, proliferates, amasses, explores, or connives.",
       "aim": "help",
       "rules": [
         { "verbs": ["put-counters"], "counter": ["+1/+1"], "side": ["yours", "both"] },
@@ -1130,6 +1130,26 @@
           "verbs": ["explore"],
           "set": { "kind": "explore" },
           "note": "A +1/+1 counter when the revealed card is not a land."
+        },
+        {
+          "verbs": ["connive"],
+          "side": ["yours", "both"],
+          "set": { "kind": "connive" },
+          "note": "A +1/+1 counter when the discarded card is not a land."
+        },
+        {
+          "verbs": ["move-counters"],
+          "counter": ["+1/+1"],
+          "side": ["yours", "both"],
+          "set": { "kind": "move" },
+          "note": "Bioshift, graft: counters moved onto a creature of yours."
+        },
+        {
+          "verbs": ["double"],
+          "counter": ["+1/+1"],
+          "side": ["yours", "both"],
+          "set": { "kind": "double" },
+          "note": "Hydra's Growth, Solidarity of Heroes."
         }
       ],
       "tags": {

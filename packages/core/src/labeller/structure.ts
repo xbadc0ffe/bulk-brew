@@ -188,7 +188,9 @@ const KEYWORD_PART =
 function keywordLine(line: string, card: CardRecord, v: Vocabulary, xCost = false): boolean {
   const kws = card.keywords.map((k) => k.toLowerCase()).filter((k) => !v.keywordActions.has(k));
   if (kws.length === 0) return false;
-  return keywordParts(line).every((part) => {
+  return keywordParts(line).every((part, i, all) => {
+    // "Mobilize X, where X is its power": what X is, after a keyword with an X.
+    if (xCost && i > 0 && / X$/.test(all[i - 1]!) && /^where X is /.test(part)) return true;
     const lower = part.toLowerCase();
     const kw = kws
       .filter((k) => lower === k || lower.startsWith(`${k} `) || lower.startsWith(`${k}—`))
@@ -551,8 +553,13 @@ export function effectStructure(card: CardRecord, config: StructureConfig): Effe
         break;
       }
     }
-    // "Reinforce X—{X}{W}{W}" is the keyword line "Reinforce 2—{1}{G}" is.
-    if ((a.shape === 'spell' || a.shape === 'static') && / X—\{/.test(a.text) && !a.abilityWord) {
+    // "Reinforce X—{X}{W}{W}" is the keyword line "Reinforce 2—{1}{G}" is, and so is
+    // "Mobilize X, where X is its power".
+    if (
+      (a.shape === 'spell' || a.shape === 'static') &&
+      / X(?:—\{|, where X is )/.test(a.text) &&
+      !a.abilityWord
+    ) {
       const read = readLine(card, v, base.text, names, a, a.text, undefined, false, spell, true);
       if (read.shape === 'keyword') {
         const { cost: _o, trigger: _t, condition: _d, ...rest } = a;

@@ -8,7 +8,14 @@
 // Pure and deterministic: no DOM, Node, or network.
 
 import type { CardRecord } from '../types.ts';
-import type { CompiledTemplate, Grammar, Segment, SubjectKind, Whose } from './grammar.ts';
+import type {
+  CompiledTemplate,
+  Grammar,
+  KeywordAbilityEntry,
+  Segment,
+  SubjectKind,
+  Whose,
+} from './grammar.ts';
 import { matchSegments, type Capture } from './match.ts';
 import {
   numberOf,
@@ -98,6 +105,8 @@ export interface Duration {
 /** An ability an effect grants in quotes, read as an ability of its own. */
 export interface GrantedAbility extends Span {
   shape: AbilityShape;
+  /** Granted as a keyword ("Creatures you control have myriad"): the keyword, its words the table's. */
+  keyword?: string;
   /** A predefined token's ability from the token table ("Treasure"): its words are not printed. */
   token?: string;
   cost?: Span;
@@ -585,8 +594,10 @@ const CONNECTORS = [
   ', then ',
   '; then ',
   ', and ',
+  ', or ',
   '; ',
   ' and ',
+  ' or ',
   ', ',
   ' then ',
 ];
@@ -664,18 +675,39 @@ function readClauses(
   return memo(c, `cs:${from}:${to}:${subjectKey(inh)}:${cont}`, () => {
     const r = readRidered(c, from, to, inh, cont, true);
     if (r) return r;
-    for (const cut of connectors(c.s, from, to)) {
+    // "Or" joins two clauses only where nothing else does, and not under a negation or an
+    // open condition: "can't attack or block", "unless its controller or that player pays".
+    const cuts = connectors(c.s, from, to);
+    const isOr = (x: { a: number; b: number }) => /\bor\b/.test(c.s.slice(x.a, x.b));
+    const ordered = [
+      ...cuts.filter((x) => !isOr(x)),
+      ...cuts.filter(
+        (x) =>
+          isOr(x) &&
+          !/\b(?:can't|cannot|don't|doesn't|won't|unless|if)\b/i.test(c.s.slice(from, x.a)),
+      ),
+    ];
+    for (const cut of ordered) {
       const left = readRidered(c, from, cut.a, inh, cont, false);
       if (!left) continue;
       const right = readClauses(c, cut.b, to, left.subject, true);
       if (right) {
-        const then = /then/.test(c.s.slice(cut.a, cut.b));
+        const joiner = c.s.slice(cut.a, cut.b);
+        const then = /then/.test(joiner);
         const recs = then
           ? right.recs.map((d) => ({
               ...d,
               riders: [...(d.riders ?? []), { kind: 'then', from: cut.a, to: cut.b }],
             }))
           : right.recs;
+        // "Put two +1/+1 counters on it or create two Servos": one or the other, never both.
+        if (/\bor\b/.test(joiner)) {
+          const or = (d: Draft): Draft => ({
+            ...d,
+            riders: [...(d.riders ?? []), { kind: 'or', from: cut.a, to: cut.b }],
+          });
+          return { recs: [...left.recs.map(or), ...recs.map(or)], subject: left.subject };
+        }
         return { recs: [...left.recs, ...recs], subject: left.subject };
       }
     }
@@ -1458,6 +1490,8 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   const st = effectStructure(card, g.structure);
   const names = selfNames(card);
   const selfNoun = selfNounPattern(g.structure);
+  // Sunburst gives a creature +1/+1 counters and anything else charge counters.
+  const creature = /\bCreature\b/.test(card.typeLine);
   const abilities = st.abilities.map((a, ai): AbilityEffects => {
     const sentences = copySame(
       a.sentences
@@ -1510,7 +1544,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
       ...(a.trigger ? { trigger: a.trigger } : {}),
       ...(a.condition ? { condition: a.condition } : {}),
       sentences,
-      ...(a.keywords ? keywordAbilities(a.keywords, g, names, selfNoun, ai) : {}),
+      ...(a.keywords ? keywordAbilities(a.keywords, g, names, selfNoun, ai, creature) : {}),
     };
   });
   // A permission is not a choice the effect offers: "You may cast this card from your graveyard"
@@ -1525,6 +1559,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
     for (const s of sentences)
       for (const r of s.effects) {
         giveTokenAbility(r, g, names, selfNoun);
+        giveKeywordAbilities(r, g, names, selfNoun);
         for (const q of r.granted ?? []) if (!q.token) giveAll(q.sentences);
       }
   };
@@ -1582,6 +1617,70 @@ function giveTokenAbility(r: EffectRecord, g: Grammar, names: RegExp[], selfNoun
 }
 
 /**
+ * The words a table keyword stands for with its parameter filled in, or undefined when the
+ * parameter does not fit them.
+ */
+function keywordWords(
+  e: KeywordAbilityEntry,
+  parameter: string,
+  creature: boolean,
+): string[] | undefined {
+  // "Vanishing" with no number, "Devour artifact 1", "Modular—Sunburst": the card's own
+  // lines say the rest, so the table's words do not fit. "Mobilize X, where X is its power":
+  // the X.
+  const number = /^(\d+|x)(?:, where x is [^.]+)?\.?$/i.exec(parameter)?.[1]?.toUpperCase();
+  if (e.param === 'number' && !number) return undefined;
+  // "Reinforce 2—{1}{G}", "Awaken 4—{6}{R}": the number, then the cost after a dash.
+  const numberCost = /^(\d+|X)—(.+)$/.exec(parameter);
+  if (e.param === 'number-cost' && !numberCost) return undefined;
+  // "Recover—Pay half your life, rounded up": a cost written as an act is that act, not
+  // something to pay.
+  const act =
+    e.param === 'cost' && /^[A-Z]/.test(parameter)
+      ? parameter.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())
+      : undefined;
+  const fill = (t: string): string =>
+    e.param === 'number-cost'
+      ? t.replace(/\{param\}/g, numberCost![1]!).replace(/\{cost\}/g, numberCost![2]!)
+      : (act ? t.replace(/\bpay \{param\}/g, act) : t).replace(/\{param\}/g, number ?? parameter);
+  const words = (!creature && e.noncreature) || e.text!;
+  return (typeof words === 'string' ? [words] : words).map(fill);
+}
+
+/**
+ * A keyword the text gives other objects ("Creatures you control have myriad", "Equipped
+ * creature has mobilize 2"): the ability the keyword table says it stands for, read like a
+ * quoted ability and given with it, so its "~" is the holder.
+ */
+function giveKeywordAbilities(
+  r: EffectRecord,
+  g: Grammar,
+  names: RegExp[],
+  selfNoun: RegExp,
+): void {
+  if (r.verb !== 'grant-keyword' || !r.keywords?.length) return;
+  for (const kw of r.keywords) {
+    const e = g.keywordAbilities.find(
+      (k) => k.text !== undefined && (kw === k.keyword || kw.startsWith(`${k.keyword} `)),
+    );
+    if (!e) continue;
+    const texts = keywordWords(e, kw.slice(e.keyword.length).trim(), true);
+    for (const t of texts ?? []) {
+      const words = `"${normalizeText(t, names, selfNoun).text}"`;
+      const gd = readQuote({ g, s: words, memo: new Map(), depth: 1 }, 0, words.length);
+      if (!gd) continue;
+      // The words read are the table's; where they sit is the record that grants them.
+      const m: Mapper = {
+        span: (a, b) => ({ text: words.slice(a, b), start: r.start, end: r.end }),
+      };
+      const done = finishGranted(gd, m, r.ability, r.sentence);
+      for (const s of done.sentences) for (const x of s.effects) x.keyword = e.keyword;
+      (r.granted ??= []).push({ ...done, keyword: e.keyword });
+    }
+  }
+}
+
+/**
  * The keywords of a keyword line, each read from its `keywordAbilities` entry: a keyword the
  * card simply has is one `has-keyword` record; one that stands for an ability has its words read
  * as that ability, with its parameter filled in. A keyword the table does not know, or marks
@@ -1593,6 +1692,7 @@ function keywordAbilities(
   names: RegExp[],
   selfNoun: RegExp,
   ability: number,
+  creature: boolean,
 ): { keywordAbilities?: KeywordAbility[] } {
   const out: KeywordAbility[] = [];
   for (const p of parts) {
@@ -1629,24 +1729,10 @@ function keywordAbilities(
       });
       continue;
     }
-    // "Vanishing" with no number, "Devour artifact 1", "Modular—Sunburst": the card's own
-    // lines say the rest, so the table's words do not fit.
-    if (e.param === 'number' && !/^(?:\d+|X)$/.test(parameter)) continue;
-    // "Reinforce 2—{1}{G}", "Awaken 4—{6}{R}": the number, then the cost after a dash.
-    const numberCost = /^(\d+|X)—(.+)$/.exec(parameter);
-    if (e.param === 'number-cost' && !numberCost) continue;
-    // "Recover—Pay half your life, rounded up": a cost written as an act is that act, not
-    // something to pay.
-    const act =
-      e.param === 'cost' && /^[A-Z]/.test(parameter)
-        ? parameter.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())
-        : undefined;
-    const fill = (t: string): string =>
-      e.param === 'number-cost'
-        ? t.replace(/\{param\}/g, numberCost![1]!).replace(/\{cost\}/g, numberCost![2]!)
-        : (act ? t.replace(/\bpay \{param\}/g, act) : t).replace(/\{param\}/g, parameter);
-    for (const t of typeof e.text === 'string' ? [e.text] : e.text!) {
-      const norm = normalizeText(fill(t), names, selfNoun).text;
+    const texts = keywordWords(e, parameter, creature);
+    if (!texts) continue;
+    for (const t of texts) {
+      const norm = normalizeText(t, names, selfNoun).text;
       // Words with no cost or trigger are a static ability, or part of the spell where the
       // entry says so (awaken's counters come as the spell resolves).
       const ap = abilityTextParts(norm, e.shape ?? 'static');

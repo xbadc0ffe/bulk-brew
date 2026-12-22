@@ -64,6 +64,7 @@ interface Want {
   optional?: boolean;
   granted?: boolean;
   partial?: boolean;
+  keyword?: string;
 }
 
 function fits(l: CardLabel, w: Want): string[] {
@@ -98,6 +99,7 @@ function fits(l: CardLabel, w: Want): string[] {
   eq('optional', !!l.optional, w.optional);
   eq('granted', !!l.granted, w.granted);
   eq('partial', !!l.partial, w.partial);
+  eq('keyword', l.keyword, w.keyword);
   return bad;
 }
 
@@ -613,7 +615,10 @@ describe('keyword lines', () => {
 
   it('modular puts counters on the card and moves them on death', () => {
     const l = labelsOf('Arcbound Bruiser').filter((x) => x.keyword === 'modular');
-    expect(l.map((x) => x.label)).toEqual(['counters']);
+    expect(l.map((x) => `${x.label}/${x.kind ?? ''}`).sort()).toEqual([
+      'counters/',
+      'counters/move',
+    ]);
   });
 
   it('myriad makes token copies', () => {
@@ -1515,5 +1520,119 @@ describe('card counts from the labeller fixes', () => {
 
   it('does not take a transform flip for a blink', () => {
     expectNo('Boseiju Reaches Skyward // Branch of Boseiju', 'blink');
+  });
+});
+
+describe('keywords that make tokens, counters, or searches', () => {
+  it('reads token keywords from the keyword table', () => {
+    // Fabricate: counters or Servos, one or the other.
+    expectLabel('Angel of Invention', {
+      label: 'token-maker',
+      keyword: 'fabricate',
+      tokenCount: 2,
+    });
+    expectLabel('Angel of Invention', { label: 'counters', keyword: 'fabricate', amount: 2 });
+    expectLabel('Arco-Flagellant', { label: 'token-maker', kind: 'copy', keyword: 'squad' });
+    expectLabel('Bone-Cairn Butcher', {
+      label: 'token-maker',
+      keyword: 'mobilize',
+      repeatable: true,
+      tokenCount: 2,
+    });
+    // "Mobilize X, where X is the number of creature cards in your graveyard."
+    expectLabel('Avenger of the Fallen', { label: 'token-maker', keyword: 'mobilize' });
+    expectLabel('Batterbone', {
+      label: 'token-maker',
+      keyword: 'living weapon',
+      repeatable: false,
+    });
+    expectLabel('Barbed Batterfist', { label: 'token-maker', keyword: 'for mirrodin!' });
+    expectLabel("Debtors' Transport", {
+      label: 'token-maker',
+      keyword: 'afterlife',
+      tokenCount: 2,
+    });
+  });
+
+  it('reads token keyword actions: endure, recruit, populate, and the older "put a token"', () => {
+    expectLabel('Anafenza, Unyielding Lineage', { label: 'token-maker', kind: 'creature' });
+    expectLabel('Anafenza, Unyielding Lineage', { label: 'counters', amount: 2 });
+    expectLabel("Bard's Company", { label: 'token-maker', kind: 'creature' });
+    // Populate copies a creature token.
+    expectLabel('Wayfaring Temple', { label: 'token-maker', kind: 'creature', repeatable: true });
+    expectLabel('Robot Chicken', { label: 'token-maker', kind: 'creature', repeatable: true });
+  });
+
+  it('reads counter keywords, once or repeatable by the rule', () => {
+    expectLabel('Ainok Bond-Kin', {
+      label: 'counters',
+      keyword: 'outlast',
+      repeatable: true,
+      speed: 'sorcery',
+    });
+    expectLabel('Apprentice Sharpshooter', {
+      label: 'counters',
+      keyword: 'training',
+      repeatable: true,
+    });
+    expectLabel('Enraged Revolutionary', {
+      label: 'counters',
+      keyword: 'dethrone',
+      repeatable: true,
+    });
+    expectLabel('Ambitious Augmenter', {
+      label: 'counters',
+      keyword: 'increment',
+      repeatable: true,
+    });
+    expectLabel('Aquastrand Spider', { label: 'counters', keyword: 'graft', repeatable: false });
+    expectLabel('Aquastrand Spider', { label: 'counters', kind: 'move', keyword: 'graft' });
+    expectLabel('Burning-Tree Vandal', { label: 'counters', keyword: 'riot', repeatable: false });
+    expectLabel('Etched Oracle', { label: 'counters', keyword: 'sunburst', repeatable: false });
+    // Sunburst on a noncreature is charge counters.
+    expectNo('Baton of Courage', 'counters');
+    expectLabel("Raffine's Informant", { label: 'counters', kind: 'connive' });
+  });
+
+  it('reads moving and doubling +1/+1 counters', () => {
+    expectLabel('Bioshift', { label: 'counters', kind: 'move' });
+    expectLabel('Solidarity of Heroes', { label: 'counters', kind: 'double', scope: 'several' });
+  });
+
+  it('reads searching keywords: transfigure and type cycling', () => {
+    expectLabel('Fleshwrither', { label: 'tutor', kind: 'battlefield', keyword: 'transfigure' });
+    expectLabel('Step Through', {
+      label: 'tutor',
+      kind: 'hand',
+      keyword: 'wizardcycling',
+      limits: ['subtype:Wizard'],
+    });
+  });
+
+  it('gives a keyword granted to other creatures its ability', () => {
+    // "Equipped creature has menace and mobilize X, where X is its power."
+    expectLabel('Infantry Shield', {
+      label: 'token-maker',
+      keyword: 'mobilize',
+      granted: true,
+      repeatable: true,
+    });
+    // "Until end of turn, creatures you control gain persist."
+    expectLabel('Cauldron Haze', { label: 'protection', kind: 'return', granted: true });
+  });
+});
+
+describe('clauses joined by "or"', () => {
+  it('reads two clauses as one or the other', () => {
+    // "You may discard a card or sacrifice a land. If you do, draw two cards."
+    expectLabel('Highway Robbery', { label: 'card-flow', cards: [2, 1] });
+  });
+
+  it('does not split under a negation or an open condition', () => {
+    // "You can't play lands or cast spells from your hand" is no permission.
+    expect(labelsOf('Experimental Frenzy').filter((l) => l.ability === 2)).toEqual([]);
+    // "unless that permanent's controller or that player pays {2}" is one condition: the
+    // sentence stays unread rather than split into a sure 4 damage and a payment.
+    expect(labelsOf('Rhystic Lightning').some((l) => l.amount?.value === 4)).toBe(false);
   });
 });
