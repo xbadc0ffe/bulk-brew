@@ -137,10 +137,16 @@ export interface LabelClause extends Omit<
   varies?: boolean;
   /** It needs none of these of your own to work ("combat"). */
   notNeeds?: string[];
-  /** It has (true) or lacks (false) a condition. */
+  /** It has (true) or lacks (false) a condition; a keyword the card gives itself under a condition lends its labels that condition. */
   condition?: boolean;
   /** Its ability is printed on one of these faces (0 for the first). */
   faces?: number[];
+  /**
+   * `true`: its ability asks nothing of the rest of the deck. No want on the
+   * ability that needs or scales is met by other cards: only the card itself
+   * ("when this creature enters") or nothing ("at the beginning of your upkeep").
+   */
+  unaided?: boolean;
   /** It grants none of these keywords; a label that grants none passes. */
   notKeywords?: string[];
   /** Another label of the same ability meets this clause's label fields. */
@@ -984,6 +990,7 @@ const LABEL_OTHER_KEYS = [
   'maxAmount',
   'minSpent',
   'faces',
+  'unaided',
 ] as const;
 
 function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
@@ -1010,7 +1017,7 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
         problems.push(`${w}.${k}: bad regular expression "${re}"`);
       }
     }
-  for (const k of ['repeatable', 'condition', 'varies'] as const)
+  for (const k of ['repeatable', 'condition', 'varies', 'unaided'] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
   for (const k of ['maxCostMana', 'minAmount', 'maxAmount', 'minSpent'] as const)

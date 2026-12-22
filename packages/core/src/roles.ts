@@ -50,6 +50,7 @@ const LABEL_FIELDS = new Set([
   'notNeeds',
   'condition',
   'faces',
+  'unaided',
   'notKeywords',
   'sameAbility',
   'notSameAbility',
@@ -195,6 +196,35 @@ function compileWant(c: WantClause): { limits: RegExp[]; notLimits: RegExp[] } {
  * The card's labels that meet a clause's label fields, where its card fields
  * and want hold; with no `anyLabels`, every label of a card that meets it.
  */
+/**
+ * The abilities that give the card itself a keyword only while a condition
+ * holds ("as long as it has eight or more counters, it has annihilator 2").
+ * The keyword's own labels sit on that ability without the condition, so a
+ * clause that asks for none leaves them out too.
+ */
+function grantedUnder(labels: ReadLabel[]): Set<number> {
+  const out = new Set<number>();
+  for (const m of labels)
+    if (m.condition && m.kind === 'keyword' && m.side === 'yours' && m.object?.includes('self'))
+      out.add(m.ability);
+  return out;
+}
+
+/** Whether a label passes a clause's `condition: false`, a keyword granted under a condition counting as one. */
+function unconditional(l: ReadLabel, c: LabelClause, under: Set<number>): boolean {
+  return c.condition !== false || !under.has(l.ability);
+}
+
+/** Whether no want on the label's ability that needs or scales is met by other cards than this one. */
+function unaided(card: CardRecord, l: ReadLabel): boolean {
+  return !cardWantsOf(card).some(
+    (w) =>
+      w.ability === l.ability &&
+      (w.strength === 'needs' || w.strength === 'scales') &&
+      w.object?.kind !== 'self',
+  );
+}
+
 export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
   const k = compile(c);
   if (k.card && !clauseMatches(card, k.card)) return [];
@@ -203,11 +233,14 @@ export function labelsMeeting(card: CardRecord, c: LabelClause): ReadLabel[] {
     return [];
   const labels = cardLabelsOf(card);
   if (!c.anyLabels) return labels;
+  const under = grantedUnder(labels);
   const beside = (l: ReadLabel, d: LabelClause) =>
     labels.some((m) => m !== l && m.ability === l.ability && labelMeets(m, d));
   return labels.filter(
     (l) =>
       labelMeets(l, c) &&
+      unconditional(l, c, under) &&
+      (!c.unaided || unaided(card, l)) &&
       (!c.sameAbility || beside(l, c.sameAbility)) &&
       (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
       (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),
@@ -223,11 +256,14 @@ export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
     return false;
   if (!c.anyLabels) return true;
   const labels = cardLabelsOf(card);
+  const under = grantedUnder(labels);
   const beside = (l: ReadLabel, d: LabelClause) =>
     labels.some((m) => m !== l && m.ability === l.ability && labelMeets(m, d));
   return labels.some(
     (l) =>
       labelMeets(l, c) &&
+      unconditional(l, c, under) &&
+      (!c.unaided || unaided(card, l)) &&
       (!c.sameAbility || beside(l, c.sameAbility)) &&
       (!c.notSameAbility || !beside(l, c.notSameAbility)) &&
       (!c.notSameCard || !labels.some((m) => m !== l && labelMeets(m, c.notSameCard!))),

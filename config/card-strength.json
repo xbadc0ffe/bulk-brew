@@ -1,5 +1,5 @@
 {
-  "version": "5",
+  "version": "6",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -472,6 +472,17 @@
             "notCost": ["discard-self", "sacrifice-self"],
             "notLimits": ["^named:"]
           }
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "kinds": ["draw", "impulse"],
+          "repeatable": true,
+          "condition": false,
+          "unaided": true,
+          "maxCostMana": 2,
+          "notCost": ["discard-self", "sacrifice-self", "discard", "sacrifice"],
+          "notLimits": ["^named:"]
         }
       ]
     },

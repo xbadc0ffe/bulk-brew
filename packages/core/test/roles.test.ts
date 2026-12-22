@@ -16,9 +16,9 @@ import { readWants } from '../src/labeller/wants.ts';
 import { cardMatches } from '../src/matchers.ts';
 import { CardIndex } from '../src/pack.ts';
 import { cardIsRead, encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
-import { cardHasRole, cardRoleIds, labelClauseMatches } from '../src/roles.ts';
+import { cardHasRole, cardRoleIds, labelClauseMatches, labelsMeeting } from '../src/roles.ts';
 import { cardHasEffect, cardStrength } from '../src/strength.ts';
-import type { CardRecord, DataPack, PackLabel } from '../src/types.ts';
+import type { CardRecord, DataPack, PackLabel, PackWant } from '../src/types.ts';
 import { CONFIG } from './config.test.ts';
 import { LABEL_CARD } from './label-cards.ts';
 
@@ -70,19 +70,33 @@ function readCards(...names: string[]): CardRecord[] {
   return cards;
 }
 
-/** A copy of the card read as having just these label entries, each with `a`, its ability, when not 0. */
-function withLabels(card: CardRecord, entries: (PackLabel & { a?: number })[]): CardRecord {
-  const L: number[] = [];
+/** References to table entries, each with `a`, its ability, when not 0, as a card holds them. */
+function refs(entries: { a?: number }[]): number[] {
+  const out: number[] = [];
   let at = 0;
   entries.forEach(({ a = 0 }, i) => {
-    if (a !== at) L.push(-a - 1);
+    if (a !== at) out.push(-a - 1);
     at = a;
-    L.push(i);
+    out.push(i);
   });
+  return out;
+}
+
+/** A copy of the card read as having just these label entries (and want entries), each with `a`, its ability, when not 0. */
+function withLabels(
+  card: CardRecord,
+  entries: (PackLabel & { a?: number })[],
+  wants: (PackWant & { a?: number })[] = [],
+): CardRecord {
   const { W: _w, ...rest } = card;
-  const out: CardRecord = { ...rest, L };
+  const out: CardRecord = {
+    ...rest,
+    L: refs(entries),
+    ...(wants.length ? { W: refs(wants) } : {}),
+  };
   const labelTable = entries.map(({ a: _a, ...e }) => e);
-  new CardIndex({ ...pack([out], true), labelTable, wantTable: [] });
+  const wantTable = wants.map(({ a: _a, ...e }) => e);
+  new CardIndex({ ...pack([out], true), labelTable, wantTable });
   return out;
 }
 
@@ -249,6 +263,22 @@ describe('label clauses', () => {
     expect(labelClauseMatches(at({}), { ...tap, faces: [0] })).toBe(true);
   });
 
+  it('count a label as conditional where its ability gives the card a keyword under a condition', () => {
+    // Idol of False Gods: "As long as it has eight or more +1/+1 counters, it has
+    // annihilator 2". The annihilator's edict carries no condition of its own.
+    const idol = (grant: string): CardRecord =>
+      withLabels(wrath!, [
+        { l: 'pump', k: 'keyword', o: ['self'], f: grant, u: 'while', w: ['annihilator 2'], a: 2 },
+        { l: 'edict', o: ['permanent'], f: 'ro', a: 2 },
+      ]);
+    const edict = { anyLabels: ['edict'], condition: false };
+    expect(labelClauseMatches(idol('rc'), edict)).toBe(false);
+    expect(labelsMeeting(idol('rc'), edict)).toEqual([]);
+    expect(labelClauseMatches(idol('rc'), { anyLabels: ['edict'] })).toBe(true);
+    // Granted with no condition ("it has annihilator 2"), the edict is unconditional.
+    expect(labelClauseMatches(idol('r'), edict)).toBe(true);
+  });
+
   it('read the amount of a label with minAmount and maxAmount', () => {
     const at = (n?: number | 'X'): CardRecord =>
       withLabels(wrath!, [{ l: 'removal', k: 'burn', f: 'o', ...(n !== undefined ? { n } : {}) }]);
@@ -378,6 +408,31 @@ describe('strength effects on the labeller reading', () => {
     expect(effects.filter((e) => e.labels).map((e) => e.label)).toEqual(ON_LABELS);
     for (const card of readCards(...Object.keys(want)))
       expect(onLabels(card), card.name).toEqual(want[card.name]);
+  });
+
+  it('gives card draw to a reliable repeatable draw, never to a costly or conditional one', () => {
+    const [base] = readCards('Divination');
+    const draw = effects.find((e) => e.label === 'card draw')!;
+    const at = (l: Partial<PackLabel>): CardRecord =>
+      withLabels(base!, [{ l: 'card-advantage', k: 'draw', n: 1, f: 'r', ...l }]);
+    // A draw each upkeep (Phyrexian Arena), or for {2} or less, gains at least what a one-shot draw does.
+    expect(cardHasEffect(at({}), draw)).toBe(true);
+    expect(cardHasEffect(at({ p: 'mt', c: 2 }), draw)).toBe(true);
+    // {3} or more each time, a condition, or paying with the card itself is not reliable.
+    expect(cardHasEffect(at({ p: 'mt', c: 3 }), draw)).toBe(false);
+    expect(cardHasEffect(at({ f: 'rc' }), draw)).toBe(false);
+    expect(cardHasEffect(at({ p: 'S' }), draw)).toBe(false);
+    expect(cardHasEffect(at({ p: 'ms', c: 1 }), draw)).toBe(false);
+    // A trigger on the card itself asks nothing of the deck ("whenever this creature deals
+    // combat damage to a player"); one on other cards does ("whenever you cast an enchantment spell").
+    const on = (w: PackWant): CardRecord =>
+      withLabels(base!, [{ l: 'card-advantage', k: 'draw', n: 1, f: 'r' }], [w]);
+    expect(cardHasEffect(on({ e: 'damage', o: 'self', w: 'trigger' }), draw)).toBe(true);
+    expect(
+      cardHasEffect(on({ e: 'cast', o: 'spell', t: ['enchantment'], w: 'trigger' }), draw),
+    ).toBe(false);
+    // A bonus beside it is no help asked of the deck.
+    expect(cardHasEffect(on({ s: 'counters', o: 'self', f: 'Cb' }), draw)).toBe(true);
   });
 
   it('moves the cards the tags and the labels disagree on, and the score with them', () => {

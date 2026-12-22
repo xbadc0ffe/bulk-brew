@@ -2133,369 +2133,369 @@
       ]
     },
     "card-draw": {
-      "seed": "strength-on-labels-2",
+      "seed": "strength-on-labels-8",
       "decision": "labels",
-      "why": "Moves to labels. On a fresh sample (`strength-on-labels-2`), 28 to 1 on the tags-only group (one card once: a cantrip, a sacrifice for one card, cycling, blitz) and 23 to 6 on the labels-only group (draw-two creatures and spells, and exiling two cards to play, which the tags miss). The 6 the tags got right are the monarch, which the reading counts as two cards once, and a whole-hand rummage. On `strength-on-labels-1` the labels-only group failed 6 to 19: the first clauses took \"look at the top cards and put one into your hand\", whose reading counts the cards looked at rather than kept, and a cantrip with flashback, which the reading counts as two cards; the clauses now take a draw or an exile to play of two or more cards at once.",
+      "why": "Moves to labels. On a fresh sample (`strength-on-labels-2`), 28 to 1 on the tags-only group (one card once: a cantrip, a sacrifice for one card, cycling, blitz) and 23 to 6 on the labels-only group (draw-two creatures and spells, and exiling two cards to play, which the tags miss). The 6 the tags got right are the monarch, which the reading counts as two cards once, and a whole-hand rummage. On `strength-on-labels-1` the labels-only group failed 6 to 19: the first clauses took \"look at the top cards and put one into your hand\", whose reading counts the cards looked at rather than kept, and a cantrip with flashback, which the reading counts as two cards; the clauses now take a draw or an exile to play of two or more cards at once. A reliable repeatable draw (each turn, on the card's own doing, or activated for {2} or less, with no condition and nothing asked of the rest of the deck) earns card draw too, so a monarch card or Phyrexian Arena is not rated below a one-shot draw-two: 23 to 0 and 18 to 5 on a fresh sample (`strength-on-labels-8`). On `strength-on-labels-7` the labels-only group failed 10 to 11 when the clause also took draws paid by sacrificing or discarding other cards and draws triggered by other cards (casting a kind of spell, an equipped creature dealing damage).",
       "cards": {
-        "e6e1b51c-ba4b-4997-968a-751b4cba110f": {
-          "name": "Jinx",
+        "462fa2a4-651b-4fc1-b73b-1bd4508c8f75": {
+          "name": "Invasion of Kamigawa // Rooftop Saboteurs",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The front face draws nothing; the back face draws on each combat hit, but only after you defeat the Siege, which often does not happen."
+        },
+        "a7d8c99c-cd44-4bad-82e6-7c7cff9bd89f": {
+          "name": "Wrenn's Resolve",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Exiles the top two cards to play until the end of your next turn: impulse draw of two."
+        },
+        "2227bab2-36a0-47f1-a797-7b82323eca9d": {
+          "name": "Death Pulse",
           "group": "tags",
           "answer": "no",
-          "why": "Draws only one card, a delayed cantrip."
+          "why": "Only cycling for one card."
         },
-        "560cb970-1c1b-4ba7-8352-bc67b4ea7843": {
-          "name": "Qiqirn Merchant",
+        "1665ca9f-176d-40f1-a4e9-42da4f1236e9": {
+          "name": "Circuit Mender",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draws one card once when it leaves."
+        },
+        "bec03edc-261a-4b02-be37-2006f657e905": {
+          "name": "Root Out",
+          "group": "tags",
+          "answer": "no",
+          "why": "A single Clue is one card once."
+        },
+        "bcbe879a-4609-4493-bd7d-47c26d27e83c": {
+          "name": "Bandit's Talent",
+          "group": "labels",
+          "answer": "no",
+          "why": "The level 3 draw waits on opponents having one or fewer cards in hand, and it costs a lot to reach."
+        },
+        "d1dfed64-6e88-44c2-b479-9a2d072e4be7": {
+          "name": "Greater Sandwurm",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "a3f09898-6c77-4d68-8d10-8440c75f884c": {
+          "name": "Rope",
+          "group": "tags",
+          "answer": "no",
+          "why": "Sacrifice for one card once."
+        },
+        "3084377f-73fb-4b00-9dd9-3844b1ecafc2": {
+          "name": "Illvoi Infiltrator",
           "group": "labels",
           "answer": "yes",
-          "why": "Sacrificing it draws three cards once; the loot ability does not count but this does."
+          "why": "Draws each time it deals combat damage to a player, and it is often unblockable."
         },
-        "4384996f-aeaa-41ac-aa0e-12d72c887731": {
-          "name": "Pursue the Past",
+        "0e1267d4-0155-4503-829a-03264c8d14a0": {
+          "name": "Chambered Nautilus",
           "group": "labels",
-          "answer": "yes",
-          "why": "Discard one to draw two is a net gain, and flashback does it again."
+          "answer": "arguable",
+          "why": "Draws only when the opponent chooses to block it, so in practice they usually just don't."
         },
         "83c0c648-f000-470d-bcc3-9ec81257d0cd": {
           "name": "Vulturous Aven",
           "group": "labels",
           "answer": "yes",
-          "why": "Draws two cards when it exploits on entering."
+          "why": "Its enter trigger draws two; it can exploit itself if nothing else is around."
         },
-        "365548fb-5acc-4a8a-b20b-26d28b7d029f": {
-          "name": "Village Rites",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Spell that draws two cards for a creature sacrifice."
-        },
-        "22f259b3-9de1-44a1-a89d-f2f1b1249d4d": {
-          "name": "Opera Love Song",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode exiles two top cards you may play until your next end step."
-        },
-        "73dad679-1edb-41c9-9d43-56dc93c3e9fe": {
-          "name": "Stone of Erech",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws only one card when sacrificed."
-        },
-        "5513a221-dfff-4e02-8037-dcff3d0381d7": {
-          "name": "Petty Larceny",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exiles two cards you may play for as long as they stay exiled, with any mana; two extra cards."
-        },
-        "acac15c8-877d-49d4-9b42-90181c05a684": {
-          "name": "Chitin Gravestalker",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "3617c4ec-dc70-4fa8-94f3-fbc48abcaeea": {
-          "name": "Indatha Crystal",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "dedf0d3a-090a-4cc3-b5ee-65b6cb990b72": {
-          "name": "Plasma Jockey",
-          "group": "tags",
-          "answer": "no",
-          "why": "Blitz gives a single draw when it dies."
-        },
-        "27b0bd3f-2c11-474a-8512-fe035a514905": {
-          "name": "Entourage of Trest",
-          "group": "labels",
-          "answer": "no",
-          "why": "Monarch is a repeatable draw engine, rated separately."
-        },
-        "ee1db746-f5c1-4dce-82eb-24b273cc9507": {
-          "name": "Witherbloom Charm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode sacrifices a permanent to draw two cards."
-        },
-        "bbd569cc-bc21-46df-b8eb-5b5bcd8fe762": {
-          "name": "Rush of Inspiration // Crackling Falls",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Draws two and at worst discards one, so it draws more than it discards."
-        },
-        "7627163a-1689-446f-b5aa-a6c56aefb532": {
-          "name": "Knife",
-          "group": "tags",
-          "answer": "no",
-          "why": "Sacrifice draws only one card."
-        },
-        "925b3d1b-98cd-44f5-8aa0-e2b17df2808a": {
-          "name": "Take Inventory",
-          "group": "tags",
-          "answer": "no",
-          "why": "Usually a cantrip; it draws more only with other copies in the graveyard."
-        },
-        "9243b539-5f9e-4bb3-9973-3d48366aa7cc": {
-          "name": "Perilous Research",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Draws two cards; the sacrifice is a drawback, not a discard."
-        },
-        "17c7878f-891f-40a6-80a7-47fcc7b8e29b": {
-          "name": "Skulltap",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Draws two cards for a creature sacrifice."
-        },
-        "be7b16ef-32aa-40d5-b287-c5e79d52d6b9": {
-          "name": "Dirge of Dread",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "fece36a3-deb6-4fef-a456-b6514056bfd2": {
-          "name": "Crown-Hunter Hireling",
-          "group": "labels",
-          "answer": "no",
-          "why": "Monarch is a repeatable draw engine, rated separately."
-        },
-        "ae4a8470-4517-42c7-a7f6-ef7635e10fe5": {
-          "name": "Raugrin Crystal",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "0af91b63-a874-4184-8f8f-3871429fd1ad": {
-          "name": "Ritual of Steel",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws only one card on entering."
-        },
-        "fedbd40b-e3a5-449c-a8a3-b42e9da191a9": {
-          "name": "Chromatic Star",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws only one card when it goes to the graveyard."
-        },
-        "3f351696-1402-4b69-b924-f0ba14320287": {
-          "name": "Lifespark Spellbomb",
-          "group": "tags",
-          "answer": "no",
-          "why": "Sacrifice draws only one card."
-        },
-        "e89e1fae-bac3-4cc0-a233-24b9e08a5290": {
-          "name": "Fall from Favor",
-          "group": "labels",
-          "answer": "no",
-          "why": "Monarch is a repeatable draw engine, rated separately."
-        },
-        "3e5402bf-ce7b-4c23-9333-0acdcf349caf": {
-          "name": "Fanatical Offering",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Draws two cards for a sacrifice, plus a Map token."
-        },
-        "75f7d9c7-5d52-4bfe-a730-62fef187b8b8": {
-          "name": "Hoarder's Overflow",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Discards your hand then draws by stash counters; whether it nets cards depends on counters versus hand size."
-        },
-        "19ad338a-c89f-406d-ad1a-222c22044e1b": {
-          "name": "Act on Impulse",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exiles three top cards you may play this turn."
-        },
-        "3d2e9712-d546-40ac-a5ea-2dd7b7d9e0c1": {
-          "name": "Floating-Dream Zubera",
-          "group": "tags",
-          "answer": "no",
-          "why": "Usually draws one card on dying unless other Zubera die the same turn."
-        },
-        "3088b09b-1dce-4fc9-99de-2ca9c752eb12": {
-          "name": "Inspired Tinkering",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exiles three top cards you may play until the end of your next turn."
-        },
-        "2d30a634-43c6-4e78-ba10-7ef7ee17ac40": {
-          "name": "Carrier Pigeons",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws only one card, delayed, on entering."
-        },
-        "7185e345-d8a1-4dd3-a071-f90f265634b4": {
-          "name": "Void Beckoner",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "7b70696e-b09e-4bc9-8438-d31075d78c0c": {
-          "name": "Glimpse the Impossible",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exiles three top cards you may play this turn."
-        },
-        "150cefd2-061d-43b2-8470-c17be0144021": {
-          "name": "Crossover Collaboration",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exiles two top cards you may play until the end of your next turn."
-        },
-        "de96ef93-a2e0-409d-9d25-fcb2405039b5": {
-          "name": "Dazzling Beauty",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws only one card, delayed."
-        },
-        "efaa1262-b7ac-49ab-831a-d10b59680691": {
-          "name": "Canal Courier",
-          "group": "labels",
-          "answer": "no",
-          "why": "Monarch is a repeatable draw engine, rated separately."
-        },
-        "4b033a0a-c1ae-44d7-9662-72cbbfda024b": {
-          "name": "Aether Spellbomb",
-          "group": "tags",
-          "answer": "no",
-          "why": "Sacrifice draws only one card."
-        },
-        "af045109-ed00-469f-814b-c759c0c5357c": {
-          "name": "Monstrous Step",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "40ad5a52-37ad-4524-be06-9e263a907d31": {
-          "name": "Resounding Roar",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "96335212-ec57-4beb-bab1-11c8eaa62119": {
-          "name": "Cunning Maneuver",
-          "group": "tags",
-          "answer": "no",
-          "why": "A single Clue is one card later."
-        },
-        "a60348fa-b182-4667-9e38-15bdf3511f82": {
-          "name": "Choking Tethers",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "f763d95e-87af-473f-9b1f-cf16221e5792": {
-          "name": "Enervate",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws only one card, delayed."
-        },
-        "26b41c78-c5ee-4c50-93be-e3acc35ab355": {
-          "name": "The Flame of Keld",
+        "bcae7f20-b601-4669-b3a7-c32ed0c6b9d3": {
+          "name": "Korvold and the Noble Thief",
           "group": "labels",
           "answer": "arguable",
-          "why": "Draws two after discarding your hand; a net gain only when the hand is small, as in aggro."
+          "why": "Chapter III lets you play three of an opponent's cards, but only that turn, and they may be off-color or more lands than you can play."
         },
-        "5ddcc7a5-c869-49fd-baa1-ab5f5f456f90": {
-          "name": "Bloated Toad",
+        "d749d075-6135-486a-a94a-36c3142960d7": {
+          "name": "Unbridled Growth",
           "group": "tags",
           "answer": "no",
-          "why": "Only cycling, which does not count."
+          "why": "Sacrifice for one card once."
         },
-        "aca7c0a7-b365-421e-aeb0-49d3a9873e4f": {
-          "name": "Improvised Armor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "4f65e6a9-0d90-44b9-9b76-00814db2dbd8": {
-          "name": "Laughing Mad",
+        "c8131fb3-3146-4434-9e4b-ac88ab3cbe37": {
+          "name": "Staunch Throneguard",
           "group": "labels",
           "answer": "yes",
-          "why": "Discard one to draw two is a net gain, with flashback for a second use."
-        },
-        "c92af0f4-e5f1-4731-a781-b2ca360867a7": {
-          "name": "Electric Revelation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Discard one to draw two is a net gain, with flashback for a second use."
-        },
-        "85fd04e9-b39c-4ce0-97a1-58f9670a298f": {
-          "name": "Radiant's Judgment",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
-        },
-        "2af01e09-f233-4675-89cd-470816471c62": {
-          "name": "Painter's Studio // Defaced Gallery",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Unlocking exiles two top cards you may play until the end of your next turn."
+          "why": "Becoming the monarch draws a card every end step while you keep it."
         },
         "0e5f97b5-bb8c-4688-a141-5db4d4eeccf0": {
           "name": "Futurist Forge",
           "group": "labels",
           "answer": "yes",
-          "why": "The entering draw is one card, but sacrificing it draws two once."
+          "why": "Draws one on entering, then sacrifices once for two more."
         },
-        "9dbfa01b-ce7e-4dd1-9257-0c89b831f477": {
-          "name": "Knights of the Black Rose",
+        "adad1be7-8d3d-4857-a3b0-be33db4c5746": {
+          "name": "Multani's Presence",
           "group": "labels",
           "answer": "no",
-          "why": "Monarch is a repeatable draw engine, rated separately."
+          "why": "Draws only when an opponent counters your spell."
         },
-        "3ee5d7b6-0263-4239-a5fb-de1e1a220c55": {
-          "name": "Ketria Crystal",
+        "d6e68414-80cb-4e08-ae84-b084a3f4b6de": {
+          "name": "Faerie Dreamthief",
           "group": "tags",
           "answer": "no",
-          "why": "Only cycling, which does not count."
+          "why": "Exiling it from the graveyard draws one card once."
+        },
+        "70e247e5-6ca4-458c-9519-d19b400955f6": {
+          "name": "Braulios of Pheres Band",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws a card every time it attacks."
+        },
+        "ee1db746-f5c1-4dce-82eb-24b273cc9507": {
+          "name": "Witherbloom Charm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode draws two at once for a sacrifice, like Deadly Dispute."
+        },
+        "5846718c-7d31-4d2c-80a2-b1534e2aebc1": {
+          "name": "Summon: Shiva",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Chapter III draws one per tapped opposing creature; it taps its own targets, but whether that makes two or more depends on the opponent's board."
+        },
+        "8f9535f2-f00c-40d3-9997-d1c0ece15f9f": {
+          "name": "Stealer of Secrets",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws each time it deals combat damage to a player."
+        },
+        "be8b9bef-a98d-40a8-bedd-d78f1f08f93b": {
+          "name": "Merfolk Windrobber",
+          "group": "tags",
+          "answer": "no",
+          "why": "Sacrifice for one card, and only once an opponent has eight cards in their graveyard."
+        },
+        "ade82acb-80c0-4033-aa02-4fa3d69aad69": {
+          "name": "Hundroog",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "457af74a-02b3-4659-846d-63e482667f34": {
+          "name": "Deadly Dispute",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws two at once on a spell; the sacrifice is a cost."
+        },
+        "008011e2-7b82-4962-af6e-be627112f37f": {
+          "name": "Theft of Dreams",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Draws one per tapped opposing creature, which is often zero or one on your own turn."
+        },
+        "fa7c13c0-350b-4ed6-8c16-590d2b988184": {
+          "name": "Spore Crawler",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draws one card once when it dies."
+        },
+        "1ca25379-d194-4670-a7bf-525ad11cf436": {
+          "name": "Accumulated Knowledge",
+          "group": "tags",
+          "answer": "no",
+          "why": "A single copy draws one card; more needs other copies in the graveyards."
+        },
+        "5208a5f2-eebe-4adc-8f29-543b60116817": {
+          "name": "Sicken",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "1d4605c0-47c5-4561-ab53-9cff677330aa": {
+          "name": "Warriors' Lesson",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can draw two that turn, but only if two of your creatures connect in combat."
+        },
+        "7d7e232f-e4f9-41db-a2d9-cfe88721b7a9": {
+          "name": "Ensign Pavel Chekov",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Gains only land cards, one per opponent: at most one in a duel, up to three in Commander."
+        },
+        "d19567ac-1f52-40eb-b2cf-4c791823ec92": {
+          "name": "Astrolabe",
+          "group": "tags",
+          "answer": "no",
+          "why": "Sacrifice for one delayed card once."
+        },
+        "b39f228f-d146-49c6-bab4-5304e0f742d8": {
+          "name": "Azure Fleet Admiral",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Becomes the monarch, drawing every end step, and it is good at taking the crown back."
+        },
+        "19b229c4-1c21-4c7c-a25e-4e8c1cd4ed4b": {
+          "name": "Arcane Investigator",
+          "group": "labels",
+          "answer": "no",
+          "why": "The repeatable draw costs six mana each time."
+        },
+        "18dd694f-e239-4603-85fd-b34b028ff6a4": {
+          "name": "Fell Stinger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its enter trigger can make you draw two; it can exploit itself."
+        },
+        "1582e16d-4825-4cc5-b12c-449c45e4e449": {
+          "name": "Humble Defector",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Draws two for free, but the opponent then gets it and can draw two the same way."
+        },
+        "4d94d807-97d9-4cdf-a63c-d8b82c2acc6e": {
+          "name": "Lava Serpent",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "cbf767d4-9be4-417a-bbf7-0c72ede727b4": {
+          "name": "Headstone",
+          "group": "tags",
+          "answer": "no",
+          "why": "One delayed card once."
+        },
+        "c3601f22-7b22-4116-8633-ba67841524bd": {
+          "name": "Feast of Succession",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Makes you the monarch, a draw each turn, and the sweeper helps you keep it."
+        },
+        "6e52e48f-b7a0-4195-8fff-8baed7b7d3fc": {
+          "name": "Slith Strider",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Draws only when the opponent chooses to block it."
+        },
+        "b027302f-80c2-441d-a9fd-bbe64bf5cf8a": {
+          "name": "Rune of Protection: Black",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "e186cc6f-8c11-4475-a704-0b4c3a9eade9": {
+          "name": "Byway Courier",
+          "group": "tags",
+          "answer": "no",
+          "why": "Dies into one Clue, one card once."
+        },
+        "5905c55a-f1d1-4021-a9af-f85b02ae21f3": {
+          "name": "Audacious Thief",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws a card every time it attacks."
+        },
+        "dc81069b-b2cf-44b3-98fc-45bb24b815cb": {
+          "name": "Sindbad",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Draws every turn for free, but nonland draws are discarded, so it only gains cards when it hits a land."
+        },
+        "d5ac319a-c870-4890-87c0-0e02f122f234": {
+          "name": "Crimson Fleet Commodore",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Makes you the monarch, a draw every end step."
+        },
+        "1095fcd9-8127-4345-9052-fccb350296d3": {
+          "name": "Hold for Questioning",
+          "group": "tags",
+          "answer": "no",
+          "why": "One Clue, one card once."
+        },
+        "e7d4e952-d7b9-489d-a9a7-c61d08bf17cc": {
+          "name": "Fuel the Flames",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "4960c3a0-77ca-48d8-b565-6c5f1e6522cf": {
+          "name": "Press for Answers",
+          "group": "tags",
+          "answer": "no",
+          "why": "One Clue, one card once."
+        },
+        "0788fdd2-6fab-460c-b054-a736df670f96": {
+          "name": "Colossus of the Blood Age",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "On death it draws one more than you discard: a net one card with filtering."
+        },
+        "c8fd2232-e499-4889-a2ca-e486ea87d02b": {
+          "name": "Sunscape Battlemage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "With its blue kicker paid it draws two on entering."
+        },
+        "1f3c2b00-0000-4ae1-9650-9553accac52e": {
+          "name": "Ninja of the Deep Hours",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws on each combat hit, and ninjutsu helps it connect."
+        },
+        "7d6e5a88-a7fd-466c-a9f8-5015e3400176": {
+          "name": "Sandbar Merfolk",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only cycling for one card."
+        },
+        "4db02b34-efec-437c-ab28-aa318b8879ad": {
+          "name": "Rabid Attack",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Draws only for your creatures that die this turn, so it depends on how combat goes."
+        },
+        "987aab63-a889-400f-a3bd-feaef978b407": {
+          "name": "Fire Nation Warship",
+          "group": "tags",
+          "answer": "no",
+          "why": "Dies into one Clue, one card once."
+        },
+        "a5ce2ccd-8c78-4749-8854-cb5fa5f4738e": {
+          "name": "Allied Strategies",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Draws one per basic land type: one in a mono-blue deck, two or more in a deck of several colors."
+        },
+        "ff0d5cbe-99d3-4d3b-9a5b-80223fc18869": {
+          "name": "Updraft",
+          "group": "tags",
+          "answer": "no",
+          "why": "One delayed card once."
+        },
+        "ce009bd4-5ffb-46a4-a9dd-b9c060926467": {
+          "name": "Moonlit Lamenter",
+          "group": "labels",
+          "answer": "no",
+          "why": "Enters with one counter, so it draws one card unless other cards add counters."
+        },
+        "01003192-8927-4e55-8dd9-e9e088a3fbe4": {
+          "name": "Spell Contortion",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "A counter that draws only per multikick; drawing two needs seven mana."
         },
         "044ea111-ce87-49ab-98f7-ae8447f48ac5": {
           "name": "Reckoner's Bargain",
           "group": "labels",
           "answer": "yes",
-          "why": "Draws two cards for a sacrifice, plus life."
+          "why": "Draws two at once on a spell; the sacrifice is a cost."
         },
-        "2c51e20b-07b2-4c96-8d73-87379aafbc7c": {
-          "name": "Countervailing Winds",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only cycling, which does not count."
+        "9243b539-5f9e-4bb3-9973-3d48366aa7cc": {
+          "name": "Perilous Research",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Draws two at once, then you sacrifice a permanent."
         },
-        "47951720-9584-4ca3-a73d-3d259102b2f8": {
-          "name": "They Went This Way",
-          "group": "tags",
-          "answer": "no",
-          "why": "Land search does not count and the Clue is one card later."
-        },
-        "9853d789-b048-4cba-a64d-db2694ca9173": {
-          "name": "Shattered Perception",
+        "e77e97d7-58ff-4454-ba49-66182e550f12": {
+          "name": "Gorbag of Minas Morgul",
           "group": "labels",
           "answer": "no",
-          "why": "Draws exactly as many as it discards, a whole-hand rummage."
-        },
-        "c52fc8a1-43c6-41f8-b010-03be7c89ef1d": {
-          "name": "Bloodsoaked Insight // Sanguine Morass",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exiles three of the opponent's top cards you may play until the end of your next turn with any mana."
-        },
-        "00ff5598-2f7f-4e28-8b63-5ae1ce18f0c5": {
-          "name": "Unscrupulous Contractor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "On entering, sacrifice a creature and you can have yourself draw two."
-        },
-        "54e1b7f3-096a-4eb0-bcce-cce036d6cbe5": {
-          "name": "Riveteers Charm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode exiles three top cards you may play until your next end step."
-        },
-        "df020a47-1784-479b-9882-be77b7f30950": {
-          "name": "Highway Robbery",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Discard a card or sacrifice a land to draw two, a net gain."
+          "why": "Draws only when other Goblins or Orcs hit, and you must sacrifice them."
         }
       }
     },
