@@ -84,7 +84,7 @@ describe('scanPool', () => {
     expect(big.roles['cheapInteraction']).toBe(36);
     expect(Object.keys(big.roles).sort()).toEqual(
       Object.entries(CONFIG.deckTemplates.templates['60']!.roles)
-        .filter(([, q]) => q.min > 0)
+        .filter(([, q]) => (q.min ?? 0) > 0)
         .map(([id]) => id)
         .sort(),
     );

@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "templates": {
     "100": {
       "size": 100,
@@ -30,7 +30,8 @@
       "roles": {
         "ramp": { "min": 7, "target": 8 },
         "removal": { "min": 6, "target": 8 },
-        "cardAdvantage": { "min": 8, "target": 12 },
+        "cardAdvantage": { "min": 8, "target": 12, "labels": { "min": 6, "target": 9 } },
+        "cardFlow": { "labels": { "min": 1, "target": 2 } },
         "sweeper": { "min": 1, "target": 3 },
         "commanderFinisher": { "min": 2, "target": 4 },
         "cheapInteraction": { "min": 2, "target": 3 },
@@ -68,7 +69,8 @@
       },
       "roles": {
         "removal": { "min": 4, "target": 7 },
-        "cardAdvantage": { "min": 2, "target": 4 },
+        "cardAdvantage": { "min": 2, "target": 4, "labels": { "min": 1, "target": 3 } },
+        "cardFlow": { "labels": { "min": 0, "target": 2 } },
         "cheapInteraction": { "min": 2, "target": 4 },
         "finisher": { "min": 2, "target": 4 },
         "ramp": { "min": 0, "target": 1 },
@@ -106,7 +108,8 @@
       },
       "roles": {
         "removal": { "min": 3, "target": 5 },
-        "cardAdvantage": { "min": 1, "target": 3 },
+        "cardAdvantage": { "min": 1, "target": 3, "labels": { "min": 0, "target": 2 } },
+        "cardFlow": { "labels": { "min": 0, "target": 1 } },
         "cheapInteraction": { "min": 1, "target": 3 },
         "finisher": { "min": 2, "target": 3 },
         "ramp": { "min": 0, "target": 0 },
@@ -144,7 +147,8 @@
       },
       "roles": {
         "removal": { "min": 1, "target": 2 },
-        "cardAdvantage": { "min": 0, "target": 1 },
+        "cardAdvantage": { "min": 0, "target": 1, "labels": { "min": 0, "target": 1 } },
+        "cardFlow": { "labels": { "min": 0, "target": 0 } },
         "cheapInteraction": { "min": 1, "target": 2 },
         "finisher": { "min": 1, "target": 2 },
         "ramp": { "min": 0, "target": 0 },

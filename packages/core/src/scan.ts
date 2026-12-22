@@ -5,6 +5,8 @@
 import {
   forSize,
   minimumsFor,
+  quotasOnLabels,
+  resolveQuotas,
   roleOverridesFor,
   templateFor,
   type Archetype,
@@ -15,6 +17,7 @@ import {
   type TypeMix,
 } from './config.ts';
 import { creditEarned, type DeckSupply } from './card-needs.ts';
+import { cardIsRead } from './roles.ts';
 import { factsFor, listCandidates, type Candidate, type CardFacts } from './candidates.ts';
 import { colorsLabel, isCommanderSize, normalizeColors } from './colors.ts';
 import { growViability, namedTribes, poolSupply, type StyleViability } from './grow.ts';
@@ -55,12 +58,20 @@ export function effectiveCurveProfile(
   return archetype?.curveProfile ?? template.curveProfile;
 }
 
-/** Role quotas for a size with the archetype's overrides applied, in template key order. */
+/**
+ * Role quotas for a size with the archetype's overrides applied, in template
+ * key order, with the numbers for roles read from labels or not
+ * (`quotasOnLabels`, `resolveQuotas`).
+ */
 export function effectiveQuotas(
   template: DeckTemplate,
   archetype: Archetype | undefined,
+  onLabels: boolean,
 ): Record<string, RoleQuota> {
-  return { ...template.roles, ...(roleOverridesFor(archetype, template.size) ?? {}) };
+  return resolveQuotas(
+    { ...template.roles, ...(roleOverridesFor(archetype, template.size) ?? {}) },
+    onLabels,
+  );
 }
 
 export function effectiveTypeMix(
@@ -132,8 +143,9 @@ function reportComposition(
   spellSlots: number,
   possible: boolean,
   roleCopies: (roleId: string) => number,
+  onLabels: boolean,
 ): ArchetypeReport {
-  const quotas = effectiveQuotas(template, a);
+  const quotas = effectiveQuotas(template, a, onLabels);
   const notes: string[] = [];
   let margin = ratio(spells, spellSlots) - 1;
   for (const [roleId, q] of Object.entries(quotas)) {
@@ -402,11 +414,25 @@ export function scanCandidates(
     }
     return n;
   };
+  // Every card of a pack the labeller read is marked read, so one says which numbers apply.
+  const onLabels = quotasOnLabels(
+    config,
+    cands.some((c) => cardIsRead(c.facts.card)),
+  );
   const archetypes = config.archetypes.archetypes.map((a) => {
     const report =
       a.kind === 'synergy'
         ? reportSynergy(a, config, cands, template, colors, possible)
-        : reportComposition(a, config, template, spells, spellSlots, possible, roleCopies);
+        : reportComposition(
+            a,
+            config,
+            template,
+            spells,
+            spellSlots,
+            possible,
+            roleCopies,
+            onLabels,
+          );
     const view = rules && rulesView(a, rules[a.id], possible, size);
     if (view) report.rules = view;
     return report;
@@ -428,7 +454,7 @@ export function scanCandidates(
     possible,
     archetypes,
     roles: Object.fromEntries(
-      Object.entries(template.roles)
+      Object.entries(resolveQuotas(template.roles, onLabels))
         .filter(([, q]) => q.min > 0)
         .map(([roleId]) => [roleId, roleCopies(roleId)]),
     ),

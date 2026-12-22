@@ -181,6 +181,18 @@ export interface RoleQuota {
   target: number;
 }
 
+/**
+ * A role quota as the config files write it: `min` and `target` for a deck
+ * whose roles all read Tagger tags, and `labels`, the quota where roles read
+ * the labeller's reading (`quotasOnLabels`, `resolveQuotas`). An entry with
+ * only `labels` asks nothing of a deck on tags.
+ */
+export interface QuotaEntry {
+  min?: number;
+  target?: number;
+  labels?: RoleQuota;
+}
+
 /** Bounds as shares of nonland spells. */
 export interface TypeMix {
   creatureMin: number;
@@ -198,7 +210,7 @@ export interface DeckTemplate {
   /** Default curve profile when the archetype does not set one. */
   curveProfile: string;
   typeMix: TypeMix;
-  roles: Record<string, RoleQuota>;
+  roles: Record<string, QuotaEntry>;
   maxCopies: number;
   /**
    * Lower copy limits for cards that are bad in multiples: legendary cards
@@ -243,7 +255,7 @@ export interface SynergyArchetype {
   minimums: PerSize<{ enablers: number; payoffs: number }>;
   /** Scales how much synergy density this archetype earns in the objective. */
   synergyWeight: number;
-  roleOverrides?: Record<SizeKey, Record<string, RoleQuota>>;
+  roleOverrides?: Record<SizeKey, Record<string, QuotaEntry>>;
   typeMixOverrides?: Partial<TypeMix>;
   /** Colors the theme can work in. Omitted means all five. */
   colors?: Color[];
@@ -255,7 +267,7 @@ export interface CompositionArchetype {
   label: string;
   description: string;
   curveProfile: string;
-  roleOverrides?: Record<SizeKey, Record<string, RoleQuota>>;
+  roleOverrides?: Record<SizeKey, Record<string, QuotaEntry>>;
   typeMixOverrides?: Partial<TypeMix>;
 }
 
@@ -697,13 +709,42 @@ function configMinimums(
   };
 }
 
-/** An archetype's role overrides for a size; Commander uses the template's roles. */
+/** An archetype's role overrides for a size, as written; Commander uses the template's roles. */
 export function roleOverridesFor(
   a: Archetype | undefined,
   size: number,
-): Record<string, RoleQuota> | undefined {
+): Record<string, QuotaEntry> | undefined {
   if (size === 100) return undefined;
   return a?.roleOverrides?.[String(size) as SizeKey];
+}
+
+/**
+ * Whether quotas take their `labels` numbers: the cards come from a pack that
+ * carries the labeller's reading (`read`: `DataPack.labeller`, `cardIsRead`)
+ * and some role reads it. The numbers go with the reading as a whole, not one
+ * role: card flow's hold the cards card advantage gave up when it moved.
+ */
+export function quotasOnLabels(config: BulkBrewConfig, read: boolean): boolean {
+  return read && config.roles.roles.some((r) => r.labels);
+}
+
+/**
+ * The quotas a deck reads from written entries: with `onLabels`
+ * (`quotasOnLabels`), an entry's `labels` numbers where it gives them, else
+ * its `min` and `target`. A role whose entry has no numbers for the deck is
+ * left out: it is not asked for.
+ */
+export function resolveQuotas(
+  entries: Record<string, QuotaEntry>,
+  onLabels: boolean,
+): Record<string, RoleQuota> {
+  const out: Record<string, RoleQuota> = {};
+  for (const [id, e] of Object.entries(entries)) {
+    if (onLabels && e.labels) out[id] = { ...e.labels };
+    else if (e.min !== undefined && e.target !== undefined)
+      out[id] = { min: e.min, target: e.target };
+  }
+  return out;
 }
 
 export function templateFor(c: BulkBrewConfig, size: DeckSize): DeckTemplate {
@@ -938,19 +979,35 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
   });
 }
 
+function checkQuota(where: string, q: Partial<RoleQuota>, problems: string[]): void {
+  if (!isNum(q.min) || !isNum(q.target) || q.min < 0) {
+    problems.push(`${where}: min and target must be numbers, min at least 0`);
+  } else if (q.min > q.target) {
+    problems.push(`${where}: min ${q.min} exceeds target ${q.target}`);
+  }
+}
+
+/** Quota entries: `min` and `target` together, `labels`, or both. */
 function checkQuotas(
   where: string,
-  quotas: Record<string, RoleQuota> | undefined,
+  quotas: Record<string, QuotaEntry> | undefined,
   roleIds: Set<string>,
   problems: string[],
 ): void {
   for (const [id, q] of Object.entries(quotas ?? {})) {
     if (!roleIds.has(id)) problems.push(`${where}: unknown role "${id}"`);
-    if (!q || !isNum(q.min) || !isNum(q.target)) {
-      problems.push(`${where}.${id}: min and target must be numbers`);
-    } else if (q.min > q.target) {
-      problems.push(`${where}.${id}: min ${q.min} exceeds target ${q.target}`);
+    if (!q || typeof q !== 'object') {
+      problems.push(`${where}.${id}: must be an object`);
+      continue;
     }
+    const extra = Object.keys(q).filter((k) => !['min', 'target', 'labels'].includes(k));
+    if (extra.length) problems.push(`${where}.${id}: unknown keys ${extra.join(', ')}`);
+    if (q.min !== undefined || q.target !== undefined || q.labels === undefined)
+      checkQuota(`${where}.${id}`, q, problems);
+    if (q.labels === undefined) continue;
+    if (!q.labels || typeof q.labels !== 'object')
+      problems.push(`${where}.${id}.labels: must be an object`);
+    else checkQuota(`${where}.${id}.labels`, q.labels, problems);
   }
 }
 
@@ -1098,8 +1155,25 @@ export function validateConfig(c: BulkBrewConfig): string[] {
     if (!a.label || !a.description) problems.push(`${w}: label and description required`);
     if (!profileIds.has(a.curveProfile))
       problems.push(`${w}: unknown curve profile "${a.curveProfile}"`);
-    for (const key of SIZE_KEYS)
-      checkQuotas(`${w}.roleOverrides.${key}`, a.roleOverrides?.[key], roleIds, problems);
+    for (const key of SIZE_KEYS) {
+      const over = a.roleOverrides?.[key];
+      checkQuotas(`${w}.roleOverrides.${key}`, over, roleIds, problems);
+      // An override replaces the template's entry whole, so it gives numbers for the same
+      // readings: one without `labels` would put tag numbers on a deck read from labels.
+      const base = c.deckTemplates.templates[key]?.roles ?? {};
+      for (const [id, q] of Object.entries(over ?? {})) {
+        const b = base[id];
+        if (!q || !b) continue;
+        if ((q.labels === undefined) !== (b.labels === undefined))
+          problems.push(
+            `${w}.roleOverrides.${key}.${id}: gives labels numbers only where the template does`,
+          );
+        if ((q.min === undefined) !== (b.min === undefined))
+          problems.push(
+            `${w}.roleOverrides.${key}.${id}: gives tag numbers only where the template does`,
+          );
+      }
+    }
     // roleOverridesFor reads only these sizes; any other key would be ignored without a word.
     for (const key of Object.keys(a.roleOverrides ?? {}))
       if (!(SIZE_KEYS as readonly string[]).includes(key))

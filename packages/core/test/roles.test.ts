@@ -87,6 +87,8 @@ describe('roles on the labeller reading', () => {
     for (const card of [opt!, looter!]) {
       expect(cardMatches(card, role('cardAdvantage').match), card.name).toBe(true);
       expect(cardHasRole(card, role('cardAdvantage')), card.name).toBe(false);
+      // Card flow, on tags, keeps them: a labelled pack's quotas ask for it instead.
+      expect(cardHasRole(card, role('cardFlow')), card.name).toBe(true);
     }
   });
 
@@ -97,7 +99,15 @@ describe('roles on the labeller reading', () => {
   });
 
   it('reads a role with no label clauses from its tags', () => {
-    const cards = readCards('Llanowar Elves', 'Mulldrifter', 'Wrath of God', 'Unsummon', 'Murder');
+    const cards = readCards(
+      'Llanowar Elves',
+      'Mulldrifter',
+      'Wrath of God',
+      'Unsummon',
+      'Murder',
+      'Opt',
+      'Merfolk Looter',
+    );
     for (const r of CONFIG.roles.roles.filter((x) => !x.labels))
       for (const card of cards)
         expect(cardHasRole(card, r), `${card.name} ${r.id}`).toBe(cardMatches(card, r.match));

@@ -20,6 +20,7 @@ import {
   configVersion,
   deckCredits,
   effectiveQuotas,
+  quotasOnLabels,
   factsFor,
   scanPool,
   templateFor,
@@ -72,7 +73,11 @@ function roleCoverage(
   config: BulkBrewConfig,
 ): { earned: number; tags: number; short: string[] } {
   const archetype = config.archetypes.archetypes.find((a) => a.id === deck.archetype);
-  const quotas = effectiveQuotas(templateFor(config, deck.size), archetype);
+  const quotas = effectiveQuotas(
+    templateFor(config, deck.size),
+    archetype,
+    quotasOnLabels(config, index.pack.labeller !== undefined),
+  );
   const credits = deckCredits(deck, index, config);
   const earned = new Map<string, number>();
   const tags = new Map<string, number>();

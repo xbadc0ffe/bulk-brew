@@ -73,7 +73,7 @@ import {
 import {
   configVersion,
   curveProfileFor,
-  roleOverridesFor,
+  quotasOnLabels,
   templateFor,
   type Archetype,
   type BulkBrewConfig,
@@ -90,7 +90,14 @@ import {
   type ManaBase,
 } from './lands.ts';
 import type { CardIndex } from './pack.ts';
-import { scanPossible, secondaryLabel, TRIBAL, tribalArchetype, tribeOf } from './scan.ts';
+import {
+  effectiveQuotas,
+  scanPossible,
+  secondaryLabel,
+  TRIBAL,
+  tribalArchetype,
+  tribeOf,
+} from './scan.ts';
 import {
   matchCard,
   themeRulesFor,
@@ -937,6 +944,8 @@ export interface GrowContext {
   roleLabels: Map<string, string>;
   /** Role ids by label, to read the reasons cards were picked for. */
   roleIds: Map<string, string>;
+  /** Whether the quotas take their labels numbers (`quotasOnLabels`). */
+  onLabels: boolean;
 }
 
 function planJob(plan: Plan, jobs: readonly (Job | undefined)[]): Job | undefined {
@@ -1090,6 +1099,7 @@ export function growContext(
     slots0,
     roleLabels: new Map(config.roles.roles.map((r) => [r.id, r.label])),
     roleIds: new Map(config.roles.roles.map((r) => [r.label, r.id])),
+    onLabels: quotasOnLabels(config, index.pack.labeller !== undefined),
   };
   if (lead) {
     const facts = factsFor(index, config, lead);
@@ -1687,7 +1697,7 @@ function shapeFor(ctx: GrowContext, plan: { archetype: Archetype }): Shape {
   const a = plan.archetype;
   const profile = t.size === 20 || t.size === 100 ? t.curveProfile : a.curveProfile;
   return {
-    quotas: { ...t.roles, ...(roleOverridesFor(a, t.size) ?? {}) },
+    quotas: effectiveQuotas(t, a, ctx.onLabels),
     shape: curveProfileFor(ctx.config, profile).shape,
     typeMix: { ...t.typeMix, ...(a.typeMixOverrides ?? {}) },
   };
