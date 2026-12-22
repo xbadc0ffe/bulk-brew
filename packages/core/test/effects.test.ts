@@ -584,6 +584,9 @@ const EXPECTED: Record<string, string[]> = {
     'grant-keyword o=creature/referenced/any kw=bushido 1 dur=lasting granted=1 + become-type o=creature/referenced/any dur=lasting',
     'note:sorcery-speed',
   ],
+  // "Each of up to two other target creatures", "each of one or two target creatures".
+  'Angelic Quartermaster': ['put-counters o=creature/target/any/up-to/n=2 who=you n=1 c=+1/+1'],
+  'Predictive Preparations': ['put-counters o=creature/target/any/up-to/n=2 who=you n=1 c=+1/+1'],
   // Two targets joined by "and", the second a list of kinds: two objects, not five.
   'Thwart the Grave': [
     'cost-change o=self/self/yours n=text m={1} dur=while d=less',
@@ -966,6 +969,7 @@ const PHRASES: Record<
     types: ['player', 'creature', 'planeswalker'],
     limits: [],
   },
+  'each of up to two other target creatures': { kind: 'creature', limits: ['another'] },
 };
 
 describe('a target shared by a list of alternatives', () => {

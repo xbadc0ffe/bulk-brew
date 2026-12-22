@@ -334,7 +334,18 @@
         "upTo": true
       },
       {
+        "re": "each of up to {n} other target",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
         "re": "each of up to {n} target",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "each of (?:one|two|three|four|five) or {n} target",
         "select": "target",
         "upTo": true
       },
