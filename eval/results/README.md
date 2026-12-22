@@ -36,5 +36,6 @@ Read down the table with care:
 | 2026-12-18 | Counter tags renamed by the 2026-12-14 pack, and the bulk baseline on it | 64    | 21.45 | 1.33            | 0.36                | 0.3             | 7.81   | 5.79     |       | 0           |
 | 2026-12-18 | Granted quotes read as riders, the other reader fixes, and fetch lands | 64    | 21.45 | 1.33            | 0.36                | 0.3             | 7.8    | 5.79     |       | 0           |
 | 2026-12-21 | Card advantage and ramp read the labeller's labels (2026-12-21 pack) | 64    | 21.44 | 1.31            | 0.39                | 0.3             | 8.58   | 5.79     |       | 0           |
+| 2026-12-22 | Card advantage quotas on labels, and card flow for cantrips and looters | 64    | 21.48 | 1.23            | 0.38                | 0.3             | 8.11   | 5.79     |       | 0           |
 
-The last row is the current baseline, `2026-12-22-e481745.json`.
+The last row is the current baseline, `2026-12-22-9b0b290.json`.
