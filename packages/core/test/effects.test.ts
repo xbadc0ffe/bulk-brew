@@ -331,10 +331,8 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=spell/referenced/yours',
   ],
   'Torbran, Thane of Red Fell': ['damage src=source/referenced n=2 d=plus'],
-  'Concerted Effort': [
-    'grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
-    'grant-keyword o=creature/each/yours kw=fear,first strike,double strike,landwalk,protection,trample,vigilance dur=end-of-turn',
-  ],
+  // The copy's condition would name first strike, which no printed words say: not copied.
+  'Concerted Effort': ['grant-keyword o=creature/each/yours kw=flying dur=end-of-turn', 'UNREAD'],
   'Curse of Opulence': [
     'create-token who=you n=1 tok=1xGold granted=1',
     'create-token who=each-attacking-opponent n=1 tok=1xGold granted=1',
@@ -1534,10 +1532,10 @@ describe('replacements', () => {
       "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
       "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
     ]);
-    // The copy keeps the condition of the record it repeats, as written.
-    const [, effort] = records('Concerted Effort');
-    expect(effort!.conditions?.map((c) => c.text)).toEqual(['a creature you control has flying']);
-    expect(effort!.copyOf).toEqual({ sentence: 0, effect: 0 });
+    // The copy keeps the condition of the record it repeats, as written, unless that condition
+    // names the keyword the copy replaces.
+    const [, effort] = read('Concerted Effort').abilities[0]!.sentences;
+    expect(effort!.unread).toBeDefined();
   });
 
   it('marks a replacement without a condition', () => {

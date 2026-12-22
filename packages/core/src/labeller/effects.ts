@@ -49,7 +49,7 @@ import {
   type AbilityShape,
   type TextPart,
 } from './structure.ts';
-import { normalizeText, selfNames, splitTop } from './text.ts';
+import { escapeRe, normalizeText, selfNames, splitTop } from './text.ts';
 
 export type { ObjectRef, PlayerRef, RefAt, RefRule } from './phrases.ts';
 export { freeText };
@@ -1899,7 +1899,15 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
     return r.amount && x.verb === 'damage'
       ? { ...x, ...own, ...merged, amount: r.amount }
       : undefined;
-  if (r.keywords) return x.keywords ? { ...x, ...own, ...merged, keywords: r.keywords } : undefined;
+  if (r.keywords) {
+    if (!x.keywords) return undefined;
+    // "... gain flying if a creature card in your graveyard has flying. The same is true for
+    // first strike": the copy's condition would name first strike, which no printed words say.
+    const named = (c: { text: string }) =>
+      x.keywords!.some((k) => new RegExp(`\\b${escapeRe(k)}\\b`, 'i').test(c.text));
+    if (x.conditions?.some((c) => !c.event && !c.action && named(c))) return undefined;
+    return { ...x, ...own, ...merged, keywords: r.keywords };
+  }
   if (r.object) {
     const o = x.object;
     if (!o || o.kind === 'player' || r.object.select === 'referenced') return undefined;
