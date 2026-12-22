@@ -616,6 +616,22 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/yours who=you opt + reveal o=card-in-library/referenced/yours who=you opt + put-into-hand o=card-in-library/referenced/yours who=you to=hand opt',
     'shuffle who=you',
   ],
+  // Spells cast from among the cards exiled with the card, free this turn.
+  'Kaho, Minamo Historian': [
+    'search o=card-in-library/chosen/yours/up-to/n=3 who=you + exile o=card-in-library/referenced/yours + shuffle who=you',
+    'cast-free o=spell/chosen/yours who=you opt',
+  ],
+  'Dauthi Voidwalker': [
+    'exile o=card/referenced/any',
+    'choose o=card-in-exile/chosen/opponent who=you',
+    'cast-free o=card-in-exile/referenced/opponent who=you dur=end-of-turn opt',
+  ],
+  // A list's last zone ("from the top of your library") is also the earlier spells'.
+  'Madame Web, Clairvoyant': [
+    'look o=card-in-library/each/yours who=you opt',
+    'play-from-zone o=spell/each/yours who=you + play-from-zone o=spell/each/yours who=you',
+    'mill who=you n=1 opt',
+  ],
   // A triggered ability that triggers an additional time: double, detail triggers.
   Panharmonicon: ['double o=permanent/chosen/yours d=triggers'],
   'Twinflame Travelers': ['double o=creature/chosen/yours d=triggers'],
@@ -1015,6 +1031,7 @@ const PHRASES: Record<
     limits: [],
   },
   'each of up to two other target creatures': { kind: 'creature', limits: ['another'] },
+  'a spell from among cards exiled with ~': { kind: 'spell', limits: ['exiled-with-self'] },
   // A name runs over a comma to a capitalized word.
   'a card named Ajani, Valiant Protector': {
     kind: 'card',
@@ -1046,6 +1063,10 @@ describe('object phrases', () => {
         ...want,
       });
     });
+  // Read as one object, these would be a creature that is no creature.
+  it('leaves "a Hero or noncreature spell" unread', () => {
+    expect(parseObject('a Hero or noncreature spell', GRAMMAR)).toBeUndefined();
+  });
 });
 
 // Words kept as text hold one clause at most, written from the words.
@@ -1224,6 +1245,15 @@ describe("a clone's exception", () => {
       a.sentences.flatMap((s) => s.effects),
     );
     expect(copy!.words).toBe('it has haste and dethrone');
+  });
+});
+
+describe('a zone at the end of a list', () => {
+  it('is also the zone of the spells before it', () => {
+    const plays = read('Madame Web, Clairvoyant')
+      .abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects))
+      .filter((r) => r.verb === 'play-from-zone');
+    expect(plays.map((r) => r.object!.limits.includes('top'))).toEqual([true, true]);
   });
 });
 

@@ -384,6 +384,9 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
   }
   const o = quantified(t, g, zone) ?? either(t, g, zone);
+  // "A Hero or noncreature spell": a subtype and a negated type joined by "or" read as one
+  // creature that is no creature; such words are left unread.
+  if (o && !o.alts && o.types?.some((x) => o.limits.includes(`not-type:${x}`))) return undefined;
   return o && attachedOne(o, g) ? attached(o) : o;
 }
 
@@ -952,15 +955,16 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   // shares the first's, and its controller qualifier is the whole list's.
   const last = parts[parts.length - 1]!;
   const shared = DETERMINED.test(last) ? undefined : CONTROLLED.exec(last)?.[0];
-  // "Target creature card and all other cards with the same name from your graveyard": the
-  // last item's zone is also that of an earlier card with none of its own.
+  // "Target creature card and all other cards with the same name from your graveyard", "Spider
+  // spells and noncreature spells from the top of your library": the last item's zone is also
+  // that of an earlier card or spell with none of its own.
   const where = ZONED.exec(last)?.[0];
   const out: EffectObject[] = [];
   for (const [i, p] of parts.entries()) {
     const own = shared && i < parts.length - 1 && !/\bcontrols?\b/.test(p);
     const with_ = own ? parseObject(p + shared, g, zone) : undefined;
     let o = (with_?.kind === 'player' ? undefined : with_) ?? parseObject(p, g, zone);
-    if (o?.kind === 'card' && where && i < parts.length - 1)
+    if ((o?.kind === 'card' || o?.kind === 'spell') && where && i < parts.length - 1)
       o = parseObject(p + where, g, zone) ?? o;
     if (!o) return undefined;
     out.push(o);
@@ -968,7 +972,8 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   return out;
 }
 
-const ZONED = / from (?:your|their|its owner's|that player's|target player's|a) graveyard$/i;
+const ZONED =
+  / from (?:(?:your|their|its owner's|that player's|target player's|a) graveyard|the top of (?:your|their) library)$/i;
 
 const DETERMINED =
   /^(?:an?|each|all|target|another|up to|any|one|two|three|four|five|x|\d+|the|that|those|these|this|your|their|its)\b/i;

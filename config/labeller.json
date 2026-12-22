@@ -950,11 +950,16 @@
         "limit": "exiled-with-self"
       },
       {
+        "re": "from among (?:the )?cards exiled with (?:~|it)",
+        "zone": "exile",
+        "limit": "exiled-with-self"
+      },
+      {
         "re": "on the battlefield",
         "limit": "on-battlefield"
       },
       {
-        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents|from among (?:the )?cards (?:milled|exiled|revealed|discarded|put into (?:a|your) graveyard) this way|from among the (?:milled|exiled|discarded) cards",
+        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents|from among (?:the |those )?(?:nonland )?cards (?:milled|exiled|revealed|discarded|put into (?:a|your) graveyard) this way|from among the (?:milled|exiled|discarded) cards|from among those nonland cards",
         "limit": "among"
       },
       {
@@ -5544,6 +5549,14 @@
       "verb": "cast-free",
       "subject": "player",
       "re": "(?:may )?(?:play|cast)s? {object} without paying (?:its|their) mana costs?"
+    },
+    {
+      "verb": "cast-free",
+      "subject": "player",
+      "re": "(?:may )?(?:play|cast)s? {object} this turn without paying (?:its|their) mana costs?",
+      "set": {
+        "duration": "end-of-turn"
+      }
     },
     {
       "verb": "play-from-zone",
