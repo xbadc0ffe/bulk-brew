@@ -101,6 +101,11 @@ export interface EffectTemplate {
    * {object}.
    */
   object?: string;
+  /**
+   * The second object of words that name it only by a possessive ("put its counters on target
+   * creature"): a phrase the object reader reads ("it"), for a template with no {object2}.
+   */
+  other?: string;
   note?: string;
 }
 
@@ -648,10 +653,24 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       return;
     }
     for (const k of Object.keys(t))
-      if (!['verb', 're', 'subject', 'set', 'continuation', 'also', 'object', 'note'].includes(k))
+      if (
+        ![
+          'verb',
+          're',
+          'subject',
+          'set',
+          'continuation',
+          'also',
+          'object',
+          'other',
+          'note',
+        ].includes(k)
+      )
         problems.push(`${at}: unknown key "${k}"`);
     if (t.object !== undefined && (typeof t.object !== 'string' || /\{object\}/.test(t.re)))
       problems.push(`${at}: "object" is a phrase, for a template with no {object}`);
+    if (t.other !== undefined && (typeof t.other !== 'string' || /\{object2\}/.test(t.re)))
+      problems.push(`${at}: "other" is a phrase, for a template with no {object2}`);
     if (!verbs.has(t.verb)) problems.push(`${at}: "${t.verb}" is not a verb in "verbs"`);
     for (const a of t.also ?? []) {
       if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);

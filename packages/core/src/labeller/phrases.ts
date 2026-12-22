@@ -1266,11 +1266,17 @@ export function parseTokens(
 }
 
 /** What something becomes: "a 3/3 Elemental creature with haste", "an artifact creature", "a Zombie". */
+const CHOSEN_TYPE =
+  /^(?:the (?:creature |basic land )?type of (?:your|their|its controller's) choice|the chosen (?:creature |basic land )?type|that (?:creature |basic land )?type)$/i;
+
 export function parseBecome(
   t: string,
   g: Grammar,
   quote: (from: number, to: number) => boolean,
 ): Omit<TokenSpec, 'count'> | undefined {
+  // "The creature type of your choice", "the chosen type", "that type": one subtype, chosen as it
+  // resolves, as "the color of your choice" is the color `chosen`.
+  if (CHOSEN_TYPE.test(t)) return { types: [], subtypes: ['chosen'], text: t };
   const am = /^(?:an? )/.exec(t);
   const body = am ? t.slice(am[0].length) : t;
   const w = tokenWords(body, g, 'type');
@@ -1291,10 +1297,10 @@ export function parseBecome(
   return spec;
 }
 
-/** A color phrase: "blue", "black and red", "colorless", "the color of your choice". */
+/** A color phrase: "blue", "black and red", "colorless", "the color of your choice", "the chosen color". */
 export function parseColors(t: string, g: Grammar): string[] | undefined {
   if (
-    /^(?:the color|the color or colors|a color|one or more colors|all colors) of (?:your|their|its controller's) choice$/i.test(
+    /^(?:the color|the color or colors|a color|one or more colors|all colors) of (?:your|their|its controller's) choice$|^the chosen color$/i.test(
       t,
     )
   )

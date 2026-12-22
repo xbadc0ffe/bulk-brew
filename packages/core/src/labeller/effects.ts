@@ -1043,6 +1043,9 @@ function build(
   if (v.may) base.optional = true;
   // "Its activated abilities can't be activated": the possessive names the object.
   if (t.object && !objects) objects = parseObjects(t.object, c.g);
+  // "Put its counters on target creature": the possessive names the second object.
+  const other = t.other ? parseObjects(t.other, c.g)?.[0] : undefined;
+  if (other) base.other = other;
   for (const cap of caps) {
     const val = cap.value;
     switch (cap.ph) {

@@ -60,7 +60,8 @@
 //      ability's intervening "if" (rule name "condition"). A mode reads the
 //      trigger, condition, and cost of the header it hangs from. When the
 //      trigger or condition names the card itself and nothing else fits, a
-//      bare "it" is the card.
+//      bare "it" is the card. "The first creature" is read by this rule
+//      alone: what the trigger named first, its subject (Infinite Authority).
 //   5. linked: "the exiled card", "cards exiled with ~", "the chosen
 //      creature", "the chosen player" in one ability point at the one other
 //      ability of the card that exiles or chooses (Comprehensive Rules 607);
@@ -336,6 +337,8 @@ interface Form {
   way?: string;
   /** Another ability's set: "the exiled card", "cards exiled with ~", "the chosen creature". */
   linked?: 'exile' | 'choose';
+  /** "The first creature": what the trigger named first, not the nearest. */
+  first?: boolean;
 }
 
 /** What kind of reference an object is, or undefined when it names its own object. */
@@ -371,6 +374,7 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (lim.has('this-way') && way) return { kind: 'set', way };
   if (lim.has('exiled-with-self')) return { kind: 'set', linked: 'exile' };
   if (o.select !== 'referenced') return undefined;
+  if (lim.has('first')) return { kind: 'demonstrative', plural: false, first: true };
   // "Each of those Vampires" is as plural as "those Vampires".
   const pl = /^(?:(?:each|both|all) of )?(?:those|these)\b/.test(t) || plural(o);
   if (lim.has('exiled')) return { kind: 'demonstrative', plural: pl, linked: 'exile' };
@@ -1104,8 +1108,9 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     at(stateOf(o, m, alt, role), stateOf(o, m, alt, 'object'), ref);
   const self = lastKnown ? SELF : ctx.self;
   const alt = replaces(r);
-  // 1. condition (not for the condition's own event: "if it would die" names nothing new)
-  if (f.kind !== 'part' && f.kind !== 'set' && role !== 'event') {
+  // 1. condition (not for the condition's own event: "if it would die" names nothing new).
+  // "The first creature" skips to the trigger, which names it first.
+  if (f.kind !== 'part' && f.kind !== 'set' && role !== 'event' && !f.first) {
     // A "would" condition read into its event names its objects itself: who would do it first.
     const conds = leading(r, r.conditions);
     const events: Mention[] = conds.flatMap((c) => {
@@ -1141,6 +1146,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   }
   // 2. clause. "Each creature deals damage to itself": each one in turn, so either number fits.
   const cands: { c: EffectObject; many?: boolean }[] = [];
+  const nearFirst = !f.first;
   const each = (c: EffectObject) => ({ c, many: c.select === 'each' });
   if (f.kind === 'pronoun') {
     // "That creature's controller sacrifices it": the subject's possessor comes first.
@@ -1163,7 +1169,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     const { count: _c, ...one } = r.amount.each;
     cands.push({ c: { ...one, select: 'chosen' }, many: true });
   }
-  for (const cand of cands) {
+  for (const cand of nearFirst ? cands : []) {
     // "Its controller may cast it": the possessor read as it last was, the object where it is now.
     const c = lastKnown ? cand.c : (CURRENT.get(cand.c) ?? cand.c);
     const m: Mention = { rule: 'clause', named: c, now: c, ...(cand.many ? { many: true } : {}) };
@@ -1171,7 +1177,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
       return c.ref?.rule === 'unresolved' ? unresolved(o) : bind(o, f, c, { rule: 'clause' });
   }
   // 3. previous ("cards exiled with ~" is another ability's set, never an earlier record's)
-  const near = f.linked && f.kind === 'set' ? undefined : nearestObject(f, o, ctx);
+  const near = (f.linked && f.kind === 'set') || !nearFirst ? undefined : nearestObject(f, o, ctx);
   if (near && !near.hit) return unresolved(o);
   if (near?.hit && f.kind === 'part' && f.part === 'rest' && restOfChoice(near.hit)) {
     const { count: _c, upTo: _u, ref: _r, ...rest } = near.hit.named;
@@ -1186,7 +1192,7 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   }
   if (near?.hit) return stated(near.hit, alt, refFor(near.hit, 'previous', f, ctx));
   // 3b. cost: "Sacrifice a creature: ... the sacrificed creature's power"
-  const paid = pick(ctx.cost.objects.filter((x) => fits(f, o, x)));
+  const paid = nearFirst ? pick(ctx.cost.objects.filter((x) => fits(f, o, x))) : undefined;
   if (paid) return stated(paid, alt, { rule: 'cost' });
   // 4. trigger, then the intervening "if"
   for (const st of [ctx.trigger, ctx.iff]) {
@@ -1416,7 +1422,8 @@ function resolveRecord(
   }
   if (r.source) r.source = once(r.source, 'source');
   if (r.object) r.object = once(r.object, 'object');
-  if (r.other) r.other = once(r.other, 'other');
+  // "When ~ dies, put its counters on target creature": the counters it had as it last existed.
+  if (r.other) r.other = once(r.other, r.verb === 'move-counters' ? 'possessor' : 'other');
   if (r.amount?.of) r.amount = { ...r.amount, of: once(r.amount.of, 'amount') };
   // "With mana value less than that creature's power": the amount an object is compared with.
   const compared = (o: EffectObject): EffectObject =>

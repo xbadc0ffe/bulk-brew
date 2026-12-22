@@ -1216,7 +1216,7 @@ describe('keyword lines', () => {
       .keywordAbilities!;
     expect(dies!.trigger!.text).toBe('~ dies');
     expect(dies!.sentences.map(sentence)).toEqual([
-      'move-counters o=creature/target/any who=you c=+1/+1 opt',
+      'move-counters o=creature/target/any other=self/self/yours who=you c=+1/+1 opt',
     ]);
   });
 
@@ -1380,9 +1380,11 @@ describe('labeller grammar', () => {
     broken.templates.push({ verb: 'draw', re: 'draw {amount}|draws {amount} cards' });
     broken.templates.push({ verb: 'draw', re: '{object}{amount}' });
     broken.templates.push({ verb: 'tap', re: 'tap {object}', object: 'it' });
+    broken.templates.push({ verb: 'move-counters', re: 'move {object2} to {object}', other: 'it' });
     const problems = checkLabeller(broken, NEEDS);
     expect(problems.some((p) => p.includes('no-such-verb'))).toBe(true);
     expect(problems.some((p) => p.includes('"object" is a phrase'))).toBe(true);
+    expect(problems.some((p) => p.includes('"other" is a phrase'))).toBe(true);
     expect(problems.some((p) => p.includes('inside a group'))).toBe(true);
     expect(problems.some((p) => p.includes('need words between'))).toBe(true);
     expect(checkLabeller({ version: 1 })).not.toEqual([]);
@@ -1487,5 +1489,60 @@ describe('keywords from the table and the ways of milling: records', () => {
   it('reads rad counters as counters a player gets', () => {
     // "When this creature dies, each opponent gets a number of rad counters equal to its power."
     expect(lines('Feral Ghoul').at(-1)).toBe('put-counters who=each-opponent n=text c=rad');
+  });
+});
+
+describe('reader gaps: back references, possessives, and keyword actions', () => {
+  const all = (name: string) => {
+    const e = cardEffects(LABEL_CARD[name]!, GRAMMAR);
+    return e.abilities.flatMap((a) => [
+      ...a.sentences,
+      ...(a.keywordAbilities ?? []).flatMap((k) => k.sentences),
+    ]);
+  };
+  const recs = (name: string) => all(name).flatMap((s) => s.effects);
+
+  it('reads "the first creature" as what the trigger named first', () => {
+    // "Whenever enchanted creature blocks or becomes blocked by a creature with toughness 3 or
+    // less, ... put a +1/+1 counter on the first creature."
+    const put = recs('Infinite Authority').find((r) => r.verb === 'put-counters')!;
+    expect(put.object).toMatchObject({ kind: 'creature', select: 'referenced', limits: [] });
+    expect(put.object!.ref?.rule).toBe('trigger');
+    // "If you do, the first creature assigns no combat damage this turn.": enchanted creature.
+    const no = recs('Laccolith Rig').find((r) => r.verb === 'restrict')!;
+    expect(no.object!.ref?.rule).toBe('trigger');
+  });
+
+  it('names where moved counters come from by the possessive, as it last existed', () => {
+    // Modular: "When it dies, you may put its +1/+1 counters on target artifact creature."
+    const mod = recs('Arcbound Worker').find((r) => r.verb === 'move-counters')!;
+    expect(mod.other).toMatchObject({ kind: 'self', select: 'self' });
+    expect(mod.object).toMatchObject({ kind: 'creature', select: 'target' });
+    // "When this creature leaves the battlefield, put its counters on target creature you control."
+    expect(recs('Broodguard Elite').find((r) => r.verb === 'move-counters')!.other).toMatchObject({
+      kind: 'self',
+    });
+    // "Whenever another creature you control dies, if it had counters on it, put its counters on
+    // this creature.": the creature that died, onto the card.
+    const wasp = recs('Buzzard-Wasp Colony').find((r) => r.verb === 'move-counters')!;
+    expect(wasp.other).toMatchObject({ kind: 'creature', select: 'referenced', whose: 'yours' });
+    expect(wasp.object).toMatchObject({ kind: 'self' });
+  });
+
+  it('reads a type or color of your choice as what the permanent becomes', () => {
+    // "{1}: This creature becomes the creature type of your choice until end of turn."
+    const mist = recs('Mistform Dreamer').find((r) => r.verb === 'become-type')!;
+    expect(mist.becomes).toMatchObject({ types: [], subtypes: ['chosen'] });
+    // "{T}: Target land becomes the basic land type of your choice until end of turn."
+    expect(recs('Dream Thrush').find((r) => r.verb === 'become-type')!.becomes).toMatchObject({
+      types: [],
+      subtypes: ['chosen'],
+    });
+    // "This creature is the chosen type in addition to its other types."
+    const mimic = recs('Metallic Mimic').find((r) => r.verb === 'become-type')!;
+    expect(mimic.becomes?.subtypes).toEqual(['chosen']);
+    expect(mimic.detail).toBe('add-types');
+    // "This creature is the chosen color.": the color chosen, as "the color of your choice".
+    expect(recs('Alloy Golem').find((r) => r.verb === 'become-type')!.colors).toEqual(['chosen']);
   });
 });

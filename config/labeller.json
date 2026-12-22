@@ -483,6 +483,12 @@
         "select": "target"
       },
       {
+        "re": "the first creature",
+        "kind": "creature",
+        "select": "referenced",
+        "limit": "first"
+      },
+      {
         "re": "any other target",
         "kind": "any",
         "select": "target",
@@ -4246,21 +4252,6 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "(?:is|are) the chosen (?:type|color)"
-    },
-    {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? the (?:creature|basic land) type of your choice"
-    },
-    {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? that type"
-    },
-    {
-      "verb": "become-type",
-      "subject": "object",
       "re": "becomes? the second chosen type"
     },
     {
@@ -4640,12 +4631,44 @@
     {
       "verb": "move-counters",
       "subject": "player",
-      "re": "puts? (?:its|their|~'s) counters on {object}"
+      "re": "puts? its counters on {object}",
+      "other": "it"
     },
     {
       "verb": "move-counters",
       "subject": "player",
-      "re": "(?:may )?puts? (?:its|their|~'s) \\+1/\\+1 counters on {object}",
+      "re": "puts? their counters on {object}",
+      "other": "them"
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "puts? ~'s counters on {object}",
+      "other": "~"
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? its \\+1/\\+1 counters on {object}",
+      "other": "it",
+      "set": {
+        "counter": "+1/+1"
+      }
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? their \\+1/\\+1 counters on {object}",
+      "other": "them",
+      "set": {
+        "counter": "+1/+1"
+      }
+    },
+    {
+      "verb": "move-counters",
+      "subject": "player",
+      "re": "(?:may )?puts? ~'s \\+1/\\+1 counters on {object}",
+      "other": "~",
       "set": {
         "counter": "+1/+1"
       }
