@@ -3317,7 +3317,8 @@
     {
       "verb": "prevent-damage",
       "re": "prevent all damage that would be dealt to and dealt by {object}",
-      "set": { "detail": "all" }
+      "set": { "detail": "all" },
+      "also": [{ "verb": "prevent-damage", "object": "source", "set": { "detail": "all" } }]
     },
     {
       "verb": "prevent-damage",
@@ -5003,7 +5004,8 @@
       "re": "prevent all combat damage that would be dealt to and dealt by {object}",
       "set": {
         "detail": "combat"
-      }
+      },
+      "also": [{ "verb": "prevent-damage", "object": "source", "set": { "detail": "combat" } }]
     },
     {
       "verb": "prevent-damage",

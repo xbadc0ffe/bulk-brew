@@ -1204,6 +1204,9 @@ function build(
       if (amount) d.amount = amount;
       else if (o) d.object = o;
       for (const r of recs) delete r.other;
+    } else if (a.object === 'source') {
+      // "Dealt to and dealt by that creature": what the damage is dealt by is the same object.
+      if (objs[0]) d.source = objs[0];
     } else if (objs[0]) d.object = objs[0];
     if (base.optional) d.optional = true;
     // "Enters with a +1/+1 counter on it and with haste": the keywords are the granted ones.

@@ -92,9 +92,11 @@ export interface EffectTemplate {
   continuation?: boolean;
   /**
    * More records the same words make ("connive" is a draw and a discard). `object: "object2"`
-   * gives one the {object2} capture as its object ("sacrifice a land or discard a card").
+   * gives one the {object2} capture as its object ("sacrifice a land or discard a card");
+   * `object: "source"` gives it the {object} capture as its source and no object ("damage that
+   * would be dealt to and dealt by that creature").
    */
-  also?: { verb: string; set?: TemplateSet; object?: 'object2' }[];
+  also?: { verb: string; set?: TemplateSet; object?: 'object2' | 'source' }[];
   /**
    * The object of words that name it only by a possessive they hold ("its activated abilities
    * can't be activated"): a phrase the object reader reads ("it"), for a template with no
@@ -675,8 +677,14 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     if (!verbs.has(t.verb)) problems.push(`${at}: "${t.verb}" is not a verb in "verbs"`);
     for (const a of t.also ?? []) {
       if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);
-      if (a.object !== undefined && (a.object !== 'object2' || !t.re.includes('{object2}')))
-        problems.push(`${at}.also: "object" is "object2", for a template with {object2}`);
+      if (
+        a.object !== undefined &&
+        !(a.object === 'object2' && t.re.includes('{object2}')) &&
+        !(a.object === 'source' && t.re.includes('{object}'))
+      )
+        problems.push(
+          `${at}.also: "object" is "object2", for a template with {object2}, or "source", for one with {object}`,
+        );
     }
     if (t.subject !== undefined && !['player', 'object', 'source'].includes(t.subject))
       problems.push(`${at}: subject must be player, object, or source`);

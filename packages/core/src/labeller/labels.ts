@@ -45,6 +45,7 @@ import {
   objectCount,
   objectKind,
   objectLimits,
+  mutualPrevention,
   objectOf,
   objectRef,
   objectSelect,
@@ -2717,6 +2718,12 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * shield for a player ("would deal damage to you") is none.
    */
   fogLike: (i) => !i.object && !conditionEvents(i.rec).some((e) => e.object),
+  /** Not the "dealt by" half of damage prevented both to and by one object (Gaseous Form). */
+  oneWay: (i, _c, env) =>
+    !mutualPrevention(
+      i.rec,
+      env.list.map((x) => x.rec),
+    ),
   /**
    * Not the damage a replacement changes: in "the next time a source would deal damage to you,
    * instead that source deals that much damage to you" the source's damage is the event's own
@@ -3729,6 +3736,8 @@ function takesAway(r: EffectRecord, a: AbilityEffects): boolean {
  */
 function preventsItsDamage(r: EffectRecord, a: AbilityEffects): boolean {
   const src = sourceOf(r);
+  // "Dealt to and dealt by enchanted creature" keeps it safe too: a shield (Gaseous Form).
+  if (sentencesOf(a).some((s) => mutualPrevention(r, recordsIn(s)))) return false;
   return (
     verbOf(r) === 'prevent-damage' &&
     shapeOf(a) === 'static' &&

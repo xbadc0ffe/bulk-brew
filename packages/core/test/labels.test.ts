@@ -1904,6 +1904,17 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
     // Damage to and by it: a shield on your own creature.
     expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectNo('Gaseous Form', 'lockdown');
+  });
+
+  it("reads damage prevented to and by an attacker as tempo, and one creature's as no fog", () => {
+    // "Untap target attacking creature. Prevent all combat damage that would be dealt to and
+    // dealt by that creature this turn."
+    expectLabel('Maze of Ith', { label: 'tempo', kind: 'prevent', side: 'opponents' });
+    // "Prevent all combat damage target creature would deal this turn": not every creature safe.
+    expect(
+      labelsOf('Azorius Ploy').some((l) => l.label === 'protection' && l.scope === 'all'),
+    ).toBe(false);
   });
 
   it('reads a Saga chapter that prevents the damage of a creature while the Saga stays as tempo', () => {

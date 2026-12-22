@@ -546,7 +546,7 @@ const EXPECTED: Record<string, string[]> = {
   // damage, "this combat", "during your turn", and damage that can't be prevented.
   'Wall of Vapor': ['prevent-damage o=self/self/yours src=creature/each dur=while'],
   'Goblin Snowman': [
-    'prevent-damage o=self/self/yours dur=end-of-turn d=combat',
+    'prevent-damage o=self/self/yours dur=end-of-turn d=combat + prevent-damage src=self/self dur=end-of-turn d=combat',
     'damage o=creature/target/any src=self/self n=1',
   ],
   'Prismatic Strands': ['prevent-damage src=source/each dur=end-of-turn d=all'],
@@ -755,7 +755,9 @@ const EXPECTED: Record<string, string[]> = {
     'tap o=creature/referenced/yours',
     'freeze o=creature/referenced/yours dur=next-untap',
   ],
-  'Heart of Light': ['prevent-damage o=creature/attached/any dur=while d=all'],
+  'Heart of Light': [
+    'prevent-damage o=creature/attached/any dur=while d=all + prevent-damage src=creature/attached dur=while d=all',
+  ],
   'Healing Grace': [
     'prevent-damage o=any/target/any src=source/chosen n=3 dur=end-of-turn',
     'gain-life who=you n=3',
@@ -2070,5 +2072,14 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
     // "Tap up to two target creatures. Put a stun counter on either of them."
     const stun = recs('Wicked Slumber').filter((r) => r.verb === 'put-counters');
     expect(stun.map((r) => r.object?.kind)).toEqual(['creature', 'creature']);
+  });
+
+  it('reads damage prevented to and by one object as two records', () => {
+    // "Prevent all combat damage that would be dealt to and dealt by that creature this turn."
+    const maze = recs('Maze of Ith').filter((r) => r.verb === 'prevent-damage');
+    expect(maze.map((r) => [r.object?.text, r.source?.text])).toEqual([
+      ['that creature', undefined],
+      [undefined, 'that creature'],
+    ]);
   });
 });
