@@ -1,5 +1,5 @@
 {
-  "version": "10",
+  "version": "11",
   "roles": [
     {
       "id": "removal",
@@ -29,7 +29,8 @@
           "notSameCard": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
-          }
+          },
+          "maxCostLife": 20
         },
         {
           "anyLabels": ["removal"],
@@ -49,7 +50,8 @@
           "notSameCard": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
-          }
+          },
+          "maxCostLife": 20
         },
         {
           "anyLabels": ["removal"],
@@ -70,7 +72,8 @@
           "notSameCard": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
-          }
+          },
+          "maxCostLife": 20
         },
         {
           "anyLabels": ["fight"],
@@ -335,7 +338,32 @@
           "sides": ["opponents"],
           "maxCostMana": 2,
           "faces": [0],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "condition": false,
+          "unless": false,
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^targets-yours$",
+            "^kicked$"
+          ],
+          "excludeTypes": ["creature", "land"],
+          "maxMv": 2
+        },
+        {
+          "anyLabels": ["counterspell"],
+          "sides": ["opponents"],
+          "maxCostMana": 2,
+          "faces": [0],
+          "condition": false,
+          "unless": {
+            "minMana": 4
+          },
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^targets-yours$",
+            "^kicked$"
+          ],
           "excludeTypes": ["creature", "land"],
           "maxMv": 2
         },

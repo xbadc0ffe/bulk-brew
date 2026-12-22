@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "tags": [
     {
       "id": "removal",
@@ -242,7 +242,17 @@
       "description": "Counters, taps, freezes, bounces, or strips the opponent's hand.",
       "labels": [
         {
-          "anyLabels": ["counterspell", "discard"],
+          "anyLabels": ["counterspell"],
+          "sides": ["opponents", "both"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^targets-yours$",
+            "^kicked$"
+          ]
+        },
+        {
+          "anyLabels": ["discard"],
           "sides": ["opponents", "both"]
         },
         {

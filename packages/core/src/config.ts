@@ -93,6 +93,12 @@ export interface MatcherClause {
 
 export type Matcher = MatcherClause[];
 
+/** Bounds on the generic mana a label's way out asks (LabelClause.unless). */
+export interface UnlessClause {
+  minMana?: number;
+  maxMana?: number;
+}
+
 /**
  * One way a role holds on the labeller's reading of a card (CardRecord.labels,
  * docs/guides/labels.md). The card fields of a MatcherClause hold as there;
@@ -138,6 +144,14 @@ export interface LabelClause extends Omit<
   stats?: string[];
   /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
   maxCostMana?: number;
+  /** Its ability's own cost pays at most this much life ("Pay 50 life" fails 20; X and no life pass). */
+  maxCostLife?: number;
+  /**
+   * Its way out another player may take ("unless its controller pays {3}"): none (`false`), one
+   * (`true`), or one whose generic mana is at least `minMana` (X passes) or at most `maxMana`
+   * (X fails); a way out that asks no plain mana fails either bound.
+   */
+  unless?: boolean | UnlessClause;
   /** Its amount, where it is a number, is at least this ("1 damage" fails 2; X passes). */
   minAmount?: number;
   /** Its amount is a number no more than this ("draw a card" passes 1; X or no number fails). */
@@ -1043,6 +1057,8 @@ const LABEL_OTHER_KEYS = [
   'varies',
   'amountX',
   'maxCostMana',
+  'maxCostLife',
+  'unless',
   'minAmount',
   'maxAmount',
   'minSpent',
@@ -1076,8 +1092,20 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
   for (const k of ['repeatable', 'condition', 'varies', 'amountX'] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
-  for (const k of ['maxCostMana', 'minAmount', 'maxAmount', 'minSpent'] as const)
+  for (const k of ['maxCostMana', 'maxCostLife', 'minAmount', 'maxAmount', 'minSpent'] as const)
     if (c[k] !== undefined && !isNum(c[k])) problems.push(`${w}.${k}: must be a number`);
+  const u = c.unless;
+  if (u !== undefined && typeof u !== 'boolean') {
+    const bounds = u && typeof u === 'object' && !Array.isArray(u) ? Object.keys(u) : [];
+    if (
+      !bounds.length ||
+      bounds.some((k) => k !== 'minMana' && k !== 'maxMana') ||
+      bounds.some((k) => !isNum((u as Record<string, unknown>)[k]))
+    )
+      problems.push(`${w}.unless: must be true, false, or { minMana, maxMana } with numbers`);
+    else if (isNum(u.minMana) && isNum(u.maxMana) && u.minMana > u.maxMana)
+      problems.push(`${w}.unless: minMana is above maxMana`);
+  }
   if (
     c.faces !== undefined &&
     (!Array.isArray(c.faces) || c.faces.length === 0 || c.faces.some((x) => !isNum(x)))
