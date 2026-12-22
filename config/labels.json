@@ -397,7 +397,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "set": {
             "kind": "destroy"
@@ -427,7 +427,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["notReturned", "notReplacement", "notOnReturned"],
           "set": {
@@ -457,7 +457,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["killsInstead"],
           "set": {
@@ -481,7 +481,7 @@
               "token"
             ],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "set": {
             "kind": "tuck"
@@ -494,7 +494,7 @@
           "object": {
             "kinds": ["creature", "planeswalker", "battle", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "set": {
             "kind": "burn"
@@ -507,7 +507,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["lowersToughness", "notReplacement"],
           "set": {
@@ -520,7 +520,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["harmfulStats", "notReplacement"],
           "set": {
@@ -534,7 +534,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "set": {
             "kind": "minus-counters"
@@ -548,7 +548,7 @@
           "object": {
             "kinds": ["creature", "permanent"],
             "select": ["each"],
-            "notLimits": ["^made-here$"]
+            "notLimits": ["^made-here$", "^same-name$", "^shares-"]
           },
           "test": ["untilLeaves"],
           "set": {
@@ -891,6 +891,21 @@
           "set": {
             "kind": "attack-block"
           }
+        },
+        {
+          "verbs": ["become-type"],
+          "detail": ["lose-card-types"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature", "permanent"],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self", "each"],
+            "notLimits": ["^made-here$"]
+          },
+          "set": {
+            "kind": "attack-block"
+          },
+          "note": "\"Enchanted permanent is a colorless land ... and loses all other card types\" (Imprisoned in the Moon): no longer a creature, it can't attack or block."
         },
         {
           "verbs": ["restrict"],
@@ -2333,6 +2348,7 @@
             "kinds": ["permanent"],
             "notLimits": [
               "^not-type:land$",
+              "^same-name$",
               "^color:",
               "^(?:multi|mono)colored$",
               "^mv>=?[1-9]",

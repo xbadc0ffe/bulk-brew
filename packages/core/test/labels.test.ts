@@ -257,6 +257,15 @@ describe('sweeper', () => {
     expectNo('Day of Black Sun', 'removal');
     expectNo('Armageddon', 'sweeper');
   });
+
+  it('is not the copies or kin of a target, which ride with its removal', () => {
+    // "Destroy target nonland permanent and all other permanents with the same name as that
+    // permanent": removal, no sweeper and no land destruction.
+    expectLabel('Maelstrom Pulse', { label: 'removal', kind: 'destroy', scope: 'one' });
+    expectNo('Maelstrom Pulse', 'sweeper', 'land-destruction');
+    // "Target creature and each other creature that shares a color with it".
+    expectNo('Cleansing Beam', 'sweeper');
+  });
 });
 
 describe('tempo and lockdown', () => {
@@ -276,6 +285,13 @@ describe('tempo and lockdown', () => {
   it('a lasting lock is lockdown', () => {
     expectLabel('Pacifism', { label: 'lockdown', ability: 1, repeatable: true });
     expectLabel('Arrest', { label: 'lockdown' });
+    // "Enchanted permanent is a colorless land ... and loses all other card types": no longer a
+    // creature, it can't attack or block.
+    expectLabel('Imprisoned in the Moon', {
+      label: 'lockdown',
+      kind: 'attack-block',
+      side: 'opponents',
+    });
   });
 
   it('returning your own permanent is no tempo', () => {
