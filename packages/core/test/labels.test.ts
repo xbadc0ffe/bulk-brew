@@ -130,11 +130,13 @@ describe('labels config', () => {
     const bad = JSON.parse(JSON.stringify(labelsConfig)) as LabelsConfig;
     bad.labels[0]!.rules![0]!.verbs = ['obliterate'];
     bad.labels[0]!.rules![0]!.test = ['noSuchTest'];
+    bad.labels[0]!.rules![0]!.notOther = { whose: 'yours' } as never;
     bad.labels.push({ ...bad.labels[1]! });
     const problems = checkLabels(bad, LABELLER).join('\n');
     expect(problems).toMatch(/obliterate/);
     expect(problems).toMatch(/noSuchTest/);
     expect(problems).toMatch(/twice/);
+    expect(problems).toMatch(/notOther\.whose: must be a list/);
   });
 
   it('gives every label a plain one-line definition with no em-dashes', () => {
