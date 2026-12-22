@@ -2158,3 +2158,11 @@ describe('Role tokens', () => {
     expectLabel('Become Brutes', { label: 'pump', keywords: ['trample'], granted: true });
   });
 });
+
+describe('a sentence that acts as the card enters', () => {
+  it('works once beside other sentences', () => {
+    // "You may cast this card from your graveyard by paying {W}{U}{B}{R}{G} rather than paying
+    // its mana cost. If you do, it enters with two +1/+1 counters on it."
+    expectLabel('Worldheart Phoenix', { label: 'counters', repeatable: false });
+  });
+});

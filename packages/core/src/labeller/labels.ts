@@ -818,6 +818,9 @@ function onceRecords(sentences: SentenceEffects[], typeLine: string): Set<Effect
       if (shares || follows) out.add(x);
     });
   }
+  // "If you do, it enters with two +1/+1 counters on it" (Worldheart Phoenix): once, as it enters.
+  for (const s of sentences)
+    if (AS_IT_ENTERS.test(s.normalized.trim())) for (const r of recordsIn(s)) out.add(r);
   return out;
 }
 
