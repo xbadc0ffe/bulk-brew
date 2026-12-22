@@ -1,16 +1,16 @@
 # Roles on labels
 
-Written by `npm run roles:compare` from `config/roles.json` version 9 on data 2026-12-21.s2.l7-4-2.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run roles:compare` from `config/roles.json` version 9 on data 2026-12-21.s2.l8-5-3.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per role
 
 | Role             | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | ---------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal          | 3509 | 340                 | 1191      | 132         | 2286      | 938            | 42               |
-| sweeper          | 722  | 137                 | 119       | 13          | 212       | 40             | 8                |
-| cardAdvantage    | 2970 | 429                 | 2012      | 734         | 1032      | 1504           | 441              |
-| cardFlow         | 1273 | 34                  | 128       | 655         | 988       | 69             | 458              |
-| cheapInteraction | 1856 | 132                 | 511       | 122         | 1655      | 440            | 101              |
+| removal          | 3494 | 299                 | 1206      | 135         | 2275      | 949            | 43               |
+| sweeper          | 719  | 121                 | 122       | 13          | 212       | 40             | 8                |
+| cardAdvantage    | 2963 | 410                 | 2019      | 748         | 1028      | 1508           | 448              |
+| cardFlow         | 1273 | 34                  | 128       | 656         | 988       | 69             | 459              |
+| cheapInteraction | 1847 | 102                 | 520       | 123         | 1650      | 445            | 102              |
 | ramp             | 693  | 27                  | 121       | 160         | 493       | 75             | 80               |
 
 ## Verdicts
@@ -23,12 +23,12 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | removal          | labels only | 30      | 27     | 18        | 1         | 8        | not judged | labels     |
 | sweeper          | tags only   | 30      | 29     | 26        | 0         | 3        | not judged | labels     |
 | sweeper          | labels only | 13      | 11     | 7         | 0         | 4        | not judged | labels     |
-| cardAdvantage    | tags only   | 30      | 29     | 27        | 2         | 0        | not judged | labels     |
-| cardAdvantage    | labels only | 30      | 30     | 25        | 0         | 5        | not judged | labels     |
+| cardAdvantage    | tags only   | 30      | 30     | 28        | 2         | 0        | passes     | labels     |
+| cardAdvantage    | labels only | 30      | 30     | 25        | 0         | 5        | passes     | labels     |
 | cardFlow         | tags only   | 30      | 25     | 17        | 3         | 5        | not judged | labels     |
 | cardFlow         | labels only | 30      | 23     | 14        | 2         | 7        | not judged | labels     |
 | cheapInteraction | tags only   | 30      | 24     | 16        | 0         | 8        | not judged | labels     |
-| cheapInteraction | labels only | 30      | 28     | 20        | 4         | 4        | not judged | labels     |
+| cheapInteraction | labels only | 30      | 27     | 19        | 4         | 4        | not judged | labels     |
 | ramp             | tags only   | 30      | 28     | 20        | 1         | 7        | not judged | labels     |
 | ramp             | labels only | 30      | 27     | 16        | 1         | 10       | not judged | labels     |
 
