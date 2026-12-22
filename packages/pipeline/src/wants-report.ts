@@ -42,6 +42,9 @@ const SUMMARY = path.join(ROOT, 'eval', 'wants-coverage.md');
 const WORK_LIST = path.join(ROOT, 'data', 'review', 'labels', 'wants-unread.md');
 /** Seed for the comparison samples, so a rerun lists the same cards. */
 const SEED = 'wants-5150';
+/** The precision sample: cards without Un-sets with at least one read want. */
+const PRECISION_SEED = 'wants-precision-5150';
+const PRECISION = 150;
 const SAMPLE = 40;
 const TOP = 25;
 
@@ -137,11 +140,17 @@ function oldRefs(card: CardRecord, config: BulkBrewConfig): string[] {
 
 function wantLine(w: CardWant): string {
   if (w.unread) return `unread ${w.from}: "${w.text}"`;
+  const o = w.object;
   const bits = [
     w.from,
     w.strength,
     wantKey(w),
+    o && !isSelfObject(w)
+      ? `object "${o.text}"${o.limits.length ? ` [${o.limits.join(', ')}]` : ''}`
+      : '',
     w.threshold !== undefined ? `threshold ${w.threshold}` : '',
+    w.color ? `color ${w.color}` : '',
+    w.spends ? `spends ${w.spends}` : '',
     w.qualifiers?.join(', ') ?? '',
     w.self ? `self${w.madeBy ? ` (ability ${w.madeBy.join(', ')})` : ''}` : '',
     w.opponents ? 'opponents' : '',
@@ -388,6 +397,14 @@ export function wantsReport(): { summary: string; workList: string } {
   for (const r of sample(oldOnly)) work.push(...describe(r));
   work.push(`## Wants only (${SAMPLE} of ${newOnly.length})`, '');
   for (const r of sample(newOnly)) work.push(...describe(r));
+  const withWants = reads.filter((r) => !r.card.unset && r.wants.some((w) => !w.unread));
+  work.push(`## Precision sample (${PRECISION} of ${withWants.length})`, '');
+  for (const r of [...withWants]
+    .sort((a, b) =>
+      hash(`${PRECISION_SEED}:${a.card.id}`) < hash(`${PRECISION_SEED}:${b.card.id}`) ? -1 : 1,
+    )
+    .slice(0, PRECISION))
+    work.push(...describe(r).filter((l) => !l.startsWith('- old: ')));
   return { summary: lines.join('\n'), workList: work.join('\n') };
 }
 
