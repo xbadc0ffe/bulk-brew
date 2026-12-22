@@ -8,6 +8,7 @@ import type { AbilityShape } from './structure.ts';
 import type {
   AbilityEffects,
   CardEffects,
+  EffectCondition,
   EffectRecord,
   GrantedAbility,
   KeywordAbility,
@@ -101,6 +102,9 @@ export const hasRider = (r: EffectRecord, kind: string): boolean =>
 export function conditionTexts(r: EffectRecord): string[] {
   return (r.conditions ?? []).map((c) => `${c.kind.replace(/-/g, ' ')} ${c.text}`.trim());
 }
+
+/** The record's conditions as read: kind, words, and an "unless" condition's act. */
+export const recordConditions = (r: EffectRecord): readonly EffectCondition[] => r.conditions ?? [];
 
 /** The events the record's "would" conditions watch for ("the next time target creature would deal damage"). */
 export function conditionEvents(r: EffectRecord): ReplacedEvent[] {

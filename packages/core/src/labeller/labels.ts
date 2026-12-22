@@ -31,6 +31,7 @@ import {
   keywordLineTexts,
   keywordOf,
   levelOf,
+  recordConditions,
   hasRider,
   isOptional,
   isPlayerObject,
@@ -2873,7 +2874,7 @@ const OTHERS_ACT =
  */
 function wayOut(infos: Info[]): CardLabel['unless'] {
   const outs = infos.flatMap((i) =>
-    (i.rec.conditions ?? []).filter(
+    recordConditions(i.rec).filter(
       (c) => c.kind === 'unless' && (c.action ? c.action.who !== 'you' : OTHERS_ACT.test(c.text)),
     ),
   );
