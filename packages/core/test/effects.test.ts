@@ -353,8 +353,13 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=creature/chosen/yours/up-to + put-onto-battlefield o=card-in-exile/referenced/yours to=battlefield',
     'repeat who=you n=X',
   ],
-  // The sentence it refers back to is unread, so it is too.
-  'Ward of Bones': ['UNREAD', 'UNREAD', 'UNREAD'],
+  // A copy whose condition names what it replaces ("who controls more creatures than you") is
+  // unread: no printed words say the copy's own condition.
+  'Ward of Bones': [
+    'restrict o=spell/each/any who=each-opponent dur=while d=cast',
+    'UNREAD',
+    'restrict who=each-opponent dur=while d=play-lands',
+  ],
   "Council's Judgment": [
     'vote o=permanent/chosen/opponent who=each-player',
     'exile o=permanent/each/any',
@@ -621,6 +626,33 @@ const EXPECTED: Record<string, string[]> = {
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
+  // A player qualified by "who" or "whose" is the player, the words a condition (test below).
+  Plaguecrafter: [
+    'force-sacrifice o=permanent/chosen/any who=each-player',
+    'discard who=each-player n=1',
+  ],
+  Desolation: [
+    'force-sacrifice o=land/chosen/any who=each-player',
+    'damage o=player/each/any src=self/self n=2',
+  ],
+  Disorder: [
+    'damage o=creature/each/any src=self/self n=2 + damage o=player/each/any src=self/self n=2',
+  ],
+  'Goblin Assassin': [
+    'random who=each-player d=coin',
+    'force-sacrifice o=creature/chosen/any who=each-player',
+  ],
+  'Borderland Explorer': [
+    'discard who=each-player n=1 opt',
+    'search o=card-in-library/chosen/any who=each-player opt + reveal o=card-in-library/referenced/any who=each-player opt + put-into-hand o=card-in-library/referenced/any who=each-player to=hand opt + shuffle who=each-player opt',
+  ],
+  'Wheel of Misfortune': [
+    'UNREAD',
+    'damage o=player/each/any src=self/self n=text',
+    'discard o=card-in-hand/each/any who=each-player + draw who=each-player n=7',
+  ],
+  // The choice of a qualified player gates the draw after it: unread.
+  'Keeper of the Mind': ['UNREAD', 'draw who=you n=1'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -911,6 +943,55 @@ describe('free text', () => {
     expect(stat.kept).toBeUndefined();
     const draw = read('Windfall').abilities[0]!.sentences[0]!.effects[1]!;
     expect(draw.kept).toEqual(['amount']);
+  });
+});
+
+describe('a player qualified by "who" or "whose"', () => {
+  /** Each record's verb and its conditions, as "verb[kind text; ...]". */
+  const conds = (name: string) =>
+    read(name).abilities.flatMap((a) =>
+      a.sentences.flatMap((s) =>
+        s.effects.map(
+          (r) => `${r.verb}[${(r.conditions ?? []).map((c) => `${c.kind} ${c.text}`).join('; ')}]`,
+        ),
+      ),
+    );
+
+  it('puts the qualifier on what that player does or gets, as a condition kept as text', () => {
+    // "Each player sacrifices a creature or planeswalker of their choice. Each player who can't
+    // discards a card."
+    expect(conds('Plaguecrafter')).toEqual(['force-sacrifice[]', "discard[who can't]"]);
+    // "... each player who tapped a land for mana this turn sacrifices a land of their choice.
+    // This enchantment deals 2 damage to each player who sacrificed a Plains this way."
+    expect(conds('Desolation')).toEqual([
+      'force-sacrifice[who tapped a land for mana this turn]',
+      'damage[who sacrificed a Plains this way]',
+    ]);
+    // "Each player whose coin comes up tails sacrifices a creature of their choice."
+    expect(conds('Goblin Assassin')).toEqual([
+      'random[]',
+      'force-sacrifice[whose coin comes up tails]',
+    ]);
+    const d = read('Desolation').abilities[0]!.sentences[0]!.effects[0]!;
+    expect(d.kept).toEqual(['condition']);
+  });
+
+  it('qualifies only the player in a list, and every later clause the player does', () => {
+    // "Deals 2 damage to each white creature and each player who controls a white creature."
+    expect(conds('Disorder')).toEqual(['damage[]', 'damage[who controls a white creature]']);
+    // "Each player who discarded a card this way may search their library for a basic land
+    // card, reveal it, put it into their hand, then shuffle."
+    expect(conds('Borderland Explorer').slice(1)).toEqual(
+      ['search', 'reveal', 'put-into-hand', 'shuffle'].map(
+        (v) => `${v}[who discarded a card this way]`,
+      ),
+    );
+    // "Each player who didn't choose the lowest number discards their hand, then draws seven cards."
+    expect(conds('Wheel of Misfortune')).toEqual([
+      'damage[who chose that number]',
+      "discard[who didn't choose the lowest number]",
+      "draw[who didn't choose the lowest number]",
+    ]);
   });
 });
 

@@ -298,9 +298,24 @@ interface SentenceDraft {
   }[];
 }
 
+/** "Who controls the most lands", "whose coin comes up tails": the words that qualify a player. */
+interface Qualifier {
+  kind: string;
+  from: number;
+  to: number;
+}
+
+/** A player with a qualifier after it ("each player who discarded a card this way"). */
+type QualifiedPlayer = PlayerReading & { qualifier?: Qualifier };
+
+/** A player object read with a qualifier: the condition its record gets. */
+const QUALIFIED = new WeakMap<EffectObject, Qualifier>();
+
 interface Subject {
   who?: string | undefined;
   whoOf?: EffectObject | undefined;
+  /** The subject's qualifier, which a later clause that keeps the subject keeps too. */
+  whoCond?: Qualifier | undefined;
   /** Named before "may": a later verb in its base form ("may search ..., put ...") is still its. */
   may?: boolean | undefined;
   object?: EffectObject | undefined;
@@ -331,7 +346,7 @@ function memo<T>(c: Ctx, key: string, f: () => T | undefined): T | undefined {
 
 const subjectKey = (s: Subject | undefined) =>
   s
-    ? `${s.who ?? ''}|${s.whoOf?.text ?? ''}|${s.may ? 1 : 0}|${s.object?.text ?? ''}|${s.source?.text ?? ''}`
+    ? `${s.who ?? ''}|${s.whoOf?.text ?? ''}|${s.may ? 1 : 0}|${s.object?.text ?? ''}|${s.source?.text ?? ''}|${s.whoCond ? `${s.whoCond.from}-${s.whoCond.to}` : ''}`
     : '';
 
 // ---------------------------------------------------------------- placeholders
@@ -470,14 +485,15 @@ function readPlaceholder(
     const g = c.g;
     switch (ph) {
       case 'subject':
-        if (subject === 'player') return parsePlayer(t, g);
+        if (subject === 'player') return parsePlayer(t, g) ?? qualifiedPlayer(c, a, b);
         return parseObjects(t, g);
       case 'object':
       case 'object2':
+        return parseObjects(t, g, zone) ?? qualifiedObjects(c, a, b, zone);
       case 'source':
         return parseObjects(t, g, zone);
       case 'who':
-        return parsePlayer(t, g);
+        return parsePlayer(t, g) ?? qualifiedPlayer(c, a, b);
       case 'amount':
         return parseAmount(t, g);
       case 'quantity':
@@ -542,6 +558,74 @@ function readPlaceholder(
         return undefined;
     }
   });
+}
+
+/**
+ * "Each player who discarded a card this way", "target player who lost life this turn", "the
+ * player who controls the most creatures": a player the vocabulary reads, then "who" or "whose"
+ * and words kept as text, which become a condition of that kind on the player's records. "The
+ * player who ..." is one player picked by the words, as "the player with the most life" is.
+ */
+function qualifiedPlayer(c: Ctx, a: number, b: number): QualifiedPlayer | undefined {
+  const t = text(c, a, b);
+  for (const m of t.matchAll(/ (who|whose) /gi)) {
+    const p = qualifiedHead(c, t.slice(0, m.index));
+    const q = p && qualifier(c, a, b, m);
+    if (q) return { ...p, qualifier: q };
+  }
+  return undefined;
+}
+
+/** The player before "who": one the vocabulary reads, not a reference back or you. */
+function qualifiedHead(c: Ctx, head: string): PlayerReading | undefined {
+  const p = parsePlayer(head.replace(/\bthe player$/i, 'a player'), c.g);
+  return p && p.select !== 'referenced' && p.who !== 'you' && !p.of ? p : undefined;
+}
+
+/** The words after "who" or "whose", to the end of `[a, b)`, when they read as kept text. */
+function qualifier(c: Ctx, a: number, b: number, m: RegExpExecArray): Qualifier | undefined {
+  const from = a + m.index + m[0].length;
+  const words = text(c, from, b);
+  // "Each player who discarded a card this way may search": the "may" is the subject's; "who
+  // didn't choose ... discards their hand, then": a comma or a joiner ends the qualifier.
+  if (/ (?:may|must|also|each|then|and|or)$|,/i.test(words)) return undefined;
+  const kind = m[1]!.toLowerCase();
+  // A clause of the player's own: "who didn't sacrifice a permanent or discard a card" is "they didn't ...".
+  return freeText(`${kind === 'whose' ? 'their' : 'they'} ${words}`, c.g)
+    ? { kind, from, to: b }
+    : undefined;
+}
+
+/** Objects whose last one is a qualified player ("each white creature and each player who controls a white creature"). */
+function qualifiedObjects(
+  c: Ctx,
+  a: number,
+  b: number,
+  zone: string | undefined,
+): EffectObject[] | undefined {
+  const t = text(c, a, b);
+  for (const m of t.matchAll(/ (who|whose) /gi)) {
+    const head = t.slice(0, m.index);
+    // "Each white creature and each player": the list before the last player.
+    const join = [...head.matchAll(/, and |, | and /g)].at(-1);
+    const tail = join ? head.slice(join.index + join[0].length) : head;
+    const p = qualifiedHead(c, tail);
+    const q = p && qualifier(c, a, b, m);
+    if (!p || !q) continue;
+    const before = join ? parseObjects(head.slice(0, join.index), c.g, zone) : [];
+    if (!before) continue;
+    const player: EffectObject = {
+      kind: 'player',
+      whose: p.whose,
+      select: p.select,
+      who: p.who,
+      limits: [],
+      text: tail,
+    };
+    QUALIFIED.set(player, q);
+    return [...before, player];
+  }
+  return undefined;
 }
 
 /** One or more quoted abilities joined by "and" or commas. */
@@ -1018,13 +1102,16 @@ function build(
   let objects: EffectObject[] | undefined;
   let tokens: TokenSpec[] | undefined;
   const subject: Subject = {};
+  // The player's qualifier ("each player who can't"): a condition on what that player does.
+  let whoCond: Qualifier | undefined;
   const sub = caps.find((x) => x.ph === 'subject');
   if (sub) {
     if (t.subject === 'player') {
-      const p = sub.value as PlayerReading;
+      const p = sub.value as QualifiedPlayer;
       base.who = p.who;
       base.whoHere = 'subject';
       if (p.of) base.whoOf = p.of;
+      whoCond = p.qualifier;
       if (v.may) subject.may = true;
     } else if (t.subject === 'object') objects = sub.value as EffectObject[];
     else if (t.subject === 'source') base.source = (sub.value as EffectObject[])[0]!;
@@ -1033,6 +1120,7 @@ function build(
     const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may);
     base.who = keep ? inh!.who! : 'you';
     if (keep && inh!.whoOf) base.whoOf = inh!.whoOf;
+    if (keep) whoCond = inh!.whoCond;
     if (keep && inh!.may) subject.may = true;
     // ... and the "may" with it, as "you may search ..., reveal it" already reads.
     if (keep && inh!.may && !thirdPerson(c.s.slice(from, to))) base.optional = true;
@@ -1057,6 +1145,7 @@ function build(
         base.who = (val as PlayerReading).who;
         base.whoHere = 'other';
         if ((val as PlayerReading).of) base.whoOf = (val as PlayerReading).of!;
+        whoCond = (val as QualifiedPlayer).qualifier;
         break;
       case 'amount':
       case 'quantity':
@@ -1158,14 +1247,26 @@ function build(
   }
   subject.who = base.who;
   subject.whoOf = base.whoOf;
+  subject.whoCond = whoCond;
   subject.source = base.source;
   subject.object = objects?.[0];
+  // "Choose target opponent who has more life than you do": the rest of the ability works only
+  // when such a player is there, which the records after the choice cannot carry.
+  if (t.verb === 'choose' && objects?.some((o) => QUALIFIED.has(o))) return undefined;
+  const qualified = (q: Qualifier) => [
+    ...(base.conditions ?? []),
+    { kind: q.kind, from: q.from, to: q.to },
+  ];
+  if (whoCond) base.conditions = qualified(whoCond);
   const recs: Draft[] = [];
   const objs: (EffectObject | undefined)[] = objects ?? [undefined];
   const toks: (TokenSpec | undefined)[] = tokens ?? [undefined];
   for (const o of objs)
     for (const tk of toks) {
       const d: Draft = { ...base, ...(o ? { object: o } : {}), ...(tk ? { token: tk } : {}) };
+      // "Deals 2 damage to each player who sacrificed a Plains this way": the damage's condition.
+      const q = o && QUALIFIED.get(o);
+      if (q) d.conditions = qualified(q);
       if (tk && !d.amount) d.amount = tk.count;
       recs.push(d);
     }
@@ -1173,6 +1274,7 @@ function build(
     const d: Draft = { verb: a.verb, from, to };
     if (base.who) d.who = base.who;
     if (base.whoOf) d.whoOf = base.whoOf;
+    if (whoCond) d.conditions = [{ ...whoCond }];
     if (a.object === 'object2') {
       // "Sacrifice a land or discard a card": the second object is the other record's; a
       // number of plain cards is an amount, as in "discard two cards".
@@ -1891,6 +1993,16 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
     // the set too, so those are not copied.
     if (cardish(o.kind) && !cardish(r.object.kind)) return undefined;
     if (cardish(o.kind) && o.limits.some((l) => l === 'this-way' || l === 'among'))
+      return undefined;
+    // "Each opponent who controls more creatures than you can't cast creature spells. The same
+    // is true for artifacts": the copy's condition would name artifacts, which no printed words say.
+    const named = [...(o.types ?? []), o.kind].filter((w) => /^[a-z]+$/.test(w));
+    if (
+      x.conditions?.some(
+        (c) =>
+          !c.event && !c.action && named.some((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(c.text)),
+      )
+    )
       return undefined;
     const object =
       cardish(o.kind) && r.object.kind === 'card'

@@ -2709,3 +2709,19 @@ describe('sides a combat foe or a redirect gives', () => {
     });
   });
 });
+
+describe('a player qualified by "who"', () => {
+  it('keeps the side of the player and carries the qualifier as a condition', () => {
+    // "Each player sacrifices a creature or planeswalker of their choice. Each player who can't
+    // discards a card.": the edict as before, the discard a branch on it.
+    expectLabel('Plaguecrafter', { label: 'edict', side: 'both', condition: /^$/ });
+    expectLabel('Plaguecrafter', { label: 'discard', side: 'both', condition: /^who can't$/ });
+    // "Each player who controls the most lands sacrifices two lands of their choice."
+    expectLabel('Tectonic Hellion', {
+      label: 'edict',
+      side: 'both',
+      object: ['land'],
+      condition: /^who controls the most lands$/,
+    });
+  });
+});
