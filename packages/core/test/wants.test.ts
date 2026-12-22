@@ -593,3 +593,56 @@ describe('checkWants', () => {
     expect(problems.some((p) => p.includes('unknown placeholder {thing}'))).toBe(true);
   });
 });
+
+describe('wants: helpful rules, casting costs, attached objects, and counter kinds', () => {
+  const one = (name: string, test: (w: CardWant) => boolean) => {
+    const ws = wantsOf(name).filter(test);
+    expect(ws).toHaveLength(1);
+    return ws[0]!;
+  };
+
+  it('reads spell mastery as an upside, never a drawback', () => {
+    // "This spell can't be countered" and "as though it had flash" help the spell.
+    for (const name of ['Exquisite Firecraft', 'Swift Reckoning']) {
+      const w = one(name, (x) => x.state === 'graveyard');
+      expect(w.strength).toBe('bonus');
+      expect(w.threshold).toBe(2);
+      expect(w.atMost).toBeUndefined();
+    }
+  });
+
+  it('reads "can\'t be blocked as long as" as wanting the condition', () => {
+    const w = one('Bubbling Beebles', (x) => x.from === 'condition');
+    expect(w.strength).toBe('needs');
+    expect(w.atMost).toBeUndefined();
+    // A trigger whose only effect is "can't be blocked this turn" still wants its event.
+    expect(briefs('Gateway Sneak')).toContain('trigger enters needs you land[Gate]');
+  });
+
+  it('never lets the card make what a casting cost spends', () => {
+    // Bargain sacrifices another permanent as the Witch is cast.
+    const bargain = one('Diminisher Witch', (x) => x.from === 'cost');
+    expect(bargain.self).toBeUndefined();
+    expect(bargain.madeBy).toBeUndefined();
+    // Delve pays before Tasigur's mill.
+    expect(one('Tasigur, the Golden Fang', (x) => x.from === 'cost').self).toBeUndefined();
+    // Crew is paid on the battlefield, so Esika's Chariot's Cat tokens can pay it.
+    expect(one("Esika's Chariot", (x) => x.from === 'cost').madeBy).toEqual([0]);
+  });
+
+  it('marks wants on what an Aura or Equipment is attached to', () => {
+    for (const name of ['Skullclamp', 'Angelic Destiny']) {
+      const dies = one(name, (x) => x.event === 'dies' && x.object?.select === 'attached');
+      expect(dies.object!.limits).toContain('attached');
+    }
+    // Rancor's "When Rancor is put into a graveyard" is the card's own event.
+    const own = one('Rancor', (x) => x.event === 'dies');
+    expect(own.object!.limits).not.toContain('attached');
+  });
+
+  it('carries the counter kind a replacement names', () => {
+    for (const name of ['Hardened Scales', 'Corpsejack Menace'])
+      expect(one(name, (x) => x.event === 'put-counters').counter).toBe('+1/+1');
+    expect(one('Optimization Annex', (x) => x.event === 'put-counters').counter).toBe('charge');
+  });
+});

@@ -5673,6 +5673,12 @@
       "source": "Ayesha Tanaka"
     },
     {
+      "keyword": "phasing",
+      "param": "none",
+      "has": true,
+      "source": "Breezekeeper"
+    },
+    {
       "keyword": "split second",
       "param": "none",
       "has": true,
@@ -5912,6 +5918,15 @@
         "When the last time counter is removed from ~, sacrifice ~."
       ],
       "source": "Aven Riftwatcher"
+    },
+    {
+      "keyword": "fading",
+      "param": "number",
+      "text": [
+        "~ enters with {param} fade counters on it.",
+        "At the beginning of your upkeep, remove a fade counter from ~. If you can't, sacrifice ~."
+      ],
+      "source": "Blastoderm"
     },
     {
       "keyword": "partner with",
@@ -8583,6 +8598,7 @@
       {
         "keyword": "crew",
         "from": "cost",
+        "madeByCard": true,
         "state": "control",
         "object": "a creature you control",
         "who": "you",
@@ -8591,6 +8607,7 @@
       {
         "keyword": "saddle",
         "from": "cost",
+        "madeByCard": true,
         "state": "control",
         "object": "a creature you control",
         "who": "you",
@@ -8646,6 +8663,7 @@
       {
         "keyword": "harmonize",
         "from": "cost",
+        "madeByCard": true,
         "state": "control",
         "object": "a creature you control",
         "who": "you",
@@ -8666,12 +8684,14 @@
       {
         "keyword": "flashback",
         "from": "cost",
+        "madeByCard": true,
         "cost": true,
         "strength": "bonus"
       },
       {
         "keyword": "escape",
         "from": "cost",
+        "madeByCard": true,
         "cost": true,
         "strength": "bonus"
       },
@@ -8696,6 +8716,7 @@
       {
         "keyword": "retrace",
         "from": "cost",
+        "madeByCard": true,
         "event": "discard",
         "object": "a land card",
         "who": "you",
@@ -8704,6 +8725,7 @@
       {
         "keyword": "jump-start",
         "from": "cost",
+        "madeByCard": true,
         "event": "discard",
         "object": "a card",
         "who": "you",
@@ -8834,6 +8856,21 @@
       "lose-game",
       "counter",
       "mill"
+    ],
+    "helpDetails": [
+      "be-blocked",
+      "be-countered",
+      "flash",
+      "blocked-only-by",
+      "must-be-blocked",
+      "lure",
+      "menace-like",
+      "block-extra",
+      "no-max-hand-size",
+      "any-mana",
+      "haste",
+      "be-sacrificed",
+      "enchanted"
     ],
     "ownEvents": [
       "enters",

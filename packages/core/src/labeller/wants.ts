@@ -493,6 +493,11 @@ interface CardCtx extends Ctx {
   aura?: 'help' | 'harm';
   /** Wants of keyword abilities that act after the card has left (modular's "When ~ dies"). */
   departed: Set<CardWant>;
+  /**
+   * Wants of a cost paid as the card is cast or from another zone (bargain, kicker, an
+   * additional cost): none of the card's own abilities can make them first.
+   */
+  casting: Set<CardWant>;
 }
 
 /** Printed offsets for `[a, b)` of a part's normalized text; the whole part when the maps disagree. */
@@ -567,6 +572,8 @@ function recordsOf(a: AbilityEffects): EffectRecord[] {
 /** Whether a record harms its owner: a harmful verb on the card itself, on your things, or on you. */
 function harmsOwner(r: EffectRecord, w: WantsGrammar): boolean {
   if (!w.harmVerbs.has(r.verb)) return false;
+  // "This spell can't be countered", "as though it had flash": a rule that helps what it binds.
+  if (r.verb === 'restrict' && w.helpDetails.has(r.detail ?? '')) return false;
   const o = r.object;
   if (r.verb === 'bounce' && isSelf(o)) return false;
   if (o && (isSelf(o) || (o.kind !== 'player' && o.whose === 'yours' && o.select !== 'target')))
@@ -887,13 +894,22 @@ function eventDrafts(ev: ReplacedEvent, cc: CardCtx): Draft[] {
       ? WHOSE_WHO[thing.whose]
       : undefined;
   if (who === 'opponent') return [];
+  const counter = ev.event === 'put-counters' ? counterOf(ev.words) : undefined;
   return [
     {
       event: ev.event,
       ...(thing ? { object: thing } : {}),
       ...(who ? { who } : {}),
+      ...(counter ? { counter } : {}),
     },
   ];
+}
+
+/** The kind of counter an event's words name: "one or more +1/+1 counters", or "+1/+1" alone. */
+function counterOf(words: string | undefined): string | undefined {
+  const t = (words ?? '').trim().replace(/^(?:one or more|an?|that many|\d+) /i, '');
+  const kind = (/^(\S+) counters?$/i.exec(t)?.[1] ?? t).toLowerCase();
+  return kind !== 'counters' && COUNTER_KIND.test(kind) ? kind : undefined;
 }
 
 /** A condition read whole, or as "you" and a cost ("unless you sacrifice a land"). */
@@ -907,15 +923,15 @@ function readCondition(t: string, cc: Ctx): { hits: Hit[]; qualifiers: string[] 
 }
 
 /**
- * Records of the spell's earlier lines on the same face: an ability word line of a spell
- * ("Spell mastery - If ...") only adds to what the spell already does.
+ * Records of the spell's earlier lines on the same face, which a later line only adds to. An
+ * ability word line ("Spell mastery - If ...") adds to the lines after it too (Swift Reckoning).
  */
 function spellSiblings(cc: CardCtx, i: number): EffectRecord[] {
   const a = cc.e.abilities[i]!;
   if (a.shape !== 'spell') return [];
+  const aside = a.abilityWord !== undefined;
   return cc.e.abilities
-    .slice(0, i)
-    .filter((b) => b.shape === 'spell' && b.face === a.face)
+    .filter((b, j) => (aside ? j !== i : j < i) && b.shape === 'spell' && b.face === a.face)
     .flatMap(recordsOf);
 }
 
@@ -1022,6 +1038,7 @@ function readReplacement(cc: CardCtx, i: number, r: EffectRecord): void {
   const ev: ReplacedEvent = {
     event: r.verb,
     ...(r.object ? { object: r.object } : {}),
+    ...(r.words ? { words: r.words } : {}),
     ...(r.who === 'you'
       ? {
           by: {
@@ -1186,6 +1203,7 @@ function readCost(
   place: PiecePlace,
   part: TextPart,
   strength: WantStrength,
+  casting = place !== 'activated-cost',
 ): void {
   let n = part.normalized.replace(/\.$/, '');
   let lead = 0;
@@ -1196,6 +1214,7 @@ function readCost(
     n = n.slice(lead);
     strength = 'bonus';
   }
+  const w0 = cc.wants.length;
   for (const p of costParts(n)) {
     const text = p.text.replace(/^(?:and|then) /i, '');
     const off = lead + p.start + (p.text.length - text.length);
@@ -1205,6 +1224,7 @@ function readCost(
     const choice = !!read && read.hits.length > 1;
     addPiece(cc, i, place, span, text, read, choice ? 'bonus' : strength);
   }
+  if (casting) for (const x of cc.wants.slice(w0)) cc.casting.add(x);
 }
 
 function readCosts(cc: CardCtx, i: number, a: AbilityEffects): void {
@@ -1225,7 +1245,7 @@ function readCosts(cc: CardCtx, i: number, a: AbilityEffects): void {
     // A keyword's mana cost alone wants nothing.
     if (/^(?:\{[^}]+\})+$/.test(rest)) continue;
     const span = spanIn(k, dash, k.normalized.length, cc);
-    readCost(cc, i, 'keyword-cost', { ...span, normalized: rest }, kw.strength);
+    readCost(cc, i, 'keyword-cost', { ...span, normalized: rest }, kw.strength, !kw.madeByCard);
   }
   // "You may return two Islands you control to their owner's hand rather than pay this spell's
   // mana cost": another way to cast it, so an upside.
@@ -1300,7 +1320,7 @@ function readKeywords(cc: CardCtx, i: number, a: AbilityEffects): void {
         ...(kw.qualifier ? { qualifiers: [kw.qualifier] } : {}),
         ...(kw.spends ? { spends: kw.spends } : {}),
       });
-      cc.wants.push({
+      const want: CardWant = {
         text: k.text,
         start: k.start,
         end: k.end,
@@ -1308,7 +1328,9 @@ function readKeywords(cc: CardCtx, i: number, a: AbilityEffects): void {
         from: kw.from,
         ...d,
         strength: kw.strength,
-      });
+      };
+      cc.wants.push(want);
+      if (kw.from === 'cost' && !kw.madeByCard) cc.casting.add(want);
       break;
     }
   }
@@ -2001,6 +2023,9 @@ function limitHolds(l: string, t: Thing): boolean {
     : [l, ''];
   const any = (xs: string[]) => v.split('|').some((x) => xs.includes(x));
   switch (k) {
+    // Whatever is made can be what the card is attached to.
+    case 'attached':
+      return true;
     case 'another':
     case 'nontoken':
       return k === 'another' || !t.token;
@@ -2311,6 +2336,8 @@ function markSelf(cc: CardCtx): void {
       want.self = true;
       continue;
     }
+    // Bargain's sacrifice is paid before any ability of the card works.
+    if (cc.casting.has(want)) continue;
     const by = new Set<number>();
     const own = cc.e.abilities[want.ability]!;
     cc.e.abilities.forEach((a, j) => {
@@ -2646,6 +2673,7 @@ export function readWants(card: CardRecord, effects: CardEffects, g: Grammar): W
     pieces: [],
     wants: [],
     departed: new Set(),
+    casting: new Set(),
   };
   const aura = auraSide(card, effects, cc.w);
   if (aura) cc.aura = aura;
@@ -2666,6 +2694,11 @@ export function readWants(card: CardRecord, effects: CardEffects, g: Grammar): W
     )
       want.who = 'opponent';
     if (want.who === 'opponent' || want.object?.whose === 'opponent') want.opponents = true;
+    // "Whenever equipped creature dies": only what the card is attached to. The limit keeps that
+    // when a reader drops how the object was chosen.
+    const o = want.object;
+    if (o?.select === 'attached' && !o.limits.includes('attached'))
+      want.object = { ...o, limits: [...o.limits, 'attached'] };
   }
   markSelf(cc);
   const out: WantReading = { pieces: cc.pieces, wants: cc.wants };

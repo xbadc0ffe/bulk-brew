@@ -85,6 +85,12 @@ export interface WantKeyword {
   spends?: 'sacrifice' | 'discard' | 'exile' | 'tuck';
   /** A qualifier from `qualifiers` ("this-turn" for storm). */
   qualifier?: string;
+  /**
+   * The card's own abilities may make what the cost spends: crew and saddle are paid on the
+   * battlefield, escape and flashback from the graveyard after the card was there. Any other
+   * keyword's cost is paid as the card is cast, before its abilities work.
+   */
+  madeByCard?: boolean;
   note?: string;
 }
 
@@ -140,6 +146,8 @@ export interface WantsConfig {
   boostVerbs: string[];
   /** Effect verbs that harm the card's owner when they act on it or its things: an "unless" over one is a drawback. */
   harmVerbs: string[];
+  /** Details of a `restrict` that help what they bind ("can't be countered", "as though it had flash"): no harm. */
+  helpDetails: string[];
   /** Events a card goes through by itself ("when ~ enters", "whenever ~ attacks"): on the card, it meets them alone. */
   ownEvents: string[];
   makers: MakerRule[];
@@ -166,6 +174,7 @@ export interface WantsGrammar {
   readKeywords: Set<string>;
   boostVerbs: Set<string>;
   harmVerbs: Set<string>;
+  helpDetails: Set<string>;
   ownEvents: Set<string>;
   makers: MakerRule[];
   sides: Record<'you' | 'opponent', Set<string>>;
@@ -337,6 +346,7 @@ export function checkWants(data: unknown): string[] {
     for (const v of cfg[k] ?? [])
       if (!verbs[v]) problems.push(`wants.${k}: "${v}" is not a verb in "verbs"`);
   }
+  if (!isStrings(cfg.helpDetails)) problems.push('wants.helpDetails: must be a list of details');
   if (!isStrings(cfg.ownEvents)) problems.push('wants.ownEvents: must be a list of events');
   for (const e of cfg.ownEvents ?? [])
     if (!cfg.events?.[e]) problems.push(`wants.ownEvents: "${e}" is not an event in "events"`);
@@ -390,6 +400,8 @@ export function checkWants(data: unknown): string[] {
       !['sacrifice', 'discard', 'exile', 'tuck'].includes(k.spends as string)
     )
       problems.push(`${at}: "spends" is sacrifice, discard, exile, or tuck`);
+    if (k.madeByCard !== undefined && (k.madeByCard !== true || k.from !== 'cost'))
+      problems.push(`${at}: "madeByCard" is true, on a keyword from a cost`);
   }
   if (!isStrings(cfg.readKeywords)) problems.push('wants.readKeywords: must be a list of keywords');
   for (const k of cfg.readKeywords ?? [])
@@ -455,6 +467,7 @@ export function compileWants(g: Grammar): WantsGrammar {
     readKeywords: new Set(cfg.readKeywords),
     boostVerbs: new Set(cfg.boostVerbs),
     harmVerbs: new Set(cfg.harmVerbs),
+    helpDetails: new Set(cfg.helpDetails),
     ownEvents: new Set(cfg.ownEvents),
     makers: cfg.makers,
     sides: { you: new Set(cfg.sides.you), opponent: new Set(cfg.sides.opponent) },
