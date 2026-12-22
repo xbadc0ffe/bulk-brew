@@ -513,7 +513,7 @@ function words<T>(
 
 /** Words that begin templates but say how a clause goes rather than what it does. */
 const NOT_CLAUSE_VERBS = new Set(
-  "may can can't must don't doesn't is are has have the all if into on onto you your each their its it there after time excess control controls own owns that target damage monstrosity".split(
+  "may can can't must don't doesn't is are has have the all if into on onto you your each their its it there after time excess control controls own owns that target damage mana monstrosity".split(
     ' ',
   ),
 );

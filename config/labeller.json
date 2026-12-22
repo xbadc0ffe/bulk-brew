@@ -1959,6 +1959,27 @@
       "note": "spend-only"
     },
     {
+      "re": "spend only (?:colored|(?:white|blue|black|red|green) and/or (?:white|blue|black|red|green)) mana on x",
+      "note": "cost-rule"
+    },
+    {
+      "re": "no more than one mana of each color may be spent this way",
+      "note": "cost-rule"
+    },
+    {
+      "re": "spend only mana produced by {text} to cast (?:this spell|~|it this way)",
+      "note": "cost-rule"
+    },
+    {
+      "re": "spend only mana of the chosen color to activate this ability",
+      "note": "cost-rule"
+    },
+    {
+      "re": "spend this mana only to (?:[^,.]+, )+or [^,.]+",
+      "note": "spend-only",
+      "attach": true
+    },
+    {
       "re": "the new target must be a player",
       "note": "new-targets",
       "attach": true
@@ -4448,6 +4469,20 @@
       "verb": "restrict",
       "subject": "player",
       "re": "(?:may )?spend mana as though it were mana of any (?:color|type) to {text}",
+      "set": {
+        "detail": "any-mana"
+      }
+    },
+    {
+      "verb": "restrict",
+      "re": "mana of any type can be spent to cast {object}",
+      "set": {
+        "detail": "any-mana"
+      }
+    },
+    {
+      "verb": "restrict",
+      "re": "mana of any type can be spent to cast (?:spells|a spell) this way",
       "set": {
         "detail": "any-mana"
       }

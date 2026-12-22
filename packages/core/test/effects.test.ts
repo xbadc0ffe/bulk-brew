@@ -1561,4 +1561,24 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
       'you have an opponent gain 1 life for each age counter on it',
     );
   });
+
+  it('reads restricted mana and a spell paid for only one way', () => {
+    // "{T}: Add {U}. Spend this mana only to cast an enchantment spell, unlock a door, or turn a
+    // permanent face up.": the restriction rides on the mana.
+    const peeper = all('Creeping Peeper');
+    expect(peeper.every((s) => s.unread === undefined)).toBe(true);
+    expect(recs('Creeping Peeper')[0]!.riders?.map((x) => x.kind)).toEqual(['spend-only']);
+    // "Spend only mana produced by basic lands to cast this spell.": a rule of its cost.
+    expect(all('Imperiosaur').map((s) => s.notes?.map((n) => n.kind))).toEqual([['cost-rule']]);
+    // "Spend only colored mana on X. No more than one mana of each color may be spent this way."
+    expect(all('Emblazoned Golem').flatMap((s) => s.notes?.map((n) => n.kind) ?? [])).toEqual([
+      'cost-rule',
+      'cost-rule',
+    ]);
+    // "You may cast it this turn, and mana of any type can be spent to cast that spell."
+    const daredevil = recs('Dire Fleet Daredevil');
+    expect(daredevil.find((r) => r.detail === 'any-mana')).toMatchObject({ verb: 'restrict' });
+    // "Mana of any type can be spent to cast a spell this way."
+    expect(recs('Gonti, Night Minister').some((r) => r.detail === 'any-mana')).toBe(true);
+  });
 });

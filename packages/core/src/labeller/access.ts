@@ -200,8 +200,12 @@ export function resolvedObject(o: EffectObject, earlier: EffectObject[]): Effect
       (a.types ?? []).some((t) => objectTypes(o).includes(t));
     if (!fits) continue;
     const { count: _c, upTo: _u, ...one } = a;
+    // "You may cast it. If that spell would be put into a graveyard, exile it instead": the card
+    // cast is a spell now, wherever it was cast from (Dire Fleet Daredevil).
+    const cast = o.kind === 'spell' && /^card-in-/.test(a.kind) ? { kind: 'spell' } : {};
     return {
       ...(singular(o.text) ? one : a),
+      ...cast,
       ...(a.whose === 'any' && o.whose !== 'any' ? { whose: o.whose } : {}),
       limits: [...new Set([...a.limits, ...o.limits])],
       text: o.text,

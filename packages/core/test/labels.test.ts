@@ -3074,6 +3074,15 @@ describe('the label misreads still open', () => {
     expectLabel('Polar Kraken', { label: 'sacrifice-outlet', object: ['land'] });
   });
 
+  it('reads a spell cast from a graveyard and exiled instead as no graveyard hate', () => {
+    // "exile target instant or sorcery card from an opponent's graveyard. You may cast it this
+    // turn, ... If that spell would be put into a graveyard, exile it instead.": the exile from
+    // the graveyard is hate; the spell exiled instead of going to a graveyard is not.
+    const hate = labelsOf('Dire Fleet Daredevil').filter((l) => l.label === 'graveyard-hate');
+    expect(hate.length).toBe(1);
+    expect(hate[0]!.condition).toBeUndefined();
+  });
+
   it('reads an exile from your own graveyard as no graveyard hate', () => {
     // "Whenever you discard a card, exile that card from your graveyard."
     expectNo('Necropotence', 'graveyard-hate');

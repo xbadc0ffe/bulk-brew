@@ -75,7 +75,7 @@ When a player other than you acts on a permanent "they control" that they choose
 
 **discard**: an opponent, or every player, discards. Discarding your own cards is card flow or a cost, not this. Examples: Mind Rot, Thoughtseize, Liliana of the Veil's +1 (both).
 
-**graveyard-hate**: exiles cards from an opponent's graveyard or every graveyard. A card exiled "from your graveyard" is your own, even when the reader cannot tell whose it is (Necropotence's "exile that card from your graveyard"). Examples: Bojuka Bog, Rest in Peace.
+**graveyard-hate**: exiles cards from an opponent's graveyard or every graveyard. A card exiled "from your graveyard" is your own, even when the reader cannot tell whose it is (Necropotence's "exile that card from your graveyard"). A card cast from a graveyard is a spell once cast, so "If that spell would be put into a graveyard, exile it instead" is none (Dire Fleet Daredevil). Examples: Bojuka Bog, Rest in Peace.
 
 **stax**: a rule that holds back the opponents or every player as a group: taxes attacks or spells, makes spells cost more, stops casting, playing lands, attacking or untapping, makes their permanents enter tapped, or skips their steps. Kind says which. Not stax: a lock on one permanent (lockdown), or creatures that can't block yours ("Creatures with power less than this creature's power can't block it": evasion-grant). Examples: Thalia, Guardian of Thraben (cost, both), Ghostly Prison (tax), Rule of Law (both), Stonehorn Dignitary (skip).
 
