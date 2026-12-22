@@ -1,6 +1,6 @@
 # Labeller coverage
 
-Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 4. The full unread work list is in `data/review/labels/unread.md` (not committed).
+Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 5. The full unread work list is in `data/review/labels/unread.md` (not committed).
 
 A sentence is read when every clause in it is accounted for by the grammar; otherwise it is left unread whole. A card is fully read when every effect sentence on it is read (keyword lines and costs are not sentences).
 
@@ -8,8 +8,8 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55747 | 89.57% | 34239 | 29045      | 84.83% |
-| Without Un-sets                        | 58948     | 53935 | 91.50% | 32913 | 28635      | 87.00% |
+| Whole pack                             | 62239     | 55746 | 89.57% | 34239 | 29044      | 84.83% |
+| Without Un-sets                        | 58948     | 53934 | 91.49% | 32913 | 28634      | 87.00% |
 | Commons and uncommons, without Un-sets | 31673     | 30290 | 95.63% | 20744 | 19498      | 93.99% |
 
 Keyword lines: 12687 keywords on 10131 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
@@ -19,7 +19,7 @@ Keyword lines: 12687 keywords on 10131 cards stand for records from the keyword 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
 | triggered      | 20854     | 91.16%     | 92.64%          | 96.25%                |
-| activated      | 14604     | 92.97%     | 94.17%          | 96.97%                |
+| activated      | 14604     | 92.96%     | 94.16%          | 96.97%                |
 | spell          | 12768     | 89.51%     | 90.99%          | 95.18%                |
 | static         | 10706     | 81.50%     | 85.52%          | 93.03%                |
 | mode           | 2405      | 91.06%     | 93.74%          | 96.22%                |
@@ -40,12 +40,12 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 | draw                  | 4252       | 2340                  |
 | create-token          | 4026       | 1704                  |
 | grant-keyword         | 3651       | 2250                  |
-| damage                | 3325       | 2037                  |
+| damage                | 3321       | 2037                  |
 | add-mana              | 3065       | 1667                  |
-| exile                 | 2538       | 979                   |
+| exile                 | 2536       | 977                   |
 | restrict              | 2135       | 1343                  |
 | gain-life             | 1989       | 1309                  |
-| destroy               | 1809       | 1142                  |
+| destroy               | 1806       | 1142                  |
 | return-from-graveyard | 1597       | 856                   |
 | reveal                | 1307       | 706                   |
 | discard               | 1181       | 734                   |
@@ -171,4 +171,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 234 ms per 1,000 cards (8.0 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `3c7a59c7a5603961`.
+Reading: 237 ms per 1,000 cards (8.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `e2e16af7147aa2df`.

@@ -112,31 +112,31 @@ Counted over cards without Un-sets; wants on the card's own object ("when ~ ente
 
 | Want                                                 | Cards that want it | Made by records or labels | Made by being it |     |
 | ---------------------------------------------------- | ------------------ | ------------------------- | ---------------- | --- |
-| control · you · creature                             | 3243               | 5922                      | 18317            |     |
+| control · you · creature                             | 3243               | 5929                      | 18317            |     |
 | graveyard · you · card-in-graveyard(creature)        | 562                | 1780                      | 0                |     |
-| control · you · creature [another]                   | 519                | 5922                      | 18317            |     |
+| control · you · creature [another]                   | 519                | 5929                      | 18317            |     |
 | graveyard · you · card-in-graveyard                  | 505                | 1780                      | 0                |     |
-| hand · you · card-in-hand                            | 430                | 6097                      | 0                |     |
-| control · you · artifact                             | 360                | 5764                      | 3739             |     |
-| control · you · land                                 | 357                | 5796                      | 1225             |     |
+| hand · you · card-in-hand                            | 430                | 6166                      | 0                |     |
+| control · you · artifact                             | 360                | 5713                      | 3739             |     |
+| control · you · land                                 | 357                | 5737                      | 1225             |     |
 | cast · you · spell                                   | 351                | 0                         | 31688            |     |
 | attack · you · creature                              | 257                | 0                         | 18317            |     |
 | cast · you · spell [not-type:creature]               | 242                | 0                         | 13386            |     |
-| enters · you · land                                  | 211                | 5554                      | 1225             |     |
+| enters · you · land                                  | 211                | 5591                      | 1225             |     |
 | cast · you · spell(instant/sorcery)                  | 210                | 0                         | 7190             |     |
 | life · you                                           | 203                | 2434                      | 372              |     |
-| dies · any · creature                                | 196                | 5927                      | 0                |     |
+| dies · any · creature                                | 196                | 5908                      | 0                |     |
 | gain-life · you                                      | 162                | 2435                      | 372              |     |
-| draw · you                                           | 157                | 6433                      | 0                |     |
-| control · you · permanent                            | 150                | 6386                      | 32913            |     |
+| draw · you                                           | 157                | 6557                      | 0                |     |
+| control · you · permanent                            | 150                | 6400                      | 32913            |     |
 | graveyard · you · card-in-graveyard(instant/sorcery) | 150                | 1780                      | 0                |     |
 | damage · you · creature                              | 142                | 0                         | 18317            |     |
-| enters · you · creature [another]                    | 137                | 5678                      | 18317            |     |
+| enters · you · creature [another]                    | 137                | 5715                      | 18317            |     |
 | attack · you                                         | 115                | 0                         | 18317            |     |
-| control · you · creature [subtype:Sliver]            | 93                 | 5717                      | 172              |     |
-| control · you · permanent(artifact/creature)         | 91                 | 5957                      | 20764            |     |
-| enters · you · creature                              | 89                 | 5678                      | 18317            |     |
-| control · any · creature                             | 85                 | 5922                      | 18317            |     |
+| control · you · creature [subtype:Sliver]            | 93                 | 5659                      | 172              |     |
+| control · you · permanent(artifact/creature)         | 91                 | 5967                      | 20764            |     |
+| enters · you · creature                              | 89                 | 5715                      | 18317            |     |
+| control · any · creature                             | 85                 | 5929                      | 18317            |     |
 
 ## Against the old card needs reader
 

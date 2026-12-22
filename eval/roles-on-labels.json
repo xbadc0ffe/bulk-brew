@@ -4,350 +4,231 @@
   "dataVersion": "2026-12-21.s2.l4-1-1",
   "roles": {
     "removal": {
+      "seed": "roles-on-labels-3",
       "decision": "tags",
-      "why": "Stays on tags. Labels win the tags-only group by far (27 to 1: bounces, hosers, and player damage the tags call removal), but the labels-only group ties 13 to 13. Most of the misses are readings the role cannot undo: a \"whenever this deals combat damage to a creature, destroy it\" trigger reads as removal with no combat limit (the Basilisks, Venomous Fangs), the exile of your own reanimated creature reads as removal of an opposing one (Diabolic Servitude, Scampire), a conditional freeze or steal reads as lasting (Tangle Kelp, Scion of Stygia, Captivating Glance), and \"its activated abilities can't be activated\" shares the restrict kind with Pacifism (Stupefying Touch). The clauses it was judged with stay here as the candidate.",
+      "why": "Stays on tags (this round does not switch roles), but its candidate now passes. On a fresh sample (`roles-on-labels-2`) after the reading fixes, the labels-only group failed 15 to 10: a sweeper or a symmetric edict a player can pay to avoid read as removal (Wildfire Howl, Killing Wave, Fade Away), a 1-damage ping from a token or a single -1/-1 counter (Tibalt, Rakish Instigator, Bile-Vial Boggart), a destroy that \"if it's an artifact\" limits (Topple the Statue), and Saga answers that end with the Saga (Time of Ice, The Princess Takes Flight). The candidate was then fixed as definitions (no card with a sweeper label, burn or shrink of 1 only on an ability used at will, no edict with a condition) and the reader narrows \"if it's an artifact\". On a second fresh sample (`roles-on-labels-3`) it passes 21 to 1 on tags only and 18 to 4 on labels only. Still misread: Saga answers, an optional symmetric sacrifice (Distract the Hydra), and an exile edict that lasts a while (Swallow the Hero Whole).",
       "cards": {
-        "5a651557-ce08-46ba-aecd-0e4fbfdef3c0": {
-          "name": "Bile-Vial Boggart",
-          "group": "labels",
-          "answer": "no",
-          "why": "One -1/-1 counter only kills creatures with 1 toughness; mostly a small shrink on death."
-        },
-        "1dabfade-79e5-44e2-afa6-b20498c6bb8b": {
-          "name": "Vertigo",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with flying, a narrow kind of creature."
-        },
-        "f22c3624-6bd5-4761-b8ad-ac301ad9351c": {
-          "name": "Curse of the Pierced Heart",
-          "group": "tags",
-          "answer": "no",
-          "why": "Damages only players or planeswalkers, never creatures."
-        },
-        "35a0e085-df04-454d-b4d3-42db387bbad0": {
-          "name": "Fear, Fire, Foes!",
-          "group": "labels",
-          "answer": "yes",
-          "why": "X damage to target creature kills it, with a small bonus splash."
-        },
-        "ae5ee92a-5915-49ce-aa4c-611ab711b2ef": {
-          "name": "D'Ghor Bloodletter",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Edict mode makes each player sacrifice a creature, which the purpose counts even though you sacrifice too."
-        },
-        "72a0e0f1-e8be-441a-bcaf-029fb1bd1fd2": {
-          "name": "Airship Crash",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its creature mode only hits flyers; the rest is artifact and enchantment removal."
-        },
-        "e1a5c389-6a56-4da7-b7c4-e26fdec224e5": {
-          "name": "Inevitable End",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Put on an opposing creature, it forces its controller to sacrifice a creature every upkeep."
-        },
-        "5efea57b-937d-46ac-999e-490316e0f820": {
-          "name": "Aether Membrane",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns a blocked creature to hand, which is bounce."
-        },
-        "5c28fc22-7da6-4f15-b02b-6ff10981466c": {
-          "name": "Magnetic Mountain",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only affects blue creatures, and only keeps them tapped, not targeted removal."
-        },
-        "d3d67bf0-2e9e-463f-8df8-990ab906fdec": {
-          "name": "Leaf Arrow",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with flying."
-        },
-        "2002dd67-2347-4869-98de-299074206684": {
-          "name": "Hour of Need",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It exiles a creature for good, but hands the opponent a 4/4 flyer and is usually cast on your own creatures."
-        },
-        "201a4455-1b6b-4e13-a0d5-4cf2116e1673": {
-          "name": "In Bolas's Clutches",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of any permanent, including a creature, for good."
-        },
-        "4c543799-1b72-4f32-a5be-475c0134ac0f": {
-          "name": "Song of Serenity",
-          "group": "tags",
-          "answer": "no",
-          "why": "A global effect on enchanted creatures, not a way to answer one chosen opposing creature."
-        },
-        "7476a14a-611e-4f81-b603-fd600e88568f": {
-          "name": "Thornado",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only destroys creatures with flying."
-        },
-        "5e0f0fd8-fdeb-44d9-b5e7-e3948f2dd10b": {
-          "name": "Simic Basilisk",
-          "group": "labels",
-          "answer": "no",
-          "why": "Gives a combat ability that only kills a creature fighting the enchanted one."
-        },
-        "be2ae8dc-afae-4bcf-8a97-08a2764d1148": {
-          "name": "Marrow Shards",
-          "group": "tags",
-          "answer": "no",
-          "why": "One damage to every attacker is a small sweeper effect, not a targeted answer."
-        },
-        "e6479195-cbdf-4d2b-9f45-5fd0a6ab4a77": {
-          "name": "Arm with Aether",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns creatures to hand, which is bounce."
-        },
-        "7df45a2a-75bc-4343-8dad-3a642efd13ee": {
-          "name": "Metalhead",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its enter trigger is bounce."
-        },
-        "cd8bab2c-b04f-43a2-9786-df5f7411bf16": {
-          "name": "Kaijin of the Vanishing Touch",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns a blocked creature to hand, which is bounce."
-        },
-        "566eafea-c8c2-43d6-b491-f20de276cdb6": {
-          "name": "Stupefying Touch",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only shuts off activated abilities; the creature still attacks and blocks."
-        },
-        "da8dd2ee-0ce3-4ce6-abb9-7444cefcbe83": {
-          "name": "Flames of the Raze-Boar",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Four damage to target opposing creature kills most creatures."
-        },
-        "2a9a05b4-1910-4f97-a0fe-0f57017f6df0": {
-          "name": "Jeskai Charm",
+        "a3fdb633-7fe9-4e72-a3a3-aa17b6f17864": {
+          "name": "Commander Sofia Daguerre",
           "group": "tags",
           "answer": "arguable",
-          "why": "Top of library costs them a draw but they redraw the creature; the purpose names into or under, not top."
-        },
-        "51b47053-d169-4627-982f-f29b8630d75f": {
-          "name": "Sigil of Sleep",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its trigger is bounce."
-        },
-        "a1ee715e-bab5-4edc-89ba-610cf71bb048": {
-          "name": "Venomous Fangs",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only kills creatures the enchanted creature deals damage to, a combat ability."
-        },
-        "f5d1a004-5598-4201-ac07-bca6cd23008f": {
-          "name": "Furious Assault",
-          "group": "tags",
-          "answer": "no",
-          "why": "Damages only players or planeswalkers."
-        },
-        "c7111365-b96b-4d6a-8c3c-73a0d8baf641": {
-          "name": "Lay Claim",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of any permanent, including a creature, for good."
-        },
-        "da8e2236-88ae-4f30-884b-b961231fba8f": {
-          "name": "Vulshok Replica",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its ability only damages players or planeswalkers."
-        },
-        "05b020fd-21be-495d-ae45-7de3b1224e6d": {
-          "name": "Angelic Shield",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its sacrifice ability is bounce."
-        },
-        "0d96e4bc-ff4e-4f37-89b6-8a4e3c1069a0": {
-          "name": "Grasp of Phantoms",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Top of library is strong tempo, twice with flashback, but they redraw the creature; not clearly for good."
-        },
-        "c5b4bc25-0f32-4e1d-b6fe-f122140f2207": {
-          "name": "Viridian Scout",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with flying."
-        },
-        "e68d1b86-3996-4bbf-9086-a76a7f9ce2a4": {
-          "name": "Aven Augur",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns creatures to hand, which is bounce."
-        },
-        "612c9079-adae-4fe5-9a72-8efc09ddfe5c": {
-          "name": "Practiced Tactics",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Kills an attacker or blocker, but the damage depends on your party and can be small or zero outside a party deck."
-        },
-        "2f94cb83-1f48-4293-b219-67830c074aeb": {
-          "name": "Enthralling Hold",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Steals a creature for good; it only needs to be tapped when cast."
-        },
-        "15cc92c0-76ce-4b97-b1a2-a7d58bbfe857": {
-          "name": "Lawbringer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only exiles red creatures."
-        },
-        "d5cb0370-a6f0-40c0-8b8f-553fca23778d": {
-          "name": "Yavimaya's Embrace",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of a creature for good."
-        },
-        "8dd2e73a-d1b4-4d26-857f-9eb8e384c8ff": {
-          "name": "Iroh's Demonstration",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its second mode deals 4 damage to target creature."
-        },
-        "caeb508a-c1fd-45b5-a14e-e0ac7321c9a9": {
-          "name": "Dance with Devils",
-          "group": "labels",
-          "answer": "no",
-          "why": "Makes tokens whose death pings are incidental, not a way to answer a creature."
-        },
-        "1ea20ecb-1919-4be7-b0bb-d79d2dec98fd": {
-          "name": "Biting Tether",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of the creature for good, shrinking it each turn."
+          "why": "Destroys only a legendary permanent: narrow in a 60-card deck, but in Commander it usually hits the opposing commander."
         },
         "cefa28e2-6a95-4aca-86f4-b0b741f61939": {
           "name": "Clip Wings",
           "group": "tags",
           "answer": "no",
-          "why": "Only makes opponents sacrifice flyers."
+          "why": "Edict limited to creatures with flying, a narrow kind of creature."
         },
-        "a73e1f0a-8895-4eb2-9780-94951a8f227b": {
-          "name": "Scion of Stygia",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only taps the creature for a turn or two, which is tempo."
-        },
-        "bf0f3d2a-6b6a-4822-888d-1d897a8b5aea": {
-          "name": "Serpentine Basilisk",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only kills a creature it deals combat damage to, a combat ability."
-        },
-        "06ba313f-50b4-4e84-a8e0-b6dda47225f2": {
-          "name": "Tangle Kelp",
-          "group": "labels",
-          "answer": "no",
-          "why": "Taps once and only stops untapping after it attacks; it can still block and attack every other turn."
-        },
-        "adfba95e-c73c-415d-adea-edcd04372ba4": {
-          "name": "Virulent Plague",
+        "ce855b35-4a31-4e42-9dbc-fea8d244fbe0": {
+          "name": "Grief Tyrant",
           "group": "tags",
-          "answer": "no",
-          "why": "Only shrinks tokens, and globally."
+          "answer": "arguable",
+          "why": "Only answers a creature after this one dies, putting four -1/-1 counters on it; delayed and depends on how it dies."
         },
-        "11a372c7-3c7c-431c-9532-f2bae93f1c33": {
-          "name": "Captivating Glance",
-          "group": "labels",
-          "answer": "no",
-          "why": "Control flips back and forth on each clash, so it is never taken for good."
-        },
-        "7b1c1a0c-f443-4eb5-a430-9eea886361ca": {
-          "name": "Divide by Zero",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns a permanent to hand, which is bounce."
-        },
-        "1f00edd6-4321-48a1-9053-77c77b922aeb": {
-          "name": "Brinelin, the Moon Kraken",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its trigger is bounce."
-        },
-        "e0256da6-21f3-4019-9da0-75962b7f295c": {
-          "name": "Cruel Deceiver",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only kills creatures it deals damage to, a combat ability, and only sometimes."
-        },
-        "c78c8f7d-45fd-46c0-9ed4-4d0e85aada2e": {
-          "name": "Fell the Pheasant",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with flying."
-        },
-        "d599a38c-7719-443e-bb59-55bd43a8fee6": {
-          "name": "Confiscate",
+        "112df1e4-01aa-4e01-b56f-b5ae519c87fd": {
+          "name": "Take Possession",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of any permanent, including a creature, for good."
+          "why": "Takes control of a creature for good, and split second keeps it from being answered in response."
         },
-        "290faa28-450e-4797-9a8f-642d8af3f82a": {
-          "name": "Run Away Together",
+        "2002dd67-2347-4869-98de-299074206684": {
+          "name": "Hour of Need",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Exiles the creature but hands its controller a 4/4 flyer, so it only helps against something bigger than that."
+        },
+        "22f5f39d-0898-4c47-8fa8-7d97102d3229": {
+          "name": "Sanguinary Priest",
           "group": "tags",
           "answer": "no",
-          "why": "Returns creatures to hand, which is bounce."
+          "why": "One damage only when your own creatures die; a small incidental ping, not a way to answer a creature."
         },
-        "79d2efb2-145d-4377-a4e2-832ff2cb5677": {
-          "name": "Exit Specialist",
+        "78f99c66-cb50-49e3-ab2d-e7755818ffd7": {
+          "name": "The Trickster-God's Heist",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Chapter I swaps a weak creature of yours for their best one for good, needing a creature of your own like a fight does."
+        },
+        "4ce00fdf-c4da-492a-81c9-8c93dd0bf620": {
+          "name": "Mark of the Oni",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A permanent steal only if you control a Demon; without one the Aura goes at the end step and the steal lasts one turn."
+        },
+        "879ba7c4-4557-4166-adb0-b52454816e5a": {
+          "name": "Enslave",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "f4ae18b5-2cf1-4720-8237-40a0c7b040ae": {
+          "name": "Soul Ransom",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Steals a creature, but its owner can discard two cards to get it back (you draw two), so it is not always for good."
+        },
+        "a7dd75bf-ecda-406c-baa2-8c051f138809": {
+          "name": "Lashweed Lurker",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Puts a permanent on top of its owner's library, which counts as into the library but they draw it again next turn."
+        },
+        "68227969-39cf-42cf-b3b8-cf8a04647d7e": {
+          "name": "Switcheroo",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Swaps a weak creature of yours for their best one for good; needs a creature of your own, like a fight."
+        },
+        "93e0fd89-8a0d-4d97-aa22-aafe83d53515": {
+          "name": "Time of Ice",
+          "group": "labels",
+          "answer": "no",
+          "why": "Taps creatures and then bounces them: tempo, not a lasting answer."
+        },
+        "c2dbdf9d-3ac1-47d8-9ad8-57e7888e5cdd": {
+          "name": "Giant Ambush Beetle",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Forces a creature to block a 4/3, which kills small blockers much like a fight, but it is a combat-only effect."
+        },
+        "a503d302-6b12-4d82-9ba6-73efbcb1b1a2": {
+          "name": "Persuasion",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "055592ce-2432-450b-89f6-fcb09f6c8ac2": {
+          "name": "Distract the Hydra",
+          "group": "labels",
+          "answer": "no",
+          "why": "Players may sacrifice only their own creatures; it never removes an opposing creature."
+        },
+        "c645fab4-51ac-440c-b112-57777c8f4676": {
+          "name": "Corrupted Conscience",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3": {
+          "name": "Geistflame",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Only one damage per cast, twice with flashback: kills small creatures only."
+        },
+        "14d14ded-8831-47ad-ad90-f6f242cccf03": {
+          "name": "Leonin Iconoclast",
           "group": "tags",
           "answer": "no",
-          "why": "Its face-up trigger is bounce."
+          "why": "Only hits enchantment creatures, a narrow kind of creature, and needs a heroic trigger."
         },
-        "c37e69a7-5596-4dce-a3c9-41f899e05f24": {
-          "name": "Grotesque Hybrid",
+        "bda496f9-5362-46f2-ad4f-cd96410c3c61": {
+          "name": "Volition Reins",
           "group": "labels",
-          "answer": "no",
-          "why": "Only kills creatures it deals combat damage to, a combat ability."
+          "answer": "yes",
+          "why": "Takes control of a creature or other permanent for good."
         },
-        "ccfb612a-762d-41a7-bc3d-268c6abf8e85": {
-          "name": "Arrester's Admonition",
+        "fe902db2-3b1d-4266-88eb-307f878fc317": {
+          "name": "Pendrell Flux",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The creature dies only if its controller will not pay its mana cost each upkeep; a heavy tax rather than a sure kill."
+        },
+        "98ec58aa-8776-4a19-bff8-e288a9bd6bac": {
+          "name": "Pyrrhic Blast",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrifice your own creature to deal damage equal to its power to a creature, which kills it."
+        },
+        "b6c38a2b-2fe8-4080-80ce-cfa12aaf57f0": {
+          "name": "Aggression",
           "group": "tags",
           "answer": "no",
-          "why": "Returns a creature to hand, which is bounce."
-        },
-        "64dbed80-b3a2-4a0f-afe4-c3d968173e50": {
-          "name": "Scampire",
-          "group": "labels",
-          "answer": "no",
-          "why": "Reanimates your own creature for a turn; it does not touch opposing creatures."
-        },
-        "e275cbfb-3d25-4189-84f0-3162eadc7d65": {
-          "name": "Diabolic Servitude",
-          "group": "labels",
-          "answer": "no",
-          "why": "Reanimates your own creature; it does not touch opposing creatures."
+          "why": "Gives their creature first strike and trample and only kills it if it does not attack; the opponent just attacks with it."
         },
         "ccc168ef-b93b-4bff-89a3-80984d3625de": {
           "name": "Fractured Loyalty",
           "group": "labels",
           "answer": "arguable",
-          "why": "Steals only once you target the creature again, and its owner can take it back the same way."
+          "why": "Steals the creature for good only once you target it with another spell or ability; needs a second card."
         },
-        "86da33ac-f8ac-48c8-a50b-22fd761dff8f": {
-          "name": "Domestication",
+        "3a536065-d62a-44c9-886b-84209b6bce57": {
+          "name": "Nimbus Champion",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce only: tempo."
+        },
+        "396564be-3747-49dd-98dc-afb81a375f18": {
+          "name": "Goblin Fireslinger",
+          "group": "tags",
+          "answer": "no",
+          "why": "Damage only to players or planeswalkers."
+        },
+        "5912546a-acc2-448c-b042-64bdac5ec129": {
+          "name": "Mind Control",
           "group": "labels",
           "answer": "yes",
-          "why": "Keeps control of most small and midsize creatures for good; only power 4 or more slips away."
+          "why": "Takes control of a creature for good."
+        },
+        "b5867796-5898-4a75-a75a-c802407ab338": {
+          "name": "Femeref Archers",
+          "group": "tags",
+          "answer": "no",
+          "why": "Hits only attacking creatures with flying, a narrow kind of creature."
+        },
+        "ed99a0b8-d82d-4c80-af97-cabd333620df": {
+          "name": "Tractor Beam",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "61ce6ec1-79d8-4dc9-ab2d-1623ed1459c1": {
+          "name": "Wing Snare",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroys only creatures with flying, a narrow kind of creature."
+        },
+        "390290b3-77cc-4180-8e6c-9cb808f6ac7a": {
+          "name": "Deface",
+          "group": "tags",
+          "answer": "no",
+          "why": "Hits only artifacts or creatures with defender, a narrow kind of creature."
+        },
+        "bf09b97b-9387-4b94-a3fc-00080881f052": {
+          "name": "Surestrike Trident",
+          "group": "tags",
+          "answer": "no",
+          "why": "Damage only to players or planeswalkers."
+        },
+        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
+          "name": "Bilbo, Luckwearer // Burglar's Plot",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The adventure swaps a weak creature of yours for their best one for good."
+        },
+        "f1ba56e3-3d09-4610-88e7-8681b5736105": {
+          "name": "Combust",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits white or blue creatures, limited by color."
+        },
+        "127ce189-2758-4789-9e02-4aa71d013431": {
+          "name": "Cut the Earthly Bond",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce only, and only an enchanted permanent."
+        },
+        "29ae5540-5fdf-48be-86ba-b4db0fe19f6c": {
+          "name": "Vapor Snare",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature; returning and replaying a land each upkeep keeps it for good at the cost of land drops."
+        },
+        "fcc9f3bc-0bc3-4189-a4d0-9698594b99a8": {
+          "name": "Enchanted River's Grasp",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Aura keeps the creature tapped for good and strips its abilities."
         },
         "cd0d7141-46d2-4aa3-bc77-6b3b4513803e": {
           "name": "Control Magic",
@@ -355,17 +236,137 @@
           "answer": "yes",
           "why": "Takes control of a creature for good."
         },
-        "57da1d3f-7469-4efa-9b82-b2d915177d89": {
-          "name": "Savage Alliance",
+        "c7111365-b96b-4d6a-8c3c-73a0d8baf641": {
+          "name": "Lay Claim",
           "group": "labels",
           "answer": "yes",
-          "why": "Its damage mode deals 2 to target creature, killing small creatures."
+          "why": "Takes control of a creature or other permanent for good."
         },
-        "b6b6e085-eef8-486d-9d66-1b7f1ee7d0dc": {
-          "name": "Merseine",
+        "3ceae65e-938d-4e76-b3f6-7be70232549e": {
+          "name": "Gloomwidow's Feast",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroys only creatures with flying, a narrow kind of creature."
+        },
+        "ed228f67-3adf-46d4-ac45-e0278592850d": {
+          "name": "Midnight Charm",
+          "group": "tags",
+          "answer": "no",
+          "why": "One point of damage kills only one-toughness creatures; mostly a trick or a tapper."
+        },
+        "43f2d81e-aa01-4fa9-9046-6a27a05dbd2d": {
+          "name": "Contagion Clasp",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One -1/-1 counter kills only small creatures, though proliferate can slowly finish a bigger one."
+        },
+        "2f94cb83-1f48-4293-b219-67830c074aeb": {
+          "name": "Enthralling Hold",
           "group": "labels",
           "answer": "arguable",
-          "why": "Locks down an already tapped creature, but its controller can pay its mana cost three times to free it."
+          "why": "A permanent steal, but it can only target a tapped creature, which an opponent's creatures rarely are at sorcery speed."
+        },
+        "0b8e3f9b-a4da-49a3-8545-ce7a265e5856": {
+          "name": "Stone Giant",
+          "group": "labels",
+          "answer": "no",
+          "why": "Can only target your own creatures."
+        },
+        "fdac480b-03b5-4ece-b42a-e6928b609419": {
+          "name": "Lullmage's Domination",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good; X just scales with its mana value."
+        },
+        "53f07529-c212-43e4-b5b6-086efeadda39": {
+          "name": "Iceridge Serpent",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce only: tempo."
+        },
+        "9abeb38c-2243-424c-bfbc-87aa45b6ea4f": {
+          "name": "Blindblast",
+          "group": "tags",
+          "answer": "no",
+          "why": "One point of damage with a cantrip; kills only one-toughness creatures."
+        },
+        "52be3da7-1e55-44c4-88bc-fb578a635ec0": {
+          "name": "Monstrous Onslaught",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Damage equal to your biggest creature's power, divided as you choose, kills one or more opposing creatures."
+        },
+        "612c9079-adae-4fe5-9a72-8efc09ddfe5c": {
+          "name": "Practiced Tactics",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Combat-only damage whose size depends on your party; often two damage, more in a party deck."
+        },
+        "05a1575c-8d08-4845-8ae0-85e0aba55637": {
+          "name": "Clear a Path",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroys only creatures with defender, a narrow kind of creature."
+        },
+        "bca3f496-ce2a-4715-ae47-5641c33d629e": {
+          "name": "Giant's Grasp",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A lasting steal, but it needs a Giant of yours to enchant and ends if that Giant leaves."
+        },
+        "ec7699e3-ce56-46e4-9e4d-5ed2bd5fca83": {
+          "name": "Null Elemental Blast",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits multicolored permanents, limited by color."
+        },
+        "98950aaf-d0b8-420b-9e6a-c7d07d0f8588": {
+          "name": "Soul Seizer // Ghastly Haunting",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Steals a creature for good, but only after this 1/3 flyer deals combat damage to a player."
+        },
+        "997d2f38-5a50-451e-bd48-e36dcb24d967": {
+          "name": "Boggart Shenanigans",
+          "group": "tags",
+          "answer": "no",
+          "why": "Damage only to players or planeswalkers."
+        },
+        "93265f4d-2bd5-414f-8f45-0447cf54a2f6": {
+          "name": "Swallow the Hero Whole",
+          "group": "labels",
+          "answer": "no",
+          "why": "Each player exiles only their own creature, and only for a while."
+        },
+        "da74cb57-f6de-4d05-a339-6412beb8df25": {
+          "name": "Phyrexian Slayer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only kills white creatures that block it: a combat ability, limited by color."
+        },
+        "d8b7b78e-91b2-4ad5-aeb8-6ebdca363e71": {
+          "name": "Rockslide Sorcerer",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Repeatable one-damage pings with each spell can pick off small creatures, but no single trigger answers a real threat."
+        },
+        "814f06aa-b48e-4c7f-b4cd-595d89176d0e": {
+          "name": "Rise // Fall",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce only; the other half is discard."
+        },
+        "daec03b6-e3f8-4e44-9766-c64dc23fa3dc": {
+          "name": "Gideon's Triumph",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Edict on a creature that attacked or blocked this turn, so it answers an attacker in combat."
+        },
+        "86da33ac-f8ac-48c8-a50b-22fd761dff8f": {
+          "name": "Domestication",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control for good of a creature with power 3 or less, which is most creatures."
         }
       },
       "candidate": [
@@ -374,180 +375,133 @@
           "sides": ["opponents"],
           "scopes": ["one", "several"],
           "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
           "notLimits": [
             "^(color|subtype|keyword|type|supertype):",
             "^(token|multicolored)$",
             "^in-combat-with-self$",
             "^no-keyword:flanking$",
             "^not-type:creature$"
-          ]
+          ],
+          "notKinds": ["burn", "shrink"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
+        },
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "kinds": ["burn", "shrink"],
+          "minAmount": 2,
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
+        },
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "kinds": ["burn", "shrink"],
+          "repeatable": true,
+          "speeds": ["instant", "sorcery"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         },
         {
           "anyLabels": ["fight"],
           "sides": ["opponents"],
-          "objects": ["creature", "any", "self"]
+          "objects": ["creature", "any", "self"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         },
         {
           "anyLabels": ["edict"],
           "sides": ["opponents", "both"],
           "objects": ["creature", "permanent"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "condition": false,
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         },
         {
           "anyLabels": ["lockdown"],
           "sides": ["opponents"],
-          "kinds": ["restrict", "freeze"],
+          "kinds": ["attack-block", "freeze"],
+          "condition": false,
           "objects": ["creature", "permanent"],
           "notSameAbility": {
             "anyLabels": ["pump"],
             "sides": ["yours"]
+          },
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
           }
         },
         {
           "anyLabels": ["steal"],
           "sides": ["opponents"],
-          "repeatable": true,
+          "kinds": ["while", "lasting"],
+          "condition": false,
           "objects": ["creature", "permanent"],
-          "notCost": ["tap"],
-          "typeLineAny": ["Aura"]
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         }
       ]
     },
     "sweeper": {
+      "seed": "roles-on-labels-2",
       "decision": "tags",
-      "why": "Stays on tags. Labels win the tags-only group 26 to 1 (flyer and color hosers, bounce, one-sided edicts), but the labels-only group, 18 cards in the whole pack, is 7 to 6: votes and \"each player chooses\" effects read as sweepers (Council's Judgment, Eye of Doom, Vault 11), as does a one-target trigger (All Will Be One) and a type-sharing sweep (Coward // Killer). The clauses it was judged with stay here as the candidate.",
+      "why": "Stays on tags (this round does not switch roles), but its candidate now passes. After votes, counters put on one chosen permanent at a time, overload, a target shared by a list of alternatives (All Will Be One), and combat-only damage were fixed in the reading, and \"shares a creature type\" was left out as a narrow limit, a fresh sample (`roles-on-labels-2`) passes 26 to 1 on tags only and 7 to 0 on labels only (the whole group of 11). The tags were right on Rollick of Abandon, whose +2/-2 to every creature reads as a pump.",
       "cards": {
-        "fc070e97-73ac-4028-9432-ff2012f2e778": {
-          "name": "Virtue's Ruin",
+        "50bf5af6-50d7-4dea-936e-508e24db0a03": {
+          "name": "Squallmonger",
           "group": "tags",
           "answer": "no",
-          "why": "Only kills white creatures, a one-color limit the purpose excludes."
+          "why": "Only hits creatures with flying."
         },
         "5ff0c25f-4593-460b-9d7f-d9c37f135a18": {
           "name": "Electryte",
           "group": "labels",
           "answer": "arguable",
-          "why": "Hits every blocking creature, a broad group, but only if it gets through unblocked, which the opponent controls."
+          "why": "Hits every blocking creature, but only when it gets through unblocked, so it rarely clears much."
         },
-        "7947a210-32d0-4c99-82b4-4b5969447832": {
-          "name": "Urborg Shambler",
+        "c2508190-5aca-4511-adc8-2072cd228119": {
+          "name": "Downdraft",
           "group": "tags",
           "answer": "no",
-          "why": "Shrinks only black creatures, a one-color limit."
-        },
-        "e808a11e-29bd-4e99-a24e-67fa8f6fe502": {
-          "name": "Eye of Doom",
-          "group": "labels",
-          "answer": "no",
-          "why": "Each player marks one permanent of any kind; it is spot removal, not a creature sweep."
-        },
-        "e552cab2-cee0-4420-9419-4bada4b2f241": {
-          "name": "Gruul Charm",
-          "group": "tags",
-          "answer": "no",
-          "why": "The damage mode hits only flyers."
-        },
-        "0987b5e9-0012-4189-8745-45f10e9557f3": {
-          "name": "Whirling Catapult",
-          "group": "tags",
-          "answer": "no",
-          "why": "Pings only flyers."
-        },
-        "413520c7-5227-406f-8861-e844c153e5b0": {
-          "name": "Warpath",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Deals 3 to every creature in a block, both sides, a broad combat group."
-        },
-        "7a2b134d-9d7e-4d43-98fc-c776fc4bad45": {
-          "name": "Stronghold Taskmaster",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shrinks only black creatures, a one-color limit."
-        },
-        "d119ca9a-ee82-42c2-81e6-684205ca5183": {
-          "name": "Nature's Ruin",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only kills green creatures, a one-color limit."
-        },
-        "477374dc-042c-48f7-9ebe-99c15d8ae04f": {
-          "name": "All Will Be One",
-          "group": "labels",
-          "answer": "no",
-          "why": "Deals damage to one target per trigger, one creature at a time."
-        },
-        "60e6a140-c7fb-4fbe-bd74-6bbb925080e7": {
-          "name": "Sulfur Elemental",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shrinks only white creatures, a one-color limit."
-        },
-        "dcdc60ae-1858-4b51-8b64-58a4942bc3d7": {
-          "name": "Skyreaping",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only flyers."
-        },
-        "52be3da7-1e55-44c4-88bc-fb578a635ec0": {
-          "name": "Monstrous Onslaught",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Can kill several opposing creatures at once, but by divided targeted damage rather than hitting every creature."
-        },
-        "056b5d53-f2fd-4e83-9fd3-d8f0d0be64b9": {
-          "name": "Bounty Agent",
-          "group": "labels",
-          "answer": "no",
-          "why": "Destroys one legendary permanent, one at a time."
-        },
-        "acf4d685-a718-42f7-9a7a-dee069ae8db2": {
-          "name": "Council's Judgment",
-          "group": "labels",
-          "answer": "no",
-          "why": "Usually exiles one permanent by vote; not a creature sweep."
-        },
-        "7565c101-a479-4812-9d18-63918084bfca": {
-          "name": "Tetzimoc, Primal Death",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Destroys every marked opposing creature at once, but each mark costs mana and is placed one creature at a time."
-        },
-        "f92c2d47-f2f7-43d9-acf3-0145bad1977d": {
-          "name": "Fade Away",
-          "group": "tags",
-          "answer": "no",
-          "why": "A sacrifice tax where players pick what to lose, an edict-style effect the purpose excludes."
-        },
-        "b91ed762-9232-4b77-abf4-97f66637f49c": {
-          "name": "Anarchy",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits white permanents, a one-color limit."
-        },
-        "0925e112-c089-4aa4-9878-6d6fb0a263c8": {
-          "name": "Take Down",
-          "group": "tags",
-          "answer": "no",
-          "why": "Both modes hit only flyers."
-        },
-        "06118cec-ae63-4720-988d-df9cc15ccfab": {
-          "name": "Howling Gale",
-          "group": "tags",
-          "answer": "no",
-          "why": "Pings only flyers."
-        },
-        "e282eb5b-f9e6-4fb3-9edf-44e23359357d": {
-          "name": "Misfortune",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "One mode shrinks every creature an opponent controls, but the opponent picks the mode and will often avoid it."
-        },
-        "0f2d038e-6dab-4352-9ba7-ed9e063bb304": {
-          "name": "Force of Despair",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Destroys every creature that entered this turn, which is broad in kind but never clears an established board."
+          "why": "Only hits creatures with flying."
         },
         "929ad5c3-4efe-44c3-93ac-eda432814385": {
           "name": "Brigid, Hero of Kinsbaile",
@@ -555,155 +509,227 @@
           "answer": "yes",
           "why": "Repeatedly deals 2 to every attacking or blocking creature a player controls, a broad combat group."
         },
-        "16fe0abe-04fa-4023-8ee0-043a076e78bb": {
-          "name": "Squall",
+        "5cf4d98e-f2f4-435b-a633-990b2e654f3a": {
+          "name": "Tivadar's Crusade",
           "group": "tags",
           "answer": "no",
-          "why": "Hits only flyers."
+          "why": "Limited to one creature type, Goblins."
         },
-        "9969b822-2ead-4956-bac2-875ffd90e872": {
-          "name": "Windstorm",
+        "60e6a140-c7fb-4fbe-bd74-6bbb925080e7": {
+          "name": "Sulfur Elemental",
           "group": "tags",
           "answer": "no",
-          "why": "Hits only flyers."
+          "why": "Limited to white creatures."
         },
-        "c7d398a4-0eb3-43cc-9952-35f3b791aa7a": {
-          "name": "Rain of Blades",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Damages every attacking creature, a group the purpose names."
+        "3f9e3b79-6ecb-4741-a9f4-fd7d3545d5cf": {
+          "name": "Evaporate",
+          "group": "tags",
+          "answer": "no",
+          "why": "Limited to white or blue creatures, and only 1 damage."
         },
         "db025c94-1182-412e-9665-b5ae89d26616": {
           "name": "Scorching Winds",
           "group": "labels",
           "answer": "yes",
-          "why": "Damages every attacking creature, a group the purpose names."
-        },
-        "be2ae8dc-afae-4bcf-8a97-08a2764d1148": {
-          "name": "Marrow Shards",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Damages every attacking creature, a group the purpose names."
-        },
-        "7bb41690-f8ec-462a-ba29-be453eb86fca": {
-          "name": "Sandstorm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Damages every attacking creature, a group the purpose names."
-        },
-        "99fd4b51-1698-4168-9366-a6ea2df22361": {
-          "name": "Electrickery",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Overloaded, it deals 1 to every creature you do not control."
-        },
-        "69d6b906-5461-4eba-8667-dbb8c0ce3fcb": {
-          "name": "Killing Wave",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Threatens every creature, but by sacrifice that opponents can dodge by paying life, close to an edict."
-        },
-        "6e66e983-6349-428b-b511-8738c03ef8fc": {
-          "name": "Shadowstorm",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only creatures with shadow, a narrow keyword group like flyers."
-        },
-        "93e0fd89-8a0d-4d97-aa22-aafe83d53515": {
-          "name": "Time of Ice",
-          "group": "tags",
-          "answer": "no",
-          "why": "Taps one creature at a time and the final bounce usually returns only the locked creature or two."
-        },
-        "a38ef622-d793-4867-a818-5c27982608b7": {
-          "name": "Scattershot Archer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Pings only flyers."
-        },
-        "21591447-c045-4317-8d0e-705627aa157b": {
-          "name": "Coward // Killer",
-          "group": "labels",
-          "answer": "no",
-          "why": "Killer hits only creatures sharing a type with the target, the creature-type limit the purpose excludes."
-        },
-        "633b541b-e37f-451a-be73-3398e61e0f75": {
-          "name": "Hibernation",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounces only green permanents, a one-color limit."
-        },
-        "337b0807-94cb-48d0-b752-61fbd05560e4": {
-          "name": "Gale Force",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only flyers."
-        },
-        "50bf5af6-50d7-4dea-936e-508e24db0a03": {
-          "name": "Squallmonger",
-          "group": "tags",
-          "answer": "no",
-          "why": "Pings only flyers."
-        },
-        "51abc95c-bd92-46f7-a0a1-6e9f8e0dda87": {
-          "name": "Illness in the Ranks",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shrinks only tokens."
-        },
-        "9c021685-4017-49c7-9f58-2ae0243361a0": {
-          "name": "Hurricane",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only flyers."
-        },
-        "9ebe32fc-3b6e-4cb9-9af0-1a6c3c6ad885": {
-          "name": "Goblin Swine-Rider",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Damages every attacker and blocker, but only when the opponent chooses to block this 1/1."
-        },
-        "e2c00aff-696c-4b20-acd4-95b71b5f8b10": {
-          "name": "Vault 11: Voter's Dilemma",
-          "group": "labels",
-          "answer": "no",
-          "why": "Each chapter usually destroys the single creature with the most votes."
+          "why": "Damages every attacking creature, a broad group, though only for 1."
         },
         "7c779721-cd1b-4696-9ae9-68ccc284ed2a": {
           "name": "Aetherize",
           "group": "tags",
           "answer": "arguable",
-          "why": "Clears every attacking creature, a named group, but by bouncing, which the purpose does not list."
-        },
-        "b431a73b-cf4c-4154-810f-82b7c6099e66": {
-          "name": "Dread of Night",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shrinks only white creatures, a one-color limit."
-        },
-        "3bc82914-1524-4d57-8b38-9788867a4046": {
-          "name": "Rockcaster Platoon",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only flyers."
-        },
-        "c0b8ab40-3c27-48bd-ae19-fb1a155a0522": {
-          "name": "Rank and File",
-          "group": "tags",
-          "answer": "no",
-          "why": "Shrinks only green creatures, a one-color limit."
-        },
-        "1f513d1e-03ca-4e0f-af48-6490d71d5c41": {
-          "name": "Needle Storm",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only flyers."
+          "why": "Clears all attackers at once, but by returning them to hand, which the purpose does not list."
         },
         "65d257c2-b3be-4244-a74c-bc4b5d7cedc3": {
           "name": "Hezrou // Demonic Stench",
           "group": "labels",
           "answer": "yes",
-          "why": "Both faces shrink every blocking creature, a broad combat group, killing the X/1 blockers."
+          "why": "Shrinks every blocking creature, and the adventure shrinks every creature that blocked; kills small blockers."
+        },
+        "16fe0abe-04fa-4023-8ee0-043a076e78bb": {
+          "name": "Squall",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "0987b5e9-0012-4189-8745-45f10e9557f3": {
+          "name": "Whirling Catapult",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "52be3da7-1e55-44c4-88bc-fb578a635ec0": {
+          "name": "Monstrous Onslaught",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can kill several creatures at once, but as divided targeted damage, not an every-creature effect."
+        },
+        "3bc82914-1524-4d57-8b38-9788867a4046": {
+          "name": "Rockcaster Platoon",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "24ddcf3c-a4f3-4373-9483-5ce6e50d6150": {
+          "name": "Spitting Spider",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "e119ba58-85e4-49ec-a2f8-3d094187c99d": {
+          "name": "Pure // Simple",
+          "group": "tags",
+          "answer": "no",
+          "why": "One target, or only Auras and Equipment; never clears creatures."
+        },
+        "b91ed762-9232-4b77-abf4-97f66637f49c": {
+          "name": "Anarchy",
+          "group": "tags",
+          "answer": "no",
+          "why": "Limited to one color, white."
+        },
+        "06118cec-ae63-4720-988d-df9cc15ccfab": {
+          "name": "Howling Gale",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "d4c4c7d7-744a-4548-adad-a5fc4fb3f586": {
+          "name": "Sagittars' Volley",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "f92c2d47-f2f7-43d9-acf3-0145bad1977d": {
+          "name": "Fade Away",
+          "group": "tags",
+          "answer": "no",
+          "why": "Players pay or sacrifice any permanent of their choice; an edict-like tax, not a creature sweep."
+        },
+        "e282eb5b-f9e6-4fb3-9edf-44e23359357d": {
+          "name": "Misfortune",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "One mode shrinks all their creatures, but the opponent chooses and will usually avoid it when it hurts."
+        },
+        "9969b822-2ead-4956-bac2-875ffd90e872": {
+          "name": "Windstorm",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "69d6b906-5461-4eba-8667-dbb8c0ce3fcb": {
+          "name": "Killing Wave",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can remove every creature, but by sacrifice the controller can pay life to avoid; close to an edict."
+        },
+        "413520c7-5227-406f-8861-e844c153e5b0": {
+          "name": "Warpath",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Deals 3 to every blocking and blocked creature, clearing a whole combat."
+        },
+        "dcdc60ae-1858-4b51-8b64-58a4942bc3d7": {
+          "name": "Skyreaping",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "7a2b134d-9d7e-4d43-98fc-c776fc4bad45": {
+          "name": "Stronghold Taskmaster",
+          "group": "tags",
+          "answer": "no",
+          "why": "Limited to black creatures."
+        },
+        "51abc95c-bd92-46f7-a0a1-6e9f8e0dda87": {
+          "name": "Illness in the Ranks",
+          "group": "tags",
+          "answer": "no",
+          "why": "Limited to tokens."
+        },
+        "e552cab2-cee0-4420-9419-4bada4b2f241": {
+          "name": "Gruul Charm",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its damage mode only hits creatures with flying."
+        },
+        "c7d398a4-0eb3-43cc-9952-35f3b791aa7a": {
+          "name": "Rain of Blades",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Damages every attacking creature, a broad group, though only for 1."
+        },
+        "be2ae8dc-afae-4bcf-8a97-08a2764d1148": {
+          "name": "Marrow Shards",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Damages every attacking creature, a broad group, though only for 1."
+        },
+        "9ebe32fc-3b6e-4cb9-9af0-1a6c3c6ad885": {
+          "name": "Goblin Swine-Rider",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Hits every attacking and blocking creature, but only if the opponent chooses to block it."
+        },
+        "fc070e97-73ac-4028-9432-ff2012f2e778": {
+          "name": "Virtue's Ruin",
+          "group": "tags",
+          "answer": "no",
+          "why": "Limited to one color, white."
+        },
+        "c0b8ab40-3c27-48bd-ae19-fb1a155a0522": {
+          "name": "Rank and File",
+          "group": "tags",
+          "answer": "no",
+          "why": "Limited to green creatures."
+        },
+        "0925e112-c089-4aa4-9878-6d6fb0a263c8": {
+          "name": "Take Down",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "ecda721d-ec5d-484b-a834-f4de96083b08": {
+          "name": "Rollick of Abandon",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Every creature gets -2 toughness, killing all small creatures."
+        },
+        "7bb41690-f8ec-462a-ba29-be453eb86fca": {
+          "name": "Sandstorm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Damages every attacking creature, a broad group, though only for 1."
+        },
+        "6143073f-4110-4a37-bc0c-89fbda2fc839": {
+          "name": "Corrosive Gale",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "0f2d038e-6dab-4352-9ba7-ed9e063bb304": {
+          "name": "Force of Despair",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Destroys every creature that entered this turn, which can be several, but the timing window is narrow."
+        },
+        "2002dd67-2347-4869-98de-299074206684": {
+          "name": "Hour of Need",
+          "group": "tags",
+          "answer": "no",
+          "why": "Each exiled creature is replaced by a 4/4 flyer; it is not removal."
+        },
+        "a38ef622-d793-4867-a818-5c27982608b7": {
+          "name": "Scattershot Archer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "93e0fd89-8a0d-4d97-aa22-aafe83d53515": {
+          "name": "Time of Ice",
+          "group": "tags",
+          "answer": "no",
+          "why": "Usually bounces the one or two creatures it froze; temporary and not a board clear."
         }
       },
       "candidate": [
@@ -711,6 +737,7 @@
           "anyLabels": ["sweeper"],
           "sides": ["opponents", "both"],
           "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
           "notLimits": [
             "^(color|subtype|keyword|type|supertype):",
             "^(token|multicolored)$",
@@ -719,7 +746,8 @@
             "^same-name$",
             "^chosen-type$",
             "^named:",
-            "^not-type:creature$"
+            "^not-type:creature$",
+            "^shares-type$"
           ]
         }
       ]
@@ -1087,379 +1115,418 @@
           "group": "tags",
           "answer": "no",
           "why": "A conditional single draw on a creature, a cantrip."
+        },
+        "8079007c-a07a-4d71-bb08-e1dd215297de": {
+          "name": "Blessed Wine",
+          "group": "tags",
+          "answer": "no",
+          "why": "It draws one card once, a delayed cantrip, so it only replaces itself."
+        },
+        "2c96ab90-155b-4bf4-acc9-65a2f0cd3189": {
+          "name": "Capital City",
+          "group": "tags",
+          "answer": "no",
+          "why": "A land whose only draw is cycling, which the purpose excludes."
         }
       }
     },
     "cheapInteraction": {
+      "seed": "roles-on-labels-2",
       "decision": "tags",
-      "why": "Stays on tags: both groups fail (17 to 10, 16 to 10). The reading has no label for a -N/-0 trick (Stream of Unconsciousness, Aether Meltdown, Chain to Memory), reads Auras and Equipment for your own creature as answers on the opponent's side when the pump sits on another ability (Cement Shoes, Unstable Mutation, Hot Soup, Air Bladder), and does not see an expensive activation or a back face (Tyrant's Machine, Reality Spasm, Inverted Iceberg). The clauses it was judged with stay here as the candidate.",
+      "why": "Stays on tags (this round does not switch roles), but its candidate now passes. With the cost's mana and the face on each label, Auras and Equipment for your own creature read as yours, and -N/-0 read as weaken, the candidate was fixed as definitions: an ability of at most two mana on the front face, no card that pumps your own creature for good, no haste-only trick, a one-shot instant-speed pump from a noncreature card (Seal of Strength), and instant blinks and saves. A fresh sample (`roles-on-labels-2`) passes 17 to 4 on tags only and 22 to 4 on labels only. Still missed: setting base power and toughness (Diminish, Utter Insignificance), preventing an attacker's damage (Warning), and a pump with damage to the same creature (Burning Cloak, read as your own); still over-read: a trample-only trick, a counterspell for kicked spells only, an X cost with no minimum (Reality Spasm).",
       "cards": {
-        "fdd423d5-f19b-4bb2-98ca-75cc3c058d32": {
-          "name": "Mystic Subdual",
+        "b8ce3f84-2053-4d16-ab3d-e552bd8d0e8c": {
+          "name": "Vigorous Charge",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only grants trample; no pump or protection, so it rarely swings combat."
+        },
+        "9cc64a91-82d2-4be1-812f-531863e99801": {
+          "name": "Gigadrowse",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One-mana instant that taps a permanent, more with replicate."
+        },
+        "8dd6d060-d023-48a6-85cb-7a5521b6257b": {
+          "name": "Revitalizing Repast // Old-Growth Grove",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One-mana instant trick: +1/+1 counter and indestructible protects your creature."
+        },
+        "c35540ad-9ab1-4be9-b97d-603813394a26": {
+          "name": "Verdant Rebirth",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Cheap instant that saves the card, but the creature still dies in combat; mostly a cantrip."
+        },
+        "11b21086-0779-4d16-8a56-252c6bee9bed": {
+          "name": "Djeru's Renunciation",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Two-mana instant that taps up to two creatures."
+        },
+        "7d56d2e2-e83b-4505-af8e-1fd207e161af": {
+          "name": "Controlled Instincts",
+          "group": "tags",
+          "answer": "no",
+          "why": "Aura only works on red or green creatures, a color hoser."
+        },
+        "d3d67bf0-2e9e-463f-8df8-990ab906fdec": {
+          "name": "Leaf Arrow",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One-mana removal, but only for creatures with flying, which may count as a narrow kind."
+        },
+        "932a47fa-9b78-4c7b-8df8-65e0309d663c": {
+          "name": "Wave of Indifference",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Can't-block effect, but one creature for two mana; it is mostly a scaling finisher at higher X."
+        },
+        "327121a1-f193-44c6-a834-802095abec84": {
+          "name": "Rite of Consumption",
+          "group": "tags",
+          "answer": "no",
+          "why": "Damage goes only to a player or planeswalker, not creatures."
+        },
+        "3e554ab4-8179-4d3e-84ba-9a67b51cff7f": {
+          "name": "Diminish",
           "group": "tags",
           "answer": "yes",
-          "why": "Two-mana flash Aura that shrinks a creature and strips all its abilities, a soft removal spell."
-        },
-        "644379e7-782e-48e1-9b47-c4dc62e62d85": {
-          "name": "Fractal Anomaly",
-          "group": "labels",
-          "answer": "no",
-          "why": "Just makes a creature token; it neither answers a play nor pumps or protects a creature."
-        },
-        "a853e48b-1e15-4492-a5b4-9924b1a4cf9a": {
-          "name": "Hot Soup",
-          "group": "labels",
-          "answer": "no",
-          "why": "Equipment that gives your own creature evasion, with a costly equip; not interaction."
+          "why": "One-mana instant that shrinks a creature to 1/1, swinging combat."
         },
         "34a2fc4c-ab56-4ecd-95d9-04316046843c": {
           "name": "Reality Spasm",
           "group": "labels",
           "answer": "no",
-          "why": "Tapping even one creature costs three mana; at X of zero it does nothing."
+          "why": "Needs X of at least 1 to do anything, so it costs three or more."
         },
-        "25c8a3b0-c393-4fc6-a373-808cd8e9850c": {
-          "name": "Air Bladder",
-          "group": "labels",
+        "f1ebccc2-d12a-4440-8a73-86c1bc901feb": {
+          "name": "Wolfhunter's Quiver",
+          "group": "tags",
           "answer": "no",
-          "why": "Mostly an evasion Aura for your own creature; on an enemy it also grants flying, so it is not a real answer."
+          "why": "Equip 5 makes it far too slow; it is Equipment, not cheap interaction."
         },
-        "433a2880-d989-4c40-99fa-0896de341b88": {
-          "name": "Aether Meltdown",
+        "c5ba0f0f-65c5-4ffa-987a-f320b401ec8f": {
+          "name": "Warning",
           "group": "tags",
           "answer": "yes",
-          "why": "Two-mana flash Aura giving -4/-0, which neuters an attacker or blocker's damage."
+          "why": "One-mana instant that neutralizes an attacker's combat damage."
         },
-        "5a81755f-bc44-47ac-8039-8847a5e37922": {
-          "name": "Brainwash",
+        "d4bbdd0c-e578-49ed-b2f7-b1decb04ee87": {
+          "name": "Pressure Point",
           "group": "labels",
+          "answer": "yes",
+          "why": "Two-mana instant tap effect that draws a card."
+        },
+        "beef71f4-f607-4718-9fde-98e8d7871ce9": {
+          "name": "Equal Treatment",
+          "group": "tags",
+          "answer": "no",
+          "why": "Symmetric damage boost; not a reliable answer or trick."
+        },
+        "2dfad8c3-1973-4fc8-971d-f66cacd88070": {
+          "name": "Blustersquall",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One-mana instant that taps an opposing creature."
+        },
+        "ccc2eb6d-21cf-45cf-b4e4-4b2a2517136a": {
+          "name": "Deconstruction Hammer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Equipment pump plus an answer only to artifacts or enchantments."
+        },
+        "fab8c985-d7a9-41eb-9884-01128b97af5c": {
+          "name": "Flaming Gambit",
+          "group": "tags",
+          "answer": "no",
+          "why": "Aims at a player; the opponent chooses whether a creature takes it, so it mostly only hurts players."
+        },
+        "daa90a75-c600-41bd-9311-ec21cf51480b": {
+          "name": "Detonate",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroys only artifacts."
+        },
+        "bf09b97b-9387-4b94-a3fc-00080881f052": {
+          "name": "Surestrike Trident",
+          "group": "tags",
+          "answer": "no",
+          "why": "Equipment with equip 4 that only hits players or planeswalkers."
+        },
+        "09e588c2-0fb8-4c30-aff3-433db7a07b6e": {
+          "name": "Iron Lance",
+          "group": "tags",
+          "answer": "no",
+          "why": "Each use costs three mana for minor first strike."
+        },
+        "d9d76570-d951-4c09-aa0e-c204c3407aaf": {
+          "name": "Gideon's Defeat",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits white creatures, a color hoser."
+        },
+        "c1f7d451-ca70-403d-81bf-8822876d1a54": {
+          "name": "Ground Rift",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One-mana can't-block effect for a turn."
+        },
+        "5726c4b1-0613-4724-b1fc-2e7f398bf1af": {
+          "name": "Instill Furor",
+          "group": "tags",
           "answer": "arguable",
-          "why": "Only taxes attacks by three mana and still lets the creature block, so it is a weak stop."
+          "why": "Can force a defensive creature to attack or be sacrificed, but often does nothing to an aggressive creature."
         },
-        "ea6b1e8e-b6e7-4fce-bfb7-7adf66b9f240": {
-          "name": "Forced Worship",
+        "7fbcd256-c132-406f-a490-df9709835504": {
+          "name": "Renegade Tactics",
           "group": "labels",
           "answer": "yes",
-          "why": "Two-mana Aura that stops a creature from attacking."
+          "why": "One-mana can't-block effect that draws a card."
         },
-        "5115eb6b-efae-4561-912a-f7909cc75775": {
-          "name": "Gainsay",
-          "group": "tags",
-          "answer": "no",
-          "why": "Counters only blue spells, a one-color hoser."
-        },
-        "bbb4f08f-3016-40c2-ae7c-afc720eeb27a": {
-          "name": "Waxing Moon",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Team trample is a mild trick; the real pump depends on having Werewolves."
-        },
-        "7861ac9b-3024-4935-804c-2ca4c5a46bf4": {
-          "name": "Black Ward",
-          "group": "tags",
-          "answer": "no",
-          "why": "Protection from one color on your own creature; a narrow hoser Aura."
-        },
-        "d3491972-44c5-4962-a680-42b79357a189": {
-          "name": "Stun",
+        "8aac06d0-c353-4af9-a243-feb59b9d0c54": {
+          "name": "Malicious Intent",
           "group": "labels",
           "answer": "yes",
-          "why": "Two-mana instant that makes a creature unable to block this turn, plus a card."
+          "why": "Cheap Aura giving a repeatable can't-block effect each turn; not a pump."
         },
-        "380c367f-73ea-485f-a37b-5af0ba160893": {
-          "name": "Not Dead After All",
-          "group": "tags",
+        "ad225ec2-ff3a-48f6-81a7-dfdd1b75e1f7": {
+          "name": "Legion Leadership // Legion Stronghold",
+          "group": "labels",
           "answer": "yes",
-          "why": "One-mana instant that protects your creature by bringing it back when it dies."
+          "why": "Two-mana instant combat trick: double power and first strike."
         },
         "0925e112-c089-4aa4-9878-6d6fb0a263c8": {
           "name": "Take Down",
           "group": "tags",
           "answer": "arguable",
-          "why": "Cheap removal, but only for fliers; players split on whether that is a narrow hoser."
+          "why": "One-mana removal, but only against flying creatures, which may count as a narrow kind."
         },
-        "278b237e-9699-43eb-a03e-0b68eccc08b3": {
-          "name": "Unstable Mutation",
-          "group": "labels",
-          "answer": "no",
-          "why": "A pump Aura for your own creature, which the purpose excludes."
-        },
-        "5b7bbc76-22cc-482e-8d65-34cff34c93c8": {
-          "name": "Unstable Experiment",
+        "20ae75a7-14ca-4366-af0a-3f3f02159f3f": {
+          "name": "Deathgrip",
           "group": "tags",
           "answer": "no",
-          "why": "Card draw and filtering; the possible +1/+1 counter is incidental, not a real trick."
+          "why": "Counters only green spells, a color hoser."
         },
-        "269208e1-353c-4334-941a-2177f6665fba": {
-          "name": "Feeling of Dread",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Two-mana instant that taps two creatures, and can do it again with flashback."
-        },
-        "02d25219-888d-4032-9e9e-8c6f879a9084": {
-          "name": "Ghostly Touch",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Aura on your own creature that taps a blocker each attack; it is slow but does swing combat."
-        },
-        "35a05836-38d7-45c7-ac9a-996a682c2129": {
-          "name": "Monstrous Growth",
+        "34c65c7f-33ab-4f91-84ce-d0c8f4fc5832": {
+          "name": "Lunatic Pandora",
           "group": "tags",
           "answer": "no",
-          "why": "A sorcery pump, not an instant trick; the opponent sees it before blocks."
+          "why": "The removal costs six mana to activate."
         },
-        "d12b875c-0056-4a57-a7ff-09c73d00f8cc": {
-          "name": "Nightbird's Clutches",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Two creatures can't block this turn, for two mana."
-        },
-        "87aa2cbe-841c-40ff-9b1c-b259b4cc631e": {
-          "name": "Slimebind",
+        "b17f4960-9603-4a81-8dc8-e09e8b822357": {
+          "name": "Noxious Grasp",
           "group": "tags",
-          "answer": "yes",
-          "why": "Two-mana flash Aura giving -4/-0, which neuters a creature in combat."
-        },
-        "7e24b4da-9728-43a0-8af4-f513a3e1104b": {
-          "name": "Charge Through",
-          "group": "labels",
           "answer": "no",
-          "why": "Trample alone rarely changes combat; it is mainly a cantrip."
+          "why": "Only kills green or white creatures, a color hoser."
         },
-        "747a1b36-eb4f-44e6-9e5a-bb1a0259a471": {
-          "name": "Ferocity of the Hunt",
+        "9bb82829-05e8-4cdd-91e4-b837a620bfc8": {
+          "name": "Claim the Firstborn",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One-mana steal that removes a blocker and turns it into an attacker for a turn."
+        },
+        "edc91e1a-a305-4c14-9d85-077a410528fa": {
+          "name": "Solid Footing",
           "group": "tags",
           "answer": "arguable",
-          "why": "Flash deathtouch mid-combat works like a trick, but it is an Aura on your own creature, which the purpose excludes."
+          "why": "Flash lets it act as a trick, but it is an Aura that pumps your own creature, which the purpose excludes."
         },
-        "35e2730e-b3aa-4080-aae8-7b3ad1e59848": {
-          "name": "Kithkin Armor",
+        "312dbc3a-3ffb-4ed2-a278-8950d8ce8c86": {
+          "name": "Mogis's Favor",
           "group": "tags",
-          "answer": "no",
-          "why": "Aura for your own creature giving evasion and a one-time shield; not an answer."
+          "answer": "arguable",
+          "why": "Can kill an X/1 opposing creature, otherwise a pump Aura for your own creature."
         },
-        "901f0a8f-7462-4970-8d21-265c8c0188e6": {
-          "name": "Gift of Fangs",
+        "4527c622-cebe-41eb-9178-4895cccffe99": {
+          "name": "Burning Cloak",
           "group": "tags",
           "answer": "yes",
-          "why": "On a non-Vampire it is -2/-2 for one mana, killing small creatures."
+          "why": "One-mana sorcery that deals 2 damage to a creature, killing small ones."
         },
-        "bb2cc0f4-6abd-48d6-b442-76eafbfd2309": {
-          "name": "Briber's Purse",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Cheap artifact that repeatedly stops a creature from attacking or blocking for a turn."
-        },
-        "4e3c3bdc-667d-42ec-b960-159a39c53cb3": {
-          "name": "Aura Blast",
+        "0fe4767b-2023-49fc-bc93-b73b43f70b76": {
+          "name": "Ward of Piety",
           "group": "tags",
           "answer": "no",
-          "why": "Answers only enchantments."
+          "why": "Slow, mana-hungry protection Aura, not a cheap answer or trick."
         },
-        "52d04c36-9d38-42b2-9e47-905ab06cb708": {
-          "name": "Cement Shoes",
+        "93d0691f-17b8-458b-a624-e182fc481f49": {
+          "name": "Ertai's Trickery",
           "group": "labels",
           "answer": "no",
-          "why": "Equipment that pumps your own creature, with a drawback."
+          "why": "Counters only kicked spells, far too narrow."
         },
-        "f718e507-296b-4f22-842b-5fb91322069b": {
-          "name": "Feign Death",
+        "53a59ba9-f4e9-460b-928a-ce6d7ae883f7": {
+          "name": "Silken Strength",
           "group": "tags",
-          "answer": "yes",
-          "why": "One-mana instant that protects a creature by returning it when it dies."
+          "answer": "arguable",
+          "why": "Flash, untap and reach make it a combat trick, but it is an Aura pumping your own creature."
         },
-        "e4ecd56c-216d-4c3a-9dfa-09ae1be03e4f": {
-          "name": "Niveous Wisps",
+        "05c62f91-2a5b-4cba-8e66-78fb370ea409": {
+          "name": "Flaming Sword",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Flash first strike works as a trick, but it is an Aura pumping your own creature."
+        },
+        "92de7cf0-ac3e-46ae-86b2-7d8ebb0276e4": {
+          "name": "A Good Day to Pie",
           "group": "labels",
           "answer": "yes",
-          "why": "One-mana instant that taps a creature and draws a card."
+          "why": "Two-mana instant that taps up to two creatures."
         },
-        "7da64f81-64d0-4019-a208-9ee8b6782d85": {
-          "name": "Stream of Unconsciousness",
-          "group": "tags",
+        "8d3c4e50-6709-42f9-97e7-3165ee501684": {
+          "name": "Psychic Puppetry",
+          "group": "labels",
           "answer": "yes",
-          "why": "One-mana instant -4/-0 that blunts an attacker or blocker."
-        },
-        "7c72df45-c3bd-4fb9-8365-5a5639566742": {
-          "name": "Molten Frame",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits only artifact creatures, a narrow hoser."
+          "why": "Two-mana instant that can tap a creature or permanent."
         },
         "e98429a7-a83f-4b69-afad-9eb68b09e38e": {
           "name": "Panic",
           "group": "labels",
           "answer": "yes",
-          "why": "One-mana instant that makes a creature unable to block this turn."
+          "why": "One-mana instant can't-block effect that replaces itself."
         },
-        "c8b143ad-43ec-4e0d-a440-e348daa31391": {
-          "name": "Swiftfoot Boots",
+        "87300967-1a59-4dce-8876-f008ff3bfb0b": {
+          "name": "Song of Stupefaction",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Can neuter a creature's power, but only as much as your graveyard is full."
+        },
+        "df0e5dd8-65e0-474c-ac32-6e0f6f16b8e6": {
+          "name": "Fylgja",
           "group": "tags",
           "answer": "no",
-          "why": "Equipment for your own creature at sorcery speed; it does not answer a play."
+          "why": "Slow damage-prevention Aura on your creature, not removal or an instant trick."
         },
-        "e41a68b3-e1cb-4f51-bd54-68882d2cc015": {
-          "name": "Seal of Strength",
+        "b22de128-6dad-4e15-a547-1c9ca08df5ff": {
+          "name": "Academic Dispute",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Forcing a block can set up a kill in combat, but it depends on your attackers."
+        },
+        "44074791-da32-498b-879f-22192b94a9b0": {
+          "name": "Utter Insignificance",
           "group": "tags",
           "answer": "yes",
-          "why": "One mana up front for an instant-speed +3/+3 whenever you need it, a pre-paid trick."
+          "why": "Two-mana flash Aura that strips abilities and makes a creature 1/1."
         },
-        "ae9ca82c-e07e-4a41-a387-0ef7d6df14b6": {
-          "name": "Onslaught",
+        "3da1412e-a72c-4da1-8848-37145ca6614a": {
+          "name": "Narcolepsy",
           "group": "labels",
           "answer": "yes",
-          "why": "One-mana enchantment that taps a creature each time you cast a creature, clearing blockers."
+          "why": "Two-mana Aura that keeps a creature tapped."
         },
-        "016a6ec3-f4f6-4b47-9931-e0b14a25bd5e": {
-          "name": "Giant's Amulet",
-          "group": "tags",
-          "answer": "no",
-          "why": "Equipment that protects and toughens your own creature; not an answer."
+        "be951382-5173-4fb6-9dda-2c5f7fddc863": {
+          "name": "Curse of Chains",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Two-mana Aura that taps a creature every upkeep."
+        },
+        "e8eb2abb-daf9-43e0-b909-d96b679f71c2": {
+          "name": "Flood",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Repeatable tap of non-flyers, but each use costs two more mana."
+        },
+        "75fffc1b-db65-4c6b-9503-db50fccb837c": {
+          "name": "Broken Dam",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One-mana tap of up to two creatures; the horsemanship limit almost never matters."
         },
         "9e8e5ad4-05a3-4757-8797-c37bf49506d5": {
           "name": "Lead Astray",
           "group": "labels",
           "answer": "yes",
-          "why": "Two-mana instant that taps two creatures."
+          "why": "Two-mana instant that taps up to two creatures."
         },
-        "be738992-77fe-498d-b219-e5da4ce5bf07": {
-          "name": "Tidal Surge",
+        "0d977dc5-807b-4fab-b44b-ccad5e3d63e3": {
+          "name": "Hemlock Vial",
+          "group": "labels",
+          "answer": "no",
+          "why": "Card draw plus a narrow deathtouch boost for equipped creatures."
+        },
+        "ea29c489-bd04-4f36-8b59-bccaac153152": {
+          "name": "Mortal Obstinacy",
+          "group": "tags",
+          "answer": "no",
+          "why": "Aura that pumps your own creature; its answer only hits enchantments."
+        },
+        "8b239262-c392-4ec6-9ae1-8b4a076e4bf0": {
+          "name": "Dream's Grip",
           "group": "labels",
           "answer": "yes",
-          "why": "Two mana taps up to three ground creatures, clearing the way for an attack."
+          "why": "One-mana instant that taps a permanent."
         },
-        "05a1575c-8d08-4845-8ae0-85e0aba55637": {
-          "name": "Clear a Path",
+        "d669ed30-efe9-4455-813a-c747b123333f": {
+          "name": "Shield of the Realm",
           "group": "tags",
           "answer": "no",
-          "why": "Hits only creatures with defender, a narrow hoser."
-        },
-        "64c7e03d-ba38-4979-8889-9bf0e7b8c66e": {
-          "name": "Citizen's Crowbar",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its answer hits only artifacts and enchantments."
-        },
-        "5462cb38-7cd7-46e8-a273-35d0d1af45b4": {
-          "name": "Run Afoul",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Cheap instant edict, but only for fliers; players split on whether that is narrow."
-        },
-        "664d982a-5cd8-4289-afb8-fa2e083042c9": {
-          "name": "Allay",
-          "group": "tags",
-          "answer": "no",
-          "why": "Answers only enchantments."
-        },
-        "612c7807-be70-4e2f-afd2-3d3c03eddbbe": {
-          "name": "Icy Reception",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Two-mana instant that soft-counters a creature spell or gives a creature -5/-0."
-        },
-        "ce148a0c-6c63-49d5-a156-99efae4e367a": {
-          "name": "Vastwood Fortification // Vastwood Thicket",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One-mana instant that grows your creature with a +1/+1 counter, a small trick."
-        },
-        "a3805bb3-544c-4142-a6df-c60fa38d625a": {
-          "name": "Chain to Memory",
-          "group": "tags",
-          "answer": "yes",
-          "why": "One-mana instant -4/-0 with scry, blunting a creature in combat."
-        },
-        "e42ca67d-c9c3-499a-a7b7-63dc2dafdeab": {
-          "name": "Neutralizing Blast",
-          "group": "tags",
-          "answer": "no",
-          "why": "Counters only multicolored spells, a narrow hoser."
+          "why": "Protective Equipment on your own creature."
         },
         "c333eb79-300e-4dc0-9126-8dca1bac6ef2": {
           "name": "Demotion",
           "group": "labels",
           "answer": "yes",
-          "why": "One-mana Aura that stops a creature from blocking and shuts off its activated abilities."
+          "why": "One-mana Aura that stops a creature blocking and using abilities."
         },
-        "7aae7c7b-0b31-4b48-a8d3-81c913f604cf": {
-          "name": "Study Break",
+        "e4ecd56c-216d-4c3a-9dfa-09ae1be03e4f": {
+          "name": "Niveous Wisps",
           "group": "labels",
           "answer": "yes",
-          "why": "Two-mana instant that taps two creatures."
+          "why": "One-mana instant tap that draws a card."
         },
-        "27c3d7cd-f92e-4203-9fb5-f6b4776f6ffd": {
-          "name": "Shivan Harvest",
+        "78eb5fb1-cb91-4300-9056-4225a416aec0": {
+          "name": "Downpour",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Two-mana instant that taps up to three creatures."
+        },
+        "66553485-4e9d-4049-9e80-3ac903f8127a": {
+          "name": "Visions of Brutality",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Two-mana Aura that stops a creature blocking and punishes it attacking."
+        },
+        "fce335fb-bc67-4fa4-8d38-097f2a661332": {
+          "name": "Tears of Valakut",
           "group": "tags",
-          "answer": "no",
-          "why": "Destroys only nonbasic lands."
-        },
-        "3feedc63-173e-4713-8e96-8f1c9576055f": {
-          "name": "Inverted Iceberg // Iceberg Titan",
-          "group": "labels",
-          "answer": "no",
-          "why": "A loot artifact; the tapping lives on an expensive crafted back face."
-        },
-        "4160e621-3f13-486b-af17-728ce85f7ea5": {
-          "name": "Cast into Darkness",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Two-mana Aura giving -2/-0 and stopping the creature from blocking."
-        },
-        "5404c6a5-399d-4237-b03c-41b6a1b79050": {
-          "name": "Abandon the Post",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Two creatures can't block this turn, for two mana."
-        },
-        "9e35d450-00af-4f40-a4ee-bc7844ff5628": {
-          "name": "Cocoon",
-          "group": "labels",
-          "answer": "no",
-          "why": "A slow Aura that grows your own creature; not interaction."
-        },
-        "0b583980-1508-4247-8a28-7127241d8ec0": {
-          "name": "Laccolith Rig",
-          "group": "labels",
           "answer": "arguable",
-          "why": "Aura on your own creature that punishes blockers; it can kill one, but is slow and easy to play around."
-        },
-        "d9cb3d86-cb3a-4e2e-a24e-ed3cfe5233d0": {
-          "name": "Tyrant's Machine",
-          "group": "labels",
-          "answer": "no",
-          "why": "Every tap costs four mana, so it is not cheap interaction."
-        },
-        "95e8e6bb-d83b-46fd-bfdf-fc042d8edd4a": {
-          "name": "Lion Umbra",
-          "group": "tags",
-          "answer": "no",
-          "why": "A pump Aura for your own creature."
-        },
-        "3abc09a9-3baa-45ff-b048-53e42d4fa9f2": {
-          "name": "Flamespeaker's Will",
-          "group": "tags",
-          "answer": "no",
-          "why": "A pump Aura for your own creature whose answer hits only artifacts."
-        },
-        "456f2991-ab64-41bc-9bd1-a1b1e7993ed6": {
-          "name": "Trip Noose",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Two-mana artifact that taps a creature each turn for two more mana."
-        },
-        "fd591199-9f7a-4147-a150-13279dbb4498": {
-          "name": "Demystify",
-          "group": "tags",
-          "answer": "no",
-          "why": "Answers only enchantments."
+          "why": "Cheap removal, but only against flying creatures, which may count as a narrow kind."
         }
       },
       "candidate": [
         {
-          "anyLabels": ["removal", "fight", "tempo", "edict", "lockdown"],
+          "anyLabels": ["removal", "fight", "edict"],
           "sides": ["opponents"],
           "objects": ["creature", "permanent", "any", "self"],
+          "notNeeds": ["combat"],
+          "maxCostMana": 2,
+          "faces": [0],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "excludeTypes": ["creature", "land"],
+          "maxMv": 2,
+          "notSameCard": {
+            "anyLabels": ["pump", "counters"],
+            "sides": ["yours"],
+            "repeatable": true,
+            "condition": false
+          }
+        },
+        {
+          "anyLabels": ["tempo", "lockdown"],
+          "sides": ["opponents"],
+          "objects": ["creature", "permanent", "any", "self"],
+          "notNeeds": ["combat"],
+          "maxCostMana": 2,
+          "faces": [0],
           "notLimits": [
             "^(color|subtype|keyword|type|supertype):",
             "^(token|multicolored)$",
@@ -1469,14 +1536,23 @@
           ],
           "notSameAbility": {
             "anyLabels": ["pump"],
-            "sides": ["yours"]
+            "sides": ["yours"],
+            "condition": false
           },
           "excludeTypes": ["creature", "land"],
-          "maxMv": 2
+          "maxMv": 2,
+          "notSameCard": {
+            "anyLabels": ["pump", "counters"],
+            "sides": ["yours"],
+            "repeatable": true,
+            "condition": false
+          }
         },
         {
           "anyLabels": ["counterspell"],
           "sides": ["opponents"],
+          "maxCostMana": 2,
+          "faces": [0],
           "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
           "excludeTypes": ["creature", "land"],
           "maxMv": 2
@@ -1487,7 +1563,29 @@
           "speeds": ["instant"],
           "anyTypes": ["instant"],
           "maxMv": 2,
-          "objects": ["creature", "self", "any", "permanent"]
+          "objects": ["creature", "self", "any", "permanent"],
+          "notKeywords": ["haste"],
+          "notLimits": ["^made-here$"]
+        },
+        {
+          "anyLabels": ["pump", "counters", "protection"],
+          "sides": ["yours"],
+          "speeds": ["instant"],
+          "repeatable": false,
+          "notKeywords": ["haste"],
+          "maxCostMana": 2,
+          "faces": [0],
+          "excludeTypes": ["creature", "land", "instant"],
+          "maxMv": 2,
+          "objects": ["creature", "self", "any", "permanent"],
+          "notLimits": ["^made-here$"]
+        },
+        {
+          "anyLabels": ["blink", "reanimation"],
+          "sides": ["yours"],
+          "objects": ["creature", "self", "any", "permanent", "card-in-graveyard"],
+          "anyTypes": ["instant"],
+          "maxMv": 2
         }
       ]
     },
@@ -1864,6 +1962,36 @@
           "group": "tags",
           "answer": "no",
           "why": "Its mana is only for artifact spells and artifact abilities, which the purpose excludes."
+        },
+        "8faccd56-dfc2-4cfc-880c-db40b935336a": {
+          "name": "Trade Caravan",
+          "group": "labels",
+          "answer": "no",
+          "why": "It only untaps a basic land during an opponent's upkeep, every other turn, so the extra mana can't help cast your spells on your own turn."
+        },
+        "2772e3cc-10e0-420f-b183-71ebaf3580e1": {
+          "name": "Urban Burgeoning",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It is an Aura on a land, but it adds no mana on your own turn; it only lets the land untap for use on opponents' turns, which in practice means instants and abilities."
+        },
+        "9e62f30d-3130-416e-b459-48b5f71f8be9": {
+          "name": "Pillar of Origins",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "A cheap rock whose mana goes only to creature spells, which counts, but only creatures of one chosen type; it is ramp in a tribal deck and weak elsewhere."
+        },
+        "503928cd-1abd-44cd-92c3-6dc19bb07f78": {
+          "name": "Hydraulic Helper",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana can't be spent on nonartifact spells, which is the narrow artifacts-only kind the purpose excludes."
+        },
+        "359a570e-92a7-4954-9a05-89cc75df57e7": {
+          "name": "Sage of the Unknowable",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only goes to colorless spells or abilities, which is the narrow restricted kind the purpose excludes."
         }
       }
     },

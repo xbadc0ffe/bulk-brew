@@ -210,7 +210,7 @@ A label clause takes the card fields of a matcher clause (`anyKeywords`, `types`
 | `notKeywords`    | Grants none of these keywords (`haste`: a haste spell is no combat trick); a label that grants none passes.                                                                   |
 | `notSameCard`    | No other label of the card meets these label fields (a card that pumps your own creature for good, an Aura or Equipment, is not an answer to theirs through another ability). |
 
-Card advantage and ramp have `labels`. Removal, sweeper, and cheap interaction stay on `match` because they failed the blind card-level check; the clauses they were judged with are kept in `eval/roles-on-labels.json`. The finishers and the evasive threat stay on `match`: `evasion-grant` now tells full (`unblockable`), partial, and keyword evasion apart by kind, but no clause for them has been judged; the early creature reads no tags.
+Card advantage and ramp have `labels`. Removal, sweeper, and cheap interaction stay on `match`; their clauses, kept as `candidate` in `eval/roles-on-labels.json`, pass the blind card-level check on fresh samples, and moving them is a separate step (`docs/evaluation.md`). The finishers and the evasive threat stay on `match`: `evasion-grant` now tells full (`unblockable`), partial, and keyword evasion apart by kind, but no clause for them has been judged; the early creature reads no tags.
 
 Any edit bumps the file's `version`. `npm run roles:compare` prints, per role with `labels`, the cards that have it by tags only, by labels only, and by both, and writes `eval/roles-on-labels.md` from the blind verdicts in `eval/roles-on-labels.json` (`docs/evaluation.md`).
 
