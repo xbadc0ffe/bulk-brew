@@ -53,76 +53,66 @@ function readCards(...names: string[]): CardRecord[] {
 }
 
 const role = (id: string): RoleDef => CONFIG.roles.roles.find((r) => r.id === id)!;
-const SPELL_ROLES = ['removal', 'sweeper', 'cardAdvantage', 'cheapInteraction', 'ramp'];
+/** The roles roles.json reads from labels; the others stay on tags (eval/roles-on-labels.md). */
+const ON_LABELS = ['cardAdvantage', 'ramp'];
 
 describe('roles on the labeller reading', () => {
-  it('gives each spell role by its label clauses, not by the tags', () => {
+  it('gives the roles on labels by their label clauses', () => {
     const want: Record<string, string[]> = {
-      Murder: ['removal'],
-      'Doom Blade': ['removal', 'cheapInteraction'],
-      'Journey to Nowhere': ['removal', 'cheapInteraction'],
-      Pacifism: ['removal', 'cheapInteraction'],
-      'Prey Upon': ['removal', 'cheapInteraction'],
-      // Tempo, and a color hoser: answers, but no removal.
-      Unsummon: ['cheapInteraction'],
-      'Red Elemental Blast': [],
-      'Wrath of God': ['sweeper'],
-      Pyroclasm: ['sweeper'],
       Divination: ['cardAdvantage'],
       Gravedigger: ['cardAdvantage'],
+      'Demonic Tutor': ['cardAdvantage'],
       // A cantrip and a looter move cards without gaining any.
       Opt: [],
       'Merfolk Looter': [],
+      'Elvish Visionary': [],
       'Llanowar Elves': ['ramp'],
       'Wild Growth': ['ramp'],
+      'Rampant Growth': ['ramp'],
       // A ritual is not lasting mana.
       'Dark Ritual': [],
-      'Giant Growth': ['cheapInteraction'],
     };
+    expect(CONFIG.roles.roles.filter((r) => r.labels).map((r) => r.id)).toEqual(ON_LABELS);
     const cards = readCards(...Object.keys(want));
     for (const card of cards) {
       expect(cardIsRead(card), card.name).toBe(true);
-      const got = SPELL_ROLES.filter((id) => cardHasRole(card, role(id)));
+      const got = ON_LABELS.filter((id) => cardHasRole(card, role(id)));
       expect(got, card.name).toEqual(want[card.name]);
     }
   });
 
   it('moves the cards the tags and the labels disagree on', () => {
-    const [unsummon, opt, reb] = readCards('Unsummon', 'Opt', 'Red Elemental Blast');
-    // The tags call a bounce removal, a cantrip card advantage, and a hoser cheap interaction.
-    expect(cardMatches(unsummon!, role('removal').match)).toBe(true);
-    expect(cardMatches(opt!, role('cardAdvantage').match)).toBe(true);
-    expect(cardMatches(reb!, role('cheapInteraction').match)).toBe(true);
-    expect(cardHasRole(unsummon!, role('removal'))).toBe(false);
-    expect(cardHasRole(opt!, role('cardAdvantage'))).toBe(false);
-    expect(cardHasRole(reb!, role('cheapInteraction'))).toBe(false);
+    const [opt, looter] = readCards('Opt', 'Merfolk Looter');
+    // The tags call a cantrip and a looter card advantage.
+    for (const card of [opt!, looter!]) {
+      expect(cardMatches(card, role('cardAdvantage').match), card.name).toBe(true);
+      expect(cardHasRole(card, role('cardAdvantage')), card.name).toBe(false);
+    }
   });
 
   it('reads the mana value a deck can pay for a role with a mana value limit', () => {
-    const [blade] = readCards('Doom Blade');
-    expect(cardHasRole(blade!, role('cheapInteraction'))).toBe(true);
-    expect(cardHasRole(blade!, role('cheapInteraction'), 3)).toBe(false);
+    const [growth] = readCards('Wild Growth');
+    expect(cardHasRole(growth!, role('ramp'))).toBe(true);
+    expect(cardHasRole(growth!, role('ramp'), 4)).toBe(false);
   });
 
   it('reads a role with no label clauses from its tags', () => {
-    const cards = readCards('Llanowar Elves', 'Mulldrifter', 'Wrath of God');
-    for (const id of ['earlyCreature', 'finisher', 'commanderFinisher', 'evasiveThreat'])
+    const cards = readCards('Llanowar Elves', 'Mulldrifter', 'Wrath of God', 'Unsummon', 'Murder');
+    for (const r of CONFIG.roles.roles.filter((x) => !x.labels))
       for (const card of cards)
-        expect(cardHasRole(card, role(id)), `${card.name} ${id}`).toBe(
-          cardMatches(card, role(id).match),
-        );
+        expect(cardHasRole(card, r), `${card.name} ${r.id}`).toBe(cardMatches(card, r.match));
   });
 });
 
 describe('a card the labeller did not read whole', () => {
   it('keeps what its labels give and takes the tags for the rest', () => {
-    const [opt, murder] = readCards('Opt', 'Murder');
-    // Opt's cantrip is card advantage by its tags only; Murder's removal is in its labels.
+    const [opt, divination] = readCards('Opt', 'Divination');
+    // Opt's cantrip is card advantage by its tags only; Divination's is in its labels.
     const unreadOpt = { ...opt!, unread: 1 };
-    const unreadMurder = { ...murder!, unread: 1, tags: [] };
-    new CardIndex(pack([unreadOpt, unreadMurder], true));
+    const unreadDivination = { ...divination!, unread: 1, tags: [] };
+    new CardIndex(pack([unreadOpt, unreadDivination], true));
     expect(cardHasRole(unreadOpt, role('cardAdvantage'))).toBe(true);
-    expect(cardHasRole(unreadMurder, role('removal'))).toBe(true);
+    expect(cardHasRole(unreadDivination, role('cardAdvantage'))).toBe(true);
   });
 
   it('falls back only for an unread effect sentence, not an unread want', () => {
