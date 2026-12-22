@@ -941,6 +941,46 @@
         "limit": "mv={n}"
       },
       {
+        "re": "with mana value less than or equal to {amount}",
+        "limit": "mv<=amount"
+      },
+      {
+        "re": "with mana value greater than or equal to {amount}",
+        "limit": "mv>=amount"
+      },
+      {
+        "re": "with mana value less than {amount}",
+        "limit": "mv<amount"
+      },
+      {
+        "re": "with mana value greater than {amount}",
+        "limit": "mv>amount"
+      },
+      {
+        "re": "with mana value equal to {amount}",
+        "limit": "mv=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) less than or equal to {amount}",
+        "limit": "{text}<=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) greater than or equal to {amount}",
+        "limit": "{text}>=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) less than {amount}",
+        "limit": "{text}<amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) greater than {amount}",
+        "limit": "{text}>amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) equal to {amount}",
+        "limit": "{text}=amount"
+      },
+      {
         "re": "with power or toughness {n} or less",
         "limit": "power-or-toughness<={n}"
       },
@@ -1368,7 +1408,11 @@
       "that much plus 1",
       "x plus 1",
       "x plus one",
-      "twice x"
+      "twice x",
+      "that damage",
+      "your life total",
+      "your devotion to {color}",
+      "the result"
     ],
     "mana": [
       "{n} mana of any (?:one )?color",

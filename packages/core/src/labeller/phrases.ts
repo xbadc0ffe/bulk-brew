@@ -79,10 +79,23 @@ export interface EffectObject {
    * differ only in type ("artifact, creature, or enchantment with mana value 3 or less"), which `types` says.
    */
   alts?: Alternative[];
+  /**
+   * Limits that compare a stat with an amount ("with mana value less than or equal to the number
+   * of lands you control"): each limit as it stands in `limits` ("mv<=amount") and the amount.
+   */
+  compare?: Comparison[];
   /** The words read, normalized. */
   text: string;
   /** A reference ("it", "that card", "the rest"): how the reference step resolved it. */
   ref?: ObjectRef;
+}
+
+/** A limit comparing a stat with an amount, and the amount: a count, a stat, or words. */
+export interface Comparison {
+  limit: string;
+  amount: Amount;
+  /** The qualifier's words, amount included: they say nothing of the object's own number. */
+  text: string;
 }
 
 /** One alternative of an object: its type and the limits only it has ("subtype:Vehicle"). */
@@ -130,6 +143,8 @@ function longest<T>(
 ): { e: T; m: RegExpExecArray } | undefined {
   let best: { e: T; m: RegExpExecArray } | undefined;
   for (const w of list) {
+    // A qualifier ending in an amount is read by `compared`, its amount whole.
+    if (w.amount) continue;
     w.re.lastIndex = pos;
     const m = w.re.exec(s);
     if (m && (!best || m[0].length > best.m[0].length)) best = { e: w.e, m };
@@ -404,7 +419,8 @@ function either(t: string, g: Grammar, zone: string | undefined): EffectObject |
   const objs: EffectObject[] = [];
   for (const x of shared) {
     const o = parseObject(x, g, zone);
-    if (!o || o.alts || o.count || (o.types?.length ?? 0) > 1) return undefined;
+    // An alternative's own amount comparison has no place in one object's limits.
+    if (!o || o.alts || o.count || o.compare || (o.types?.length ?? 0) > 1) return undefined;
     objs.push(o);
   }
   const first = objs[0]!;
@@ -442,23 +458,71 @@ function either(t: string, g: Grammar, zone: string | undefined): EffectObject |
   };
 }
 
+interface Qualified {
+  limits: string[];
+  whose?: Whose;
+  zone?: string;
+  compare?: Comparison[];
+}
+
 /** The qualifiers from `pos` to the end, or undefined when one is not known. */
-function qualifiers(
-  t: string,
-  pos: number,
-  g: Grammar,
-): { limits: string[]; whose?: Whose; zone?: string } | undefined {
-  const out: { limits: string[]; whose?: Whose; zone?: string } = { limits: [] };
+function qualifiers(t: string, pos: number, g: Grammar): Qualified | undefined {
+  const out: Qualified = { limits: [] };
   while (pos < t.length) {
     if (t[pos] !== ' ') return undefined;
     const q = longest(g.qualifiers, t, pos + 1);
-    if (!q) return undefined;
+    if (!q) return compared(t, pos + 1, g, out);
     if (q.e.limit) out.limits.push(fill(q.e.limit, q.m, g));
     if (q.e.whose) out.whose = q.e.whose;
     if (q.e.zone) out.zone = q.e.zone;
     pos += 1 + q.m[0].length;
   }
   return out;
+}
+
+/** An amount a stat is compared with: a count, a stat of an object, or words the vocabulary holds. */
+function amountOf(t: string, g: Grammar): Amount | undefined {
+  return parseStat(t, g) ?? parseCountOf(t, g) ?? (g.amounts.test(t) ? { text: t } : undefined);
+}
+
+/**
+ * "With mana value less than or equal to the number of lands you control from your hand": a
+ * qualifier ending in an amount. The amount runs to the longest end where it reads whole and the
+ * qualifiers after it read too; its limit ("mv<=amount") goes with the others, and the amount
+ * beside it in `compare`.
+ */
+function compared(t: string, pos: number, g: Grammar, before: Qualified): Qualified | undefined {
+  for (const w of g.qualifiers) {
+    if (!w.amount || !w.e.limit) continue;
+    w.re.lastIndex = pos;
+    const m = w.re.exec(t);
+    if (!m) continue;
+    const from = pos + m[0].length;
+    for (let end = t.length; end > from; end = t.lastIndexOf(' ', end - 1)) {
+      const words = t.slice(from, end);
+      // A count names its zone with "in" ("cards in your graveyard"); "from your hand" says where
+      // the object itself comes from.
+      if (/\bfrom\b/i.test(words)) continue;
+      const amount = amountOf(words, g);
+      if (!amount) continue;
+      const rest = qualifiers(t, end, g);
+      if (!rest) continue;
+      const limit = fill(w.e.limit, m, g);
+      const whose = rest.whose ?? before.whose;
+      const zone = rest.zone ?? before.zone;
+      return {
+        limits: [...before.limits, limit, ...rest.limits],
+        ...(whose ? { whose } : {}),
+        ...(zone ? { zone } : {}),
+        compare: [
+          ...(before.compare ?? []),
+          { limit, amount, text: t.slice(pos, end) },
+          ...(rest.compare ?? []),
+        ],
+      };
+    }
+  }
+  return undefined;
 }
 
 /** A reference ("it", "~", "enchanted creature") and any qualifiers after it ("~ from your graveyard"). */
@@ -483,6 +547,7 @@ function reference(t: string, g: Grammar): EffectObject | undefined {
       select: e.select,
       ...(n !== undefined && n !== 1 ? { count: { value: n } } : {}),
       limits: [...new Set(limits)],
+      ...(q.compare ? { compare: q.compare } : {}),
       text: t,
     };
   }
@@ -545,24 +610,31 @@ function quantified(t: string, g: Grammar, zone: string | undefined): EffectObje
   return assemble(
     t,
     ws,
-    { select, upTo, count, limits, whose: q.whose, zone: q.zone ?? zone ?? exiled },
+    {
+      select,
+      upTo,
+      count,
+      limits,
+      whose: q.whose,
+      zone: q.zone ?? zone ?? exiled,
+      compare: q.compare,
+    },
     g,
   );
 }
 
-function assemble(
-  t: string,
-  ws: Word[],
-  o: {
-    select: Select;
-    upTo: boolean;
-    count?: Amount | undefined;
-    limits: string[];
-    whose?: Whose | undefined;
-    zone?: string | undefined;
-  },
-  g: Grammar,
-): EffectObject | undefined {
+/** What the determiner and the qualifiers say of an object, beside its words. */
+interface Framing {
+  select: Select;
+  upTo: boolean;
+  count?: Amount | undefined;
+  limits: string[];
+  whose?: Whose | undefined;
+  zone?: string | undefined;
+  compare?: Comparison[] | undefined;
+}
+
+function assemble(t: string, ws: Word[], o: Framing, g: Grammar): EffectObject | undefined {
   const limits = [...o.limits];
   const whose = o.whose;
   // Colors: joined by "or" any of them, by "and" all of them.
@@ -726,14 +798,7 @@ function finish(
   t: string,
   alts: Word[][],
   category: Word | undefined,
-  o: {
-    select: Select;
-    upTo: boolean;
-    count?: Amount | undefined;
-    limits: string[];
-    whose?: Whose | undefined;
-    zone?: string | undefined;
-  },
+  o: Framing,
   limits: string[],
   whose: Whose | undefined,
   g: Grammar,
@@ -812,6 +877,7 @@ function finish(
     ...(o.upTo ? { upTo: true as const } : {}),
     limits: [...new Set(limits)],
     ...(own ? { alts: own } : {}),
+    ...(o.compare ? { compare: o.compare } : {}),
     text: t,
   };
 }
@@ -835,6 +901,9 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   if (one) return [one];
   const split = splitTop(t, ', ').flatMap((p, i, all) => {
     const q = i === all.length - 1 ? p.replace(/^(?:and|or|and\/or) /, '') : p;
+    // "~, all creatures and planeswalkers with mana value 3 or less, and ...": an item of the
+    // list that reads whole is one object, its qualifier over both nouns.
+    if (all.length > 1 && / and /.test(q) && parseObject(q, g, zone)) return [q];
     return splitTop(q, ' and ').flatMap((x) => splitTop(x, ' and/or '));
   });
   const alternatives = /(?:^|, | )or [^,]*$/.test(t) && !/ and /.test(t);

@@ -505,6 +505,21 @@ const EXPECTED: Record<string, string[]> = {
     'grant-keyword o=permanent/referenced/any kw=trample dur=end-of-turn + protect o=permanent/referenced/any kw=indestructible dur=end-of-turn',
   ],
   'Banshee of the Dread Choir': ['discard who=that-player n=1'],
+  // A stat compared with an amount: a count, a stat of an object, or words the vocabulary knows.
+  'Lay Down Arms': ['exile o=creature/target/any', 'gain-life who=controller n=3'],
+  'Beseech the Queen': [
+    'search o=card-in-library/chosen/yours who=you + reveal o=card-in-library/referenced/yours who=you + put-into-hand o=card-in-library/referenced/yours who=you to=hand + shuffle who=you',
+  ],
+  'Gurgling Anointer': [
+    'put-counters o=self/self/yours who=you n=1 c=+1/+1',
+    'return-from-graveyard o=card-in-graveyard/target/yours to=battlefield',
+  ],
+  'Kraken of the Straits': ['restrict o=creature/each/any other=self/self/yours dur=while d=block'],
+  'Blazing Hope': ['exile o=creature/target/any'],
+  'Aether Vial': [
+    'put-counters o=self/self/yours who=you n=1 c=charge opt',
+    'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt',
+  ],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -882,6 +897,62 @@ describe('counts', () => {
   it('ends a card name before the zone after it', () => {
     const [groff] = records('Groffskithur');
     expect(groff!.object?.limits).toEqual(['named:~']);
+  });
+
+  it('reads a stat compared with an amount into a limit and the amount beside it', () => {
+    const plains = parseObject(
+      'target creature with mana value less than or equal to the number of Plains you control',
+      GRAMMAR,
+    );
+    expect(plains?.limits).toEqual(['mv<=amount']);
+    expect(plains?.compare?.[0]?.limit).toBe('mv<=amount');
+    expect(plains?.compare?.[0]?.amount.each).toMatchObject({
+      kind: 'land',
+      whose: 'yours',
+      limits: ['subtype:Plains'],
+    });
+    // A stat of the card itself, and the zone after the amount.
+    const power = parseObject(
+      "another target creature card with mana value less than or equal to ~'s power from your graveyard",
+      GRAMMAR,
+    );
+    expect(power).toMatchObject({ kind: 'card-in-graveyard', whose: 'yours' });
+    expect(power?.limits).toEqual(['another', 'mv<=amount']);
+    expect(power?.compare?.[0]?.amount).toMatchObject({ stat: 'power', of: { kind: 'self' } });
+    // Counters on the card are a stat of it; "equal to" is "=".
+    const vial = parseObject(
+      'a creature card with mana value equal to the number of charge counters on ~ from your hand',
+      GRAMMAR,
+    );
+    expect(vial).toMatchObject({ kind: 'card-in-hand', limits: ['mv=amount'] });
+    expect(vial?.compare?.[0]?.amount).toMatchObject({ stat: 'charge counters' });
+    // Amounts the vocabulary holds as words.
+    expect(
+      parseObject('target creature with power greater than or equal to your life total', GRAMMAR)
+        ?.compare?.[0],
+    ).toEqual({
+      limit: 'power>=amount',
+      amount: { text: 'your life total' },
+      text: 'with power greater than or equal to your life total',
+    });
+    expect(
+      parseObject('creatures with power less than the number of Islands you control', GRAMMAR)
+        ?.limits,
+    ).toEqual(['power<amount']);
+    // An item of a list that reads whole keeps its qualifier over both its nouns.
+    const list = parseObjects(
+      '~, all creatures and planeswalkers with mana value 3 or less, and all creature cards in graveyards',
+      GRAMMAR,
+    );
+    expect(list?.map((o) => [o.kind, o.limits])).toEqual([
+      ['self', []],
+      ['permanent', ['mv<=3']],
+      ['card-in-graveyard', []],
+    ]);
+    // An amount no reader reads leaves the object unread.
+    expect(
+      parseObject('target creature with power less than or equal to the moon', GRAMMAR),
+    ).toBeUndefined();
   });
 });
 

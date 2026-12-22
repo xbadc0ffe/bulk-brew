@@ -245,7 +245,15 @@ export interface CompiledWord<T> {
   e: T;
   /** Sticky, case-insensitive, at the current position. */
   re: RegExp;
+  /**
+   * A qualifier ending in `{amount}` ("with mana value less than or equal to {amount}"): `re`
+   * is the words before it, and the amount after them is read whole by the amount readers.
+   */
+  amount?: true;
 }
+
+/** The placeholder a qualifier may end in: a stat compared with an amount. */
+export const AMOUNT_PLACEHOLDER = '{amount}';
 
 export interface CompiledRefine {
   r: RefineRule;
@@ -452,6 +460,7 @@ function words<T>(
   problems: string[],
   src: (s: string) => string,
   check: (e: T, at: string) => void,
+  amounts = false,
 ): CompiledWord<T>[] {
   if (!Array.isArray(list)) {
     problems.push(`${where}: must be a list`);
@@ -466,6 +475,22 @@ function words<T>(
     }
     const e = raw as T;
     check(e, at);
+    // "With power less than {amount}": the words before the amount; the reader reads the rest.
+    const amount = raw.re.includes(AMOUNT_PLACEHOLDER);
+    if (amount) {
+      const before = raw.re.slice(0, -AMOUNT_PLACEHOLDER.length);
+      if (!amounts) problems.push(`${at}: only a qualifier may hold ${AMOUNT_PLACEHOLDER}`);
+      else if (!raw.re.endsWith(` ${AMOUNT_PLACEHOLDER}`) || before.includes(AMOUNT_PLACEHOLDER))
+        problems.push(`${at}: ${AMOUNT_PLACEHOLDER} comes once, at the end, after a space`);
+      else if (typeof raw.limit !== 'string' || !raw.limit)
+        problems.push(`${at}: a qualifier with ${AMOUNT_PLACEHOLDER} needs a "limit"`);
+      try {
+        out.push({ e, re: new RegExp(`(?:${src(before)})`, 'iy'), amount: true });
+      } catch (err) {
+        problems.push(`${at}: bad regular expression: ${(err as Error).message}`);
+      }
+      return;
+    }
     try {
       out.push({ e, re: new RegExp(`(?:${src(raw.re)})(?![\\w'+/-])`, 'iy') });
     } catch (err) {
@@ -775,7 +800,14 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       checkWhose(e, at);
       if (typeof e.who !== 'string') problems.push(`${at}: needs "who"`);
     }),
-    qualifiers: words<WordEntry>(v.qualifiers, 'vocabulary.qualifiers', problems, src, checkWhose),
+    qualifiers: words<WordEntry>(
+      v.qualifiers,
+      'vocabulary.qualifiers',
+      problems,
+      src,
+      checkWhose,
+      true,
+    ),
     keyword,
     amounts,
     mana,
