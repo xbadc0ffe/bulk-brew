@@ -1529,6 +1529,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
       a.shape === 'spell' ? paragraph : undefined,
     );
     paragraph = a.shape === 'spell' ? { ability: ai, sentences } : undefined;
+    copySameGranted(sentences, g);
     attachNotes(sentences, g);
     // "If damage would be dealt to ~, prevent that damage. Remove a +1/+1 counter
     // from ~.": in a static ability, a one-shot sentence after a replacement is
@@ -1667,12 +1668,18 @@ function keywordWords(
       : undefined;
   // "An opponent gains 1 life" is still your price: "you have an opponent gain 1 life".
   const act = said?.replace(OWN_SUBJECT, (_m, who: string, verb: string) => `have ${who} ${verb}`);
+  // "Each creature card in your graveyard has scavenge. The scavenge cost is equal to its mana
+  // cost.": a granted keyword with no cost of its own is the rest of its cost; a cost rule says the
+  // mana.
+  const bare = e.param === 'cost' && parameter === '';
   const fill = (t: string): string =>
     e.param === 'number-cost'
       ? t.replace(/\{param\}/g, numberCost![1]!).replace(/\{cost\}/g, numberCost![2]!)
       : (act ? t.replace(/\bpay \{param\}/g, act) : t).replace(/\{param\}/g, number ?? parameter);
   const words = (!creature && e.noncreature) || e.text!;
-  return (typeof words === 'string' ? [words] : words).map(fill);
+  return (typeof words === 'string' ? [words] : words)
+    .map((t) => (bare ? t.replace(/^\{param\}, /, '') : t))
+    .map(fill);
 }
 
 /**
@@ -1807,6 +1814,16 @@ function keywordAbilities(
     }
   }
   return out.length ? { keywordAbilities: out } : {};
+}
+
+/** A granted ability's "it deals 2 damage instead" refers back inside it (Sorcerer's Wand). */
+function copySameGranted(sentences: SentenceEffects[], g: Grammar): void {
+  for (const s of sentences)
+    for (const r of s.effects)
+      for (const q of r.granted ?? []) {
+        q.sentences = copySame(q.sentences, g);
+        copySameGranted(q.sentences, g);
+      }
 }
 
 /**

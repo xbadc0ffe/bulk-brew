@@ -1597,4 +1597,20 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
     const play = recs('Lightstall Inquisitor').find((r) => r.verb === 'play-from-zone');
     expect(play?.who).toBe('each-opponent');
   });
+
+  it('reads "the same" and a bare granted keyword inside a granted ability', () => {
+    // 'Equipped creature has "{T}: This creature deals 1 damage to target player or
+    // planeswalker. If this creature is a Wizard, it deals 2 damage instead."'
+    const wand = recs("Sorcerer's Wand")[0]!.granted![0]!.sentences.flatMap((s) => s.effects);
+    expect(wand.map((r) => `${r.verb} ${r.amount?.value}`)).toEqual(['damage 1', 'damage 2']);
+    // "Each creature card in your graveyard has scavenge. The scavenge cost is equal to its mana
+    // cost.": the ability is the keyword's, its mana said by the cost rule.
+    const scavenge = recs('Varolz, the Scar-Striped')[0]!.granted?.[0];
+    expect(scavenge?.shape).toBe('activated');
+    expect(scavenge?.cost?.text).toBe('Exile ~ from your graveyard');
+    expect(scavenge?.sentences[0]!.effects[0]).toMatchObject({
+      verb: 'put-counters',
+      counter: '+1/+1',
+    });
+  });
 });
