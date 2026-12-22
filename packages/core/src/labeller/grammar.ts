@@ -114,6 +114,14 @@ export interface NoteTemplate {
   attach?: boolean;
 }
 
+/** What a "would" condition watches for ("a source you control would deal damage to {object}"). */
+export interface EventTemplate {
+  re: string;
+  /** The event: a verb from "verbs", or dies, enters, leaves, begin, lose-mana. */
+  event: string;
+  note?: string;
+}
+
 /** A rule that changes a record's verb by its fields, after pronouns are resolved. */
 export interface RefineRule {
   verb: string;
@@ -134,6 +142,7 @@ export interface LabellerConfig {
   vocabulary: LabellerVocabulary;
   riders: { lead: RiderTemplate[]; trail: RiderTemplate[] };
   notes: NoteTemplate[];
+  events: EventTemplate[];
   templates: EffectTemplate[];
   refine: RefineRule[];
 }
@@ -158,6 +167,11 @@ export interface CompiledRider {
 
 export interface CompiledNote {
   n: NoteTemplate;
+  segs: Segment[];
+}
+
+export interface CompiledEvent {
+  e: EventTemplate;
   segs: Segment[];
 }
 
@@ -198,6 +212,7 @@ export interface Grammar {
   lead: CompiledRider[];
   trail: CompiledRider[];
   notes: CompiledNote[];
+  events: CompiledEvent[];
   refine: CompiledRefine[];
   nouns: CompiledWord<NounEntry>[];
   adjectives: CompiledWord<WordEntry>[];
@@ -273,6 +288,7 @@ const SET_KEYS = new Set([
   'detail',
   'colors',
   'words',
+  'replacement',
 ]);
 
 /** Placeholders a vocabulary phrase may hold; each becomes a group of the same name. */
@@ -602,6 +618,20 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     }
     return [{ n, segs: compileSegments(n.re, at, problems) }];
   });
+  const events = (cfg.events ?? []).flatMap((e, i): CompiledEvent[] => {
+    const at = `events[${i}]`;
+    if (!isObject(e) || typeof e.re !== 'string' || typeof e.event !== 'string') {
+      problems.push(`${at}: needs "re" and "event"`);
+      return [];
+    }
+    if (!/^[a-z][a-z-]*$/.test(e.event))
+      problems.push(`${at}: "event" must be lower case words joined by "-"`);
+    const segs = compileSegments(e.re, at, problems);
+    for (const sg of segs)
+      if ('ph' in sg && !['source', 'object', 'text'].includes(sg.ph))
+        problems.push(`${at}: only {source}, {object}, and {text} can be read in an event`);
+    return [{ e, segs }];
+  });
   const refine = (cfg.refine ?? []).flatMap((r, i): CompiledRefine[] => {
     const at = `refine[${i}]`;
     if (!isObject(r) || !verbs.has(r.verb) || !verbs.has(r.then) || !isObject(r.when)) {
@@ -631,6 +661,7 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
     lead: riders(cfg.riders?.lead, 'riders.lead'),
     trail: riders(cfg.riders?.trail, 'riders.trail'),
     notes,
+    events,
     nouns: words<NounEntry>(v.nouns, 'vocabulary.nouns', problems, src, (e, at) => {
       if (typeof e.kind !== 'string') problems.push(`${at}: needs "kind"`);
       checkWhose(e, at);
@@ -710,6 +741,7 @@ export function checkLabeller(data: unknown, needs?: CardNeedsConfig): string[] 
   if (!isObject(cfg.riders) || !Array.isArray(cfg.riders.lead) || !Array.isArray(cfg.riders.trail))
     problems.push('"riders" must hold "lead" and "trail" lists');
   if (!Array.isArray(cfg.notes)) problems.push('"notes" must be a list');
+  if (!Array.isArray(cfg.events)) problems.push('"events" must be a list');
   if (!Array.isArray(cfg.templates)) problems.push('"templates" must be a list');
   if (!Array.isArray(cfg.refine)) problems.push('"refine" must be a list');
   // Templates compile once the shapes they are built from are there.

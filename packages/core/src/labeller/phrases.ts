@@ -329,7 +329,68 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
   const p = parsePlayer(t, g);
   if (p)
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
-  return quantified(t, g, zone);
+  return quantified(t, g, zone) ?? either(t, g, zone);
+}
+
+const PERMANENT_KINDS = new Set([
+  'creature',
+  'artifact',
+  'enchantment',
+  'land',
+  'planeswalker',
+  'battle',
+  'permanent',
+]);
+
+/**
+ * "An opponent or a permanent an opponent controls", "you, a planeswalker you control, or a
+ * creature you control": whole noun phrases joined by "or", one object with an alternative each.
+ */
+function either(t: string, g: Grammar, zone: string | undefined): EffectObject | undefined {
+  if (!/ or /.test(t) || / and /.test(t)) return undefined;
+  const parts = splitTop(t, ', ').flatMap((x, i, all) =>
+    splitTop(i === all.length - 1 && all.length > 1 ? x.replace(/^or /, '') : x, ' or '),
+  );
+  if (parts.length < 2) return undefined;
+  const objs: EffectObject[] = [];
+  for (const x of parts) {
+    const o = parseObject(x, g, zone);
+    if (!o || o.alts || o.count || (o.types?.length ?? 0) > 1) return undefined;
+    objs.push(o);
+  }
+  const first = objs[0]!;
+  const same = <K extends keyof EffectObject>(k: K) => objs.every((o) => o[k] === first[k]);
+  // "Destroy all lands or all creatures", "exile ~ or up to one target creature": a choice
+  // between two things to do, not one object.
+  if (
+    objs.some((o) => o.select === 'each') ||
+    (!same('select') && objs.some((o) => o.select === 'target' || o.select === 'self'))
+  )
+    return undefined;
+  // "A red creature card or an artifact creature card from your hand": the zone may be either's.
+  if (!same('kind') && objs.some((o) => o.kind === 'card' || o.kind.startsWith('card-in-')))
+    return undefined;
+  const whose = same('whose') ? first.whose : 'any';
+  const typeOf = (o: EffectObject) => o.types?.[0] ?? o.kind;
+  // "A Plains or a white permanent": permanents of either type; "a basic land card or a Desert card": any card.
+  const permanents = objs.every((o) => PERMANENT_KINDS.has(o.kind));
+  const kind = same('kind') ? first.kind : permanents ? 'permanent' : 'any';
+  const open = objs.some((o) => o.kind === kind && !o.types?.length);
+  const types = open ? [] : [...new Set(objs.map(typeOf))];
+  const alts = objs.map((o) => ({
+    type: typeOf(o),
+    limits: o.limits,
+    ...(whose === 'any' && o.whose !== 'any' ? { whose: o.whose } : {}),
+  }));
+  return {
+    kind,
+    ...(types.length ? { types } : {}),
+    whose,
+    select: same('select') ? first.select : 'chosen',
+    limits: [],
+    ...(alts.some((x) => x.limits.length || x.whose) ? { alts } : {}),
+    text: t,
+  };
 }
 
 /** The qualifiers from `pos` to the end, or undefined when one is not known. */

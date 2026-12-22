@@ -872,7 +872,7 @@
         "limit": "among"
       },
       {
-        "re": "(?:revealed|exiled|milled|discarded|sacrificed|destroyed|drawn|returned|put into (?:a|your) graveyard) this way",
+        "re": "(?:revealed|exiled|milled|discarded|sacrificed|destroyed|drawn|returned|cast|dealt damage|put into (?:a|your) graveyard) this way",
         "limit": "this-way"
       },
       {
@@ -1836,6 +1836,144 @@
     {
       "re": "x is {text}",
       "note": "x-is"
+    }
+  ],
+  "events": [
+    {
+      "re": "{source} would deal (?:combat |noncombat )?damage to {object}",
+      "event": "damage"
+    },
+    {
+      "re": "{source} would deal (?:combat |noncombat )?damage",
+      "event": "damage"
+    },
+    {
+      "re": "(?:combat |noncombat )?damage would be dealt to {object} by {source}",
+      "event": "damage"
+    },
+    {
+      "re": "(?:combat |noncombat )?damage would be dealt to {object}",
+      "event": "damage"
+    },
+    {
+      "re": "{object} would be dealt (?:combat |noncombat )?damage by {source}",
+      "event": "damage"
+    },
+    {
+      "re": "{object} would be dealt (?:combat |noncombat )?damage",
+      "event": "damage"
+    },
+    {
+      "re": "{object} would die",
+      "event": "dies"
+    },
+    {
+      "re": "{object} would be destroyed",
+      "event": "destroy"
+    },
+    {
+      "re": "{object} would be exiled",
+      "event": "exile"
+    },
+    {
+      "re": "{object} would be countered",
+      "event": "counter"
+    },
+    {
+      "re": "{object} would be put into (?:a|your|an opponent's|its owner's|their owner's|a player's|that player's) graveyard(?: from (?:anywhere|the battlefield|your library|your hand|a library))?",
+      "event": "put-into-graveyard"
+    },
+    {
+      "re": "{object} would leave the battlefield",
+      "event": "leaves"
+    },
+    {
+      "re": "{object} would enter(?: the battlefield)? under {text}",
+      "event": "enters"
+    },
+    {
+      "re": "{object} would enter(?: the battlefield)?",
+      "event": "enters"
+    },
+    {
+      "re": "{source} would draw (?:a card|one or more cards|two or more cards|cards)",
+      "event": "draw"
+    },
+    {
+      "re": "{source} would gain life",
+      "event": "gain-life"
+    },
+    {
+      "re": "{source} would lose life",
+      "event": "lose-life"
+    },
+    {
+      "re": "{source} would lose the game",
+      "event": "lose-game"
+    },
+    {
+      "re": "{source} would win the game",
+      "event": "win-game"
+    },
+    {
+      "re": "an effect would create {text}",
+      "event": "create-token"
+    },
+    {
+      "re": "{source} would create {text}",
+      "event": "create-token"
+    },
+    {
+      "re": "{object} would be created under {text}",
+      "event": "create-token"
+    },
+    {
+      "re": "{object} would be created",
+      "event": "create-token"
+    },
+    {
+      "re": "an effect would put {text} on {object}",
+      "event": "put-counters"
+    },
+    {
+      "re": "{source} would put {text} on {object}",
+      "event": "put-counters"
+    },
+    {
+      "re": "{text} would be put on {object}",
+      "event": "put-counters"
+    },
+    {
+      "re": "{source} would search {text}",
+      "event": "search"
+    },
+    {
+      "re": "{source} would mill {text}",
+      "event": "mill"
+    },
+    {
+      "re": "{source} would scry {text}",
+      "event": "scry"
+    },
+    {
+      "re": "{source} would (?:roll|flip) {text}",
+      "event": "random"
+    },
+    {
+      "re": "{source} would proliferate",
+      "event": "proliferate"
+    },
+    {
+      "re": "{source} would discard {text}",
+      "event": "discard"
+    },
+    {
+      "re": "{source} would begin {text}",
+      "event": "begin"
+    },
+    {
+      "re": "{source} would lose unspent mana",
+      "event": "lose-mana"
     }
   ],
   "templates": [
@@ -4114,7 +4252,8 @@
       "verb": "redirect",
       "re": "the next {amount} damage that would be dealt to {object} this turn is dealt to {object2} instead",
       "set": {
-        "duration": "end-of-turn"
+        "duration": "end-of-turn",
+        "replacement": true
       }
     },
     {
@@ -4122,7 +4261,8 @@
       "re": "if you would gain life, you gain that much life plus {amount} instead",
       "set": {
         "detail": "replacement",
-        "who": "you"
+        "who": "you",
+        "replacement": true
       }
     },
     {
@@ -4468,15 +4608,230 @@
       "verb": "double",
       "re": "if one or more tokens would be created under your control, twice that many of those tokens are created instead",
       "set": {
-        "detail": "tokens"
+        "detail": "tokens",
+        "replacement": true
       }
     },
     {
       "verb": "put-counters",
       "re": "if one or more {text} counters would be put on {object}, (?:that many plus one|twice that many) {text} counters are put on (?:it|that permanent|that creature) instead",
       "set": {
-        "detail": "replacement"
+        "detail": "replacement",
+        "replacement": true
       }
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? double that damage to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "damage",
+        "amount": 2
+      },
+      "note": "After a \"would deal damage\" condition: the replaced damage, multiplied"
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? double that damage",
+      "set": {
+        "detail": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? triple that damage to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "damage",
+        "amount": 3
+      },
+      "note": "After a \"would deal damage\" condition: the replaced damage, multiplied"
+    },
+    {
+      "verb": "double",
+      "subject": "source",
+      "re": "deals? triple that damage",
+      "set": {
+        "detail": "damage",
+        "amount": 3
+      }
+    },
+    {
+      "verb": "damage",
+      "subject": "source",
+      "re": "deals? that much damage plus {amount} to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "plus"
+      },
+      "note": "The replaced damage plus more: the amount is the extra"
+    },
+    {
+      "verb": "damage",
+      "subject": "source",
+      "re": "deals? that much damage plus {amount}",
+      "set": {
+        "detail": "plus"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "subject": "source",
+      "re": "deals? that much damage minus {amount} to (?:that permanent or player|that player or permanent|that player or that permanent|that player|that creature|that permanent|the creature|it|them)",
+      "set": {
+        "detail": "minus"
+      },
+      "note": "The replaced damage less some: that much is prevented"
+    },
+    {
+      "verb": "prevent-damage",
+      "subject": "source",
+      "re": "deals? that much damage minus {amount}",
+      "set": {
+        "detail": "minus"
+      }
+    },
+    {
+      "verb": "redirect",
+      "subject": "source",
+      "re": "deals? that damage to {object2}",
+      "note": "After a \"would deal damage\" condition: the damage goes elsewhere"
+    },
+    {
+      "verb": "redirect",
+      "re": "that damage is dealt to {object2}"
+    },
+    {
+      "verb": "redirect",
+      "subject": "player",
+      "re": "have that damage dealt to {object2}"
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} is dealt to {object2} instead",
+      "set": {
+        "replacement": true
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} this turn is dealt to {object2} instead",
+      "set": {
+        "replacement": true,
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} by {source} is dealt to {object2} instead",
+      "set": {
+        "replacement": true
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt to {object} this turn by {source} is dealt to {object2} instead",
+      "set": {
+        "replacement": true,
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "redirect",
+      "re": "(?:all )?damage that would be dealt this turn to {object} by {source} is dealt to {object2} instead",
+      "set": {
+        "replacement": true,
+        "duration": "end-of-turn"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "damage that would reduce your life total to less than (\\d+) reduces it to \\1 instead",
+      "set": {
+        "detail": "life-floor",
+        "replacement": true
+      },
+      "note": "A life total that cannot drop below a number"
+    },
+    {
+      "verb": "double",
+      "re": "(?:it )?creates? twice that many of those tokens",
+      "set": {
+        "detail": "tokens",
+        "amount": 2
+      },
+      "note": "After a \"would create tokens\" condition"
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
+      "re": "creates? those tokens plus {token}",
+      "set": {
+        "detail": "plus"
+      },
+      "note": "The replaced tokens and these too: the record is the extra tokens"
+    },
+    {
+      "verb": "create-token",
+      "re": "those tokens plus {token} are created",
+      "set": {
+        "detail": "plus"
+      }
+    },
+    {
+      "verb": "create-token",
+      "re": "{token} are created",
+      "note": "The replaced tokens become these"
+    },
+    {
+      "verb": "put-counters",
+      "subject": "player",
+      "re": "puts? that many plus one of each of those kinds of counters on {object}",
+      "set": {
+        "detail": "plus",
+        "amount": 1
+      },
+      "note": "After a \"would put counters\" condition: the extra counter"
+    },
+    {
+      "verb": "put-counters",
+      "re": "that many plus one of each of those kinds of counters are put on {object}",
+      "set": {
+        "detail": "plus",
+        "amount": 1
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "puts? twice that many of each of those kinds of counters on {object}",
+      "set": {
+        "detail": "counters",
+        "amount": 2
+      }
+    },
+    {
+      "verb": "double",
+      "re": "(?:it )?puts? twice that many of those counters on {object}",
+      "set": {
+        "detail": "counters",
+        "amount": 2
+      }
+    },
+    {
+      "verb": "skip",
+      "subject": "player",
+      "re": "skips? that (?:turn|step|draw step|combat phase|draw)",
+      "note": "After a \"would begin\" condition"
+    },
+    {
+      "verb": "change-rule",
+      "re": "that mana becomes colorless",
+      "set": {
+        "detail": "keep-mana"
+      },
+      "note": "After a \"would lose unspent mana\" condition: the mana stays"
     },
     {
       "verb": "become-type",

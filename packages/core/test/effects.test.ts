@@ -305,6 +305,22 @@ const EXPECTED: Record<string, string[]> = {
     'set-stats o=self/self/yours dur=end-of-turn',
   ],
   Thumbscrews: ['damage o=any/target/any src=self/self n=1'],
+  'Furnace of Rath': ['double src=source/referenced n=2 d=damage'],
+  'Doubling Season': ['double n=2 d=tokens', 'double o=permanent/referenced/yours n=2 d=counters'],
+  'Burn from Within': [
+    'damage o=any/target/any src=self/self n=X',
+    'lose-abilities o=creature/referenced/any kw=indestructible dur=end-of-turn',
+    'exile o=creature/referenced/any',
+  ],
+  "Gerrard's Hourglass Pendant": ['skip who=that-player', 'UNREAD'],
+  'Soul-Scar Mage': ['put-counters o=creature/referenced/opponent who=you n=text c=-1/-1'],
+  'Aegis of Honor': ['redirect other=player/referenced/any src=spell/referenced'],
+  'Ali from Cairo': ['prevent-damage dur=while d=life-floor'],
+  'Efreet Flamepainter': [
+    'cast-free o=card-in-graveyard/target/yours who=you opt',
+    'exile o=spell/referenced/yours',
+  ],
+  'Torbran, Thane of Red Fell': ['damage src=source/referenced n=2 d=plus'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -503,6 +519,26 @@ const PHRASES: Record<
     ],
   },
   'target player or planeswalker': { kind: 'any', types: ['player', 'planeswalker'], limits: [] },
+  // Whole noun phrases joined by "or", each with its own words.
+  'an opponent or a permanent an opponent controls': {
+    kind: 'any',
+    types: ['player', 'permanent'],
+    limits: [],
+  },
+  'you, a planeswalker you control, or a creature you control': {
+    kind: 'any',
+    types: ['player', 'planeswalker', 'creature'],
+    limits: [],
+  },
+  'an opponent or a red creature': {
+    kind: 'any',
+    types: ['player', 'creature'],
+    limits: [],
+    alts: [
+      { type: 'player', limits: [], whose: 'opponent' },
+      { type: 'creature', limits: ['color:R'] },
+    ],
+  },
 };
 
 describe('object phrases', () => {
@@ -587,6 +623,80 @@ describe('durations', () => {
     const [counters, haste] = records('Pouncing Wurm');
     expect(counters!.keywords).toBeUndefined();
     expect(haste!.keywords).toEqual(['haste']);
+  });
+});
+
+// Replacement effects, written from the card text: the event each one watches for.
+describe('replacements', () => {
+  const records = (name: string) =>
+    read(name).abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects));
+  const event = (r: EffectRecord | undefined) => r?.conditions?.find((c) => c.event)?.event;
+  const side = (o: EffectObject | undefined) =>
+    o && `${o.kind}/${o.select}/${o.whose}${o.types ? `[${o.types.join(',')}]` : ''}`;
+
+  it('reads the event, who would do it, and what it would happen to', () => {
+    const [furnace] = records('Furnace of Rath');
+    expect(furnace!.replacement).toBe(true);
+    expect(event(furnace)?.event).toBe('damage');
+    expect(side(event(furnace)?.by)).toBe('source/chosen/any');
+    expect(side(event(furnace)?.object)).toBe('any/chosen/any[permanent,player]');
+    // "It deals double that damage": the source the condition names.
+    expect(furnace!.source?.ref?.rule).toBe('condition');
+
+    const [torbran] = records('Torbran, Thane of Red Fell');
+    expect(side(event(torbran)?.by)).toBe('source/chosen/yours');
+    expect(event(torbran)?.by?.limits).toEqual(['color:R']);
+    expect(side(event(torbran)?.object)).toBe('any/chosen/opponent[player,permanent]');
+    expect(torbran!.kept).toBeUndefined();
+
+    const [pendant] = records("Gerrard's Hourglass Pendant");
+    expect(event(pendant)).toMatchObject({ event: 'begin', words: 'an extra turn' });
+    expect(pendant!.whoRef?.rule).toBe('condition');
+    expect(pendant!.kept).toEqual(['event']);
+  });
+
+  it('keeps what the event creates or puts as words', () => {
+    const [tokens, counters] = records('Doubling Season');
+    expect(event(tokens)).toEqual({
+      event: 'create-token',
+      words: 'one or more tokens under your control',
+    });
+    expect(event(counters)?.event).toBe('put-counters');
+    expect(event(counters)?.words).toBe('one or more counters');
+    expect(side(event(counters)?.object)).toBe('permanent/chosen/yours');
+    // "On that permanent": the one the event names.
+    expect(counters!.object?.ref?.rule).toBe('condition');
+  });
+
+  it('resolves a referenced event like any other reference', () => {
+    // "If that creature would die this turn, exile it": the creature dealt damage two sentences back.
+    const exile = records('Burn from Within')[2]!;
+    expect(event(exile)?.event).toBe('dies');
+    expect(event(exile)?.object?.ref).toEqual({
+      rule: 'previous',
+      at: { sentence: 1, effect: 0 },
+    });
+    expect(exile.object?.ref).toEqual(event(exile)?.object?.ref);
+    // "If that spell would be put into your graveyard": the card cast is the spell.
+    const flame = records('Efreet Flamepainter')[1]!;
+    expect(event(flame)?.event).toBe('put-into-graveyard');
+    expect(flame.object?.kind).toBe('spell');
+    expect(flame.object?.ref?.rule).toBe('previous');
+  });
+
+  it('reads a shield by its "the next time" event', () => {
+    const [aegis] = records('Aegis of Honor');
+    const cond = aegis!.conditions?.find((c) => c.event);
+    expect(cond?.kind).toBe('next-time');
+    expect(side(cond?.event?.by)).toBe('spell/chosen/any[instant,sorcery]');
+    expect(side(cond?.event?.object)).toBe('player/you/yours');
+    expect(aegis!.kept).toBeUndefined();
+  });
+
+  it('marks a replacement without a condition', () => {
+    const [ali] = records('Ali from Cairo');
+    expect(ali!.replacement).toBe(true);
+    expect(ali!.conditions).toBeUndefined();
   });
 });
 

@@ -55,6 +55,20 @@ export interface Span {
 /** A condition on an effect ("if", "unless", "as long as"), kept as text. */
 export interface EffectCondition extends Span {
   kind: string;
+  /** A "would" condition read into the event it watches for. */
+  event?: ReplacedEvent;
+}
+
+/** "A source you control would deal damage to a permanent or player": what a replacement watches for. */
+export interface ReplacedEvent {
+  /** From the grammar's `events`: a verb (damage, draw, create-token) or dies, enters, leaves, ... */
+  event: string;
+  /** Who or what would do it: a player or an object (the source of the damage). */
+  by?: EffectObject;
+  /** What it would happen to: the creature that would die, the player damage would be dealt to. */
+  object?: EffectObject;
+  /** Words of the event kept as text: what is created, which counters, a restriction after it. */
+  words?: string;
 }
 
 /** A rider on an effect: "if you do", "then", "instead", "where X is ...". */
@@ -114,6 +128,8 @@ export interface EffectRecord extends Span {
    * "condition", "words", "rider" (a delayed trigger, a label, "instead of ...").
    */
   kept?: string[];
+  /** A replacement effect: it happens instead of the event its condition watches for. */
+  replacement?: true;
   granted?: GrantedAbility[];
   conditions?: EffectCondition[];
   riders?: EffectRider[];
@@ -194,8 +210,9 @@ interface Draft {
   detail?: string;
   words?: string;
   granted?: GrantedDraft[];
-  conditions?: { kind: string; from: number; to: number }[];
+  conditions?: { kind: string; from: number; to: number; event?: ReplacedEvent }[];
   riders?: { kind: string; from: number; to: number }[];
+  replacement?: true;
 }
 
 interface GrantedDraft {
@@ -530,6 +547,43 @@ function connectors(s: string, from: number, to: number): { a: number; b: number
 }
 
 /** A clause's verb is third person ("draws"), so a missing subject is the clause before's. */
+/**
+ * "A source you control would deal damage to a permanent or player": the event a replacement
+ * watches for, read by the grammar's `events`, or undefined when no event reads all the words.
+ * A restriction after the event ("while your library has no cards in it") is kept as words.
+ */
+export function readEvent(t: string, g: Grammar): ReplacedEvent | undefined {
+  if (!/\bwould\b/i.test(t)) return undefined;
+  const s = t.replace(/ this (?:turn|combat)$/i, '');
+  const cut = / (?:while|during|except) /i.exec(s);
+  const rest = cut ? freeText(s.slice(cut.index + 1), g) : undefined;
+  return eventOf(s, g) ?? (rest ? eventOf(s.slice(0, cut!.index), g, rest) : undefined);
+}
+
+function eventOf(s: string, g: Grammar, rest?: string): ReplacedEvent | undefined {
+  if (!/\bwould\b/i.test(s)) return undefined;
+  for (const ev of g.events) {
+    const caps = matchSegments(ev.segs, s, 0, s.length, (ph, a, b) => {
+      const w = s.slice(a, b);
+      if (ph === 'text') return freeText(w, g);
+      const os = parseObjects(w, g);
+      return os?.length === 1 ? os[0] : undefined;
+    });
+    if (!caps) continue;
+    const out: ReplacedEvent = { event: ev.e.event };
+    const words: string[] = [];
+    for (const cap of caps) {
+      if (cap.ph === 'source') out.by = cap.value as EffectObject;
+      if (cap.ph === 'object') out.object = cap.value as EffectObject;
+      if (cap.ph === 'text') words.push(cap.value as string);
+    }
+    if (rest) words.push(rest);
+    if (words.length) out.words = words.join('; ');
+    return out;
+  }
+  return undefined;
+}
+
 /** Whether a duration can qualify the verb's effect. */
 function lasts(c: Ctx, verb: string): boolean {
   return c.g.continuous.has(verb) || c.g.timed.has(verb);
@@ -647,12 +701,28 @@ function applyRider(
 ): Draft {
   const out: Draft = { ...d };
   for (const cap of caps) {
-    if (cap.ph === 'condition')
+    if (cap.ph === 'condition') {
+      const event = readEvent(text(c, cap.from, cap.to), c.g);
       out.conditions = [
         ...(d.conditions ?? []),
-        { kind: r.condition!, from: cap.from, to: cap.to },
+        { kind: r.condition!, from: cap.from, to: cap.to, ...(event ? { event } : {}) },
       ];
-    else if (cap.ph === 'count') {
+    } else if (
+      cap.ph === 'text' &&
+      r.rider === 'delayed' &&
+      /\bthe next time $/i.test(c.s.slice(0, cap.from))
+    ) {
+      // "The next time a source would deal damage to you this turn, ...": a shield watching an event.
+      const event = readEvent(text(c, cap.from, cap.to), c.g);
+      if (event) {
+        out.conditions = [
+          ...(d.conditions ?? []),
+          { kind: 'next-time', from: cap.from, to: cap.to, event },
+        ];
+        out.riders = [...(out.riders ?? []), { kind: r.rider, from: cap.from, to: cap.to }];
+        continue;
+      }
+    } else if (cap.ph === 'count') {
       const v = cap.value as Amount;
       out.amount = { ...(d.amount ?? {}), ...v };
     } else if (cap.ph === 'counter' && !d.counter) {
@@ -660,7 +730,8 @@ function applyRider(
       const cv = cap.value as { kind: string; amount: Amount };
       out.counter = cv.kind;
       out.amount = { ...cv.amount, ...(d.amount ?? {}) };
-    } else if (cap.ph === 'text' && r.rider) {
+    }
+    if (cap.ph === 'text' && r.rider) {
       out.keptRider = true;
       if (r.rider === 'where-x' && d.amount?.value === 'X') {
         // "Where X is the exiled card's mana value": a stat of an object the reference step resolves.
@@ -1003,7 +1074,8 @@ function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): Ef
   const out: EffectRecord = { ...m.span(from, to), ...rest, ability, sentence } as EffectRecord;
   const kept = [
     ...(d.amount?.text !== undefined && !d.amount.stat && !d.amount.each ? ['amount'] : []),
-    ...(conditions?.length ? ['condition'] : []),
+    ...(conditions?.some((x) => !x.event) ? ['condition'] : []),
+    ...(conditions?.some((x) => x.event?.words !== undefined) ? ['event'] : []),
     ...(d.words !== undefined ? ['words'] : []),
     ...(keptRider ? ['rider'] : []),
   ];
@@ -1016,7 +1088,17 @@ function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): Ef
   if (from_ !== undefined) out.from = from_;
   if (granted?.length) out.granted = granted.map((gd) => finishGranted(gd, m, ability, sentence));
   if (conditions?.length)
-    out.conditions = conditions.map((x) => ({ kind: x.kind, ...m.span(x.from, x.to) }));
+    out.conditions = conditions.map((x) => ({
+      kind: x.kind,
+      ...m.span(x.from, x.to),
+      ...(x.event ? { event: x.event } : {}),
+    }));
+  // "If a source would deal damage ..., ... instead": a "would" condition and "instead".
+  if (
+    riders?.some((x) => x.kind === 'instead') &&
+    conditions?.some((x) => x.event || /\bwould\b/i.test(m.span(x.from, x.to).text))
+  )
+    out.replacement = true;
   if (riders?.length) out.riders = riders.map((x) => ({ kind: x.kind, ...m.span(x.from, x.to) }));
   return out;
 }

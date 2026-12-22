@@ -19,7 +19,11 @@
 //      those creatures"). An object a player acts on in the condition ("If you
 //      cast a creature spell this way, it gains haste") is named in passing:
 //      only a demonstrative may take it. A condition after its clause names
-//      nothing the clause points at.
+//      nothing the clause points at. A "would" condition read into an event
+//      names its source and object; when the event's object is a reference
+//      resolved itself ("If that creature would die, exile it"), the
+//      reference shares its answer. The event's own references are resolved
+//      by the rules after this one.
 //   2. clause: a pronoun names what its own clause named before it: the
 //      possessor of the subject ("that creature's controller sacrifices it",
 //      "Its controller gains life equal to its power"), the source for a
@@ -146,6 +150,8 @@ interface Mention {
   verb?: string;
   /** One for each of several ("Each opponent chooses a card", "for each Spirit"): either number fits. */
   many?: boolean;
+  /** Resolved itself ("if that creature would die, exile it"): the pronoun shares its answer. */
+  coref?: boolean;
   /** Chosen over the record's other fitting mentions: the card an "until" found. */
   prefer?: boolean;
   /** Several objects named together, as one: a set or a plural reference takes it over its members. */
@@ -360,6 +366,8 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
 }
 
 /** Whether a demonstrative's noun fits a mention ("that creature" a creature, "that card" a card). */
+const castBy = (m: Mention) => m.verb === 'cast-free' || m.verb === 'play-from-zone';
+
 function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
   const t = o.text.toLowerCase();
   if (/\bcop(?:y|ies)\b/.test(t)) return m.made === 'copy';
@@ -380,10 +388,16 @@ function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
     m.now.kind,
     ...(m.now.types ?? []),
   ]);
-  if (o.kind === 'object') return true;
+  // "That spell or ability" names a spell or an ability, not a player or a permanent.
+  if (o.kind === 'object')
+    return (
+      !/\b(?:spell|ability)\b/.test(t) || ['spell', 'ability', 'object'].some((k) => kinds.has(k))
+    );
   // "That permanent or player" after "any target".
   if (o.kind === 'any') return kinds.has('any') || [...kinds].some((k) => PERMANENT.has(k));
-  if (o.kind === 'spell') return kinds.has('spell') || kinds.has('object');
+  // "Cast target instant card ... If that spell would ...": the card cast is the spell.
+  if (o.kind === 'spell')
+    return kinds.has('spell') || kinds.has('object') || (castBy(m) && isCardish(m.named));
   if (o.kind === 'permanent') return [...kinds].some((k) => PERMANENT.has(k));
   // A card put onto the battlefield whose type the text does not give: "that creature" may name it.
   if (m.now.kind === 'permanent' && !m.now.types?.length && PERMANENT.has(o.kind)) return true;
@@ -417,6 +431,9 @@ const WAY_VERBS: Record<string, string[]> = {
   sacrificed: ['sacrifice', 'force-sacrifice'],
   destroyed: ['destroy'],
   drawn: ['draw'],
+  cast: ['cast-free', 'play-from-zone'],
+  // "A creature dealt damage this way".
+  damage: ['damage'],
   returned: ['bounce', 'return-from-graveyard', 'put-onto-battlefield', 'put-into-hand'],
   put: ['put-into-graveyard', 'put-onto-battlefield', 'put-into-hand', 'mill'],
   graveyard: [
@@ -445,9 +462,10 @@ function bind(o: EffectObject, f: Form, state: EffectObject, ref: ObjectRef): Ef
     const { count: _c, upTo: _u, ref: _r, ...rest } = state;
     // "That creature" names a permanent of unknown type: it is a creature.
     const kind =
-      (state.kind === 'permanent' || state.kind === 'object') &&
-      PERMANENT.has(o.kind) &&
-      !state.types?.length
+      ((state.kind === 'permanent' || state.kind === 'object') &&
+        PERMANENT.has(o.kind) &&
+        !state.types?.length) ||
+      (o.kind === 'spell' && isCardish(state))
         ? o.kind
         : state.kind;
     out = {
@@ -982,7 +1000,7 @@ function nearestPlayer(ctx: Ctx) {
   );
 }
 
-type Role = 'object' | 'other' | 'source' | 'amount' | 'possessor' | 'copy' | 'each';
+type Role = 'object' | 'other' | 'source' | 'amount' | 'possessor' | 'copy' | 'each' | 'event';
 
 /** Verbs that never act on a player: "put them onto the battlefield" names objects. */
 const OBJECT_VERBS = new Set([
@@ -1053,13 +1071,39 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     at(stateOf(o, m, alt, role), stateOf(o, m, alt, 'object'), ref);
   const self = lastKnown ? SELF : ctx.self;
   const alt = replaces(r);
-  // 1. condition
-  if (f.kind !== 'part' && f.kind !== 'set') {
-    const m = pick(
-      ownStep(leading(r, r.conditions), leading(r, r.riders), ctx.g, ctx.norm).objects.filter((x) =>
-        fits(f, o, x),
-      ),
-    );
+  // 1. condition (not for the condition's own event: "if it would die" names nothing new)
+  if (f.kind !== 'part' && f.kind !== 'set' && role !== 'event') {
+    // A "would" condition read into its event names its objects itself: who would do it first.
+    const conds = leading(r, r.conditions);
+    const events: Mention[] = conds.flatMap((c) => {
+      if (!c.event || c.trailing) return [];
+      const { by, object, event } = c.event;
+      // "If a creature would die, exile that card instead": the card it would be.
+      const dies = event === 'dies' || event === 'destroy';
+      return [by, object].flatMap((x, i) =>
+        x && x.kind !== 'player'
+          ? [
+              {
+                rule: 'condition' as const,
+                named: x,
+                now: x,
+                subject: i === 0 || !by,
+                ...(dies && i === 1 ? { dies } : {}),
+                ...(x.ref && x.ref.rule !== 'unresolved' ? { coref: true } : {}),
+              },
+            ]
+          : [],
+      );
+    });
+    // A shield's "the next time ..." is both a rider and the event's condition: read it once.
+    const text = ownStep(
+      conds.filter((c) => !c.event),
+      leading(r, r.riders).filter((x) => !conds.some((c) => c.event && c.start === x.start)),
+      ctx.g,
+      ctx.norm,
+    ).objects;
+    const m = pick([...events, ...text].filter((x) => fits(f, o, x)));
+    if (m?.coref) return bind(o, f, m.now, m.now.ref!);
     if (m) return bind(o, f, m.now, { rule: 'condition' });
   }
   // 2. clause. "Each creature deals damage to itself": each one in turn, so either number fits.
@@ -1306,6 +1350,20 @@ function resolveRecord(
     ctx.seen.set(o, out);
     return out;
   };
+  // "If that creature would die": what the replaced event happens to, by the same rules.
+  if (r.conditions?.some((x) => x.event))
+    r.conditions = r.conditions.map((x) =>
+      x.event
+        ? {
+            ...x,
+            event: {
+              ...x.event,
+              ...(x.event.by ? { by: once(x.event.by, 'event') } : {}),
+              ...(x.event.object ? { object: once(x.event.object, 'event') } : {}),
+            },
+          }
+        : x,
+    );
   if (r.amount?.each) r.amount = { ...r.amount, each: once(r.amount.each, 'each') };
   if (r.whoRef) {
     const carried = WHO_HERE.has(r) ? undefined : prevWho.get(r.who ?? '');
