@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "roles": [
     {
       "id": "removal",
@@ -219,6 +219,14 @@
             "rummage",
             "rummage-to-library"
           ]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["card-flow"],
+          "sides": ["yours"],
+          "kinds": ["draw", "impulse", "look"],
+          "notCost": ["discard-self"]
         }
       ]
     },

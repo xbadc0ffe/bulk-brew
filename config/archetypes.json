@@ -1,5 +1,5 @@
 {
-  "version": "14",
+  "version": "15",
   "archetypes": [
     {
       "kind": "composition",
@@ -53,7 +53,7 @@
           "removal": { "min": 6, "target": 10, "labels": { "min": 5, "target": 9 } },
           "sweeper": { "min": 1, "target": 2 },
           "cardAdvantage": { "min": 4, "target": 7, "labels": { "min": 3, "target": 5 } },
-          "cardFlow": { "labels": { "min": 1, "target": 3 } },
+          "cardFlow": { "labels": { "min": 2, "target": 3 } },
           "cheapInteraction": { "min": 3, "target": 5 },
           "finisher": { "min": 2, "target": 3 },
           "earlyCreature": { "min": 0, "target": 2 }

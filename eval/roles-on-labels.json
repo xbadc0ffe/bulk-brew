@@ -1,7 +1,7 @@
 {
   "seed": "roles-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l4-1-1",
+  "dataVersion": "2026-12-21.s2.l6-3-2.f1",
   "roles": {
     "removal": {
       "seed": "roles-on-labels-3",
@@ -1002,376 +1002,369 @@
       }
     },
     "cardFlow": {
-      "decision": "tags",
-      "why": "Stays on tags: the labels-only group passes 21 to 2 (artifacts and lands that sacrifice to draw, delayed draws, looking at the top few and keeping one), but the tags-only group fails 10 to 14. The reading has no label for connive (Atlantean Skirmisher, Raffine's Silencer, Mob Lookout), for learn (Overgrown Arch, Rise of Extus, Divide by Zero), or for a loot given to a creature (Security Bypass), and reads a repeatable loot as a draw (Oblivious Bookworm). The role is new: its quotas ask for it only on a pack with the reading, where it holds the cantrips, looters, and rummagers card advantage no longer counts. The clauses it was judged with stay here as the candidate.",
-      "candidate": [
-        {
-          "anyLabels": ["card-flow"],
-          "sides": ["yours"],
-          "kinds": ["draw", "impulse", "look"],
-          "notCost": ["discard-self"]
-        }
-      ],
+      "seed": "roles-on-labels-cardflow-5",
+      "decision": "labels",
+      "why": "Moves to labels. On seed roles-on-labels-cardflow-4 the tags-only group failed 15 to 8: the reading counted two Blood tokens' draws without their discards, did not count a card exiled from hand as spent, and read a draw for each card discarded this turn as a gain. With those rules fixed, judged again on a fresh seed, the tags-only group passes 17 to 5 and the labels-only group 20 to 3. Where the tags were right: a Blood token made on each hit (Ceremonial Knife), Flux's own draw after a symmetric swap, Thirst for Meaning (read as card advantage: three for one when an enchantment is discarded), and Tam's Resistance's Jace token, whose ability the reading does not see. Where the labels were wrong: Demonic Consultation's named card, Fact or Fiction's pile, and Loxodon Surveyor's draw that rarely comes.",
       "cards": {
-        "fa8ddc13-5108-4fe9-b3aa-dc28df476f7b": {
-          "name": "Sticky Fingers",
+        "db221948-fcb9-4ef9-ae69-70266235dd04": {
+          "name": "Ceremonial Knife",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each combat hit makes a Blood token, which is repeatable rummaging (discard, then draw)."
+        },
+        "b8cff5f1-6871-49d2-89a7-24870308aadb": {
+          "name": "Flux",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Draws you one card on top of letting you swap any number of cards; the symmetric part does not matter."
+        },
+        "4538ec2c-867e-412b-b6e3-a57f8e29ba84": {
+          "name": "Scrabbling Claws",
           "group": "labels",
           "answer": "yes",
-          "why": "The aura replaces itself with one draw when the enchanted creature dies."
+          "why": "Sacrificing it draws one card, so it replaces itself once."
         },
-        "0fa01155-638d-44ed-8963-46b202b0e720": {
-          "name": "White Tiger, Amulet Keeper",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Once in the graveyard it can exile itself to draw one card, replacing itself once."
-        },
-        "9e660f66-0a94-4694-95e0-25296799b193": {
-          "name": "Parcel Myr",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices itself to draw one card, a one-time replacement."
-        },
-        "f4361602-63da-430b-adbb-36d74e987aa6": {
-          "name": "Recover",
+        "faad0f02-da5b-47f4-9634-0ea6ee2ff4f6": {
+          "name": "Thoughtflare",
           "group": "tags",
           "answer": "no",
-          "why": "Returns a creature from the graveyard and draws, a net gain of cards."
+          "why": "Draw four, discard two nets two extra cards, which is card advantage."
         },
-        "72a7faa0-cb0c-4841-84f3-e340b19fe045": {
-          "name": "Predict",
+        "807e35c0-8ea1-44a5-abac-51fd516aad03": {
+          "name": "Invasion of the Giants",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Chapter II draws one card, once."
+        },
+        "e101edcd-34d8-4bcd-8ba6-d5941584f9fa": {
+          "name": "First-Sphere Gargantua",
           "group": "tags",
           "answer": "yes",
-          "why": "Usually just draws one card; the two-card hit is a rare bonus."
+          "why": "Creature that draws one card when it enters."
         },
-        "7a07971a-bfc3-4d36-ad8a-b9d395cbd6e9": {
-          "name": "Rhystic Scrying",
+        "050f5733-7c0b-4991-9a6c-7ea12ccf0ca9": {
+          "name": "Up the Beanstalk",
           "group": "tags",
           "answer": "arguable",
-          "why": "If someone pays it is draw three, discard three (filtering); if nobody pays it is draw three (card advantage)."
-        },
-        "4514777d-0589-4631-978b-ff244167c176": {
-          "name": "Vexing Bauble",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices itself to draw one card once."
-        },
-        "896077f9-b26e-4964-9279-03ee284a3e89": {
-          "name": "Starfleet Security",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The Clue only comes if it dies during your turn, so it often never replaces itself."
-        },
-        "e2dd05d5-312e-47f1-873e-c0741ee6ef4a": {
-          "name": "The Autonomous Furnace",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A land that can sacrifice itself late to draw one card, replacing itself once."
-        },
-        "c596b847-4e05-4279-8675-b4e39cb3dc91": {
-          "name": "Manhole Missile",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Removal with an optional swap: put a card from hand on the bottom, then draw one."
-        },
-        "db9c155f-b342-41bb-9e1a-50358fb9f40e": {
-          "name": "The Surgical Bay",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A land that can sacrifice itself to draw one card once."
-        },
-        "c78d4cec-6764-4cce-96d2-a2d85a57b218": {
-          "name": "Eliminate the Impossible",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes a Clue, so the spell replaces itself with one card."
-        },
-        "8ee2dd43-cda2-4cb7-9e4b-1946d5b7467e": {
-          "name": "Selvala's Enforcer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Every player draws a card alike."
-        },
-        "19e6ebaf-7148-428f-8c79-1e9e57a4e659": {
-          "name": "Botanical Plaza",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A land that can sacrifice itself to draw one card once, if expensively."
-        },
-        "20c7630d-a97f-4f09-9ec5-b7a1739107de": {
-          "name": "Krovikan Fetish",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura that draws one card at the next upkeep, a delayed cantrip."
-        },
-        "76742bfc-ae99-4b06-b29d-e0e41d92ae14": {
-          "name": "Prowler, Clawed Thief",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Repeatable looting, but only when other Villains enter, which depends on the deck."
-        },
-        "9c0fd5ad-fbba-4598-80cf-6540888378cb": {
-          "name": "Spellgorger Barbarian",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Discards one card at random, later draws one when it leaves: a rummage split over time."
-        },
-        "8f1c21d6-bf85-4e31-a978-6423c40650d2": {
-          "name": "Atlantean Skirmisher",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Loots (connives) every time it attacks, repeatable looting."
-        },
-        "a2dd89a1-9b3e-4bd1-9b48-36516d63726a": {
-          "name": "Ithilien Kingfisher",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Draws one card when it dies, replacing itself once."
-        },
-        "f947808c-a1cc-41ea-9d06-e1279a0da527": {
-          "name": "Compulsive Research",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws three; with a land discard it nets a card, which is card advantage."
-        },
-        "397964db-465a-407d-9dc7-d0a4944473ac": {
-          "name": "Enhanced Awareness",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draw three, discard one nets cards: card advantage."
-        },
-        "5ca0f4f3-6133-4f53-9124-f63942796a07": {
-          "name": "Soaring Show-Off",
-          "group": "tags",
-          "answer": "no",
-          "why": "Every player draws a card alike."
-        },
-        "5b5ef88c-f863-4f55-91fc-a63f7f3c1b3f": {
-          "name": "Outlaws' Fury",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Impulse-plays one card, but only if you control an outlaw, and exile-to-play is not quite a draw."
-        },
-        "2ea2bf6c-a427-4d0c-b447-159959327697": {
-          "name": "Sapphire Charm",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "One mode is a delayed one-card draw, but the other modes draw nothing."
-        },
-        "2901948c-2a5a-4135-9135-27406e9d8652": {
-          "name": "Raffine's Silencer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Loots once when it enters."
-        },
-        "802f8bcd-9219-48cd-a4c5-d9ea9ef60c9e": {
-          "name": "Overgrown Arch",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Sacrifices itself to learn: rummage one card or fetch one Lesson."
-        },
-        "1983478a-cedb-4053-adab-ac5f1a163296": {
-          "name": "Glint-Nest Crane",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Looks at four for one card, but only artifacts, which many blue decks lack."
-        },
-        "ff8fae94-3a34-4bc6-aaa2-7ab7d2e2d0dd": {
-          "name": "Flare",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Ping plus one delayed draw, a cantrip."
-        },
-        "b03397e5-56af-47c0-ab9a-746a0c99c568": {
-          "name": "Nessian Game Warden",
-          "group": "labels",
-          "answer": "yes",
-          "why": "In a green deck it looks at several cards and usually puts one creature into hand."
-        },
-        "cb660c6d-dc8b-4779-8613-6acf19418baa": {
-          "name": "Security Bypass",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Gives the creature a loot each time it hits a player, repeatable looting."
-        },
-        "c357230a-afde-4c2a-b390-9f6928599236": {
-          "name": "Scorpion, Seething Striker",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Loots at each end step when any creature died, repeatable looting."
-        },
-        "b0672aa3-3207-4ff8-af8f-bdabacbb4d04": {
-          "name": "Mechanical Mobster",
-          "group": "tags",
-          "answer": "yes",
-          "why": "One loot when it enters (can target itself)."
-        },
-        "47654b36-b215-4333-aa70-d88d627447e3": {
-          "name": "Mob Lookout",
-          "group": "tags",
-          "answer": "yes",
-          "why": "One loot when it enters (can target itself)."
-        },
-        "adfb28ca-2ba6-4104-b731-f8fd9367f7ec": {
-          "name": "Revel Ruiner",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Loots once when it enters."
-        },
-        "1e05e6ef-14af-451d-9d54-e75b1f8871ab": {
-          "name": "Thirst for Discovery",
-          "group": "tags",
-          "answer": "no",
-          "why": "Draws three and usually discards just a basic land: card advantage."
-        },
-        "4da2425d-2118-4116-855d-2ef80693a7b7": {
-          "name": "Undead Gladiator",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Cycling is excluded, but discarding a card to return it then cycling again is a repeatable swap."
-        },
-        "1cd1e3a8-e09d-4b61-8244-92b317132d6a": {
-          "name": "Sanctum of Calm Waters",
-          "group": "tags",
-          "answer": "yes",
-          "why": "With one Shrine it loots every turn; more Shrines turn it into card advantage."
-        },
-        "838c4831-7d5c-4025-92b3-46eee59d6b34": {
-          "name": "Raffine's Informant",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Loots once when it enters."
-        },
-        "540693f3-985c-4a4a-945c-c957c5aad395": {
-          "name": "Arbiter of Woe",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Draws one card when it enters."
-        },
-        "bd92cacd-c7d8-43a2-a261-ea4754fefdc5": {
-          "name": "Sage's Reverie",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Draws one alone, but two or more in an aura deck, which is card advantage."
-        },
-        "05878e49-93ad-4144-9c50-a0bb86126c2e": {
-          "name": "Chart a Course",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "A loot if you did not attack, a clean draw two if you did."
-        },
-        "f35aace7-57b5-44b8-91d2-4710eb7d5548": {
-          "name": "Mutant Surveyor",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Draws one from the graveyard, but only at max speed, which may never come."
-        },
-        "26c2dd96-07e7-4294-9431-96d5aeff3761": {
-          "name": "True Ancestry",
-          "group": "labels",
-          "answer": "no",
-          "why": "Returns a card from the graveyard and makes a Clue: card advantage."
-        },
-        "917aef2b-0e6d-460e-8745-8da8423d1592": {
-          "name": "Riverwheel Sweep",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Besides the stun, picks one of two cards to play, replacing itself once."
-        },
-        "3bbad38b-7d88-4ff2-9fd3-5081536e7c56": {
-          "name": "Page, Loose Leaf",
-          "group": "labels",
-          "answer": "no",
-          "why": "Mostly a mana creature; the card filtering needs a second copy, impossible in Commander."
-        },
-        "882d3be7-1c0f-4d2b-8f2e-32369488ef82": {
-          "name": "Urborg Uprising",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns two creatures and draws: card advantage."
-        },
-        "13e94530-defb-4c9b-9ec7-bb7789ec2630": {
-          "name": "Decaying Time Loop",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Discards the hand and draws as many, a whole-hand rummage, repeatable by retrace."
-        },
-        "4bd38337-fb79-4809-848a-308c682825d1": {
-          "name": "Arcanist's Owl",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Looks at four for one card, but only artifacts or enchantments, which depends on the deck."
-        },
-        "810f2b50-59c7-490a-8e6a-00f982cd16a0": {
-          "name": "Rise of Extus",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Removal plus learn: one rummage or one Lesson into hand."
-        },
-        "fdd4b3a9-83ce-41bf-82e2-7808657e2c09": {
-          "name": "Transcendent Archaic",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Draw X then discard two: a loss, a swap or a gain depending on colors spent."
-        },
-        "5a44062b-f1db-4122-8570-1241a16cb895": {
-          "name": "Sumala Woodshaper",
-          "group": "labels",
-          "answer": "yes",
-          "why": "In green-white it usually finds one creature or enchantment among four cards."
-        },
-        "7b1c1a0c-f443-4eb5-a430-9eea886361ca": {
-          "name": "Divide by Zero",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Bounce plus learn: one rummage or one Lesson into hand."
-        },
-        "6469c7fd-6c0f-4233-8c38-4742ddcf3c3f": {
-          "name": "Soulcipher Board // Cipherbound Spirit",
-          "group": "tags",
-          "answer": "no",
-          "why": "The front only mills (surveil-like); the back is a repeatable draw two, discard one, which is card advantage."
-        },
-        "c4ce96d8-3ce4-4ed2-9ad3-73119aa79fbe": {
-          "name": "Board the Weatherlight",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Looks at five for one card, but only historic ones, which depends on the deck."
-        },
-        "300fd0a2-23e6-4da9-bfaa-ad626097d5b5": {
-          "name": "Oblivious Bookworm",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Optional loot at each end step, repeatable looting (a plain draw with face-down cards)."
+          "why": "Entering draws one card, but the repeatable draw on big spells makes it mostly card advantage in a ramp deck."
         },
         "457470db-e664-4ca3-84ec-6cec2d4ae906": {
           "name": "Azra Oddsmaker",
           "group": "tags",
           "answer": "no",
-          "why": "Discards one to draw two on a hit, a repeatable net gain of cards."
+          "why": "Discard one to draw two on a hit nets a card each time; that is card advantage, not a swap."
         },
-        "09650a76-05c4-40a0-b861-d146b3ba87d6": {
-          "name": "Orzhov Cluestone",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Mana rock that sacrifices itself to draw one card once."
-        },
-        "7d5dfa6b-f685-4925-b93a-ae5815a3c0a7": {
-          "name": "Rain of Revelation",
+        "8ee2dd43-cda2-4cb7-9e4b-1946d5b7467e": {
+          "name": "Selvala's Enforcer",
           "group": "tags",
           "answer": "no",
-          "why": "Draw three, discard one: card advantage."
+          "why": "Every player draws a card alike, which the purpose excludes."
         },
-        "161ff063-b784-43c7-b608-f78be3daa5b2": {
-          "name": "Chase Stein, Runaway",
+        "2e7e3be5-04dd-4ff4-b121-3e65b3e00699": {
+          "name": "Bilbo, Retired Burglar",
+          "group": "tags",
+          "answer": "no",
+          "why": "No draw printed; Ring looting needs a second temptation and shows up only later on a ring-bearer."
+        },
+        "9e830359-ab92-4bfd-82b3-d9c67ac80cf7": {
+          "name": "Air Nomad Legacy",
           "group": "labels",
           "answer": "yes",
-          "why": "Repeatable rummage: discard a card to impulse-play the top card."
+          "why": "Entering makes a Clue, one card later, so it replaces itself."
         },
-        "4429a30e-17f1-4bcc-92f0-55ab1315adff": {
-          "name": "Panic Spellbomb",
+        "3509171e-8d7d-4e9e-97a1-58e6c7d225ed": {
+          "name": "Summon: Fenrir",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Chapter III draws only if you control the biggest creature, and the land search is ramp."
+        },
+        "9b7634bf-067b-4b5c-be72-ff1b80247969": {
+          "name": "Emmessi Tome",
+          "group": "tags",
+          "answer": "no",
+          "why": "Repeatable draw two, discard one nets a card each turn, which is card advantage."
+        },
+        "0dddf5a9-fdf3-49e5-8103-a8cfd62f55c6": {
+          "name": "Limestone Golem",
           "group": "labels",
           "answer": "yes",
-          "why": "Pays R to draw one card when it goes to the graveyard, replacing itself."
+          "why": "Sacrifice it to draw one card yourself, once."
+        },
+        "d6b2c998-a226-426c-a40d-6e6007041bfe": {
+          "name": "Mask of Memory",
+          "group": "tags",
+          "answer": "no",
+          "why": "Each hit draws two and discards one, a repeatable net gain of cards."
+        },
+        "c1ebbe89-8976-4ed7-a68a-8b08aac4616c": {
+          "name": "Drownyard Explorers",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creature that makes a Clue on entering, one card for itself."
+        },
+        "72b10cba-0f46-4b99-9634-e7173ac4c259": {
+          "name": "Farsight Adept",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "You draw one on entering, but the opponent draws too, close to the excluded draw everyone gets."
+        },
+        "6e060984-2015-4dc4-b53d-ab6bf2abdacc": {
+          "name": "Sift",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw three, discard one nets a card; card advantage."
+        },
+        "9a1412db-45ad-46ea-8f12-a85d203113d8": {
+          "name": "Demonic Consultation",
+          "group": "labels",
+          "answer": "no",
+          "why": "A tutor for a named card, not card flow."
+        },
+        "af98156b-3064-4f16-940e-10039241f2b0": {
+          "name": "Burning Inquiry",
+          "group": "tags",
+          "answer": "no",
+          "why": "Every player draws and discards alike, which the purpose excludes."
+        },
+        "f4361602-63da-430b-adbb-36d74e987aa6": {
+          "name": "Recover",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns a creature from the graveyard and draws, a net gain of a card."
+        },
+        "6469c7fd-6c0f-4233-8c38-4742ddcf3c3f": {
+          "name": "Soulcipher Board // Cipherbound Spirit",
+          "group": "tags",
+          "answer": "no",
+          "why": "Front side only puts a card into the graveyard; the back side's repeatable draw two, discard one is card advantage."
+        },
+        "b6c7c708-5212-4100-b954-b77855b27915": {
+          "name": "Lupinflower Village",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Sacrifice to look at six and take one, but only Bats, Birds, Mice, or Rabbits, which most white decks lack."
+        },
+        "3d28886c-46bf-4d2e-a257-cb9016cc3573": {
+          "name": "Waterbending Lesson",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw three, discard at most one; card advantage."
+        },
+        "437b2dab-15e0-4b9a-a204-58622d37a3b3": {
+          "name": "Fact or Fiction",
+          "group": "labels",
+          "answer": "no",
+          "why": "Puts a pile of several cards into your hand; card advantage."
+        },
+        "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4": {
+          "name": "Think Twice",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Each cast draws one card, but flashback makes it two cards from one, a small card gain."
+        },
+        "970f26d4-c916-444a-a2d2-4c1f5bb5556b": {
+          "name": "Loxodon Surveyor",
+          "group": "labels",
+          "answer": "no",
+          "why": "The draw needs max speed and the card in your graveyard, which rarely happens in a typical game."
+        },
+        "045ece1e-23aa-4122-8726-86b2af4345ba": {
+          "name": "Thirst for Identity",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Draw three, discard two is card-neutral filtering, but discarding one creature instead nets a card in a creature deck."
+        },
+        "91486e70-94e4-431f-8899-fef019bb206e": {
+          "name": "Tezzeret's Ambition",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw three, discard at most one; card advantage."
+        },
+        "da81b78b-89fd-4fc1-9395-b5b01b96be70": {
+          "name": "Kyoshi Village",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Land you can sacrifice late to draw one card."
+        },
+        "1f612df3-53b6-4317-9d63-1f903ee3f0c4": {
+          "name": "Soldevi Sage",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Turns two lands into draw three, discard one: card-neutral overall, but draws several and can repeat."
+        },
+        "49f0b317-6b06-482e-ab64-e02713e6c7e8": {
+          "name": "Battlewing Mystic",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Only when kicked does it discard your hand and draw two; gain or loss depends on hand size."
+        },
+        "f947808c-a1cc-41ea-9d06-e1279a0da527": {
+          "name": "Compulsive Research",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw three and usually discard one land, netting a card; card advantage."
+        },
+        "221240c5-3c97-438c-b906-2508eacf190f": {
+          "name": "Confront the Unknown",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Makes a Clue, one card for itself, along with the pump."
+        },
+        "70e58068-90d2-4720-a11c-5d243046b4a3": {
+          "name": "Thirst for Meaning",
+          "group": "tags",
+          "answer": "yes",
+          "why": "In most decks it is draw three, discard two, card-neutral filtering."
+        },
+        "3fb9f0d9-6514-4005-b65a-7929f7c4df06": {
+          "name": "Scour All Possibilities",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Each cast draws one card, but flashback makes it two cards from one."
+        },
+        "c452e748-8a2a-4f68-8869-e294925a8b0b": {
+          "name": "Unexpected Assistance",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draw three, discard one; card advantage."
+        },
+        "1389c9fa-fec2-4212-a7aa-6dfb318dc202": {
+          "name": "Bagel and Schmear",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Either mode sacrifices it to draw one card."
+        },
+        "69a72414-d02f-4a5c-b5c9-8941bb181f61": {
+          "name": "Aven Fisher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creature that draws one card when it dies, replacing itself."
+        },
+        "987aab63-a889-400f-a3bd-feaef978b407": {
+          "name": "Fire Nation Warship",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Leaves a Clue when it dies, one card for itself."
+        },
+        "9e660f66-0a94-4694-95e0-25296799b193": {
+          "name": "Parcel Myr",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrifice it to draw one card, once."
+        },
+        "df33b298-9e4b-4522-96e5-c8d8d6af2bb4": {
+          "name": "Unnatural Moonrise",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Draws only if the creature connects, and flashback can repeat it."
+        },
+        "1095fcd9-8127-4345-9052-fccb350296d3": {
+          "name": "Hold for Questioning",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Removal aura that also makes a Clue, one card for itself."
+        },
+        "00915480-ffa8-4930-a158-b1c1f75b7876": {
+          "name": "Courageous Outrider",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Looks at four and takes one, but only a Human, so it depends on the deck's creatures."
+        },
+        "08781f2a-0d43-495c-aac8-7ff7a2e5752f": {
+          "name": "Scout the Borders",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Looks at five and puts one creature or land into hand, which almost always hits."
+        },
+        "1c4b6543-777e-4c3b-a9fb-5b7210d458d5": {
+          "name": "Skycloud Egg",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrifice it to draw one card, once."
+        },
+        "9c44e556-4c7a-48bf-a108-c584f69c2cfa": {
+          "name": "Cling to Dust",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Draws only when exiling a noncreature card, and escape can repeat it late."
+        },
+        "75f7d9c7-5d52-4bfe-a730-62fef187b8b8": {
+          "name": "Hoarder's Overflow",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Discard your hand and draw one per counter: a swap with a full hand, card advantage with an empty one."
+        },
+        "13a3f2c1-0454-4661-a462-542254f8360d": {
+          "name": "Whirlpool Rider",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Swaps your whole hand for the same number of cards but draws nothing for itself."
+        },
+        "b0ea4975-a944-4585-8711-60f203cffa4a": {
+          "name": "The Hunter Maze",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Land you can sacrifice late to draw one card."
+        },
+        "7500b7dc-588d-46bd-acc5-885dcd464668": {
+          "name": "Tam's Resistance",
+          "group": "tags",
+          "answer": "yes",
+          "why": "The new Jace token can use its minus three right away to draw one card."
+        },
+        "fda10ef2-f431-4d9b-96a4-4db4c98d2b0c": {
+          "name": "Jeskai Banner",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Mana rock you can sacrifice late to draw one card."
+        },
+        "bc475376-54eb-4846-9cfc-5fa2e7908905": {
+          "name": "The Bath Song",
+          "group": "tags",
+          "answer": "no",
+          "why": "Two chapters of draw two, discard one net two cards; card advantage."
+        },
+        "ffd469b4-413d-49f5-a873-e3f654240b31": {
+          "name": "Explosion of Riches",
+          "group": "labels",
+          "answer": "yes",
+          "why": "You draw one card; the other players only may draw, so it is a cantrip burn spell."
+        },
+        "8110fe69-c66c-4e2c-86ee-dcc8dc9a13d1": {
+          "name": "The Dross Pits",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Land you can sacrifice late to draw one card."
+        },
+        "76c036df-44f5-4021-b7fc-656147351341": {
+          "name": "Key to the Side-Door",
+          "group": "tags",
+          "answer": "no",
+          "why": "The draw needs a duplicate legendary card and draws two; mostly an unblockable enabler."
+        },
+        "b2eb7a64-a307-4a78-a25d-63fb3ae1e237": {
+          "name": "Cryptic Caves",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Land you can sacrifice with five lands to draw one card."
+        },
+        "7e6478c1-e5b3-4641-baa7-7cdeab042569": {
+          "name": "Selvala's Charge",
+          "group": "tags",
+          "answer": "no",
+          "why": "Every player draws a card alike, which the purpose excludes."
+        },
+        "ed10bb4c-f7ef-4046-8dde-465041b55078": {
+          "name": "Artificer's Epiphany",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "With no artifacts it is draw two, discard one, a card-neutral loot; with artifacts it nets a card."
+        },
+        "014c94d8-2c39-4d33-902b-fa2398406fd5": {
+          "name": "Sunbeam Spellbomb",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrifice it to draw one card, once."
         }
       }
     },

@@ -86,7 +86,7 @@ function withLabels(card: CardRecord, entries: (PackLabel & { a?: number })[]): 
 
 const role = (id: string): RoleDef => CONFIG.roles.roles.find((r) => r.id === id)!;
 /** The roles roles.json reads from labels; the others stay on tags (eval/roles-on-labels.md). */
-const ON_LABELS = ['removal', 'sweeper', 'cardAdvantage', 'cheapInteraction', 'ramp'];
+const ON_LABELS = ['removal', 'sweeper', 'cardAdvantage', 'cardFlow', 'cheapInteraction', 'ramp'];
 
 describe('roles on the labeller reading', () => {
   it('gives the roles on labels by their label clauses', () => {
@@ -114,10 +114,10 @@ describe('roles on the labeller reading', () => {
       Divination: ['cardAdvantage'],
       Gravedigger: ['cardAdvantage'],
       'Demonic Tutor': ['cardAdvantage'],
-      // A cantrip and a looter move cards without gaining any.
-      Opt: [],
-      'Merfolk Looter': [],
-      'Elvish Visionary': [],
+      // A cantrip and a looter move cards without gaining any: card flow.
+      Opt: ['cardFlow'],
+      'Merfolk Looter': ['cardFlow'],
+      'Elvish Visionary': ['cardFlow'],
       'Llanowar Elves': ['ramp'],
       'Wild Growth': ['ramp'],
       'Rampant Growth': ['ramp'],
