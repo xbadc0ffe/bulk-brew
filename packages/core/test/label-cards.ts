@@ -14092,6 +14092,25 @@ const RECORDS: CardRecord[] = [
     rank: 6889,
     rarity: 'common',
   },
+  {
+    id: '169705c3-32c1-4628-b108-c37ca5f27e24',
+    name: 'Ruin Ghost',
+    layout: 'normal',
+    mv: 2,
+    typeLine: 'Creature — Spirit',
+    text: '{W}, {T}: Exile target land you control, then return it to the battlefield under your control.',
+    colors: ['W'],
+    identity: ['W'],
+    keywords: [],
+    types: ['creature'],
+    tags: ['activated-ability', 'flicker', 'flicker-land'],
+    img: 'f0b60f10-0997-46ec-8914-f5cdde76cf75',
+    manaCost: '{1}{W}',
+    power: '1',
+    toughness: '1',
+    rank: 13906,
+    rarity: 'uncommon',
+  },
 ];
 
 export const LABEL_CARD: Record<string, CardRecord> = Object.fromEntries(

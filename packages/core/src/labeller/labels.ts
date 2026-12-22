@@ -2090,7 +2090,10 @@ function returnOf(list: Info[], at: number, fresh = false): number | undefined {
     const x = list[i]!;
     const o = objectOf(x.rec);
     if (
-      verbOf(x.rec) === 'put-onto-battlefield' &&
+      // A land comes back as a land put onto the battlefield, when it is the one exiled
+      // (Ruin Ghost), not a land searched for in its place (Path to Exile).
+      (verbOf(x.rec) === 'put-onto-battlefield' ||
+        (verbOf(x.rec) === 'land-to-battlefield' && pointsAt(x.rec, list[at]!))) &&
       o &&
       (objectSelect(o) === 'referenced' || /^(?:it|them|that card|those cards)$/i.test(o.text)) &&
       !objectKind(o).startsWith('card-in-graveyard') &&

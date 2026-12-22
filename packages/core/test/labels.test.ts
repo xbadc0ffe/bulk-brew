@@ -2216,3 +2216,10 @@ describe("a trigger on the card's own once-only events", () => {
     expectLabel('Undercellar Myconid', { label: 'token-maker', repeatable: false });
   });
 });
+
+describe('a land exiled and returned', () => {
+  it('is a blink', () => {
+    // "{W}, {T}: Exile target land you control, then return it to the battlefield under your control."
+    expectLabel('Ruin Ghost', { label: 'blink', side: 'yours', repeatable: true });
+  });
+});
