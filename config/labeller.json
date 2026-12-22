@@ -1052,6 +1052,10 @@
         "limit": "same-name"
       },
       {
+        "re": "other than ~ and the chosen (?:creature|permanent)s?",
+        "limit": "another"
+      },
+      {
         "re": "other than ~",
         "limit": "another"
       },

@@ -2015,3 +2015,22 @@ describe('labels joined from several records', () => {
     expect(kindLabel('Arc Trail', 'removal', 'burn').limits).toEqual([]);
   });
 });
+
+describe('references that say whose they are', () => {
+  it('take the last object on that side', () => {
+    // "Choose target creature you control and target creature an opponent controls. Put a
+    // +1/+1 counter on the creature you control if it has power 4 or greater."
+    expectLabel('Hog-Monkey Rampage', { label: 'counters', side: 'yours', object: ['creature'] });
+    // "The creature you control gets +2/+1 until end of turn if it's a Knight."
+    expectLabel('Joust', { label: 'pump', side: 'yours', stats: '+2/+1' });
+  });
+
+  it('reads "other than ~ and the chosen creature" as one object', () => {
+    // The chosen creature is spared, not shrunk.
+    expectNo('Zenos yae Galvus // Shinryu, Transcendent Rival', 'removal');
+    expectLabel('Zenos yae Galvus // Shinryu, Transcendent Rival', {
+      label: 'sweeper',
+      kind: 'shrink',
+    });
+  });
+});

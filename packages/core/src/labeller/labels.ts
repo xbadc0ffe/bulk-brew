@@ -1483,6 +1483,17 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         o = { ...o, whose: 'yours' };
       if (rec && ownTokens(rec, o, makes, tokenTypes))
         o = { ...o, limits: [...objectLimits(o), 'made-here'] };
+      // "Choose target creature you control and target creature an opponent controls. Put a
+      // +1/+1 counter on the creature you control": a reference that says whose it is takes the
+      // last object on that side, not the last one named.
+      const whose = objectWhose(o);
+      if (objectSelect(o) === 'referenced' && whose !== 'any') {
+        const mine = resolvedObject(
+          o,
+          earlier.filter((x) => objectWhose(x) === whose),
+        );
+        if (objectSelect(mine) !== 'referenced') return mine;
+      }
       return resolvedObject(o, earlier);
     };
     recordsIn(s).forEach((rec, ri) => {
