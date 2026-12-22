@@ -1,0 +1,1404 @@
+{
+  "batch": 2,
+  "cards": [
+    {
+      "name": "Blessed Light",
+      "oracleId": "918b3860-e96c-45b5-b0e6-e82cad9f304d",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Exile target creature or enchantment.",
+              "effects": [
+                {
+                  "verb": "exile",
+                  "object": {
+                    "kind": "permanent",
+                    "types": ["creature", "enchantment"],
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "removal",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "opponents",
+          "kind": "exile"
+        }
+      ],
+      "wants": [],
+      "noWants": true
+    },
+    {
+      "name": "Meticulous Artisan",
+      "oracleId": "2b2b3b16-389c-4581-b889-b8a2e76f83a2",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "create a Treasure token.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "pump",
+          "ability": 0,
+          "repeatable": true,
+          "scope": "one",
+          "side": "yours",
+          "kind": "stats"
+        },
+        {
+          "label": "token-maker",
+          "ability": 1,
+          "repeatable": false,
+          "side": "yours",
+          "kind": "noncreature"
+        },
+        {
+          "label": "mana-token",
+          "ability": 1,
+          "repeatable": false,
+          "side": "yours"
+        }
+      ],
+      "notLabels": [
+        {
+          "label": "ritual",
+          "ability": 1,
+          "why": "A Treasure sacrifices itself for mana: a mana token, not a ritual."
+        },
+        {
+          "label": "ramp",
+          "ability": 1,
+          "why": "Treasure mana is once, not lasting."
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "trigger",
+          "event": "cast",
+          "strength": "needs",
+          "who": "you",
+          "object": {
+            "kind": "spell"
+          }
+        },
+        {
+          "ability": 1,
+          "from": "trigger",
+          "event": "enters",
+          "strength": "needs",
+          "self": true,
+          "object": {
+            "kind": "self"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Haze of Pollen",
+      "oracleId": "f0140f00-5414-493b-962d-33312d49f6ea",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Prevent all combat damage that would be dealt this turn.",
+              "effects": [
+                {
+                  "verb": "prevent-damage",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "protection",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "all",
+          "side": "both",
+          "kind": "prevent"
+        },
+        {
+          "label": "card-flow",
+          "ability": 1,
+          "repeatable": false,
+          "side": "yours"
+        }
+      ],
+      "wants": [],
+      "noWants": true
+    },
+    {
+      "name": "Yuan-Ti Fang-Blade",
+      "oracleId": "8ef06396-861d-4599-9976-6e5c04575456",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "venture into the dungeon.",
+              "effects": [
+                {
+                  "verb": "venture",
+                  "who": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [],
+      "wants": [
+        {
+          "ability": 1,
+          "from": "trigger",
+          "event": "damage",
+          "strength": "needs",
+          "self": true,
+          "object": {
+            "kind": "self"
+          }
+        }
+      ],
+      "noWants": true
+    },
+    {
+      "name": "Hidden Spider",
+      "oracleId": "b0709570-a145-4c3c-ba56-f06d25753855",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "it becomes a 3/5 Spider creature with reach.",
+              "note": "'it' is the card itself: the object is left out. No end is written: no duration (as The War in Heaven).",
+              "effects": [
+                {
+                  "verb": "become-type",
+                  "stats": "3/5",
+                  "keywords": ["reach"]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "trigger",
+          "event": "cast",
+          "strength": "needs",
+          "who": "opponent",
+          "opponents": true,
+          "object": {
+            "kind": "spell",
+            "types": ["creature"]
+          }
+        }
+      ],
+      "notes": [
+        "unsettled: the intervening 'if this permanent is an enchantment' (a fact about the card itself, met by it alone until it becomes a creature); no state in the list settles it."
+      ]
+    },
+    {
+      "name": "Cram Session",
+      "oracleId": "6e5b8bb2-9dd8-4986-9d0a-659114be5a2a",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "You gain 4 life.",
+              "effects": [
+                {
+                  "verb": "gain-life",
+                  "who": "you",
+                  "amount": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Learn.",
+              "effects": [
+                {
+                  "verb": "learn",
+                  "who": "you"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "lifegain",
+          "ability": 0,
+          "repeatable": false,
+          "side": "yours"
+        }
+      ],
+      "wants": [],
+      "notes": [
+        "unsettled: a card label for Learn (ability 1): a Lesson from outside the game into your hand, or a rummage; the guideline's card counts do not cover a card from outside the game.",
+        "unsettled: Learn as a want (Lesson cards outside the game, or a card in hand to discard)."
+      ]
+    },
+    {
+      "name": "Polliwallop",
+      "oracleId": "efd2a4ca-1bd0-4762-a997-f099326b1746",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature you control deals damage equal to twice its power to target creature you don't control.",
+              "note": "'Equal to twice its power': the amount is left out.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "source": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "yours"
+                  },
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "opponent"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "fight",
+          "ability": 1,
+          "repeatable": false,
+          "scope": "one",
+          "side": "opponents",
+          "kind": "bite"
+        }
+      ],
+      "notLabels": [
+        {
+          "label": "removal",
+          "ability": 1,
+          "why": "Damage by your creature based on its power is a bite (fight), not removal."
+        },
+        {
+          "label": "cost-reducer",
+          "ability": 0,
+          "why": "Affinity lowers only the card's own cost."
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "cost",
+          "state": "control",
+          "strength": "scales",
+          "who": "you",
+          "object": {
+            "subtypes": ["Frog"]
+          }
+        },
+        {
+          "ability": 1,
+          "from": "effect",
+          "state": "control",
+          "strength": "needs",
+          "who": "you",
+          "object": {
+            "kind": "creature"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delta Bloodflies",
+      "oracleId": "8a64cf8e-ae7f-4697-93fc-9c946eb1088b",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "each opponent loses 1 life.",
+              "effects": [
+                {
+                  "verb": "lose-life",
+                  "who": "each-opponent",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "player-damage",
+          "ability": 1,
+          "repeatable": true,
+          "side": "opponents"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 1,
+          "from": "trigger",
+          "event": "attack",
+          "strength": "needs",
+          "self": true,
+          "object": {
+            "kind": "self"
+          }
+        },
+        {
+          "ability": 1,
+          "from": "condition",
+          "state": "control",
+          "strength": "needs",
+          "who": "you",
+          "object": {
+            "kind": "creature"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hinterland Logger // Timber Shredder",
+      "oracleId": "29b22d41-4c6e-46de-8553-983d05f12f0f",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "transform this creature.",
+              "effects": [
+                {
+                  "verb": "transform",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "transform this creature.",
+              "effects": [
+                {
+                  "verb": "transform",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [],
+      "wants": [],
+      "notes": [
+        "unsettled: the intervening 'if no spells were cast last turn' on ability 0 (a need for no spells cast, which no event or state with this format's fields expresses).",
+        "unsettled: the intervening 'if a player cast two or more spells last turn' on ability 2 (event cast, who any, last-turn, two or more; whether transforming back to the front face makes it a need or a drawback is not settled)."
+      ]
+    },
+    {
+      "name": "Vampire Aristocrat",
+      "oracleId": "c14739b0-5c19-4873-b027-314225a10f7b",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +2/+2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "pump",
+          "ability": 0,
+          "repeatable": true,
+          "scope": "one",
+          "side": "yours",
+          "kind": "stats"
+        },
+        {
+          "label": "sacrifice-outlet",
+          "ability": 0,
+          "repeatable": true,
+          "side": "yours"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "cost",
+          "state": "control",
+          "strength": "needs",
+          "who": "you",
+          "object": {
+            "kind": "creature"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Skilled Battlecarver",
+      "oracleId": "4fc7c7a0-bfff-4833-a0d0-a38dc29e9dfb",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "During your turn, this creature has first strike.",
+              "effects": [
+                {
+                  "verb": "grant-keyword",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  },
+                  "keywords": ["first strike"],
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "This creature gets +1/+0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  },
+                  "stats": "+1/+0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "pump",
+          "ability": 1,
+          "repeatable": true,
+          "scope": "one",
+          "side": "yours",
+          "kind": "stats"
+        }
+      ],
+      "wants": [],
+      "noWants": true,
+      "notes": [
+        "unsettled: pump (keyword) on ability 0, a static line giving the card itself first strike during your turn (as Voldaren Stinger: between pump and 'Not labelled: a creature's own combat keywords')."
+      ]
+    },
+    {
+      "name": "River Serpent",
+      "oracleId": "d6f8c69f-e603-41f5-8f25-da8a102f7c8d",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature can't attack unless there are five or more cards in your graveyard.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "card-flow",
+          "ability": 1,
+          "repeatable": false,
+          "side": "yours"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "condition",
+          "state": "graveyard",
+          "strength": "drawback",
+          "who": "you",
+          "object": {
+            "kind": "card-in-graveyard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dazzling Lights",
+      "oracleId": "394709f0-2d29-4a2d-be05-7b22fec57763",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets -3/-0 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any"
+                  },
+                  "stats": "-3/-0",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Surveil 2.",
+              "effects": [
+                {
+                  "verb": "surveil",
+                  "who": "you",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "card-flow",
+          "ability": 1,
+          "repeatable": false,
+          "side": "yours"
+        }
+      ],
+      "notLabels": [
+        {
+          "label": "removal",
+          "ability": 0,
+          "why": "-3/-0 lowers power only; removal needs lowered toughness."
+        }
+      ],
+      "wants": [],
+      "noWants": true
+    },
+    {
+      "name": "Mistvein Borderpost",
+      "oracleId": "1499af11-274f-4f8d-b0b6-20e1693ebab7",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "You may pay {1} and return a basic land you control to its owner's hand rather than pay this spell's mana cost.",
+              "note": "The payment and the return are the alternative cost, not effects of their own.",
+              "effects": [
+                {
+                  "verb": "alternative-cost"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This artifact enters tapped.",
+              "effects": [
+                {
+                  "verb": "enters-tapped",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Add {U} or {B}.",
+              "effects": [
+                {
+                  "verb": "add-mana"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "ramp",
+          "ability": 2,
+          "repeatable": true,
+          "side": "yours",
+          "kind": "mana"
+        }
+      ],
+      "notLabels": [
+        {
+          "label": "tempo",
+          "ability": 0,
+          "why": "Returning your own land, as a cost, is not tempo."
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "cost",
+          "state": "control",
+          "strength": "bonus",
+          "who": "you",
+          "object": {
+            "kind": "land"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shadow Prophecy",
+      "oracleId": "620f3851-493d-496e-880a-4a9dee074e79",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Look at the top X cards of your library, where X is the number of basic land types among lands you control.",
+              "effects": [
+                {
+                  "verb": "look",
+                  "who": "you",
+                  "object": {
+                    "kind": "card-in-library",
+                    "count": "X",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Put up to two of them into your hand and the rest into your graveyard.",
+              "effects": [
+                {
+                  "verb": "put-into-hand",
+                  "object": {
+                    "select": "referenced",
+                    "count": 2,
+                    "upTo": true
+                  }
+                },
+                {
+                  "verb": "put-into-graveyard",
+                  "object": {
+                    "select": "referenced"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "You lose 2 life.",
+              "effects": [
+                {
+                  "verb": "lose-life",
+                  "who": "you",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "card-advantage",
+          "ability": 0,
+          "repeatable": false,
+          "side": "yours",
+          "kind": "look"
+        },
+        {
+          "label": "player-damage",
+          "ability": 0,
+          "repeatable": false,
+          "side": "yours"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "effect",
+          "state": "control",
+          "strength": "scales",
+          "who": "you",
+          "object": {
+            "kind": "land"
+          }
+        }
+      ],
+      "notes": [
+        "unsettled: mill (yours) for the looked-at rest put into your graveyard; the record is put-into-graveyard, and the guideline does not say whether that is a mill."
+      ]
+    },
+    {
+      "name": "Way of the Thief",
+      "oracleId": "b43ba23b-ff92-4f52-a4f4-2d0825abb7ed",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature gets +2/+2.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": {
+                    "kind": "creature",
+                    "select": "attached"
+                  },
+                  "stats": "+2/+2",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Enchanted creature can't be blocked as long as you control a Gate.",
+              "effects": [
+                {
+                  "verb": "restrict",
+                  "object": {
+                    "kind": "creature",
+                    "select": "attached"
+                  },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "pump",
+          "ability": 1,
+          "repeatable": true,
+          "scope": "one",
+          "side": "yours",
+          "kind": "stats"
+        },
+        {
+          "label": "evasion-grant",
+          "ability": 2,
+          "repeatable": true,
+          "scope": "one",
+          "side": "yours"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 2,
+          "from": "condition",
+          "state": "control",
+          "strength": "needs",
+          "who": "you",
+          "object": {
+            "subtypes": ["Gate"]
+          }
+        }
+      ],
+      "notes": [
+        "unsettled: a want for the creature the Aura enchants (the Bonesplitter want for Equipment); its strength for an Aura is not settled."
+      ]
+    },
+    {
+      "name": "Scent of Brine",
+      "oracleId": "c22b5968-adea-4f74-877d-8ac2ee452769",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Reveal any number of blue cards in your hand.",
+              "effects": [
+                {
+                  "verb": "reveal",
+                  "who": "you",
+                  "object": {
+                    "kind": "card-in-hand",
+                    "whose": "yours"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Counter target spell unless its controller pays {1} for each card revealed this way.",
+              "note": "The payment is the unless condition, not an effect of its own.",
+              "effects": [
+                {
+                  "verb": "counter",
+                  "object": {
+                    "kind": "spell",
+                    "select": "target",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "counterspell",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "opponents"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 0,
+          "from": "effect",
+          "state": "hand",
+          "strength": "scales",
+          "who": "you",
+          "object": {
+            "kind": "card-in-hand"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Minecart Daredevil // Ride the Rails",
+      "oracleId": "df555f60-2164-49dc-be67-00aca9eb0d45",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets +2/+1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any"
+                  },
+                  "stats": "+2/+1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "pump",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "yours",
+          "kind": "stats"
+        }
+      ],
+      "wants": [],
+      "notes": [
+        "unsettled: a want for a creature you control from a pump on an unrestricted 'target creature'; the guideline names targets of your own ('target creature you control') and one-type pumps ('Target Goblin'), not this."
+      ]
+    },
+    {
+      "name": "Fistful of Force",
+      "oracleId": "81641cf1-2dcf-4cd3-ab92-7f5e8e20cb84",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Target creature gets +2/+2 until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any"
+                  },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                }
+              ]
+            },
+            {
+              "text": "Clash with an opponent.",
+              "note": "Clash is one reveal record with who left out.",
+              "effects": [
+                {
+                  "verb": "reveal"
+                }
+              ]
+            },
+            {
+              "text": "If you win, that creature gets an additional +2/+2 and gains trample until end of turn.",
+              "effects": [
+                {
+                  "verb": "pump",
+                  "object": {
+                    "kind": "creature",
+                    "select": "referenced"
+                  },
+                  "stats": "+2/+2",
+                  "duration": "end-of-turn"
+                },
+                {
+                  "verb": "grant-keyword",
+                  "object": {
+                    "kind": "creature",
+                    "select": "referenced"
+                  },
+                  "keywords": ["trample"],
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "pump",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "yours",
+          "kind": "stats"
+        },
+        {
+          "label": "pump",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "yours",
+          "kind": "keyword"
+        },
+        {
+          "label": "card-flow",
+          "ability": 0,
+          "repeatable": false,
+          "kind": "clash"
+        }
+      ],
+      "wants": [],
+      "notes": [
+        "unsettled: a want for a creature you control from the pump on an unrestricted 'target creature' (as Minecart Daredevil).",
+        "unsettled: the clash and its 'If you win' condition (bonus, over the later pump) as a want: a library with high mana values; the guideline leaves 'you clash' unread."
+      ]
+    },
+    {
+      "name": "Deathspore Thallid",
+      "oracleId": "3a2a6904-219a-4d16-b11a-1e0e2826814e",
+      "abilities": [
+        {
+          "shape": "triggered",
+          "sentences": [
+            {
+              "text": "put a spore counter on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "spore",
+                  "amount": 1,
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Create a 1/1 green Saproling creature token.",
+              "effects": [
+                {
+                  "verb": "create-token",
+                  "who": "you",
+                  "amount": 1,
+                  "stats": "1/1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Target creature gets -1/-1 until end of turn.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any"
+                  },
+                  "stats": "-1/-1",
+                  "duration": "end-of-turn"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "token-maker",
+          "ability": 1,
+          "repeatable": true,
+          "side": "yours",
+          "kind": "creature"
+        },
+        {
+          "label": "removal",
+          "ability": 2,
+          "repeatable": true,
+          "scope": "one",
+          "side": "opponents",
+          "kind": "shrink"
+        },
+        {
+          "label": "sacrifice-outlet",
+          "ability": 2,
+          "repeatable": true,
+          "side": "yours"
+        }
+      ],
+      "wants": [
+        {
+          "ability": 1,
+          "from": "cost",
+          "state": "counters",
+          "strength": "needs",
+          "self": true,
+          "object": {
+            "kind": "self"
+          }
+        },
+        {
+          "ability": 2,
+          "from": "cost",
+          "state": "control",
+          "strength": "needs",
+          "who": "you",
+          "self": true,
+          "object": {
+            "subtypes": ["Saproling"]
+          }
+        }
+      ],
+      "noWants": true
+    },
+    {
+      "name": "Hubris",
+      "oracleId": "95fbd573-c04c-408a-a8c3-f7e1ad5ddac0",
+      "abilities": [
+        {
+          "shape": "spell",
+          "sentences": [
+            {
+              "text": "Return target creature and all Auras attached to it to their owners' hands.",
+              "note": "Two recipients joined by 'and': one bounce each. Aura is a subtype only: kind left out; 'all' with no controller named: each, any.",
+              "effects": [
+                {
+                  "verb": "bounce",
+                  "object": {
+                    "kind": "creature",
+                    "select": "target",
+                    "whose": "any"
+                  }
+                },
+                {
+                  "verb": "bounce",
+                  "object": {
+                    "select": "each",
+                    "whose": "any"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "tempo",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "opponents"
+        }
+      ],
+      "notLabels": [
+        {
+          "label": "removal",
+          "ability": 0,
+          "why": "A bounce is tempo, not removal."
+        }
+      ],
+      "wants": [],
+      "noWants": true
+    },
+    {
+      "name": "Rampaging Cyclops",
+      "oracleId": "cee8ad22-12a7-4da6-a7d9-e205ada16489",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature gets -2/-0 as long as two or more creatures are blocking it.",
+              "effects": [
+                {
+                  "verb": "shrink",
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  },
+                  "stats": "-2/-0",
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [],
+      "wants": [],
+      "notes": [
+        "unsettled: the drawback condition 'as long as two or more creatures are blocking it' (a harm under 'as long as' wants the opposite: at most one blocker, an opponent's choice); event, side and at-most are not settled in this format."
+      ]
+    },
+    {
+      "name": "Transcendent Envoy",
+      "oracleId": "f08f7814-4585-41dd-b82e-ed2ef5e24242",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "Aura spells you cast cost {1} less to cast.",
+              "effects": [
+                {
+                  "verb": "cost-change",
+                  "object": {
+                    "kind": "spell",
+                    "select": "each",
+                    "whose": "yours"
+                  },
+                  "duration": "while"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "cost-reducer",
+          "ability": 1,
+          "repeatable": true,
+          "side": "yours"
+        }
+      ],
+      "wants": [],
+      "notes": [
+        "unsettled: the want for Aura spells you cast (a cost reduction for spells of a kind; the wants guideline gives no strength for it)."
+      ]
+    },
+    {
+      "name": "Extremis Elite",
+      "oracleId": "b058ee2e-ddb9-4f49-bbe0-16b72d54d4da",
+      "abilities": [
+        {
+          "shape": "activated",
+          "sentences": [
+            {
+              "text": "Put two +1/+1 counters on this creature.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "counter": "+1/+1",
+                  "amount": 2,
+                  "object": {
+                    "kind": "self",
+                    "select": "self"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "It deals 1 damage to any target.",
+              "note": "'It' is the card itself: the source is left out.",
+              "effects": [
+                {
+                  "verb": "damage",
+                  "amount": 1,
+                  "object": {
+                    "kind": "any",
+                    "select": "target"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "label": "counters",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "yours"
+        },
+        {
+          "label": "removal",
+          "ability": 0,
+          "repeatable": false,
+          "scope": "one",
+          "side": "opponents",
+          "kind": "burn"
+        },
+        {
+          "label": "player-damage",
+          "ability": 0,
+          "repeatable": false,
+          "side": "opponents"
+        }
+      ],
+      "wants": [],
+      "noWants": true
+    },
+    {
+      "name": "Helica Glider",
+      "oracleId": "8bcdb107-3827-4280-9e5e-7f1e771ef0c5",
+      "abilities": [
+        {
+          "shape": "static",
+          "sentences": [
+            {
+              "text": "This creature enters with your choice of a flying counter or a first strike counter on it.",
+              "note": "As Boot Nipper in the held-out set: the counter kind is a choice of two, so it is left out; 'it' is the card itself, so the object is left out.",
+              "effects": [
+                {
+                  "verb": "put-counters",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "labels": [],
+      "wants": [],
+      "noWants": true,
+      "notes": [
+        "unsettled: labels for the chosen keyword counter on the card itself: a flying counter is evasion-grant, a first strike counter pump (kind counter); with a choice of one, and on the card itself as it enters, neither is settled."
+      ]
+    }
+  ]
+}
