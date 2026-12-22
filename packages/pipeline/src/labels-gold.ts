@@ -8,6 +8,7 @@
 //
 // Usage: npm run labels:gold                 (score the reader)
 //        npm run labels:gold -- --sample     (the cards, to write expectations for)
+//        npm run labels:gold -- --sample --set held-out   (the held-out set's cards)
 
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -32,8 +33,51 @@ import { loadLabeller, table } from './labels-report.ts';
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const GOLD_DIR = path.join(ROOT, 'eval', 'labels');
 const SUMMARY = path.join(GOLD_DIR, 'results.md');
-const MISSES = path.join(ROOT, 'data', 'review', 'labels', 'gold-misses.md');
-const SEED = 771234;
+const REVIEW_DIR = path.join(ROOT, 'data', 'review', 'labels');
+
+/** A gold set: its files, the seed its cards were sampled with, and the sets it never repeats a card of. */
+export interface GoldSet {
+  /** The name `--set` takes. */
+  name: string;
+  title: string;
+  dir: string;
+  seed: number;
+  excludes: string[];
+  /** Its miss list (not committed). */
+  misses: string;
+  /**
+   * Held out: its committed summary gives counts only, no card names, so it does not
+   * show which cards miss (eval/labels/README.md).
+   */
+  heldOut: boolean;
+}
+
+export const GOLD_SETS: GoldSet[] = [
+  {
+    name: 'first',
+    title: 'First set (used to fix the reader)',
+    dir: GOLD_DIR,
+    seed: 771234,
+    excludes: [],
+    misses: path.join(REVIEW_DIR, 'gold-misses.md'),
+    heldOut: false,
+  },
+  {
+    name: 'held-out',
+    title: 'Held-out set',
+    dir: path.join(GOLD_DIR, 'held-out'),
+    seed: 882345,
+    excludes: ['first'],
+    misses: path.join(REVIEW_DIR, 'gold-misses-held-out.md'),
+    heldOut: true,
+  },
+];
+
+function goldSet(name: string): GoldSet {
+  const set = GOLD_SETS.find((s) => s.name === name);
+  if (!set) throw new Error(`no gold set "${name}" (${GOLD_SETS.map((s) => s.name).join(', ')})`);
+  return set;
+}
 /** How many cards of each rarity band the sample takes. */
 const BANDS: { name: string; rarities: string[]; take: number }[] = [
   { name: 'common', rarities: ['common'], take: 80 },
@@ -61,29 +105,34 @@ export function bandOf(card: CardRecord): string | undefined {
 }
 
 /**
- * The gold set's cards: not from Un-sets, with at least one effect sentence by
- * the structure layer, and spread over the rarity bands. Each band is shuffled
- * in oracle id order with one seeded generator, so the pick is deterministic.
- * The effects layer is never consulted.
+ * A gold set's cards: not from Un-sets, with at least one effect sentence by
+ * the structure layer, not in a set it excludes, and spread over the rarity
+ * bands. Each band is shuffled in oracle id order with one generator seeded by
+ * the set, so the pick is deterministic. The effects layer is never consulted.
  */
-export function sampleCards(cards: CardRecord[]): CardRecord[] {
+export function sampleCards(cards: CardRecord[], setName = 'first'): CardRecord[] {
   const config = loadConfigDir(path.join(ROOT, 'config'));
   const eligible = cards
     .filter(
       (c) => !c.unset && effectStructure(c, config).abilities.some((a) => a.sentences.length > 0),
     )
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const rand = prng(SEED);
-  const out: CardRecord[] = [];
-  for (const band of BANDS) {
-    const pool = eligible.filter((c) => bandOf(c) === band.name);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+  const pick = (name: string): CardRecord[] => {
+    const set = goldSet(name);
+    const excluded = new Set(set.excludes.flatMap((n) => pick(n).map((c) => c.id)));
+    const rand = prng(set.seed);
+    const out: CardRecord[] = [];
+    for (const band of BANDS) {
+      const pool = eligible.filter((c) => bandOf(c) === band.name && !excluded.has(c.id));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
+      }
+      out.push(...pool.slice(0, band.take));
     }
-    out.push(...pool.slice(0, band.take));
-  }
-  return out;
+    return out;
+  };
+  return pick(setName);
 }
 
 function printSample(cards: CardRecord[]): void {
@@ -588,7 +637,8 @@ function score(): number {
   const pack = parsePack(readFileSync(PACK_PATH, 'utf8'));
   const byId = new Map(pack.cards.map((c) => [c.id, c]));
   const rows: Scored[] = [];
-  for (const gold of loadGold(GOLD_DIR)) {
+  const misses = goldSet('first').misses;
+  for (const gold of loadGold(goldSet('first').dir)) {
     const card = byId.get(gold.oracleId);
     if (!card) {
       console.error(`${gold.name}: oracle id ${gold.oracleId} is not in the pack; skipped`);
@@ -597,19 +647,23 @@ function score(): number {
     rows.push(...scoreCard(card, gold, grammar, bandOf(card) ?? 'none'));
   }
   writeFileSync(SUMMARY, writeSummary(rows, pack.version, grammarVersion));
-  mkdirSync(path.dirname(MISSES), { recursive: true });
-  writeFileSync(MISSES, writeMisses(rows));
+  mkdirSync(path.dirname(misses), { recursive: true });
+  writeFileSync(misses, writeMisses(rows));
   const c = countsOf(rows);
   console.log(
     `${rows.length} gold sentences: ${OUTCOMES.map((o) => `${c[o]} ${o}`).join(', ')}; precision ${precision(c)}`,
   );
-  console.log(`wrote ${path.relative(ROOT, SUMMARY)} and ${path.relative(ROOT, MISSES)}`);
+  console.log(`wrote ${path.relative(ROOT, SUMMARY)} and ${path.relative(ROOT, misses)}`);
   return 0;
 }
 
 function main(): number {
-  if (process.argv.includes('--sample')) {
-    printSample(sampleCards(parsePack(readFileSync(PACK_PATH, 'utf8')).cards));
+  const args = process.argv.slice(2);
+  if (args.includes('--sample')) {
+    const at = args.indexOf('--set');
+    const set = at >= 0 ? args[at + 1] : 'first';
+    if (!set) throw new Error('--set needs a name');
+    printSample(sampleCards(parsePack(readFileSync(PACK_PATH, 'utf8')).cards, set));
     return 0;
   }
   return score();
