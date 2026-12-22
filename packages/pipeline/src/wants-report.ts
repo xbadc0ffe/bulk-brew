@@ -1,9 +1,8 @@
-// Coverage of the labeller's wants (PLAN-labeller.md, "Two sides of every
-// resource") over the whole pack: the share of trigger events, conditions,
-// and cost parts read, the events and states wanted, whether the pack makes
-// each of the most common wants (a want nothing makes is a vocabulary
-// mismatch between the two sides), and how the reading compares with the old
-// card needs reader. Writes the summary to eval/wants-coverage.md (committed)
+// Coverage of the labeller's wants (docs/guides/wants.md) over the whole
+// pack: the share of trigger events, conditions, and cost parts read, the
+// events and states wanted, whether the pack makes each of the most common
+// wants (a want nothing makes is a vocabulary mismatch between the two
+// sides), and how the reading compares with the old card needs reader. Writes the summary to eval/wants-coverage.md (committed)
 // and the unread shapes and comparison samples to
 // data/review/labels/wants-unread.md.
 //
@@ -282,7 +281,8 @@ export function wantsReport(): { summary: string; workList: string } {
   let neither = 0;
   for (const r of nonUn) {
     const old = oldRefs(r.card, config).length > 0;
-    const ours = r.wants.some((w) => !w.unread && !isSelfObject(w));
+    // The old reader has no events on the card itself ("when ~ enters"); states on it count.
+    const ours = r.wants.some((w) => !w.unread && !(w.event && isSelfObject(w)));
     if (old && ours) both++;
     else if (old) oldOnly.push(r);
     else if (ours) newOnly.push(r);
@@ -343,7 +343,7 @@ export function wantsReport(): { summary: string; workList: string } {
     '',
     '## Against the old card needs reader',
     '',
-    'Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whether this reader finds a want (not on the card itself).',
+    'Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whether this reader finds a want (leaving out events of the card itself, such as "when ~ enters", which the old reader does not record).',
     '',
     table(
       ['Both', 'Old reader only', 'Wants only', 'Neither'],

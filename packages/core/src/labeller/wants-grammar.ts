@@ -1,5 +1,5 @@
-// The wants grammar: what an ability depends on (PLAN-labeller.md, "Two sides
-// of every resource"), as data in the `wants` key of config/labeller.json.
+// The wants grammar: what an ability depends on (docs/guides/wants.md), as
+// data in the `wants` key of config/labeller.json.
 // Its templates read a trigger event, a condition, or a cost part into the
 // event or state it wants, in the vocabulary the effect side uses; its maker
 // rules say which effect records make each. This file types the key, checks

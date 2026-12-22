@@ -110,38 +110,38 @@ Written by `npm run wants:report` from `config/labeller.json` (`wants` version 1
 
 Counted over cards without Un-sets; wants on the card's own object ("when ~ enters") are left out. Makers: cards with an effect record or a label that makes the want (by the `makers` rules), and cards that make it by what they are (a land card for a land entering).
 
-| Want                                                 | Cards that want it | Made by records or labels | Made by being it |      |
-| ---------------------------------------------------- | ------------------ | ------------------------- | ---------------- | ---- |
-| control · you · creature                             | 3071               | 5801                      | 18317            |      |
-| graveyard · you · card-in-graveyard(creature)        | 550                | 1773                      | 0                |      |
-| graveyard · you · card-in-graveyard                  | 503                | 1773                      | 0                |      |
-| control · you · creature [another]                   | 475                | 5801                      | 18317            |      |
-| hand · you · card-in-hand                            | 430                | 5763                      | 0                |      |
-| cast · you · spell                                   | 359                | 0                         | 31688            |      |
-| control · you · artifact                             | 349                | 5648                      | 3739             |      |
-| control · you · land                                 | 311                | 5670                      | 1225             |      |
-| cast · you · spell [not-type:creature]               | 238                | 0                         | 13386            |      |
-| dies · any · creature                                | 213                | 5664                      | 0                |      |
-| enters · you · land                                  | 210                | 5428                      | 1225             |      |
-| life · you                                           | 203                | 1959                      | 372              |      |
-| attack · you · creature                              | 197                | 0                         | 18317            |      |
-| cast · you · spell(instant/sorcery)                  | 185                | 0                         | 7190             |      |
-| gain-life · you                                      | 162                | 1960                      | 372              |      |
-| draw · you                                           | 157                | 5809                      | 0                |      |
-| graveyard · you · card-in-graveyard(instant/sorcery) | 144                | 1773                      | 0                |      |
-| enters · you · creature [another]                    | 137                | 5558                      | 18317            |      |
-| attack · you                                         | 116                | 0                         | 0                | none |
-| control · you · permanent                            | 115                | 6247                      | 32913            |      |
-| attack · any · creature                              | 108                | 0                         | 18317            |      |
-| damage · any · creature                              | 103                | 0                         | 18317            |      |
-| control · you · creature [subtype:Sliver]            | 93                 | 5601                      | 172              |      |
-| control · any · creature                             | 88                 | 5801                      | 18317            |      |
-| damage · you · creature                              | 88                 | 0                         | 18317            |      |
+| Want                                                 | Cards that want it | Made by records or labels | Made by being it |     |
+| ---------------------------------------------------- | ------------------ | ------------------------- | ---------------- | --- |
+| control · you · creature                             | 3071               | 5801                      | 18317            |     |
+| graveyard · you · card-in-graveyard(creature)        | 550                | 1773                      | 0                |     |
+| graveyard · you · card-in-graveyard                  | 503                | 1773                      | 0                |     |
+| control · you · creature [another]                   | 475                | 5801                      | 18317            |     |
+| hand · you · card-in-hand                            | 430                | 5763                      | 0                |     |
+| cast · you · spell                                   | 359                | 0                         | 31688            |     |
+| control · you · artifact                             | 349                | 5648                      | 3739             |     |
+| control · you · land                                 | 311                | 5670                      | 1225             |     |
+| cast · you · spell [not-type:creature]               | 238                | 0                         | 13386            |     |
+| dies · any · creature                                | 213                | 5664                      | 0                |     |
+| enters · you · land                                  | 210                | 5428                      | 1225             |     |
+| life · you                                           | 203                | 1959                      | 372              |     |
+| attack · you · creature                              | 197                | 0                         | 18317            |     |
+| cast · you · spell(instant/sorcery)                  | 185                | 0                         | 7190             |     |
+| gain-life · you                                      | 162                | 1960                      | 372              |     |
+| draw · you                                           | 157                | 5809                      | 0                |     |
+| graveyard · you · card-in-graveyard(instant/sorcery) | 144                | 1773                      | 0                |     |
+| enters · you · creature [another]                    | 137                | 5558                      | 18317            |     |
+| attack · you                                         | 116                | 0                         | 18317            |     |
+| control · you · permanent                            | 115                | 6247                      | 32913            |     |
+| attack · any · creature                              | 108                | 0                         | 18317            |     |
+| damage · any · creature                              | 103                | 0                         | 18317            |     |
+| control · you · creature [subtype:Sliver]            | 93                 | 5601                      | 172              |     |
+| control · any · creature                             | 88                 | 5801                      | 18317            |     |
+| damage · you · creature                              | 88                 | 0                         | 18317            |     |
 
 ## Against the old card needs reader
 
-Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whether this reader finds a want (not on the card itself).
+Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whether this reader finds a want (leaving out events of the card itself, such as "when ~ enters", which the old reader does not record).
 
 | Both | Old reader only | Wants only | Neither |
 | ---- | --------------- | ---------- | ------- |
-| 7168 | 2146            | 6457       | 17142   |
+| 7451 | 1863            | 6484       | 17115   |

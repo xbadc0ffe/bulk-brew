@@ -1,5 +1,5 @@
-// The card labeller's wants: what each ability depends on (PLAN-labeller.md,
-// "Two sides of every resource"). The label layer says what an ability makes;
+// The card labeller's wants: what each ability depends on (the guideline is
+// docs/guides/wants.md). The label layer says what an ability makes;
 // this reads what it reacts to, counts, or spends, in the same vocabulary, so
 // a builder can pair a card that rewards drawing with the cards that draw. It
 // reads four places: the trigger event, the conditions (an intervening "if",
@@ -1386,12 +1386,21 @@ export function recordMakes(r: EffectRecord, want: CardWant, g: Grammar): boolea
   return w.makers.some((rule) => rule.wants.includes(key) && ruleMakes(rule, r, want, w));
 }
 
+const ANY_CREATURE: EffectObject = {
+  kind: 'creature',
+  whose: 'any',
+  select: 'chosen',
+  limits: [],
+  text: 'a creature',
+};
+
 /** Whether a card, being what it is, makes what a want wants (an artifact card for "you control an artifact"). */
 export function cardMakes(card: CardRecord, want: CardWant, g: Grammar): boolean {
   const w = compileWants(g);
   const key = want.event ?? want.state;
   if (!key || want.atMost || want.opponents) return false;
-  const o = want.object;
+  // "Whenever you attack": a creature does the attacking.
+  const o = want.object ?? (key === 'attack' || key === 'block' ? ANY_CREATURE : undefined);
   const keywords = card.keywords.map((k) => k.toLowerCase());
   for (const rule of w.makers) {
     if (!rule.wants.includes(key)) continue;
