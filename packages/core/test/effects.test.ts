@@ -609,6 +609,9 @@ const EXPECTED: Record<string, string[]> = {
   // "Any creature on the battlefield": one the player picks.
   Clone: ['copy o=creature/chosen/any who=you opt d=clone'],
   'Body Double': ['copy o=card-in-graveyard/chosen/any who=you opt d=clone'],
+  // "Both creatures": the two named before.
+  Wingcrafter: ['grant-keyword o=creature/referenced/yours kw=flying dur=while'],
+  'Alaborn Zealot': ['destroy o=creature/referenced/any'],
   // A clone's "except" keeps its words, as a "becomes a copy" does.
   'Phyrexian Metamorph': ['copy o=permanent/chosen/any who=you opt d=clone'],
   "Dack's Duplicate": ['copy o=creature/chosen/any who=you opt d=clone'],

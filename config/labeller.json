@@ -489,6 +489,10 @@
         "select": "referenced"
       },
       {
+        "re": "both",
+        "select": "referenced"
+      },
+      {
         "re": "all the",
         "select": "each"
       }
