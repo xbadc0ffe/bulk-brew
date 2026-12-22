@@ -2,8 +2,38 @@
   "note": "Hand checks of the wants reader, kept by hand; npm run wants:report prints them. Blind reviewers read the card text and docs/guides/wants.md only, never the code.",
   "checks": [
     {
-      "title": "Precision, read by hand",
-      "sample": "150 cards without Un-sets that have a read want (seed `wants-precision-5150`, in the work list), each want judged against the card's text and the guideline by three blind reviewers, 50 cards each. A gap (a want the guideline reads that is missing, or a piece left unread) is counted apart from a wrong want. The second reading is of the same 150 cards after the fixes, by the same reviewers.",
+      "title": "Precision and recall, read by hand",
+      "sample": "150 cards without Un-sets that have a read want and are in no gold set (seed `wants-precision-6160`, in the work list), each want judged against the card's text and the guideline by three blind reviewers, 50 cards each, who also listed the wants the reader missed. Recall is right wants over right and missed. The second reading is of the same 150 cards after the fixes, by three fresh reviewers whose packets also showed each card's type line and stats.",
+      "columns": [
+        "Wants judged",
+        "Right",
+        "Wrong",
+        "Unclear",
+        "Cards with a wrong want",
+        "Missed",
+        "Precision",
+        "Recall"
+      ],
+      "rows": [
+        {
+          "when": "Before fixes",
+          "counts": [219, 197, 16, 6, 15, 23, "92.5%", "89.5%"]
+        },
+        {
+          "when": "After fixes",
+          "counts": [223, 217, 3, 3, 3, 13, "98.6%", "94.3%"]
+        }
+      ],
+      "findings": [
+        "Wrong before the fixes: self (an event or target that takes in the card, \"whenever you attack\" on a creature; becoming blocked; a card cast from a graveyard; \"a creature or Vehicle\" on a noncreature artifact; a maker that needs a target the card cannot be), who on a trigger that punishes the player who set it off (Bonecrusher Giant), a damage replacement read as its recipient (Jaya, Venerated Firemage), a shield replacement (Living Conundrum), \"+3/-3\" read as a help, delve without what it spends, and a blocker's kind dropped (Ghost Hounds). Missed and now read: discover, imprint and cheats from your hand, energy paid by an effect, a search by name, your creatures returned.",
+        "Left wrong after the fixes: Brain Gorgers' cast trigger, which an opponent's sacrifice turns into a counter; Savvy Trader, whose own ability lets you cast a spell from outside your hand but no maker rule says so. Nesting Wurm's search by name was read as a bonus and is now needed, fixed after the reading.",
+        "Missed after the fixes: mostly sentences the effect layer leaves unread (Ajani's Aid, Venerated Teacher, Way of the Pyromancer, Donatello, Territorial Aetherkite), counts of kinds or of events this turn (Bribe Taker, Nevinyrral, Obsessive Pursuit, Geralf), a lord over spells (Hatchery Sliver), and a second target the effect layer does not record (Brass Squire).",
+        "Unclear: who for a game-wide day and night change, whether giving an opponent a token is a harm (Skyclave Apparition), and whether a plain \"becomes blocked\" is the opponents' (now settled: yours)."
+      ]
+    },
+    {
+      "title": "Precision, read by hand (earlier sample)",
+      "sample": "150 cards without Un-sets that have a read want (seed `wants-precision-5150`, drawn by an earlier version of the report), each want judged against the card's text and the guideline by three blind reviewers, 50 cards each. A gap (a want the guideline reads that is missing, or a piece left unread) is counted apart from a wrong want. The second reading is of the same 150 cards after the fixes, by the same reviewers.",
       "columns": ["Wants judged", "Right", "Wrong", "Unclear", "Cards with a wrong want", "Gaps"],
       "rows": [
         {

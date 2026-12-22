@@ -9,7 +9,7 @@
 // Usage: npm run wants:report
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   cardEffects,
@@ -22,6 +22,7 @@ import {
   parsePack,
   readWants,
   recordMakes,
+  typedWant,
   type BulkBrewConfig,
   type CardEffects,
   type CardRecord,
@@ -49,7 +50,7 @@ interface HandCheck {
   sample: string;
   /** Columns of verdict counts, one row per reading (before and after fixes). */
   columns: string[];
-  rows: { when: string; counts: number[] }[];
+  rows: { when: string; counts: (number | string)[] }[];
   findings: string[];
 }
 
@@ -73,13 +74,36 @@ function handChecks(): string[] {
     );
   return out;
 }
+/** Every gold set's oracle ids, kept out of the precision sample so it is a fresh draw. */
+function goldIds(): Set<string> {
+  const ids = new Set<string>();
+  const collect = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v))
+        if (k === 'oracleId' && typeof x === 'string') ids.add(x);
+        else collect(x);
+  };
+  const walk = (dir: string): void => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+      a.name < b.name ? -1 : 1,
+    )) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/^gold-.*\.json$/.test(e.name)) collect(JSON.parse(readFileSync(p, 'utf8')));
+    }
+  };
+  walk(path.join(ROOT, 'eval/labels'));
+  return ids;
+}
 /** Seed for the comparison samples, so a rerun lists the same cards. */
 const SEED = 'wants-5150';
-/** The precision sample: cards without Un-sets with at least one read want. */
-const PRECISION_SEED = 'wants-precision-5150';
+/** The precision sample: cards without Un-sets, in no gold set, with at least one read want. */
+const PRECISION_SEED = 'wants-precision-6160';
 const PRECISION = 150;
 const SAMPLE = 40;
-const TOP = 25;
+const TOP = 40;
 
 type Population = 'all' | 'nonUn' | 'bulk';
 const POPULATIONS: Population[] = ['all', 'nonUn', 'bulk'];
@@ -191,6 +215,7 @@ export function wantLine(w: CardWant): string {
     w.qualifiers?.join(', ') ?? '',
     w.self ? `self${w.madeBy ? ` (ability ${w.madeBy.join(', ')})` : ''}` : '',
     w.opponents ? 'opponents' : '',
+    w.granted ? 'granted' : '',
   ].filter(Boolean);
   return `${bits.join(' · ')}: "${w.text}"`;
 }
@@ -237,6 +262,7 @@ export function wantsReport(): { summary: string; workList: string } {
         add(`${pop}|${p.from}`, !p.unread);
         add(`${pop}|place:${p.place}`, !p.unread);
         if (p.from === 'cost' && !PLAIN_COST.test(p.normalized)) add(`${pop}|paid`, !p.unread);
+        if (p.granted) add(`${pop}|granted`, !p.unread);
       }
       if (p.unread !== undefined && !r.card.unset) {
         const key = `${p.place}\t${p.unread}`;
@@ -269,6 +295,7 @@ export function wantsReport(): { summary: string; workList: string } {
     'activation-condition',
     'activated-cost',
     'additional-cost',
+    'alternative-cost',
     'keyword-cost',
   ].filter((p) => places.has(p));
 
@@ -310,12 +337,14 @@ export function wantsReport(): { summary: string; workList: string } {
     .sort((a, b) => b[1].cards.size - a[1].cards.size || (a[0] < b[0] ? -1 : 1))
     .slice(0, TOP);
   const makerRows = top.map(([sig, s]) => {
-    const labels = new Set(makerLabels(s.want, g));
+    // A label says nothing of kind: it counts only for a want of no kind, card or counter.
+    const labels =
+      typedWant(s.want) || s.want.counter ? new Set<string>() : new Set(makerLabels(s.want, g));
     let byRecords = 0;
     let byBeing = 0;
     for (const r of nonUn) {
       const recs = r.effects.abilities.flatMap((a) => records(a.sentences));
-      if (recs.some((x) => recordMakes(x, s.want, g)) || r.labels.some((l) => labels.has(l)))
+      if (recs.some((x) => recordMakes(x, s.want, g, true)) || r.labels.some((l) => labels.has(l)))
         byRecords++;
       if (cardMakes(r.card, s.want, g)) byBeing++;
     }
@@ -355,6 +384,7 @@ export function wantsReport(): { summary: string; workList: string } {
         covRow('all', 'All pieces'),
         ...FROMS.map((f) => covRow(f, `All ${f}s`)),
         covRow('paid', 'Costs other than mana, tapping, and loyalty'),
+        covRow('granted', 'In abilities given in quotes'),
         ...placeOrder.map((p) => covRow(`place:${p}`, p)),
       ],
     ),
@@ -382,7 +412,7 @@ export function wantsReport(): { summary: string; workList: string } {
     '',
     `## The ${TOP} most common wants and their makers`,
     '',
-    'Counted over cards without Un-sets; wants on the card\'s own object ("when ~ enters") are left out. Makers: cards with an effect record or a label that makes the want (by the `makers` rules), and cards that make it by what they are (a land card for a land entering).',
+    'Counted over cards without Un-sets; wants on the card\'s own object ("when ~ enters") are left out. Makers: cards with an effect record that makes the want by the `makers` rules, where for a want of a kind (a card type or subtype) the rule must check that the record\'s object or token is of that kind; a label counts only for a want of no kind, card or counter (drawing, gaining life). Made by being it: cards that are the thing (a land card for a land entering).',
     '',
     table(
       ['Want', 'Cards that want it', 'Made by records or labels', 'Made by being it', ''],
@@ -437,8 +467,11 @@ export function wantsReport(): { summary: string; workList: string } {
   for (const r of sample(oldOnly)) work.push(...describe(r));
   work.push(`## Wants only (${SAMPLE} of ${newOnly.length})`, '');
   for (const r of sample(newOnly)) work.push(...describe(r));
-  const withWants = reads.filter((r) => !r.card.unset && r.wants.some((w) => !w.unread));
-  work.push(`## Precision sample (${PRECISION} of ${withWants.length})`, '');
+  const gold = goldIds();
+  const withWants = reads.filter(
+    (r) => !r.card.unset && !gold.has(r.card.id) && r.wants.some((w) => !w.unread),
+  );
+  work.push(`## Precision sample (${PRECISION} of ${withWants.length}, no gold set card)`, '');
   for (const r of [...withWants]
     .sort((a, b) =>
       hash(`${PRECISION_SEED}:${a.card.id}`) < hash(`${PRECISION_SEED}:${b.card.id}`) ? -1 : 1,
