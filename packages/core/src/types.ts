@@ -123,14 +123,16 @@ export interface CardRecord {
   /** Scryfall printing id of the default image. Build URLs with imageUrl(). */
   img: string;
   /**
-   * The labeller's labels, what each ability does, in the pack's compact form;
-   * read them with `cardLabelsOf` (reading.ts). Absent when the card has none
-   * and in packs the pipeline did not label (`DataPack.labeller` says which).
+   * The labeller's labels, what each ability does: entries of
+   * `DataPack.labelTable` by index, in order. A negative number -(a + 1) says
+   * the entries after it are ability a's; those before any are ability 0's.
+   * Read them with `cardLabelsOf` (reading.ts). Absent when the card has none
+   * and in packs the pipeline did not label (`DataPack.reading` says which).
    * Optional fields older readers ignore, like `flavorNames`, so no new schema.
    */
-  labels?: PackLabel[];
-  /** The labeller's wants, what each ability depends on; read them with `cardWantsOf`. */
-  wants?: PackWant[];
+  L?: number[];
+  /** The labeller's read wants, what each ability depends on: `DataPack.wantTable` entries, as `L`; read them with `cardWantsOf`. */
+  W?: number[];
   /**
    * Set when the labeller left part of the card unread: 1 an effect sentence,
    * 2 a trigger, condition, or cost its wants reader could not read, 3 both.
@@ -140,8 +142,9 @@ export interface CardRecord {
 }
 
 /**
- * One label as the pack carries it: short keys, defaults left out, no text.
- * `cardLabelsOf` (reading.ts) expands it; the letters are listed there.
+ * One entry of the pack's label table: a label without its ability, short
+ * keys, defaults left out, no text. `cardLabelsOf` (reading.ts) expands it;
+ * the letters are listed there.
  */
 export interface PackLabel {
   /** The label id from config/labels.json. */
@@ -166,13 +169,35 @@ export interface PackLabel {
   w?: string[];
   /** Face index of a card with several faces; absent for the first. */
   e?: number;
-  /** Ability index; absent for 0. */
-  a?: number;
+  /** A pump's stats ("+2/+2", "-X/-X"). */
+  s?: string;
+  /** How long it lasts ("end-of-turn", "while"). */
+  u?: string;
+  /** Cards into your hand and out of it: [gained, spent]. */
+  g?: [number, number];
+  /** The token it makes. */
+  t?: PackToken;
+}
+
+/** A token a label's ability makes, as the label table carries it. */
+export interface PackToken {
+  /** Card types ("artifact", "creature"). */
+  t?: string[];
+  /** Subtypes ("Treasure", "Soldier"). */
+  b?: string[];
+  /** Power and toughness as printed ("1", "X"). */
+  p?: string;
+  h?: string;
+  /** How many: a number or X. */
+  n?: number | 'X';
+  /** "v" when how many varies with a count, a stat, or the text. */
+  f?: string;
 }
 
 /**
- * One want as the pack carries it: short keys, defaults left out, no text.
- * `cardWantsOf` (reading.ts) expands it; the letters are listed there.
+ * One entry of the pack's want table: a read want without its ability,
+ * short keys, defaults left out, no text. `cardWantsOf` (reading.ts) expands
+ * it; the letters are listed there.
  */
 export interface PackWant {
   /** The event it wants ("dies", "draw"). */
@@ -183,16 +208,35 @@ export interface PackWant {
   o?: string;
   /** The object's card types, when it names several or heads a card, spell, or permanent. */
   t?: string[];
-  /** Subtypes the object names, any one of them ("Elf"). */
-  b?: string[];
+  /** The object's limits ("subtype:Elf", "another", "power<=2"). */
+  m?: string[];
+  /** The object's alternatives, each with its own limits ("a creature or Vehicle"). */
+  x?: PackAlternative[];
+  /** How many objects the text names ("two target creatures"): a number or X. */
+  h?: number | 'X';
   /** Flags, one letter each (WANT_FLAGS in reading.ts); absent when none is set. */
   f?: string;
   /** How many the text asks for, or each one. */
   n?: number | 'each';
   /** The kind of counter ("+1/+1"). */
   k?: string;
-  /** Ability index; absent for 0. */
-  a?: number;
+  /** A color the state names (devotion). */
+  c?: string;
+  /** Qualifiers ("this-turn", "first-each-turn"). */
+  q?: string[];
+  /** What a cost or effect pays with the object ("sacrifice", "discard"). */
+  p?: string;
+  /** The card's other abilities that make it. */
+  y?: number[];
+  /** Where in the ability it stands ("trigger", "alternative-cost"); absent for an effect or a keyword. */
+  w?: string;
+}
+
+/** One alternative of a want's object: its type, its own limits, and its own side when they differ. */
+export interface PackAlternative {
+  t: string;
+  m?: string[];
+  w?: string;
 }
 
 /** The labeller configs a pack's labels and wants were read with (config/labeller.json, config/labels.json). */
@@ -200,6 +244,11 @@ export interface LabellerVersions {
   grammar: string;
   labels: string;
   wants: string;
+}
+
+/** The header of a pack that carries the labeller's reading: its form (READING_FORM in reading.ts) and the configs it was read with. */
+export interface PackReading extends LabellerVersions {
+  form: number;
 }
 
 /** The whole shipped database. */
@@ -211,10 +260,15 @@ export interface DataPack {
   builtAt: string;
   cardCount: number;
   /**
-   * Present when the pipeline labelled the cards: the config versions it
-   * read them with. A pack without it has no labels or wants at all.
+   * Present when the pipeline labelled the cards: the form of the reading and
+   * the config versions it was read with. A pack without it, or in a form
+   * this build does not read, reads as having no labels or wants at all.
    */
-  labeller?: LabellerVersions;
+  reading?: PackReading;
+  /** The distinct labels of the pack, most used first; cards point into it (`CardRecord.L`). */
+  labelTable?: PackLabel[];
+  /** The distinct read wants of the pack, most used first; cards point into it (`CardRecord.W`). */
+  wantTable?: PackWant[];
   cards: CardRecord[];
 }
 

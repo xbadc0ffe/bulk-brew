@@ -154,11 +154,7 @@ export function deckMetrics(
 ): DeckMetrics {
   const template = templateFor(config, deck.size);
   const archetype = config.archetypes.archetypes.find((a) => a.id === deck.archetype);
-  const quotas = effectiveQuotas(
-    template,
-    archetype,
-    quotasOnLabels(config, index.pack.labeller !== undefined),
-  );
+  const quotas = effectiveQuotas(template, archetype, quotasOnLabels(config, index.read));
   const typeMix = effectiveTypeMix(template, archetype);
   const shape = curveProfileFor(config, effectiveCurveProfile(template, archetype)).shape;
   const limit = maxCopiesFor(settings, config, deck.size);

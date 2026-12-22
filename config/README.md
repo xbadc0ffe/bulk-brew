@@ -183,7 +183,7 @@ Rule fields, every one given must hold: `verbs`; `object`, `source`, `notSource`
 
 Each role in `roles.json` has `id`, `label`, `description`, `match`, and may have `labels`. `match` is a matcher (`MatcherClause` in `packages/core/src/config.ts`): any clause holds when all its fields do. `labels` says the role over the labeller's reading (`docs/guides/labels.md`), and `cardHasRole` in `packages/core/src/roles.ts` decides which form a card is read by:
 
-- A pack without a `labeller` header (an old cached one): `match`, for every card.
+- A pack without a reading this build reads (no `reading` header, another form, or an old cached pack): `match`, for every card.
 - A role without `labels`: `match`.
 - Otherwise the card has the role when one label clause holds. A card the labeller did not read whole (its `unread` flag says an effect sentence went unread) also has the role when `match` holds, since the unread sentence may hold it.
 

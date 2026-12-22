@@ -1099,7 +1099,7 @@ export function growContext(
     slots0,
     roleLabels: new Map(config.roles.roles.map((r) => [r.id, r.label])),
     roleIds: new Map(config.roles.roles.map((r) => [r.label, r.id])),
-    onLabels: quotasOnLabels(config, index.pack.labeller !== undefined),
+    onLabels: quotasOnLabels(config, index.read),
   };
   if (lead) {
     const facts = factsFor(index, config, lead);

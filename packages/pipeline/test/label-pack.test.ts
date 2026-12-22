@@ -1,15 +1,26 @@
 // The labeller's reading in the pack: `npm run data:build` and `npm run
 // labels:apply` go through one function, so the same cards give the same bytes.
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
-import { parsePack, type CardRecord, type DataPack } from '@bulk-brew/core';
+import {
+  CardIndex,
+  cardLabelEntries,
+  cardLabelsOf,
+  cardReadWhole,
+  cardWantsOf,
+  parsePack,
+  READING_FORM,
+  type CardRecord,
+  type DataPack,
+} from '@bulk-brew/core';
 import { LABEL_CARD } from '../../core/test/label-cards.ts';
+import { expectedLabel, expectedWant } from '../../core/test/reading-expected.ts';
 import { buildPack } from '../src/build.ts';
-import { labelPack, loadPackReader } from '../src/label-pack.ts';
+import { cardReading, labelPack, loadPackReader } from '../src/label-pack.ts';
 import { labelPackText } from '../src/labels-apply.ts';
 import type { ScryfallCard } from '../src/scryfall.ts';
 
@@ -79,35 +90,47 @@ async function build(configDir = CONFIG): Promise<string> {
 
 /** A pack as the build wrote it before it labelled cards. */
 function unlabelled(text: string): string {
-  const { labeller: _labeller, cards, ...head } = JSON.parse(text) as DataPack;
+  const {
+    reading: _reading,
+    labelTable: _labelTable,
+    wantTable: _wantTable,
+    cards,
+    ...head
+  } = JSON.parse(text) as DataPack;
   return JSON.stringify({
     ...head,
-    cards: cards.map(({ labels: _l, wants: _w, unread: _u, ...card }) => card),
+    cards: cards.map(({ L: _l, W: _w, unread: _u, ...card }) => card),
   });
 }
 
 describe('the pack build labels every card', () => {
-  it('writes the reading and the labeller versions, before the cards', async () => {
+  it('writes the reading, its form and versions, and its tables, before the cards', async () => {
     const pack = parsePack(await build());
     expect(Object.keys(pack)).toEqual([
       'schema',
       'version',
       'builtAt',
       'cardCount',
-      'labeller',
+      'reading',
+      'labelTable',
+      'wantTable',
       'cards',
     ]);
     const grammar = JSON.parse(readFileSync(path.join(CONFIG, 'labeller.json'), 'utf8'));
     const labels = JSON.parse(readFileSync(path.join(CONFIG, 'labels.json'), 'utf8'));
-    expect(pack.labeller).toEqual({
+    expect(pack.reading).toEqual({
+      form: READING_FORM,
       grammar: grammar.version,
       labels: labels.version,
       wants: grammar.wants.version,
     });
+    expect(new CardIndex(pack).read).toBe(true);
     const murder = pack.cards.find((c) => c.name === 'Murder')!;
-    expect(murder.labels).toEqual([{ l: 'removal', k: 'destroy', o: ['creature'], f: 'Io' }]);
+    expect(cardLabelEntries(murder)).toEqual([
+      { l: 'removal', k: 'destroy', o: ['creature'], f: 'Io' },
+    ]);
     // The reading comes last on each card, after the fields the pack always had.
-    expect(Object.keys(murder).slice(-1)).toEqual(['labels']);
+    expect(Object.keys(murder).slice(-1)).toEqual(['L']);
   });
 
   it('labels:apply writes the same bytes as the build for the same cards, and again on its own output', async () => {
@@ -117,12 +140,18 @@ describe('the pack build labels every card', () => {
     expect(labelPackText(built, reader)).toBe(built);
     // A stale reading is replaced, not merged.
     const stale = JSON.parse(built) as DataPack;
-    stale.labeller = { grammar: '0', labels: '0', wants: '0' };
+    stale.reading = { form: 0, grammar: '0', labels: '0', wants: '0' };
+    stale.labelTable = [{ l: 'wincon' }];
     for (const c of stale.cards) {
-      c.labels = [{ l: 'wincon' }];
+      c.L = [0];
       c.unread = 3;
     }
     expect(labelPackText(JSON.stringify(stale), reader)).toBe(built);
+    // So is the inline form packs carried before the tables.
+    const inline = JSON.parse(unlabelled(built)) as DataPack & { labeller?: unknown };
+    inline.labeller = { grammar: '0', labels: '0', wants: '0' };
+    for (const c of inline.cards) Object.assign(c, { labels: [{ l: 'wincon' }], wants: [{}] });
+    expect(labelPackText(JSON.stringify(inline), reader)).toBe(built);
   });
 
   it('gives the same pack for the same raw files and config, but for the build time', async () => {
@@ -140,5 +169,38 @@ describe('the pack build labels every card', () => {
     writeFileSync(path.join(config, 'labels.json'), JSON.stringify(labels));
     expect(() => loadPackReader(config)).toThrow(/labels\.json: .*"no-such-verb" is not a verb/);
     await expect(build(config)).rejects.toThrow(/the pack is not labelled/);
+  });
+});
+
+// The local pack (npm run data:pull or labels:apply), when its reading is in
+// this form and read with the labeller config as it stands.
+const PACK_PATH = path.join(ROOT, 'data', 'packs', 'cards.json');
+const LOCAL = existsSync(PACK_PATH) ? parsePack(readFileSync(PACK_PATH, 'utf8')) : undefined;
+const VERSIONS = loadPackReader(CONFIG).versions;
+const CURRENT =
+  LOCAL?.reading?.form === READING_FORM &&
+  LOCAL.reading.grammar === VERSIONS.grammar &&
+  LOCAL.reading.labels === VERSIONS.labels &&
+  LOCAL.reading.wants === VERSIONS.wants;
+
+describe.skipIf(!CURRENT)('the local pack', () => {
+  it('gives back every field the form carries of the reading, on every 20th card', () => {
+    const pack = LOCAL!;
+    expect(new CardIndex(pack).read).toBe(true);
+    const reader = loadPackReader(CONFIG);
+    let n = 0;
+    for (let i = 0; i < pack.cards.length; i += 20) {
+      const card = pack.cards[i]!;
+      const r = cardReading(card, reader);
+      const read = r.wants.filter((w) => w.unread === undefined);
+      expect(cardLabelsOf(card), card.name).toEqual(r.labels.map(expectedLabel));
+      expect(cardWantsOf(card), card.name).toEqual(read.map(expectedWant));
+      expect(cardReadWhole(card), card.name).toEqual({
+        effects: r.effectsRead,
+        wants: read.length === r.wants.length,
+      });
+      n++;
+    }
+    expect(n).toBeGreaterThan(1000);
   });
 });

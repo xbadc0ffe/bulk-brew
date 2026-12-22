@@ -17,7 +17,7 @@ import {
   type TypeMix,
 } from './config.ts';
 import { creditEarned, type DeckSupply } from './card-needs.ts';
-import { cardIsRead } from './roles.ts';
+import { cardIsRead } from './reading.ts';
 import { factsFor, listCandidates, type Candidate, type CardFacts } from './candidates.ts';
 import { colorsLabel, isCommanderSize, normalizeColors } from './colors.ts';
 import { growViability, namedTribes, poolSupply, type StyleViability } from './grow.ts';

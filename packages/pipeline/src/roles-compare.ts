@@ -22,6 +22,7 @@ import path from 'node:path';
 import {
   CardIndex,
   cardIsRead,
+  cardLabelEntries,
   cardMatches,
   cardReadWhole,
   labelClauseMatches,
@@ -209,11 +210,13 @@ function passes(ts: Tally[]): boolean | undefined {
 
 function main(): number {
   const pack = parsePack(readFileSync(PACK_PATH, 'utf8'));
-  if (!pack.labeller) {
-    console.error('data/packs/cards.json has no labeller header; run npm run labels:apply first');
+  const index = new CardIndex(pack);
+  if (!index.read) {
+    console.error(
+      'data/packs/cards.json carries no reading this build reads; run npm run labels:apply first',
+    );
     return 1;
   }
-  const index = new CardIndex(pack);
   const config: BulkBrewConfig = loadConfigDir(path.join(ROOT, 'config'));
   const problems = validateConfig(config);
   if (problems.length) {
@@ -383,7 +386,7 @@ function main(): number {
         const j = verdicts?.roles[s.split.role.id]?.cards[c.id];
         list.push(
           `- ${c.name} [${c.rarity}] ${j ? `${j.answer}: ${j.why}` : 'not judged'}`,
-          `  labels: ${JSON.stringify(c.labels ?? [])} unread ${c.unread ?? 0}`,
+          `  labels: ${JSON.stringify(cardLabelEntries(c))} unread ${c.unread ?? 0}`,
           `  tags: ${c.tags.join(' ')}`,
         );
       }

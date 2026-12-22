@@ -734,7 +734,7 @@ export function roleOverridesFor(
 
 /**
  * Whether quotas take their `labels` numbers: the cards come from a pack that
- * carries the labeller's reading (`read`: `DataPack.labeller`, `cardIsRead`)
+ * carries the labeller's reading (`read`: `CardIndex.read`, `cardIsRead`)
  * and some role reads it. The numbers go with the reading as a whole, not one
  * role: card flow's hold the cards card advantage gave up when it moved.
  */
