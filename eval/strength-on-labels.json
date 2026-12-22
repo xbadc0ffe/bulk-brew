@@ -1271,7 +1271,7 @@
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
             "notLimits": ["^(attacking|blocking|attacked|blocked)"],
-            "notKinds": ["weaken", "prevent", "threaten"]
+            "notKinds": ["weaken", "prevent"]
           },
           "notKinds": ["burn", "shrink", "minus-counters"]
         },
@@ -1294,7 +1294,7 @@
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
             "notLimits": ["^(attacking|blocking|attacked|blocked)"],
-            "notKinds": ["weaken", "prevent", "threaten"]
+            "notKinds": ["weaken", "prevent"]
           },
           "kinds": ["burn", "shrink", "minus-counters"],
           "minAmount": 2
@@ -1318,7 +1318,7 @@
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
             "notLimits": ["^(attacking|blocking|attacked|blocked)"],
-            "notKinds": ["weaken", "prevent", "threaten"]
+            "notKinds": ["weaken", "prevent"]
           },
           "kinds": ["burn", "shrink", "minus-counters"],
           "repeatable": true,
@@ -1336,7 +1336,7 @@
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
             "notLimits": ["^(attacking|blocking|attacked|blocked)"],
-            "notKinds": ["weaken", "prevent", "threaten"]
+            "notKinds": ["weaken", "prevent"]
           }
         },
         {
@@ -1351,7 +1351,7 @@
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
             "notLimits": ["^(attacking|blocking|attacked|blocked)"],
-            "notKinds": ["weaken", "prevent", "threaten"]
+            "notKinds": ["weaken", "prevent"]
           }
         },
         {
@@ -1364,7 +1364,7 @@
             "sides": ["opponents", "both"],
             "objects": ["creature", "permanent", "any", "planeswalker"],
             "notLimits": ["^(attacking|blocking|attacked|blocked)"],
-            "notKinds": ["weaken", "prevent", "threaten"]
+            "notKinds": ["weaken", "prevent"]
           }
         }
       ]
