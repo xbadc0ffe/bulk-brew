@@ -3,11 +3,19 @@ import type { EffectObject, EffectRecord } from '@bulk-brew/core';
 import {
   alignSentences,
   alignText,
+  compareLabels,
   compareSentence,
+  compareWants,
+  keywordLineDoes,
+  labelsWantsSummary,
   recordDiffs,
   setSummary,
+  subtypesOf,
+  type CardLW,
   type GoldCard,
   type GoldRecord,
+  type ReaderLabel,
+  type ReaderWant,
   type Scored,
 } from '../src/labels-gold.ts';
 
@@ -175,6 +183,171 @@ describe('aligning sentences', () => {
         reader,
       ),
     ).toEqual([[0], [1], [2], [3, 4], undefined]);
+  });
+});
+
+describe('comparing labels', () => {
+  const label = (p: Partial<ReaderLabel> & Pick<ReaderLabel, 'label'>): ReaderLabel => ({
+    ability: 0,
+    repeatable: false,
+    scope: 'one',
+    side: 'opponents',
+    ...p,
+  });
+
+  it('finds a label of the same name on the same ability, checking only stated attributes', () => {
+    const r = compareLabels(
+      [{ label: 'removal', ability: 0, side: 'opponents', kind: 'destroy' }],
+      [],
+      [label({ label: 'removal', kind: 'destroy', scope: 'several' })],
+    );
+    expect(r.expected.map((e) => e.outcome)).toEqual(['found']);
+    expect(r.extra).toEqual([]);
+  });
+
+  it('tells a missing label from one with an attribute wrong, and pairs exact matches first', () => {
+    const got = [
+      label({ label: 'pump', side: 'yours', kind: 'keyword' }),
+      label({ label: 'pump', side: 'yours', kind: 'stats' }),
+      label({ label: 'removal', ability: 1, side: 'both' }),
+    ];
+    const r = compareLabels(
+      [
+        { label: 'pump', ability: 0, kind: 'stats' },
+        { label: 'pump', ability: 0, kind: 'keyword' },
+        { label: 'removal', ability: 1, side: 'opponents' },
+        { label: 'tempo', ability: 0 },
+      ],
+      [],
+      got,
+    );
+    expect(r.expected.map((e) => [e.outcome, e.fields])).toEqual([
+      ['found', []],
+      ['found', []],
+      ['attribute', ['side']],
+      ['missing', []],
+    ]);
+  });
+
+  it('counts a notLabels label anywhere or on its ability as false, and others as extra', () => {
+    const got = [
+      label({ label: 'removal' }),
+      label({ label: 'tempo', ability: 2 }),
+      label({ label: 'mill' }),
+    ];
+    const r = compareLabels(
+      [],
+      [
+        { label: 'removal', why: 'x' },
+        { label: 'tempo', ability: 1, why: 'x' },
+      ],
+      got,
+    );
+    expect(r.falseLabels.map((f) => f.got.label)).toEqual(['removal']);
+    expect(r.extra.map((g) => g.label)).toEqual(['tempo', 'mill']);
+  });
+});
+
+describe('comparing wants', () => {
+  const want = (p: Partial<ReaderWant>): ReaderWant => ({
+    ability: 0,
+    from: 'trigger',
+    event: 'enters',
+    strength: 'needs',
+    ...p,
+  });
+
+  it('reads subtypes from limits and alternatives', () => {
+    expect(
+      subtypesOf(
+        obj({
+          limits: ['subtype:Goblin|Elf'],
+          alts: [{ type: 'artifact', limits: ['subtype:Vehicle'] }],
+        }),
+      ),
+    ).toEqual(['Goblin', 'Elf', 'Vehicle']);
+  });
+
+  it('matches on ability, place, event or state and strength, then checks stated fields', () => {
+    const got = [
+      want({ who: 'you', object: obj({ kind: 'creature', limits: ['subtype:Elf'] }) }),
+      { ability: 0, from: 'cost', state: 'control', strength: 'needs', who: 'you' } as ReaderWant,
+      want({ ability: 1, strength: 'bonus' }),
+    ];
+    const r = compareWants(
+      [
+        {
+          ability: 0,
+          from: 'trigger',
+          event: 'enters',
+          strength: 'needs',
+          object: { subtypes: ['Elf'] },
+        },
+        { ability: 0, from: 'cost', state: 'control', strength: 'needs', self: true },
+        { ability: 1, from: 'trigger', event: 'enters', strength: 'needs' },
+      ],
+      false,
+      got,
+    );
+    expect(r.expected.map((e) => [e.outcome, e.fields])).toEqual([
+      ['found', []],
+      ['field', ['self']],
+      ['missing', []],
+    ]);
+    expect(r.extra.length).toBe(1);
+  });
+
+  it('counts a want a noWants card does not meet itself as false, and leaves unread pieces apart', () => {
+    const r = compareWants([], true, [
+      want({ self: true }),
+      want({ event: 'dies' }),
+      want({ unread: 'x' }),
+    ]);
+    expect(r.falseWants.map((w) => w.event)).toEqual(['dies']);
+    expect(r.unread.length).toBe(1);
+    expect(r.extra.map((w) => w.self)).toEqual([true]);
+  });
+
+  it('summarises counts with no card name', () => {
+    const card: GoldCard = { name: 'Secret Card', oracleId: 'x', abilities: [], noWants: true };
+    const lw: CardLW[] = [
+      {
+        card,
+        labels: compareLabels([{ label: 'removal', ability: 0 }], [], [label0('removal')]),
+        wants: compareWants([], true, [want({ event: 'dies' })]),
+        gotLabels: [],
+        gotWants: [],
+      },
+    ];
+    const text = labelsWantsSummary(lw).join('\n');
+    expect(text).toContain('Expected labels 1: found 1');
+    expect(text).toContain('False wants');
+    expect(text).toContain('1, on 1 of 1 such cards');
+    expect(text).not.toContain('Secret Card');
+  });
+});
+
+function label0(name: string): ReaderLabel {
+  return { label: name, ability: 0, repeatable: false, scope: 'one', side: 'opponents' };
+}
+
+describe('keyword lines in the sample', () => {
+  const table = [
+    { keyword: 'cycling', text: 'x' },
+    { keyword: 'basic landcycling', text: 'x' },
+    { keyword: 'flying' },
+    { keyword: 'kicker' },
+  ];
+
+  it('takes a line whose keyword the table reads as an ability, by the longest entry', () => {
+    expect(keywordLineDoes([{ text: 'Cycling {2}' }], table)).toBe(true);
+    expect(keywordLineDoes([{ text: 'Basic landcycling {1}{G}' }], table)).toBe(true);
+    expect(keywordLineDoes([{ text: 'Flying' }, { text: 'Cycling—Pay 2 life' }], table)).toBe(true);
+  });
+
+  it('leaves out a keyword the card simply has, one that stands for nothing, and an unknown one', () => {
+    expect(keywordLineDoes([{ text: 'Flying' }, { text: 'Kicker {2}' }], table)).toBe(false);
+    expect(keywordLineDoes([{ text: 'Cyclingfoo' }, { text: 'Landwalk' }], table)).toBe(false);
   });
 });
 
