@@ -190,6 +190,8 @@ export interface CardEffects {
 interface Draft {
   /** Rider words kept as text ("at the beginning of {text}"). */
   keptRider?: true;
+  /** The duration is the template's default: a duration the text writes out replaces it. */
+  durationSet?: true;
   verb: string;
   from: number;
   to: number;
@@ -358,7 +360,10 @@ export function freeText(t: string, g: Grammar): string | undefined {
   // A subject at `i` with its verb within the next words: the index of that verb.
   const clauseAt = (i: number): number | undefined => {
     const w = words[i]!;
-    if (!PRONOUNS.has(w) && !DETERMINERS.has(w)) return undefined;
+    // After a comma, a bare plural may be a subject too ("..., and creatures you control gain flying").
+    const plural = words[i - 1] !== undefined && raw[i - 2] === ',' && /^[a-z]+s$/.test(raw[i]!);
+    if (!PRONOUNS.has(w) && !DETERMINERS.has(w) && !(plural && !g.clauseVerbs.has(w)))
+      return undefined;
     // "You next cast": the verb after an adverb.
     if (PRONOUNS.has(w) && ADVERBS.has(words[i + 1] ?? '') && g.clauseVerbs.has(words[i + 2] ?? ''))
       return i + 2;
@@ -637,6 +642,13 @@ function readClauses(
 }
 
 /** A clause with its riders; `many` lets a rider's {rest} hold several clauses. */
+const ORDER_RIDERS = new Set(['any-order', 'random-order']);
+
+/** A record that puts cards into a library, where an order rider can apply. */
+function intoLibrary(d: Draft): boolean {
+  return d.verb === 'arrange' || d.verb === 'tuck' || !!d.to_?.startsWith('library');
+}
+
 function readRidered(
   c: Ctx,
   from: number,
@@ -688,12 +700,19 @@ function readRidered(
         // each creature that died this turn" belongs to the count, so that reading is not taken.
         // A leading one ("Until your next turn, ...") can belong to nothing else.
         const trail = list === c.g.trail;
+        // "In any order" orders the last cards put into a library: in "put that card into your
+        // hand and the rest on the bottom in a random order" it is the rest's, not the hand's.
+        const ordered = ORDER_RIDERS.has(r.r.rider ?? '')
+          ? read.recs.filter(intoLibrary).at(-1)
+          : undefined;
         const applies = (d: Draft) =>
-          durationOnly && trail
-            ? lasts(c, d.verb) && (d.from >= cut || c.g.continuous.has(d.verb))
-            : d.from >= cut ||
-              r.r.rider === 'where-x' ||
-              (durationOnly && c.g.continuous.has(d.verb));
+          ordered
+            ? d === ordered
+            : durationOnly && trail
+              ? lasts(c, d.verb) && (d.from >= cut || c.g.continuous.has(d.verb))
+              : d.from >= cut ||
+                r.r.rider === 'where-x' ||
+                (durationOnly && c.g.continuous.has(d.verb));
         if (durationOnly && trail && !read.recs.some(applies)) continue;
         return {
           recs: read.recs.map((d) => (applies(d) ? applyRider(c, d, r.r, caps, span, trail) : d)),
@@ -770,8 +789,10 @@ function applyRider(
     while (end > span[0] && /[\s,]/.test(c.s[end - 1]!)) end--;
     out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: span[0], to: end }];
   }
-  if (r.duration && !d.duration && (!trail || lasts(c, d.verb)))
+  if (r.duration && (!d.duration || d.durationSet) && (!trail || lasts(c, d.verb))) {
     out.duration = { kind: r.duration };
+    delete out.durationSet;
+  }
   if (r.optional) out.optional = true;
   return out;
 }
@@ -982,8 +1003,10 @@ function applySet(d: Draft, set: Record<string, unknown> | undefined): void {
   for (const [k, v] of Object.entries(set ?? {})) {
     if (k === 'amount' && typeof v === 'number') d.amount = { value: v };
     else if (k === 'amount' && typeof v === 'string') d.amount = { text: v };
-    else if (k === 'duration' && typeof v === 'string') d.duration = { kind: v };
-    else if (k === 'rider' && typeof v === 'string')
+    else if (k === 'duration' && typeof v === 'string') {
+      d.duration = { kind: v };
+      d.durationSet = true;
+    } else if (k === 'rider' && typeof v === 'string')
       d.riders = [...(d.riders ?? []), { kind: v, from: d.from, to: d.to }];
     else if (k === 'zone' || k === 'face') continue;
     else (d as unknown as Record<string, unknown>)[SET_FIELDS[k] ?? k] = v;
@@ -1084,8 +1107,20 @@ interface Mapper {
 }
 
 function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): EffectRecord {
-  const { from, to, to_, from_, granted, conditions, riders, whoOf, whoHere, keptRider, ...rest } =
-    d;
+  const {
+    from,
+    to,
+    to_,
+    from_,
+    granted,
+    conditions,
+    riders,
+    whoOf,
+    whoHere,
+    keptRider,
+    durationSet: _set,
+    ...rest
+  } = d;
   const out: EffectRecord = { ...m.span(from, to), ...rest, ability, sentence } as EffectRecord;
   const kept = [
     ...(d.amount?.text !== undefined && !d.amount.stat && !d.amount.each ? ['amount'] : []),
@@ -1380,9 +1415,29 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
   return undefined;
 }
 
+const CARD_TYPES = 'land|creature|artifact|enchantment|planeswalker|instant|sorcery|battle';
+const TYPE_TEST = new RegExp(
+  `^(?:it's|it is|that card is) an? ((?:${CARD_TYPES})(?: or (?:${CARD_TYPES}))*) card$`,
+  'i',
+);
+
+/** "If it's a land card, put it onto the battlefield": "it" is then a land card. */
+function narrowByCondition(r: EffectRecord): void {
+  const o = r.object;
+  if (!o || o.select !== 'referenced' || o.types || !/^(?:it|that card)$/i.test(o.text)) return;
+  for (const x of r.conditions ?? []) {
+    const m = TYPE_TEST.exec(x.text);
+    if (m) {
+      r.object = { ...o, types: m[1]!.toLowerCase().split(' or ') };
+      return;
+    }
+  }
+}
+
 function refineAll(sentences: SentenceEffects[], g: Grammar): void {
   for (const s of sentences)
     for (const r of s.effects) {
+      narrowByCondition(r);
       refine(r, g);
       for (const ga of r.granted ?? []) refineAll(ga.sentences, g);
     }

@@ -32,11 +32,11 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
-| pump                  | 4700       | 3328                  |
+| pump                  | 4701       | 3329                  |
 | put-counters          | 4142       | 2112                  |
 | create-token          | 3903       | 1663                  |
 | draw                  | 3734       | 1983                  |
-| grant-keyword         | 3543       | 2195                  |
+| grant-keyword         | 3544       | 2196                  |
 | damage                | 3321       | 2034                  |
 | add-mana              | 2651       | 1479                  |
 | exile                 | 2392       | 899                   |
@@ -54,9 +54,9 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | search                | 868        | 472                   |
 | enters-tapped         | 830        | 475                   |
 | bounce                | 802        | 543                   |
-| put-onto-battlefield  | 796        | 207                   |
 | tap                   | 781        | 573                   |
 | protect               | 774        | 381                   |
+| put-onto-battlefield  | 772        | 196                   |
 | untap                 | 721        | 406                   |
 | shrink                | 695        | 541                   |
 | become-type           | 685        | 345                   |
@@ -69,9 +69,9 @@ Records by verb, granted abilities included. The verbs and their meanings are in
 | play-from-zone        | 492        | 124                   |
 | arrange               | 486        | 248                   |
 | prevent-damage        | 486        | 320                   |
+| land-to-battlefield   | 461        | 267                   |
 | tuck                  | 457        | 259                   |
 | scry                  | 441        | 307                   |
-| land-to-battlefield   | 437        | 256                   |
 | set-stats             | 426        | 172                   |
 | freeze                | 385        | 267                   |
 | gain-control          | 374        | 139                   |
@@ -166,4 +166,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 221 ms per 1,000 cards (7.6 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `85b1796c06426030`.
+Reading: 218 ms per 1,000 cards (7.5 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `002d9660e3a36167`.

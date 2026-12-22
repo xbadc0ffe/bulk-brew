@@ -2773,8 +2773,10 @@
       "subject": "object",
       "re": "phases? out",
       "set": {
-        "detail": "phasing"
-      }
+        "detail": "phasing",
+        "duration": "next-untap"
+      },
+      "note": "It phases back in during its controller's next untap step"
     },
     {
       "verb": "freeze",

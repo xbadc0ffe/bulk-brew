@@ -374,6 +374,28 @@ const EXPECTED: Record<string, string[]> = {
   ],
   Groffskithur: ['return-from-graveyard o=card-in-graveyard/target/yours to=hand opt'],
   Traumatize: ['mill who=target-player n=text'],
+  'House Cartographer': [
+    'reveal o=card/chosen/any who=you',
+    'put-into-hand o=card-in-library/referenced/yours who=you to=hand + arrange o=card-in-library/referenced/yours to=library-bottom',
+  ],
+  // ", and creatures you control gain flying": a clause of its own, not part of the condition.
+  'Invert the Skies': [
+    'lose-abilities o=creature/each/opponent kw=flying dur=end-of-turn + grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
+  ],
+  // "If it's a land card, put it onto the battlefield": it is a land card.
+  'Fecund Greenshell': [
+    'pump o=creature/each/yours stats=+2/+2 dur=while',
+    'look o=card-in-library/each/yours who=you',
+    'land-to-battlefield o=card-in-library/referenced/yours who=you to=battlefield opt tapped',
+    'put-into-hand o=card-in-library/referenced/yours who=you to=hand',
+  ],
+  // A permanent phased out phases in during its controller's next untap step.
+  'Brokers Confluence': [
+    'note:choose-modes',
+    'proliferate who=you',
+    'protect o=creature/target/any dur=next-untap d=phasing',
+    'counter o=ability/target/any',
+  ],
   'Knight Rampager': [
     'choose o=player/chosen/opponent who=you',
     'restrict o=self/self/yours who=that-player dur=combat d=must-attack',
@@ -704,6 +726,12 @@ describe('counts', () => {
     const [witch] = records('Chittering Witch');
     expect(witch!.amount?.text).toBe('the number of opponents you have');
     expect(witch!.kept).toEqual(['amount']);
+  });
+
+  it('orders only the cards put into a library', () => {
+    const [, hand, rest] = records('House Cartographer');
+    expect(hand!.riders).toBeUndefined();
+    expect(rest!.riders?.map((x) => x.kind)).toEqual(['random-order']);
   });
 
   it('ends a card name before the zone after it', () => {
