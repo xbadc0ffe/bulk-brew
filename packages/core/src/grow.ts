@@ -61,7 +61,7 @@ import {
   type CardFacts,
 } from './candidates.ts';
 import { creditsFor, unsupportedCards } from './deck-credits.ts';
-import { peerStrengths, scoreChoosesWithinSlot } from './card-score.ts';
+import { peerStrengths, scoreChoosesWithinSlot, type ScoreView } from './card-score.ts';
 import { cardStrength } from './strength.ts';
 import {
   castChance,
@@ -756,14 +756,14 @@ interface GrowCard {
   value: number;
   /** Value over the pool's best cards of the same slot and kind: quality among its peers. */
   q: number;
+  /** The pool's best value in the same slot and kind: `q` is `value` over it. */
+  level: number;
   /**
-   * The value a choice among peers reads: for a role (`role`), for a slot, a
-   * theme, or a need (`slot`, `slotQ`). Strength's value unless the card
-   * score's switch is on (peerStrengths).
+   * With the card score's switch on (peerStrengths), the value of the card
+   * among those it competes with for each kind of pick, times cast chance:
+   * `slot`, `role:<role>`, `theme:<style index>`, `feed:<resource>`.
    */
-  roleValue: number;
-  slotValue: number;
-  slotQ: number;
+  peer?: Map<string, number> | undefined;
   /** Job per style the pool could pay for (poolJobs), aligned with the defs' styles. */
   jobs: readonly (Job | undefined)[];
   gate: CardGate;
@@ -1069,9 +1069,7 @@ export function growContext(
       cast: p,
       value: Math.max(0, strength) * p,
       q: 0,
-      roleValue: 0,
-      slotValue: 0,
-      slotQ: 0,
+      level: 1,
       jobs,
       gate,
     });
@@ -1091,25 +1089,35 @@ export function growContext(
     kinds.map((v) => mean(v.sort((a, b) => b - a).slice(0, top)) || fallback),
   );
   for (const c of cards) c.q = c.value / levels[c.slot]![c.facts.creature ? 1 : 0]!;
-  // The card score's switch: among peers (one slot, one kind), the score's order on strength's values.
-  const peers =
-    config.cardScore && scoreChoosesWithinSlot(config.cardScore, index.read)
-      ? peerStrengths(
-          cards.map((c) => ({
-            id: c.id,
-            card: c.facts.card,
-            strength: strengths.get(c.id)!,
-            group: `${c.slot}:${c.facts.creature ? 1 : 0}`,
-          })),
-          config.cardScore,
-          config,
-        )
-      : undefined;
-  for (const c of cards) {
-    const p = peers?.get(c.id);
-    c.roleValue = p ? p.role * c.cast : c.value;
-    c.slotValue = p ? p.body * c.cast : c.value;
-    c.slotQ = p ? c.slotValue / levels[c.slot]![c.facts.creature ? 1 : 0]! : c.q;
+  for (const c of cards) c.level = levels[c.slot]![c.facts.creature ? 1 : 0]!;
+  // The card score's switch: each card competes with the cards of its slot and kind that a
+  // pick weighs it against (a role's, a theme side's, a resource's suppliers, the slot's).
+  if (config.cardScore && scoreChoosesWithinSlot(config.cardScore, index.read)) {
+    const keys = (c: GrowCard): [string, ScoreView][] => [
+      ['slot', 'body'],
+      ...c.facts.roles.map((r): [string, ScoreView] => [`role:${r}`, 'role']),
+      ...c.jobs.flatMap((j, i): [string, ScoreView][] => (j ? [[`theme:${i}`, 'body']] : [])),
+      ...cardSupply(c.facts.card, config, size).map((r): [string, ScoreView] => [
+        `feed:${r}`,
+        'body',
+      ]),
+    ];
+    const peerOf = (c: GrowCard, key: string) =>
+      `${key.startsWith('theme:') ? `${key}:${c.jobs[Number(key.slice(6))]!.as}` : key}:${c.slot}:${c.facts.creature ? 1 : 0}`;
+    const ranked = peerStrengths(
+      cards.map((c) => ({
+        id: c.id,
+        card: c.facts.card,
+        strength: strengths.get(c.id)!,
+        groups: keys(c).map(([key, view]) => ({ key: peerOf(c, key), view })),
+      })),
+      config.cardScore,
+      config,
+    );
+    for (const c of cards)
+      c.peer = new Map(
+        keys(c).map(([key]) => [key, ranked.get(peerOf(c, key))!.get(c.id)! * c.cast]),
+      );
   }
   const ctx: GrowContext = {
     request,
@@ -1582,6 +1590,17 @@ function planPull(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): numbe
 }
 
 /** The highest score among cards passing the filter; ties by strength, then card id. */
+/** The value a pick among peers reads: the card score's order when its switch is on, else strength's. */
+function peerValue(c: GrowCard, key: string): number {
+  return c.peer?.get(key) ?? c.value;
+}
+
+/** The same, as quality among the card's slot and kind. */
+function peerQ(c: GrowCard, key: string): number {
+  const v = c.peer?.get(key);
+  return v === undefined ? c.q : v / c.level;
+}
+
 function best(
   cards: readonly GrowCard[],
   ok: (c: GrowCard) => boolean,
@@ -1649,6 +1668,7 @@ function themeCore(ctx: GrowContext, plan: ThemePlan): CoreResult {
 function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreResult {
   const d = newDeck(ctx, plan, loose);
   const jobOf = (c: GrowCard) => c.jobs[plan.index];
+  const theme = `theme:${plan.index}`;
   // Theme cards go where the curve has room, as a person would pick a cheap looter over a dear one.
   const targets = curveTargets(shapeFor(ctx, plan).shape, ctx.slots0);
   const room = (c: GrowCard) => {
@@ -1670,7 +1690,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     const pick = best(
       ctx.cards,
       (c) => open(c, 'payoff'),
-      (c) => gain(cur(ctx, d).plan, jobOf(c), payoffTargets) * (c.slotQ + EPS) * room(c),
+      (c) => gain(cur(ctx, d).plan, jobOf(c), payoffTargets) * (peerQ(c, theme) + EPS) * room(c),
     );
     if (!pick) break;
     add(ctx, d, pick, `Payoff: ${jobOf(pick)!.job}`);
@@ -1691,7 +1711,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     const pick = best(
       ctx.cards,
       (c) => open(c, 'setup'),
-      (c) => gain(cur(ctx, d).plan, jobOf(c), setupTargets) * (c.slotQ + EPS) * room(c),
+      (c) => gain(cur(ctx, d).plan, jobOf(c), setupTargets) * (peerQ(c, theme) + EPS) * room(c),
     );
     if (!pick) break;
     add(ctx, d, pick, `Setup: ${jobOf(pick)!.job}`);
@@ -1702,7 +1722,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
   while (!coversPlan(ctx, plan, cur(ctx, d).plan, undefined)) {
     const seeded = [...new Set(d.seedCopies)]
       .map((id) => ctx.byId.get(id)!)
-      .sort((x, y) => x.slotValue - y.slotValue || (x.id < y.id ? -1 : 1));
+      .sort((x, y) => peerValue(x, theme) - peerValue(y, theme) || (x.id < y.id ? -1 : 1));
     const drop = seeded.find((c) => {
       const after = { ...cur(ctx, d).plan };
       addJob(after, jobOf(c), -1);
@@ -1764,7 +1784,7 @@ function fillRoles(ctx: GrowContext, plan: Plan, d: GrowDeck, shape: Shape, slot
           earnsRole(ctx, d, c, role) &&
           supported(ctx, d, c) &&
           gateOpen(ctx, plan, d, c),
-        (c) => c.roleValue * planPull(ctx, plan, d, c),
+        (c) => peerValue(c, `role:${role}`) * planPull(ctx, plan, d, c),
       );
       if (!pick) break;
       add(ctx, d, pick, ctx.roleLabels.get(role) ?? role);
@@ -1840,7 +1860,8 @@ function fillCurve(
     }
     const inSlot = (c: GrowCard) => slot < 0 || c.slot === slot;
     // Within a slot, strength; across slots, quality among peers, so price does not decide.
-    const score = (c: GrowCard) => (slot >= 0 ? c.slotValue : c.q) * planPull(ctx, plan, d, c);
+    const score = (c: GrowCard) =>
+      (slot >= 0 ? peerValue(c, 'slot') : c.q) * planPull(ctx, plan, d, c);
     const pick =
       (wantCreature
         ? best(ctx.cards, (c) => base(c) && inSlot(c) && c.facts.creature, score)
@@ -2247,6 +2268,7 @@ function planResult(
 
 interface Ranked {
   style: string;
+  plan: Plan;
   score: number;
   result: BuildResult;
 }
@@ -2311,13 +2333,27 @@ export function pickerPlans(
  * their first option is this list's first deck.
  */
 function rankPlans(ctx: GrowContext, pool: Pool): Ranked[] {
+  // With the card score's switch on, strength still ranks the plans: the score picks among
+  // similar cards for the plan the builder chose, never the plan (rankedResult builds it).
+  const peers = ctx.cards.map((c) => c.peer);
+  for (const c of ctx.cards) c.peer = undefined;
   const out: Ranked[] = [];
-  for (const plan of planList(ctx)) {
-    const result = planResult(ctx, plan, pool, []);
-    if (result?.explanation.pick)
-      out.push({ style: plan.style, score: result.explanation.pick.score, result });
+  try {
+    for (const plan of planList(ctx)) {
+      const result = planResult(ctx, plan, pool, []);
+      if (result?.explanation.pick)
+        out.push({ style: plan.style, plan, score: result.explanation.pick.score, result });
+    }
+  } finally {
+    ctx.cards.forEach((c, i) => (c.peer = peers[i]));
   }
   return out.sort(byPlanScore);
+}
+
+/** A ranked plan's deck, built again with the card score's switch when it is on. */
+function rankedResult(ctx: GrowContext, r: Ranked, pool: Pool): BuildResult {
+  if (!ctx.cards.some((c) => c.peer)) return r.result;
+  return planResult(ctx, r.plan, pool, []) ?? r.result;
 }
 
 function labelOf(config: BulkBrewConfig, style: string): string {
@@ -2353,7 +2389,7 @@ function bestFit(ctx: GrowContext, pool: Pool): BuildResult {
     ranked.length > 1
       ? `Compared ${ranked.length} archetypes and kept ${label}, the best fit for this bulk list. Next: ${shown.join(', ')}.`
       : `Built ${label}, the only archetype this bulk list fills.`;
-  const r = top.result;
+  const r = rankedResult(ctx, top, pool);
   const explanation: BuildExplanation = {
     ...r.explanation,
     notes: [note, ...r.explanation.notes],
@@ -2566,7 +2602,7 @@ function replacementFor(
     const pick = best(
       ctx.cards,
       (c) => c.facts.roles.includes(role) && ok(c) && earnsRole(ctx, d, c, role),
-      (c) => c.roleValue * planPull(ctx, plan, d, c),
+      (c) => peerValue(c, `role:${role}`) * planPull(ctx, plan, d, c),
     );
     if (pick) return { c: pick, why };
   }
@@ -2578,7 +2614,7 @@ function replacementFor(
       ctx.cards,
       (c) =>
         c.jobs[plan.index]?.as === as && ok(c) && earns(ctx, d, c.facts.card, c.gate, credit, 1),
-      (c) => c.jobs[plan.index]!.weight * c.slotQ,
+      (c) => c.jobs[plan.index]!.weight * peerQ(c, `theme:${plan.index}`),
     );
     if (pick) return { c: pick, why: `${side[1]}: ${pick.jobs[plan.index]!.job}` };
   }
@@ -2586,7 +2622,7 @@ function replacementFor(
   const inSlot = best(
     ctx.cards,
     (c) => ok(c) && c.slot === out.slot,
-    (c) => c.slotValue * planPull(ctx, plan, d, c),
+    (c) => peerValue(c, 'slot') * planPull(ctx, plan, d, c),
   );
   if (inSlot) return { c: inSlot, why: curveWhy(out.slot) };
   const any = best(ctx.cards, ok, (c) => c.q * planPull(ctx, plan, d, c));
@@ -2670,6 +2706,13 @@ function feedNeeds(
     const res = new Set(feedResources(ref, d.supply, ctx.poolSupply, card, ctx.config));
     const supplies = (x: GrowCard) =>
       cardSupply(x.facts.card, ctx.config, ctx.size).some((r) => res.has(r));
+    // Among the suppliers of what it feeds, at its best.
+    const feedValue = (x: GrowCard) =>
+      Math.max(
+        ...cardSupply(x.facts.card, ctx.config, ctx.size)
+          .filter((r) => res.has(r))
+          .map((r) => peerValue(x, `feed:${r}`)),
+      );
     // As many rounds as the need can ask for ("four or more Wizards" asks 14 at 100).
     const rounds = Math.max(
       FEED_ROUNDS,
@@ -2683,7 +2726,7 @@ function feedNeeds(
           supplies(s) &&
           supported(ctx, d, s, 1, true) &&
           gateOpen(ctx, plan, d, s),
-        (s) => s.slotValue * planPull(ctx, plan, d, s),
+        (s) => feedValue(s) * planPull(ctx, plan, d, s),
       );
       if (!inn) break;
       // The copy that goes: never the card or a supplier. First a curve copy,
@@ -3107,7 +3150,8 @@ export function buildGrowDeck(
       );
   }
   // No kin to build: best fit, which never holds the style the pool falls short of.
-  const fit = rankPlans(ctx, pool).find((r) => r.style !== style)?.result;
+  const other = rankPlans(ctx, pool).find((r) => r.style !== style);
+  const fit = other && rankedResult(ctx, other, pool);
   if (!fit)
     throw new BuildError(`Not enough cards to build ${label}: your bulk list has ${theme.lacks}.`);
   return withNote(

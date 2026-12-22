@@ -401,26 +401,40 @@ describe('card score rules', () => {
 describe('peer strengths', () => {
   const cards = readCards('Lightning Bolt', 'Disfigure', 'Murder', 'Fire Imp', 'Mulldrifter');
   const strength = [5, 4, 3, 6, 7];
-  const peers = cards.map((card, i) => ({
-    id: card.id,
-    card,
-    strength: strength[i]!,
-    group: card.types.includes('creature') ? 'creature' : 'spell',
-  }));
+  // Spells and creatures apart; removal ranked in the role view, every slot in the body view.
+  const peers = cards.map((card, i) => {
+    const kind = card.types.includes('creature') ? 'creature' : 'spell';
+    const removal = card.name !== 'Mulldrifter';
+    return {
+      id: card.id,
+      card,
+      strength: strength[i]!,
+      groups: [
+        { key: `slot:${kind}`, view: 'body' as const },
+        ...(removal ? [{ key: `removal:${kind}`, view: 'role' as const }] : []),
+      ],
+    };
+  });
   const ranked = peerStrengths(peers, SCORE, CONFIG);
 
   it("keeps each group's strengths and hands them out in the score's order", () => {
-    for (const group of ['creature', 'spell']) {
-      const g = peers.filter((p) => p.group === group);
-      for (const view of ['role', 'body'] as const) {
-        const got = g.map((p) => ranked.get(p.id)![view]);
-        expect([...got].sort()).toEqual(g.map((p) => p.strength).sort());
-        const byScore = [...g].sort(
-          (a, b) => scoreView(score(b.card), view) - scoreView(score(a.card), view),
-        );
-        const values = byScore.map((p) => ranked.get(p.id)![view]);
-        expect(values).toEqual([...values].sort((a, b) => b - a));
-      }
+    for (const [key, view] of [
+      ['slot:spell', 'body'],
+      ['slot:creature', 'body'],
+      ['removal:spell', 'role'],
+      ['removal:creature', 'role'],
+    ] as const) {
+      const g = peers.filter((p) => p.groups.some((x) => x.key === key));
+      const got = ranked.get(key)!;
+      expect(g.map((p) => got.get(p.id)!).sort()).toEqual(g.map((p) => p.strength).sort());
+      const byScore = [...g].sort(
+        (a, b) => scoreView(score(b.card), view) - scoreView(score(a.card), view),
+      );
+      const values = byScore.map((p) => got.get(p.id)!);
+      expect(values).toEqual([...values].sort((a, b) => b - a));
     }
+    // Fire Imp alone among removal creatures keeps its own strength; among creatures it ranks.
+    const imp = cards.find((c) => c.name === 'Fire Imp')!;
+    expect(ranked.get('removal:creature')!.get(imp.id)).toBe(6);
   });
 });

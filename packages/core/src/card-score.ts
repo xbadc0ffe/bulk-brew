@@ -651,42 +651,51 @@ export function scoreChoosesWithinSlot(cfg: CardScoreConfig | undefined, read: b
   return read && cfg?.builder?.withinSlot === true;
 }
 
-/** A card the builder ranks among its peers: `group` names its slot and kind. */
+/**
+ * A card the builder ranks among its peers: each group names the cards that
+ * compete for one kind of pick in one curve slot and card kind (a role's
+ * cards, a theme side's, a slot's), with the view that pick reads.
+ */
 export interface PeerCard {
   id: string;
   card: CardRecord;
   strength: number;
-  group: string;
+  groups: readonly { key: string; view: ScoreView }[];
 }
 
 /**
- * Each card's strength in each view, reassigned within its group in the
- * score's order: the best-scoring card takes the group's highest strength,
- * and so on. Strength's own values stay, so a choice among peers follows the
- * score while every choice across groups weighs what it weighed before.
+ * Per group, each member's strength reassigned in the score's order: the
+ * best-scoring member takes the group's highest strength, and so on. The
+ * group's own values stay, so a choice among peers follows the score while a
+ * choice across groups (a dearer slot against a cheaper one) weighs what it
+ * did. Keyed by group, then card id.
  */
 export function peerStrengths(
   peers: readonly PeerCard[],
   cfg: CardScoreConfig,
   structure: StructureConfig,
-): Map<string, Record<ScoreView, number>> {
-  const out = new Map<string, Record<ScoreView, number>>();
-  const groups = new Map<string, PeerCard[]>();
-  for (const x of peers) groups.set(x.group, [...(groups.get(x.group) ?? []), x]);
-  for (const g of groups.values()) {
-    const values = g.map((x) => x.strength).sort((a, b) => b - a);
-    const scores = new Map(g.map((x) => [x.id, cardScore(x.card, cfg, structure)]));
-    for (const view of ['role', 'body'] as const) {
-      const at = (x: PeerCard) => scoreView(scores.get(x.id)!, view);
-      const order = [...g].sort(
-        (a, b) => at(b) - at(a) || b.strength - a.strength || (a.id < b.id ? -1 : 1),
-      );
-      order.forEach((x, i) => {
-        const o = out.get(x.id) ?? { role: x.strength, body: x.strength };
-        o[view] = values[i]!;
-        out.set(x.id, o);
-      });
+): Map<string, Map<string, number>> {
+  const scores = new Map<string, CardScore>();
+  const scoreOf = (x: PeerCard) => {
+    let s = scores.get(x.id);
+    if (!s) scores.set(x.id, (s = cardScore(x.card, cfg, structure)));
+    return s;
+  };
+  const groups = new Map<string, { view: ScoreView; members: PeerCard[] }>();
+  for (const x of peers)
+    for (const { key, view } of x.groups) {
+      const g = groups.get(key) ?? { view, members: [] };
+      g.members.push(x);
+      groups.set(key, g);
     }
+  const out = new Map<string, Map<string, number>>();
+  for (const [key, { view, members }] of groups) {
+    const values = members.map((x) => x.strength).sort((a, b) => b - a);
+    const at = (x: PeerCard) => scoreView(scoreOf(x), view);
+    const order = [...members].sort(
+      (a, b) => at(b) - at(a) || b.strength - a.strength || (a.id < b.id ? -1 : 1),
+    );
+    out.set(key, new Map(order.map((x, i) => [x.id, values[i]!])));
   }
   return out;
 }
