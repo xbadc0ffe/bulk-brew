@@ -6,6 +6,7 @@ import { RARITIES, type CardType, type Color, type DeckSize, type Settings } fro
 import { checkCardNeeds, type CardNeedsConfig } from './card-needs.ts';
 import { validateLearnedConfig, type LearnedConfig } from './learned.ts';
 import type { LabelScope, LabelSide, LabelSpeed } from './labeller/labels.ts';
+import type { WantFrom, WantStrength, WantWho } from './labeller/wants-grammar.ts';
 import {
   checkThemeBulk,
   checkThemeRules,
@@ -135,6 +136,48 @@ export interface LabelClause extends Omit<
   notSameAbility?: LabelClause;
   /** No other label of the card meets this clause's label fields. */
   notSameCard?: LabelClause;
+  /** One want of the card meets every field of this (docs/guides/wants.md): what the card rewards. */
+  want?: WantClause;
+}
+
+/**
+ * One way a card's wants (reading.ts ReadWant) meet a label clause: one want
+ * meets every field given. A want the card meets by itself, or one only the
+ * opponents can supply, is no reward for the rest of the deck, so it counts
+ * only where `self` or `opponents` says so.
+ */
+export interface WantClause {
+  /** Its event is one of these (labeller.json `wants.events`). */
+  events?: string[];
+  /** Its state is one of these (`wants.states`). */
+  states?: string[];
+  /** Its object's kind is one of these ("creature", "card-in-graveyard"). */
+  kinds?: string[];
+  /**
+   * Its object is one of these card types whichever way it is met: each
+   * alternative's type, each type it may be, or its kind ("an instant or
+   * sorcery spell" needs both listed; "a creature or a token" is no token).
+   */
+  types?: string[];
+  /** Each way its object is met names only subtypes from these ("a Treasure or Food token"). */
+  subtypes?: string[];
+  /** Each way its object is met has a limit matching one of these regular expressions ("^token$"). */
+  limits?: string[];
+  /** No way its object is met has a limit matching one of these. */
+  notLimits?: string[];
+  /** Its counter kind is one of these ("+1/+1"). */
+  counters?: string[];
+  strengths?: WantStrength[];
+  /** Who does it or holds the state; a want that names nobody fails. */
+  who?: WantWho[];
+  /** Where it was read: trigger, condition, cost, or effect. */
+  from?: WantFrom[];
+  /** It pays with its object in one of these ways (sacrifice, discard, exile, tuck). */
+  spends?: string[];
+  /** Also a want the card meets by itself (default: it does not count). */
+  self?: boolean;
+  /** Also a want of the opponents (default: it does not count). */
+  opponents?: boolean;
 }
 
 export interface RoleDef {
@@ -948,9 +991,79 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
     problems.push(`${w}.faces: must be a non-empty list of numbers`);
 }
 
+const WANT_LIST_KEYS = [
+  'events',
+  'states',
+  'kinds',
+  'types',
+  'subtypes',
+  'limits',
+  'notLimits',
+  'counters',
+  'strengths',
+  'who',
+  'from',
+  'spends',
+] as const;
+/** The closed values of a want's fields (labeller/wants-grammar.ts). */
+const WANT_VALUES: Partial<Record<(typeof WANT_LIST_KEYS)[number], Set<string>>> = {
+  strengths: new Set(['needs', 'scales', 'bonus', 'drawback']),
+  who: new Set(['you', 'opponent', 'any']),
+  from: new Set(['trigger', 'condition', 'cost', 'effect']),
+  spends: new Set(['sacrifice', 'discard', 'exile', 'tuck']),
+};
+
+/** Problems in a label clause's `want`; its event and state names are checked by npm run config:check. */
+function checkWantClause(w: string, c: unknown, problems: string[]): void {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) {
+    problems.push(`${w}: must be an object`);
+    return;
+  }
+  const want = c as WantClause;
+  for (const k of Object.keys(want))
+    if (!(WANT_LIST_KEYS as readonly string[]).includes(k) && k !== 'self' && k !== 'opponents')
+      problems.push(`${w}: unknown key "${k}"`);
+  for (const k of WANT_LIST_KEYS) {
+    const v = want[k];
+    if (v === undefined) continue;
+    if (!Array.isArray(v) || v.length === 0 || v.some((x) => typeof x !== 'string')) {
+      problems.push(`${w}.${k}: must be a non-empty list of strings`);
+      continue;
+    }
+    for (const x of v as string[])
+      if (WANT_VALUES[k] && !WANT_VALUES[k].has(x))
+        problems.push(`${w}.${k}: unknown value "${x}"`);
+  }
+  for (const k of ['limits', 'notLimits'] as const)
+    for (const re of want[k] ?? []) {
+      try {
+        new RegExp(re);
+      } catch {
+        problems.push(`${w}.${k}: bad regular expression "${re}"`);
+      }
+    }
+  for (const k of ['self', 'opponents'] as const)
+    if (want[k] !== undefined && typeof want[k] !== 'boolean')
+      problems.push(`${w}.${k}: must be true or false`);
+  // Without one of these the clause would take any want at all.
+  const positive = [
+    'events',
+    'states',
+    'kinds',
+    'types',
+    'subtypes',
+    'limits',
+    'counters',
+    'spends',
+  ];
+  if (!positive.some((k) => want[k as keyof WantClause] !== undefined))
+    problems.push(`${w}: needs a positive condition (${positive.join(', ')})`);
+}
+
 /**
- * Problems in a role's label clauses (RoleDef.labels). Label ids and kinds are
- * checked against config/labels.json by npm run config:check, which loads it.
+ * Problems in a role's label clauses (RoleDef.labels). Label ids and kinds, and
+ * want events and states, are checked against config/labels.json and
+ * config/labeller.json by npm run config:check, which loads them.
  */
 export function checkLabelMatcher(where: string, m: unknown, problems: string[]): void {
   if (!Array.isArray(m) || m.length === 0) {
@@ -969,7 +1082,8 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
       if (
         (LABEL_LIST_KEYS as readonly string[]).includes(k) ||
         (LABEL_OTHER_KEYS as readonly string[]).includes(k) ||
-        (BESIDE_KEYS as readonly string[]).includes(k)
+        (BESIDE_KEYS as readonly string[]).includes(k) ||
+        k === 'want'
       )
         continue;
       if (['anyTags', 'allTags', 'excludeTags', 'derived'].includes(k))
@@ -981,17 +1095,19 @@ export function checkLabelMatcher(where: string, m: unknown, problems: string[])
       problems.push(`${w}: label fields need "anyLabels"`);
     for (const k of [...LABEL_OTHER_KEYS, ...BESIDE_KEYS] as const)
       if (!labelled && c[k] !== undefined) problems.push(`${w}: "${k}" needs "anyLabels"`);
+    // A label or a want is a positive condition, so exclusions alone are fine beside one.
+    const positive = labelled || c.want !== undefined;
     if (Object.keys(card).length) {
       const own: string[] = [];
       checkMatcher(w, [card], own);
-      // A label is a positive condition, so exclusions alone are fine beside one.
       problems.push(
         ...own
-          .filter((p) => !(labelled && p.endsWith('clause needs a positive condition')))
+          .filter((p) => !(positive && p.endsWith('clause needs a positive condition')))
           .map((p) => p.replace(`${w}[0]`, w)),
       );
-    } else if (!labelled) problems.push(`${w}: empty clause would match every card`);
+    } else if (!positive) problems.push(`${w}: empty clause would match every card`);
     checkLabelFields(w, c, problems);
+    if (c.want !== undefined) checkWantClause(`${w}.want`, c.want, problems);
     for (const k of BESIDE_KEYS) {
       const s = c[k];
       if (s === undefined) continue;

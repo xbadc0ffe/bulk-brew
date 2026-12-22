@@ -8,6 +8,7 @@ import {
   type BulkBrewConfig,
   type LabelClause,
   type Matcher,
+  type RoleDef,
 } from './config.ts';
 import type { CardFacts } from './candidates.ts';
 import { themeCredit } from './card-needs.ts';
@@ -34,6 +35,8 @@ export interface DisplayTagDef {
   match?: Matcher;
   /** Label clauses that count for this tag where the pack carries the reading (roles.ts `cardMeets`). */
   labels?: LabelClause[];
+  /** A role whose label clauses count for this tag too, read from config/roles.json so the two never drift. */
+  roleLabels?: string;
 }
 
 export interface DisplayTagsConfig {
@@ -66,10 +69,32 @@ export function displayTagsFor(
       ...sides.filter((s) => t.styles?.includes(s.style)).map((s) => themeCredit(s.style, s.as)),
     ];
     if (credits.length > 0) return !earned || credits.some(earned);
-    if (!t.match || !cardMeets(card, t.match, t.labels)) return false;
+    if (!t.match || !cardMeets(card, t.match, displayTagLabels(t, config))) return false;
     const held = t.earnRoles?.filter((r) => facts.roles.includes(r)) ?? [];
     return !earned || held.length === 0 || held.some(earned);
   });
+}
+
+const joined = new WeakMap<DisplayTagDef, { roles: RoleDef[]; clauses?: LabelClause[] }>();
+
+/**
+ * A tag's label clauses: those of its `roleLabels` role, then its own `labels`;
+ * undefined when it has none. Joined once per tag and roles config.
+ */
+export function displayTagLabels(
+  t: DisplayTagDef,
+  config: BulkBrewConfig,
+): LabelClause[] | undefined {
+  if (t.roleLabels === undefined) return t.labels;
+  const roles = config.roles.roles;
+  let j = joined.get(t);
+  if (!j || j.roles !== roles) {
+    const role = roles.find((r) => r.id === t.roleLabels);
+    const clauses = [...(role?.labels ?? []), ...(t.labels ?? [])];
+    j = { roles, ...(clauses.length ? { clauses } : {}) };
+    joined.set(t, j);
+  }
+  return j.clauses;
 }
 
 /** Every Tagger slug the display tags reference, for checking against the pack. */
@@ -107,12 +132,17 @@ export function validateDisplayTags(tags: DisplayTagsConfig, config: BulkBrewCon
     for (const s of t.styles ?? [])
       if (!styles.has(s)) problems.push(`display tag ${t.id}: unknown style ${s}`);
     if (t.match !== undefined) checkMatcher(`display tag ${t.id}: match`, t.match, problems);
-    if (t.labels !== undefined) {
+    if (t.labels !== undefined)
       checkLabelMatcher(`display tag ${t.id}: labels`, t.labels, problems);
-      // Labels replace the tag matcher only where the pack carries the reading; elsewhere the matcher decides.
-      if (!t.match?.length)
-        problems.push(`display tag ${t.id}: labels need a match to fall back on`);
+    if (t.roleLabels !== undefined) {
+      const role = config.roles.roles.find((r) => r.id === t.roleLabels);
+      if (!role) problems.push(`display tag ${t.id}: roleLabels: unknown role ${t.roleLabels}`);
+      else if (!role.labels?.length)
+        problems.push(`display tag ${t.id}: roleLabels: role ${t.roleLabels} has no label clauses`);
     }
+    // Labels replace the tag matcher only where the pack carries the reading; elsewhere the matcher decides.
+    if ((t.labels !== undefined || t.roleLabels !== undefined) && !t.match?.length)
+      problems.push(`display tag ${t.id}: labels need a match to fall back on`);
   }
   return problems;
 }

@@ -6,9 +6,11 @@ import labelsConfig from '../../../config/labels.json';
 import { factsFor } from '../src/candidates.ts';
 import type { CardNeedsConfig } from '../src/card-needs.ts';
 import {
+  displayTagLabels,
   displayTagReferences,
   displayTagsFor,
   validateDisplayTags,
+  type DisplayTagDef,
   type DisplayTagsConfig,
 } from '../src/display-tags.ts';
 import { cardEffects, fullyRead } from '../src/labeller/effects.ts';
@@ -109,10 +111,8 @@ const tagsOf = (cards: CardRecord[], tags = SHIPPED) => {
     ]),
   );
 };
-const withoutLabels: DisplayTagsConfig = {
-  ...SHIPPED,
-  tags: SHIPPED.tags.map(({ labels: _l, ...t }) => t),
-};
+const strip = ({ labels: _l, roleLabels: _r, ...t }: DisplayTagDef): DisplayTagDef => t;
+const withoutLabels: DisplayTagsConfig = { ...SHIPPED, tags: SHIPPED.tags.map(strip) };
 
 describe('display tags on the labeller reading', () => {
   it('reads a tag from its label clauses where the pack carries the reading', () => {
@@ -160,15 +160,31 @@ describe('display tags on the labeller reading', () => {
 
   it('reads a tag without label clauses from its tag matcher on a labelled pack', () => {
     const cards = labelPack(NAMES, true);
-    const onTags = SHIPPED.tags.filter((t) => t.match && !t.labels).map((t) => t.label);
-    expect(onTags).toContain('Card flow');
-    const got = tagsOf(cards);
+    // Card flow and Card advantage left on tags, as a tag that failed its judging stays.
+    const tags = {
+      ...SHIPPED,
+      tags: SHIPPED.tags.map((t) => (['cardFlow', 'cardAdvantage'].includes(t.id) ? strip(t) : t)),
+    };
+    const onTags = tags.tags.filter((t) => t.match && !displayTagLabels(t, CONFIG));
+    expect(onTags.map((t) => t.label)).toEqual(
+      expect.arrayContaining(['Card flow', 'Card advantage']),
+    );
+    const got = tagsOf(cards, tags);
     const want = tagsOf(cards, withoutLabels);
-    for (const c of cards)
-      expect(
-        got[c.name]!.filter((l) => onTags.includes(l)),
-        c.name,
-      ).toEqual(want[c.name]!.filter((l) => onTags.includes(l)));
+    const on = (labels: string[]) => labels.filter((l) => onTags.some((t) => t.label === l));
+    for (const c of cards) expect(on(got[c.name]!), c.name).toEqual(on(want[c.name]!));
+  });
+
+  it("reads a roleLabels tag from its role's label clauses, then its own", () => {
+    const advantage = SHIPPED.tags.find((t) => t.id === 'cardAdvantage')!;
+    const role = CONFIG.roles.roles.find((r) => r.id === 'cardAdvantage')!;
+    expect(advantage.roleLabels).toBe('cardAdvantage');
+    expect(displayTagLabels(advantage, CONFIG)).toEqual(role.labels);
+    const own = { anyLabels: ['card-flow'] };
+    expect(displayTagLabels({ ...advantage, labels: [own] }, CONFIG)).toEqual([
+      ...role.labels!,
+      own,
+    ]);
   });
 });
 
@@ -224,10 +240,22 @@ describe('display tag validation', () => {
           labels: [{ anyLabel: ['x'] } as never],
         },
         { id: 'c', label: 'C', description: '', roles: ['removal'], earnRoles: ['nope'] },
+        { id: 'd', label: 'D', description: '', roles: ['removal'], roleLabels: 'nope' },
+        {
+          id: 'e',
+          label: 'E',
+          description: '',
+          match: [{ anyTags: ['draw'] }],
+          roleLabels: 'finisher',
+        },
+        { id: 'f', label: 'F', description: '', roles: ['removal'], roleLabels: 'removal' },
       ],
     };
     const problems = validateDisplayTags(bad, CONFIG).join('\n');
     expect(problems).toMatch(/a: labels need a match to fall back on/);
+    expect(problems).toMatch(/d: roleLabels: unknown role nope/);
+    expect(problems).toMatch(/e: roleLabels: role finisher has no label clauses/);
+    expect(problems).toMatch(/f: labels need a match to fall back on/);
     expect(problems).toMatch(/b: labels\[0\]: unknown key "anyLabel"/);
     expect(problems).toMatch(/c: unknown role nope/);
     expect(problems).toMatch(/c: earnRoles need a match to check/);

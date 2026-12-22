@@ -4,10 +4,27 @@
 // pack without the reading, and for a role with no label clauses. A card the
 // labeller did not read whole keeps what its labels give and takes the tags'
 // word for each role they did not give, since the unread sentence may hold it.
+// A clause may also read the card's wants (what it rewards); a definition that
+// does falls back the same way for a card whose wants were not read whole.
 
-import type { BulkBrewConfig, LabelClause, Matcher, MatcherClause, RoleDef } from './config.ts';
+import type {
+  BulkBrewConfig,
+  LabelClause,
+  Matcher,
+  MatcherClause,
+  RoleDef,
+  WantClause,
+} from './config.ts';
 import { cardMatches, clauseMatches } from './matchers.ts';
-import { cardIsRead, cardLabelsOf, cardReadWhole, type ReadLabel } from './reading.ts';
+import {
+  cardIsRead,
+  cardLabelsOf,
+  cardReadWhole,
+  cardWantsOf,
+  type ReadLabel,
+  type ReadWant,
+  type ReadWantObject,
+} from './reading.ts';
 import type { CardRecord } from './types.ts';
 
 /** The fields of a label clause that read a label, not the card. */
@@ -31,12 +48,15 @@ const LABEL_FIELDS = new Set([
   'sameAbility',
   'notSameAbility',
   'notSameCard',
+  'want',
 ]);
 
 interface CompiledClause {
   /** The card fields, as a tag matcher clause reads them; undefined when there are none. */
   card?: MatcherClause;
   notLimits: RegExp[];
+  wantLimits: RegExp[];
+  wantNotLimits: RegExp[];
 }
 
 const compiled = new WeakMap<LabelClause, CompiledClause>();
@@ -47,7 +67,12 @@ function compile(c: LabelClause): CompiledClause {
     const card = Object.fromEntries(
       Object.entries(c).filter(([k]) => !LABEL_FIELDS.has(k)),
     ) as MatcherClause;
-    out = { notLimits: (c.notLimits ?? []).map((re) => new RegExp(re)) };
+    const res = (list: string[] | undefined) => (list ?? []).map((re) => new RegExp(re));
+    out = {
+      notLimits: res(c.notLimits),
+      wantLimits: res(c.want?.limits),
+      wantNotLimits: res(c.want?.notLimits),
+    };
     if (Object.keys(card).length) out.card = card;
     compiled.set(c, out);
   }
@@ -79,10 +104,60 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   return true;
 }
 
-/** Whether a card meets one label clause: its card fields, and one label with every label field. */
+/**
+ * The ways a want's object can be met, each with its card type and limits: its
+ * alternatives, else each type it may be, else its kind. Shared limits go with each.
+ */
+function objectWays(o: ReadWantObject): { type: string; limits: string[] }[] {
+  if (o.alts?.length)
+    return o.alts.map((a) => ({ type: a.type, limits: [...o.limits, ...a.limits] }));
+  if (o.types?.length) return o.types.map((type) => ({ type, limits: o.limits }));
+  return [{ type: o.kind, limits: o.limits }];
+}
+
+/** Whether one want meets a clause's `want`, given its compiled limits. */
+function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegExp[]): boolean {
+  // Met by the card alone, or only by the opponents: no reward for the rest of the deck.
+  if (w.self && !c.self) return false;
+  if (w.opponents && !c.opponents) return false;
+  const named =
+    (w.event !== undefined && c.events?.includes(w.event)) ||
+    (w.state !== undefined && c.states?.includes(w.state));
+  if ((c.events || c.states) && !named) return false;
+  const o = w.object;
+  if (c.kinds && (!o || !c.kinds.includes(o.kind))) return false;
+  // The object must be what the clause names whichever way it is met: "a creature or a
+  // token" wants no token, since any creature meets it.
+  const ways = o ? objectWays(o) : [];
+  const every = (test: (way: { type: string; limits: string[] }) => boolean) =>
+    ways.length > 0 && ways.every(test);
+  if (c.types && !every((x) => c.types!.includes(x.type))) return false;
+  const subtypesOf = (x: { limits: string[] }) =>
+    x.limits.filter((l) => l.startsWith('subtype:')).map((l) => l.slice(8).split('|'));
+  if (
+    c.subtypes &&
+    !every((x) => subtypesOf(x).some((s) => s.every((t) => c.subtypes!.includes(t))))
+  )
+    return false;
+  if (c.limits && !every((x) => x.limits.some((l) => limits.some((re) => re.test(l)))))
+    return false;
+  if (c.notLimits && ways.some((x) => x.limits.some((l) => notLimits.some((re) => re.test(l)))))
+    return false;
+  if (c.counters && (w.counter === undefined || !c.counters.includes(w.counter))) return false;
+  if (c.strengths && !c.strengths.includes(w.strength)) return false;
+  if (c.who && (w.who === undefined || !c.who.includes(w.who))) return false;
+  if (c.from && !c.from.includes(w.from)) return false;
+  if (c.spends && (w.spends === undefined || !c.spends.includes(w.spends))) return false;
+  return true;
+}
+
+/** Whether a card meets one label clause: its card fields, one label with every label field, and one want with every want field. */
 export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
-  const own = compile(c).card;
-  if (own && !clauseMatches(card, own)) return false;
+  const k = compile(c);
+  if (k.card && !clauseMatches(card, k.card)) return false;
+  const want = c.want;
+  if (want && !cardWantsOf(card).some((w) => wantMeets(w, want, k.wantLimits, k.wantNotLimits)))
+    return false;
   if (!c.anyLabels) return true;
   const labels = cardLabelsOf(card);
   const beside = (l: ReadLabel, d: LabelClause) =>
@@ -100,12 +175,15 @@ export function labelClauseMatches(card: CardRecord, c: LabelClause): boolean {
  * Whether a card meets a definition given in both forms: `labels` where its
  * pack carries the reading, `match` otherwise. A card the labeller did not
  * read whole also meets it when `match` holds, since the unread sentence may
- * hold it. Roles and display tags read their definitions this way.
+ * hold it: its effects, or its wants where a clause reads wants. Roles and
+ * display tags read their definitions this way.
  */
 export function cardMeets(card: CardRecord, match: Matcher, labels?: LabelClause[]): boolean {
   if (!cardIsRead(card) || !labels) return cardMatches(card, match);
   if (labels.some((c) => labelClauseMatches(card, c))) return true;
-  return !cardReadWhole(card).effects && cardMatches(card, match);
+  const whole = cardReadWhole(card);
+  const partly = !whole.effects || (!whole.wants && labels.some((c) => c.want !== undefined));
+  return partly && cardMatches(card, match);
 }
 
 /**
