@@ -265,6 +265,79 @@
             "^named:",
             "^shares-type$"
           ]
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["attack-block", "freeze"],
+          "condition": false,
+          "objects": ["permanent"],
+          "notSameAbility": {
+            "anyLabels": ["pump"],
+            "sides": ["yours"]
+          },
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^not-type:(?!land$)",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^same-name$",
+            "^chosen-type$",
+            "^named:",
+            "^shares-type$"
+          ],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["weaken"],
+          "durations": ["while", "lasting"],
+          "stats": ["^[0-9X]+/[0-9X]+$"],
+          "condition": false,
+          "objects": ["permanent"],
+          "notSameAbility": {
+            "anyLabels": ["pump"],
+            "sides": ["yours"]
+          },
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^not-type:(?!land$)",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^same-name$",
+            "^chosen-type$",
+            "^named:",
+            "^shares-type$"
+          ],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
+        },
+        {
+          "anyLabels": ["steal"],
+          "sides": ["opponents"],
+          "kinds": ["while", "lasting"],
+          "condition": false,
+          "objects": ["permanent"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^not-type:(?!land$)",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^same-name$",
+            "^chosen-type$",
+            "^named:",
+            "^shares-type$"
+          ],
+          "notSameCard": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         }
       ]
     },
