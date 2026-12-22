@@ -1517,3 +1517,23 @@ describe('card counts from the labeller fixes', () => {
     expectNo('Boseiju Reaches Skyward // Branch of Boseiju', 'blink');
   });
 });
+
+describe('lockdown, damage shields, and untaps from the label fixes', () => {
+  it('reads an Aura that prevents the damage of its creature as lockdown, whatever else it gives', () => {
+    // "Enchanted creature has shadow" is no help beside "Prevent all damage ... dealt by enchanted creature".
+    expectLabel('Temporal Isolation', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    expectNo('Temporal Isolation', 'evasion-grant');
+    expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    // Damage to and by it: a shield on your own creature.
+    expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
+  });
+
+  it('reads a Saga chapter that prevents the damage of a creature while the Saga stays as tempo', () => {
+    expectLabel("Old Fat Spider Can't See Me", {
+      label: 'tempo',
+      kind: 'prevent',
+      side: 'opponents',
+      duration: 'saga',
+    });
+  });
+});

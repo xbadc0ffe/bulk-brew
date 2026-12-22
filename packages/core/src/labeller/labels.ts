@@ -2427,6 +2427,9 @@ function attachedWhose(
         const other = otherOf(r);
         if (v === 'attach' && other && objectWhose(other) === 'opponent') return 'theirs';
         if (aura && harmsHoldersController(r, a)) harm = true;
+        // "Prevent all damage that would be dealt by enchanted creature" silences what it is on,
+        // whatever it gives besides (Temporal Isolation's shadow).
+        if (aura && preventsItsDamage(r, a)) return 'theirs';
         const o = objectOf(r);
         if (!o || objectSelect(o) !== 'attached') continue;
         if (v === 'gain-control') return 'stolen';
@@ -2477,6 +2480,24 @@ function takesAway(r: EffectRecord, a: AbilityEffects): boolean {
   return !sentencesOf(a)
     .flatMap(recordsIn)
     .some((x) => verbOf(x) === 'put-onto-battlefield');
+}
+
+/**
+ * An Aura's static, unconditional "Prevent all damage that would be dealt by enchanted creature":
+ * the damage of what it is on, not damage to it (Gaseous Form's "to and dealt by" is a shield).
+ */
+function preventsItsDamage(r: EffectRecord, a: AbilityEffects): boolean {
+  const src = sourceOf(r);
+  return (
+    verbOf(r) === 'prevent-damage' &&
+    shapeOf(a) === 'static' &&
+    !objectOf(r) &&
+    !!src &&
+    objectSelect(src) === 'attached' &&
+    !conditionTexts(r).length &&
+    !conditionEvents(r).some((e) => e.object) &&
+    !hasRider(r, 'otherwise')
+  );
 }
 
 /**

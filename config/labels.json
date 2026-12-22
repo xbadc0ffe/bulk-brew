@@ -619,14 +619,14 @@
         },
         {
           "verbs": ["prevent-damage"],
-          "duration": ["end-of-turn", "combat", "next-turn"],
+          "duration": ["end-of-turn", "combat", "next-turn", "saga"],
           "source": {
             "kinds": ["creature", "permanent"],
             "whose": ["any", "opponent"],
             "select": ["target", "attached"]
           },
           "set": { "kind": "prevent" },
-          "note": "\"Prevent all combat damage that would be dealt by target attacking creature this turn\".",
+          "note": "\"Prevent all combat damage that would be dealt by target attacking creature this turn\"; a Saga's \"for as long as this Saga remains on the battlefield\" too.",
           "noObject": true
         }
       ],
