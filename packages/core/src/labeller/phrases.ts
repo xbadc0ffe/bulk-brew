@@ -917,16 +917,23 @@ export function parseObjects(t: string, g: Grammar, zone?: string): EffectObject
   // shares the first's, and its controller qualifier is the whole list's.
   const last = parts[parts.length - 1]!;
   const shared = DETERMINED.test(last) ? undefined : CONTROLLED.exec(last)?.[0];
+  // "Target creature card and all other cards with the same name from your graveyard": the
+  // last item's zone is also that of an earlier card with none of its own.
+  const where = ZONED.exec(last)?.[0];
   const out: EffectObject[] = [];
   for (const [i, p] of parts.entries()) {
     const own = shared && i < parts.length - 1 && !/\bcontrols?\b/.test(p);
     const with_ = own ? parseObject(p + shared, g, zone) : undefined;
-    const o = (with_?.kind === 'player' ? undefined : with_) ?? parseObject(p, g, zone);
+    let o = (with_?.kind === 'player' ? undefined : with_) ?? parseObject(p, g, zone);
+    if (o?.kind === 'card' && where && i < parts.length - 1)
+      o = parseObject(p + where, g, zone) ?? o;
     if (!o) return undefined;
     out.push(o);
   }
   return out;
 }
+
+const ZONED = / from (?:your|their|its owner's|that player's|target player's|a) graveyard$/i;
 
 const DETERMINED =
   /^(?:an?|each|all|target|another|up to|any|one|two|three|four|five|x|\d+|the|that|those|these|this|your|their|its)\b/i;

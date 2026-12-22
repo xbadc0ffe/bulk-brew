@@ -606,6 +606,18 @@ const EXPECTED: Record<string, string[]> = {
     'prevent-damage src=self/self n=1 dur=end-of-turn',
   ],
   'Decorated Griffin': ['prevent-damage o=player/you/yours n=1 dur=end-of-turn d=combat'],
+  // "With the same name as that permanent": the limit same-name. A search of another player's
+  // graveyard, hand, and library stays unread (see config/README.md).
+  Splinter: ['exile o=artifact/target/any', 'UNREAD', 'shuffle who=that-player'],
+  'Echoing Truth': ['bounce o=permanent/target/any to=hand + bounce o=permanent/each/any to=hand'],
+  // The last item's graveyard is also the first card's.
+  'Echoing Return': [
+    'return-from-graveyard o=card-in-graveyard/target/yours to=hand + return-from-graveyard o=card-in-graveyard/each/yours to=hand',
+  ],
+  'Exclusion Ritual': [
+    'exile o=permanent/target/any',
+    'restrict o=spell/each/any who=each-player dur=while d=cast',
+  ],
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],
@@ -1073,6 +1085,9 @@ describe('counts', () => {
       parseObject('a permanent that shares a card type with the chosen card', GRAMMAR)?.limits,
     ).toEqual(['shares-card-type']);
     expect(parseObject('Commander creatures you own', GRAMMAR)?.limits).toEqual(['commander']);
+    expect(
+      parseObject('all other permanents with the same name as that permanent', GRAMMAR)?.limits,
+    ).toEqual(['another', 'same-name']);
     // An amount no reader reads leaves the object unread.
     expect(
       parseObject('target creature with power less than or equal to the moon', GRAMMAR),

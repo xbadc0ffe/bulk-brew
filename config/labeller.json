@@ -1130,6 +1130,10 @@
         "limit": "shares-color"
       },
       {
+        "re": "with the same name as (?:that (?:permanent|card|creature|land|spell|artifact|enchantment)|the (?:exiled|chosen) card|~|it)",
+        "limit": "same-name"
+      },
+      {
         "re": "that shares? a card type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
         "limit": "shares-card-type"
       },
