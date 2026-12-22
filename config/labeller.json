@@ -1927,6 +1927,10 @@
       "event": "damage"
     },
     {
+      "re": "{text} would cause {source} to deal (?:combat |noncombat )?damage to {object}",
+      "event": "damage"
+    },
+    {
       "re": "{object} would die",
       "event": "dies"
     },

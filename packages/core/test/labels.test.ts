@@ -1536,4 +1536,53 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
       duration: 'saga',
     });
   });
+
+  it('reads damage to your permanents prevented, reduced, or sent elsewhere as protection', () => {
+    // "If a source would deal damage to a creature you control, prevent 1 of that damage".
+    expectLabel('Lashknife Barrier', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'yours',
+      scope: 'all',
+      object: ['creature'],
+    });
+    expectLabel('Daunting Defender', { label: 'protection', kind: 'prevent', scope: 'all' });
+    expectLabel('Phantom Centaur', { label: 'protection', kind: 'prevent', object: ['self'] });
+    // "The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead".
+    expectLabel('Ward of Piety', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectLabel('Charm Peddler', { label: 'protection', kind: 'prevent', object: ['creature'] });
+    expectLabel('Kor Chant', { label: 'protection', kind: 'prevent', side: 'yours' });
+    expectLabel('Mirrorwood Treefolk', { label: 'protection', kind: 'prevent', object: ['self'] });
+    // "Would cause a source to deal damage to that creature".
+    expectLabel('Silhouette', { label: 'protection', kind: 'prevent', object: ['creature'] });
+    // The damage the card's own creature would deal is no shield.
+    expectNo('Weeping Angel', 'protection');
+    // Sent to the controller of an opposing creature: no shield for you.
+    expectNo('Treacherous Link', 'protection');
+  });
+
+  it('reads damage some sources would deal prevented as a fog for those sources', () => {
+    // "Prevent all combat damage that would be dealt this turn by creatures with power 4 or greater".
+    expectLabel('Thwart the Enemy', { label: 'protection', kind: 'prevent', scope: 'all' });
+    expectLabel('Harmless Assault', {
+      label: 'protection',
+      kind: 'prevent',
+      side: 'both',
+      scope: 'all',
+    });
+  });
+
+  it('keeps a shield for you, the player, out of protection', () => {
+    expectNo('Circle of Protection: Red', 'protection');
+    expectNo('Eye for an Eye', 'protection');
+  });
+
+  it('does not read the damage a replacement changes as player damage', () => {
+    // "Instead that source deals that much damage to you and Eye for an Eye deals that much damage
+    // to that source's controller": only the second is the card's damage.
+    expectLabel('Eye for an Eye', { label: 'player-damage', kind: 'damage', side: 'opponents' });
+    expect(labelsOf('Eye for an Eye').filter((l) => l.label === 'player-damage')).toHaveLength(1);
+    expectNo('Forethought Amulet', 'player-damage');
+    expectNo('Divine Presence', 'player-damage');
+  });
 });

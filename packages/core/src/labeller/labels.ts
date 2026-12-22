@@ -1061,6 +1061,10 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
 
 const UNTIL_LEAVES = /^until (?:~|this \w+) leaves the battlefield$/;
 const MOVE_VERBS = new Set(['put-into-hand', 'put-onto-battlefield', 'land-to-battlefield']);
+/** Verbs that keep damage from what it would be dealt to: prevented, reduced, or sent elsewhere. */
+const SHIELD_VERBS = new Set(['prevent-damage', 'redirect']);
+/** A condition naming damage about to be dealt: "a source of your choice would deal damage to you". */
+const REPLACED_DAMAGE = /\bwould deal\b.*\bdamage\b|\bdamage would be dealt\b/;
 
 /** An amount read from the card's own power or toughness. */
 function selfStat(rec: EffectRecord): boolean {
@@ -1305,8 +1309,15 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         info.object = withView(info.object, { types: [narrow.toLowerCase()] });
       if (src) info.source = resolve(src);
       // "The next time target creature would deal damage this turn, prevent that damage."
-      const by = conditionEvents(rec).find((e) => e.event === 'damage')?.by;
+      const hit = conditionEvents(rec).find((e) => e.event === 'damage');
+      const by = hit?.by;
       if (!src && by && verbOf(rec) === 'prevent-damage') info.source = resolve(by);
+      // "If a source would deal damage to a creature you control, prevent 1 of that damage": what
+      // the damage would be dealt to is what is kept safe. An event's "a creature" is any of them.
+      if (!o && hit?.object && SHIELD_VERBS.has(verbOf(rec)) && !isPlayerObject(hit.object)) {
+        const on = resolve(hit.object, rec);
+        info.object = objectSelect(on) === 'chosen' ? { ...on, select: 'each' } : on;
+      }
       if (oth) info.other = resolve(oth);
       // "Choose target creature you control and target creature you don't control. Then those
       // creatures fight each other": the two creatures chosen.
@@ -1403,7 +1414,8 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           info.object = { ...info.object, whose: 'yours' };
       }
       out.push(info);
-      for (const x of [info.object, info.other, tokenObject(rec)])
+      // What a shield keeps safe is the event's object, not one the record names for later words.
+      for (const x of [o ? info.object : undefined, info.other, tokenObject(rec)])
         if (x && !isPlayerObject(x)) earlier.push(x);
     });
   });
@@ -1516,7 +1528,8 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     // The controller of the object the ability acted on last, as that record aimed it.
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
-      if (!prev.object || isPlayerObject(prev.object)) continue;
+      // A shield's object is what the damage would be dealt to, not a permanent it acts on.
+      if (!prev.object || isPlayerObject(prev.object) || !objectOf(prev.rec)) continue;
       // "Its controller searches their library": that player's own acts name no new object.
       if (whoOf(prev.rec) === who) continue;
       const aim: LabelAim = env.rules.harmVerbs.has(verbOf(prev.rec)) ? 'harm' : 'help';
@@ -1834,6 +1847,26 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   notTokenDeath: (_i, ctx) => !ctx.tokenDeath,
   /** Not an ability that works only on an opponent's turn: no more mana on yours. */
   notTheirTurn: (_i, ctx) => !ctx.theirTurn,
+  /**
+   * Prevents damage without naming what it would be dealt to: a fog, by all or some sources. A
+   * shield for a player ("would deal damage to you") is none.
+   */
+  fogLike: (i) => !i.object && !conditionEvents(i.rec).some((e) => e.object),
+  /**
+   * Not the damage a replacement changes: in "the next time a source would deal damage to you,
+   * instead that source deals that much damage to you" the source's damage is the event's own
+   * (Eye for an Eye, Forethought Amulet); the card's own new damage stays (Eye for an Eye's to
+   * that source's controller).
+   */
+  notReplacedDamage: (i) => {
+    const src = sourceOf(i.rec);
+    return !(
+      !!src &&
+      objectSelect(src) === 'referenced' &&
+      hasRider(i.rec, 'instead') &&
+      conditionTexts(i.rec).some((t) => REPLACED_DAMAGE.test(t))
+    );
+  },
   /** A quoted "When this creature dies, return it to the battlefield": the creature comes back. */
   diesReturn: (i, ctx) =>
     ctx.granted &&
@@ -1989,8 +2022,10 @@ function ruleDrafts(
       const env: TestEnv = { list, at, rules };
       if (!matchRule(r, info, ctx, env)) continue;
       const aim = r.aim ?? def.aim;
-      // "Prevent all damage target creature would deal": the source is what the rule acts on.
-      const bySource = !info.object && r.source && info.source ? info.source : undefined;
+      // "Prevent all damage target creature would deal": the source is what an answer acts on. A
+      // shield's object stays what it keeps safe.
+      const bySource =
+        aim === 'harm' && !objectOf(info.rec) && r.source && info.source ? info.source : undefined;
       const sideInfo: Info =
         r.sideFrom === 'other' && info.other
           ? { ...info, object: info.other }
@@ -2508,6 +2543,17 @@ function preventsItsDamage(r: EffectRecord, a: AbilityEffects): boolean {
 function harmsHoldersController(r: EffectRecord, a: AbilityEffects): boolean {
   const o = objectOf(r);
   if (verbOf(r) === 'damage' && o && isPlayerObject(o) && objectSelect(o) === 'attached')
+    return true;
+  // "All damage that would be dealt to enchanted creature is dealt to its controller instead".
+  const to = otherOf(r);
+  if (
+    verbOf(r) === 'redirect' &&
+    o &&
+    objectSelect(o) === 'attached' &&
+    to &&
+    isPlayerObject(to) &&
+    objectWho(to) === 'controller'
+  )
     return true;
   if (verbOf(r) !== 'grant-ability' || !o || objectSelect(o) !== 'attached') return false;
   if (shapeOf(a) !== 'static') return false;
