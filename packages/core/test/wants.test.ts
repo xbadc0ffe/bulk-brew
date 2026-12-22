@@ -59,6 +59,20 @@ function brief(w: CardWant): string {
 
 const briefs = (name: string) => wantsOf(name).map(brief).sort();
 
+describe('spells of two kinds', () => {
+  it('want either kind cast', () => {
+    const cast = (name: string) => wantsOf(name).find((w) => w.event === 'cast')!.object!.alts;
+    expect(cast('Gandalf the White')).toEqual([
+      { type: 'spell', limits: ['supertype:legendary'] },
+      { type: 'artifact', limits: [] },
+    ]);
+    expect(cast('Sokka, Bold Boomeranger')).toEqual([
+      { type: 'artifact', limits: [] },
+      { type: 'spell', limits: ['subtype:Lesson'] },
+    ]);
+  });
+});
+
 /** Each card's wants, written from its printed text. */
 const EXPECTED: Record<string, string[]> = {
   // Trigger events.
@@ -595,9 +609,16 @@ const EXPECTED: Record<string, string[]> = {
   'Shimmer Myr': ['effect cast scales you spell(artifact) each'],
   "Yeva, Nature's Herald": ['effect cast scales you spell(creature) each'],
   'Tidal Barracuda': [],
-  // Two kinds of spells read as one kind (legendary artifacts) are no want; two colors read as
-  // alternatives (color:G|U) are. Gandalf's extra-trigger line is read, and no want rule reads it.
-  'Gandalf the White': [],
+  // Two kinds of spells joined by "and" are either kind, as two colors are (color:G|U).
+  // Gandalf's extra-trigger line is read, and no want rule reads it.
+  'Gandalf the White': ['effect cast scales you spell each'],
+  "Liberator, Urza's Battlethopter": [
+    'condition unread',
+    'effect cast scales you spell each',
+    'trigger cast needs you spell',
+  ],
+  // "An artifact spell or Lesson spell": a Lesson is no artifact.
+  'Sokka, Bold Boomeranger': ['trigger cast needs you spell', 'trigger enters needs you ~ self'],
   'Sunscape Familiar': ['effect cast scales you spell each'],
   // Mana for spells or abilities of one kind does nothing without that kind: the spells are
   // needed, the sources' abilities a bonus; mana only for a kind's abilities needs its sources.

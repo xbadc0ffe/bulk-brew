@@ -1919,20 +1919,6 @@ const A_CARD: EffectObject = {
   text: 'a card',
 };
 
-/**
- * "Legendary spells and artifact spells", "blue spells and red spells": two kinds of spells read
- * as one (legendary artifacts, spells both blue and red) where the object keeps no alternatives.
- * Such an object is no want: it would name a narrower kind than the card does.
- */
-function joinedKinds(o: EffectObject): boolean {
-  return (
-    /\bspells,? (?:and|or) (?:\S+ )+?spells\b/i.test(o.text) &&
-    !o.alts?.length &&
-    (o.types?.length ?? 0) < 2 &&
-    !o.limits.some((l) => l.includes('|'))
-  );
-}
-
 /** The spells a "spend this mana only to cast ..." names, as yours; undefined for anything else. */
 function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
   const read = readObject(words, cc)?.objects;
@@ -2251,8 +2237,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       r.detail === 'less' &&
       o.kind === 'spell' &&
       o.whose === 'yours' &&
-      (o.types?.length || o.limits.length) &&
-      !joinedKinds(o)
+      (o.types?.length || o.limits.length || o.alts?.length)
     ) {
       push(r, { event: 'cast', object: o, who: 'you', threshold: 'each' }, 'scales');
       return;
@@ -2265,8 +2250,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       o.kind === 'spell' &&
       o.select === 'each' &&
       o.whose !== 'opponent' &&
-      (o.types?.length || o.limits.length) &&
-      !joinedKinds(o)
+      (o.types?.length || o.limits.length || o.alts?.length)
     ) {
       push(
         r,
@@ -2447,11 +2431,15 @@ function fits(want: EffectObject, thing: Thing): boolean {
           ? !want.types?.length || want.types.some((t) => types.includes(t))
           : types.includes(want.kind);
   if (!kindOk) return false;
-  // "A creature or Vehicle": one of the alternatives, with its own limits.
+  // "A creature or Vehicle": one of the alternatives, with its own limits. One named by the noun
+  // alone ("legendary spells and artifact spells") is any type.
+  const anyType = (t: string) => t === want.kind || t === 'card' || t === 'permanent';
   if (
     want.alts?.length &&
     !want.alts.some(
-      (a) => thing.types.includes(a.type) && a.limits.every((l) => limitHolds(l, thing)),
+      (a) =>
+        (anyType(a.type) || thing.types.includes(a.type)) &&
+        a.limits.every((l) => limitHolds(l, thing)),
     )
   )
     return false;

@@ -583,6 +583,20 @@ describe('the stack, hands, and libraries', () => {
     expectLabel('Red Elemental Blast', { label: 'counterspell', ability: 1, limits: ['color:U'] });
   });
 
+  // "Creature or legendary spell", "triggered ability or colorless spell": the last noun's words
+  // are its own, so neither is a legendary creature or a colorless ability.
+  it('what a counter of two kinds can counter', () => {
+    const one = (name: string) => labelsOf(name).find((l) => l.label === 'counterspell')!;
+    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([['spell'], []]);
+    expect([one('Consign to Memory').object, one('Consign to Memory').limits]).toEqual([
+      ['ability', 'spell'],
+      [],
+    ]);
+    // "A Swamp, Mountain, black permanent, or red permanent" is no black and red Mountain.
+    const tap = labelsOf('Royal Decree').find((l) => l.label === 'tempo')!;
+    expect([tap.object, tap.limits]).toEqual([['permanent'], []]);
+  });
+
   it("discard of an opponent's hand", () => {
     expectLabel('Mind Rot', { label: 'discard', side: 'opponents', amount: 2 });
     expectLabel('Thoughtseize', { label: 'discard', side: 'opponents' });

@@ -634,7 +634,7 @@ const EXPECTED: Record<string, string[]> = {
   // A list's last zone ("from the top of your library") is also the earlier spells'.
   'Madame Web, Clairvoyant': [
     'look o=card-in-library/each/yours who=you opt',
-    'play-from-zone o=spell/each/yours who=you + play-from-zone o=spell/each/yours who=you',
+    'play-from-zone o=spell/each/yours who=you',
     'mill who=you n=1 opt',
   ],
   // A triggered ability that triggers an additional time: double, detail triggers.
@@ -1039,6 +1039,51 @@ const PHRASES: Record<
   },
   'each of up to two other target creatures': { kind: 'creature', limits: ['another'] },
   'a spell from among cards exiled with ~': { kind: 'spell', limits: ['exiled-with-self'] },
+  // Each noun said again is an alternative of its own (Gandalf the White, Liberator): an
+  // alternative that is the noun alone is any type of it.
+  'legendary spells and artifact spells': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'spell', limits: ['supertype:legendary'] },
+      { type: 'artifact', limits: [] },
+    ],
+  },
+  'artifact spells and colorless spells': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'artifact', limits: [] },
+      { type: 'spell', limits: ['color:C'] },
+    ],
+  },
+  // Colors alone, each with its noun, are either color (the Familiars).
+  'blue spells and red spells': { kind: 'spell', limits: ['color:U|R'] },
+  // The last noun's own words are its own (Icy Reception, Royal Decree).
+  'target creature or legendary spell': {
+    kind: 'spell',
+    limits: [],
+    alts: [
+      { type: 'creature', limits: [] },
+      { type: 'spell', limits: ['supertype:legendary'] },
+    ],
+  },
+  'a Swamp, Mountain, black permanent, or red permanent': {
+    kind: 'permanent',
+    limits: [],
+    alts: [
+      { type: 'land', limits: ['subtype:Swamp'] },
+      { type: 'land', limits: ['subtype:Mountain'] },
+      { type: 'permanent', limits: ['color:B'] },
+      { type: 'permanent', limits: ['color:R'] },
+    ],
+  },
+  // A spell is never a land, so "nonland" is said of both.
+  'target spell or nonland permanent': {
+    kind: 'permanent',
+    types: ['spell', 'permanent'],
+    limits: ['not-type:land'],
+  },
   // A name runs over a comma to a capitalized word.
   'a card named Ajani, Valiant Protector': {
     kind: 'card',
@@ -1070,9 +1115,12 @@ describe('object phrases', () => {
         ...want,
       });
     });
-  // Read as one object, these would be a creature that is no creature.
-  it('leaves "a Hero or noncreature spell" unread', () => {
-    expect(parseObject('a Hero or noncreature spell', GRAMMAR)).toBeUndefined();
+  // Not one creature that is no creature: a Hero spell, or a spell that is no creature.
+  it('reads "a Hero or noncreature spell" as two alternatives', () => {
+    expect(parseObject('a Hero or noncreature spell', GRAMMAR)?.alts).toEqual([
+      { type: 'creature', limits: ['subtype:Hero'] },
+      { type: 'spell', limits: ['not-type:creature'] },
+    ]);
   });
 });
 
@@ -1255,12 +1303,20 @@ describe("a clone's exception", () => {
   });
 });
 
-describe('a zone at the end of a list', () => {
-  it('is also the zone of the spells before it', () => {
+describe('a zone at the end of spells joined by "and"', () => {
+  it('is the zone of each alternative', () => {
     const plays = read('Madame Web, Clairvoyant')
       .abilities.flatMap((a) => a.sentences.flatMap((s) => s.effects))
       .filter((r) => r.verb === 'play-from-zone');
-    expect(plays.map((r) => r.object!.limits.includes('top'))).toEqual([true, true]);
+    expect(plays.map((r) => [r.object!.limits, r.object!.alts])).toEqual([
+      [
+        ['top'],
+        [
+          { type: 'creature', limits: ['subtype:Spider'] },
+          { type: 'spell', limits: ['not-type:creature'] },
+        ],
+      ],
+    ]);
   });
 });
 
