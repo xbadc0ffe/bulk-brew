@@ -45,5 +45,6 @@ Read down the table with care:
 | 2026-12-22 | Card needs of the families that passed the card check read wants and labels | 64 | 21.45 | 1.27 | 0.42 | 0.32 | 8.28 | 5.72 | | 0 |
 | 2026-12-22 | Read more wants, token facts, and sentence shapes in the labeller | 64 | 21.48 | 1.27 | 0.42 | 0.32 | 8.31 | 5.72 | | 0 |
 | 2026-12-22 | Ordinary play is no card need, a lord counts its own kind, and a label under a granted condition earns no role | 64 | 21.44 | 1.25 | 0.42 | 0.32 | 8.38 | 5.7 | | 0 |
+| 2026-12-22 | The land count's cheap mana sources read labels | 64 | 21.5 | 1.33 | 0.42 | 0.32 | 8.31 | 5.71 | | 0 |
 
-The last row is the current baseline, `2026-12-22-47f5525.json`.
+The last row is the current baseline, `2026-12-22-61f89fc.json`.
