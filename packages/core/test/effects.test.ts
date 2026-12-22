@@ -616,6 +616,9 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/yours who=you opt + reveal o=card-in-library/referenced/yours who=you opt + put-into-hand o=card-in-library/referenced/yours who=you to=hand opt',
     'shuffle who=you',
   ],
+  // A triggered ability that triggers an additional time: double, detail triggers.
+  Panharmonicon: ['double o=permanent/chosen/yours d=triggers'],
+  'Twinflame Travelers': ['double o=creature/chosen/yours d=triggers'],
   // "The rest of the revealed cards".
   'Sibylline Soothsayer': [
     'reveal o=card-in-library/chosen/yours who=you',

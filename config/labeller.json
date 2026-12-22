@@ -5607,6 +5607,22 @@
       }
     },
     {
+      "verb": "double",
+      "re": "if (?:a triggered ability|an ability) of {object} triggers, (?:that ability|it) triggers an additional time",
+      "set": {
+        "detail": "triggers"
+      },
+      "note": "Panharmonicon's kind: the object is what has the ability"
+    },
+    {
+      "verb": "double",
+      "re": "if {text} causes a triggered ability of {object} to trigger, that ability triggers an additional time",
+      "set": {
+        "detail": "triggers"
+      },
+      "note": "The words before \"causes\" are the event, kept as text"
+    },
+    {
       "verb": "arrange",
       "re": "put {object} on the bottom(?: of (?:your|their) library)? in (?:a random|any) order",
       "set": {
