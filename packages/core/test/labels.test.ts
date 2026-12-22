@@ -271,7 +271,7 @@ describe('references the reference step resolved', () => {
     expectLabel("Angrath's Fury", {
       label: 'card-advantage',
       object: ['card-in-library'],
-      limits: ['named:Angrath'],
+      limits: ['named:Angrath, Minotaur Pirate'],
     });
     // "You may tap any number of untapped Vampire creatures you control. If you do, put a +1/+1
     // counter on each of those Vampires."
@@ -2082,6 +2082,21 @@ describe('sides, objects, and kinds from the strength and display tag checks', (
     // "search that player's library for an artifact card and exile it ... you may play that card."
     expectNo('Thada Adel, Acquisitor', 'tutor');
     expectLabel('Thada Adel, Acquisitor', { label: 'card-advantage', side: 'yours' });
+    // "Search target player's library for three cards and exile them."
+    expectNo("Jester's Cap", 'tutor');
+    // "Search target opponent's library for a creature card and put that card onto the
+    // battlefield under your control."
+    expectNo('Bribery', 'tutor');
+    // "Search target player's library for up to three cards with flashback and put them into
+    // that player's graveyard."
+    expectNo('Quiet Speculation', 'tutor');
+    // Another player's graveyard, hand, and library: "Search that player's graveyard, hand, and
+    // library for all cards with the same name as the chosen card and exile them."
+    expectNo('Lobotomy', 'tutor');
+    expectNo('Crumble to Dust', 'tutor');
+    // Your own: "search your graveyard, hand, and library for a card named The Spear of
+    // Leonidas, put it onto the battlefield".
+    expectLabel('Kassandra, Eagle Bearer', { label: 'tutor', side: 'yours' });
   });
   it('reads "exile it instead" after a harm that kills as removal of kind exile too', () => {
     // "Target creature gets -13/-13 until end of turn. If that creature would die this turn,
@@ -3115,5 +3130,39 @@ describe('the label misreads still open', () => {
     expectNo('Carrion Rats', 'graveyard-hate');
     // "defending player may draw a card": a gain they take is still your drawback.
     expectLabel('Harbor Guardian', { label: 'drawback', kind: 'opponent-gain' });
+  });
+});
+
+describe('a player qualified by "who"', () => {
+  it('keeps the side of the player and carries the qualifier as a condition', () => {
+    // "Each player sacrifices a creature or planeswalker of their choice. Each player who can't
+    // discards a card.": the edict as before, the discard a branch on it.
+    expectLabel('Plaguecrafter', { label: 'edict', side: 'both', condition: /^$/ });
+    expectLabel('Plaguecrafter', { label: 'discard', side: 'both', condition: /^who can't$/ });
+    // "Each player who controls the most lands sacrifices two lands of their choice."
+    expectLabel('Tectonic Hellion', {
+      label: 'edict',
+      side: 'both',
+      object: ['land'],
+      condition: /^who controls the most lands$/,
+    });
+  });
+});
+
+describe('a flip card', () => {
+  it('uses up the face that flips, as a transform does', () => {
+    // "{T}: This creature deals 1 damage to target creature that was dealt damage this turn. When
+    // that creature dies this turn, flip this creature."
+    expectLabel('Initiate of Blood // Goka the Unjust', {
+      label: 'removal',
+      ability: 0,
+      repeatable: false,
+    });
+    // Goka's "{T}: Goka deals 4 damage to target creature that was dealt damage this turn."
+    expectLabel('Initiate of Blood // Goka the Unjust', {
+      label: 'removal',
+      ability: 1,
+      repeatable: true,
+    });
   });
 });

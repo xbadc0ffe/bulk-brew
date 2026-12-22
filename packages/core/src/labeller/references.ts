@@ -359,7 +359,12 @@ function formOf(o: EffectObject, loose: boolean): Form | undefined {
   if (/^(?:each|both|all) of them$/.test(t)) return { kind: 'pronoun', plural: true };
   if (/^one of (?:them|those|the)\b/.test(t)) return { kind: 'part', part: 'one' };
   if (SOME_OF.test(t)) return { kind: 'part', part: 'some' };
-  if (/^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t))
+  if (
+    /^the (?:rest|others?|other one)$|^the (?:other|remaining) cards?$/.test(t) ||
+    /^the rest of (?:them|those cards|the cards|the revealed cards|the cards revealed this way)$/.test(
+      t,
+    )
+  )
     return { kind: 'part', part: 'rest' };
   if (o.select === 'referenced' && o.kind === 'card' && NUMBER_WORDS.test(t))
     return { kind: 'part', part: t === 'one' ? 'one' : 'some' };
@@ -428,6 +433,9 @@ function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (f.kind === 'part') {
     // "The rest" is the rest of a whole group; "one of them" may take from a part ("exile two of them; choose one of them").
     if (f.part === 'rest' && (m.part === 'one' || m.part === 'some')) return false;
+    // "Put all creature cards revealed this way onto the battlefield, then shuffle the rest":
+    // a set picked out "this way" is itself a part, and the rest is of the group before it.
+    if (f.part === 'rest' && m.named.limits.includes('this-way')) return false;
     if (f.part === 'rest' && restOfChoice(m)) return true;
     if (m.part === 'one' || !(plural(m.named) || m.many)) return false;
     return f.way ? wayFits(f.way, m) : true;
@@ -1054,6 +1062,7 @@ const OBJECT_VERBS = new Set([
   'arrange',
   'reveal',
   'transform',
+  'flip',
   'fight',
   'regenerate',
   'goad',
@@ -1466,8 +1475,18 @@ const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
  * "they", like "that player", is a player named before.
  */
 function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): EffectObject {
-  if (o.whose !== 'any' || o.select === 'referenced' || o.select === 'self') return o;
+  if (o.whose !== 'any' || o.select === 'self') return o;
   const actor = sideOfWho(r);
+  // "Then sacrifice it", "that player sacrifices it": what a player sacrifices is theirs by
+  // then, whoever had it before.
+  if (o.select === 'referenced')
+    return object &&
+      (r.verb === 'sacrifice' || r.verb === 'force-sacrifice') &&
+      actor !== 'any' &&
+      !isCardish(o) &&
+      o.kind !== 'player'
+      ? { ...o, whose: actor }
+      : o;
   if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
     return actor === 'any' ? o : { ...o, whose: actor };
   const m = THEY_CONTROL.exec(o.text);

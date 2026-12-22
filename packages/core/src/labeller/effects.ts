@@ -16,6 +16,7 @@ import type {
   SubjectKind,
   Whose,
 } from './grammar.ts';
+import { freeText } from './kept.ts';
 import { matchSegments, type Capture } from './match.ts';
 import {
   CHOICE,
@@ -48,9 +49,10 @@ import {
   type AbilityShape,
   type TextPart,
 } from './structure.ts';
-import { normalizeText, selfNames, splitTop } from './text.ts';
+import { escapeRe, normalizeText, selfNames, splitTop } from './text.ts';
 
 export type { ObjectRef, PlayerRef, RefAt, RefRule } from './phrases.ts';
+export { freeText };
 
 // ---------------------------------------------------------------- the model
 
@@ -248,6 +250,8 @@ interface Draft {
   whoOf?: EffectObject;
   /** The player is named in this clause (as its subject or elsewhere), not carried over from the clause before. */
   whoHere?: 'subject' | 'other';
+  /** The clause names its own subject ("and each opponent loses 1 life"). */
+  ownSubject?: true;
   amount?: Amount;
   duration?: Duration;
   optional?: true;
@@ -298,11 +302,28 @@ interface SentenceDraft {
   }[];
 }
 
+/** "Who controls the most lands", "whose coin comes up tails": the words that qualify a player. */
+interface Qualifier {
+  kind: string;
+  from: number;
+  to: number;
+}
+
+/** A player with a qualifier after it ("each player who discarded a card this way"). */
+type QualifiedPlayer = PlayerReading & { qualifier?: Qualifier };
+
+/** A player object read with a qualifier: the condition its record gets. */
+const QUALIFIED = new WeakMap<EffectObject, Qualifier>();
+
 interface Subject {
   who?: string | undefined;
   whoOf?: EffectObject | undefined;
+  /** The subject's qualifier, which a later clause that keeps the subject keeps too. */
+  whoCond?: Qualifier | undefined;
   /** Named before "may": a later verb in its base form ("may search ..., put ...") is still its. */
   may?: boolean | undefined;
+  /** Its verb does not mark the person ("target players each mill", "that player can't"): a later verb of its need not either. */
+  plural?: boolean | undefined;
   object?: EffectObject | undefined;
   source?: EffectObject | undefined;
 }
@@ -331,130 +352,13 @@ function memo<T>(c: Ctx, key: string, f: () => T | undefined): T | undefined {
 
 const subjectKey = (s: Subject | undefined) =>
   s
-    ? `${s.who ?? ''}|${s.whoOf?.text ?? ''}|${s.may ? 1 : 0}|${s.object?.text ?? ''}|${s.source?.text ?? ''}`
+    ? `${s.who ?? ''}|${s.whoOf?.text ?? ''}|${s.may ? 1 : 0}${s.plural ? 'p' : ''}|${s.object?.text ?? ''}|${s.source?.text ?? ''}|${s.whoCond ? `${s.whoCond.from}-${s.whoCond.to}` : ''}`
     : '';
 
 // ---------------------------------------------------------------- placeholders
 
 function text(c: Ctx, a: number, b: number): string {
   return c.s.slice(a, b);
-}
-
-const JOINERS = new Set([',', 'and', 'or', 'then', 'and/or']);
-/** Joiners that coordinate words under one subject or verb ("sacrifices a creature or discards a card"). */
-const COORDINATORS = new Set(['and', 'or', 'and/or']);
-const PRONOUNS = new Set(['you', 'they', 'it', 'he', 'she', '~']);
-const DETERMINERS = new Set(
-  'that this the each target a an another its their your enchanted equipped all any those these'.split(
-    ' ',
-  ),
-);
-/** Words that open a clause of their own after a joiner: ", whenever this creature blocks". */
-const SUBORDINATORS = new Set(['when', 'whenever', 'if', 'unless', 'otherwise', 'instead']);
-/** Verbs that make a clause an effect: "and you may draw", "and it can't block". */
-const MODALS = new Set(['may', 'must', 'can', "can't", 'cannot', 'will', "won't"]);
-/** A present-tense helper: the verb after it is an effect ("and it doesn't untap"). */
-const DO = new Set(['do', 'does', "don't", "doesn't"]);
-/** A state or past-tense helper: the clause states a fact ("and it's your turn", "and you didn't attack"). */
-const STATE = new Set(
-  "is are was were isn't aren't wasn't weren't has have had hasn't haven't hadn't did didn't would could it's that's there's they're you're you've they've".split(
-    ' ',
-  ),
-);
-const RELATIVE = new Set(['that', 'which', 'who', 'whose']);
-/** Words that end a subject: what follows them is another clause ("an enchantment as you cast ~"). */
-const SUBJECT_ENDS = new Set(
-  'as while until before after when whenever if unless where because though'.split(' '),
-);
-/** Words that may stand between a pronoun and its verb ("you next cast"). */
-const ADVERBS = new Set([
-  'next',
-  'also',
-  'then',
-  'each',
-  'both',
-  'first',
-  'still',
-  'again',
-  'only',
-]);
-/** A word before a verb-shaped word that makes it a noun: "+1/+1 counters", "in exile", "a copy". */
-const NOUN_BEFORE =
-  /^(?:a|an|the|that|this|those|these|each|another|any|no|its|your|their|of|in|from|into|on|with|combat|noncombat|first|next|same|additional|extra|last|other|[+-]\S+|\d+|one|two|three|x)$/;
-/** A word after a verb-shaped word that makes it a noun or adjective: "double strike", "untap step". */
-const NOUN_AFTER = /^(?:strike|step|phase|of|on)$/;
-
-/**
- * Words the grammar keeps as text (an amount, a condition, a name) hold one clause at
- * most. After a joiner (a comma, "and", "or", "then"), a new clause starts at a verb
- * some effect template begins with ("and draw a card", ", then shuffle"), at a
- * subject followed by such a verb or a modal ("and you gain 2 life", "and it can't
- * block"), or at "when", "if", "unless", "otherwise", "instead". Text that is itself
- * a clause or a verb phrase ("they sacrifice a permanent or discard a card", "pay {1}
- * and return a land") may coordinate verbs with "and" or "or"; a subject with a state
- * verb ("and it's your turn") continues a condition; capitalized words are a name.
- * "; " and " — " always end the text. Text that would reach past any of these is not kept.
- */
-export function freeText(t: string, g: Grammar): string | undefined {
-  if (!t || t !== t.trim() || /^[,;]|[,;]$/.test(t)) return undefined;
-  const plain = stripQuotes(t);
-  // A duration is a rider's to read: "3/3 until end of turn" keeps only "3/3".
-  if (/; | — |\buntil (?:end of turn|your next turn|the end of)\b/i.test(plain)) return undefined;
-  // "Trample as long as you control a Beast, haste as long as ...": riders, not one text.
-  if (/\bas long as\b/i.test(plain)) return undefined;
-  const raw = plain.replace(/,/g, ' , ').split(/\s+/).filter(Boolean);
-  const words = raw.map((w) => w.toLowerCase());
-  const verb = (i: number) =>
-    g.clauseVerbs.has(words[i] ?? '') &&
-    !(i > 0 && /^[A-Z]/.test(raw[i]!)) &&
-    !NOUN_BEFORE.test(words[i - 1] ?? '') &&
-    !NOUN_AFTER.test(words[i + 1] ?? '');
-  const finite = (k: number) =>
-    MODALS.has(words[k]!) || (DO.has(words[k]!) && verb(k + 1)) || verb(k);
-  // A subject at `i` with its verb within the next words: the index of that verb.
-  const clauseAt = (i: number): number | undefined => {
-    const w = words[i]!;
-    // After a comma, a bare plural may be a subject too ("..., and creatures you control gain flying").
-    const plural = words[i - 1] !== undefined && raw[i - 2] === ',' && /^[a-z]+s$/.test(raw[i]!);
-    if (!PRONOUNS.has(w) && !DETERMINERS.has(w) && !(plural && !g.clauseVerbs.has(w)))
-      return undefined;
-    // "You next cast": the verb after an adverb.
-    if (PRONOUNS.has(w) && ADVERBS.has(words[i + 1] ?? '') && g.clauseVerbs.has(words[i + 2] ?? ''))
-      return i + 2;
-    for (let k = i + 1; k < Math.min(words.length, i + 7); k++) {
-      const x = words[k]!;
-      if (JOINERS.has(x) || SUBJECT_ENDS.has(x)) return undefined;
-      if (STATE.has(x)) return k;
-      if (!(RELATIVE.has(words[k - 1]!) && k - 1 > i) && finite(k)) return k;
-      // A pronoun is the whole subject: its verb comes next, perhaps after an adverb.
-      if (PRONOUNS.has(w) && !(k === i + 1 && ADVERBS.has(x))) return undefined;
-    }
-    return undefined;
-  };
-  // Text that is a verb phrase or a clause itself may coordinate more verbs.
-  const host = verb(0) || words[0] === 'to' || clauseAt(0) !== undefined;
-  for (let i = 1; i < words.length; i++) {
-    const j = words[i - 1]!;
-    if (!JOINERS.has(j) || JOINERS.has(words[i]!)) continue;
-    // "Or", "and" with no comma before them join words; after a comma they join clauses.
-    const bare = COORDINATORS.has(j) && words[i - 2] !== ',';
-    // "If you do or if you control a Dragon": one condition with two parts.
-    if (SUBORDINATORS.has(words[i]!) && !bare && !/^[A-Z]/.test(raw[i]!)) return undefined;
-    if (verb(i) && !(host && bare)) return undefined;
-    // "If able and can't attack", "untap step and can't be beamed up": a modal starts its own
-    // predicate, unless helpers are joined ("you don't or can't make an exchange").
-    const helper = (w: string) => MODALS.has(w) || DO.has(w) || STATE.has(w);
-    if (MODALS.has(words[i]!) && !(host && bare) && !(bare && helper(words[i - 2] ?? '')))
-      return undefined;
-    const k = clauseAt(i);
-    if (k !== undefined && !STATE.has(words[k]!)) return undefined;
-  }
-  return t;
-}
-
-/** Text with quoted parts blanked, so a quote's own punctuation is not read as a boundary. */
-function stripQuotes(t: string): string {
-  return t.replace(/"[^"]*"/g, (q) => ' '.repeat(q.length));
 }
 
 function readPlaceholder(
@@ -470,14 +374,15 @@ function readPlaceholder(
     const g = c.g;
     switch (ph) {
       case 'subject':
-        if (subject === 'player') return parsePlayer(t, g);
+        if (subject === 'player') return parsePlayer(t, g) ?? qualifiedPlayer(c, a, b);
         return parseObjects(t, g);
       case 'object':
       case 'object2':
+        return parseObjects(t, g, zone) ?? qualifiedObjects(c, a, b, zone);
       case 'source':
         return parseObjects(t, g, zone);
       case 'who':
-        return parsePlayer(t, g);
+        return parsePlayer(t, g) ?? qualifiedPlayer(c, a, b);
       case 'amount':
         return parseAmount(t, g);
       case 'quantity':
@@ -544,6 +449,74 @@ function readPlaceholder(
   });
 }
 
+/**
+ * "Each player who discarded a card this way", "target player who lost life this turn", "the
+ * player who controls the most creatures": a player the vocabulary reads, then "who" or "whose"
+ * and words kept as text, which become a condition of that kind on the player's records. "The
+ * player who ..." is one player picked by the words, as "the player with the most life" is.
+ */
+function qualifiedPlayer(c: Ctx, a: number, b: number): QualifiedPlayer | undefined {
+  const t = text(c, a, b);
+  for (const m of t.matchAll(/ (who|whose) /gi)) {
+    const p = qualifiedHead(c, t.slice(0, m.index));
+    const q = p && qualifier(c, a, b, m);
+    if (q) return { ...p, qualifier: q };
+  }
+  return undefined;
+}
+
+/** The player before "who": one the vocabulary reads, not a reference back or you. */
+function qualifiedHead(c: Ctx, head: string): PlayerReading | undefined {
+  const p = parsePlayer(head.replace(/\bthe player$/i, 'a player'), c.g);
+  return p && p.select !== 'referenced' && p.who !== 'you' && !p.of ? p : undefined;
+}
+
+/** The words after "who" or "whose", to the end of `[a, b)`, when they read as kept text. */
+function qualifier(c: Ctx, a: number, b: number, m: RegExpExecArray): Qualifier | undefined {
+  const from = a + m.index + m[0].length;
+  const words = text(c, from, b);
+  // "Each player who discarded a card this way may search": the "may" is the subject's; "who
+  // didn't choose ... discards their hand, then": a comma or a joiner ends the qualifier.
+  if (/ (?:may|must|also|each|then|and|or)$|,/i.test(words)) return undefined;
+  const kind = m[1]!.toLowerCase();
+  // A clause of the player's own: "who didn't sacrifice a permanent or discard a card" is "they didn't ...".
+  return freeText(`${kind === 'whose' ? 'their' : 'they'} ${words}`, c.g)
+    ? { kind, from, to: b }
+    : undefined;
+}
+
+/** Objects whose last one is a qualified player ("each white creature and each player who controls a white creature"). */
+function qualifiedObjects(
+  c: Ctx,
+  a: number,
+  b: number,
+  zone: string | undefined,
+): EffectObject[] | undefined {
+  const t = text(c, a, b);
+  for (const m of t.matchAll(/ (who|whose) /gi)) {
+    const head = t.slice(0, m.index);
+    // "Each white creature and each player": the list before the last player.
+    const join = [...head.matchAll(/, and |, | and /g)].at(-1);
+    const tail = join ? head.slice(join.index + join[0].length) : head;
+    const p = qualifiedHead(c, tail);
+    const q = p && qualifier(c, a, b, m);
+    if (!p || !q) continue;
+    const before = join ? parseObjects(head.slice(0, join.index), c.g, zone) : [];
+    if (!before) continue;
+    const player: EffectObject = {
+      kind: 'player',
+      whose: p.whose,
+      select: p.select,
+      who: p.who,
+      limits: [],
+      text: tail,
+    };
+    QUALIFIED.set(player, q);
+    return [...before, player];
+  }
+  return undefined;
+}
+
 /** One or more quoted abilities joined by "and" or commas. */
 function readQuotes(c: Ctx, a: number, b: number): GrantedDraft[] | undefined {
   const t = text(c, a, b);
@@ -565,7 +538,8 @@ function readQuotes(c: Ctx, a: number, b: number): GrantedDraft[] | undefined {
 function readQuote(c: Ctx, a: number, b: number): GrantedDraft | undefined {
   if (c.depth > 2 || c.s[a] !== '"' || c.s[b - 1] !== '"') return undefined;
   const from = a + 1;
-  const inner = c.s.slice(from, b - 1);
+  // 'has "Whenever ..., draw a card," and is a Rogue': the list's comma sits inside the quote.
+  const inner = c.s.slice(from, b - 1).replace(/,$/, '');
   const parts = abilityTextParts(inner, 'static');
   if (!parts.sentences.length) return undefined;
   const sentences: SentenceDraft[] = [];
@@ -749,7 +723,11 @@ function readRidered(
         let rest: Read | undefined;
         const caps = matchSegments(r.segs, c.s, from, to, (ph, a, b) => {
           if (ph === 'rest') {
-            rest = many ? readClauses(c, a, b, inh, cont) : readRidered(c, a, b, inh, cont, false);
+            // "That player can't cast spells, you may look at ...": the rider names its own
+            // subject, so nothing carries over from the clause before.
+            const own = list === c.g.lead && a > from && /^you may\b/i.test(text(c, from, a));
+            const sub = own ? undefined : inh;
+            rest = many ? readClauses(c, a, b, sub, cont) : readRidered(c, a, b, sub, cont, false);
             return rest;
           }
           return readPlaceholder(c, ph, a, b);
@@ -798,7 +776,12 @@ function readRidered(
         // hand and the rest on the bottom in a random order" it is the rest's, not the hand's.
         const ordered = ORDER_RIDERS.has(r.r.rider ?? '')
           ? read.recs.filter(intoLibrary).at(-1)
-          : undefined;
+          : r.r.rider === 'unpreventable'
+            ? read.recs.filter((d) => d.verb === 'damage').at(-1)
+            : undefined;
+        // "This spell can't be countered and the damage can't be prevented": the damage is
+        // another sentence's, which this one cannot point at.
+        if (r.r.rider === 'unpreventable' && !ordered) continue;
         const applies = (d: Draft) =>
           ordered
             ? d === ordered
@@ -808,6 +791,10 @@ function readRidered(
                 r.r.rider === 'where-x' ||
                 (durationOnly && c.g.continuous.has(d.verb));
         if (durationOnly && trail && !read.recs.some(applies)) continue;
+        // "You may draw a card, and each opponent loses 1 life": a leading "may" stops at a later
+        // clause with a subject of its own.
+        const own = (d: Draft) =>
+          !!r.r.optional && !trail && !!d.ownSubject && d.from > restCap.from;
         // "Return it to the battlefield with a +1/+1 counter on it": the counters go on what the last clause moved.
         const counted =
           r.r.rider === 'with-counters' ? read.recs.filter(applies).at(-1) : undefined;
@@ -817,7 +804,7 @@ function readRidered(
               ? d === counted
                 ? withCounters(c, d, r.r, caps, span)
                 : [d]
-              : [applies(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
+              : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
           ),
           subject: read.subject,
         };
@@ -959,11 +946,12 @@ function applyRider(
   }
   if (r.rider && !caps.some((x) => x.ph === 'text'))
     out.riders = [...(out.riders ?? []), { kind: r.rider, from: span[0], to: span[1] }];
-  // "During your turn, ...": a condition written out in the rider's own words.
+  // "During your turn, ...", "... during your turn": a condition written out in the rider's own words.
   if (r.condition && !caps.some((x) => x.ph === 'condition')) {
-    let end = span[1];
-    while (end > span[0] && /[\s,]/.test(c.s[end - 1]!)) end--;
-    out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: span[0], to: end }];
+    let [start, end] = span;
+    while (end > start && /[\s,]/.test(c.s[end - 1]!)) end--;
+    while (start < end && /\s/.test(c.s[start]!)) start++;
+    out.conditions = [...(out.conditions ?? []), { kind: r.condition, from: start, to: end }];
   }
   if (r.duration && (!d.duration || d.durationSet) && (!trail || lasts(c, d.verb))) {
     out.duration = { kind: r.duration };
@@ -1018,22 +1006,34 @@ function build(
   let objects: EffectObject[] | undefined;
   let tokens: TokenSpec[] | undefined;
   const subject: Subject = {};
+  // The player's qualifier ("each player who can't"): a condition on what that player does.
+  let whoCond: Qualifier | undefined;
   const sub = caps.find((x) => x.ph === 'subject');
   if (sub) {
+    base.ownSubject = true;
     if (t.subject === 'player') {
-      const p = sub.value as PlayerReading;
+      const p = sub.value as QualifiedPlayer;
       base.who = p.who;
       base.whoHere = 'subject';
       if (p.of) base.whoOf = p.of;
+      whoCond = p.qualifier;
       if (v.may) subject.may = true;
+      // "Your opponents each mill a card and lose 1 life": "lose" is theirs, not an order to you.
+      else if (
+        p.who !== 'you' &&
+        !thirdPerson(c.s.slice(sub.to, to).replace(/^\s*(?:also\s+)?(?:each\s+)?/i, ''))
+      )
+        subject.plural = true;
     } else if (t.subject === 'object') objects = sub.value as EffectObject[];
     else if (t.subject === 'source') base.source = (sub.value as EffectObject[])[0]!;
   } else if (t.subject === 'player') {
     // "Its controller may search ..., put it ..., then shuffle": after "may", a base-form verb keeps the subject.
-    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may);
+    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may || !!inh.plural);
     base.who = keep ? inh!.who! : 'you';
     if (keep && inh!.whoOf) base.whoOf = inh!.whoOf;
+    if (keep) whoCond = inh!.whoCond;
     if (keep && inh!.may) subject.may = true;
+    if (keep && inh!.plural) subject.plural = true;
     // ... and the "may" with it, as "you may search ..., reveal it" already reads.
     if (keep && inh!.may && !thirdPerson(c.s.slice(from, to))) base.optional = true;
   } else if (t.subject === 'object') {
@@ -1059,6 +1059,7 @@ function build(
         base.who = (val as PlayerReading).who;
         base.whoHere = 'other';
         if ((val as PlayerReading).of) base.whoOf = (val as PlayerReading).of!;
+        whoCond = (val as QualifiedPlayer).qualifier;
         break;
       case 'amount':
       case 'quantity':
@@ -1160,14 +1161,26 @@ function build(
   }
   subject.who = base.who;
   subject.whoOf = base.whoOf;
+  subject.whoCond = whoCond;
   subject.source = base.source;
   subject.object = objects?.[0];
+  // "Choose target opponent who has more life than you do": the rest of the ability works only
+  // when such a player is there, which the records after the choice cannot carry.
+  if (t.verb === 'choose' && objects?.some((o) => QUALIFIED.has(o))) return undefined;
+  const qualified = (q: Qualifier) => [
+    ...(base.conditions ?? []),
+    { kind: q.kind, from: q.from, to: q.to },
+  ];
+  if (whoCond) base.conditions = qualified(whoCond);
   const recs: Draft[] = [];
   const objs: (EffectObject | undefined)[] = objects ?? [undefined];
   const toks: (TokenSpec | undefined)[] = tokens ?? [undefined];
   for (const o of objs)
     for (const tk of toks) {
       const d: Draft = { ...base, ...(o ? { object: o } : {}), ...(tk ? { token: tk } : {}) };
+      // "Deals 2 damage to each player who sacrificed a Plains this way": the damage's condition.
+      const q = o && QUALIFIED.get(o);
+      if (q) d.conditions = qualified(q);
       if (tk && !d.amount) d.amount = tk.count;
       recs.push(d);
     }
@@ -1175,6 +1188,7 @@ function build(
     const d: Draft = { verb: a.verb, from, to };
     if (base.who) d.who = base.who;
     if (base.whoOf) d.whoOf = base.whoOf;
+    if (whoCond) d.conditions = [{ ...whoCond }];
     if (a.object === 'object2') {
       // "Sacrifice a land or discard a card": the second object is the other record's; a
       // number of plain cards is an amount, as in "discard two cards".
@@ -1355,6 +1369,7 @@ function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): Ef
     whoHere,
     keptRider,
     durationSet: _set,
+    ownSubject: _own,
     ...rest
   } = d;
   const out: EffectRecord = { ...m.span(from, to), ...rest, ability, sentence } as EffectRecord;
@@ -1437,9 +1452,10 @@ function readPart(
   selfNoun: RegExp,
   ability: number,
   sentence: number,
+  cleave: boolean,
 ): SentenceEffects {
-  const s = part.normalized;
-  const norm = normalizeText(part.text, names, selfNoun);
+  const norm = normalizeText(part.text, names, selfNoun, cleave);
+  const s = cleave ? norm.text : part.normalized;
   const exact = norm.text === s;
   const m: Mapper = {
     span(a, b) {
@@ -1513,13 +1529,16 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   const selfNoun = selfNounPattern(g.structure);
   // Sunburst gives a creature +1/+1 counters and anything else charge counters.
   const creature = /\bCreature\b/.test(card.typeLine);
+  // Cleave: the words in square brackets are read, as the spell cast for its mana cost; the
+  // cleaved spell is not read.
+  const cleave = card.keywords.includes('Cleave');
   // A spell's paragraph before this one, which a "deals 3 damage instead" may refer back to.
   let paragraph: { ability: number; sentences: SentenceEffects[] } | undefined;
   const abilities = st.abilities.map((a, ai): AbilityEffects => {
     const sentences = copySame(
       a.sentences
         .flatMap((p) => splitAfterQuote(p, names, selfNoun))
-        .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si)),
+        .map((p, si) => readPart(g, p, a.shape, names, selfNoun, ai, si, cleave)),
       g,
       a.shape === 'spell' ? paragraph : undefined,
     );
@@ -1585,7 +1604,7 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
   // References are resolved once every ability is read (a spell's paragraphs,
   // a mode's header, and linked abilities look across abilities); verbs are
   // refined after, since a refine rule may depend on what a reference was.
-  resolveReferences(abilities, g, (t) => normalizeText(t, names, selfNoun).text);
+  resolveReferences(abilities, g, (t) => normalizeText(t, names, selfNoun, cleave).text);
   for (const a of abilities) {
     refineAll(a.sentences, g);
     for (const k of a.keywordAbilities ?? []) refineAll(k.sentences, g);
@@ -1876,7 +1895,15 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
     return r.amount && x.verb === 'damage'
       ? { ...x, ...own, ...merged, amount: r.amount }
       : undefined;
-  if (r.keywords) return x.keywords ? { ...x, ...own, ...merged, keywords: r.keywords } : undefined;
+  if (r.keywords) {
+    if (!x.keywords) return undefined;
+    // "... gain flying if a creature card in your graveyard has flying. The same is true for
+    // first strike": the copy's condition would name first strike, which no printed words say.
+    const named = (c: { text: string }) =>
+      x.keywords!.some((k) => new RegExp(`\\b${escapeRe(k)}\\b`, 'i').test(c.text));
+    if (x.conditions?.some((c) => !c.event && !c.action && named(c))) return undefined;
+    return { ...x, ...own, ...merged, keywords: r.keywords };
+  }
   if (r.object) {
     const o = x.object;
     if (!o || o.kind === 'player' || r.object.select === 'referenced') return undefined;
@@ -1886,6 +1913,16 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
     // the set too, so those are not copied.
     if (cardish(o.kind) && !cardish(r.object.kind)) return undefined;
     if (cardish(o.kind) && o.limits.some((l) => l === 'this-way' || l === 'among'))
+      return undefined;
+    // "Each opponent who controls more creatures than you can't cast creature spells. The same
+    // is true for artifacts": the copy's condition would name artifacts, which no printed words say.
+    const named = [...(o.types ?? []), o.kind].filter((w) => /^[a-z]+$/.test(w));
+    if (
+      x.conditions?.some(
+        (c) =>
+          !c.event && !c.action && named.some((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(c.text)),
+      )
+    )
       return undefined;
     const object =
       cardish(o.kind) && r.object.kind === 'card'

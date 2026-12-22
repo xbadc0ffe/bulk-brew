@@ -57,6 +57,7 @@
     "win-game": "A player wins the game.",
     "lose-game": "A player loses the game.",
     "transform": "Transforms or converts a double-faced permanent.",
+    "flip": "Turns a flip card's permanent over: the half printed upside down becomes its text. Not a transform.",
     "attach": "Attaches an Aura, Equipment, or Fortification to an object.",
     "cast-free": "Casts a spell without paying its mana cost.",
     "play-from-zone": "A player may play or cast cards from outside their hand (exile, graveyard, library).",
@@ -272,6 +273,18 @@
         "limit": "sacrificed"
       },
       {
+        "re": "discarded",
+        "limit": "discarded"
+      },
+      {
+        "re": "exploited",
+        "limit": "exploited"
+      },
+      {
+        "re": "amassed",
+        "limit": "amassed"
+      },
+      {
         "re": "revealed",
         "limit": "revealed"
       },
@@ -321,7 +334,18 @@
         "upTo": true
       },
       {
+        "re": "each of up to {n} other target",
+        "select": "target",
+        "upTo": true,
+        "limit": "another"
+      },
+      {
         "re": "each of up to {n} target",
+        "select": "target",
+        "upTo": true
+      },
+      {
+        "re": "each of (?:one|two|three|four|five) or {n} target",
         "select": "target",
         "upTo": true
       },
@@ -415,6 +439,10 @@
         "limit": "another"
       },
       {
+        "re": "any",
+        "select": "chosen"
+      },
+      {
         "re": "{n} other",
         "select": "chosen",
         "limit": "another"
@@ -458,6 +486,10 @@
       },
       {
         "re": "each of (?:those|the)",
+        "select": "referenced"
+      },
+      {
+        "re": "both",
         "select": "referenced"
       },
       {
@@ -534,6 +566,11 @@
         "select": "referenced"
       },
       {
+        "re": "the rest of (?:them|those cards|the cards|the revealed cards|the exiled cards|the cards (?:revealed|exiled) this way)",
+        "kind": "card",
+        "select": "referenced"
+      },
+      {
         "re": "the copy",
         "kind": "object",
         "select": "referenced"
@@ -568,7 +605,7 @@
         "whose": "yours"
       },
       {
-        "re": "(?:their|that player's|target player's|each player's|its owner's|all) graveyards?",
+        "re": "(?:their|that player's|target player's|each player's|its owner's|all|any number of target players') graveyards?",
         "kind": "card-in-graveyard",
         "select": "each"
       },
@@ -650,6 +687,18 @@
       },
       {
         "re": "target opponent",
+        "who": "target-opponent",
+        "whose": "opponent",
+        "select": "target"
+      },
+      {
+        "re": "(?:any number of|up to (?:one|two|three|four|five)|one or two|two|three) target players",
+        "who": "target-player",
+        "whose": "any",
+        "select": "target"
+      },
+      {
+        "re": "(?:any number of|up to (?:one|two|three|four|five)|one or two|two|three) target opponents",
         "who": "target-opponent",
         "whose": "opponent",
         "select": "target"
@@ -850,7 +899,7 @@
         "whose": "yours"
       },
       {
-        "re": "(?:in|from) (?:a|their|that player's|target player's|its owner's|their owner's|each player's) graveyard",
+        "re": "(?:in|from) (?:a|their|that player's|target player's|its owner's|their owner's|its controller's|each player's) graveyard",
         "zone": "graveyard"
       },
       {
@@ -901,11 +950,16 @@
         "limit": "exiled-with-self"
       },
       {
+        "re": "from among (?:the )?cards exiled with (?:~|it)",
+        "zone": "exile",
+        "limit": "exiled-with-self"
+      },
+      {
         "re": "on the battlefield",
         "limit": "on-battlefield"
       },
       {
-        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents|from among (?:the )?cards (?:milled|exiled|revealed|discarded|put into (?:a|your) graveyard) this way|from among the (?:milled|exiled|discarded) cards",
+        "re": "from among them|from among those cards|from among the revealed cards|from among those permanents|from among (?:the |those )?(?:nonland )?cards (?:milled|exiled|revealed|discarded|put into (?:a|your) graveyard) this way|from among the (?:milled|exiled|discarded) cards|from among those nonland cards",
         "limit": "among"
       },
       {
@@ -1053,7 +1107,7 @@
         "limit": "attacking-you"
       },
       {
-        "re": "blocking (?:it|~)|blocking or blocked by (?:it|~)|blocked by (?:it|~)",
+        "re": "blocking (?:it|~)|blocking or blocked by (?:it|~)|blocked by (?:it|~)|(?:that's|that is|that are) blocking (?:it|~)|(?:it's|it is|~ is) blocking",
         "limit": "in-combat-with-self"
       },
       {
@@ -1077,7 +1131,7 @@
         "limit": "chosen-type"
       },
       {
-        "re": "of the chosen color",
+        "re": "of the (?:last )?chosen color|of the color of your choice",
         "limit": "chosen-color"
       },
       {
@@ -1434,7 +1488,10 @@
       "that damage",
       "your life total",
       "your devotion to {color}",
-      "the result"
+      "the result",
+      "that result",
+      "that number",
+      "the chosen number"
     ],
     "mana": [
       "{n} mana of any (?:one )?color",
@@ -1676,6 +1733,18 @@
       {
         "re": "{rest} this turn",
         "duration": "end-of-turn"
+      },
+      {
+        "re": "{rest} this combat",
+        "duration": "combat"
+      },
+      {
+        "re": "{rest} and the damage can't be prevented",
+        "rider": "unpreventable"
+      },
+      {
+        "re": "{rest} during your turn",
+        "condition": "during"
       },
       {
         "re": "{rest} until your next turn",
@@ -2233,7 +2302,7 @@
     {
       "verb": "search",
       "subject": "player",
-      "re": "search(?:es)? (?:your|their|his or her|its controller's|that player's) library for {object}",
+      "re": "search(?:es)? (?:your|their|his or her|its controller's|its owner's|that player's|target player's|target opponent's|an opponent's|each opponent's|defending player's) library for {object}",
       "set": {
         "zone": "library"
       }
@@ -2249,7 +2318,7 @@
     {
       "verb": "search",
       "subject": "player",
-      "re": "search(?:es)? (?:your|their) graveyard, hand, and/or library for {object}",
+      "re": "search(?:es)? (?:your|their|its controller's|its owner's|that player's|target player's|target opponent's) graveyard, hand, and(?:/or)? library for {object}",
       "set": {
         "zone": "library"
       }
@@ -2297,6 +2366,14 @@
     {
       "verb": "arrange",
       "re": "put {object} (?:back )?on the bottom of (?:your|their|that player's) library",
+      "set": {
+        "to": "library-bottom"
+      }
+    },
+    {
+      "verb": "arrange",
+      "subject": "player",
+      "re": "puts {object} (?:back )?on the bottom of (?:your|their|that player's) library",
       "set": {
         "to": "library-bottom"
       }
@@ -3176,7 +3253,10 @@
     },
     {
       "verb": "prevent-damage",
-      "re": "prevent all damage {source} would deal"
+      "re": "prevent all damage (?:that )?{source} would deal",
+      "set": {
+        "detail": "all"
+      }
     },
     {
       "verb": "prevent-damage",
@@ -3307,7 +3387,7 @@
     {
       "verb": "become-type",
       "subject": "object",
-      "re": "becomes? {types} in addition to its other types",
+      "re": "becomes? {types} in addition to (?:its|their) other (?:colors and |creature |card |land )?types",
       "set": { "detail": "add-types" }
     },
     {
@@ -3322,6 +3402,11 @@
       "verb": "become-type",
       "subject": "object",
       "re": "becomes? {color}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:becomes?|is|are) {color} in addition to (?:its|their) other colors"
     },
     {
       "verb": "become-type",
@@ -4505,7 +4590,7 @@
       "re": "(?:may )?pays? {mana} up to (?:two|three|four|five) times"
     },
     {
-      "verb": "transform",
+      "verb": "flip",
       "subject": "player",
       "re": "(?:may )?flips? {object}"
     },
@@ -4893,6 +4978,20 @@
     {
       "verb": "prevent-damage",
       "re": "prevent {amount} of that damage"
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all but {amount} of that damage",
+      "set": {
+        "detail": "all-but"
+      }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent half that damage(?:, rounded (?:up|down))?",
+      "set": {
+        "detail": "half"
+      }
     },
     {
       "verb": "damage",
@@ -5418,6 +5517,11 @@
       ]
     },
     {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:'s|s') base power and toughness (?:becomes?|are) {stats}"
+    },
+    {
       "verb": "become-type",
       "subject": "object",
       "re": "(?:is|are) {types} with base power and toughness {stats}",
@@ -5460,6 +5564,14 @@
       "re": "(?:may )?(?:play|cast)s? {object} without paying (?:its|their) mana costs?"
     },
     {
+      "verb": "cast-free",
+      "subject": "player",
+      "re": "(?:may )?(?:play|cast)s? {object} this turn without paying (?:its|their) mana costs?",
+      "set": {
+        "duration": "end-of-turn"
+      }
+    },
+    {
       "verb": "play-from-zone",
       "subject": "player",
       "re": "(?:may )?(?:play|cast) {object} for as long as (?:it remains|they remain) exiled"
@@ -5485,6 +5597,23 @@
       "set": {
         "detail": "clone",
         "optional": true
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except {text}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      }
+    },
+    {
+      "verb": "copy",
+      "subject": "object",
+      "re": "(?:may )?enters? as a copy of {object2}, except {text}",
+      "set": {
+        "detail": "clone"
       }
     },
     {
@@ -5522,6 +5651,22 @@
       "set": {
         "detail": "power"
       }
+    },
+    {
+      "verb": "double",
+      "re": "if (?:a triggered ability|an ability) of {object} triggers, (?:that ability|it) triggers an additional time",
+      "set": {
+        "detail": "triggers"
+      },
+      "note": "Panharmonicon's kind: the object is what has the ability"
+    },
+    {
+      "verb": "double",
+      "re": "if {text} causes a triggered ability of {object} to trigger, that ability triggers an additional time",
+      "set": {
+        "detail": "triggers"
+      },
+      "note": "The words before \"causes\" are the event, kept as text"
     },
     {
       "verb": "arrange",
