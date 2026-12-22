@@ -1000,11 +1000,12 @@ describe('rules from the role check (eval/roles-on-labels.md)', () => {
     expectLabel('Jump', { label: 'evasion-grant', kind: 'keyword', keywords: ['flying'] });
   });
 
-  it('counts cards per card where a keyword gives an ability a second time', () => {
-    // "Draw a card." with flashback: two cards from one.
-    expectLabel('Think Twice', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
-    // An enters draw with unearth: it enters twice.
-    expectLabel('Scrapwork Rager', { label: 'card-advantage', kind: 'draw', cards: [2, 0] });
+  it('counts cards per card where a keyword gives an ability a second time, judged per cast', () => {
+    // "Draw a card." with flashback: two cards from one, but each cast is a cantrip.
+    expectLabel('Think Twice', { label: 'card-flow', kind: 'draw', cards: [2, 0] });
+    expectNo('Think Twice', 'card-advantage');
+    // An enters draw with unearth: it enters twice, a cantrip each time.
+    expectLabel('Scrapwork Rager', { label: 'card-flow', kind: 'draw', cards: [2, 0] });
     // Sacrificing it draws, and so does its going to the graveyard.
     expectLabel('Implement of Examination', { label: 'card-advantage', cards: [2, 0] });
     // "Investigate twice": two Clues, each a draw, by the count in the guideline.
@@ -1429,5 +1430,90 @@ describe('keywords from the table and the ways of milling', () => {
     expectLabel('Tato Farmer', { label: 'mill', side: 'yours', optional: true });
     // "Whenever this creature attacks, each player gets two rad counters."
     expectLabel('Screeching Scorchbeast', { label: 'mill', side: 'both', scope: 'all' });
+  });
+});
+
+describe('repeatable, by the rule in the guideline', () => {
+  it('works once as the card enters: a static "enters with" or "as it enters"', () => {
+    expectLabel('Bogardan Lancer', { label: 'counters', repeatable: false });
+    expectLabel('Pouncing Kavu', { label: 'counters', repeatable: false });
+    expectLabel('Gatekeeper Gargoyle', { label: 'counters', repeatable: false });
+  });
+
+  it('works once for "Activate only once", monstrosity, and adapt', () => {
+    expectLabel('Mild-Mannered Librarian', { label: 'card-flow', repeatable: false });
+    expectLabel('Aeromunculus', { label: 'counters', repeatable: false });
+    expectLabel('Clay Golem', { label: 'counters', repeatable: false });
+  });
+
+  it('works once when a cost joined by "and" sacrifices the card', () => {
+    expectLabel('Soul Stair Expedition', {
+      label: 'card-advantage',
+      repeatable: false,
+      cost: ['counters', 'sacrifice-self'],
+    });
+  });
+
+  it('works once on the branch that uses the card up, again elsewhere', () => {
+    // "If that player can't, ..., then you sacrifice this enchantment": the edict repeats.
+    expectLabel('Doom Foretold', { label: 'edict', repeatable: true });
+    expectLabel('Doom Foretold', { label: 'token-maker', repeatable: false });
+    // "Then if it has two or more velocity counters on it, sacrifice it and draw two cards."
+    expectLabel('Daredevil Dragster', { label: 'card-advantage', repeatable: false });
+    // "Then if ..., sacrifice it. If you do, draw a card": once, so one card is card flow.
+    expectLabel('Charitable Levy', { label: 'card-flow', repeatable: false });
+    // "Gandalf's owner shuffles him into their library and draws three cards."
+    expectLabel('Gandalf, Wandering Wizard', { label: 'card-advantage', repeatable: false });
+  });
+
+  it('repeats a trigger on entering and at each upkeep, and a self-blink', () => {
+    expectLabel('Obsessive Pursuit', { label: 'token-maker', repeatable: true });
+    expectLabel('Obsessive Pursuit', { label: 'card-advantage', kind: 'draw', granted: true });
+    expectLabel('Flickering Spirit', { label: 'blink', kind: 'self', repeatable: true });
+    expectLabel('Ghost Council of Orzhova', { label: 'blink', kind: 'self', repeatable: true });
+  });
+
+  it('gives a die result row and a mode "that hasn\'t been chosen" the roll\'s or once', () => {
+    expectLabel('Nothic', { label: 'card-advantage', amount: 2, repeatable: false });
+    expectLabel('Scion of Stygia', { label: 'tempo', kind: 'freeze', repeatable: false });
+    expectLabel("Survivor's Med Kit", { label: 'card-flow', repeatable: false });
+  });
+
+  it('repeats what a token made again and again does, even when it sacrifices itself', () => {
+    expectLabel('Magnifying Glass', { label: 'card-advantage', granted: true, repeatable: true });
+    // A Treasure's mana is a mana token's, never ramp, however often the card makes them.
+    expectLabel('Ancient Copper Dragon', { label: 'mana-token', repeatable: true });
+    expectNo('Ancient Copper Dragon', 'ramp');
+  });
+
+  it('repeats the monarch: a card at each of your end steps', () => {
+    expectLabel('Knights of the Black Rose', { label: 'card-advantage', repeatable: true });
+  });
+});
+
+describe('card counts from the labeller fixes', () => {
+  it('counts the cards kept from a look, not those looked at', () => {
+    expectLabel('Impulse', { label: 'card-flow', kind: 'look', cards: [1, 0] });
+    expectLabel('Dig Through Time', { label: 'card-advantage', kind: 'look', cards: [2, 0] });
+  });
+
+  it('counts a gain that may not come only when nothing sure gains', () => {
+    // "If a card with the chosen name was milled this way, you draw a card" beside a sure draw.
+    expectLabel('Foreshadow', { label: 'card-flow', cards: [1, 0] });
+    // Two cards or one: the lesser branch.
+    expectLabel('Predict', { label: 'card-flow', cards: [1, 0] });
+  });
+
+  it('decides card advantage per cast', () => {
+    // Draw two each cast; jump-start's discard is the second cast's price.
+    expectLabel("Chemister's Insight", { label: 'card-advantage', cards: [4, 1] });
+  });
+
+  it('reads the token a quoted ability makes (a Blood token rummages)', () => {
+    expectLabel('Ceremonial Knife', { label: 'card-flow', granted: true, cards: [1, 1] });
+  });
+
+  it('does not take a transform flip for a blink', () => {
+    expectNo('Boseiju Reaches Skyward // Branch of Boseiju', 'blink');
   });
 });

@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "7",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -1655,7 +1655,7 @@
     },
     {
       "re": "activate only once",
-      "note": "activation-limit"
+      "note": "once"
     },
     {
       "re": "activate only during your turn",
@@ -1691,7 +1691,7 @@
     },
     {
       "re": "this ability triggers only once",
-      "note": "trigger-limit"
+      "note": "once"
     },
     {
       "re": "do this only once each turn",

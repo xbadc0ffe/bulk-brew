@@ -650,10 +650,13 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
   const add = (x: string) => {
     if (!parts.includes(x)) parts.push(x);
   };
-  // A part may offer alternatives ("pay 5 life or sacrifice a creature"): each is read.
+  // A part may offer alternatives ("pay 5 life or sacrifice a creature") or join two acts
+  // ("Remove three quest counters from this enchantment and sacrifice it"): each is read.
   const pieces = p.normalized
     .split(/,\s*(?![^"]*")/)
-    .flatMap((x) => x.split(/\s+or (?=(?:sacrifice|discard|pay|exile|tap|remove|return) )/i));
+    .flatMap((x) =>
+      x.split(/\s+(?:or|and) (?=(?:sacrifice|discard|pay|exile|tap|remove|return) )/i),
+    );
   for (const raw of pieces) {
     const t = raw.trim().replace(/^and /i, '');
     const lower = t.toLowerCase();
@@ -713,26 +716,95 @@ const BRANCH_RIDERS = [
 ];
 
 /**
+ * Records that use the card itself up for good: it is sacrificed, exiled and not returned in
+ * the same ability (a self-blink comes back; one returned transformed does not), shuffled into
+ * or put under its library, or transformed (a planeswalker that transforms turns back).
+ */
+function selfSpends(recs: EffectRecord[], typeLine: string): EffectRecord[] {
+  return recs.filter((r, i) => {
+    const o = objectOf(r);
+    if (!o || !isSelf(o)) return false;
+    const v = verbOf(r);
+    if (v === 'sacrifice' || v === 'tuck') return true;
+    if (v === 'transform') return !/\bPlaneswalker\b/.test(typeLine);
+    if (v !== 'exile') return false;
+    return !recs.slice(i + 1).some((x) => {
+      const xo = objectOf(x);
+      return (
+        verbOf(x) === 'put-onto-battlefield' && !!xo && isSelf(xo) && detailOf(x) !== 'transformed'
+      );
+    });
+  });
+}
+
+/** A use of the card that may not happen: it has a condition or sits on a branch. */
+const onBranchOf = (r: EffectRecord): boolean =>
+  conditionTexts(r).length > 0 || BRANCH_RIDERS.some((k) => hasRider(r, k));
+
+/**
  * The effect always uses the card itself up ("you may sacrifice ~. If you do, ...",
- * "transform this enchantment"). A branch that may not happen ("If that player can't,
- * ... sacrifice ~") leaves the rest repeatable; labels are per ability, not per branch.
+ * "transform this enchantment"). A use on a branch that may not happen ("If that player
+ * can't, ... sacrifice ~") leaves the ability repeatable; what shares its branch works
+ * once (`onceRecords`).
  */
 function spendsSelf(sentences: SentenceEffects[], typeLine: string): boolean {
-  return sentences.some((s) =>
-    recordsIn(s).some((r) => {
-      const o = objectOf(r);
-      if (!o || !isSelf(o)) return false;
-      if (conditionTexts(r).length || BRANCH_RIDERS.some((k) => hasRider(r, k))) return false;
-      const v = verbOf(r);
-      // A planeswalker that transforms turns back.
-      return (
-        v === 'sacrifice' ||
-        v === 'exile' ||
-        (v === 'transform' && !/\bPlaneswalker\b/.test(typeLine))
-      );
-    }),
+  return selfSpends(sentences.flatMap(recordsIn), typeLine).some((r) => !onBranchOf(r));
+}
+
+/**
+ * Records on the branch of a use of the card that may not happen: they share its conditions
+ * and branch riders (Doom Foretold's "If that player can't, ..., then you sacrifice this
+ * enchantment"; Daredevil Dragster's "if it has two or more velocity counters on it,
+ * sacrifice it and draw two cards"), or follow it with "If you do" (Charitable Levy).
+ */
+function onceRecords(sentences: SentenceEffects[], typeLine: string): Set<EffectRecord> {
+  const recs = sentences.flatMap(recordsIn);
+  const out = new Set<EffectRecord>();
+  for (const s of selfSpends(recs, typeLine).filter(onBranchOf)) {
+    const conds = conditionTexts(s);
+    const riders = BRANCH_RIDERS.filter((k) => hasRider(s, k));
+    const at = recs.indexOf(s);
+    let chained = true;
+    recs.forEach((x, i) => {
+      if (x === s) {
+        out.add(x);
+        return;
+      }
+      const xc = new Set(conditionTexts(x));
+      const shares =
+        conds.every((c) => xc.has(c)) &&
+        riders.every((k) => hasRider(x, k)) &&
+        (conds.length > 0 || riders.length > 0);
+      // "Sacrifice it. If you do, draw a card, then ...": what follows depends on it.
+      const follows = i > at && chained && hasRider(x, 'if-you-do');
+      if (i > at && !hasRider(x, 'if-you-do')) chained = false;
+      if (shares || follows) out.add(x);
+    });
+  }
+  return out;
+}
+
+/** "Activate only once", "This ability triggers only once": the ability works once. */
+const ONCE_NOTE = 'once';
+
+/** A one-time change to the card: monstrosity and adapt work while it is not yet changed. */
+const ONCE_DETAILS = new Set(['monstrosity', 'adapt']);
+
+/** A sentence that acts only as the card enters: "~ enters with two +1/+1 counters on it". */
+const AS_IT_ENTERS =
+  /^(?:if [^,]+, )?(?:~|it|this \w+) enters(?: the battlefield)?(?: tapped)?(?: with\b| as\b|[,.]|$)|^as (?:~|it|this \w+) enters\b/i;
+
+/** Every sentence of a static ability acts only as the card enters: it works once. */
+function onlyAsItEnters(sentences: SentenceEffects[]): boolean {
+  return (
+    sentences.length > 0 &&
+    sentences.every((s) => AS_IT_ENTERS.test(s.normalized.trim()) && recordsIn(s).length > 0)
   );
 }
+
+/** A die result row ("1—9 | You draw a card"): part of the ability that rolls the die. */
+const dieRow = (sentences: SentenceEffects[]): boolean =>
+  !!sentences[0] && recordsIn(sentences[0]).some((r) => hasRider(r, 'die-result'));
 
 // ---------------------------------------------------------------- abilities
 
@@ -768,6 +840,15 @@ interface Ctx {
   theirTurn?: boolean;
   /** A quoted ability of a token the card makes that triggers on the token dying or leaving. */
   tokenDeath?: boolean;
+  /** Records on the branch of a use of the card itself (`onceRecords`): they work once. */
+  once?: Set<EffectRecord>;
+}
+
+/** The label works again: its ability repeats and none of its records sits on a use of the card. */
+function labelRepeats(ctx: Ctx, recs: EffectRecord[]): boolean {
+  // The monarch draws at each of your end steps for as long as you stay the monarch.
+  if (recs.some((r) => verbOf(r) === 'monarch')) return true;
+  return ctx.repeatable && !recs.some((r) => ctx.once?.has(r));
 }
 
 /** One record with where it sits and its objects resolved. */
@@ -795,20 +876,40 @@ function repeatableOf(
   cost: CostRead | undefined,
   word: string | undefined,
   trigger: PartText | undefined,
+  sentences: SentenceEffects[] = [],
 ) {
+  const notes = sentences.flatMap(noteKinds);
+  if (notes.includes(ONCE_NOTE)) return false;
   switch (shape) {
     case 'activated':
+      // Monstrosity and adapt change the card once: "If this creature isn't monstrous".
+      if (
+        sentences.some((s) =>
+          recordsIn(s).some((r) => ONCE_DETAILS.has(detailOf(r) ?? '') && isSelfRecord(r)),
+        )
+      )
+        return false;
       return !(cost?.cost.parts ?? []).some((p) => SELF_SPENT.has(p));
     case 'triggered':
       // Oracle text opens a trigger that happens once ("enters", "dies") with "When";
-      // "When X and whenever Y" happens again.
-      return word !== 'when' || /\bwhenever\b/i.test(trigger?.normalized ?? '');
+      // "When X and whenever Y" and "When X and at the beginning of Y" happen again.
+      return (
+        word !== 'when' ||
+        /\bwhenever\b|\band at the beginning of\b/i.test(trigger?.normalized ?? '')
+      );
     case 'static':
     case 'level':
-      return true;
+      // "~ enters with two +1/+1 counters on it", "As ~ enters, ...": once, as it enters.
+      return !onlyAsItEnters(sentences);
     default:
       return false;
   }
+}
+
+/** A record on the card itself, as printed or by reference. */
+function isSelfRecord(r: EffectRecord): boolean {
+  const o = objectOf(r);
+  return !o || isSelf(o);
 }
 
 /** The card's names as its text may print them: whole, and a legend's short name. */
@@ -821,7 +922,7 @@ function cardNames(card: LabelCard): string[] {
 function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRules): Ctx[] {
   const abs = abilitiesOf(e);
   const names = cardNames(card);
-  return abs.map((a, i) => {
+  const out = abs.map((a, i): Ctx => {
     const p = parentOf(a) !== undefined ? abs[parentOf(a)!] : undefined;
     const head = p ?? a;
     const typeLine = faceTypeLine(card, faceOf(a));
@@ -834,12 +935,15 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     const word = triggerWord(e, triggerOf(a) ? a : head);
     const notes = [...sentencesOf(head), ...(p ? sentencesOf(a) : [])].flatMap(noteKinds);
     const word2 = abilityWordOf(a) ?? abilityWordOf(head);
-    const repeatableHere = () => {
+    const own = [...(p ? sentencesOf(head) : []), ...sentencesOf(a)];
+    const repeatableHere = (): boolean => {
       // A chapter that names two or more chapter numbers runs that many times.
       if (shape === 'chapter') return (chaptersOf(a) ?? chaptersOf(head) ?? []).length > 1;
       if (word2 !== undefined && rules.onceAbilityWords.has(word2)) return false;
       if (spendsSelf(sentencesOf(a), typeLine)) return false;
-      return repeatableOf(shape, cost, word, trigger);
+      // "Choose one that hasn't been chosen": each mode works once.
+      if (p && /\bthat hasn't been chosen(?! this turn)/i.test(head.text)) return false;
+      return repeatableOf(shape, cost, word, trigger, own);
     };
     let speed: LabelSpeed | undefined;
     if (shape === 'spell' || shape === 'additionalCost')
@@ -871,11 +975,22 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       ...(speed ? { speed } : {}),
       partial: sentencesOf(a).some(isUnread),
       granted: false,
+      once: onceRecords(sentencesOf(a), typeLine),
       // A transforming card's land back face is a land the card became, not one it was played as.
       landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
       ...(theirTurn ? { theirTurn } : {}),
     };
   });
+  // A die result row works as often as the ability that rolls the die.
+  out.forEach((c, i) => {
+    if (!dieRow(sentencesOf(abs[i]!))) return;
+    for (let j = i - 1; j >= 0; j--)
+      if (!dieRow(sentencesOf(abs[j]!))) {
+        c.repeatable = out[j]!.repeatable;
+        break;
+      }
+  });
+  return out;
 }
 
 /** Words that keep an ability to an opponent's turn: "Activate only during an opponent's upkeep". */
@@ -914,11 +1029,12 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
   const grantedRepeatable = () => {
     // Given until end of turn by a one-shot, it works that turn only.
     if (!outer.repeatable && from.duration === 'end-of-turn') return false;
+    // Each token a repeatable ability makes brings its own copy, even one that sacrifices itself
+    // (Tireless Tracker's Clues).
+    if (outer.repeatable && made) return true;
     if (spendsSelf(sentencesOf(g), '') || (cost?.cost.parts ?? []).some((p) => SELF_SPENT.has(p)))
       return false;
-    // Each token a repeatable ability makes brings its own copy.
-    if (outer.repeatable && made) return true;
-    return repeatableOf(shape, cost, grantedTriggerWord(g), trigger);
+    return repeatableOf(shape, cost, grantedTriggerWord(g), trigger, sentencesOf(g));
   };
   return {
     ability: outer.ability,
@@ -932,6 +1048,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     ...(speed ? { speed } : {}),
     partial: outer.partial,
     granted: true,
+    once: onceRecords(sentencesOf(g), ''),
     landSource: false,
     ...(outer.both || from.both ? { both: true } : !!outer.flip !== theirs ? { flip: true } : {}),
     ...(made ? { madeToken: true } : {}),
@@ -979,10 +1096,12 @@ function keywordContext(outer: Ctx, k: KeywordAbility, card: LabelCard): Ctx {
     ...(cost ? { cost } : {}),
     ...(trigger ? { trigger } : {}),
     repeatable:
-      !spendsSelf(sentencesOf(k), '') && repeatableOf(shape, cost, grantedTriggerWord(k), trigger),
+      !spendsSelf(sentencesOf(k), '') &&
+      repeatableOf(shape, cost, grantedTriggerWord(k), trigger, sentencesOf(k)),
     ...(speed ? { speed } : {}),
     partial: sentencesOf(k).some(isUnread),
     granted: false,
+    once: onceRecords(sentencesOf(k), ''),
     landSource: outer.landSource,
     keyword: keywordOf(k),
   };
@@ -1514,7 +1633,7 @@ function matchRule(r: CompiledRule, info: Info, ctx: Ctx, test: TestEnv): boolea
   if (r.tokenSubtypes && !(tokenOf(rec)?.subtypes ?? []).some((s) => r.tokenSubtypes!.includes(s)))
     return false;
   if (!has(r.shapes, ctx.shape) || !hasNot(r.notShapes, ctx.shape)) return false;
-  if (r.repeatable !== undefined && r.repeatable !== ctx.repeatable) return false;
+  if (r.repeatable !== undefined && r.repeatable !== labelRepeats(ctx, [info.rec])) return false;
   for (const t of r.test ?? []) if (!RECORD_TESTS[t]!(info, ctx, test)) return false;
   return true;
 }
@@ -1951,7 +2070,8 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
       if (verbOf(info.rec) !== 'exile' || !o) return;
       if (isPlayerObject(o) || /^(?:card-in-|spell|ability)/.test(objectKind(o))) return;
       const back = returnOf(list, at);
-      if (back === undefined) return;
+      // Returned transformed, the card flips to its other face: no blink (Boseiju Reaches Skyward).
+      if (back === undefined || detailOf(list[back]!.rec) === 'transformed') return;
       out.push(
         draftOf(def, ctx, [info, list[back]!], objectSide(o, 'help'), objectScope(o), {
           ...(isSelf(o) ? { kind: 'self' } : {}),
@@ -2055,6 +2175,12 @@ interface Member {
 interface Tally {
   gained: number;
   spent: number;
+  /** Gains that may not come: on a condition the caster does not choose, or an "Otherwise". */
+  unsure: number;
+  /** Of those, the gains of an "Otherwise" branch: the card gains one branch or the other. */
+  otherwise: number;
+  /** Cards a recast spends from hand (jump-start's discard): the cost of a second cast. */
+  recast: number;
   /** Where each gain, spend, or flow record is: [member, index in its list]. */
   found: { member: number; at: number; kind: string; gain: boolean }[];
   sides: Set<LabelSide>;
@@ -2092,6 +2218,15 @@ const FLOW_KINDS = new Set(['scry', 'surveil', 'arrange', 'explore', 'clash']);
 const groupSize = (o: EffectObject, select = objectSelect(o)) =>
   select === 'each' && !o.count ? VARIABLE_COUNT : objectCount(o);
 
+/**
+ * A gain that may not come: on a condition the caster does not choose ("if a card with the
+ * chosen name was milled this way"), or on an "Otherwise" branch or another player's choice.
+ */
+function unsureGain(rec: EffectRecord, names: string[]): boolean {
+  if (conditionTexts(rec).some((c) => !casterChoice(c, names))) return true;
+  return ['otherwise', 'if-they-do', 'if-they-dont'].some((k) => hasRider(rec, k));
+}
+
 function cardCounts(
   units: Member[][],
   defs: { advantage?: CompiledLabel; flow?: CompiledLabel },
@@ -2099,8 +2234,17 @@ function cardCounts(
 ): Draft[] {
   const out: Draft[] = [];
   for (const members of units) {
-    const mine: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
-    const theirs: Tally = { gained: 0, spent: 0, found: [], sides: new Set() };
+    const fresh = (): Tally => ({
+      gained: 0,
+      spent: 0,
+      unsure: 0,
+      otherwise: 0,
+      recast: 0,
+      found: [],
+      sides: new Set(),
+    });
+    const mine = fresh();
+    const theirs = fresh();
     members.forEach(({ ctx, list, times: again = 1, spends = 0 }, mi) => {
       // A one-shot grant to several creatures ("up to two target creatures each gain
       // 'Whenever this creature deals combat damage ..., draw a card'") works once on each,
@@ -2108,6 +2252,7 @@ function cardCounts(
       const times =
         again * (ctx.granted && !ctx.repeatable && ctx.receiver ? groupSize(ctx.receiver) : 1);
       mine.spent += (ctx.cost?.discards ?? 0) * times + spends * (again - 1);
+      mine.recast += spends * (again - 1);
       list.forEach((info, at) => {
         const side = sideOf(info, { aim: 'help', ctx, list, at, rules });
         const t = side === 'opponents' ? theirs : mine;
@@ -2115,6 +2260,10 @@ function cardCounts(
         const verb = verbOf(info.rec);
         const gain = (n: number, kind: string) => {
           t.gained += n * times;
+          if (unsureGain(info.rec, ctx.names)) {
+            t.unsure += n * times;
+            if (hasRider(info.rec, 'otherwise')) t.otherwise += n * times;
+          }
           t.found.push({ member: mi, at, kind, gain: true });
           t.sides.add(side);
         };
@@ -2123,13 +2272,18 @@ function cardCounts(
         if (verb === 'draw' && DISCARDED_THIS_TURN.test(amountOf(info.rec)?.text ?? ''))
           gain(Math.max(1, t.spent), 'draw');
         else if (verb === 'draw') gain(countValue(amountOf(info.rec)), 'draw');
-        else if (verb === 'put-into-hand' && o && /^card/.test(objectKind(o)))
+        else if (verb === 'put-into-hand' && o && /^card/.test(objectKind(o))) {
+          const printed = objectOf(info.rec)!;
+          const part = objectRef(printed)?.part;
           gain(
-            // "All Elf cards revealed this way": a group of open size.
-            groupSize(o, objectSelect(objectOf(info.rec)!)),
+            // "Put one of them into your hand": the cards kept, not those looked at. "All Elf
+            // cards revealed this way": a group of open size.
+            part === 'one' || part === 'some'
+              ? objectCount(printed)
+              : groupSize(o, objectSelect(printed)),
             list.slice(0, at).some((x) => verbOf(x.rec) === 'search') ? 'search' : 'look',
           );
-        else if (verb === 'return-from-graveyard' && toOf(info.rec) === 'hand' && o && !isSelf(o))
+        } else if (verb === 'return-from-graveyard' && toOf(info.rec) === 'hand' && o && !isSelf(o))
           gain(objectCount(o), 'regrowth');
         else if (
           verb === 'play-from-zone' &&
@@ -2189,14 +2343,30 @@ function cardCounts(
     if (!t.found.some((f) => f.gain || FLOW_KINDS.has(f.kind))) continue;
     const first = t.found.find((f) => f.gain) ?? t.found.find((f) => f.kind !== 'discard')!;
     const { ctx, list } = members[first.member]!;
-    const net = t.gained - t.spent;
+    // The card promises only what it always gains: beside a sure gain, one that may not come
+    // adds nothing (Foreshadow); of two branches, the lesser counts (Predict).
+    const sure = t.gained - t.unsure;
+    const counted =
+      sure > 0
+        ? sure
+        : t.otherwise > 0 && t.unsure > t.otherwise
+          ? Math.min(t.unsure - t.otherwise, t.otherwise)
+          : t.gained;
+    // Cast again (flashback) or entering again (unearth), each cast counts alone: Think Twice
+    // is a cantrip twice, not card advantage, while Chemister's Insight draws two each time.
+    const casts = Math.min(...members.map((m) => m.times ?? 1));
+    const net = (counted - t.spent + t.recast) / casts;
     const chosen = t.found.some((f) => f.gain && (f.kind === 'regrowth' || f.kind === 'search'));
+    const infos = t.found.filter((f) => f.member === first.member).map((f) => list[f.at]!);
     // Tireless Tracker's Clues: each one draws once, but the card makes them again and again.
-    const again = ctx.repeatable || !!ctx.madeAgain;
-    const advantage = t.gained > 0 && (net >= 2 || (net >= 1 && (again || chosen)));
+    const again =
+      labelRepeats(
+        ctx,
+        infos.map((i) => i.rec),
+      ) || !!ctx.madeAgain;
+    const advantage = counted > 0 && (net >= 2 || (net >= 1 && (again || chosen)));
     const def = advantage ? defs.advantage : defs.flow;
     if (!def) continue;
-    const infos = t.found.filter((f) => f.member === first.member).map((f) => list[f.at]!);
     // The first gain leads, so its amount and object are the label's.
     infos.sort((a, b) => (a === list[first.at] ? -1 : b === list[first.at] ? 1 : 0));
     const side: LabelSide = t === theirs ? 'opponents' : t.sides.has('both') ? 'both' : 'yours';
@@ -2204,7 +2374,7 @@ function cardCounts(
     out.push(
       draftOf(def, { ...ctx, partial }, infos, side, scopeOf(list[first.at]!, rules), {
         kind: first.kind,
-        cards: { gained: t.gained, spent: t.spent },
+        cards: { gained: counted, spent: t.spent },
       }),
     );
   }
@@ -2457,7 +2627,7 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
     ability: ctx.ability,
     ...(ctx.face ? { face: ctx.face } : {}),
     records: d.infos.map((i) => pathOf.get(i) ?? i.path),
-    repeatable: ctx.repeatable,
+    repeatable: labelRepeats(ctx, recs),
     ...(ctx.speed ? { speed: ctx.speed } : {}),
     ...(ctx.cost ? { cost: ctx.cost.cost } : {}),
     ...(ctx.trigger ? { trigger: ctx.trigger.text } : {}),

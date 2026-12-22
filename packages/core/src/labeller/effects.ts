@@ -1519,9 +1519,19 @@ export function cardEffects(card: CardRecord, g: Grammar): CardEffects {
     dropPermissionMay(a.sentences, a.shape);
     for (const k of a.keywordAbilities ?? []) dropPermissionMay(k.sentences, k.shape);
   }
-  // A predefined token ("create a Treasure token") has the ability its reminder text gives it.
-  for (const a of abilities)
-    for (const s of a.sentences) for (const r of s.effects) giveTokenAbility(r, g, names, selfNoun);
+  // A predefined token ("create a Treasure token") has the ability its reminder text gives it,
+  // also one a quoted or keyword ability makes (Ceremonial Knife's Blood tokens).
+  const giveAll = (sentences: SentenceEffects[]): void => {
+    for (const s of sentences)
+      for (const r of s.effects) {
+        giveTokenAbility(r, g, names, selfNoun);
+        for (const q of r.granted ?? []) if (!q.token) giveAll(q.sentences);
+      }
+  };
+  for (const a of abilities) {
+    giveAll(a.sentences);
+    for (const k of a.keywordAbilities ?? []) giveAll(k.sentences);
+  }
   // References are resolved once every ability is read (a spell's paragraphs,
   // a mode's header, and linked abilities look across abilities); verbs are
   // refined after, since a refine rule may depend on what a reference was.
