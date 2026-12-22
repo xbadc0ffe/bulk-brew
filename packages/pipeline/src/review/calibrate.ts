@@ -1,10 +1,11 @@
-// Calibrate the blind panel on a ladder of decks of known quality: for each
-// picked request, a random pile, the builder's deck with a third of its spells
-// swapped for random pool cards, the builder's deck with its best spells
-// swapped for its worst unused ones, the builder's deck, and a real deck of
-// that size. Judges see adjacent rungs side by side; --check collates their
-// answers and exits 1 unless the panel ranks the ladder as the rule below asks.
-// Usage and the rule's reasons: docs/evaluation.md.
+// Calibrate the blind panel on a ladder of decks: for each picked request, a
+// random pile, the builder's deck with a third of its spells swapped for
+// random pool cards, the builder's deck with its best spells swapped for its
+// worst unused ones, and the builder's deck, whose order is known, plus a real
+// deck of that size beside the builder's. Judges see adjacent rungs side by
+// side; --check collates their answers and exits 1 unless the panel ranks the
+// known rungs as the rule below asks. Usage and the rule's reasons:
+// docs/evaluation.md.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -34,6 +35,11 @@ import { deckColorsOf } from './version.ts';
 /** The ladder from worst to best; each rung is a builder version, `real` the reference decks. */
 export const LADDER = ['random', 'diluted', 'weakened', 'head', 'real'] as const;
 export type Rung = (typeof LADDER)[number];
+/**
+ * The top pair is reported, never gated: real decks are a floor for the builder,
+ * not a known step above it, and a 40-card draft deck comes from one draft's cards.
+ */
+const UNGATED_HIGH: ReadonlySet<Rung> = new Set(['real']);
 
 /** The pass rule. Every pair row pools the sizes; per-size rows are reported, not gated. */
 export const CALIBRATION_RULE = {
@@ -65,6 +71,8 @@ export interface RuleCheck {
   measured: string;
   needed: string;
   ok: boolean;
+  /** False for a line that is reported only; the calibration passes whatever it shows. */
+  gated: boolean;
 }
 
 export interface PairRow {
@@ -101,6 +109,7 @@ export function checkCalibration(c: Collation): Calibration {
     measured: `${c.packets.answered} of ${primaries}`,
     needed: `at least ${pct(R.answeredMin)}`,
     ok: primaries > 0 && answered >= R.answeredMin && c.invalid.length <= primaries * 0.1,
+    gated: true,
   });
   const decentOf = (version: string) => {
     const rows = c.bySize.filter((r) => r.version === version);
@@ -114,6 +123,7 @@ export function checkCalibration(c: Collation): Calibration {
     measured: `${random.decent} of ${random.judged} (${pct(random.share)})`,
     needed: `at most ${pct(R.randomDecentMax)}`,
     ok: random.share !== null && random.share <= R.randomDecentMax,
+    gated: true,
   });
   for (const v of ['head', 'real'] as const) {
     const d = decentOf(v);
@@ -122,6 +132,7 @@ export function checkCalibration(c: Collation): Calibration {
       measured: `${d.decent} of ${d.judged} (${pct(d.share)})`,
       needed: `at least ${pct(R.goodDecentMin)}`,
       ok: d.share !== null && d.share >= R.goodDecentMin,
+      gated: true,
     });
   }
   const pairs: PairRow[] = [];
@@ -158,9 +169,10 @@ export function checkCalibration(c: Collation): Calibration {
         all.winShare >= R.winShareMin &&
         all.p !== null &&
         all.p < R.pMax,
+      gated: !UNGATED_HIGH.has(high),
     });
   }
-  return { batch: c.batch, checks, pairs, passed: checks.every((x) => x.ok) };
+  return { batch: c.batch, checks, pairs, passed: checks.every((x) => x.ok || !x.gated) };
 }
 
 export function renderCalibration(k: Calibration): string {
@@ -173,7 +185,10 @@ export function renderCalibration(k: Calibration): string {
     '',
     '| Rule | Measured | Needed | Passed |',
     '| --- | --- | --- | --- |',
-    ...k.checks.map((x) => `| ${x.what} | ${x.measured} | ${x.needed} | ${x.ok ? 'yes' : 'no'} |`),
+    ...k.checks.map(
+      (x) =>
+        `| ${x.what} | ${x.measured} | ${x.needed} | ${x.ok ? 'yes' : 'no'}${x.gated ? '' : ' (reported, not gated)'} |`,
+    ),
     '',
     '## Adjacent rungs by size',
     '',
@@ -329,7 +344,9 @@ function check(batch: string): number {
   writeFileSync(json, JSON.stringify({ calibration: k, collation: c }, null, 2) + '\n');
   writeFileSync(md, renderCalibration(k) + '\n' + renderCollation(c));
   for (const x of k.checks)
-    console.log(`${x.ok ? 'pass' : 'FAIL'}: ${x.what}: ${x.measured} (needs ${x.needed})`);
+    console.log(
+      `${x.ok ? 'pass' : x.gated ? 'FAIL' : 'miss (reported, not gated)'}: ${x.what}: ${x.measured} (needs ${x.needed})`,
+    );
   const rel = (p: string) => path.relative(ROOT, p).replace(/\\/g, '/');
   console.log(`wrote ${rel(md)} and ${rel(json)}`);
   console.log(k.passed ? 'Calibration passed.' : 'Calibration failed.');

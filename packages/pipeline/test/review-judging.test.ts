@@ -1271,6 +1271,7 @@ describe('answer checks', () => {
     expect(signTestP(5, 5)).toBe(1);
     expect(signTestP(1, 0)).toBe(1);
     expect(signTestP(10, 0)).toBe(0.002);
+    expect(signTestP(18, 0)).toBe(0.000008);
     // 18 pairs: 14 to 4 is significant at 0.05, 13 to 5 is not.
     expect(signTestP(14, 4)).toBe(0.031);
     expect(signTestP(4, 14)).toBe(0.031);
@@ -1844,6 +1845,8 @@ describe('calibration', () => {
   const key = ladderKey(10);
   const failed = (k: ReturnType<typeof checkCalibration>) =>
     k.checks.filter((x) => !x.ok).map((x) => x.what);
+  const gatedFailed = (k: ReturnType<typeof checkCalibration>) =>
+    k.checks.filter((x) => !x.ok && x.gated).map((x) => x.what);
 
   it('passes when judges rank the ladder and fail random piles', () => {
     const k = checkCalibration(
@@ -1861,15 +1864,26 @@ describe('calibration', () => {
     expect(renderCalibration(k)).toContain('| real | head | all | 10 | 9 | 90% | 0.021 |');
   });
 
-  it('fails on a coin flip between two rungs, on random piles that pass, and on missing answers', () => {
+  it('fails on a coin flip between known rungs, on random piles that pass, and on missing answers', () => {
     const flip = checkCalibration(
+      collate(
+        key,
+        answersFor(key, (low, i) => (low === 'weakened' ? i % 2 === 0 : i !== 0)),
+      ),
+    );
+    expect(failed(flip)).toEqual(['head over weakened']);
+    expect(flip.passed).toBe(false);
+    // Real decks against the builder's are reported, never gated.
+    const top = checkCalibration(
       collate(
         key,
         answersFor(key, (low, i) => (low === 'head' ? i % 2 === 0 : i !== 0)),
       ),
     );
-    expect(failed(flip)).toEqual(['real over head']);
-    expect(flip.passed).toBe(false);
+    expect(failed(top)).toEqual(['real over head']);
+    expect(gatedFailed(top)).toEqual([]);
+    expect(top.passed).toBe(true);
+    expect(renderCalibration(top)).toContain('| no (reported, not gated) |');
     const lenient = checkCalibration(
       collate(
         key,

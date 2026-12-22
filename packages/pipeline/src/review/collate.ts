@@ -383,7 +383,9 @@ export function signTestP(wins: number, losses: number): number | null {
     if (i > 0) c = (c * (n - i + 1)) / i;
     tail += c;
   }
-  return Math.min(1, round((2 * tail) / 2 ** n));
+  const p = Math.min(1, (2 * tail) / 2 ** n);
+  // One significant digit below 0.001, so a very uneven split never reads as 0.
+  return p < 0.001 ? Number(p.toPrecision(1)) : round(p);
 }
 
 // ---------------------------------------------------------------- collation
