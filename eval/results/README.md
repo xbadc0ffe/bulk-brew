@@ -37,5 +37,6 @@ Read down the table with care:
 | 2026-12-18 | Granted quotes read as riders, the other reader fixes, and fetch lands | 64    | 21.45 | 1.33            | 0.36                | 0.3             | 7.8    | 5.79     |       | 0           |
 | 2026-12-21 | Card advantage and ramp read the labeller's labels (2026-12-21 pack) | 64    | 21.44 | 1.31            | 0.39                | 0.3             | 8.58   | 5.79     |       | 0           |
 | 2026-12-22 | Card advantage quotas on labels, and card flow for cantrips and looters | 64    | 21.48 | 1.23            | 0.38                | 0.3             | 8.11   | 5.79     |       | 0           |
+| 2026-12-22 | Label fixes for removal, steals, and land untaps; connive, learn, and the monarch counted | 64    | 21.48 | 1.23            | 0.33                | 0.3             | 8.03   | 5.78     |       | 0           |
 
-The last row is the current baseline, `2026-12-22-9b0b290.json`.
+The last row is the current baseline, `2026-12-22-fd892a8.json`.
