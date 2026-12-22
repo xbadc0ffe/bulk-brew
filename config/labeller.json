@@ -5588,6 +5588,12 @@
       "source": "Ayesha Tanaka"
     },
     {
+      "keyword": "phasing",
+      "param": "none",
+      "has": true,
+      "source": "Breezekeeper"
+    },
+    {
       "keyword": "split second",
       "param": "none",
       "has": true,
@@ -5827,6 +5833,15 @@
         "When the last time counter is removed from ~, sacrifice ~."
       ],
       "source": "Aven Riftwatcher"
+    },
+    {
+      "keyword": "fading",
+      "param": "number",
+      "text": [
+        "~ enters with {param} fade counters on it.",
+        "At the beginning of your upkeep, remove a fade counter from ~. If you can't, sacrifice ~."
+      ],
+      "source": "Blastoderm"
     },
     {
       "keyword": "partner with",

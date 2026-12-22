@@ -144,6 +144,12 @@ export interface LabelRule {
   notReferenced?: boolean;
   /** Named record tests in this file, all of which must hold (RECORD_TESTS). */
   test?: string[];
+  /**
+   * The ability gains you nothing else: no label of another of its records helps you or harms
+   * an opponent (a sacrifice outlet aside, which is the harm itself). A price you pay for a gain
+   * is no drawback.
+   */
+  noGain?: boolean;
   /** What the label gets: a kind (or `kindOf`, read from the record), needs, and a side or scope the record cannot say. */
   set?: {
     kind?: string;
@@ -200,6 +206,8 @@ export interface LabelsVocabulary {
   castAgain: Record<string, number>;
   /** Keywords that put the permanent onto the battlefield again, so its enters trigger happens twice. */
   entersAgain: string[];
+  /** Keywords a permanent has that harm it or its controller ("phasing"): a drawback of its own. */
+  harmKeywords: string[];
 }
 
 export interface LabelsConfig {
@@ -325,6 +333,7 @@ export interface CompiledLabelRules {
   /** Lower case keyword: cards each recast spends. */
   castAgain: Map<string, number>;
   entersAgain: Set<string>;
+  harmKeywords: Set<string>;
   /** Every keyword in the vocabulary's sets: keywords that help the creature that has them. */
   helpKeywords: RegExp;
 }
@@ -362,6 +371,7 @@ const RULE_KEYS = new Set([
   'noObject',
   'notReferenced',
   'test',
+  'noGain',
   'set',
   'note',
 ]);
@@ -411,6 +421,7 @@ export function checkLabels(data: unknown, labeller?: { verbs: Record<string, st
       'onceAbilityWords',
       'helpVerbs',
       'entersAgain',
+      'harmKeywords',
     ] as const)
       if (!isStrings(v[k])) problems.push(`vocabulary.${k}: must be a list of strings`);
     for (const k of ['playerVerbs', 'harmVerbs', 'helpVerbs'] as const)
@@ -553,7 +564,7 @@ function checkRule(
       !(r.counterSet in cfg.vocabulary.keywordSets))
   )
     problems.push(`${at}.counterSet: "${String(r.counterSet)}" is not in vocabulary.keywordSets`);
-  for (const k of ['noObject', 'notReferenced'] as const)
+  for (const k of ['noObject', 'notReferenced', 'noGain'] as const)
     if (r[k] !== undefined && typeof r[k] !== 'boolean')
       problems.push(`${at}.${k}: must be true or false`);
   if (r.set !== undefined) {
@@ -601,6 +612,7 @@ export function compileLabels(
       Object.entries(cfg.vocabulary.castAgain).map(([k, n]) => [k.toLowerCase(), n]),
     ),
     entersAgain: new Set(cfg.vocabulary.entersAgain.map((k) => k.toLowerCase())),
+    harmKeywords: new Set(cfg.vocabulary.harmKeywords.map((k) => k.toLowerCase())),
     helpKeywords: whole(Object.values(sets).flat()),
     labels: cfg.labels.map((l, index) => ({
       ...l,
@@ -842,6 +854,10 @@ interface Ctx {
   tokenDeath?: boolean;
   /** Records on the branch of a use of the card itself (`onceRecords`): they work once. */
   once?: Set<EffectRecord>;
+  /** A mode of a modal ability: chosen, so what it costs you is a choice. */
+  mode?: boolean;
+  /** The card has an enters trigger of its own, which returning it to hand lets it use again. */
+  ownEnters?: boolean;
 }
 
 /** The label works again: its ability repeats and none of its records sits on a use of the card. */
@@ -865,6 +881,8 @@ interface Info {
   duration?: string;
   /** The object a "controller" or "owner" belongs to, resolved ("enchanted creature's controller"). */
   owner?: EffectObject;
+  /** A harm on what the same ability just helped (Shallow Grave's exile): a drawback on your own. */
+  undone?: boolean;
 }
 
 function faceTypeLine(card: LabelCard, face: number): string {
@@ -922,6 +940,9 @@ function cardNames(card: LabelCard): string[] {
 function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRules): Ctx[] {
   const abs = abilitiesOf(e);
   const names = cardNames(card);
+  const ownEnters = abs.some(
+    (a) => shapeOf(a) === 'triggered' && /^~ enters\b/.test(triggerOf(a)?.normalized ?? ''),
+  );
   const out = abs.map((a, i): Ctx => {
     const p = parentOf(a) !== undefined ? abs[parentOf(a)!] : undefined;
     const head = p ?? a;
@@ -979,6 +1000,8 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       // A transforming card's land back face is a land the card became, not one it was played as.
       landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
       ...(theirTurn ? { theirTurn } : {}),
+      ...(shapeOf(a) === 'mode' && p ? { mode: true } : {}),
+      ...(ownEnters ? { ownEnters } : {}),
     };
   });
   // A die result row works as often as the ability that rolls the die.
@@ -1056,6 +1079,7 @@ function grantedContext(outer: Ctx, g: GrantedAbility, from: GrantedFrom): Ctx {
     ...(receiver ? { receiver } : {}),
     ...(made && TOKEN_DEATH.test(trigger?.normalized ?? '') ? { tokenDeath: true } : {}),
     ...(THEIR_TURN.test(sentencesOf(g).map(sentenceText).join(' ')) ? { theirTurn: true } : {}),
+    ...(outer.mode ? { mode: true } : {}),
   };
 }
 
@@ -1347,11 +1371,14 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         // "That creature gains haste ... Exile it at the next end step": your own creature.
         // A steal or a goad after a pump ("untap target creature and gain control of it",
         // "put a +1/+1 counter on target creature and goad it") is aimed at an opponent's.
+        // A sacrifice is yours already; it still undoes the help ("Sacrifice the creature").
+        const whose = objectWhose(info.object);
         if (
-          rules?.harmVerbs.has(verbOf(rec)) &&
+          rules &&
+          (rules.harmVerbs.has(verbOf(rec)) || verbOf(rec) === 'sacrifice') &&
           !AIMED_AT_THEIRS.has(verbOf(rec)) &&
           objectSelect(o) === 'referenced' &&
-          objectWhose(info.object) === 'any' &&
+          (whose === 'any' || whose === 'yours') &&
           !out.some((x) => AIMED_AT_THEIRS.has(verbOf(x.rec)))
         ) {
           const at = objectRef(o)?.at;
@@ -1384,9 +1411,26 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
             !powerOnly &&
             !conditionTexts(from.rec).length &&
             !hasRider(rec, 'otherwise')
-          )
-            info.object = { ...info.object, whose: 'yours' };
+          ) {
+            if (whose === 'any' && rules.harmVerbs.has(verbOf(rec)))
+              info.object = { ...info.object, whose: 'yours' };
+            // Tokens the ability made for the turn are no loss (encore, Kiki-style copies), and
+            // "the rest" are the cards it did not help.
+            info.undone =
+              !out.some((x) => MAKES_TOKENS.has(verbOf(x.rec))) && !/^the rest\b/i.test(o.text);
+          }
         }
+        // "Whenever you cast a noncreature spell, counter that spell": the spell is yours; one
+        // an opponent casts is theirs to lose, whatever else the trigger names (a copy is yours).
+        const caster = /^(you|an? opponent) casts?\b/.exec(trigger)?.[1];
+        if (
+          caster &&
+          (caster === 'you' || rules?.harmVerbs.has(verbOf(rec))) &&
+          objectSelect(o) === 'referenced' &&
+          objectRef(o)?.rule === 'trigger' &&
+          objectKind(info.object) === 'spell'
+        )
+          info.object = { ...info.object, whose: caster === 'you' ? 'yours' : 'opponent' };
         // "You may cast that card ... it gains haste": a card you cast is yours.
         if (
           objectSelect(o) === 'referenced' &&
@@ -1755,9 +1799,7 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * Not a replacement ("If a card would be put into a graveyard, exile it instead"): it
    * changes another event. A kicked "destroy all creatures instead" is no replacement.
    */
-  notReplacement: (i) =>
-    detailOf(i.rec) !== 'replacement' &&
-    !(hasRider(i.rec, 'instead') && conditionTexts(i.rec).some((t) => /\bwould\b/i.test(t))),
+  notReplacement: (i) => !isReplacement(i.rec),
   manaToken: (i, _c, env) =>
     makesManaToken(i.rec, env.rules) ||
     // "Create a Spawn token. It has 'Sacrifice this token: Add {C}.'"
@@ -1839,7 +1881,84 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
     ctx.granted &&
     /^(?:~|this creature) dies\b/.test(ctx.trigger?.normalized ?? '') &&
     (toOf(i.rec) ?? 'battlefield') === 'battlefield',
+  /**
+   * A harm the card's own controller must take: not a land's, not a token's or an opponent's
+   * quoted ability, not a replacement, and not one you may decline or choose (a mode, "up to
+   * one"); an opponent's "may" is still theirs to take.
+   */
+  ownDrawback: (i, ctx) =>
+    !ctx.landSource &&
+    !ctx.mode &&
+    !i.object?.upTo &&
+    !ctx.flip &&
+    !ctx.both &&
+    !ctx.madeToken &&
+    !ctx.tokenDeath &&
+    (!ctx.granted ||
+      !ctx.receiver ||
+      isSelf(ctx.receiver) ||
+      objectWhose(ctx.receiver) === 'yours') &&
+    (!isOptional(i.rec) || OPPONENT_WHO.has(whoOf(i.rec) ?? '')) &&
+    // "You may pay 1 life. If you do, return this enchantment": the price of a choice, unless it
+    // undoes what the choice helped. A die result is one row of a roll whose other rows may gain.
+    (!!i.undone || !hasRider(i.rec, 'if-you-do')) &&
+    !hasRider(i.rec, 'die-result') &&
+    !isReplacement(i.rec),
+  /**
+   * The card is on the battlefield as the ability works: not a trigger on its dying, leaving,
+   * or being cast, nor one that works while it is in a graveyard.
+   */
+  onField: (i, ctx) =>
+    !ON_THE_WAY_OUT.test(ctx.trigger?.normalized ?? '') &&
+    ![ctx.condition ?? '', ...conditionTexts(i.rec)].some((t) =>
+      /\bin (?:your|a) graveyard\b/.test(t),
+    ),
+  /** Not "can't attack you": your own creature never would. */
+  notAgainstYou: (i) => !/\battack(?: or block)? you\b/i.test(recordText(i.rec)),
+  /** Not a return to hand of a card with an enters trigger of its own: it comes back to use it again. */
+  noReplay: (i, ctx) => !(verbOf(i.rec) === 'bounce' && ctx.ownEnters),
+  /**
+   * An upkeep price: a trigger at the beginning of your upkeep whose ability asks you to pay
+   * ("unless you pay"), sacrifice or discard something else, or take a harm if you can't or
+   * don't ("you may sacrifice an artifact. If you don't, ...").
+   */
+  upkeepPrice: (_i, ctx, env) => {
+    if (!/^the beginning of your upkeep$/.test(ctx.trigger?.normalized ?? '')) return false;
+    const orElse = env.list.some((x) => hasRider(x.rec, 'if-you-dont'));
+    return env.list.some(
+      (x) =>
+        (x.rec.conditions ?? []).some(
+          (c) => c.kind === 'unless' && (c.action?.who === 'you' || /^you\b/.test(c.text)),
+        ) ||
+        (['sacrifice', 'discard', 'pay'].includes(verbOf(x.rec)) &&
+          whoOf(x.rec) === 'you' &&
+          (orElse || !isOptional(x.rec)) &&
+          !(x.object && isSelf(x.object))),
+    );
+  },
+  /** A harm on what the same ability just helped: Shallow Grave's exile, War Barge's destroy. */
+  undone: (i) => !!i.undone,
+  /** A keyword that harms the permanent that has it ("phasing"). */
+  harmKeyword: (i, _c, env) => keywordsOf(i.rec).some((k) => env.rules.harmKeywords.has(k)),
+  /** What it gives goes to an opponent: "target opponent creates two 3/3 ... tokens". */
+  forOpponent: (i, ctx, env) =>
+    sideOf(i, { aim: 'help', ctx, list: env.list, at: env.at, rules: env.rules }) === 'opponents',
 };
+
+/**
+ * Not a replacement ("If a card would be put into a graveyard, exile it instead"): it changes
+ * another event. A kicked "destroy all creatures instead" is no replacement.
+ */
+const isReplacement = (rec: EffectRecord): boolean =>
+  detailOf(rec) === 'replacement' ||
+  (hasRider(rec, 'instead') && conditionTexts(rec).some((t) => /\bwould\b/i.test(t)));
+
+/** Verbs that make tokens: what an ability made and then loses was never a card of yours. */
+const MAKES_TOKENS = new Set(['create-token', 'copy']);
+
+/** A trigger on the card leaving, dying, or being cast: it is not on the battlefield to lose. */
+const ON_THE_WAY_OUT =
+  /^(?:~|this \w+) (?:dies|leaves|is put into (?:a|your) graveyard|is exiled)\b|^you cast ~/;
 
 /**
  * "+N/-M" on a creature that may be an opponent's, with M at least N: an answer (Auger Spree's
@@ -1865,6 +1984,12 @@ const PLAY_VERBS = new Set(['play-from-zone', 'cast-free']);
 
 /** Named ways a rule's `set.kindOf` reads the kind from the record. */
 const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number }> = {
+  /** "Can't attack alone", "can't block alone", "can't attack or block alone": what it can't do. */
+  alone: (env) => {
+    const t = recordText(env.list[env.at]!.rec);
+    if (/\battack or block\b/i.test(t)) return { kind: 'cant-attack-block' };
+    return { kind: /\bblock\b/i.test(t) ? 'cant-block' : 'cant-attack' };
+  },
   tokenKind: (env) => {
     const t = tokenOf(env.list[env.at]!.rec);
     // A copy's types are the copied object's, which the record does not hold.
@@ -1913,6 +2038,10 @@ interface Draft {
   cards?: { gained: number; spent: number };
   /** The rule's keyword set: only those keywords are the label's. */
   keywordRe?: RegExp;
+  /** The rule's aim, where it differs from the label's. */
+  aim?: LabelAim;
+  /** The rule's `noGain`: dropped when another label of the ability gains you something. */
+  noGain?: boolean;
 }
 
 /** "As long as this creature remains on the battlefield", "as long as you control Dragonlord Silumgar". */
@@ -2016,6 +2145,8 @@ function ruleDrafts(
             ? { object: objectTypes(bySource), limits: [...objectLimits(bySource)] }
             : {}),
           ...(r.keywordRe ? { keywordRe: r.keywordRe } : {}),
+          ...(r.aim ? { aim: r.aim } : {}),
+          ...(r.noGain ? { noGain: true } : {}),
         }),
       );
       break;
@@ -2652,6 +2783,30 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
   };
 }
 
+/**
+ * Drafts of a `noGain` rule, less those whose ability also gains you something: another of its
+ * labels helps you or harms an opponent ("You draw two cards and you lose 2 life"). A sacrifice
+ * outlet is the harm itself, and a drawback no gain. An ability with words left unread may gain
+ * what they say, so it has none.
+ */
+function withoutGain(drafts: Draft[], listOf: Map<Info, Info[]>): Draft[] {
+  if (!drafts.some((d) => d.noGain)) return drafts;
+  // Card counts copy the context, so the list a draft's records sit in names its ability.
+  const ability = (d: Draft) => (d.infos[0] ? listOf.get(d.infos[0]) : undefined) ?? d.ctx;
+  const gains = (d: Draft) => {
+    if (d.def.reader === 'costSacrifice' || d.def.label === 'sacrifice-outlet' || d.noGain)
+      return false;
+    const side = d.ctx.both ? 'both' : d.ctx.flip ? FLIPPED[d.side] : d.side;
+    return (d.aim ?? d.def.aim) === 'help' ? side !== 'opponents' : side !== 'yours';
+  };
+  return drafts.filter(
+    (d) =>
+      !d.noGain ||
+      (!d.ctx.partial &&
+        !drafts.some((x) => x.def !== d.def && ability(x) === ability(d) && gains(x))),
+  );
+}
+
 /** Labels of one ability, cost, and kind that fall on the same side join into one. */
 function merge(labels: CardLabel[]): CardLabel[] {
   const out: CardLabel[] = [];
@@ -2739,7 +2894,9 @@ export function cardLabels(
     byKey.set(k, [...(byKey.get(k) ?? []), m]);
   });
   const units = [...byKey.values()];
+  const listOf = new Map<Info, Info[]>();
   const visit = (ctx: Ctx, list: Info[], depth: number) => {
+    for (const x of list) listOf.set(x, list);
     for (const def of rules.labels) {
       if (def.rules.length) drafts.push(...ruleDrafts(def, list, ctx, rules));
       const reader = def.reader ? READERS[def.reader] : undefined;
@@ -2817,7 +2974,7 @@ export function cardLabels(
       ),
     );
   const order = new Map(rules.labels.map((l) => [l.label, l.index]));
-  const labels = merge(drafts.map((d) => finish(d, pathOf)));
+  const labels = merge(withoutGain(drafts, listOf).map((d) => finish(d, pathOf)));
   return labels.sort(
     (a, b) =>
       a.ability - b.ability ||

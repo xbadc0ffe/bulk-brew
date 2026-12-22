@@ -98,7 +98,8 @@
       "return-from-graveyard"
     ],
     "castAgain": { "flashback": 0, "jump-start": 1, "retrace": 1, "rebound": 0, "escape": 0 },
-    "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"]
+    "entersAgain": ["unearth", "persist", "undying", "encore", "embalm", "eternalize", "escape"],
+    "harmKeywords": ["phasing"]
   },
   "labels": [
     {
@@ -971,10 +972,14 @@
     },
     {
       "label": "counterspell",
-      "definition": "Counters a spell or an ability other than itself. A counter the caster can pay for keeps that as its condition.",
+      "definition": "Counters a spell or an ability other than itself that may be an opponent's. A counter the caster can pay for keeps that as its condition.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["counter"], "object": { "kinds": ["spell", "ability"], "notSelect": ["self"] } }
+        {
+          "verbs": ["counter"],
+          "object": { "kinds": ["spell", "ability"], "notSelect": ["self"] },
+          "side": ["opponents", "both"]
+        }
       ],
       "tags": { "anyTags": ["counterspell"] }
     },
@@ -1684,6 +1689,221 @@
         }
       ],
       "tags": { "anyTags": ["hate-graveyard"] }
+    },
+    {
+      "label": "drawback",
+      "definition": "A harm the card must do to you, your own things, or itself that gains you nothing: an upkeep price, a rule against attacking or blocking, a trigger that sacrifices it, hurts you, makes you discard, or gives an opponent something, or a harm on what the same ability just helped. Kind says which.",
+      "aim": "harm",
+      "rules": [
+        {
+          "verbs": ["destroy", "exile", "bounce", "tuck", "sacrifice"],
+          "object": { "select": ["self"] },
+          "test": ["ownDrawback", "undone", "notReturned"],
+          "set": { "kind": "sacrifice", "side": "yours" },
+          "note": "Unearth's and Scampire's exile of what the ability returned"
+        },
+        {
+          "verbs": ["destroy", "exile", "bounce", "tuck", "sacrifice"],
+          "test": ["ownDrawback", "undone", "notReturned"],
+          "set": { "kind": "destroy-own", "side": "yours" },
+          "note": "Shallow Grave, Blood Frenzy, War Barge: a harm on what the same ability just helped"
+        },
+        {
+          "verbs": ["sacrifice", "damage", "tap", "destroy", "exile", "bounce"],
+          "object": { "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "upkeepPrice"],
+          "noGain": true,
+          "set": { "kind": "upkeep", "side": "yours" }
+        },
+        {
+          "verbs": ["lose-life", "discard", "pay"],
+          "who": ["you"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "upkeepPrice"],
+          "noGain": true,
+          "set": { "kind": "upkeep", "side": "yours" }
+        },
+        {
+          "verbs": ["has-keyword"],
+          "test": ["ownDrawback", "harmKeyword"],
+          "set": { "kind": "upkeep", "side": "yours" },
+          "note": "Phasing: gone every other turn"
+        },
+        {
+          "verbs": ["sacrifice", "destroy", "exile", "bounce", "tuck"],
+          "object": {
+            "select": ["self"],
+            "notKinds": [
+              "card-in-graveyard",
+              "card-in-hand",
+              "card-in-library",
+              "card-in-exile",
+              "spell"
+            ]
+          },
+          "notShapes": ["activated", "spell", "additionalCost", "chapter"],
+          "test": ["ownDrawback", "onField", "notReturned", "noReplay"],
+          "noGain": true,
+          "set": { "kind": "sacrifice", "side": "yours" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["block"],
+          "object": { "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "set": { "kind": "cant-block", "side": "yours" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["attack"],
+          "object": { "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "notAgainstYou"],
+          "set": { "kind": "cant-attack", "side": "yours" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["attack-block"],
+          "object": { "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "notAgainstYou"],
+          "set": { "kind": "cant-attack-block", "side": "yours" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["alone"],
+          "object": { "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "set": { "kindOf": "alone", "side": "yours" }
+        },
+        {
+          "verbs": ["restrict"],
+          "detail": ["must-attack", "must-block"],
+          "object": { "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "set": { "kind": "must-attack", "side": "yours" }
+        },
+        {
+          "verbs": ["freeze"],
+          "object": { "whose": ["yours"] },
+          "notWho": ["you"],
+          "notDetail": ["exert", "untap"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "set": { "kind": "no-untap", "side": "yours" }
+        },
+        {
+          "verbs": ["damage"],
+          "object": { "kinds": ["player"], "whose": ["yours"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "damage", "side": "yours" }
+        },
+        {
+          "verbs": ["lose-life"],
+          "who": ["you"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "damage", "side": "yours" }
+        },
+        {
+          "verbs": ["discard"],
+          "who": ["you"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "discard", "side": "yours" }
+        },
+        {
+          "verbs": ["sacrifice"],
+          "who": ["you"],
+          "object": { "whose": ["yours", "any"], "notSelect": ["self"] },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "destroy-own", "side": "yours" }
+        },
+        {
+          "verbs": ["destroy", "exile", "bounce", "tuck"],
+          "object": {
+            "whose": ["yours"],
+            "notSelect": ["self"],
+            "notKinds": [
+              "card-in-graveyard",
+              "card-in-hand",
+              "card-in-library",
+              "card-in-exile",
+              "spell",
+              "player"
+            ]
+          },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "notReturned"],
+          "noGain": true,
+          "set": { "kind": "destroy-own", "side": "yours" }
+        },
+        {
+          "verbs": ["counter"],
+          "object": { "kinds": ["spell"], "whose": ["yours"] },
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "counter", "side": "yours" },
+          "note": "Blood Funnel, Mana Vortex: a spell of yours countered"
+        },
+        {
+          "verbs": ["create-token", "gain-life", "draw"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "forOpponent"],
+          "noGain": true,
+          "set": { "kind": "opponent-gain", "side": "yours" }
+        },
+        {
+          "verbs": ["put-onto-battlefield"],
+          "who": [
+            "each-opponent",
+            "target-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "opponent-gain", "side": "yours" }
+        },
+        {
+          "verbs": ["gain-control"],
+          "object": { "select": ["self"] },
+          "notWho": ["you", "controller", "owner"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "opponent-gain", "side": "yours" }
+        },
+        {
+          "verbs": ["skip"],
+          "who": ["you"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "skip", "side": "yours" }
+        },
+        {
+          "verbs": ["lose-game"],
+          "who": ["you"],
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback"],
+          "noGain": true,
+          "set": { "kind": "lose-game", "side": "yours" }
+        }
+      ],
+      "tags": { "anyTags": ["drawback"] }
     }
   ]
 }

@@ -1517,3 +1517,113 @@ describe('card counts from the labeller fixes', () => {
     expectNo('Boseiju Reaches Skyward // Branch of Boseiju', 'blink');
   });
 });
+
+describe('drawbacks: harms the card does to you or itself', () => {
+  it('reads an upkeep price, echo, cumulative upkeep, and phasing as upkeep', () => {
+    // "At the beginning of your upkeep, sacrifice a creature other than this creature. If you
+    // can't, this creature deals 7 damage to you."
+    expectLabel('Lord of the Pit', { label: 'drawback', kind: 'upkeep', side: 'yours' });
+    expectLabel('Force of Nature', {
+      label: 'drawback',
+      kind: 'upkeep',
+      condition: /unless you pay/,
+    });
+    expectLabel('Avalanche Riders', { label: 'drawback', kind: 'upkeep', ability: 1 });
+    expectLabel('Mystic Remora', { label: 'drawback', kind: 'upkeep', ability: 0 });
+    expectLabel('Breezekeeper', { label: 'drawback', kind: 'upkeep', ability: 1 });
+  });
+
+  it('reads a card that sacrifices or loses itself on an event you do not choose', () => {
+    expectLabel('Ball Lightning', { label: 'drawback', kind: 'sacrifice', trigger: /end step/ });
+    expectLabel('Hidden Horror', {
+      label: 'drawback',
+      kind: 'sacrifice',
+      condition: /unless you discard/,
+    });
+    expectLabel('Sea Serpent', { label: 'drawback', kind: 'sacrifice', ability: 1 });
+    // "When this creature blocks, return it to its owner's hand."
+    expectLabel('Zephyr Spirit', { label: 'drawback', kind: 'sacrifice' });
+    // Fading and vanishing end with the card sacrificed.
+    expectLabel('Blastoderm', { label: 'drawback', kind: 'sacrifice', ability: 1 });
+    expectLabel('Aven Riftwatcher', { label: 'drawback', kind: 'sacrifice', ability: 1 });
+    expectLabel('Mana Vortex', { label: 'drawback', kind: 'sacrifice', ability: 2 });
+  });
+
+  it('reads rules against attacking, blocking, and untapping', () => {
+    expectLabel('Goblin Raider', { label: 'drawback', kind: 'cant-block', repeatable: true });
+    expectLabel('Bloodrock Cyclops', { label: 'drawback', kind: 'must-attack' });
+    expectLabel('Mogg Flunkies', { label: 'drawback', kind: 'cant-attack-block' });
+    expectLabel('Sea Serpent', {
+      label: 'drawback',
+      kind: 'cant-attack',
+      condition: /unless defending player controls an Island/,
+    });
+    expectLabel('Colossus of Sardia', { label: 'drawback', kind: 'no-untap', ability: 1 });
+  });
+
+  it('reads damage, discard, a skipped step, and a lost game', () => {
+    expectLabel('Foul Imp', { label: 'drawback', kind: 'damage', amount: 2 });
+    expectLabel('Bloodrage Brawler', { label: 'drawback', kind: 'discard' });
+    expectLabel('Necropotence', { label: 'drawback', kind: 'skip', ability: 0 });
+    expectLabel('Lich', { label: 'drawback', kind: 'lose-game' });
+  });
+
+  it('reads what an opponent gets from the card', () => {
+    expectLabel('Hunted Horror', { label: 'drawback', kind: 'opponent-gain', side: 'yours' });
+    expectLabel('Ghazbán Ogre', { label: 'drawback', kind: 'opponent-gain', condition: /life/ });
+    // "Put all creature cards exiled with Gisa onto the battlefield under your control."
+    expectNo('Gisa, Glorious Resurrector', 'drawback');
+  });
+
+  it('reads a spell of yours the card counters as a drawback, not a counterspell', () => {
+    expectLabel('Blood Funnel', { label: 'drawback', kind: 'counter', ability: 1 });
+    expectNo('Blood Funnel', 'counterspell');
+    expectLabel('Mana Vortex', { label: 'drawback', kind: 'counter', ability: 0 });
+    // "Whenever you cast a noncreature spell, counter that spell. Create ... tokens": a trade.
+    expectNo('Grandmother Goby', 'counterspell', 'drawback');
+    // An opponent's spell stays a counterspell on the opponents' side.
+    expectLabel('Invoke Prejudice', { label: 'counterspell', side: 'opponents' });
+    expectNo('Invoke Prejudice', 'drawback');
+    // A copy of an opponent's spell is yours.
+    expectLabel('Wandering Archaic // Explore the Vastlands', { label: 'copy', side: 'yours' });
+  });
+
+  it('reads a harm on your own creature as destroy-own', () => {
+    expectLabel('Hot Soup', { label: 'drawback', kind: 'destroy-own', ability: 1 });
+    expectLabel("Captain's Hook", { label: 'drawback', kind: 'destroy-own', ability: 1 });
+    expectLabel('Thirsting Axe', { label: 'drawback', kind: 'destroy-own', ability: 1 });
+    expectLabel('Alpine Guide', { label: 'drawback', kind: 'destroy-own' });
+    // A harm on what the same ability just helped.
+    expectLabel('Shallow Grave', { label: 'drawback', kind: 'destroy-own' });
+    expectLabel('Blood Frenzy', { label: 'drawback', kind: 'destroy-own' });
+    expectLabel('War Barge', { label: 'drawback', kind: 'destroy-own', cost: ['mana'] });
+    expectLabel('Sneak Attack', { label: 'drawback', kind: 'destroy-own' });
+  });
+
+  it('leaves out a price paid for a gain, a choice, and what is not on the battlefield', () => {
+    // "You draw two cards and you lose 2 life": the life pays for the cards.
+    expectNo("Night's Whisper", 'drawback');
+    expectNo('Phyrexian Arena', 'drawback');
+    // Its unread words may gain what the life loss pays for.
+    expectNo('Agonizing Remorse', 'drawback');
+    // An activated ability is a choice.
+    expectNo('Phelddagrif', 'drawback');
+    // A mode is chosen; "up to one" may be none.
+    expectNo('Alley Evasion', 'drawback');
+    expectNo('Exosuit Savior', 'drawback');
+    // Tokens made for the turn are no loss.
+    expectNo('Coastline Marauders', 'drawback');
+    expectNo('Kiki-Jiki, Mirror Breaker', 'drawback');
+    // A spell exiling itself, a card returning from a graveyard, one coming back to enter again.
+    expectNo("Avatar's Wrath", 'drawback');
+    expectNo('Gigapede', 'drawback');
+    expectNo('Trial of Knowledge', 'drawback');
+    // "Can't attack you" never binds your own creature.
+    expectNo('Vow of Duty', 'drawback');
+    // One row of a die roll whose other rows hit the opponent.
+    expectNo('Iron Mastiff', 'drawback');
+    // Defender and entering tapped are no drawbacks.
+    expectNo('Wall of Wood', 'drawback');
+    expectNo('Dread Wanderer', 'drawback');
+  });
+});
