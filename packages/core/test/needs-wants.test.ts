@@ -69,6 +69,8 @@ const NAMES = [
   'Young Pyromancer',
   'Divination',
   'Thought Scour',
+  'Tireless Tracker',
+  'Tormenting Voice',
 ];
 const CARDS = readCards(NAMES);
 const card = (n: string) => CARDS.get(n)!;
@@ -142,6 +144,13 @@ describe('needs from wants', () => {
     expect(resources(read)).toContain('graveyard:creature');
   });
 
+  it('count a want the card makes itself where the deck must give more of it', () => {
+    // "Whenever you sacrifice a Clue": it investigates on landfall, and every Clue the deck adds pays.
+    expect(needs(card('Tireless Tracker'))).toEqual(
+      expect.arrayContaining(['death:sacrifice', 'permanents:subtype:Clue']),
+    );
+  });
+
   it('give a card without the reading the text reader alone', () => {
     const plain = { ...WANT_CARD['Nadir Kraken']! };
     expect(wantNeeds(plain, CONFIG)).toEqual([]);
@@ -177,6 +186,23 @@ describe('supply from labels', () => {
     expect(supplyOnWants(pyro, old, types, CONFIG, new Set(['tribe']))).toEqual(
       [...old, 'tribe:Elemental'].sort(),
     );
+  });
+
+  it('read a cost the card pays itself as what it supplies', () => {
+    // "As an additional cost to cast this spell, discard a card."
+    expect(labelSupplies(card('Tormenting Voice'), CONFIG)).toEqual(
+      expect.arrayContaining(['discard', 'graveyard:any']),
+    );
+  });
+
+  it('keep the text supply beside the labels on a card read in part', () => {
+    const pyro = readCards(['Young Pyromancer'], { 'Young Pyromancer': 1 }).get(
+      'Young Pyromancer',
+    )!;
+    const old = ['death', 'tokens', 'type:creature'];
+    expect(
+      supplyOnWants(pyro, old, new Set(['type:creature']), CONFIG, new Set(['death', 'tribe'])),
+    ).toEqual(['death', 'tokens', 'tribe:Elemental', 'type:creature']);
   });
 
   it('move supply with the family in the builder', () => {

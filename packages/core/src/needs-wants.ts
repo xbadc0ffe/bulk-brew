@@ -569,10 +569,10 @@ export function labelSupplies(card: CardRecord, config: BulkBrewConfig): string[
 
 /**
  * The supply the builder reads: the text reader's (`old`), with the resources
- * of each family in `families` given by the card's characteristics (`types`,
- * what it is) and its labels instead, on a card from a pack with the reading.
- * A card the labeller did not read whole keeps the text reader's supply of a
- * family its labels give nothing of.
+ * of each family in `families` given by the card's characteristics (`types`:
+ * its types and what its keywords' reminder text makes) and its labels
+ * instead, on a card from a pack with the reading. A card the labeller did
+ * not read whole keeps the text reader's supply beside them.
  */
 export function supplyOnWants(
   card: CardRecord,
@@ -583,14 +583,12 @@ export function supplyOnWants(
 ): string[] {
   if (families.size === 0 || !cardIsRead(card) || !config.cardNeeds.wants) return [...old];
   const fam = (r: string) => needFamilyOf(r, config) ?? '';
-  const labelled = labelSupplies(card, config).filter((r) => families.has(fam(r)));
+  // An unread sentence may hold a supply, as roles read it.
   const partly = !cardReadWhole(card).effects;
-  const given = new Set(labelled.map(fam));
-  const replaced = (f: string) => families.has(f) && (!partly || given.has(f));
   const set = new Set<string>();
-  for (const r of old) if (!replaced(fam(r))) set.add(r);
+  for (const r of old) if (partly || !families.has(fam(r))) set.add(r);
   // What the card is supplies its family whatever the text reader made of it.
-  for (const r of types) if (replaced(fam(r))) set.add(r);
-  for (const r of labelled) set.add(r);
+  for (const r of types) if (families.has(fam(r))) set.add(r);
+  for (const r of labelSupplies(card, config)) if (families.has(fam(r))) set.add(r);
   return [...set].sort();
 }

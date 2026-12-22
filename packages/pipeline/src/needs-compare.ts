@@ -3,8 +3,9 @@
 // family of resources, every card of the labelled pack falls on one side for
 // what it needs from the rest of the deck, and again for what it supplies:
 // both readers agree, the text reader only ("old"), or the wants and labels
-// only ("new"), as a deck reads them (a card the labeller did not read whole
-// keeps the text reader's needs of a family its wants give nothing of). A card
+// only ("new"), as a deck reads them (a card whose wants were not read whole
+// keeps the text reader's needs of a family its wants give nothing of; one
+// whose effects were not read whole keeps its text supply beside). A card
 // where the two disagree on what it needs falls in both groups, and is drawn
 // in the first only. Each one-sided group gets a seeded sample of SAMPLE_SIZE
 // cards, commons and uncommons first, judged blind: does the card depend on
@@ -297,7 +298,7 @@ function main(): number {
   const out: string[] = [
     '# Card needs on wants',
     '',
-    `Written by \`npm run needs:compare\` from \`config/card-needs.json\` version ${config.cardNeeds.version} on data ${index.dataVersion}. For each family of resources in the pairing (\`config/README.md\`, "card-needs.json", \`wants\`), what each card needs from the rest of the deck and what it supplies at 60 cards, read by the text reader ("old") and by the labeller's wants and labels ("new", with the fallback a deck reads: a card the labeller did not read whole keeps the text reader's needs and supply of a family its reading gives nothing of), over every read card of the labelled pack outside the Un-sets. A card where the two name different resources counts on both sides. Bulk is commons and uncommons.`,
+    `Written by \`npm run needs:compare\` from \`config/card-needs.json\` version ${config.cardNeeds.version} on data ${index.dataVersion}. For each family of resources in the pairing (\`config/README.md\`, "card-needs.json", \`wants\`), what each card needs from the rest of the deck and what it supplies at 60 cards, read by the text reader ("old") and by the labeller's wants and labels ("new", with the fallback a deck reads: a card whose wants were not read whole keeps the text reader's needs of a family its wants give nothing of, and one whose effects were not read whole keeps the text reader's supply beside its labels'), over every read card of the labelled pack outside the Un-sets. A card where the two name different resources counts on both sides. Bulk is commons and uncommons.`,
     '',
     '## Cards per family',
     '',
@@ -321,7 +322,7 @@ function main(): number {
         .filter((s) => check.seeds.has(s.id))
         .map((s) => `${s.id} \`${check.seedOf(s.id)}\``)
         .join(', ') || 'none'
-    }); a card on both sides is drawn in the old-only group only. A fresh judge per item read each card's printed text and one question naming what the one side says and the other does not ("Does this card depend on X from the rest of the deck to do its job?", or "Does this card supply X for the other cards in the deck?"), without knowing which side said it, and answered yes, no, or arguable. On an old-only card a no means the new reading is right and a yes that the old one was; on a new-only card the other way round. A family reads wants when both its items pass: in each group with cards, "new right" is at least ${CLEAR_RATIO} times "old right" (and above 0). The answers, with a reason for each, are in \`eval/needs-on-wants.json\`.`,
+    }); a card on both sides is drawn in the old-only group only. A fresh judge per item read each card's printed text and one question naming what the one side says and the other does not ("Does this card depend on X from the rest of the deck to do its job?", or "Does this card supply X for the other cards in the deck?"), without knowing which side said it, and answered yes, no, or arguable. On an old-only card a no means the new reading is right and a yes that the old one was; on a new-only card the other way round. A family's needs read wants when its need item passes, and its supply reads labels when its supply item passes: in each group with cards, "new right" is at least ${CLEAR_RATIO} times "old right" (and above 0). An item that failed was fixed by principle and judged again on a fresh seed, at most three rounds in all. The answers, with a reason for each, are in \`eval/needs-on-wants.json\`.`,
     '',
   ];
   const reads = (id: string) => {
@@ -358,7 +359,7 @@ function main(): number {
     '## Judged answers by item',
     '',
     ...(notes.filter((n) => n.startsWith('  ')).length
-      ? notes
+      ? notes.map(plainNote)
       : ['No answer yet says the old reader was right.']),
     '',
   );
@@ -366,6 +367,17 @@ function main(): number {
   console.log(`wrote ${path.relative(ROOT, SUMMARY)}`);
   check.writeSamples('Card needs on wants', drawn, verdicts, (id) => id, true);
   return bad ? 1 : 0;
+}
+
+/** The shared notes in this page's words: old and new for the two sides, and where each item reads. */
+function plainNote(n: string): string {
+  return n
+    .replace(/\((tags|labels) only: /g, (_, g: string) => `(${g === 'tags' ? 'old' : 'new'} only: `)
+    .replace(
+      /^(- \*\*(need|supply)-[a-z]+\*\*) \((labels|tags)\):/,
+      (_, head: string, side: string, r: string) =>
+        `${head} (${r === 'labels' ? (side === 'need' ? 'wants' : 'labels') : 'text'}):`,
+    );
 }
 
 function header(side: 'need' | 'supply'): string[] {

@@ -2567,7 +2567,8 @@ export function supplyOnFamilies(
     if (setup) set.add(r);
   }
   if (families.size === 0) return [...set].sort();
-  const types = new Set(typesSupply(card, compiledFor(config)));
+  const c = compiledFor(config);
+  const types = new Set([...typesSupply(card, c), ...keywordSupply(card.text ?? '', card, c)]);
   return supplyOnWants(card, [...set], types, config, families);
 }
 

@@ -2168,9 +2168,9 @@
         "id": "tribe",
         "label": "cards of one creature type, such as Elves or Goblins",
         "resources": "^(?:cast:|graveyard:)?tribe:",
-        "needs": "text",
+        "needs": "wants",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs read wants: new right 19 to 9 on the old-only cards and 21 to 6 on the new-only ones. Supply stays on text after three rounds (old-only 12 to 14 in round three): the labels carry no changeling on tokens and no \"every creature type\" grant."
       },
       {
         "id": "graveyard",
@@ -2178,15 +2178,15 @@
         "resources": "^graveyard:",
         "needs": "text",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs stay on text: on the old-only cards the old reading was right 18 to 7, mostly recursion (\"return up to two target creature cards from your graveyard\") that the wants rate a bonus. Supply stays on text after two rounds (old-only 12 to 10): the labels miss \"look at the top N, put the rest into your graveyard\" and self-targeted mill."
       },
       {
         "id": "spells",
         "label": "spells of a kind cast from the rest of the deck, such as instants and sorceries or noncreature spells",
         "resources": "^(?:spells|cast:.*|type:instant-sorcery)$",
         "needs": "text",
-        "supply": "text",
-        "why": "Not judged yet."
+        "supply": "labels",
+        "why": "Needs stay on text: on the old-only cards the old reading was right 24 to 5; the wants miss copying a target spell, mana spent only on spells, and \"the next spell you cast\". Supply reads labels: both readings agree on every card, since a spell supplies by what it is."
       },
       {
         "id": "lifegain",
@@ -2194,7 +2194,7 @@
         "resources": "^lifegain$",
         "needs": "text",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs stay on text: the new-only cards were right 2 to 5. Supply stays on text: on the old-only cards the old reading was right 29 to 0, since token labels carry no lifelink and lifelink counters and some life-gain sentences go unlabelled."
       },
       {
         "id": "tokens",
@@ -2202,15 +2202,15 @@
         "resources": "^tokens$",
         "needs": "text",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs stay on text: old-only 10 to 16 and new-only 13 to 12; the wants miss populate and token doublers. Supply stays on text: its one old-only card (Davros, Dalek Creator) has no token label, against 26 to 0 on the new-only ones."
       },
       {
         "id": "death",
         "label": "creatures dying or permanents being sacrificed",
         "resources": "^(?:death|sacrifice)$",
-        "needs": "text",
-        "supply": "text",
-        "why": "Not judged yet."
+        "needs": "wants",
+        "supply": "labels",
+        "why": "Needs read wants after two rounds: new right 10 to 5 on the old-only cards and 20 to 7 on the new-only ones. Supply reads labels: 27 to 3 and 20 to 5."
       },
       {
         "id": "counters",
@@ -2218,15 +2218,15 @@
         "resources": "^counters:\\+1/\\+1$",
         "needs": "text",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs stay on text: new-only 5 to 15, many of them counters the card puts on itself. Supply stays on text after three rounds (old-only 8 to 7): megamorph and tribute put counters no label names."
       },
       {
         "id": "draw",
         "label": "drawing extra cards",
         "resources": "^draw$",
-        "needs": "text",
-        "supply": "text",
-        "why": "Not judged yet."
+        "needs": "wants",
+        "supply": "labels",
+        "why": "The text reader has no draw resource, so every one-sided card is new. Needs read wants: 22 to 4. Supply reads labels: 25 to 0."
       },
       {
         "id": "discard",
@@ -2234,23 +2234,23 @@
         "resources": "^(?:discard|keyword:cycling)$",
         "needs": "text",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs stay on text after two rounds: new-only 9 to 7, cards that loot by themselves. Supply stays on text after three rounds (old-only 5 to 20): optional discards (\"you may discard a card. If you do\"), equip and other keyword costs paid by discarding, and \"discard any number\" go unlabelled."
       },
       {
         "id": "lands",
         "label": "lands, or lands of a basic land type",
         "resources": "^(?:land:.*|type:land)$",
         "needs": "text",
-        "supply": "text",
-        "why": "Not judged yet."
+        "supply": "labels",
+        "why": "Needs stay on text: on the old-only cards the old reading was right 24 to 6; the wants miss \"Enchant Forest\" and sweep, and read \"unless you control\" lands as drawbacks. Supply reads labels: 8 to 0 on its new-only cards, none old-only."
       },
       {
         "id": "creatures",
         "label": "creatures, or creatures with a quality such as power 4 or more or a keyword",
         "resources": "^(?:type:(?:[a-z]+&)*creature(?:&.*)?|creatures|power|keyword:.*)$",
         "needs": "text",
-        "supply": "text",
-        "why": "Not judged yet."
+        "supply": "labels",
+        "why": "Needs stay on text after two rounds: old-only 15 to 9 (the wants miss creature keywords in brackets and in library searches, and rate ferocious a bonus). Supply reads labels: 25 to 0, none old-only."
       },
       {
         "id": "permanents",
@@ -2258,7 +2258,7 @@
         "resources": "^(?:type:.*|subtype:.*|mv:.*)$",
         "needs": "text",
         "supply": "text",
-        "why": "Not judged yet."
+        "why": "Needs stay on text after two rounds: old-only 15 to 14 (snow mana, \"spend this mana only on artifacts\", and Equipment you attach go unread). Supply stays on text after three rounds: old-only 5 to 13, since copy tokens carry no types and a Treasure read as a mana token carries none; the new-only 15 to 13 of round three came from a clause that read Eldrazi Spawn as artifacts, since removed."
       },
       {
         "id": "other",
@@ -2608,8 +2608,13 @@
           {
             "want": {
               "states": ["hand"],
-              "spends": ["discard"]
+              "spends": ["discard"],
+              "self": true
             }
+          },
+          {
+            "anyLabels": ["drawback"],
+            "kinds": ["discard"]
           }
         ]
       },
@@ -2677,8 +2682,13 @@
           {
             "want": {
               "states": ["hand"],
-              "spends": ["discard"]
+              "spends": ["discard"],
+              "self": true
             }
+          },
+          {
+            "anyLabels": ["drawback"],
+            "kinds": ["discard"]
           }
         ]
       },
@@ -2701,6 +2711,10 @@
           {
             "anyLabels": ["discard"],
             "sides": ["both"]
+          },
+          {
+            "anyLabels": ["drawback"],
+            "kinds": ["discard"]
           }
         ]
       }
