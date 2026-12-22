@@ -26,6 +26,39 @@ describe('validateConfig', () => {
     expect(validateConfig(c).some((p) => p.includes('needs a positive condition'))).toBe(true);
   });
 
+  it('checks role label clauses: no tags or derived facts, label fields need a label, regular expressions compile', () => {
+    const c = clone();
+    const labels = (extra: Record<string, unknown>) => {
+      c.roles.roles[0]!.labels = [{ anyLabels: ['removal'], ...extra }];
+      return validateConfig(c);
+    };
+    expect(labels({})).toEqual([]);
+    expect(labels({ anyTags: ['removal'] })).toEqual([
+      'roles.removal.labels[0]: "anyTags" reads tags; a label clause may not',
+    ]);
+    expect(labels({ derived: 'finisher' })).toEqual([
+      'roles.removal.labels[0]: "derived" reads tags; a label clause may not',
+    ]);
+    expect(labels({ sides: ['mine'] })).toEqual([
+      'roles.removal.labels[0].sides: unknown value "mine"',
+    ]);
+    expect(labels({ notLimits: ['('] })).toEqual([
+      'roles.removal.labels[0].notLimits: bad regular expression "("',
+    ]);
+    expect(labels({ notSameAbility: { sides: ['yours'] } })).toEqual([
+      'roles.removal.labels[0].notSameAbility: must be a clause with "anyLabels"',
+    ]);
+    expect(labels({ sameAbility: { anyLabels: ['pump'], maxMv: 2 } })).toEqual([
+      'roles.removal.labels[0].sameAbility: only label fields, not maxMv',
+    ]);
+    // Card fields alone hold as in a matcher, and exclusions sit fine beside a label.
+    expect(labels({ excludeTypes: ['land'] })).toEqual([]);
+    c.roles.roles[0]!.labels = [{ sides: ['yours'] }];
+    expect(validateConfig(c)).toContain('roles.removal.labels[0]: label fields need "anyLabels"');
+    c.roles.roles[0]!.labels = [{ excludeTypes: ['land'] }];
+    expect(validateConfig(c).some((p) => p.includes('needs a positive condition'))).toBe(true);
+  });
+
   it('rejects empty clauses and negative curve shares', () => {
     const c = clone();
     c.roles.roles[0]!.match = [{}];
