@@ -131,6 +131,8 @@ Every reader of a role (the candidates' facts, the fills, the card needs credits
 
 A role moved only after a blind card-level check (`eval/roles-on-labels.md`): judges reading card text alone preferred the labels 27 to 3 and 25 to 0 for card advantage, and 18 to 4 and 16 to 4 for ramp, on the cards only the tags gave the role and on those only the labels gave it. Removal, sweeper, and cheap interaction failed on readings a role cannot undo: a combat-damage "destroy that creature" trigger reads as removal, a conditional lock as lasting, an Aura for your own creature as an answer, and a -N/-0 trick has no label. Fewer cards count as card advantage now, so 100-card decks hold about 11 against 14, with the template's 12 unchanged.
 
+At deck level the eval has no failures; filler rises from 6 to 7.1 cards at 60, 20.4 to 21.9 at 100, and 3.6 to 4.1 at 40, and roles below minimum at 100 from 1.13 to 1.25, with the other metrics within about a tenth. On a blind panel of 60 held-out best-fit requests whose decks differ, the labels arm was decent on 54 and the tags arm on 56, within the noise; scores were equal on 48 pairs, and 8 favored tags against 4 for labels. Both arms had the same number of dead cards named.
+
 ## Card needs
 
 `card-needs.ts` reads each card's text into what every ability depends on, on top of the card's structure (`labeller/structure.ts`: faces, abilities and their shapes, costs, triggers, conditions, and sentences, with no meaning read), with the vocabulary and templates in `config/card-needs.json` and the parsing in code. The owner's rule (2026-11-16): a card earns a job only in a deck that supplies what the job depends on, decided by an automated reader with no one in the loop. Agents do not tag cards.
