@@ -189,6 +189,11 @@ interface Ctx {
   iff: Step;
   /** The card itself as it stands in this ability (a card in a graveyard after "When ~ dies"). */
   self: EffectObject;
+  /**
+   * The card itself where the last record that moved it found it: a record that replaces that one
+   * ("If you do, return ~ ... to your hand. Otherwise, exile ~") finds it there too.
+   */
+  selfBefore?: EffectObject;
   /** What the ability's cost (or the spell's additional cost) names: "Sacrifice a creature". */
   cost: Step;
   /** The trigger or intervening "if" names the card ("When ~'s power is 7 or greater, sacrifice it"). */
@@ -1071,8 +1076,9 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   const lastKnown = LAST_KNOWN.has(role);
   if (!f) {
     // The card itself, where this ability has moved it; as it last was for a stat or a source.
-    if (o.select === 'self' && o.kind === 'self' && ctx.self.kind !== 'self') {
-      const now = { ...o, kind: ctx.self.kind };
+    const here = replaces(r) && ctx.selfBefore ? ctx.selfBefore : ctx.self;
+    if (o.select === 'self' && o.kind === 'self' && here.kind !== 'self') {
+      const now = { ...o, kind: here.kind };
       if (!lastKnown) return now;
       const out = { ...o };
       CURRENT.set(out, now);
@@ -1414,7 +1420,14 @@ function resolveRecord(
   // The card itself moves with what this ability does to it.
   if (r.object?.select === 'self') {
     const zone = zoneAfter(r);
-    if (zone && zone !== 'dies') ctx.self = inZone(ctx.self, zone, false);
+    if (zone && zone !== 'dies') {
+      // Only a move that hangs on a choice has an "otherwise" that leaves the card where it was.
+      const chosen = r.riders?.some((x) => x.kind === 'if-you-do' || x.kind === 'if-they-do');
+      if (!chosen) delete ctx.selfBefore;
+      else
+        ctx.selfBefore = r.object.kind === 'self' ? ctx.self : { ...ctx.self, kind: r.object.kind };
+      ctx.self = inZone(ctx.self, zone, false);
+    }
   }
 }
 

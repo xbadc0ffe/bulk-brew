@@ -1622,9 +1622,24 @@ function keywordAbilities(
     // "Vanishing" with no number, "Devour artifact 1", "Modular—Sunburst": the card's own
     // lines say the rest, so the table's words do not fit.
     if (e.param === 'number' && !/^(?:\d+|X)$/.test(parameter)) continue;
+    // "Reinforce 2—{1}{G}", "Awaken 4—{6}{R}": the number, then the cost after a dash.
+    const numberCost = /^(\d+|X)—(.+)$/.exec(parameter);
+    if (e.param === 'number-cost' && !numberCost) continue;
+    // "Recover—Pay half your life, rounded up": a cost written as an act is that act, not
+    // something to pay.
+    const act =
+      e.param === 'cost' && /^[A-Z]/.test(parameter)
+        ? parameter.replace(/\.$/, '').replace(/^./, (x) => x.toLowerCase())
+        : undefined;
+    const fill = (t: string): string =>
+      e.param === 'number-cost'
+        ? t.replace(/\{param\}/g, numberCost![1]!).replace(/\{cost\}/g, numberCost![2]!)
+        : (act ? t.replace(/\bpay \{param\}/g, act) : t).replace(/\{param\}/g, parameter);
     for (const t of typeof e.text === 'string' ? [e.text] : e.text!) {
-      const norm = normalizeText(t.replace(/\{param\}/g, parameter), names, selfNoun).text;
-      const ap = abilityTextParts(norm, 'static');
+      const norm = normalizeText(fill(t), names, selfNoun).text;
+      // Words with no cost or trigger are a static ability, or part of the spell where the
+      // entry says so (awaken's counters come as the spell resolves).
+      const ap = abilityTextParts(norm, e.shape ?? 'static');
       // The words read are the keyword's own; where they sit is the keyword as printed.
       const m: Mapper = {
         span: (a, b) => ({ text: norm.slice(a, b), start: p.start, end: p.end }),
@@ -1763,11 +1778,39 @@ function narrowByCondition(r: EffectRecord): void {
 }
 
 function refineAll(sentences: SentenceEffects[], g: Grammar): void {
+  millRevealed(sentences);
   for (const s of sentences)
     for (const r of s.effects) {
       narrowByCondition(r);
       refine(r, g);
       for (const ga of r.granted ?? []) refineAll(ga.sentences, g);
+    }
+}
+
+/**
+ * Cards a player revealed from the top of their library until a card turned up, put into the
+ * graveyard (all of them, the rest, or some of them), are milled: nobody picks which go
+ * ("reveals cards from the top of their library until they reveal a land card, then puts those
+ * cards into their graveyard"). The player whose library it was mills. Cards looked at and
+ * chosen from stay a put into the graveyard.
+ */
+function millRevealed(sentences: SentenceEffects[]): void {
+  for (const s of sentences)
+    for (const r of s.effects) {
+      const at = r.object?.ref?.at;
+      if (r.verb !== 'put-into-graveyard' || !at || at.ability !== undefined) continue;
+      const src = sentences[at.sentence]?.effects[at.effect];
+      if (
+        src?.verb !== 'reveal' ||
+        src.object?.kind !== 'card-in-library' ||
+        !(src.conditions?.some((c) => c.kind === 'until') || /\buntil\b/.test(src.text))
+      )
+        continue;
+      r.verb = 'mill';
+      delete r.to;
+      if (src.who !== undefined) r.who = src.who;
+      if (src.whoRef) r.whoRef = src.whoRef;
+      else delete r.whoRef;
     }
 }
 

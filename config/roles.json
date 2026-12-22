@@ -1,5 +1,5 @@
 {
-  "version": "6",
+  "version": "8",
   "roles": [
     {
       "id": "removal",
@@ -25,7 +25,7 @@
             "^no-keyword:flanking$",
             "^not-type:creature$"
           ],
-          "notKinds": ["burn", "shrink"],
+          "notKinds": ["burn", "shrink", "minus-counters"],
           "notSameCard": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
@@ -44,7 +44,7 @@
             "^no-keyword:flanking$",
             "^not-type:creature$"
           ],
-          "kinds": ["burn", "shrink"],
+          "kinds": ["burn", "shrink", "minus-counters"],
           "minAmount": 2,
           "notSameCard": {
             "anyLabels": ["sweeper"],
@@ -64,7 +64,7 @@
             "^no-keyword:flanking$",
             "^not-type:creature$"
           ],
-          "kinds": ["burn", "shrink"],
+          "kinds": ["burn", "shrink", "minus-counters"],
           "repeatable": true,
           "speeds": ["instant", "sorcery"],
           "notSameCard": {
@@ -219,6 +219,14 @@
             "rummage",
             "rummage-to-library"
           ]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["card-flow"],
+          "sides": ["yours"],
+          "kinds": ["draw", "impulse", "look"],
+          "notCost": ["discard-self"]
         }
       ]
     },

@@ -11,6 +11,7 @@ import type {
   EffectRecord,
   GrantedAbility,
   KeywordAbility,
+  ReplacedEvent,
   SentenceEffects,
 } from './effects.ts';
 import type { Amount, EffectObject, ObjectRef, TokenSpec } from './phrases.ts';
@@ -96,6 +97,17 @@ export const hasRider = (r: EffectRecord, kind: string): boolean =>
 export function conditionTexts(r: EffectRecord): string[] {
   return (r.conditions ?? []).map((c) => `${c.kind.replace(/-/g, ' ')} ${c.text}`.trim());
 }
+
+/** The events the record's "would" conditions watch for ("the next time target creature would deal damage"). */
+export function conditionEvents(r: EffectRecord): ReplacedEvent[] {
+  return (r.conditions ?? []).flatMap((c) => (c.event ? [c.event] : []));
+}
+
+/** For a "controller" or "owner" `who`: the object the player controls or owns, as the text names it. */
+export const whoRefObject = (r: EffectRecord): EffectObject | undefined => r.whoRef?.of;
+
+/** The record's printed words. */
+export const recordText = (r: EffectRecord): string => r.text;
 
 export function riderTexts(r: EffectRecord, kind: string): string[] {
   return (r.riders ?? []).filter((x) => x.kind === kind).map((x) => x.text);

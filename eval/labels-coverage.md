@@ -1,6 +1,6 @@
 # Labeller coverage
 
-Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 5. The full unread work list is in `data/review/labels/unread.md` (not committed).
+Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 6. The full unread work list is in `data/review/labels/unread.md` (not committed).
 
 A sentence is read when every clause in it is accounted for by the grammar; otherwise it is left unread whole. A card is fully read when every effect sentence on it is read (keyword lines and costs are not sentences).
 
@@ -8,21 +8,21 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62239     | 55746 | 89.57% | 34239 | 29044      | 84.83% |
-| Without Un-sets                        | 58948     | 53934 | 91.49% | 32913 | 28634      | 87.00% |
-| Commons and uncommons, without Un-sets | 31673     | 30290 | 95.63% | 20744 | 19498      | 93.99% |
+| Whole pack                             | 62237     | 55762 | 89.60% | 34239 | 29060      | 84.87% |
+| Without Un-sets                        | 58946     | 53950 | 91.52% | 32913 | 28650      | 87.05% |
+| Commons and uncommons, without Un-sets | 31671     | 30292 | 95.65% | 20744 | 19502      | 94.01% |
 
-Keyword lines: 12687 keywords on 10131 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
+Keyword lines: 12783 keywords on 10204 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
 
 ## By ability shape
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20854     | 91.16%     | 92.64%          | 96.25%                |
-| activated      | 14604     | 92.96%     | 94.16%          | 96.97%                |
-| spell          | 12768     | 89.51%     | 90.99%          | 95.18%                |
-| static         | 10706     | 81.50%     | 85.52%          | 93.03%                |
-| mode           | 2405      | 91.06%     | 93.74%          | 96.22%                |
+| triggered      | 20854     | 91.21%     | 92.69%          | 96.26%                |
+| activated      | 14604     | 92.97%     | 94.17%          | 96.97%                |
+| spell          | 12767     | 89.53%     | 91.01%          | 95.21%                |
+| static         | 10705     | 81.51%     | 85.54%          | 93.05%                |
+| mode           | 2405      | 91.10%     | 93.79%          | 96.22%                |
 | chapter        | 847       | 90.32%     | 90.90%          | 96.40%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
 | additionalCost | 0         | -          | -               | -                     |
@@ -34,42 +34,42 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
-| has-keyword           | 10031      | 5305                  |
-| pump                  | 4860       | 3439                  |
-| put-counters          | 4639       | 2350                  |
+| has-keyword           | 10036      | 5307                  |
+| pump                  | 4861       | 3440                  |
+| put-counters          | 4690       | 2383                  |
 | draw                  | 4252       | 2340                  |
 | create-token          | 4026       | 1704                  |
 | grant-keyword         | 3651       | 2250                  |
 | damage                | 3321       | 2037                  |
 | add-mana              | 3065       | 1667                  |
-| exile                 | 2536       | 977                   |
-| restrict              | 2135       | 1343                  |
+| exile                 | 2544       | 983                   |
+| restrict              | 2136       | 1343                  |
 | gain-life             | 1989       | 1309                  |
-| destroy               | 1806       | 1142                  |
-| return-from-graveyard | 1597       | 856                   |
-| reveal                | 1307       | 706                   |
+| destroy               | 1822       | 1154                  |
+| return-from-graveyard | 1604       | 862                   |
+| reveal                | 1322       | 720                   |
 | discard               | 1181       | 734                   |
-| shuffle               | 1157       | 619                   |
+| shuffle               | 1172       | 633                   |
 | sacrifice             | 1146       | 530                   |
 | lose-life             | 1130       | 600                   |
 | choose                | 1032       | 394                   |
-| put-into-hand         | 1014       | 548                   |
-| search                | 1011       | 592                   |
-| become-type           | 937        | 462                   |
+| put-into-hand         | 1029       | 562                   |
+| search                | 1026       | 606                   |
+| become-type           | 952        | 473                   |
 | attach                | 866        | 544                   |
 | protect               | 853        | 421                   |
 | enters-tapped         | 830        | 475                   |
 | put-onto-battlefield  | 818        | 220                   |
+| bounce                | 805        | 543                   |
 | play-from-zone        | 805        | 333                   |
-| bounce                | 802        | 543                   |
 | tap                   | 785        | 575                   |
 | untap                 | 758        | 438                   |
 | shrink                | 724        | 565                   |
 | look                  | 628        | 317                   |
 | cost-change           | 617        | 330                   |
-| grant-ability         | 598        | 350                   |
-| pay                   | 579        | 264                   |
-| mill                  | 575        | 311                   |
+| grant-ability         | 599        | 351                   |
+| mill                  | 591        | 318                   |
+| pay                   | 587        | 270                   |
 | counter               | 524        | 368                   |
 | tuck                  | 500        | 283                   |
 | arrange               | 486        | 248                   |
@@ -82,11 +82,11 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 | copy                  | 378        | 86                    |
 | gain-control          | 373        | 139                   |
 | transform             | 359        | 163                   |
-| force-sacrifice       | 327        | 155                   |
-| regenerate            | 271        | 215                   |
+| force-sacrifice       | 341        | 161                   |
+| regenerate            | 288        | 227                   |
 | surveil               | 250        | 170                   |
-| put-into-graveyard    | 227        | 109                   |
 | remove-counters       | 218        | 100                   |
+| put-into-graveyard    | 211        | 102                   |
 | random                | 191        | 70                    |
 | change-rule           | 150        | 93                    |
 | lose-abilities        | 150        | 99                    |
@@ -171,4 +171,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 235 ms per 1,000 cards (8.0 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `e2e16af7147aa2df`.
+Reading: 237 ms per 1,000 cards (8.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `7147fc0bb75e976f`.

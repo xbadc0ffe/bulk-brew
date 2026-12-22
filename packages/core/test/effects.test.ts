@@ -14,6 +14,7 @@ import { checkLabeller, compileGrammar, type LabellerConfig } from '../src/label
 import { parseObject, parseObjects, type EffectObject } from '../src/labeller/phrases.ts';
 import { ruleText } from '../src/theme-rules.ts';
 import { EFFECTS_CARD, effectsCard } from './effects-cards.ts';
+import { LABEL_CARD } from './label-cards.ts';
 
 const NEEDS = cardNeeds as unknown as CardNeedsConfig;
 const GRAMMAR = compileGrammar(labeller as unknown as LabellerConfig, NEEDS);
@@ -1022,7 +1023,13 @@ describe('keyword lines', () => {
 
   // Every entry with words, on a made-up card that prints just the keyword: all its sentences read.
   const table = (labeller as unknown as LabellerConfig).keywordAbilities;
-  const PARAM = { none: '', number: ' 2', cost: ' {2}', words: ' from red' } as const;
+  const PARAM = {
+    none: '',
+    number: ' 2',
+    cost: ' {2}',
+    words: ' from red',
+    'number-cost': ' 2—{2}',
+  } as const;
   for (const entry of table.filter((k) => k.text)) {
     it(`reads the ${entry.keyword} entry whole`, () => {
       const printed = entry.keyword.replace(/^./, (c) => c.toUpperCase());
@@ -1188,5 +1195,85 @@ describe('labeller grammar', () => {
       `keywordAbilities[${n - 1}]: give exactly one of "text", "has", and "none"`,
       `tokenAbilities[${broken.tokenAbilities.length - 1}]: "token" must be the token's name, capitalized`,
     ]);
+  });
+});
+
+describe('keywords from the table and the ways of milling: records', () => {
+  const readFixture = (name: string) => cardEffects(LABEL_CARD[name]!, GRAMMAR);
+  const keywordLines = (name: string) =>
+    readFixture(name).abilities.flatMap((a) => a.keywordAbilities ?? []);
+  const lines = (name: string) =>
+    readFixture(name).abilities.flatMap((a) => a.sentences.map(sentence));
+  const madeUp = (text: string) =>
+    cardEffects(
+      { ...effectsCard('Arcbound Bruiser'), name: 'Mill Test', text, keywords: [] },
+      GRAMMAR,
+    ).abilities.flatMap((a) => a.sentences.map(sentence));
+
+  it('reads legendary, nonbasic, and desert landwalk as keywords the card has', () => {
+    // "Legendary landwalk", "Nonbasic landwalk", "Desertwalk": can't be blocked as long as
+    // defending player controls such a land.
+    for (const [name, kw] of [
+      ['Ayumi, the Last Visitor', 'legendary landwalk'],
+      ['Dryad Sophisticate', 'nonbasic landwalk'],
+      ['Hazezon, Shaper of Sand', 'desertwalk'],
+    ] as const) {
+      const [k] = keywordLines(name);
+      expect(k!.keyword).toBe(kw);
+      expect(k!.sentences.map(sentence)).toEqual([
+        `has-keyword o=self/self/yours kw=${kw} dur=while`,
+      ]);
+    }
+  });
+
+  it('reads a reinforce X line as the keyword, X counters on a creature', () => {
+    // "Reinforce X—{X}{W}{W} ({X}{W}{W}, Discard this card: Put X +1/+1 counters on target
+    // creature.)"
+    const e = readFixture('Swell of Courage');
+    const [k] = e.abilities.flatMap((a) => a.keywordAbilities ?? []);
+    expect(k!.keyword).toBe('reinforce');
+    expect(k!.cost!.text).toBe('{X}{W}{W}, Discard ~');
+    expect(k!.sentences.map(sentence)).toEqual([
+      'put-counters o=creature/target/any who=you n=X c=+1/+1',
+    ]);
+    expect(fullyRead(e)).toBe(true);
+  });
+
+  it('exiles a recover card from the graveyard, where the trigger finds it', () => {
+    // "If you do, return this card from your graveyard to your hand. Otherwise, exile this card."
+    const [k] = keywordLines('Grim Harvest');
+    expect(k!.sentences.map(sentence)).toEqual([
+      'pay who=you m={2}{B} opt d=mana',
+      'return-from-graveyard o=card-in-graveyard/self/yours to=hand',
+      'exile o=card-in-graveyard/self/yours',
+    ]);
+    // "Return this card from your graveyard to the battlefield. You may put an Aura card ... If you
+    // don't, exile this creature.": the "if you don't" is the Aura's, so the creature is exiled.
+    expect(lines('Evershrike').at(-1)).toBe('exile o=self/self/yours');
+  });
+
+  it('reads cards revealed until a land turns up and put into the graveyard as mill', () => {
+    // "target player reveals cards from the top of their library until they reveal a land card,
+    // then puts those cards into their graveyard."
+    expect(lines('Balustrade Spy')).toEqual([
+      'reveal o=card-in-library/chosen/any who=target-player + mill o=card-in-library/referenced/any who=target-player',
+    ]);
+    // "That player puts all cards revealed this way into their graveyard.": the target opponent.
+    expect(lines('Mind Funeral')[1]).toBe(
+      'mill o=card-in-library/each/opponent who=target-opponent',
+    );
+  });
+
+  it('reads the older wording of mill', () => {
+    expect(
+      madeUp(
+        "Put the top five cards of target player's library into that player's graveyard.\nTarget player puts the top card of their library into their graveyard.\nPut the top two cards of your library into your graveyard.",
+      ),
+    ).toEqual(['mill who=target-player n=5', 'mill who=target-player n=1', 'mill who=you n=2']);
+  });
+
+  it('reads rad counters as counters a player gets', () => {
+    // "When this creature dies, each opponent gets a number of rad counters equal to its power."
+    expect(lines('Feral Ghoul').at(-1)).toBe('put-counters who=each-opponent n=text c=rad');
   });
 });
