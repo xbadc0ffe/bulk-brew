@@ -16,6 +16,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
 | Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
 | A change to the card score on the reading     | `npm run score:compare`                         | whether it ranks similar cards better           |
+| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana    | whether the rule reads labels                   |
 
 ## Principles
 
@@ -57,7 +58,7 @@ It reports recall, plan recall (the share of the deck's theme cards the build us
 
 **Train and test.** One deck in five is the test split (`splitOf` in `corpus.ts`). Tune on `--split train`; keep a change only if `--split test` is not worse, and record both per size in the commit body. Draft win correlations are under 0.07 either way, so they are tiebreakers, never reasons for a big change.
 
-**corpus:panel** (`--a <old.json> --b <new.json>`, then `--tally <dir>`) pairs builds of the same real decks from two results files for fresh agents. It shows each build's style label and its plan's real-deck profile and cites `eval/rubric.md`, so it is a secondary check, not the blind panel.
+No judge reads corpus builds. A pool that hides a real deck rewards recovering that deck, which the numbers above already measure; judges compare versions on plain bulk, the real task, in the blind panel below.
 
 **sources:fit** prints how far real multi-color decks fall short of each candidate `landRules.colors.sourceCover`, per size and split, and the strictest cover at which the median train deck is short in no color. `--dev` lists what the configured covers move on the development pools.
 
@@ -354,6 +355,17 @@ npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <bat
 Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design half.
 
 The evidence: `eval/score-pairs.json`, seeded pairs of commons and uncommons judged blind by fresh agents from the cards' text with names hidden and no score shown ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"), a fifth answered again by a second judge who sees each pair the other way round; and `eval/score-winrates.json`, each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half. The page shows agreement (pairs ordered as the evidence orders them) per group and mana value on both halves, the held-out head to head with a sign test, the sanity panel (new held-out pairs where the two scores disagree, judged blind after the score was frozen), the 40 largest rank changes within a group with each score's largest parts, and the held-out pairs a judge called clear that the new score gets wrong. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one number at a time by a few multiples, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value. Nothing here reaches the builder, so `npm run eval` shows no deltas.
+
+## lands:compare
+
+```sh
+npm run lands:compare -- --packets   # blind packets in data/review/lands/packets/, key beside them
+npm run lands:compare -- --collect   # the judges' answers into eval/lands-on-labels.json
+npm run lands:compare                # counts and verdicts into eval/lands-on-labels.md
+npm run lands:compare -- --packets --items utility --seed <new seed>   # judge a rule again on a fresh sample
+```
+
+The same method as `roles:compare`, for the land rules' label clauses (`landRules.labels`, or a `candidate` in the verdict file): the land count's mana sources over nonland cards, and the nonbasic land rules over nonbasic lands. The judge reads what the rule is for (`purpose` in `lands-compare.ts`) and answers whether the card fits it; the same two-to-one rule on both groups decides. The page also lists every land rule tag read that has no label to compare and why. Land choices are hard for a blind deck panel to judge, so a move is proved instead by `npm run eval` on the labelled and the unlabelled pack (the unlabelled pack must not move a deck) and by building held-out plain pools both ways, the land rules on tags (`landRules.labels` left out) and as configured: no deck may come out shorter of a color's sources than its spells want (`sourceCheck` in `review/check.ts`, the core's `colorWants`), printed as counts only.
 
 ## Card and deck diagnostics
 

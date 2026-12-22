@@ -62,7 +62,7 @@ import { deckCredits, earnedTheme } from './deck-credits.ts';
 import {
   learnedAt,
   learnedPlanFor,
-  learnedSizeKey,
+  learnedSize,
   learnedTheme,
   type LearnedPlan,
   type Spread,
@@ -190,6 +190,8 @@ interface Ctx {
   theme: PrimaryTheme | undefined;
   /** The middle half of real decks of the plan, for roles and card types (learned). */
   profile: PlanShape | undefined;
+  /** Whether the deck's roles read labels (`quotasOnLabels`), so its learned role spreads are those learned on labels. */
+  onLabels: boolean;
   /** Learned card selection: plan fit, pairs, combos (see select.ts). */
   selection: Selection | undefined;
 }
@@ -207,13 +209,18 @@ interface PlanShape {
   weight: number;
 }
 
-/** The learned shape of a plan at a size, when the builder is set to use it. */
-function planShapeOf(a: Archetype, config: BulkBrewConfig, size: DeckSize): PlanShape | undefined {
+/** The learned shape of a plan at a size, when the builder is set to use it, its roles read as the deck reads them. */
+function planShapeOf(
+  a: Archetype,
+  config: BulkBrewConfig,
+  size: DeckSize,
+  onLabels: boolean,
+): PlanShape | undefined {
   const weight = learnedAt(config, size) ? (config.builderWeights.learned?.profileWeight ?? 0) : 0;
-  const block = config.learned?.plans.sizes[learnedSizeKey(size)];
+  const block = learnedSize(config, size, onLabels);
   if (!weight || !block) return undefined;
   // A shape has its own profile (aggro, midrange, control); a style needs enough real decks behind it.
-  const plan = learnedPlanFor(config, a.id, size);
+  const plan = learnedPlanFor(config, a.id, size, onLabels);
   if (!plan || plan.source !== 'plan') return undefined;
   const at = (name: string) => plan.q[block.features.indexOf(name)] ?? undefined;
   const roles: [string, Spread][] = [];
@@ -1100,10 +1107,10 @@ function castability(state: State, ctx: Ctx, mana: ManaBase, lands: number): num
  */
 function planCloseness(t: Tally, ctx: Ctx): number | undefined {
   const size = ctx.template.size;
-  const block = ctx.config.learned?.plans.sizes[learnedSizeKey(size)];
+  const block = learnedSize(ctx.config, size, ctx.onLabels);
   if (!block) return undefined;
   const profileOf = (a: { id: string; kind: string }): LearnedPlan | undefined => {
-    const p = learnedPlanFor(ctx.config, a.id, size);
+    const p = learnedPlanFor(ctx.config, a.id, size, ctx.onLabels);
     if (p && p.source === 'plan') return p;
     return a.kind === 'composition' ? block.plans['shape'] : undefined;
   };
@@ -1427,7 +1434,8 @@ function contextFor(
       sp: secondary?.want.payoffs ?? 0,
     },
     theme,
-    profile: planShapeOf(archetype, config, size),
+    profile: planShapeOf(archetype, config, size, onLabels),
+    onLabels,
     // Not under a commander: there the tag-level data alone pulled decks off the shape of
     // real Commander decks.
     selection:

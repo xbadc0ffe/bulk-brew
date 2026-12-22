@@ -20,6 +20,7 @@ import {
   displayTagsFor,
   factsFor,
   CardIndex,
+  landLabelClauses,
   validateConfig,
   validateDisplayTags,
   validateSettings,
@@ -133,6 +134,7 @@ export function roleLabelProblems(
       where: `card-needs.wants.supply[${i}]`,
       labels: s.labels,
     })),
+    ...landLabelClauses(config.landRules).map(([where, labels]) => ({ where, labels })),
   ];
   for (const o of owners)
     o.labels?.forEach((c, i) => {

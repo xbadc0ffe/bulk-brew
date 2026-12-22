@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  learnedPlanFor,
+  learnedSize,
   parseLearnedData,
   trimLearned,
   validateLearnedConfig,
@@ -116,5 +118,86 @@ describe('learned config', () => {
     const problems = validateLearnedConfig(broken, new Set(['tokens']));
     expect(problems.some((p) => p.includes('nope: unknown style'))).toBe(true);
     expect(problems.some((p) => p.includes('[q1, median, q3]'))).toBe(true);
+  });
+});
+
+describe('learned profiles on labels', () => {
+  const plans = LEARNED.plans;
+  const block = plans.sizes['60']!;
+  const ON_LABELS: LearnedConfig = {
+    ...LEARNED,
+    plans: {
+      ...plans,
+      sizes: {
+        '60': {
+          features: ['theme enablers', 'role removal', 'creatures'],
+          all: [null, [0.1, 0.12, 0.15], [0.5, 0.6, 0.7]],
+          plans: {
+            tokens: {
+              ...block.plans.tokens!,
+              q: [
+                [0.2, 0.25, 0.3],
+                [0.1, 0.11, 0.12],
+                [0.5, 0.6, 0.7],
+              ],
+            },
+          },
+          bias: { tokens: 1 },
+          labels: {
+            features: ['role removal'],
+            all: [[0.05, 0.08, 0.1]],
+            plans: { tokens: [[0.04, 0.05, 0.06]] },
+            bias: { tokens: 2 },
+          },
+        },
+      },
+    },
+  };
+  const config = { ...CONFIG, learned: ON_LABELS };
+
+  it('takes the role spreads and weights learned on labels only for a deck that reads them', () => {
+    expect(validateLearnedConfig(ON_LABELS, new Set(['tokens']))).toEqual([]);
+    const tags = learnedSize(config, 60, false)!;
+    expect(tags.all[1]).toEqual([0.1, 0.12, 0.15]);
+    expect(tags.bias).toEqual({ tokens: 1 });
+    const read = learnedSize(config, 60, true)!;
+    expect(read.labels).toBeUndefined();
+    expect(read.all).toEqual([null, [0.05, 0.08, 0.1], [0.5, 0.6, 0.7]]);
+    expect(read.bias).toEqual({ tokens: 2 });
+    // Features that read no role stay as learned once.
+    expect(learnedPlanFor(config, 'tokens', 60, true)!.q).toEqual([
+      [0.2, 0.25, 0.3],
+      [0.04, 0.05, 0.06],
+      [0.5, 0.6, 0.7],
+    ]);
+    expect(learnedPlanFor(config, 'tokens', 60, false)!.q[1]).toEqual([0.1, 0.11, 0.12]);
+    // A file learned before the block existed reads on tags either way.
+    const old = { ...CONFIG, learned: LEARNED };
+    expect(learnedSize(old, 60, true)).toBe(LEARNED.plans.sizes['60']);
+  });
+
+  it('flags a labels block that does not line up with its size', () => {
+    const l = ON_LABELS.plans.sizes['60']!.labels!;
+    const broken: LearnedConfig = {
+      ...ON_LABELS,
+      plans: {
+        ...ON_LABELS.plans,
+        sizes: {
+          '60': {
+            ...ON_LABELS.plans.sizes['60']!,
+            labels: { ...l, features: ['role nope'], plans: { other: [null] }, bias: { x: NaN } },
+          },
+        },
+      },
+    };
+    const problems = validateLearnedConfig(broken, new Set(['tokens']));
+    expect(problems).toContain(
+      'learned.plans.sizes.60.labels.features: must list features of the size',
+    );
+    expect(problems).toContain(
+      'learned.plans.sizes.60.labels.plans.tokens: needs one spread per feature',
+    );
+    expect(problems).toContain('learned.plans.sizes.60.labels.plans.other: no such plan');
+    expect(problems).toContain('learned.plans.sizes.60.labels.bias.x: must be a number');
   });
 });
