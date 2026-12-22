@@ -1030,7 +1030,9 @@ function build(
     else if (t.subject === 'source') base.source = (sub.value as EffectObject[])[0]!;
   } else if (t.subject === 'player') {
     // "Its controller may search ..., put it ..., then shuffle": after "may", a base-form verb keeps the subject.
-    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || !!inh.may);
+    // "Each opponent exiles a card ... and may play that card": "may" fits any subject.
+    const modal = /^may\b/i.test(c.s.slice(from, to));
+    const keep = !!inh?.who && (thirdPerson(c.s.slice(from, to)) || modal || !!inh.may);
     base.who = keep ? inh!.who! : 'you';
     if (keep && inh!.whoOf) base.whoOf = inh!.whoOf;
     if (keep && inh!.may) subject.may = true;

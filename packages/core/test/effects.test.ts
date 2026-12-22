@@ -1581,4 +1581,20 @@ describe('reader gaps: back references, possessives, and keyword actions', () =>
     // "Mana of any type can be spent to cast a spell this way."
     expect(recs('Gonti, Night Minister').some((r) => r.detail === 'any-mana')).toBe(true);
   });
+
+  it('follows a card you cast to your side, and a card not cast stays where it was', () => {
+    // "Exile ... from target opponent's library. You may cast that card ... If you cast a
+    // creature spell this way, it gains haste": the spell is yours.
+    const haste = recs('Strago and Relm').find((r) => r.verb === 'grant-keyword');
+    expect(haste?.object).toMatchObject({ select: 'referenced', whose: 'yours' });
+    // "if you haven't cast the card, return it to its owner's hand": the card still in exile.
+    const back = recs('Psychic Theft').find((r) => r.verb === 'put-into-hand');
+    expect(back?.object?.whose).toBe('any');
+    // "If you don't cast it this way, you may cast it this turn": the opponent's card.
+    const later = recs('Rashmi and Ragavan').find((r) => r.verb === 'play-from-zone');
+    expect(later?.object?.whose).toBe('opponent');
+    // "each opponent exiles a card from their hand and may play that card": "may" keeps the subject.
+    const play = recs('Lightstall Inquisitor').find((r) => r.verb === 'play-from-zone');
+    expect(play?.who).toBe('each-opponent');
+  });
 });

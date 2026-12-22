@@ -1104,8 +1104,14 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
     if (state !== now) CURRENT.set(out, bind(o, f, now, ref));
     return out;
   };
+  // "If you haven't cast the card, return it to its owner's hand": the card not cast.
+  const uncast = (m: Mention) =>
+    castBy(m) &&
+    !!r.conditions?.some((c) =>
+      /\b(?:don't|didn't|haven't|hasn't|doesn't|wasn't|weren't) (?:been )?cast\b/i.test(c.text),
+    );
   const stated = (m: Mention, alt: boolean, ref: ObjectRef) =>
-    at(stateOf(o, m, alt, role), stateOf(o, m, alt, 'object'), ref);
+    at(stateOf(o, m, alt || uncast(m), role), stateOf(o, m, alt || uncast(m), 'object'), ref);
   const self = lastKnown ? SELF : ctx.self;
   const alt = replaces(r);
   // 1. condition (not for the condition's own event: "if it would die" names nothing new).
@@ -1558,6 +1564,9 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
         now: faceDown,
         made: 'permanent',
       });
+    else if ((r.verb === 'cast-free' || r.verb === 'play-from-zone') && r.who === 'you')
+      // What you cast is yours, whoever owned the card (Strago and Relm's haste).
+      add(r.object, false, { verb: r.verb, now: { ...r.object, whose: 'yours' } });
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);
