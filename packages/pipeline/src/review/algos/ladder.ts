@@ -97,13 +97,14 @@ function swapped(
 }
 
 /**
- * Rung 1: the weakened rung's deck made worse again. Its swap of the best
- * spells for the weakest unused cards stands, and then a third of the
- * builder's spell copies left in it, drawn at random by the seed, go copy for
- * copy for the next weakest unused on-color candidates that hold no answer
- * role. Built on the weakened deck, it is that deck with more of its cards
- * made weaker, so it sits below the weakened rung by construction; random
- * candidates had often brought in real removal and beaten it.
+ * Rung 1: the weakened rung's deck diluted. Its swap of the best spells for
+ * the weakest unused cards stands, and then a third of the builder's spell
+ * copies left in it, drawn at random by the seed, go copy for copy for random
+ * unused on-color candidates that hold no answer role, each 1 to its allowed
+ * copies. Built on the weakened deck with no answers coming in, it sits below
+ * that rung (random candidates had often brought in real removal and beaten
+ * it); random cards rather than the pool's weakest keep it above a random
+ * pile (the weakest made it lose to one).
  */
 export function diluteDeck(
   deck: BuiltDeck,
@@ -120,17 +121,23 @@ export function diluteDeck(
   const kept = [...mine.keys()]
     .sort()
     .flatMap((id) => Array<string>(mine.get(id)! - (removed.get(id) ?? 0)).fill(id));
-  shuffleInPlace(kept, rng(hash32(`review:ladder:dilute:${seed}`)));
+  const next = rng(hash32(`review:ladder:dilute:${seed}`));
+  shuffleInPlace(kept, next);
   const used = new Set([...mine.keys(), ...added.keys()]);
-  const fresh = weakestFirst(candidates, used).filter(
-    (c) => !(c.facts.roles ?? []).some((r) => ANSWER_ROLES.includes(r)),
-  );
+  const fresh = candidates
+    .filter(
+      (c) =>
+        !used.has(c.facts.card.id) &&
+        c.available > 0 &&
+        !(c.facts.roles ?? []).some((r) => ANSWER_ROLES.includes(r)),
+    )
+    .sort((a, b) => (a.facts.card.id < b.facts.card.id ? -1 : 1));
+  shuffleInPlace(fresh, next);
   let left = Math.round(kept.length * DILUTE_SHARE);
   let moved = 0;
   for (const c of fresh) {
     if (left <= 0) break;
-    const qty = Math.min(left, c.available);
-    if (qty <= 0) continue;
+    const qty = Math.min(left, 1 + Math.floor(next() * c.available));
     added.set(c.facts.card.id, qty);
     left -= qty;
     moved += qty;

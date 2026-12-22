@@ -1963,7 +1963,7 @@ describe('calibration ladder rungs', () => {
     });
   });
 
-  it('dilutes the weakened deck: a third of the rest for the next weakest, no answers, seeded', () => {
+  it('dilutes the weakened deck: a third of the rest for random cards, no answers, seeded', () => {
     // c2 answers (removal), so it never comes in; c1 is the weakened rung's own pick.
     const answer = (id: string) =>
       ({
@@ -1989,12 +1989,8 @@ describe('calibration ladder rungs', () => {
     expect(ex.removed.find((x) => x.id === 's1')?.qty).toBe(4);
     expect(sum(ex.removed)).toBe(11);
     expect(sum(ex.added)).toBe(11);
-    // Weakest first after c1, skipping the answer: c8 and c7 (1 and 2) before the stronger ones.
-    expect(ex.added).toEqual([
-      { id: 'c1', qty: 4 },
-      { id: 'c8', qty: 4 },
-      { id: 'c7', qty: 3 },
-    ]);
+    // Only unused cards that answer nothing come in.
+    for (const a of ex.added) expect(a.id).toMatch(/^c[13-8]$/);
     // Every swap the weakened rung makes, the diluted rung makes too.
     const w = weakenDeck(deck, many, factsOf, 4).explanation as typeof ex;
     for (const x of w.removed)
