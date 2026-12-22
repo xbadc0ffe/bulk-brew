@@ -587,6 +587,25 @@ const EXPECTED: Record<string, string[]> = {
   'Raised by Giants': [
     'set-stats o=creature/each/yours stats=10/10 dur=while + become-type o=creature/each/yours dur=while',
   ],
+  // Damage prevented: from a source, to an object, or both, all of it or the next N.
+  'Auriok Replica': ['prevent-damage o=player/you/yours src=source/chosen dur=end-of-turn d=all'],
+  'Chameleon Blur': ['prevent-damage o=player/each/any src=creature/each dur=end-of-turn d=all'],
+  'Goblin Furrier': ['prevent-damage o=creature/each/any src=self/self dur=while d=all'],
+  'Samite Alchemist': [
+    'prevent-damage o=creature/target/yours n=4 dur=end-of-turn',
+    'tap o=creature/referenced/yours',
+    'freeze o=creature/referenced/yours dur=next-untap',
+  ],
+  'Heart of Light': ['prevent-damage o=creature/attached/any dur=while d=all'],
+  'Healing Grace': [
+    'prevent-damage o=any/target/any src=source/chosen n=3 dur=end-of-turn',
+    'gain-life who=you n=3',
+  ],
+  'Barbed Wire': [
+    'damage o=player/referenced/any src=self/self n=1',
+    'prevent-damage src=self/self n=1 dur=end-of-turn',
+  ],
+  'Decorated Griffin': ['prevent-damage o=player/you/yours n=1 dur=end-of-turn d=combat'],
   'Walking Sponge': [
     'lose-abilities o=creature/target/any kw=flying,first strike,trample dur=end-of-turn',
   ],

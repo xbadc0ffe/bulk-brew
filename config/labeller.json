@@ -3168,6 +3168,59 @@
       "re": "prevent all damage {source} would deal"
     },
     {
+      "verb": "prevent-damage",
+      "re": "prevent all damage (?:that )?{source} would deal to {object}",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage (?:that )?{source} would deal to {object}",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all damage that {source} would deal",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage that {source} would deal",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all noncombat damage that would be dealt to {object}",
+      "set": { "detail": "noncombat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all damage that would be dealt to and dealt by {object}",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that {source} would deal to {object}"
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} combat damage that would be dealt to {object}",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt this turn to {object}",
+      "set": { "duration": "end-of-turn" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt to {object} this turn by {source}",
+      "set": { "duration": "end-of-turn" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt by {source}"
+    },
+    {
       "verb": "regenerate",
       "re": "regenerate {object}"
     },
