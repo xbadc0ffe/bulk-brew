@@ -90,6 +90,7 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                          | development    |
 | `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`     | development    |
 | `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                | held out, used |
+| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                | held out, used |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
