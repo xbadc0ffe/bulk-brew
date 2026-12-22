@@ -396,8 +396,13 @@ function compileList(
 }
 
 /** Whether a rule's clauses read the card's wants. */
+// A clause reads wants through its own want or its ability's.
 const readsWants = (rules: readonly CompiledRule<ExcludeRule>[]) =>
-  rules.some((r) => r.rule.labels?.some((c) => c.want !== undefined));
+  rules.some((r) =>
+    r.rule.labels?.some(
+      (c) => c.want !== undefined || c.abilityWant !== undefined || c.notAbilityWant !== undefined,
+    ),
+  );
 
 /** A style's `labels` rules checked and compiled; undefined when it gives none. */
 function compileReading(

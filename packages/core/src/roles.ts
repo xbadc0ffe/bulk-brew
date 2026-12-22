@@ -44,6 +44,7 @@ const LABEL_FIELDS = new Set([
   'costs',
   'tokenTypes',
   'tokenSubtypes',
+  'tokenKeywords',
   'durations',
   'maxCostMana',
   'minAmount',
@@ -110,6 +111,8 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.tokenTypes && !l.token?.types?.some((t) => c.tokenTypes!.includes(t))) return false;
   if (c.tokenSubtypes && !l.token?.subtypes?.some((t) => c.tokenSubtypes!.includes(t)))
     return false;
+  if (c.tokenKeywords && !l.token?.keywords?.some((k) => c.tokenKeywords!.includes(k)))
+    return false;
   if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
   const n = l.amount?.value;
   if (c.minAmount !== undefined && typeof n === 'number' && n < c.minAmount) return false;
@@ -160,6 +163,7 @@ function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegE
   const every = (test: (way: { type: string; limits: string[] }) => boolean) =>
     ways.length > 0 && ways.every(test);
   if (c.types && !every((x) => c.types!.includes(x.type))) return false;
+  if (c.anyTypes && !ways.some((x) => c.anyTypes!.includes(x.type))) return false;
   const subtypesOf = (x: { limits: string[] }) =>
     x.limits.filter((l) => l.startsWith('subtype:')).map((l) => l.slice(8).split('|'));
   if (
@@ -181,6 +185,8 @@ function wantMeets(w: ReadWant, c: WantClause, limits: RegExp[], notLimits: RegE
     c.maxThreshold !== undefined &&
     (w.threshold === 'each' || (w.threshold ?? 1) > c.maxThreshold)
   )
+    return false;
+  if (c.minThreshold !== undefined && w.threshold !== 'each' && (w.threshold ?? 1) < c.minThreshold)
     return false;
   return true;
 }

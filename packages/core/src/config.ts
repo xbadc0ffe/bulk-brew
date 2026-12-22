@@ -129,6 +129,8 @@ export interface LabelClause extends Omit<
   tokenTypes?: string[];
   /** It makes a token with one of these subtypes ("Treasure", "Elf"); a label with no token fails. */
   tokenSubtypes?: string[];
+  /** It makes a token with one of these keywords, lower case ("lifelink"); a label with no token fails. */
+  tokenKeywords?: string[];
   /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
   durations?: string[];
   /** Its ability's own cost holds at most this much mana (an activation, not casting the card). */
@@ -184,6 +186,8 @@ export interface WantClause {
    * sorcery spell" needs both listed; "a creature or a token" is no token).
    */
   types?: string[];
+  /** One way its object is met is one of these card types ("an instant, sorcery, or Wizard spell" meets instant). */
+  anyTypes?: string[];
   /** Each way its object is met names only subtypes from these ("a Treasure or Food token"). */
   subtypes?: string[];
   /** Each way its object is met has a limit matching one of these regular expressions ("^token$"). */
@@ -201,6 +205,8 @@ export interface WantClause {
   spends?: string[];
   /** It asks for at most this many ("your second card each turn" is 2); "each" never meets it. */
   maxThreshold?: number;
+  /** It asks for at least this many at once ("tap two untapped creatures" is 2); "each" meets it. */
+  minThreshold?: number;
   /** Also a want the card meets by itself (default: it does not count). */
   self?: boolean;
   /** Also a want of the opponents (default: it does not count). */
@@ -983,6 +989,7 @@ const LABEL_LIST_KEYS = [
   'costs',
   'tokenTypes',
   'tokenSubtypes',
+  'tokenKeywords',
   'durations',
   'notNeeds',
   'notKeywords',
@@ -1048,6 +1055,7 @@ const WANT_LIST_KEYS = [
   'states',
   'kinds',
   'types',
+  'anyTypes',
   'subtypes',
   'limits',
   'notLimits',
@@ -1075,14 +1083,12 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
   for (const k of Object.keys(want))
     if (
       !(WANT_LIST_KEYS as readonly string[]).includes(k) &&
-      !['self', 'opponents', 'maxThreshold', 'atMost'].includes(k)
+      !['self', 'opponents', 'maxThreshold', 'minThreshold', 'atMost'].includes(k)
     )
       problems.push(`${w}: unknown key "${k}"`);
-  if (
-    want.maxThreshold !== undefined &&
-    (!Number.isInteger(want.maxThreshold) || want.maxThreshold < 1)
-  )
-    problems.push(`${w}.maxThreshold: must be a whole number of at least 1`);
+  for (const k of ['maxThreshold', 'minThreshold'] as const)
+    if (want[k] !== undefined && (!Number.isInteger(want[k]) || want[k] < 1))
+      problems.push(`${w}.${k}: must be a whole number of at least 1`);
   for (const k of WANT_LIST_KEYS) {
     const v = want[k];
     if (v === undefined) continue;
@@ -1111,6 +1117,7 @@ function checkWantClause(w: string, c: unknown, problems: string[]): void {
     'states',
     'kinds',
     'types',
+    'anyTypes',
     'subtypes',
     'limits',
     'counters',

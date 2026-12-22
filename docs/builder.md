@@ -54,7 +54,7 @@ Meeting the floors gave a decent deck of the style only 40% to 60% of the time, 
 
 ## Theme rules
 
-`config/theme-rules.json` (rules version 11) holds, for 18 themed styles, setup and payoff jobs read from oracle text with reminder text removed, type lines, tags, keywords, mana value, and power, with weights, exclusions, and floors per size, plus one tribe style per creature type.
+`config/theme-rules.json` (rules version 12) holds, for 18 themed styles, setup and payoff jobs read from oracle text with reminder text removed, type lines, tags, keywords, mana value, and power, with weights, exclusions, and floors per size, plus one tribe style per creature type. Some job sides also have rules over the labeller's reading (On the reading, below).
 
 ### Counting
 
@@ -116,6 +116,17 @@ Floors at 60: S setup units, Sw setup weight, R repeatable copies, P payoff unit
 **Tribes** (100 only: S 20, P 10). The floors stand in for the classic builder's 28 members and 4 payoffs, with each card counted once and payoffs at the Tokens and Artifacts level. Setup: creatures of the type, changelings (CR 702.73a), creatures whose own text makes them every type, Equipment and Auras that make their creature every type (one member each), and makers of creature tokens of the type or with changeling. A payoff needs the type's Tagger tag and text that names the type, not as "non-Elf" or only in a token: lords 2, other rewards 1. A lord of the type counts once, as a payoff, and supplies the others (`payoffSupplies`). "Time Lord" stays whole.
 
 **Plain shapes** have no rules: a plain deck with a working curve, enough interaction, and a way to win is decent.
+
+### On the reading
+
+A style's `labels` block holds setup and payoff rules over the card's labels, wants, and facts, with its own exclusions (format: `config/README.md`). On a pack with the reading, a side that has label rules reads them instead of its tag and text rules, so a card's job comes from what the labeller read rather than from Scryfall's tags and a pattern. A card the labeller did not read whole (an unread effect, or an unread want on a side whose rules read wants) keeps the tag and text rules when its labels give that side nothing. A pack without the reading uses the tag and text rules for every card, and its decks are the same as before.
+
+A side reads labels only after the blind card check in `eval/themes-on-labels.md` passed it: for each job side, the cards only the old rules give the job and the cards only the label rules give it, 30 of each, commons and uncommons first, judged by a fresh agent against the job's purpose, and in each group "new right" at least twice "old right". A side that failed after its fixes stays on tags, its candidate rules and the reason kept in `eval/themes-on-labels.json`.
+
+- On labels: setup for Tokens, +1/+1 counters, Aristocrats, Graveyard, Artifacts, Voltron, Burn, Enchantments, Ramp, and tribes; payoffs for Aristocrats, Voltron, and Landfall.
+- On tags: every other side, each with its reason in `eval/themes-on-labels.md`. Most are labeller misreads: counts in power, damage, and costs are unread; conditions that name a counter or a creature type are dropped; partial evasion is not told apart; fetch lands have no ramp label; gifts to opponents lose their side; forced attacks on another creature are unread. Energy has no label for getting energy, so it was not compared.
+
+The bulk baseline (`config/theme-bulk.json`) has a `read` block beside its base block, computed the same way over a pack with the reading; a pool with any read card measures its richness against it, so both sides of the comparison count cards the same way.
 
 ### What the rules cannot say
 

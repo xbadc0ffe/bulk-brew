@@ -119,8 +119,21 @@ describe('theme rules over the reading', () => {
     const anthem = card({ name: 'Anthem', text: 'Creatures you control get +1/+1.' });
     expect(matchCard(read(anthem, [], [], 2), TOKENS, 60)).toMatchObject({ job: 'old anthem' });
     expect(matchCard(read(anthem, [], [], 0), TOKENS, 60)).toBeUndefined();
-    // A setup side reading no wants does not.
+    // A setup side reading no wants does not; one reading its ability's wants does.
     expect(sideRules(read(engine, [], [], 2), TOKENS, 'setup').labels).toBe(true);
+    const fed = rulesOf({
+      ...STYLE,
+      labels: {
+        setup: [
+          {
+            job: 'fed engine',
+            weight: 1,
+            labels: [{ anyLabels: ['token-maker'], abilityWant: { events: ['cast'] } }],
+          },
+        ],
+      },
+    });
+    expect(sideRules(read(engine, [], [], 2), fed, 'setup').labels).toBe(false);
   });
 
   it('reads wants on the payoff side, and card facts in label form', () => {
@@ -193,6 +206,13 @@ describe('the clause fields theme rules read', () => {
       true,
     );
     expect(matches([treasure], { anyLabels: ['token-maker'], tokenSubtypes: ['Elf'] })).toBe(false);
+    const cleric: PackLabel = { l: 'token-maker', t: { t: ['creature'], w: ['lifelink'] } };
+    expect(matches([cleric], { anyLabels: ['token-maker'], tokenKeywords: ['lifelink'] })).toBe(
+      true,
+    );
+    expect(matches([treasure], { anyLabels: ['token-maker'], tokenKeywords: ['lifelink'] })).toBe(
+      false,
+    );
     expect(matches([{ l: 'removal', n: 'X' }], { anyLabels: ['removal'], amountX: true })).toBe(
       true,
     );
@@ -214,6 +234,18 @@ describe('the clause fields theme rules read', () => {
     expect(matches([pump], { anyLabels: ['pump'], notAbilityWant: { events: ['cast'] } })).toBe(
       true,
     );
+    // Any one way of a spell, and at least a number of objects.
+    const wizard: PackWant = {
+      e: 'cast',
+      o: 'spell',
+      t: ['instant', 'creature'],
+      x: [{ t: 'instant' }, { t: 'creature', m: ['subtype:Wizard'] }],
+    };
+    expect(matches([], { want: { events: ['cast'], types: ['instant'] } }, [wizard])).toBe(false);
+    expect(matches([], { want: { events: ['cast'], anyTypes: ['instant'] } }, [wizard])).toBe(true);
+    const tapTwo: PackWant = { s: 'control', o: 'creature', n: 2, f: 'P' };
+    expect(matches([], { want: { states: ['control'], minThreshold: 2 } }, [tapTwo])).toBe(true);
+    expect(matches([], { want: { states: ['control'], minThreshold: 3 } }, [tapTwo])).toBe(false);
     const few: PackWant = { s: 'hand', o: 'card-in-hand', n: 1, f: 'Cm' };
     expect(matches([], { want: { states: ['hand'], atMost: true } }, [few])).toBe(true);
     expect(matches([], { want: { states: ['hand'], atMost: false } }, [few])).toBe(false);
