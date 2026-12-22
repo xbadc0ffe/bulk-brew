@@ -11,6 +11,7 @@ import {
   CONFIG_FILES,
   LEARNED_FILES,
   THEME_BULK_FILE,
+  cardHasRole,
   cardMatches,
   collectTagReferences,
   configVersion,
@@ -28,6 +29,7 @@ import {
   type DataManifest,
   type DataPack,
   type LabellerConfig,
+  type LabelClause,
   type LabelsConfig,
   type WantsConfig,
 } from '@bulk-brew/core';
@@ -75,6 +77,41 @@ export function loadConfigDir(dir: string): BulkBrewConfig {
   return bundle as unknown as BulkBrewConfig;
 }
 
+/**
+ * Label ids and kinds in the roles' label clauses that labels.json does not
+ * have. A kind is checked only for a label whose rules all set it by name.
+ */
+export function roleLabelProblems(config: BulkBrewConfig, labels: LabelsConfig): string[] {
+  const known = new Map<string, Set<string> | undefined>();
+  for (const l of labels.labels) {
+    const rules = l.rules ?? [];
+    const fixed = !l.reader && rules.every((r) => !r.set?.kindOf);
+    known.set(
+      l.label,
+      fixed ? new Set(rules.flatMap((r) => (r.set?.kind ? [r.set.kind] : []))) : undefined,
+    );
+  }
+  const problems: string[] = [];
+  const check = (where: string, c: LabelClause) => {
+    for (const id of c.anyLabels ?? []) {
+      if (!known.has(id)) problems.push(`${where}.anyLabels: no label "${id}" in labels.json`);
+      const kinds = known.get(id);
+      if (!kinds) continue;
+      for (const k of [...(c.kinds ?? []), ...(c.notKinds ?? [])])
+        if (!(c.anyLabels ?? []).some((x) => known.get(x)?.has(k) ?? true))
+          problems.push(`${where}: no label in "${c.anyLabels!.join(', ')}" has kind "${k}"`);
+    }
+  };
+  for (const r of config.roles.roles)
+    r.labels?.forEach((c, i) => {
+      const w = `roles.${r.id}.labels[${i}]`;
+      check(w, c);
+      if (c.sameAbility) check(`${w}.sameAbility`, c.sameAbility);
+      if (c.notSameAbility) check(`${w}.notSameAbility`, c.notSameAbility);
+    });
+  return [...new Set(problems)];
+}
+
 function colorOf(card: CardRecord): Color | 'C' {
   return card.identity[0] ?? 'C';
 }
@@ -99,6 +136,7 @@ function main(): number {
     ...validateDisplayTags(displayTags, config),
     ...validateSettings(settings),
     ...labellerProblems(labeller),
+    ...roleLabelProblems(config, labeller.labels as LabelsConfig),
   ];
   if (problems.length) {
     console.error(`config has ${problems.length} problem(s):`);
@@ -168,11 +206,13 @@ display tag matches among ${mono.length} mono-color cards:`);
     console.log(countRow(tag.label, counts));
   }
 
-  console.log(`\nrole matches among ${mono.length} mono-color cards:`);
+  console.log(
+    `\nrole matches among ${mono.length} mono-color cards (${pack.labeller ? 'labels where a role has them' : 'tags: the pack has no labels'}):`,
+  );
   for (const role of config.roles.roles) {
     const counts: Record<string, number> = {};
     for (const c of mono)
-      if (cardMatches(c, role.match)) counts[colorOf(c)] = (counts[colorOf(c)] ?? 0) + 1;
+      if (cardHasRole(c, role)) counts[colorOf(c)] = (counts[colorOf(c)] ?? 0) + 1;
     console.log(countRow(role.id, counts));
   }
 
@@ -193,7 +233,7 @@ display tag matches among ${mono.length} mono-color cards:`);
   let unmatched = 0;
   for (const c of mono) {
     if (c.types.includes('land')) continue;
-    if (!config.roles.roles.some((r) => cardMatches(c, r.match))) unmatched++;
+    if (!config.roles.roles.some((r) => cardHasRole(c, r))) unmatched++;
   }
   console.log(`\n${unmatched} mono-color nonland cards match no role (filler by tiebreaks)`);
   return 0;
