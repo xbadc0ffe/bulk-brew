@@ -1050,6 +1050,7 @@ const OBJECT_VERBS = new Set([
   'arrange',
   'reveal',
   'transform',
+  'flip',
   'fight',
   'regenerate',
   'goad',

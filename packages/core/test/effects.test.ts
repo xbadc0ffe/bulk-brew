@@ -576,6 +576,12 @@ const EXPECTED: Record<string, string[]> = {
     'search o=card-in-library/chosen/any/up-to/n=4 who=you + exile o=card-in-library/referenced/any',
     'shuffle who=that-player',
   ],
+  // A flip card's "flip it" is a flip, not a transform.
+  'Budoka Pupil // Ichiga, Who Topples Oaks': [
+    'put-counters o=self/self/yours who=you n=1 c=ki opt',
+    'flip o=self/self/yours who=you opt',
+    'pump o=creature/target/any stats=+2/+2 dur=end-of-turn',
+  ],
   // Cleave: the words in brackets read, as the spell cast for its mana cost.
   'Fierce Retribution': ['destroy o=creature/target/any'],
   'Dread Fugue': [

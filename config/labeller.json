@@ -57,6 +57,7 @@
     "win-game": "A player wins the game.",
     "lose-game": "A player loses the game.",
     "transform": "Transforms or converts a double-faced permanent.",
+    "flip": "Turns a flip card's permanent over: the half printed upside down becomes its text. Not a transform.",
     "attach": "Attaches an Aura, Equipment, or Fortification to an object.",
     "cast-free": "Casts a spell without paying its mana cost.",
     "play-from-zone": "A player may play or cast cards from outside their hand (exile, graveyard, library).",
@@ -4527,7 +4528,7 @@
       "re": "(?:may )?pays? {mana} up to (?:two|three|four|five) times"
     },
     {
-      "verb": "transform",
+      "verb": "flip",
       "subject": "player",
       "re": "(?:may )?flips? {object}"
     },
