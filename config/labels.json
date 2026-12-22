@@ -446,6 +446,16 @@
       "aim": "harm",
       "rules": [
         {
+          "verbs": ["tax"],
+          "object": {
+            "kinds": ["creature"],
+            "whose": ["any", "opponent"],
+            "select": ["attached", "target"]
+          },
+          "set": { "kind": "tax" },
+          "note": "An Aura that taxes one creature's attacks."
+        },
+        {
           "verbs": ["restrict"],
           "detail": [
             "attack",
@@ -717,6 +727,13 @@
           "object": { "notLimits": ["^made-here$"] }
         },
         {
+          "verbs": ["double"],
+          "detail": ["power", "power-and-toughness"],
+          "side": ["yours", "both"],
+          "test": ["notStolen"],
+          "set": { "kind": "stats" }
+        },
+        {
           "verbs": ["grant-keyword"],
           "keywordSet": "combat",
           "side": ["yours", "both"],
@@ -911,7 +928,7 @@
         },
         {
           "verbs": ["put-onto-battlefield"],
-          "object": { "kinds": ["card"], "limits": ["^enchanted$"] },
+          "object": { "kinds": ["card"], "select": ["attached"] },
           "note": "An Aura can enchant a card only in a graveyard (Animate Dead)."
         }
       ],
@@ -1112,7 +1129,7 @@
       "definition": "A rule that holds back the opponents or every player as a group: taxes attacks or spells, makes spells cost more, stops casting, drawing, playing lands, attacking, or untapping, makes their permanents enter tapped, or skips their steps.",
       "aim": "harm",
       "rules": [
-        { "verbs": ["tax"], "set": { "kind": "tax" } },
+        { "verbs": ["tax"], "object": { "select": ["each"] }, "set": { "kind": "tax" } },
         {
           "verbs": ["cost-change"],
           "detail": ["more"],

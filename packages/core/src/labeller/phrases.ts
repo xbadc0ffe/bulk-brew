@@ -236,7 +236,10 @@ export function parseCountOf(t: string, g: Grammar): Amount | undefined {
 }
 
 export function parseStats(t: string): string | undefined {
-  return /^[+-](?:\d+|X|\*)\/[+-](?:\d+|X|\*)$/.test(t) ? t : undefined;
+  // A change ("+2/+2") or a base ("4/4"), never a mix.
+  return /^[+-](?:\d+|X|\*)\/[+-](?:\d+|X|\*)$|^(?:\d+|X|\*)\/(?:\d+|X|\*)$/.test(t)
+    ? t
+    : undefined;
 }
 
 // ---------------------------------------------------------------- players
@@ -356,7 +359,25 @@ export function parseObject(t: string, g: Grammar, zone?: string): EffectObject 
   const p = parsePlayer(t, g);
   if (p)
     return { kind: 'player', whose: p.whose, select: p.select, who: p.who, limits: [], text: t };
-  return quantified(t, g, zone) ?? either(t, g, zone);
+  const o = quantified(t, g, zone) ?? either(t, g, zone);
+  return o && attachedOne(o, g) ? attached(o) : o;
+}
+
+/** "Enchanted Wall", "enchanted creature card": with no determiner and one of it, the one attached. */
+function attachedOne(o: EffectObject, g: Grammar): boolean {
+  const m = /^(enchanted|equipped) (?:.* )?(\S+)$/i.exec(o.text);
+  if (!m || o.select !== 'each' || o.count || !o.limits.includes(m[1]!.toLowerCase())) return false;
+  if (/\b(?:controls?|with|without|in|from|that|of)\b/i.test(o.text)) return false;
+  const head = m[2]!;
+  return !/s$/i.test(head) || g.subtypes.get(head)?.subtype === head;
+}
+
+function attached(o: EffectObject): EffectObject {
+  return {
+    ...o,
+    select: 'attached',
+    limits: o.limits.filter((l) => l !== 'enchanted' && l !== 'equipped'),
+  };
 }
 
 const PERMANENT_KINDS = new Set([
@@ -969,39 +990,50 @@ export function parseToken(
   objects: (text: string) => EffectObject | undefined,
 ): TokenSpec | undefined {
   // Longer counts first: "a number of" also begins with the number "a".
-  const cm = new RegExp(`^(?<n>a number of|that many|twice that many|${g.numberSrc}) `, 'i').exec(
-    t,
-  );
+  const cm = new RegExp(
+    `^(?<n>a number of|that many|twice that many|an additional|${g.numberSrc}) `,
+    'i',
+  ).exec(t);
   if (!cm) return undefined;
   const n = cm.groups!.n!;
-  const nv = numberOf(n, g);
+  const nv = numberOf(n.replace(/^an additional$/i, 'an'), g);
   const count: Amount = nv !== undefined ? { value: nv } : { text: n };
-  const body = t.slice(cm[0].length);
-  const base = cm[0].length;
+  // "A tapped and attacking 1/1 red Devil creature token": the state may come first.
+  const pre = /^(tapped and attacking|tapped) /i.exec(t.slice(cm[0].length));
+  const body = t.slice(cm[0].length + (pre?.[0].length ?? 0));
+  const base = cm[0].length + (pre?.[0].length ?? 0);
   // A copy: "a token that's a copy of target creature".
-  const copy = /^tokens? (?:that's a copy|that are copies) of (.+?)(?:, except (.+))?$/.exec(body);
+  const copy =
+    /^tokens? (?:that's a copy|that are copies) of (.+?)(?:,? and (?:that's|that are) (tapped and attacking|tapped))?(?:, except (.+))?$/.exec(
+      body,
+    );
   if (copy) {
     const of = objects(copy[1]!);
     if (!of) return undefined;
+    const state = pre?.[1] ?? copy[2];
     return {
       count,
       types: [],
       subtypes: [],
       copyOf: of,
-      ...(copy[2] ? { except: copy[2] } : {}),
+      ...(copy[3] ? { ...copyExcept(t, copy[3], g, quote), except: copy[3] } : {}),
+      ...(state ? { tapped: true as const } : {}),
+      ...(state && /attacking/i.test(state) ? { attacking: true as const } : {}),
       text: t,
     };
   }
   const w = tokenWords(body, g, 'token');
   if (!w) return undefined;
   const spec: TokenSpec = { count, ...w.spec, text: t };
+  if (pre) spec.tapped = true;
+  if (pre && /attacking/i.test(pre[1]!)) spec.attacking = true;
   let rest = w.rest;
   let at = base + body.length - rest.length;
   // What follows, in its printed order.
   const tail: [RegExp, (m: RegExpExecArray) => boolean][] = [
     [/^ named ([A-Z~][^,"]*?)(?= with| that|,|$)/, (m) => ((spec.name = m[1]!), true)],
     [
-      /^,? (?:that's|that are) tapped and attacking/,
+      /^,?(?: and)? (?:that's|that are) tapped and attacking(?: (?:that player|that opponent|defending player)(?: or a planeswalker (?:they control|that player controls))?)?/,
       () => ((spec.tapped = true), (spec.attacking = true), true),
     ],
     [/^ tapped and attacking/, () => ((spec.tapped = true), (spec.attacking = true), true)],
@@ -1009,7 +1041,7 @@ export function parseToken(
     [/^ attached to (.+)$/, (m) => !!objects(m[1]!)],
   ];
   while (rest) {
-    const wm = /^ with (.+?)(?=(?: named | attached to |, (?:that's|that are) |$))/.exec(rest);
+    const wm = /^ with (.+?)(?=(?: named | attached to |,? (?:that's|that are) |$))/.exec(rest);
     if (wm) {
       const from = at + 6;
       const list = withList(wm[1]!, g, (q) => {
@@ -1035,6 +1067,40 @@ export function parseToken(
     if (!hit) return undefined;
   }
   return spec;
+}
+
+/**
+ * What a copy's "except ..." says it has or is: "it has haste and "At the beginning ..."",
+ * "it's 1/1", "it's a 1/1 black Zombie ...". Other parts stay in the text only.
+ */
+function copyExcept(
+  t: string,
+  except: string,
+  g: Grammar,
+  quote: (from: number, to: number) => boolean,
+): Pick<TokenSpec, 'power' | 'toughness' | 'keywords'> {
+  const out: Pick<TokenSpec, 'power' | 'toughness' | 'keywords'> = {};
+  // A quote after "and" belongs to the list before it ("haste and "..."").
+  const parts: string[] = [];
+  for (const p of splitTop(except, ', ').flatMap((x) => splitTop(x.replace(/^and /, ''), ' and ')))
+    if (p.startsWith('"') && parts.length) parts[parts.length - 1] += ` and ${p}`;
+    else parts.push(p);
+  const from = t.length - except.length;
+  for (const p of parts) {
+    const has = /^(?:(?:it|they|the token|the copy) )?(?:has|have) (.+)$/.exec(p);
+    const pt = /^(?:it's|it is|they're|the token is) (?:an? )?(\d+|X)\/(\d+|X)\b/.exec(p);
+    if (has) {
+      const list = withList(has[1]!, g, (q) => {
+        const i = t.indexOf(q, from);
+        return i >= 0 && quote(i, i + q.length);
+      });
+      if (list?.keywords.length) out.keywords = [...(out.keywords ?? []), ...list.keywords];
+    } else if (pt) {
+      out.power = pt[1]!;
+      out.toughness = pt[2]!;
+    }
+  }
+  return out;
 }
 
 /** Tokens joined by "and" ("a 1/1 Soldier token and a Treasure token"). */

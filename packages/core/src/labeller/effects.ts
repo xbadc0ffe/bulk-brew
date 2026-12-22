@@ -58,6 +58,18 @@ export interface EffectCondition extends Span {
   kind: string;
   /** A "would" condition read into the event it watches for. */
   event?: ReplacedEvent;
+  /** An "unless" condition that is a player's act, read by the effect templates. */
+  action?: ConditionAction;
+}
+
+/** "Unless you sacrifice a land", "unless its controller pays {3}": the act that lifts it. */
+export interface ConditionAction {
+  verb: string;
+  /** Who acts, as a record's `who` (you, controller, that-player, ...), not resolved. */
+  who: string;
+  object?: EffectObject;
+  amount?: Amount;
+  mana?: ManaSpec;
 }
 
 /** "A source you control would deal damage to a permanent or player": what a replacement watches for. */
@@ -222,7 +234,13 @@ interface Draft {
   detail?: string;
   words?: string;
   granted?: GrantedDraft[];
-  conditions?: { kind: string; from: number; to: number; event?: ReplacedEvent }[];
+  conditions?: {
+    kind: string;
+    from: number;
+    to: number;
+    event?: ReplacedEvent;
+    action?: ConditionAction;
+  }[];
   riders?: { kind: string; from: number; to: number }[];
   replacement?: true;
 }
@@ -351,6 +369,8 @@ export function freeText(t: string, g: Grammar): string | undefined {
   const plain = stripQuotes(t);
   // A duration is a rider's to read: "3/3 until end of turn" keeps only "3/3".
   if (/; | — |\buntil (?:end of turn|your next turn|the end of)\b/i.test(plain)) return undefined;
+  // "Trample as long as you control a Beast, haste as long as ...": riders, not one text.
+  if (/\bas long as\b/i.test(plain)) return undefined;
   const raw = plain.replace(/,/g, ' , ').split(/\s+/).filter(Boolean);
   const words = raw.map((w) => w.toLowerCase());
   const verb = (i: number) =>
@@ -676,6 +696,16 @@ function readRidered(
         if (!caps) continue;
         const restCap = caps.find((x) => x.ph === 'rest')!;
         const read = restCap.value as Read;
+        // "Trample as long as you control a Beast, haste as long as ...": a trailing condition
+        // right after another of its kind is a list of grants, not one condition on another.
+        if (
+          list === c.g.trail &&
+          r.r.condition &&
+          read.recs.some((d) =>
+            d.conditions?.some((x) => x.kind === r.r.condition && x.to === restCap.to),
+          )
+        )
+          continue;
         // "Where X is" runs to the end of the sentence: a later "this turn" is part of what X counts.
         if (
           list === c.g.trail &&
@@ -765,6 +795,40 @@ function withCounters(
   return [d, put];
 }
 
+/**
+ * "Unless you sacrifice a land": a condition that is one player's act, read as one record with
+ * a player as its subject and nothing kept as text.
+ */
+function unlessAction(c: Ctx, from: number, to: number): ConditionAction | undefined {
+  // An act, not a state: "unless you sacrifice a land", not "unless you control a Forest".
+  const m =
+    /^(?:you|they|its controller|their controllers?|that player|that \w+'s controller|any player|an opponent) (\w+)/i.exec(
+      text(c, from, to),
+    );
+  if (!m || /^(?:controls?|has|have|is|are|was|were|had|did|do|does|own|owns)$/i.test(m[1]!))
+    return undefined;
+  const r = readClauses(c, from, to, undefined, false);
+  const d = r?.recs.length === 1 ? r.recs[0]! : undefined;
+  if (!d?.who || d.conditions || d.riders || d.words !== undefined || d.granted) return undefined;
+  if (d.amount?.text !== undefined && !d.amount.stat && !d.amount.each) return undefined;
+  // The reference step does not reach a condition: "unless they sacrifice it" stays text.
+  if (d.object && (d.object.select === 'referenced' || d.object.kind === 'object'))
+    return undefined;
+  // What a player sacrifices or discards is their own.
+  const own =
+    d.object &&
+    d.who === 'you' &&
+    d.object.whose === 'any' &&
+    ['sacrifice', 'discard'].includes(d.verb);
+  return {
+    verb: d.verb,
+    who: d.who,
+    ...(d.object ? { object: own ? { ...d.object, whose: 'yours' as const } : d.object } : {}),
+    ...(d.amount ? { amount: d.amount } : {}),
+    ...(d.mana ? { mana: d.mana } : {}),
+  };
+}
+
 function applyRider(
   c: Ctx,
   d: Draft,
@@ -777,9 +841,16 @@ function applyRider(
   for (const cap of caps) {
     if (cap.ph === 'condition') {
       const event = readEvent(text(c, cap.from, cap.to), c.g);
+      const action = r.condition === 'unless' ? unlessAction(c, cap.from, cap.to) : undefined;
       out.conditions = [
         ...(d.conditions ?? []),
-        { kind: r.condition!, from: cap.from, to: cap.to, ...(event ? { event } : {}) },
+        {
+          kind: r.condition!,
+          from: cap.from,
+          to: cap.to,
+          ...(event ? { event } : {}),
+          ...(action ? { action } : {}),
+        },
       ];
     } else if (
       cap.ph === 'text' &&
@@ -1026,12 +1097,32 @@ function build(
     const d: Draft = { verb: a.verb, from, to };
     if (base.who) d.who = base.who;
     if (base.whoOf) d.whoOf = base.whoOf;
-    if (objs[0]) d.object = objs[0];
+    if (a.object === 'object2') {
+      // "Sacrifice a land or discard a card": the second object is the other record's; a
+      // number of plain cards is an amount, as in "discard two cards".
+      const o = base.other;
+      const n = o && /^(\S+) cards?$/i.exec(o.text);
+      const amount = n ? parseAmount(n[1]!, c.g) : undefined;
+      if (amount) d.amount = amount;
+      else if (o) d.object = o;
+      for (const r of recs) delete r.other;
+    } else if (objs[0]) d.object = objs[0];
     if (base.optional) d.optional = true;
     // "Enters with a +1/+1 counter on it and with haste": the keywords are the granted ones.
     if (a.verb === 'grant-keyword' && base.keywords) {
       d.keywords = base.keywords;
       for (const r of recs) if (r.verb !== 'grant-keyword') delete r.keywords;
+    }
+    // "Becomes a Golem with base power and toughness 3/3" (or "each equal to ..."): the
+    // stats or the amount are the set ones.
+    if (a.verb === 'set-stats' && (base.stats || base.amount)) {
+      if (base.stats) d.stats = base.stats;
+      if (base.amount) d.amount = base.amount;
+      for (const r of recs)
+        if (r.verb !== 'set-stats') {
+          delete r.stats;
+          delete r.amount;
+        }
     }
     applySet(d, a.set);
     // "set": { "object": null }: the record acts on nothing ("then shuffle").
@@ -1186,7 +1277,7 @@ function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): Ef
   const out: EffectRecord = { ...m.span(from, to), ...rest, ability, sentence } as EffectRecord;
   const kept = [
     ...(d.amount?.text !== undefined && !d.amount.stat && !d.amount.each ? ['amount'] : []),
-    ...(conditions?.some((x) => !x.event) ? ['condition'] : []),
+    ...(conditions?.some((x) => !x.event && !x.action) ? ['condition'] : []),
     ...(conditions?.some((x) => x.event?.words !== undefined) ? ['event'] : []),
     ...(d.words !== undefined ? ['words'] : []),
     ...(keptRider ? ['rider'] : []),
@@ -1204,6 +1295,7 @@ function finishDraft(d: Draft, m: Mapper, ability: number, sentence: number): Ef
       kind: x.kind,
       ...m.span(x.from, x.to),
       ...(x.event ? { event: x.event } : {}),
+      ...(x.action ? { action: x.action } : {}),
     }));
   // "If a source would deal damage ..., ... instead": a "would" condition and "instead".
   if (

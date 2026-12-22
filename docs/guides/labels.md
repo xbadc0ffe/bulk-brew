@@ -80,7 +80,7 @@ Card advantage and card flow count cards per unit: all the lines of a spell face
 
 ## Life
 
-**lifegain**: a player gains life, or your creatures gain lifelink (kind `lifelink`). The side says who: Swords to Plowshares is lifegain on the opponents' side. Not lifegain: a replacement that adds to life you would gain (Honor Troll). Examples: Soul Warden, Charming Prince's third mode, Approach of the Second Sun.
+**lifegain**: a player gains life, or your creatures gain lifelink (kind `lifelink`). The side says who: Swords to Plowshares is lifegain on the opponents' side, and for the same reason Path to Exile's land is no ramp of yours: what "its controller" puts onto the battlefield from their own library is on that player's side. Not lifegain: a replacement that adds to life you would gain (Honor Troll). Examples: Soul Warden, Charming Prince's third mode, Approach of the Second Sun.
 
 **drain**: in one ability, opponents lose life or are dealt damage and you gain life. When every player gains and loses, it is no drain (Collapsing Borders: lifegain and player damage, both sides). Examples: Zulaport Cutthroat, Blood Artist, Gray Merchant of Asphodel.
 
@@ -90,7 +90,7 @@ Card advantage and card flow count cards per unit: all the lines of a spell face
 
 **token-maker**: creates tokens, with the token's facts (count, types, power and toughness, keywords). Kind says creature, noncreature, or `copy` for a token copy, whose types the text does not give (Splinter Twin, Kindred Charge). What the same ability then does to its tokens ("Those tokens gain haste", "exile them at the next end step") is part of the token maker, not a pump or removal. Examples: Raise the Alarm, Bitterblossom (repeatable), Elspeth, Sun's Champion's +1, Big Score (Treasure).
 
-**pump**: your creatures get bigger (kind `stats`) or gain a combat keyword (kind `keyword`: first strike, double strike, deathtouch, trample, vigilance, haste, reach, infect, wither). Duration says temporary or lasting; scope says one or the team. A keyword counter on your creature grants that keyword (kind `counter`: Void Beckoner's deathtouch counter). Not pump: +1/+1 counters (counters), protective keywords (protection), evasion (evasion grant), haste for tokens the same ability made. Examples: Giant Growth, Glorious Anthem, Overrun, Lightning Greaves's haste.
+**pump**: your creatures get bigger (kind `stats`, doubled power too) or gain a combat keyword (kind `keyword`: first strike, double strike, deathtouch, trample, vigilance, haste, reach, infect, wither). Duration says temporary or lasting; scope says one or the team. A keyword counter on your creature grants that keyword (kind `counter`: Void Beckoner's deathtouch counter). Not pump: +1/+1 counters (counters), protective keywords (protection), evasion (evasion grant), haste for tokens the same ability made. Examples: Giant Growth, Glorious Anthem, Overrun, Lightning Greaves's haste.
 
 **counters**: puts +1/+1 counters on your creatures, the card itself included; proliferates (scope several); amasses; explores (kind `explore`, a counter when the card is not a land). Examples: Travel Preparations, Ajani's Pridemate, Carrion Feeder, Evolution Sage (proliferate), Merfolk Branchwalker (explore). Not counters: Hardened Scales, which changes how many are put.
 
@@ -106,7 +106,7 @@ Card advantage and card flow count cards per unit: all the lines of a spell face
 
 **copy**: copies a spell or ability (kind `spell`), makes a permanent a copy (`permanent`), or makes a token copy (`token`). Examples: Twincast, Dualcaster Mage.
 
-**sacrifice-outlet**: lets you sacrifice permanents other than the card itself, as a cost (one of two alternatives counts: Final Payment's "pay 5 life or sacrifice a creature or enchantment") or as part of the effect. "All Slivers have 'Sacrifice this permanent: ...'" is an outlet for each of them (Mindlash Sliver). A card that sacrifices only itself is no outlet, and nor is "sacrifice it at the beginning of the next end step" for what the same ability made or brought in (Sneak Attack, Fatal Frenzy), a Treasure or Spawn sacrificing itself, or an upkeep "sacrifice this creature unless you pay" put on another's creature (Pendrell Flux). Examples: Viscera Seer, Carrion Feeder, Village Rites, Bone Splinters, Fling. Not an outlet: Sakura-Tribe Elder, Mogg Fanatic, Lotus Petal.
+**sacrifice-outlet**: lets you sacrifice permanents other than the card itself, as a cost (one of two alternatives counts: Final Payment's "pay 5 life or sacrifice a creature or enchantment"), as the act that lifts an "unless" (Bog Elemental's "sacrifice this creature unless you sacrifice a land"), or as part of the effect. "All Slivers have 'Sacrifice this permanent: ...'" is an outlet for each of them (Mindlash Sliver). A card that sacrifices only itself is no outlet, and nor is "sacrifice it at the beginning of the next end step" for what the same ability made or brought in (Sneak Attack, Fatal Frenzy), a Treasure or Spawn sacrificing itself, or an upkeep "sacrifice this creature unless you pay" put on another's creature (Pendrell Flux). Examples: Viscera Seer, Carrion Feeder, Village Rites, Bone Splinters, Fling. Not an outlet: Sakura-Tribe Elder, Mogg Fanatic, Lotus Petal.
 
 ## Turns and the game
 

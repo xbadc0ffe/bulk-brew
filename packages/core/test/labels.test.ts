@@ -439,6 +439,8 @@ describe('life', () => {
   it('lifegain keeps who gains it', () => {
     expectLabel('Soul Warden', { label: 'lifegain', repeatable: true, side: 'yours' });
     expectLabel('Swords to Plowshares', { label: 'lifegain', side: 'opponents' });
+    // Its controller searches for the land: the exiled creature's controller ramps, not you.
+    expectNo('Path to Exile', 'ramp');
     expectLabel('Charming Prince', { label: 'lifegain', ability: 2, amount: 3 });
     expectLabel('Approach of the Second Sun', { label: 'lifegain', amount: 7 });
   });
@@ -573,6 +575,13 @@ describe('sacrifice', () => {
     expectNo('Sakura-Tribe Elder', 'sacrifice-outlet');
     expectNo('Mogg Fanatic', 'sacrifice-outlet');
     expectNo('Lotus Petal', 'sacrifice-outlet');
+    // "Sacrifice this creature unless you sacrifice a land": the land is yours to choose.
+    expectLabel('Bog Elemental', {
+      label: 'sacrifice-outlet',
+      repeatable: true,
+      side: 'yours',
+      object: ['land'],
+    });
   });
 
   it('an edict makes another player sacrifice', () => {

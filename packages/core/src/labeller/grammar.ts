@@ -89,8 +89,11 @@ export interface EffectTemplate {
   set?: TemplateSet;
   /** Only after "and" or a comma, sharing the clause before's subject ("and 2 damage to ..."). */
   continuation?: boolean;
-  /** More records the same words make ("connive" is a draw and a discard). */
-  also?: { verb: string; set?: TemplateSet }[];
+  /**
+   * More records the same words make ("connive" is a draw and a discard). `object: "object2"`
+   * gives one the {object2} capture as its object ("sacrifice a land or discard a card").
+   */
+  also?: { verb: string; set?: TemplateSet; object?: 'object2' }[];
   note?: string;
 }
 
@@ -567,8 +570,11 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       if (!['verb', 're', 'subject', 'set', 'continuation', 'also', 'note'].includes(k))
         problems.push(`${at}: unknown key "${k}"`);
     if (!verbs.has(t.verb)) problems.push(`${at}: "${t.verb}" is not a verb in "verbs"`);
-    for (const a of t.also ?? [])
+    for (const a of t.also ?? []) {
       if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);
+      if (a.object !== undefined && (a.object !== 'object2' || !t.re.includes('{object2}')))
+        problems.push(`${at}.also: "object" is "object2", for a template with {object2}`);
+    }
     if (t.subject !== undefined && !['player', 'object', 'source'].includes(t.subject))
       problems.push(`${at}: subject must be player, object, or source`);
     for (const s of [t.set, ...(t.also ?? []).map((a) => a.set)])

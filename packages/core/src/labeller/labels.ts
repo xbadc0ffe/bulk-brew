@@ -934,6 +934,8 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     for (let i = env.at - 1; i >= 0; i--) {
       const prev = env.list[i]!;
       if (!prev.object || isPlayerObject(prev.object)) continue;
+      // "Its controller searches their library": that player's own acts name no new object.
+      if (whoOf(prev.rec) === who) continue;
       const aim: LabelAim = env.rules.harmVerbs.has(verbOf(prev.rec)) ? 'harm' : 'help';
       return objectSide(prev.object, aim);
     }
@@ -945,7 +947,19 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
 function sideOf(info: Info, env: SideEnv): LabelSide {
   const verb = verbOf(info.rec);
   const o = info.object;
-  if (o && !isPlayerObject(o) && !env.rules.playerVerbs.has(verb)) return objectSide(o, env.aim);
+  if (o && !isPlayerObject(o) && !env.rules.playerVerbs.has(verb)) {
+    // "Its controller may ... put that card onto the battlefield": a card from a player's own
+    // library, hand, or graveyard is on that player's side.
+    const who = whoOf(info.rec);
+    if (
+      who &&
+      who !== 'you' &&
+      objectWhose(o) === 'any' &&
+      /^card-in-(?:library|hand|graveyard)$/.test(objectKind(o))
+    )
+      return playerSide(who, env);
+    return objectSide(o, env.aim);
+  }
   if (o && isPlayerObject(o)) return playerSide(objectWho(o) ?? whoOf(info.rec), env);
   const who = whoOf(info.rec);
   if (who) return playerSide(who, env);
@@ -1278,7 +1292,23 @@ const READERS: Record<string, ((env: ReaderEnv) => Draft[]) | 'unit'> = {
     return out;
   },
   /** A cost that sacrifices permanents other than the card. */
-  costSacrifice: ({ def, ctx }) => [
+  costSacrifice: ({ def, ctx, list }) => [
+    // "Sacrifice this creature unless you sacrifice a land": the land is yours to choose.
+    ...(ctx.flip || (ctx.granted && ctx.receiver && objectWhose(ctx.receiver) !== 'yours')
+      ? []
+      : list.flatMap((i) =>
+          (i.rec.conditions ?? []).flatMap((x) => {
+            const a = x.action;
+            if (a?.verb !== 'sacrifice' || a.who !== 'you' || !a.object || isSelf(a.object))
+              return [];
+            return [
+              draftOf(def, ctx, [], 'yours', objectScope(a.object), {
+                object: objectTypes(a.object),
+                limits: objectLimits(a.object),
+              }),
+            ];
+          }),
+        )),
     // "All Slivers have 'Sacrifice this permanent: ...'": each of them can be sacrificed.
     ...(ctx.receiver &&
     !isSelf(ctx.receiver) &&

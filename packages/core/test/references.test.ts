@@ -95,7 +95,7 @@ const EXPECTED: Record<string, string[]> = {
     'exile o=creature/target/yours + put-onto-battlefield o=card-in-exile/referenced/yours ref=previous@0.0 to=battlefield',
   ],
   'Vampiric Tutor': [
-    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0 to=library-top + shuffle',
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours ref=previous@0.0 who=you to=library-top + shuffle who=you',
     'lose-life who=you',
   ],
   Reanimate: [

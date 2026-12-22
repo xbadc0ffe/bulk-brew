@@ -1048,7 +1048,8 @@
       },
       {
         "re": "you've cast this turn|you cast this turn",
-        "limit": "cast-this-turn"
+        "limit": "cast-this-turn",
+        "whose": "yours"
       },
       {
         "re": "with the greatest power among creatures (?:you control|on the battlefield|target opponent controls)",
@@ -1217,7 +1218,8 @@
       },
       {
         "re": "you cast each turn|you cast this turn",
-        "limit": "cast-this-turn"
+        "limit": "cast-this-turn",
+        "whose": "yours"
       },
       {
         "re": "from anywhere other than your hand",
@@ -2364,6 +2366,16 @@
     },
     {
       "verb": "put-onto-battlefield",
+      "re": "return {object} to the battlefield(?: under (?:your|its owner's|their owners') control)? tapped and attacking(?: (?:that player|that opponent|defending player|the defending player)(?: or a planeswalker (?:they control|that player controls))?)?",
+      "set": {
+        "to": "battlefield",
+        "tapped": true,
+        "attacking": true
+      },
+      "note": "The player or planeswalker it attacks is not kept"
+    },
+    {
+      "verb": "put-onto-battlefield",
       "re": "return {object} to the battlefield under (?:your|its owner's|their owners') control tapped",
       "set": {
         "to": "battlefield",
@@ -2390,7 +2402,7 @@
     {
       "verb": "put-onto-battlefield",
       "subject": "player",
-      "re": "puts? {object} onto the battlefield tapped and attacking",
+      "re": "puts? {object} onto the battlefield(?: under your control)? tapped and attacking(?: (?:that player|that opponent|defending player|the defending player)(?: or a planeswalker (?:they control|that player controls))?)?",
       "set": {
         "to": "battlefield",
         "tapped": true,
@@ -2488,11 +2500,6 @@
       "verb": "pump",
       "subject": "object",
       "re": "gets? an additional {stats}"
-    },
-    {
-      "verb": "set-stats",
-      "subject": "object",
-      "re": "(?:has|have) base power and toughness {text}"
     },
     {
       "verb": "set-stats",
@@ -2858,6 +2865,7 @@
     {
       "verb": "gain-control",
       "re": "exchange control of {object} and {object2}",
+      "subject": "player",
       "set": {
         "detail": "exchange"
       }
@@ -2931,9 +2939,33 @@
     {
       "verb": "tax",
       "subject": "object",
-      "re": "can't attack you(?: or (?:a )?planeswalkers? you control)? unless (?:their|its) controller pays {text}",
+      "re": "can't attack(?: you(?: or (?:a )?planeswalkers? you control)?)? unless (?:(?:their|its) controller pays|you pay) {text}",
       "set": {
         "detail": "attack"
+      }
+    },
+    {
+      "verb": "tax",
+      "subject": "object",
+      "re": "can't block unless (?:(?:their|its) controller pays|you pay) {text}",
+      "set": {
+        "detail": "block"
+      }
+    },
+    {
+      "verb": "tax",
+      "subject": "object",
+      "re": "can't block {object2} unless (?:(?:their|its) controller pays|you pay) {text}",
+      "set": {
+        "detail": "block"
+      }
+    },
+    {
+      "verb": "tax",
+      "subject": "object",
+      "re": "can't attack or block unless (?:(?:their|its) controller pays|you pay) {text}",
+      "set": {
+        "detail": "attack-block"
       }
     },
     {
@@ -3229,7 +3261,17 @@
     },
     {
       "verb": "double",
-      "re": "double {object}'s power(?: and toughness)?"
+      "re": "double {object}'s power and toughness",
+      "set": {
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "re": "double {object}'s power",
+      "set": {
+        "detail": "power"
+      }
     },
     {
       "verb": "connive",
@@ -3713,11 +3755,19 @@
       }
     },
     {
-      "verb": "pump",
+      "verb": "double",
       "subject": "player",
-      "re": "doubles? the power(?: and toughness)? of {object}",
+      "re": "doubles? the power and toughness of {object}",
       "set": {
-        "detail": "double"
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? the power of {object}",
+      "set": {
+        "detail": "power"
       }
     },
     {
@@ -3988,6 +4038,22 @@
     {
       "verb": "set-stats",
       "subject": "object",
+      "re": "(?:has|have) base power and toughness each equal to {quantity}"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
+      "re": "(?:has|have) base power and toughness {stats}(?: and|,) {keywords}",
+      "also": [
+        {
+          "verb": "grant-keyword"
+        }
+      ],
+      "note": "\"Has base power and toughness 5/5 and vigilance\": the keywords are granted"
+    },
+    {
+      "verb": "set-stats",
+      "subject": "object",
       "re": "(?:'s|s'|s) power and toughness are each equal to {quantity}"
     },
     {
@@ -4167,14 +4233,6 @@
       "re": "(?:may )?flips? {object}"
     },
     {
-      "verb": "untap",
-      "subject": "player",
-      "re": "(?:may )?untaps? {object} and removes? (?:it|them) from combat",
-      "set": {
-        "detail": "remove-from-combat"
-      }
-    },
-    {
       "verb": "put-onto-battlefield",
       "subject": "player",
       "re": "(?:may )?returns? {object} to the battlefield attached to {object2}",
@@ -4237,8 +4295,17 @@
       "subject": "player",
       "re": "sacrifices? {object} or discards? {object2}",
       "set": {
-        "detail": "or-discard"
-      }
+        "detail": "sacrifice-or-discard"
+      },
+      "also": [
+        {
+          "verb": "discard",
+          "object": "object2",
+          "set": {
+            "detail": "sacrifice-or-discard"
+          }
+        }
+      ]
     },
     {
       "verb": "reveal",
@@ -4247,6 +4314,7 @@
     },
     {
       "verb": "arrange",
+      "subject": "player",
       "re": "shuffle and put {object} on top(?: of (?:your|their) library)?",
       "continuation": true,
       "set": {
@@ -4263,6 +4331,7 @@
     },
     {
       "verb": "arrange",
+      "subject": "player",
       "re": "shuffle and put {object} on top(?: of (?:your|their) library)? in any order",
       "continuation": true,
       "set": {
@@ -4900,6 +4969,25 @@
     },
     {
       "verb": "create-token",
+      "re": "if one or more (?:creature |artifact )?tokens would be created under your control, those tokens plus {token} are created instead",
+      "set": {
+        "who": "you",
+        "detail": "plus",
+        "replacement": true
+      },
+      "note": "Tokens created under your control: you create the extra ones"
+    },
+    {
+      "verb": "create-token",
+      "re": "if one or more (?:creature |artifact )?tokens would be created under your control, {token} are created instead",
+      "set": {
+        "who": "you",
+        "replacement": true
+      },
+      "note": "Tokens created under your control: you create these instead"
+    },
+    {
+      "verb": "create-token",
       "re": "those tokens plus {token} are created",
       "set": {
         "detail": "plus"
@@ -5049,11 +5137,19 @@
       }
     },
     {
-      "verb": "pump",
+      "verb": "double",
       "subject": "player",
-      "re": "doubles? (?:its|their) power(?: and toughness)?",
+      "re": "doubles? (?:its|their) power and toughness",
       "set": {
-        "detail": "double"
+        "detail": "power-and-toughness"
+      }
+    },
+    {
+      "verb": "double",
+      "subject": "player",
+      "re": "doubles? (?:its|their) power",
+      "set": {
+        "detail": "power"
       }
     },
     {

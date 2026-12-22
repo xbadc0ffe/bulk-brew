@@ -100,7 +100,7 @@ const EXPECTED: Record<string, string[]> = {
     'draw who=you n=1',
   ],
   'Vampiric Tutor': [
-    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours to=library-top + shuffle',
+    'search o=card-in-library/chosen/yours who=you + arrange o=card-in-library/referenced/yours who=you to=library-top + shuffle who=you',
     'lose-life who=you n=2',
   ],
   'Return of the Wildspeaker': [
@@ -311,7 +311,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Marsh Flitter': [
     'create-token who=you n=2 tok=2x1/1 Goblin Rogue',
-    'set-stats o=self/self/yours dur=end-of-turn',
+    'set-stats o=self/self/yours stats=3/3 dur=end-of-turn',
   ],
   Thumbscrews: ['damage o=any/target/any src=self/self n=1'],
   'Furnace of Rath': ['double src=source/referenced n=2 d=damage'],
@@ -467,6 +467,34 @@ const EXPECTED: Record<string, string[]> = {
     'move-counters o=creature/target/any other=creature/target/any who=you n=text c=+1/+1',
   ],
   'Cold Snap': ['damage o=player/referenced/any src=self/self n=each'],
+  // The unless condition is an act, read into the condition (checked below).
+  'Bog Elemental': ['sacrifice o=self/self/yours who=you'],
+  // Two acts joined by "or": one record each.
+  'Contract Hero': [
+    'create-token who=you n=1 tok=1xTreasure',
+    'sacrifice o=artifact/chosen/yours who=you opt d=sacrifice-or-discard + discard who=you n=1 opt d=sacrifice-or-discard',
+    'pump o=self/self/yours stats=+2/+0 dur=end-of-turn',
+  ],
+  // The copy's haste is a keyword of the token; the quoted ability is granted.
+  'Kindle the Inner Flame': ['create-token who=you n=1 tok=1x granted=1'],
+  // Tokens created under your control: you create the Angels.
+  'Divine Visitation': ['create-token who=you n=text tok=textx4/4 Angel'],
+  // Removing from combat has no verb, so the sentence is not half read.
+  'Gustcloak Runner': ['UNREAD'],
+  'Falconer Adept': ['create-token who=you n=1 tok=1x1/1 Bird'],
+  'Kaalia of the Vast': [
+    'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt tapped attacking',
+  ],
+  // The base power and toughness belong to the set-stats record.
+  'Ascendant Spirit': [
+    'become-type o=self/self/yours dur=lasting + set-stats o=self/self/yours stats=2/3 dur=lasting',
+    'put-counters o=self/self/yours who=you n=1 c=flying + become-type o=self/self/yours dur=lasting + set-stats o=self/self/yours stats=4/4 dur=lasting',
+    'put-counters o=self/self/yours who=you n=2 c=+1/+1 + grant-ability o=self/self/yours dur=lasting granted=1',
+  ],
+  // A list of grants, each with its own "as long as", is beyond one record.
+  'Tribal Golem': ['UNREAD'],
+  'Flamerush Rider': ['create-token who=you n=1 tok=1x', 'exile o=creature/referenced/yours'],
+  'Maestros Diabolist': ['create-token who=you n=1 tok=1x1/1 Devil granted=1'],
 };
 
 // The ability shapes of a few cards, every shape at least once.
@@ -764,11 +792,32 @@ describe('durations', () => {
     expect(records('Knollspine Dragon')[1]!.amount?.text).toBe(
       'the damage dealt to target opponent this turn',
     );
-    expect(records('Marsh Flitter')[1]!.words).toBe('3/3');
+    expect(records('Marsh Flitter')[1]!.stats).toBe('3/3');
     // "Enters with three +1/+1 counters on it and with haste": the haste is granted.
     const [counters, haste] = records('Pouncing Wurm');
     expect(counters!.keywords).toBeUndefined();
     expect(haste!.keywords).toEqual(['haste']);
+  });
+
+  it('reads an unless condition that is an act', () => {
+    const [bog] = records('Bog Elemental');
+    expect(bog!.conditions?.[0]).toMatchObject({
+      kind: 'unless',
+      action: { verb: 'sacrifice', who: 'you', object: { kind: 'land', whose: 'yours' } },
+    });
+    expect(bog!.kept).toBeUndefined();
+  });
+
+  it('reads what a token copy and an attacking token have', () => {
+    const [copy] = records('Kindle the Inner Flame');
+    expect(copy!.token).toMatchObject({ keywords: ['haste'] });
+    const [bird] = records('Falconer Adept');
+    expect(bird!.token).toMatchObject({ keywords: ['flying'], tapped: true, attacking: true });
+    const [devil] = records('Maestros Diabolist');
+    expect(devil!.token).toMatchObject({ tapped: true, attacking: true });
+    const [rider] = records('Flamerush Rider');
+    expect(rider!.token).toMatchObject({ tapped: true, attacking: true });
+    expect(records('Divine Visitation')[0]!.replacement).toBe(true);
   });
 });
 
