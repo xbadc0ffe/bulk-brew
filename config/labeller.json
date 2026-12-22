@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -184,7 +184,7 @@
         "kind": "object"
       },
       {
-        "re": "commanders?",
+        "re": "commanders?(?! creatures?\\b)",
         "kind": "permanent",
         "limit": "commander"
       },
@@ -290,6 +290,10 @@
       {
         "re": "goaded",
         "limit": "goaded"
+      },
+      {
+        "re": "commander",
+        "limit": "commander"
       },
       {
         "re": "(?<text>\\d+/\\d+)",
@@ -941,6 +945,46 @@
         "limit": "mv={n}"
       },
       {
+        "re": "with mana value less than or equal to {amount}",
+        "limit": "mv<=amount"
+      },
+      {
+        "re": "with mana value greater than or equal to {amount}",
+        "limit": "mv>=amount"
+      },
+      {
+        "re": "with mana value less than {amount}",
+        "limit": "mv<amount"
+      },
+      {
+        "re": "with mana value greater than {amount}",
+        "limit": "mv>amount"
+      },
+      {
+        "re": "with mana value equal to {amount}",
+        "limit": "mv=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) less than or equal to {amount}",
+        "limit": "{text}<=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) greater than or equal to {amount}",
+        "limit": "{text}>=amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) less than {amount}",
+        "limit": "{text}<amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) greater than {amount}",
+        "limit": "{text}>amount"
+      },
+      {
+        "re": "with (?<text>power|toughness) equal to {amount}",
+        "limit": "{text}=amount"
+      },
+      {
         "re": "with power or toughness {n} or less",
         "limit": "power-or-toughness<={n}"
       },
@@ -1078,8 +1122,20 @@
         "limit": "greatest-power"
       },
       {
-        "re": "that share a creature type|that shares a creature type with (?:it|~)",
+        "re": "that shares? a creature type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)|that share a creature type",
         "limit": "shares-type"
+      },
+      {
+        "re": "that shares? a color with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
+        "limit": "shares-color"
+      },
+      {
+        "re": "with the same name as (?:that (?:permanent|card|creature|land|spell|artifact|enchantment)|the (?:exiled|chosen) card|~|it)",
+        "limit": "same-name"
+      },
+      {
+        "re": "that shares? a card type with (?:it|~|that creature|that card|that spell|that permanent|enchanted creature|equipped creature|the sacrificed (?:creature|permanent)|the exiled card|the chosen card|the card you discarded|your commander)",
+        "limit": "shares-card-type"
       },
       {
         "re": "that isn't ~|that aren't ~",
@@ -1242,7 +1298,13 @@
         "zone": "graveyard"
       },
       {
-        "re": "from the top of (?:your|their) library",
+        "re": "from the top of your library",
+        "zone": "library",
+        "limit": "top",
+        "whose": "yours"
+      },
+      {
+        "re": "from the top of their library",
         "zone": "library",
         "limit": "top"
       },
@@ -1368,7 +1430,11 @@
       "that much plus 1",
       "x plus 1",
       "x plus one",
-      "twice x"
+      "twice x",
+      "that damage",
+      "your life total",
+      "your devotion to {color}",
+      "the result"
     ],
     "mana": [
       "{n} mana of any (?:one )?color",
@@ -2643,6 +2709,25 @@
     {
       "verb": "lose-abilities",
       "subject": "object",
+      "re": "loses? all other abilities",
+      "note": "Other than those the same effect gives."
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all other card types",
+      "set": { "detail": "lose-card-types" }
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "loses? all other card types and abilities",
+      "set": { "detail": "lose-card-types" },
+      "also": [{ "verb": "lose-abilities" }]
+    },
+    {
+      "verb": "lose-abilities",
+      "subject": "object",
       "re": "loses? {keywords}"
     },
     {
@@ -3093,6 +3178,59 @@
       "re": "prevent all damage {source} would deal"
     },
     {
+      "verb": "prevent-damage",
+      "re": "prevent all damage (?:that )?{source} would deal to {object}",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage (?:that )?{source} would deal to {object}",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all damage that {source} would deal",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all combat damage that {source} would deal",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all noncombat damage that would be dealt to {object}",
+      "set": { "detail": "noncombat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent all damage that would be dealt to and dealt by {object}",
+      "set": { "detail": "all" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that {source} would deal to {object}"
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} combat damage that would be dealt to {object}",
+      "set": { "detail": "combat" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt this turn to {object}",
+      "set": { "duration": "end-of-turn" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt to {object} this turn by {source}",
+      "set": { "duration": "end-of-turn" }
+    },
+    {
+      "verb": "prevent-damage",
+      "re": "prevent the next {amount} damage that would be dealt by {source}"
+    },
+    {
       "verb": "regenerate",
       "re": "regenerate {object}"
     },
@@ -3154,6 +3292,11 @@
       "verb": "play-from-zone",
       "subject": "player",
       "re": "may (?:play|cast) {object}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "becomes? {types} with {keywords}"
     },
     {
       "verb": "become-type",
@@ -3745,11 +3888,6 @@
       }
     },
     {
-      "verb": "become-type",
-      "subject": "object",
-      "re": "becomes? {types} with {keywords}"
-    },
-    {
       "verb": "pay",
       "subject": "player",
       "re": "forages?",
@@ -4070,6 +4208,11 @@
     {
       "verb": "become-type",
       "subject": "object",
+      "re": "(?:is|are) {types} with {keywords}"
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
       "re": "(?:is|are) {types}"
     },
     {
@@ -4329,7 +4472,7 @@
     {
       "verb": "tuck",
       "subject": "player",
-      "re": "puts? {object} on (?:their|its owner's) choice of the top or bottom of (?:their|its owner's) library",
+      "re": "puts? {object} on (?:their|its owner's|your) choice of the top or bottom of (?:their|its owner's) library",
       "set": {
         "to": "library",
         "detail": "top-or-bottom"
@@ -5265,6 +5408,18 @@
     {
       "verb": "become-type",
       "subject": "object",
+      "re": "(?:is|are) {types} with base power and toughness {stats}",
+      "also": [{ "verb": "set-stats" }]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
+      "re": "(?:is|are) {types} with base power and toughness {stats} in addition to (?:its|their) other types",
+      "also": [{ "verb": "set-stats" }]
+    },
+    {
+      "verb": "become-type",
+      "subject": "object",
       "re": "becomes? {types} with power and toughness each equal to {quantity}",
       "also": [
         {
@@ -5380,6 +5535,13 @@
       "verb": "same",
       "re": "(?:then )?does the same for {object}",
       "continuation": true
+    },
+    {
+      "verb": "same",
+      "subject": "source",
+      "re": "deals? {amount} damage instead",
+      "set": { "detail": "amount", "rider": "instead" },
+      "note": "Refers back: a copy of the damage before, with this amount"
     },
     {
       "verb": "repeat",
@@ -5950,6 +6112,18 @@
       "source": "Banshee of the Dread Choir"
     },
     {
+      "keyword": "dredge",
+      "param": "number",
+      "text": "If you would draw a card, you may mill {param} cards instead. If you do, return ~ from your graveyard to your hand.",
+      "source": "Shambling Shell"
+    },
+    {
+      "keyword": "tribute",
+      "param": "number",
+      "text": "~ enters with {param} +1/+1 counters on it if an opponent of your choice pays tribute.",
+      "source": "Fanatic of Xenagos"
+    },
+    {
       "keyword": "bloodthirst",
       "param": "number",
       "text": "If an opponent was dealt damage this turn, ~ enters with {param} +1/+1 counters on it.",
@@ -6085,7 +6259,7 @@
     {
       "keyword": "megamorph",
       "param": "cost",
-      "none": "A way to cast this card itself; what it does is in its own lines.",
+      "text": "When ~ is turned face up, put a +1/+1 counter on it.",
       "source": "Acid-Spewer Dragon"
     },
     {
@@ -6446,7 +6620,7 @@
     }
   ],
   "wants": {
-    "version": "2",
+    "version": "3",
     "events": {
       "enters": "A permanent enters the battlefield (landfall is a land entering).",
       "leaves": "A permanent leaves the battlefield.",
@@ -7052,7 +7226,8 @@
       {
         "re": "{who} casts? a kicked spell",
         "event": "cast",
-        "object": "a spell"
+        "object": "a spell",
+        "limits": ["kicked"]
       },
       {
         "re": "you next cast {object}",
@@ -7878,6 +8053,12 @@
         "qualifier": "this-turn"
       },
       {
+        "re": "{who}(?:'ve| have| has)? (?:drawn|drew) (?:a |one or more )?cards? this turn",
+        "event": "draw",
+        "qualifier": "this-turn",
+        "note": "Also a count: \"for each card you've drawn this turn\"."
+      },
+      {
         "re": "{who} attacked(?: with (?:a creature|one or more creatures))? this turn",
         "event": "attack",
         "object": "a creature you control",
@@ -7919,7 +8100,13 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "{object} (?:left the battlefield|was put into a graveyard from the battlefield) this turn",
+        "re": "{object} (?:was |were )?put into your graveyard from the battlefield this turn",
+        "event": "leaves",
+        "whose": "yours",
+        "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} (?:left the battlefield|(?:was |were )?put into (?:a graveyard|graveyards) from the battlefield) this turn",
         "event": "leaves",
         "qualifier": "this-turn"
       },
@@ -7964,6 +8151,13 @@
         "re": "{who}(?:'ve| have| has)? cast {object} this turn",
         "event": "cast",
         "qualifier": "this-turn"
+      },
+      {
+        "re": "{object} (?:was |were )?cast this turn",
+        "event": "cast",
+        "who": "any",
+        "qualifier": "this-turn",
+        "note": "A count: \"for each other spell cast this turn\"."
       },
       {
         "re": "you(?:'ve| have)? cast {n} or more spells this turn",
@@ -8024,7 +8218,7 @@
         "qualifier": "this-turn"
       },
       {
-        "re": "you discarded {object} this turn",
+        "re": "you(?:'ve| have)? discarded {object} this turn",
         "event": "discard",
         "who": "you",
         "zone": "hand",
@@ -8041,6 +8235,13 @@
         "event": "create-token",
         "who": "you",
         "qualifier": "this-turn"
+      },
+      {
+        "re": "you(?:'ve| have)? created {object} this turn",
+        "event": "create-token",
+        "who": "you",
+        "qualifier": "this-turn",
+        "note": "Also a count: \"the number of tokens you created this turn\"."
       },
       {
         "re": "(?:a player cast|a player has cast) (?:two|\\w+) or more spells last turn|no spells were cast last turn",
@@ -8462,6 +8663,13 @@
         "zone": "hand"
       },
       {
+        "re": "reveal {object} in your hand",
+        "state": "hand",
+        "who": "you",
+        "zone": "hand",
+        "note": "Morph—Reveal a white card in your hand."
+      },
+      {
         "re": "behold {object}",
         "state": "control",
         "who": "you",
@@ -8582,7 +8790,8 @@
         "event": "sacrifice",
         "object": "a creature you control",
         "who": "you",
-        "strength": "bonus"
+        "strength": "bonus",
+        "selfPays": true
       },
       {
         "keyword": "devour",
@@ -8739,6 +8948,29 @@
       {
         "keyword": "cycling",
         "from": "cost",
+        "cost": true,
+        "strength": "bonus"
+      },
+      {
+        "keyword": "equip",
+        "from": "cost",
+        "madeByCard": true,
+        "cost": true,
+        "strength": "needs",
+        "note": "Equip—Discard a card: an Equipment does nothing until it is attached."
+      },
+      {
+        "keyword": "morph",
+        "from": "cost",
+        "madeByCard": true,
+        "cost": true,
+        "strength": "bonus",
+        "note": "Morph—Discard a card: the card may also be cast face up for its mana cost."
+      },
+      {
+        "keyword": "megamorph",
+        "from": "cost",
+        "madeByCard": true,
         "cost": true,
         "strength": "bonus"
       },
@@ -9244,6 +9476,11 @@
       {
         "wants": ["exert"],
         "cardKeywords": ["exert"]
+      },
+      {
+        "wants": ["sacrifice"],
+        "cardKeywords": ["exploit"],
+        "note": "Exploit sacrifices a creature, the card itself if need be."
       }
     ]
   }

@@ -119,6 +119,14 @@ describe('the table form', () => {
         ls.some((l) => l[field] !== undefined),
         field,
       ).toBe(true);
+    // A token keeps its colors and keywords: Haazda Marshal's 1/1 white Soldier with lifelink.
+    const marshal = pack.cards.find((c) => c.name === 'Haazda Marshal')!;
+    expect(cardLabelsOf(marshal).find((l) => l.label === 'token-maker')?.token).toMatchObject({
+      colors: ['W'],
+      keywords: ['lifelink'],
+    });
+    const entry = pack.labelTable!.find((e) => e.l === 'token-maker' && e.t?.w?.[0] === 'lifelink');
+    expect(entry?.t).toMatchObject({ c: 'W', w: ['lifelink'] });
   });
 
   it('gives one entry to equal readings only, whatever ability holds them', () => {
@@ -181,7 +189,13 @@ describe('the table form', () => {
       ability: 0,
       from: 'trigger',
       event: 'cast',
-      object: { kind: 'spell', whose: 'yours', types: ['instant', 'sorcery'], limits: [] },
+      object: {
+        kind: 'spell',
+        select: 'chosen',
+        whose: 'yours',
+        types: ['instant', 'sorcery'],
+        limits: [],
+      },
       who: 'you',
       atMost: false,
       strength: 'needs',
@@ -288,12 +302,22 @@ describe('the table form', () => {
         place: 'alternative-cost',
       },
       { ...base, from: 'effect', state: 'graveyard', threshold: 'each', strength: 'drawback' },
-      { ...base, ability: 0, from: 'trigger', event: 'dies', who: 'you', strength: 'needs' },
+      {
+        ...base,
+        ability: 0,
+        from: 'trigger',
+        event: 'dies',
+        object: { ...object, whose: 'yours', select: 'each' },
+        who: 'you',
+        strength: 'needs',
+        orSelf: true,
+      },
       { ...base, from: 'trigger', strength: 'needs', unread: 'when N' },
     ];
     expect(encodeWant(wants[0]!)).toEqual({
       s: 'control',
       o: 'permanent',
+      g: 'chosen',
       t: ['creature', 'land'],
       m: ['subtype:Elf', 'another', 'power<=2'],
       x: [{ t: 'land', m: ['subtype:Forest', 'subtype:Elf'], w: 'any' }],
@@ -307,6 +331,7 @@ describe('the table form', () => {
     });
     expect(encodeWant(wants[1]!)!.f).toBe('PbaAg');
     expect(encodeWant(wants[2]!)!.f).toBe('Edn');
+    expect(encodeWant(wants[3]!)).toMatchObject({ g: 'each', f: 'r' });
     expect(encodeWant(wants[4]!)).toBe(undefined);
 
     const labels = [label, all, { ...label, ability: 5 }, { ...all, ability: 2 }];

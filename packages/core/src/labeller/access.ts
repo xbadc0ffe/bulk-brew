@@ -14,9 +14,9 @@ import type {
   ReplacedEvent,
   SentenceEffects,
 } from './effects.ts';
-import type { Amount, EffectObject, ObjectRef, TokenSpec } from './phrases.ts';
+import type { Amount, EffectObject, ObjectRef, RefAt, TokenSpec } from './phrases.ts';
 
-export type { Amount, EffectObject, TokenSpec };
+export type { Amount, EffectObject, RefAt, TokenSpec };
 
 /** A number the text leaves open (X, "that many", "for each ...") counts as this many. */
 export const VARIABLE_COUNT = 2;
@@ -82,7 +82,9 @@ export const whoOf = (r: EffectRecord): string | undefined => r.who;
 export const amountOf = (r: EffectRecord): Amount | undefined => r.amount;
 export const durationOf = (r: EffectRecord): string | undefined => r.duration?.kind;
 export const statsOf = (r: EffectRecord): string | undefined => r.stats;
-export const keywordsOf = (r: EffectRecord): string[] => r.keywords ?? [];
+/** The keywords a record gives, also those of what it makes a permanent become ("a 4/4 creature with flying"). */
+export const keywordsOf = (r: EffectRecord): string[] =>
+  r.becomes?.keywords?.length ? [...(r.keywords ?? []), ...r.becomes.keywords] : (r.keywords ?? []);
 export const counterOf = (r: EffectRecord): string | undefined => r.counter;
 export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
 export const toOf = (r: EffectRecord): string | undefined => r.to;
@@ -172,9 +174,13 @@ const singular = (text: string): boolean =>
  */
 export function resolvedObject(o: EffectObject, earlier: EffectObject[]): EffectObject {
   if (o.select !== 'referenced') return o;
+  // "The rest" are the cards not picked: not a pick drawn from them ("a creature card from
+  // among them", "all creature cards revealed this way").
+  const rest = o.ref?.part === 'rest';
   for (let i = earlier.length - 1; i >= 0; i--) {
     const a = earlier[i]!;
     if (a.select === 'referenced' || a.kind === 'player') continue;
+    if (rest && a.ref) continue;
     const fits =
       a.kind === o.kind ||
       // A referenced card has moved: "those cards" in exile are the cards exiled from a library.

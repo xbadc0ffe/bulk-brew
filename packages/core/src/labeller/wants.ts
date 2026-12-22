@@ -84,6 +84,11 @@ export interface CardWant extends Span {
   /** It wants something of the opponents: your deck cannot supply it directly. */
   opponents?: true;
   /**
+   * The trigger names the card itself as the other choice ("~ or another creature you control
+   * dies"): this want is the other half, and the card's own half is a want of its own.
+   */
+  orSelf?: true;
+  /**
    * A want of an ability the card gives in quotes to another permanent, a token, or you (an
    * emblem): `ability` is the card's ability that gives it, and "~" there is what holds it.
    */
@@ -614,6 +619,37 @@ function purelyHarmful(a: AbilityEffects, w: WantsGrammar): boolean {
   return recs.length > 0 && recs.every((r) => harmsOwner(r, w));
 }
 
+/**
+ * The want a harm's guard gives, once it says what turns the harm off. Permanents you control
+ * turn it off without spending anything ("enters tapped unless you control three or more other
+ * Swamps", "when you control no Islands, sacrifice ~"): the deck supplies them, so they are
+ * needed, and "a Mountain on the battlefield" is yours to supply. Few enough of them, something
+ * spent, an opponent's things, or any other state (devotion, cards in hand) stays a drawback.
+ */
+function harmOff(d: Draft): Draft {
+  const drawback: Draft = { ...d, strength: 'drawback' };
+  if (d.atMost || d.spends || d.event || d.who === 'opponent' || d.object?.whose === 'opponent')
+    return drawback;
+  if (d.state !== 'control') return drawback;
+  const o = d.object?.whose === 'any' ? { ...d.object, whose: 'yours' as const } : d.object;
+  return { ...d, ...(o ? { object: o } : {}), who: 'you', strength: 'needs' };
+}
+
+/**
+ * Whether another ability of the card takes back what ability `i` exiles ("return all cards
+ * exiled with ~ to the battlefield"): the exile stores them, so it is no harm (Promise of Tomorrow).
+ */
+function keptFor(cc: CardCtx, i: number): boolean {
+  return cc.e.abilities.some(
+    (b, j) =>
+      j !== i &&
+      recordsOf(b).some(
+        (r) =>
+          r.verb !== 'exile' && r.object?.ref?.rule === 'linked' && r.object.ref.at?.ability === i,
+      ),
+  );
+}
+
 /** The opposite want: "as long as your devotion is less than five" over a harm wants five or more. */
 function inverted(d: Draft): Draft | undefined {
   if (d.event) return undefined;
@@ -665,17 +701,24 @@ function readTriggers(cc: CardCtx, i: number, a: AbilityEffects): void {
   if (!a.trigger) return;
   const part = a.trigger;
   const read = readTrigger(shortName(part.normalized, cc), cc);
-  const harmful = purelyHarmful(a, cc.w);
+  const harmful = purelyHarmful(a, cc.w) && !keptFor(cc, i);
   // "~ or another Elf you control enters": the card fires it alone, so each Elf adds to it.
-  const selfAlt =
-    !!read && read.hits.some((h) => draftsOf(h, [], cc.g).some((d) => isSelf(d.object)));
+  const selfDrafts = (read?.hits ?? []).flatMap((h) =>
+    draftsOf(h, [], cc.g).filter((d) => isSelf(d.object)),
+  );
+  const selfAlt = selfDrafts.length > 0;
+  // The other half of the same event is marked, so a reader can tell it from "another" alone.
+  const selfEvents = new Set(selfDrafts.map((d) => d.event));
   addPiece(cc, i, 'trigger', part, part.normalized, read, 'needs', (d) => {
     if (harmful && !isSelf(d.object)) {
       // "When you control no Islands, sacrifice ~": it wants Islands, or it harms you.
       const inv = d.state ? inverted(d) : undefined;
-      return inv ? { ...inv, strength: 'drawback' } : undefined;
+      return inv ? harmOff(inv) : undefined;
     }
-    if (selfAlt && d.event && !isSelf(d.object) && !d.strength) return { ...d, strength: 'scales' };
+    if (selfAlt && !isSelf(d.object)) {
+      const half = d.event && selfEvents.has(d.event) ? { ...d, orSelf: true as const } : d;
+      return d.event && !d.strength ? { ...half, strength: 'scales' as const } : half;
+    }
     return d;
   });
 }
@@ -731,19 +774,22 @@ function referent(
   // An Equipment's creature is yours, and so is a helping Aura's.
   const side = (o: EffectObject): EffectObject =>
     equipped(o) || (enchanted(o) && cc.aura === 'help') ? { ...o, whose: 'yours' } : o;
-  for (const r of before) {
-    const o = r.object;
-    if (o && o.kind !== 'player' && o.select !== 'referenced') return side(o);
-  }
+  // "That land" is a land: not the damage's "any target" (Akoum Hellkite's landfall land).
+  const noun = /^(?:that|the) (\w+)\b/i.exec(words)?.[1]?.toLowerCase();
+  const named = (o: EffectObject) =>
+    !noun ||
+    !(PERMANENT_KINDS.has(noun) || noun === 'card' || noun === 'spell') ||
+    o.kind === noun ||
+    !!o.types?.includes(noun) ||
+    (noun === 'permanent' && PERMANENT_KINDS.has(o.kind)) ||
+    (noun === 'card' && o.kind.startsWith('card'));
+  const fit = (o: EffectObject | undefined): o is EffectObject =>
+    !!o && o.kind !== 'player' && o.select !== 'referenced' && named(o);
+  for (const r of before) if (fit(r.object)) return side(r.object);
   const read = trig ? readTrigger(shortName(trig, cc), cc) : undefined;
   for (const h of read?.hits ?? [])
-    for (const d of draftsOf(h, [], cc.g))
-      if (d.object && d.object.kind !== 'player') return side(d.object);
-  if (at < 0)
-    for (const r of recs) {
-      const o = r.object;
-      if (o && o.kind !== 'player' && o.select !== 'referenced') return side(o);
-    }
+    for (const d of draftsOf(h, [], cc.g)) if (fit(d.object)) return side(d.object);
+  if (at < 0) for (const r of recs) if (fit(r.object)) return side(r.object);
   return undefined;
 }
 
@@ -886,13 +932,14 @@ function eventDrafts(ev: ReplacedEvent, cc: CardCtx): Draft[] {
       : by && by.kind !== 'player'
         ? by
         : undefined;
+  // "If an effect would create one or more tokens under your control": yours.
+  const made =
+    ev.event === 'create-token' && /\byour control\b/i.test(ev.words ?? '') ? 'you' : undefined;
   const who: WantWho | undefined = player
     ? player.who === 'you'
       ? 'you'
       : WHOSE_WHO[player.whose]
-    : thing && !isSelf(thing)
-      ? WHOSE_WHO[thing.whose]
-      : undefined;
+    : (made ?? (thing && !isSelf(thing) ? WHOSE_WHO[thing.whose] : undefined));
   if (who === 'opponent') return [];
   const counter = ev.event === 'put-counters' ? counterOf(ev.words) : undefined;
   return [
@@ -1018,9 +1065,10 @@ function readConditions(cc: CardCtx, i: number, a: AbilityEffects): void {
         const read = readCondition(part.normalized, cc);
         addPiece(cc, i, 'effect-condition', part, part.normalized, read, strength, (raw, hit) => {
           const d = revealedFix(raw, a, cc, hit.text, carrying);
-          if (!d || !invert || d.strength) return d;
-          const inv = inverted(d);
-          return inv ? { ...inv, strength } : { ...d, strength };
+          if (!d || d.strength) return d;
+          const out = invert ? (inverted(d) ?? d) : d;
+          if (strength === 'drawback') return harmOff(out);
+          return invert ? { ...out, strength } : out;
         });
       }
     readNoteConditions(cc, i, a, s);
@@ -1138,9 +1186,10 @@ function readUnreadSentence(cc: CardCtx, i: number, a: AbilityEffects, s: Senten
       strength,
       (raw, hit) => {
         const d = revealedFix(raw, a, cc, hit.text);
-        if (!d || !invert || d.strength) return d;
-        const inv = inverted(d);
-        return inv ? { ...inv, strength } : { ...d, strength };
+        if (!d || d.strength) return d;
+        const out = invert ? (inverted(d) ?? d) : d;
+        if (strength === 'drawback') return harmOff(out);
+        return invert ? { ...out, strength } : out;
       },
     );
   };
@@ -1215,6 +1264,18 @@ function readCost(
     strength = 'bonus';
   }
   const w0 = cc.wants.length;
+  // What an earlier part named: "it" in "remove five quest counters from ~ and sacrifice it" is
+  // the card; in "behold a Kithkin and exile it", the Kithkin the beholding wants.
+  let named: CardWant[] = [];
+  let namedSelf = false;
+  const back = (d: Draft): Draft | undefined => {
+    if (!d.event || !SPENDS.has(d.event) || d.object?.select !== 'referenced') return d;
+    if (namedSelf) return spent({ ...d, object: SELF, who: 'you' }, undefined, true);
+    const earlier = named.find((x) => x.object && !isSelf(x.object));
+    if (!earlier) return d;
+    if (!earlier.spends) earlier.spends = d.event;
+    return undefined;
+  };
   for (const p of costParts(n)) {
     const text = p.text.replace(/^(?:and|then) /i, '');
     const off = lead + p.start + (p.text.length - text.length);
@@ -1222,7 +1283,9 @@ function readCost(
     const read = readTailed(text, cc.w.costs, COST_SEPS, cc);
     // "Sacrifice a creature or pay {3}": a choice, so neither is needed.
     const choice = !!read && read.hits.length > 1;
-    addPiece(cc, i, place, span, text, read, choice ? 'bonus' : strength);
+    const out = addPiece(cc, i, place, span, text, read, choice ? 'bonus' : strength, back);
+    named = out;
+    namedSelf = /~/.test(text) || out.some((x) => isSelf(x.object));
   }
   if (casting) for (const x of cc.wants.slice(w0)) cc.casting.add(x);
 }
@@ -1241,10 +1304,12 @@ function readCosts(cc: CardCtx, i: number, a: AbilityEffects): void {
     const kw = cc.w.keywords.find((x) => x.cost && lower.startsWith(`${x.keyword}—`));
     if (!kw) continue;
     const dash = k.normalized.indexOf('—') + 1;
-    const rest = k.normalized.slice(dash);
+    // "Equip—Pay 3 life. Activate only once each turn.": the rule after the cost is no part of it.
+    const note = k.normalized.indexOf('. ', dash);
+    const rest = k.normalized.slice(dash, note < 0 ? undefined : note);
     // A keyword's mana cost alone wants nothing.
     if (/^(?:\{[^}]+\})+$/.test(rest)) continue;
-    const span = spanIn(k, dash, k.normalized.length, cc);
+    const span = spanIn(k, dash, dash + rest.length, cc);
     readCost(cc, i, 'keyword-cost', { ...span, normalized: rest }, kw.strength, !kw.madeByCard);
   }
   // "You may return two Islands you control to their owner's hand rather than pay this spell's
@@ -1329,6 +1394,9 @@ function readKeywords(cc: CardCtx, i: number, a: AbilityEffects): void {
         ...d,
         strength: kw.strength,
       };
+      // Exploit may sacrifice the creature that has it.
+      if (kw.selfPays && object && permanentCard(cc.card) && fits(object, cardThing(cc.card)))
+        want.self = true;
       cc.wants.push(want);
       if (kw.from === 'cost' && !kw.madeByCard) cc.casting.add(want);
       break;
@@ -1474,11 +1542,47 @@ function countOfText(text: string, g: Grammar, env: CountEnv | undefined): Draft
   return undefined;
 }
 
+/** A count's words: the amount's, or the rider's when the amount is X ("where X is ..."). */
+const countWords = (r: EffectRecord) =>
+  r.amount?.text ?? r.riders?.find((x) => x.kind === 'where-x')?.text;
+
+/**
+ * "For each creature that died this turn", "the number of spells you've cast this turn": a count
+ * of happenings, read as the condition that one happened ("a creature died this turn"), each one
+ * adding. The words are put in a condition's order: "spells you've cast" is "you've cast spells".
+ */
+function eventCount(text: string | undefined, cc: CardCtx): Draft[] {
+  const m =
+    text &&
+    /^(?:(?:\d+|\w+) plus )?(?:for each|the number of) (.+?) this turn(?: minus one| other than the first)?$/i.exec(
+      text,
+    );
+  // "Card types among spells you've cast" counts kinds, not happenings.
+  if (!m || / among /i.test(m[1]!)) return [];
+  const words = m[1]!;
+  // "Creatures you had enter the battlefield under your control": "you had creatures enter ...".
+  const done = /^(.+?) ((?:you|they|your opponents)(?:'ve| have| has)? \w+)(?: (.+))?$/i.exec(
+    words,
+  );
+  // "Opponents you attacked": your attack.
+  const sentence = /^(?:opponents?|players?) you attacked$/i.test(words)
+    ? 'you attacked'
+    : done
+      ? [done[2], done[1], done[3]].filter(Boolean).join(' ')
+      : words
+          .replace(/^(.+?) (?:that|who) /i, '$1 ')
+          .replace(/^(opponent|player)\b/i, (p) => (p === 'opponent' ? 'an opponent' : 'a player'));
+  const read = readCondition(`${sentence} this turn`, cc);
+  return (read?.hits ?? [])
+    .flatMap((h) => draftsOf(h, read!.qualifiers, cc.g))
+    .filter((d) => d.event && !isSelf(d.object))
+    .map((d) => ({ ...d, threshold: 'each' as const }));
+}
+
 /** "Draw a card for each artifact you control": the count. */
 function countDraft(r: EffectRecord, g: Grammar, env?: CountEnv): Draft | undefined {
   const a = r.amount;
-  // "Where X is ...": the count is in the rider when the amount is X.
-  const text = (a?.text ?? r.riders?.find((x) => x.kind === 'where-x')?.text)
+  const text = countWords(r)
     ?.replace(/^(?:1|one) plus |^(?:half|twice) /i, '')
     .replace(/, rounded (?:up|down)$/i, '')
     .trim();
@@ -1647,6 +1751,31 @@ const DIG_VERBS = new Set([
   'exile',
 ]);
 
+/** What populate copies: a creature token of yours. */
+const POPULATED: EffectObject = {
+  kind: 'creature',
+  whose: 'yours',
+  select: 'chosen',
+  limits: ['token'],
+  text: 'a creature token you control',
+};
+
+/** What a discard that names no card spends. */
+const A_CARD: EffectObject = {
+  kind: 'card-in-hand',
+  whose: 'yours',
+  select: 'chosen',
+  limits: [],
+  text: 'a card',
+};
+
+/** The spells a "spend this mana only to cast ..." names, as yours; undefined for anything else. */
+function spellOf(words: string, cc: CardCtx): EffectObject | undefined {
+  const read = readObject(words, cc)?.objects;
+  const o = read?.length === 1 ? read[0] : undefined;
+  return o?.kind === 'spell' ? { ...o, whose: 'yours' } : undefined;
+}
+
 function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   const recs = recordsOf(a);
   const env: CountEnv = { recs, other: otherPlayer(a, cc.w), ownTurn: ownTurnOnly(a) };
@@ -1687,7 +1816,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
     const target = r.object?.select === 'target' && !r.object.upTo;
     // "Up to one target creature you control" is a bonus where the rest works without it
     // (Winterthorn Blessing also taps); where the rest goes through those creatures, it is needed.
-    if (r.object?.upTo) return recs.some((x) => x !== r && !refersBack(x)) ? 'bonus' : 'needs';
+    if (r.object?.upTo) return recs.some((x) => x !== r && standsAlone(x, r)) ? 'bonus' : 'needs';
     // What "if you do" leads to is what the ability is for.
     const payoff = r.riders?.some((y) => y.kind === 'if-you-do' || y.kind === 'when-you-do');
     // After something the ability does regardless ("Draw two cards. Then you may exile ... If you
@@ -1711,6 +1840,23 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   // A record that acts through what an earlier one named ("They deal damage ...").
   const refersBack = (x: EffectRecord) =>
     x.object?.select === 'referenced' || x.source?.select === 'referenced';
+  // Whether the ability's other records are only means to `r`: mana, a payment, the card itself.
+  const means = (r: EffectRecord) =>
+    recs.every(
+      (x) =>
+        x === r ||
+        x.verb === 'add-mana' ||
+        x.verb === 'pay' ||
+        isSelf(x.object) ||
+        x.object?.select === 'referenced',
+    );
+  // A record that does something of its own beside `r`: not a reference back, a price you pay
+  // ("then discard a card"), a choice that sets `r` up, or `r` done another way ("instead").
+  const standsAlone = (x: EffectRecord, r: EffectRecord) =>
+    !refersBack(x) &&
+    !harmsOwner(x, cc.w) &&
+    x.verb !== 'choose' &&
+    !(x.riders?.some((y) => y.kind === 'instead') && x.object?.kind === r.object?.kind);
   // "Exile two cards from your graveyard. If you can't, sacrifice ~": not having them harms you.
   const failHarms = (k: number) =>
     recs
@@ -1728,9 +1874,16 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
   recs.forEach((r, k) => {
     const count = countDraft(r, cc.g, env);
     if (count) push(r, count, 'scales');
+    else for (const d of eventCount(countWords(r), cc)) push(r, d, 'scales');
     // "Each nonland permanent with mana value equal to the number of charge counters on ~".
-    if (r.object && /\bthe number of\b/i.test(r.object.text))
-      for (const d of innerCounts(r.object.text, cc.g, env)) push(r, d, 'scales');
+    // A stat greater than the count ("power greater than the number of cards in your hand") asks
+    // the count to stay low, which nothing supplies: only the other comparisons are wants.
+    if (r.object && /\bthe number of\b/i.test(r.object.text)) {
+      const words = (r.object.compare ?? [])
+        .filter((c) => />/.test(c.limit))
+        .reduce((t, c) => t.replace(c.text, ''), r.object.text);
+      for (const d of innerCounts(words, cc.g, env)) push(r, d, 'scales');
+    }
     const o = r.object && otherSide(r.object, env.other);
     // "If ~ would enter, sacrifice two untapped lands instead": the lands it pays with.
     if (
@@ -1787,6 +1940,83 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       );
       return;
     }
+    const yours = r.who === 'you' || r.who === undefined;
+    // "Populate", "create a token that's a copy of target token you control": a creature token,
+    // or the permanent it copies, of yours.
+    const copied =
+      r.verb === 'create-token' && r.detail === 'populate'
+        ? POPULATED
+        : r.token?.copyOf?.whose === 'yours' &&
+            (r.token.copyOf.select === 'target' || r.token.copyOf.select === 'chosen')
+          ? r.token.copyOf
+          : undefined;
+    if (copied && yours)
+      push(r, { state: 'control', object: copied, who: 'you' }, mainStrength(r, k));
+    // "Spend this mana only to cast an artifact spell": spells of that kind; where the mana may
+    // also go to abilities, they are a bonus.
+    const spendOnly = r.verb === 'add-mana' && r.riders?.find((y) => y.kind === 'spend-only');
+    if (spendOnly) {
+      const m = /\bonly to cast (.+?)(?: or (?:to )?activate\b.*)?$/i.exec(spendOnly.text);
+      const spell = m && spellOf(m[1]!, cc);
+      const abilities = /\bor (?:to )?activate\b/i.test(spendOnly.text);
+      if (spell)
+        push(r, { event: 'cast', object: spell, who: 'you' }, abilities ? 'bonus' : 'needs');
+    }
+    // "When you next cast an instant or sorcery spell this turn, copy that spell": the spell; the
+    // delayed trigger does nothing without it.
+    for (const y of r.riders ?? []) {
+      if (y.kind !== 'delayed') continue;
+      const read = readTrigger(y.text, cc);
+      for (const h of read?.hits ?? [])
+        for (const d of draftsOf(h, [], cc.g))
+          if (d.event === 'cast' && d.object && !isSelf(d.object))
+            push(r, { ...d, who: 'you' }, means(r) ? 'needs' : mainStrength(r, k));
+    }
+    // "Copy target instant or sorcery spell", "the next noncreature spell you cast this turn has
+    // cascade": a spell of yours to copy or to have it. "Spells you cast from exile have cascade":
+    // each one.
+    if (o?.kind === 'spell' && r.verb === 'copy' && o.select === 'target') {
+      push(r, { event: 'cast', object: { ...o, whose: 'yours' }, who: 'you' }, mainStrength(r, k));
+      return;
+    }
+    // A spell that costs less keeps the cost rule below.
+    const next = o?.kind === 'spell' && o.limits.includes('ordinal') && r.verb !== 'cost-change';
+    if (
+      o?.kind === 'spell' &&
+      o.whose === 'yours' &&
+      !o.limits.includes('another') &&
+      (next || r.verb === 'grant-keyword' || r.verb === 'grant-ability')
+    ) {
+      if (next) push(r, { event: 'cast', object: o, who: 'you' }, mainStrength(r, k));
+      else push(r, { event: 'cast', object: o, who: 'you', threshold: 'each' }, 'scales');
+      return;
+    }
+    // "You may discard a card. If you do, ...": the cards it pays with.
+    if (r.verb === 'discard' && yours && r.optional && dependsOn(k)) {
+      const card = o?.kind === 'card-in-hand' ? { ...o, whose: 'yours' as const } : A_CARD;
+      push(r, spent({ event: 'discard', object: card, who: 'you' }), 'needs');
+      return;
+    }
+    // "Attach target Equipment you control to target creature you control": the second target is
+    // needed too, unless the ability already wants that kind of yours (an Equipment's creature).
+    const two = r.other;
+    if (
+      two &&
+      two.whose === 'yours' &&
+      (two.select === 'target' || two.select === 'chosen') &&
+      PERMANENT_KINDS.has(two.kind) &&
+      !cc.wants.some((x) => x.ability === i && x.state === 'control' && x.object?.kind === two.kind)
+    )
+      push(
+        r,
+        { state: 'control', object: two, who: 'you' },
+        // A target must be chosen; "up to one" only where the rest works without it.
+        two.select !== 'target'
+          ? mainStrength(r, k)
+          : two.upTo && recs.some((x) => x !== r && standsAlone(x, r))
+            ? 'bonus'
+            : 'needs',
+      );
     if (!o || isSelf(o) || o.select === 'referenced' || o.kind === 'player') return;
     const boost = helps(r, cc.w);
     // "Target creature gets +2/+2": what helps a creature is meant for one of yours, as the label
@@ -1828,7 +2058,7 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       PERMANENT_KINDS.has(o.kind) &&
       (o.whose === 'yours' ||
         (o.whose === 'any' &&
-          (o.limits.some((l) => l.startsWith('subtype:')) ||
+          (o.limits.some((l) => l.startsWith('subtype:') || l === 'token') ||
             (env.ownTurn && o.limits.includes('attacking')))))
     ) {
       push(
@@ -1981,7 +2211,10 @@ function fits(want: EffectObject, thing: Thing): boolean {
   const types = thing.types;
   const kindOk =
     want.kind === 'permanent'
-      ? !want.types?.length || want.types.some((t) => types.includes(t))
+      ? want.types?.length
+        ? want.types.some((t) => types.includes(t))
+        : // An instant or sorcery card is never a permanent; a copy token's types may be unknown.
+          !types.length || types.some((t) => PERMANENT_KINDS.has(t))
       : want.kind === 'spell'
         ? (!want.types?.length || want.types.some((t) => types.includes(t))) &&
           !types.includes('land')
@@ -2015,6 +2248,8 @@ interface Thing {
   power?: number;
   toughness?: number;
   mv?: number;
+  /** Counter kinds the card puts on itself (graft, "enters with a +1/+1 counter"). */
+  counters?: string[];
 }
 
 function limitHolds(l: string, t: Thing): boolean {
@@ -2035,6 +2270,8 @@ function limitHolds(l: string, t: Thing): boolean {
       return !!t.combat;
     case 'token':
       return t.token;
+    case 'counter':
+      return (t.counters ?? []).some((c) => v === 'any' || c === v);
     case 'subtype':
       return any(t.subtypes) || (t.subtypes.includes('*') && t.types.includes('creature'));
     case 'not-subtype':
@@ -2074,8 +2311,8 @@ function limitHolds(l: string, t: Thing): boolean {
   }
 }
 
-/** The card itself, as a thing a want may ask for. */
-function cardThing(card: CardRecord): Thing {
+/** The card itself, as a thing a want may ask for, with the counters it puts on itself. */
+function cardThing(card: CardRecord, counters?: string[]): Thing {
   const sub = card.typeLine
     .split(' — ')
     .slice(1)
@@ -2100,6 +2337,7 @@ function cardThing(card: CardRecord): Thing {
     ...(Number.isFinite(power) && card.power !== undefined ? { power } : {}),
     ...(Number.isFinite(toughness) && card.toughness !== undefined ? { toughness } : {}),
     mv: card.mv,
+    ...(counters?.length ? { counters } : {}),
   };
 }
 
@@ -2225,8 +2463,16 @@ const ANY_CREATURE: EffectObject = {
   text: 'a creature',
 };
 
-/** Whether a card, being what it is, makes what a want wants (an artifact card for "you control an artifact"). */
-export function cardMakes(card: CardRecord, want: CardWant, g: Grammar): boolean {
+/**
+ * Whether a card, being what it is, makes what a want wants (an artifact card for "you control an
+ * artifact"); `counters`: the counter kinds it puts on itself.
+ */
+export function cardMakes(
+  card: CardRecord,
+  want: CardWant,
+  g: Grammar,
+  counters?: string[],
+): boolean {
   const w = compileWants(g);
   const key = want.event ?? want.state;
   if (!key || want.atMost || want.opponents) return false;
@@ -2242,7 +2488,7 @@ export function cardMakes(card: CardRecord, want: CardWant, g: Grammar): boolean
       if (want.color && permanentCard(card) && manaHas(card.manaCost, want.color)) return true;
       continue;
     }
-    if (o && !isSelf(o) && fits(o, cardThing(card))) return true;
+    if (o && !isSelf(o) && fits(o, cardThing(card, counters))) return true;
   }
   return false;
 }
@@ -2286,8 +2532,9 @@ function allRecords(sentences: SentenceEffects[], out: EffectRecord[] = []): Eff
 
 /** Mark the wants the card meets by itself: it is the object, it is the thing, or another ability makes it. */
 function markSelf(cc: CardCtx): void {
+  const counters = countersOnSelf(cc);
   for (const want of cc.wants) {
-    if (want.unread || want.opponents) continue;
+    if (want.unread || want.opponents || want.self) continue;
     const onSelf = isSelf(want.object);
     // The card's own events ("when ~ enters") and what it pays with itself are its own; counters
     // on it, a target on it, damage dealt to it, or a discard of it come from somewhere.
@@ -2304,8 +2551,15 @@ function markSelf(cc: CardCtx): void {
       want.self = true;
       continue;
     }
-    // "{T}, Put a verse counter on ~: ... the number of verse counters on ~": its own cost.
-    if (onSelf && want.state === 'counters' && want.from !== 'cost' && ownCostCounters(cc, want)) {
+    // "{T}, Put a verse counter on ~: ... the number of verse counters on ~": its own cost; "put a
+    // +1/+1 counter on him. When you do, he deals damage equal to the number of +1/+1 counters on
+    // him": its own effect.
+    if (
+      onSelf &&
+      want.state === 'counters' &&
+      want.from !== 'cost' &&
+      (ownCostCounters(cc, want) || ownCounters(cc.e.abilities[want.ability], want))
+    ) {
       want.self = true;
       want.madeBy = [want.ability];
       continue;
@@ -2331,7 +2585,7 @@ function markSelf(cc: CardCtx): void {
       !want.atMost &&
       (want.threshold === undefined || want.threshold === 'each') &&
       !want.object.limits.includes('another') &&
-      cardMakes(cc.card, want, cc.g)
+      cardMakes(cc.card, want, cc.g, counters)
     ) {
       want.self = true;
       continue;
@@ -2340,21 +2594,31 @@ function markSelf(cc: CardCtx): void {
     if (cc.casting.has(want)) continue;
     const by = new Set<number>();
     const own = cc.e.abilities[want.ability]!;
+    // Each instant and sorcery card in your graveyard: one discard or mill of any cards does not
+    // fill it with them; only a maker that checks its object against them does.
+    const strict =
+      want.state === 'graveyard' &&
+      typedWant(want) &&
+      (want.threshold === 'each' || (typeof want.threshold === 'number' && want.threshold > 1));
     cc.e.abilities.forEach((a, j) => {
       if (j === want.ability || apart(cc, own, a)) return;
       // A spell's effects come after its costs are paid.
       if (want.from === 'cost' && a.shape === 'spell') return;
+      // What the card makes once it has died comes too late for an ability it has while out
+      // (Nevinyrral's sweeper does not feed its own count of creatures that died).
+      if (gone(a) && !gone(own) && !offField(own)) return;
       // An ability that needs the wanted thing to make it cannot start alone ("whenever equipped
       // creature attacks, create a creature token" for "equipped creature").
       if (circular(cc, want, j)) return;
       // A maker whose unread trigger names the wanted kind may need it to start ("whenever this
       // creature or another creature is returned to your hand" for creatures).
       if (unreadNeeds(cc, want, j)) return;
-      const makes = allRecords(a.sentences).some(
-        (r) =>
-          (recordMakes(r, want, cc.g) && (!onSelf || isSelf(r.object)) && alone(cc, r)) ||
-          selfSpending(r, want),
-      );
+      const makes =
+        allRecords(a.sentences).some(
+          (r) =>
+            (recordMakes(r, want, cc.g, strict) && (!onSelf || isSelf(r.object)) && alone(cc, r)) ||
+            selfSpending(r, want),
+        ) || costMakes(cc, want, j);
       if (makes) by.add(j);
     });
     for (const j of keywordMakers(want, cc)) by.add(j);
@@ -2478,6 +2742,29 @@ function gone(a: AbilityEffects | undefined): boolean {
   );
 }
 
+/** Counter kinds the card's abilities, keyword abilities among them, put on the card itself. */
+function countersOnSelf(cc: CardCtx): string[] {
+  const out = new Set<string>();
+  for (const a of cc.e.abilities)
+    for (const s of [a, ...(a.keywordAbilities ?? [])])
+      for (const r of allRecords(s.sentences))
+        if (r.verb === 'put-counters' && isSelf(r.object) && r.counter) out.add(r.counter);
+  return [...out];
+}
+
+/** Whether an ability puts on the card the counters the want counts. */
+function ownCounters(a: AbilityEffects | undefined, want: CardWant): boolean {
+  return (
+    !!a &&
+    recordsOf(a).some(
+      (r) =>
+        r.verb === 'put-counters' &&
+        isSelf(r.object) &&
+        (!want.counter || !r.counter || r.counter === want.counter),
+    )
+  );
+}
+
 /** Whether the want's own ability puts the counters it counts on the card as its cost. */
 function ownCostCounters(cc: CardCtx, want: CardWant): boolean {
   const cost = cc.e.abilities[want.ability]?.cost?.normalized ?? '';
@@ -2495,6 +2782,32 @@ function selfSpending(r: EffectRecord, want: CardWant): boolean {
   if (!t || !fits(want.object, t)) return false;
   return (r.granted ?? []).some((ga) =>
     /\bsacrifice (?:~|this \w+)(?!\w)/i.test(ga.cost?.text ?? ''),
+  );
+}
+
+/**
+ * Whether ability `j`'s own cost makes an event want: "{T}, Discard a card: Draw a card" makes
+ * "whenever you discard an artifact card" (you pick what to discard, as with a loot); "Sacrifice
+ * a creature: ..." makes "whenever you sacrifice a creature". Not a cost paid as the card is cast.
+ */
+function costMakes(cc: CardCtx, want: CardWant, j: number): boolean {
+  if (!want.event || !SPENDS.has(want.event) || want.who === 'opponent') return false;
+  const o = want.object;
+  return cc.wants.some(
+    (x) =>
+      x.ability === j &&
+      x.from === 'cost' &&
+      !x.granted &&
+      !x.unread &&
+      !cc.casting.has(x) &&
+      x.spends === want.event &&
+      !!x.object &&
+      // "When you sacrifice ~" only from "Sacrifice ~".
+      (isSelf(o) || isSelf(x.object)
+        ? isSelf(o) && isSelf(x.object)
+        : !o ||
+          (want.event === 'discard' && !x.object.types?.length) ||
+          fits(o, objectThing(x.object))),
   );
 }
 
@@ -2526,6 +2839,8 @@ function circular(cc: CardCtx, want: CardWant, j: number): boolean {
       x !== want &&
       x.strength === 'needs' &&
       x.from !== 'effect' &&
+      // "Discard a card" in its cost needs a card in hand, not the discard it makes.
+      !(x.from === 'cost' && x.spends !== undefined && x.spends === want.event) &&
       !x.unread &&
       !x.opponents &&
       !!x.object &&
@@ -2642,6 +2957,15 @@ function readGranted(
         const w0 = cc.wants.length;
         const p0 = cc.pieces.length;
         readAbility(cc, i, b);
+        // "The next noncreature spell you cast has cascade": casting that spell is the effect's
+        // want of a spell, never the card's own cast.
+        if (r.object?.kind === 'spell') {
+          const kept = cc.wants
+            .slice(w0)
+            .filter((x) => !(x.from === 'trigger' && x.event === 'cast' && isSelf(x.object)));
+          cc.wants.length = w0;
+          cc.wants.push(...kept);
+        }
         for (const x of cc.wants.slice(w0)) x.granted = true;
         for (const x of cc.pieces.slice(p0)) x.granted = true;
         readGranted(cc, i, holder, ga.sentences);

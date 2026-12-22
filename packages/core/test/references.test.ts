@@ -214,7 +214,8 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Wild Magic Surge': [
     'destroy o=permanent/target/opponent',
-    'reveal o=card-in-library/each/opponent who=controller/opponent ref=previous@0.0',
+    // The card found is the object, as in Polymorph.
+    'reveal o=card-in-library/chosen/opponent who=controller/opponent ref=previous@0.0',
     'put-onto-battlefield o=card-in-library/referenced/opponent ref=previous@1.0 who=that-player/opponent ref=previous@1.0 to=battlefield + arrange o=card-in-library/referenced/opponent ref=previous@1.0:rest to=library-bottom',
   ],
   // previous, across an ability's continuation: spell paragraphs, modes, die rows.

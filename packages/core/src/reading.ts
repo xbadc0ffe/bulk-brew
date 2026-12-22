@@ -103,9 +103,11 @@ export const WANT_FLAGS = {
   self: 'x',
   opponents: 'v',
   granted: 'g',
+  /** The other half of "~ or another creature dies" (`CardWant.orSelf`). */
+  orSelf: 'r',
 } as const;
 
-/** A token as a consumer reads it: `LabelToken` without its colors, keywords, name, or text. */
+/** A token as a consumer reads it: `LabelToken` without its name or text. */
 export interface ReadToken {
   types: string[];
   subtypes: string[];
@@ -113,6 +115,10 @@ export interface ReadToken {
   toughness?: string;
   /** How many: a number or X, and whether it varies with a count, a stat, or the text. */
   count: { value?: number | 'X'; varies?: true };
+  /** Color letters ("W", "B"; "C" for colorless); absent when the text gives none. */
+  colors?: string[];
+  /** Its keywords, lower case ("lifelink", "changeling": every creature type). */
+  keywords?: string[];
 }
 
 /** A label as a consumer reads it: `CardLabel` without its text, record paths, or details. */
@@ -156,9 +162,14 @@ export interface ReadLabel {
   token?: ReadToken;
 }
 
-/** A want's object as a consumer reads it: `EffectObject` without how it is chosen or its text. */
+/** A want's object as a consumer reads it: `EffectObject` without its text. */
 export interface ReadWantObject {
   kind: string;
+  /**
+   * How it is chosen: target, each, chosen, attached, referenced, you, or self. Absent in a pack
+   * written before the reading carried it.
+   */
+  select?: string;
   types?: string[];
   /** The subtypes its limits and alternatives name, any one of them ("Elf"). */
   subtypes?: string[];
@@ -199,6 +210,8 @@ export interface ReadWant {
   opponents: boolean;
   /** It belongs to an ability the card gives in quotes to another permanent, a token, or you. */
   granted: boolean;
+  /** The other half of "~ or another creature you control dies": the card's own half is a want of its own. */
+  orSelf?: true;
   /** Where in the ability it stands; absent for an effect's want and a keyword's. */
   place?: PiecePlace;
 }
@@ -231,6 +244,10 @@ function encodeToken(t: LabelToken): PackToken {
   if (t.toughness !== undefined) out.h = t.toughness;
   if (t.count.value !== undefined) out.n = t.count.value;
   if (varies(t.count)) out.f = LABEL_FLAGS.varies;
+  // One letter per color; a value that is no single letter has no place in the string.
+  const colors = (t.colors ?? []).filter((c) => /^[WUBRGC]$/.test(c));
+  if (colors.length) out.c = colors.join('');
+  if (t.keywords?.length) out.w = [...t.keywords];
   return out;
 }
 
@@ -280,11 +297,14 @@ export function encodeWant(w: PlacedWant): PackWant | undefined {
   if (w.self) f += F.self;
   if (w.opponents) f += F.opponents;
   if (w.granted) f += F.granted;
+  if (w.orSelf) f += F.orSelf;
   const out: PackWant = {};
   if (w.event) out.e = w.event;
   if (w.state) out.s = w.state;
   if (o) {
     out.o = o.kind;
+    // The card itself is always "self"; anything else says how it is chosen.
+    if (o.kind !== 'self') out.g = o.select;
     if (o.types?.length) out.t = [...o.types];
     if (o.limits.length) out.m = [...o.limits];
     if (o.alts?.length)
@@ -504,6 +524,8 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
     if (t.h !== undefined) token.toughness = t.h;
     if (t.n !== undefined) token.count.value = t.n;
     if (t.f?.includes(F.varies)) token.count.varies = true;
+    if (t.c) token.colors = [...t.c];
+    if (t.w) token.keywords = [...t.w];
     out.token = token;
   }
   return out;
@@ -537,11 +559,14 @@ function readWant(p: PackWant, ability: number): ReadWant {
     opponents: has(F.opponents),
     granted: has(F.granted),
   };
+  if (has(F.orSelf)) out.orSelf = true;
   if (p.e !== undefined) out.event = p.e;
   if (p.s !== undefined) out.state = p.s;
   if (p.o !== undefined) {
     const whose = has(F.objectOpponents) ? 'opponent' : has(F.objectAnyones) ? 'any' : 'yours';
     const o: ReadWantObject = { kind: p.o, whose, limits: p.m ? [...p.m] : [] };
+    const select = p.o === 'self' ? 'self' : p.g;
+    if (select !== undefined) o.select = select;
     if (p.t) o.types = [...p.t];
     if (p.x)
       o.alts = p.x.map((a) => {

@@ -80,9 +80,10 @@ const EXPECTED: Record<string, string[]> = {
     'condition counters needs you ~ >=7 self(0)',
     'effect control scales you creature each',
   ],
+  // Exploit may sacrifice the card itself, which sets off its own trigger.
   "Sidisi's Faithful": [
-    'effect control bonus you creature spends:sacrifice',
-    'trigger sacrifice needs you creature',
+    'effect control bonus you creature spends:sacrifice self',
+    'trigger sacrifice needs you creature self(0)',
   ],
   'Smothering Tithe': ['trigger draw needs opponent opp'],
   'Mentor of the Meek': ['trigger enters needs you creature'],
@@ -105,8 +106,11 @@ const EXPECTED: Record<string, string[]> = {
   ],
   // You face a dilemma as you choose modes; exert is a choice as a creature attacks.
   'Elim Garak, Simple Tailor': ['trigger choose-modes needs you'],
-  // It exerts itself (ability 0).
-  'Battlefield Scavenger': ['trigger exert needs you creature self(0)'],
+  // It exerts itself (ability 0), and may discard a card to draw one.
+  'Battlefield Scavenger': [
+    'effect hand needs you card-in-hand spends:discard',
+    'trigger exert needs you creature self(0)',
+  ],
   // Pieces no template reads: unread, never guessed.
   'Rebellion of the Flamekin': ['trigger unread'],
   // Near misses: what the card does is not what it wants.
@@ -148,7 +152,7 @@ const EXPECTED: Record<string, string[]> = {
   "Jace's Phantasm": ['condition graveyard needs opponent card-in-graveyard >=10 opp'],
   'Sea Serpent': [
     'condition control drawback opponent land[Island] opp',
-    'trigger control drawback you land[Island]',
+    'trigger control needs you land[Island]',
   ],
   'Blooming Marsh': ['condition control drawback you land <=2'],
   'Hardened Scales': ['condition put-counters needs you creature'],
@@ -296,8 +300,9 @@ const EXPECTED: Record<string, string[]> = {
     'effect counters scales you ~ each self(0)',
   ],
   'Lucid Dreams': ['effect graveyard scales you card-in-graveyard each'],
+  // One mill of four cards does not keep creature cards coming: the deck supplies them.
   'Carrion Grub': [
-    'effect graveyard scales you card-in-graveyard(creature) each self(1)',
+    'effect graveyard scales you card-in-graveyard(creature) each',
     'trigger enters needs you ~ self',
   ],
   'Jasmine Seer': ['effect hand scales you card-in-hand each'],
@@ -415,8 +420,9 @@ const EXPECTED: Record<string, string[]> = {
     'effect control scales you creature[Goblin] each self',
   ],
   // A target the ability must choose is needed; an "up to one" the rest works without is a bonus.
+  // Its own sacrifice cost (ability 1) sets off its sacrifice trigger.
   'Dina, Essence Brewer': [
-    'trigger sacrifice needs you creature',
+    'trigger sacrifice needs you creature self(1)',
     'cost control needs you creature spends:sacrifice',
     'effect control needs you creature self',
   ],
@@ -453,6 +459,131 @@ const EXPECTED: Record<string, string[]> = {
     'cost control needs you creature spends:sacrifice',
     'trigger dies needs you creature',
   ],
+  // Exploit may sacrifice the card itself, so its own keyword sets off "exploits a creature".
+  'Fell Stinger': [
+    'effect control bonus you creature spends:sacrifice self',
+    'trigger sacrifice needs you creature self(1)',
+  ],
+  // "Sacrifice it" after "from ~" in a cost spends the card itself.
+  'Quest for Ancient Secrets': [
+    'cost control needs you ~ spends:sacrifice self',
+    'cost counters needs you ~ >=5 self(0)',
+    'trigger put-into-graveyard needs you card',
+  ],
+  // A discard payoff whose own cost or effect discards: any card, so any kind it asks for.
+  'Mishra, Excavation Prodigy': [
+    'cost hand needs you card-in-hand spends:discard',
+    'trigger discard needs you card-in-hand(artifact) self(1)',
+  ],
+  'Anje Falkenrath': [
+    'condition unread',
+    'cost hand needs you card-in-hand spends:discard',
+    'trigger discard needs you card-in-hand self(1)',
+  ],
+  'Urza, Powerstone Prodigy': ['trigger discard needs you card-in-hand(artifact) self(1)'],
+  // Two discards of any cards once cannot fill the graveyard with instants and sorceries.
+  'Kinetic Augur': [
+    'effect graveyard scales you card-in-graveyard(instant/sorcery) each',
+    'trigger enters needs you ~ self',
+  ],
+  // The next noncreature spell gets cascade: a spell from the deck, never the card itself.
+  'Dark Apostle': ['effect cast needs you spell'],
+  // Recursion the rest of the spell only pays for, or only chooses for, is the point.
+  'Macabre Waltz': ['effect graveyard needs you card-in-graveyard(creature)'],
+  'Haunting Voyage': ['effect graveyard needs you card-in-graveyard(creature)'],
+  // Graft puts +1/+1 counters on the card, so it is a creature with one.
+  'Simic Basilisk': ['effect control needs you creature self', 'trigger damage needs you ~ self'],
+  // A counter the ability puts on the card itself before it counts them.
+  'Red Hulk': ['effect counters scales you ~ each self(1)', 'trigger dealt-damage needs you ~'],
+  // The exile a later ability returns from is no harm: the dies trigger is the engine.
+  'Promise of Tomorrow': [
+    'condition control needs you creature <=0',
+    'trigger dies needs you creature',
+  ],
+  // Populate and copying a token want a creature token of yours; a doubler wants tokens made.
+  'Song of the Worldsoul': ['effect control needs you creature', 'trigger cast needs you spell'],
+  'Wayfaring Temple': [
+    'effect control needs you creature',
+    'effect control scales you creature each self',
+    'trigger damage needs you ~ self',
+  ],
+  'Anointed Procession': ['condition create-token needs you'],
+  'Ghired, Mirror of the Wilds': [
+    'effect control needs you permanent',
+    'effect control scales you creature each self',
+  ],
+  'Leyline of the Meek': ['effect control scales you creature each'],
+  // Copying a target spell, mana spent only on spells, and the next spell cast want spells.
+  Twincast: ['effect cast needs you spell(instant/sorcery)'],
+  'Guidelight Optimizer': ['effect cast bonus you spell(artifact)'],
+  'Cormela, Glamour Thief': [
+    'effect cast needs you spell(instant/sorcery)',
+    'effect graveyard needs you card-in-graveyard(instant/sorcery)',
+    'trigger dies needs you ~ self',
+  ],
+  Ether: [
+    'cost control needs you ~ spends:exile self',
+    'effect cast needs you spell(instant/sorcery)',
+  ],
+  'Najal, the Storm Runner': [
+    'effect cast needs you spell(instant/sorcery)',
+    'trigger attack needs you ~ self',
+  ],
+  // A discard paid for a payoff, or as a keyword's cost, wants cards in hand to discard.
+  'Furyblade Vampire': ['effect hand needs you card-in-hand spends:discard'],
+  'Rank Officer': [
+    'cost graveyard needs you card-in-graveyard(creature) spends:exile self(0)',
+    'effect hand needs you card-in-hand spends:discard',
+    'trigger enters needs you ~ self',
+  ],
+  "Murderer's Axe": [
+    'cost hand needs you card-in-hand spends:discard',
+    'effect control needs you creature',
+  ],
+  'Gathan Raiders': [
+    'condition hand needs you card-in-hand <=0',
+    'cost hand bonus you card-in-hand spends:discard',
+  ],
+  // "A kicked spell" keeps its limit.
+  'Verazol, the Split Current': ['trigger cast needs you spell'],
+  'Rumbling Aftershocks': ['trigger cast needs you spell'],
+  // A harm turned off by what you control wants it: nothing is spent.
+  "Witch's Cottage": [
+    'condition control needs you land[Swamp] >=3',
+    'effect graveyard needs you card-in-graveyard(creature)',
+    'trigger enters needs you ~ self',
+  ],
+  'Gutwrencher Oni': ['condition control needs you creature[Ogre]'],
+  // A count of what happened this turn wants each happening; the card's sweeper on its own death
+  // comes too late for its enters ability.
+  'Nevinyrral, Urborg Tyrant': [
+    'effect dies scales any creature each',
+    'trigger dies needs you ~ self',
+    'trigger enters needs you ~ self',
+  ],
+  'Duelist of the Mind': ['effect draw scales you each self(2)', 'trigger crime needs you'],
+  'Pyre-Sledge Arsonist': ['effect sacrifice scales you permanent each'],
+  'Fresh Meat': ['effect leaves scales you creature each'],
+  'Storm Entity': ['effect cast scales any spell each'],
+  'Galvanizing Tenor': [
+    'effect attack scales you creature each',
+    'trigger attack needs you ~ self',
+  ],
+  // The second target of an attach is wanted too.
+  'Brass Squire': [
+    'effect control needs you artifact[Equipment]',
+    'effect control needs you creature self',
+  ],
+  'Barbed Bloodletter': [
+    'effect control needs you creature',
+    'effect control needs you creature',
+    'trigger enters needs you ~ self',
+  ],
+  // "That land" is the landfall land, not the damage's target.
+  'Akoum Hellkite': ['condition control bonus you land[Mountain]', 'trigger enters needs you land'],
+  // A stat greater than a count wants the count low, which nothing supplies; "less than" scales.
+  'Ensnaring Bridge': [],
+  'Nightmare Unmaking': ['effect hand scales you card-in-hand each'],
 };
 
 describe('cardWants', () => {
@@ -638,6 +769,31 @@ describe('wants: helpful rules, casting costs, attached objects, and counter kin
     // Rancor's "When Rancor is put into a graveyard" is the card's own event.
     const own = one('Rancor', (x) => x.event === 'dies');
     expect(own.object!.limits).not.toContain('attached');
+  });
+
+  it('keeps the token and kicked limits of what it wants', () => {
+    for (const name of ['Song of the Worldsoul', 'Wayfaring Temple', 'Leyline of the Meek'])
+      expect(one(name, (x) => x.state === 'control' && !x.self).object!.limits, name).toContain(
+        'token',
+      );
+    expect(one('Ghired, Mirror of the Wilds', (x) => !!x.granted).object!.limits).toContain(
+      'token',
+    );
+    for (const name of ['Verazol, the Split Current', 'Rumbling Aftershocks'])
+      expect(one(name, (x) => x.event === 'cast').object!.limits, name).toContain('kicked');
+    // "The next noncreature spell": not a creature spell.
+    expect(one('Dark Apostle', (x) => x.event === 'cast').object!.limits).toContain(
+      'not-type:creature',
+    );
+  });
+
+  it('tells "~ or another creature" from "another creature" alone', () => {
+    const or = one('Zulaport Cutthroat', (x) => x.event === 'dies' && !x.self);
+    expect(or.orSelf).toBe(true);
+    expect(or.object!.limits).toContain('another');
+    const alone = one('Pitiless Plunderer', (x) => x.event === 'dies');
+    expect(alone.orSelf).toBeUndefined();
+    expect(alone.object!.limits).toContain('another');
   });
 
   it('carries the counter kind a replacement names', () => {

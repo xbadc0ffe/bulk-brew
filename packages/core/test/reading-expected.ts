@@ -47,6 +47,8 @@ export function expectedLabel(l: CardLabel): ReadLabel {
       },
       ...(t.power !== undefined ? { power: t.power } : {}),
       ...(t.toughness !== undefined ? { toughness: t.toughness } : {}),
+      ...(t.colors?.length ? { colors: t.colors } : {}),
+      ...(t.keywords?.length ? { keywords: t.keywords } : {}),
     };
   }
   return out;
@@ -63,11 +65,17 @@ export function expectedWant(w: PlacedWant): ReadWant {
     opponents: w.opponents === true,
     granted: w.granted === true,
   };
+  if (w.orSelf) out.orSelf = true;
   if (w.event) out.event = w.event;
   if (w.state) out.state = w.state;
   if (w.object) {
     const o = w.object;
-    out.object = { kind: o.kind, whose: o.whose, limits: o.limits };
+    out.object = {
+      kind: o.kind,
+      select: o.kind === 'self' ? 'self' : o.select,
+      whose: o.whose,
+      limits: o.limits,
+    };
     if (o.types?.length) out.object.types = o.types;
     if (o.alts?.length)
       out.object.alts = o.alts.map((x) => ({

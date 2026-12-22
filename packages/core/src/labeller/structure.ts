@@ -300,6 +300,8 @@ interface LineRead {
   isHeader: boolean;
 }
 
+const NOT_ABILITY_WORD = /"|\bfaces a villainous choice$/;
+
 /**
  * One line's ability after its printed prefix (chapter numbers, bullet, mode
  * cost): its ability word, then its shape and parts. `text` is the end of the
@@ -320,10 +322,12 @@ function readLine(
   let text = lineText;
   let shape = given;
   let abilityWord: string | undefined;
-  // Ability words ("Infusion — ") name nothing; a braced prefix is a keyword line.
+  // Ability words ("Infusion — ") name nothing; a braced prefix is a keyword line. A prefix
+  // that opens a quote holds the quoted ability's own ability word (Ka-Zar's Zabu), and one
+  // ending in a villainous choice is the ability itself, its options after the dash (Davros).
   const aw = /^([A-Z][^—{}:•]*?) — (.+)$/.exec(text);
   let keyword = false;
-  if (aw && !shape) {
+  if (aw && !shape && !NOT_ABILITY_WORD.test(aw[1]!)) {
     abilityWord = aw[1]!;
     text = aw[2]!;
   } else if (/^[A-Z][\w' -]* (?:\{[^}]+\})+ — /.test(text)) keyword = true;

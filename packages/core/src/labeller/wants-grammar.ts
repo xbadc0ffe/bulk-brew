@@ -91,6 +91,8 @@ export interface WantKeyword {
    * keyword's cost is paid as the card is cast, before its abilities work.
    */
   madeByCard?: boolean;
+  /** The card itself can pay it once on the battlefield: exploit may sacrifice the creature that has it. */
+  selfPays?: boolean;
   note?: string;
 }
 
@@ -402,6 +404,8 @@ export function checkWants(data: unknown): string[] {
       problems.push(`${at}: "spends" is sacrifice, discard, exile, or tuck`);
     if (k.madeByCard !== undefined && (k.madeByCard !== true || k.from !== 'cost'))
       problems.push(`${at}: "madeByCard" is true, on a keyword from a cost`);
+    if (k.selfPays !== undefined && (k.selfPays !== true || k.from !== 'effect'))
+      problems.push(`${at}: "selfPays" is true, on a keyword from an effect`);
   }
   if (!isStrings(cfg.readKeywords)) problems.push('wants.readKeywords: must be a list of keywords');
   for (const k of cfg.readKeywords ?? [])
