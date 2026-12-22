@@ -10,6 +10,8 @@ const REGISTRY: Record<string, () => Promise<{ default: BuilderVersion }>> = {
   shipped: () => import('./algos/shipped.ts'),
   'shipped-web': () => import('./algos/shipped-web.ts'),
   random: () => import('./algos/random.ts'),
+  diluted: () => import('./algos/diluted.ts'),
+  weakened: () => import('./algos/weakened.ts'),
 };
 
 export function listVersions(): string[] {

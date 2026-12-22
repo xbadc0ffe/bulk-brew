@@ -10,6 +10,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Tuning a number against real decks            | `npm run corpus:eval`, train then test          | whether it fits real decks, not just the corpus |
 | A builder change that moves decks players see | the blind panel on new held-out pools           | whether it ships                                |
 | Beside the panel                              | `npm run review:check`, `npm run review:agree`  | sanity gates, never a decent rate               |
+| A change to the rubric, packets, or judges    | `npm run review:calibrate`                      | whether the panel can be trusted                |
 | Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel    | whether the role reads labels                   |
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
@@ -60,13 +61,13 @@ It reports recall, plan recall (the share of the deck's theme cards the build us
 
 ## The blind panel
 
-A builder change that moves decks a player sees ships on the panel: fresh agents judge decks blind, by `eval/panel-rubric.md`, on pools nobody looked at while building.
+A builder change that moves decks a player sees ships on the panel: fresh agents, blind to which build is which, judge decks by `eval/panel-rubric.md` on pools nobody looked at while building. The main measure is paired: two builds of the same request side by side, the judge picks the better one, and a sign test says whether the picks lean one way by more than chance.
 
 1. Make held-out pools with a new seed prefix (`review:pools`).
 2. Write the requests every version gets (`review:requests`).
-3. Build every version on them, plus the anchors (`review:build`, `review:anchors`).
-4. Draw a batch from a sampling plan (`review:packets`).
-5. Judge the calibration packets and check the anchors; then judge the rest.
+3. Build every version on them (`review:build`), and the real decks (`review:anchors`) once.
+4. Calibrate (`review:calibrate`) when the rubric, the packet format, or the judges' model has changed since the last passing calibration.
+5. Draw a batch from a sampling plan with pair entries (`review:packets`), and judge it.
 6. Collate (`review:collate`) and read the rows the ship rule names.
 
 ### Pools
@@ -82,20 +83,23 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 
 A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving a new set made the same way; a pool kind is refused as a prefix. Reruns are byte-identical. Pools record the pack and config that made them, and the command warns on a mismatch.
 
-| Set   | Pools                                   | Made with                                                | Use            |
-| ----- | --------------------------------------- | -------------------------------------------------------- | -------------- |
-| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                           | development    |
-| none  | `plain-11` to `plain-30`                | `review:pools`                                           | held out, used |
-| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                            | held out, used |
-| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes` | held out, used |
-| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`      | held out, used |
-| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                          | development    |
-| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`     | development    |
-| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                | held out, used |
-| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                | held out, used |
-| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                | held out, used |
+| Set   | Pools                                   | Made with                                                | Use                |
+| ----- | --------------------------------------- | -------------------------------------------------------- | ------------------ |
+| none  | `plain-01` to `plain-10`, theme, public | `review:pools`                                           | development        |
+| none  | `plain-11` to `plain-30`                | `review:pools`                                           | held out, used     |
+| `h1`  | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                            | held out, used     |
+| `h2`  | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes` | held out, used     |
+| `h3`  | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`      | held out, used     |
+| `d5a` | 5 plain, in `data/review/pools/d5a/`    |                                                          | development        |
+| `d5b` | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`     | development        |
+| `cf1` | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                | held out, used     |
+| `lf1` | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                | held out, used     |
+| `sl1` | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                | held out, used     |
+| `ix1` | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                | rubric development |
+| `ix2` | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                | calibration, used  |
+| `rj1` | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                | held out, used     |
 
-**The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
+**The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
 ### Requests
 
@@ -115,7 +119,7 @@ A job adds `reason` (`bestfit`, `shape`, `viable`, `enriched`, `tribe`), `slice`
 
 ### Versions and the runner
 
-`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), and `random`. `real` decks come from `review:anchors`.
+`packages/pipeline/src/review/versions.ts` registers `head` (the current `buildDeck`), `head-web` (the web Build page's first option, from `deckOptionSearch`), `shipped` and `shipped-web` (the same two at another commit), `random`, and the calibration rungs `diluted` and `weakened`. `real` decks come from `review:anchors`.
 
 A version is a `BuilderVersion` (`version.ts`): a `BuildContext` in, a `BuiltDeck` out. It throws the core's `BuildError` to decline, and must give the same deck for the same pool, request, and seed, with no network and no clock. To add one, write `algos/<name>.ts` default-exporting a `BuilderVersion` whose `id` is the name, and add a line to `REGISTRY`.
 
@@ -142,61 +146,91 @@ git -C ../bulk-brew-shipped checkout --detach <commit>
 - Its requests are written out in `algos/shipped-core.ts` (`toShippedBuildRequest`, `toShippedOptionsRequest`); update them when the commit's requests differ.
 - Older baselines: 26.0.30 is `97757fa` (before the learned data), 26.0.35 is `e8b05fa` (the last before seed and grow). Decks stored under `v26.0.30` and `v26.0.35` keep those folder names.
 
-### Anchors and calibration
+### Anchors
 
-- **Random piles** (`random`): spells drawn uniformly from the cards the builder could legally use in the colors, basics split by pips, lands by the builder's formula. They should fail.
+- **Random piles** (`random`): spells drawn uniformly from the cards the builder could legally use in the colors, basics split by pips, lands by the builder's formula. They have a normal land count, curve, and creature share, so they fail on card quality and coherence, not on shape. They should fail.
 - **Real decks** (`npm run review:anchors`, version `real`): 40 one-commander Commander precons over release years, 40 60-card precons over kinds, 60 draft decks with 7 or more wins in at most 9 games over sets, 30 Jumpstart packets over products, each size seeded with `hash32('review:real:' + size)`. Never the owner's lists, two-commander precons, or 40-card precons. Colors below 100 come from the pips the spells must pay. They should pass.
 - **Hand-built decks** in `data/review/decks/hand/` can join a batch through `--also` as an upper reference.
 
-Judge the anchors first. Most random piles must fail and most real decks pass; if not, fix the rubric before trusting any other table. Panels so far judged random piles decent 0% to 33% of the time and real decks 92% to 100%, except `sl1`, whose judges passed 7 of 12 random piles, plain creature piles with some removal, as loose decks.
+A batch may still carry anchors (`--anchors`, or plan entries for `random` and `real`), and collation reports how they fared, but the instrument is checked by calibration.
+
+### Calibration
+
+```sh
+npm run review:requests -- --prefix <p> --pools plain --sizes 100,60,40 --versions head --bestfit --out data/review/jobs-<p>
+npm run review:calibrate -- --batch cal-<p> --jobs data/review/jobs-<p> --prefix <p> [--per-size 6] [--sizes 100,60,40] [--seed 1] [--two-judges 0.125]
+npm run review:calibrate -- --check cal-<p>
+```
+
+Calibration shows the panel a ladder of decks whose order is known and checks that the judges find it. For each picked best-fit request (spread over pools and colors, 6 per size by default), it builds five rungs:
+
+| Rung | Version    | Deck                                                                                                                                          |
+| ---- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `random`   | a random legal pile in the colors                                                                                                             |
+| 1    | `diluted`  | the builder's deck with a third of its spell copies swapped for random on-color pool cards it does not run                                    |
+| 2    | `weakened` | the builder's deck with 4 copies (3 at 40 and 20) of its strongest spells, by its own strength, swapped for the weakest unused on-color cards |
+| 3    | `head`     | the builder's deck                                                                                                                            |
+| 4    | `real`     | a real deck of the size, in the same colors where one exists                                                                                  |
+
+Both middle rungs keep the lands and the commander (`algos/ladder.ts`). Each adjacent pair of rungs becomes one pair packet: same request for rungs 0 to 3, same size for 3 and 4. A request where two rungs build one deck, or a rung declines, is skipped and noted.
+
+`--check` collates the batch, writes `data/review/results/<batch>.md` and `.json` with the rule on top, and exits 1 unless every line holds:
+
+- at least 90% of packets have a valid answer;
+- random piles are judged decent at most 25% of the time;
+- the builder's decks and the real decks are judged decent at least two times in three;
+- for each adjacent pair of the known rungs (0 to 3), pooled over sizes, the higher rung wins at least 70% of the pairs with a two-sided sign test p below 0.05.
+
+The real decks against the builder's are reported, not gated: real decks are a floor for the builder (Principles), not a known step above it, and a 40-card draft deck comes from one draft's cards where the builder picks from a 3,000-card pool. Per-size rows are reported, not gated: with 6 pairs per size, only 6 of 6 reaches p below 0.05. A calibration batch is about 80 judge calls. Each one uses a new prefix: a calibration's pools are used once, like a panel's.
+
+The current rubric and pair packets passed on `ix2` (batch `cal-ix2`, 80 judge calls, 8 of them second judges): random piles decent 0 of 18, the builder's decks 13 of 18, real decks 14 of 18; diluted over random 18 of 18, weakened over diluted 17 of 18, the builder's deck over weakened 16 of 18 (p 0.001), weakest at 40 (4 of 6). Second judges picked the same deck in 7 of 8 pairs, and judges picked A in 34 of 72. Real decks beat the builder's 5 of 6 at 100 and 6 of 6 at 60 and lost 6 of 6 at 40, where judges named the builder's deeper removal and bigger threats against the draft decks.
 
 ### Sampling a batch
 
 ```sh
-npm run review:packets -- --batch <name> --plan data/review/plans/<name>.json --decks "data/review/decks/*/h3-*.json" --also data/review/decks/real --pairs 0 --two-judges 0 --no-anchors
+npm run review:packets -- --batch <name> --plan data/review/plans/<name>.json --decks "data/review/decks/*/h3-*.json" --two-judges 0.125 --no-anchors
 ```
 
-Flags: `--batch` (judges see it, so name no version in it), `--quota <n>` or `--plan <file>`, `--decks` and a repeatable `--also`, `--seed 1`, `--pairs 0`, `--two-judges 0.25` (the share copied for a second judge), `--anchors 25` or `--no-anchors`, and `--force` to replace a batch.
+Flags: `--batch` (judges see it, so name no version in it), `--quota <n>` or `--plan <file>`, `--decks` and a repeatable `--also`, `--seed 1`, `--two-judges 0.25` (the share of singles and of pairs copied for a second judge), `--anchors 25` or `--no-anchors`, and `--force` to replace a batch.
 
-A plan is a JSON array of entries. Each needs `version` and `count`, and narrows with `size`, `kinds`, `styles` (`bestfit` for best fit), `poolPrefix`, and `substituted`. Three fields steer it:
+A plan is a JSON array of entries. Each needs `version` and `count`, and narrows with `size`, `kinds`, `styles` (`bestfit` for best fit), `poolPrefix`, and `substituted`. These fields steer it:
 
 - `requests`: a jobs file. The entry draws requests, not decks, so nothing a version built or declined moves the pick. A picked request a version declined, built in another style, or has no deck for gets no packet and counts as not decent.
-- `sameAs`: an earlier entry's number. This version's decks for the same requests, in pick order: paired singles.
+- `differsFrom`: with `requests`, a version name. Only requests where both versions built a deck in the requested style and the two decks differ are drawn; the notes say how many of how many differ.
+- `sameAs`: an earlier entry's number. This version's decks for the same requests, in pick order.
+- `pair`: with `sameAs`, show each of this version's decks beside the earlier entry's deck for the same request, in one pair packet, instead of alone. Two identical builds make no pair: the earlier deck is judged alone, and the pick records `same deck` and shares its verdict.
 - `spread`: every pool once before any pool twice, with the color letters level.
+
+A head-to-head panel of a change against the shipped commit:
 
 ```json
 [
   {
     "version": "head",
-    "size": 20,
-    "requests": "data/review/jobs-h3/small-head.json",
-    "poolPrefix": "h3-",
-    "styles": ["bestfit"],
+    "size": 60,
+    "requests": "data/review/jobs-rj1/main-head.json",
+    "differsFrom": "shipped",
     "spread": true,
-    "count": 40
+    "count": 24
   },
-  { "version": "shipped", "size": 20, "sameAs": 1, "count": 40 },
-  { "version": "shipped-web", "size": 20, "sameAs": 1, "count": 8 },
-  { "version": "random", "size": 20, "poolPrefix": "h3-", "count": 2 },
-  { "version": "real", "size": 20, "count": 3 }
+  { "version": "shipped", "sameAs": 1, "pair": true, "count": 24 },
+  { "version": "random", "sameAs": 1, "pair": true, "count": 2 }
 ]
 ```
 
-A deck built in another style than requested counts as declined: the rubric lets a plain deck be decent whatever was asked for, so it could otherwise pass as the theme.
+with the same three entries at 100 (12) and at 40 (`small-head.json`, 24). The two `random` pairs per size cost 6 calls and show in the same batch that the judges still prefer the builder to a random pile.
 
-A packet shows the size, the deck's colors, the requested style in the config's words, the commander, and each card's cost, type, stats, and oracle text. It hides the version, pool, deck name, archetype, every `why`, the explanation, the file name, and everything the builder thinks of a card (tags, roles, styles, strength, rarity, rank). Packet numbers are a seeded shuffle; the same decks and flags give byte-identical packets and key.
+A deck built in another style than requested counts as declined: a plain deck can be decent whatever was asked for, so it could otherwise pass as the theme.
+
+A single packet shows the size, the deck's colors, the requested style in the config's words, the commander, and each card's cost, type, stats, and oracle text. A pair packet shows both lists, every card once with its copies in each deck, and, when the decks share at least half their cards, a Differences list of the cards whose copies differ; it shows the requested style only for two builds of one request. Packets hide the version, pool, deck name, archetype, every `why`, the explanation, the file name, and everything the builder thinks of a card (tags, roles, styles, strength, rarity, rank). A seeded coin per pair decides which deck is A. Packet numbers are a seeded shuffle; the same decks and flags give byte-identical packets and key.
 
 ### Judging
 
-`data/review/packets/<batch>/PROMPT.md` holds the whole rubric and the task. For each id in `index.json`, give one fresh agent the prompt with `{{packetId}}` filled in; it reads only its packet and writes `data/review/judgments/<batch>/<id>.json`. The coordinator lists the calibration ids from the key, which no judge reads:
+`data/review/packets/<batch>/PROMPT.md` holds the whole rubric and the task. For each id in `index.json`, give one fresh agent the prompt with `{{packetId}}` filled in, in waves of about 10; it reads only its packet and writes `data/review/judgments/<batch>/<id>.json`. A coordinating agent can run the waves: it reads `index.json` and lists which answer files exist, and never opens a packet, an answer, or the key.
 
-```sh
-node -e "const k=require('./data/review/keys/<batch>.json');console.log(JSON.stringify(Object.keys(k.packets).filter(id=>['random','real'].includes(k.packets[id].version))))"
-```
+The rubric runs six tests with stated fail lines (mana, curve, answers, a way to win, cards to cut, plan); a deck is decent when it fails none. In a pair the judge runs them on both decks, picks the better one with no tie, and says whether the margin is `clear` or `slight`. A judge uses about 55,000 to 70,000 tokens on a 40- or 60-card pair and more on a 100-card one; a panel of about 75 pairs is about 5 million tokens.
 
-A judge reads about 2 tokens per byte of prompt and packet: about 42,000 tokens for a 20-card packet, 81,000 for a 100-card one. Plan one main round and at most one re-check, within about 15 million tokens per panel.
-
-`eval/panel-rubric.md` is pasted whole into every prompt, and `collate.ts` enforces its answer shape, failure values, and consistency rules: change its wording only together with `collate.ts`.
+`eval/panel-rubric.md` is pasted whole into every prompt, and `collate.ts` enforces its answer shapes, failure values, and consistency rules: change its wording only together with `collate.ts`, and calibrate again after any change.
 
 ### Collating
 
@@ -204,18 +238,26 @@ A judge reads about 2 tokens per byte of prompt and packet: about 42,000 tokens 
 npm run review:collate -- --batch <name> [--decks <spec>] [--also <spec>]... [--out data/review/results]
 ```
 
-An error (bad JSON, a missing key, a `decent` that does not match the score) makes an answer invalid and lists it for a rerun; a warning (a name not in the deck) is listed and the answer counts. Output: `data/review/results/<batch>.json` and `.md`. The rows to read:
+An error (bad JSON, a missing key, a `decent` that does not match the score, a tie) makes an answer invalid and lists it for a rerun; a warning (a name not in the deck, a score that does not match the failures, more cut copies than the limit without `cuts`) is listed and the answer counts. Each deck counts once: its own packet's answer, or else its side of its first pair. Output: `data/review/results/<batch>.json` and `.md`. The rows to read:
 
-- **Picked requests:** per version, size, and request kind (themed, shape, best fit), decent out of every picked request, with declined, another style, and no deck counted as not decent. Then **On the requests every version took**, per size and pooled: read a small sample, such as 8 to 12 web first options per size, on the pooled "all" row. Then the style each version built per request, where a style-mix skew shows.
-- **Anchors**, **Agreement** (decks judged twice), and **Head to head** per match step (`same-request`, `same-pool`, `same-colors`), never pooled.
+- **Head to head:** per version pair, size, and match (`same-request`, `same-size`), with an `all` row pooled over sizes: pairs, wins and losses (clear ones in brackets), win share, the exact two-sided sign test p, and requests where both versions built the same deck. Same-size rows are never pooled with same-request ones.
+- **Picked requests:** per version, size, and request kind, decent out of every picked request, with declined, another style, and no deck counted as not decent; then the requests every version took, and each picked request.
+- **Decent by size, kind, and style**, mean cut copies, failures by test, **Anchors**, **Judge agreement** (decks and pairs judged twice: same decent call, same pick, same margin), and the order check (how often A was picked).
 
-### Ship rules and noise
+### Ship rules and what a panel shows
 
-Noise on a decent rate: about 20 points at 40 judged decks per cell, 25 to 30 at about 20, 35 to 40 at about 12. Judge at least 40 first options per version and size; read smaller cells paired (20 tribe requests give a band of about 30 points).
+A change ships at a size when, on held-out best-fit requests where its deck differs from the shipped one (`differsFrom`), judged in same-request pairs with a calibration that passed for the current rubric and judges:
 
-- **Best fit and first options:** at each size the new first option is decent at least as often as the shipped core best fit, within the noise, and clearly not below the shipped web first option; the other viable styles are still listed; no style is shut out by a scoring artifact (Aggro must win a plainly aggressive pool).
-- **Requested themed styles:** decent more often than shipped by more than the noise; the rate over all requests, declines and nearest decks counted as not decent, not lower; decent of its style more often; the other styles still listed.
+- **Not worse:** the shipped build does not win significantly, at that size or pooled: no row where it wins more than half the pairs with p below 0.05. Each side's decent rate is read beside it, within the noise below.
+- **Better**, when a change claims it (a new style, a fix meant to improve decks): the new build wins with p below 0.05 pooled over sizes.
+- **Requested themed styles:** the same pair rules on themed requests, plus decent of its style at least as often.
 - A size or request kind that fails stays on its present path; the sizes that pass ship.
+
+What a panel can show: whether judges reading the rubric prefer one build to another on the same requests, when the preference is large. At 24 pairs per size the sign test needs 18 to 6 (75%) for p below 0.05; at 60 pairs pooled, about 39 to 21 (65%). Calibration shows the judges order decks a fixed amount apart: a random pile, a deck with a third of its cards random, and the builder's deck with its 3 or 4 best spells gone.
+
+What it cannot show: a small difference (a true 55% preference needs about 800 pairs for an even chance of p below 0.05); how decks play, since no games are played and judges read printed text only; anything outside what calibration covered (best fit on plain pools at 100, 60, and 40; themed and tribe requests and 20-card decks are uncalibrated); and errors the judges share. Every judge is the same model with the same rubric, so two judges agreeing shows the answers are stable, not that they are right, and a blind spot of that model (a card it misreads, a plan it overrates) lands on every packet alike. A panel is evidence beside `npm run eval`, never a replacement for it.
+
+Noise on a decent rate: about 20 points at 40 judged decks per cell, 25 to 30 at about 20, 35 to 40 at about 12.
 
 **Style mix** (the owner's rule, 2026-11-11). Best fit means the best deck. There is no target mix: Aggro and Midrange being common from bulk is fine, as long as the other buildable styles stay in the list. A skew caused by a scoring artifact, such as a loose matcher or a score that rewards one style's cards, is a regression. A skew that reflects what the bulk builds best is fine. The mix is reported, not gated; the style-mix skews `corpus:eval` lists follow a mechanical rule from before this one (`eval/README.md`) and are prompts to look for an artifact, not a gate.
 
@@ -318,4 +360,4 @@ data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`.

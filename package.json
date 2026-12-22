@@ -62,7 +62,8 @@
     "review:packets": "node packages/pipeline/src/review/packets.ts",
     "review:collate": "node packages/pipeline/src/review/collate.ts",
     "review:check": "node packages/pipeline/src/review/check.ts",
-    "review:agree": "node packages/pipeline/src/review/agree.ts"
+    "review:agree": "node packages/pipeline/src/review/agree.ts",
+    "review:calibrate": "node packages/pipeline/src/review/calibrate.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
