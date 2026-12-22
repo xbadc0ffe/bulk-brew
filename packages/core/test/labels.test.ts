@@ -249,6 +249,19 @@ describe('gates a label carries', () => {
   });
 });
 
+describe('the structure the effect layer reads', () => {
+  it('ends a trigger before a list that runs to the end of its sentence', () => {
+    // "Whenever you cast a noncreature spell, Birds, Frogs, Otters, and Rats you control get
+    // +1/+1 until end of turn": the list is what gets +1/+1, not part of the event.
+    expectLabel('Valley Floodcaller', {
+      label: 'pump',
+      kind: 'stats',
+      stats: '+1/+1',
+      limits: ['subtype:Bird|Frog|Otter|Rat'],
+    });
+  });
+});
+
 describe('removal', () => {
   it('destroy, exile, burn, and shrink aimed at an opposing permanent', () => {
     expectLabel('Murder', {
