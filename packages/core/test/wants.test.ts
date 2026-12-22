@@ -334,6 +334,8 @@ const EXPECTED: Record<string, string[]> = {
     'effect control needs you creature',
     'trigger dies needs you ~ self',
   ],
+  // What a search is for is needed, even "up to three" copies by name.
+  'Nesting Wurm': ['effect library needs you card-in-library', 'trigger enters needs you ~ self'],
   // An optional chain after a sure draw only adds; "up to two" sets no threshold.
   "Sphinx's Approach": [
     'effect graveyard bonus you card-in-graveyard >=4 spends:exile',

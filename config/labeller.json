@@ -8665,7 +8665,9 @@
           "play",
           "attached",
           "power",
-          "unlock"
+          "unlock",
+          "graveyard",
+          "hand"
         ],
         "card": true
       },

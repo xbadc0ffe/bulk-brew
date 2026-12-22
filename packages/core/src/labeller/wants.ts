@@ -1905,7 +1905,12 @@ function readEffects(cc: CardCtx, i: number, a: AbilityEffects): void {
       (o.limits.some((l) => l.startsWith('subtype:') || l.startsWith('named:')) ||
         (!!o.types?.length && !o.types.includes('land')))
     ) {
-      push(r, { state: 'library', object: o, who: 'you' }, mainStrength(r, k));
+      // As with a dig, what the search is for is needed, even "any number of" them.
+      push(
+        r,
+        { state: 'library', object: o, who: 'you' },
+        r === first ? 'needs' : mainStrength(r, k),
+      );
       return;
     }
     // "Sacrifice another creature" in the effect: what it spends. Forced on you, it is a drawback.
@@ -2122,6 +2127,13 @@ function sideFits(r: EffectRecord, want: CardWant, w: WantsGrammar): boolean {
   return w.sides[want.who].has(who);
 }
 
+/** Whether a record's words put the counter kind: "{E}" for energy, else "a quest counter". */
+function counterNamed(text: string, counter: string): boolean {
+  if (counter === 'energy') return /\{E\}/.test(text);
+  const k = counter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\w+/-])${k} counters?\\b`, 'i').test(text);
+}
+
 /** Whether a maker rule's record makes the want. */
 function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGrammar): boolean {
   if (!rule.verbs?.includes(r.verb)) return false;
@@ -2146,6 +2158,8 @@ function ruleMakes(rule: MakerRule, r: EffectRecord, want: CardWant, w: WantsGra
   } else if (rule.fit === 'counter') {
     if (want.counter && r.counter && r.counter !== 'any' && r.counter !== want.counter)
       return false;
+    // A kind the record leaves unsaid counts only where its words say it ("you get {E}{E}").
+    if (want.counter && !r.counter && !counterNamed(r.text, want.counter)) return false;
   }
   return true;
 }

@@ -34,9 +34,9 @@ Written by `npm run wants:report` from `config/labeller.json` (`wants` version 2
 
 | Strength | Wants |
 | -------- | ----- |
-| needs    | 26040 |
+| needs    | 26092 |
 | scales   | 4689  |
-| bonus    | 1759  |
+| bonus    | 1707  |
 | drawback | 579   |
 
 | Event or state     | Wants |
@@ -109,16 +109,16 @@ Written by `npm run wants:report` from `config/labeller.json` (`wants` version 2
 
 ## The 40 most common wants and their makers
 
-Counted over cards without Un-sets; wants on the card's own object ("when ~ enters") are left out. Makers: cards with an effect record that makes the want by the `makers` rules, where for a want of a kind (a card type or subtype) the rule must check that the record's object or token is of that kind; a label counts only for a want of no kind (drawing, gaining life). Made by being it: cards that are the thing (a land card for a land entering).
+Counted over cards without Un-sets; wants on the card's own object ("when ~ enters") are left out. Makers: cards with an effect record that makes the want by the `makers` rules, where for a want of a kind (a card type or subtype) the rule must check that the record's object or token is of that kind; a label counts only for a want of no kind, card or counter (drawing, gaining life). Made by being it: cards that are the thing (a land card for a land entering).
 
 | Want                                                 | Cards that want it | Made by records or labels | Made by being it |      |
 | ---------------------------------------------------- | ------------------ | ------------------------- | ---------------- | ---- |
 | control · you · creature                             | 5216               | 3315                      | 18317            |      |
 | control · you · creature [another]                   | 675                | 3315                      | 18317            |      |
-| graveyard · you · card-in-graveyard(creature)        | 574                | 0                         | 0                | none |
-| graveyard · you · card-in-graveyard                  | 519                | 1780                      | 0                |      |
+| graveyard · you · card-in-graveyard(creature)        | 574                | 0                         | 18317            |      |
+| graveyard · you · card-in-graveyard                  | 519                | 1780                      | 32913            |      |
 | control · you · land                                 | 464                | 484                       | 1225             |      |
-| hand · you · card-in-hand                            | 446                | 6097                      | 0                |      |
+| hand · you · card-in-hand                            | 446                | 6097                      | 32913            |      |
 | control · you · artifact                             | 389                | 1262                      | 3739             |      |
 | cast · you · spell                                   | 354                | 0                         | 31688            |      |
 | attack · you · creature                              | 274                | 43                        | 18317            |      |
@@ -131,7 +131,7 @@ Counted over cards without Un-sets; wants on the card's own object ("when ~ ente
 | dies · any · creature                                | 166                | 1377                      | 0                |      |
 | damage · you · creature                              | 157                | 0                         | 18317            |      |
 | draw · you                                           | 157                | 6433                      | 0                |      |
-| graveyard · you · card-in-graveyard(instant/sorcery) | 151                | 0                         | 0                | none |
+| graveyard · you · card-in-graveyard(instant/sorcery) | 151                | 0                         | 7225             |      |
 | enters · you · creature [another]                    | 138                | 3140                      | 18317            |      |
 | library · you · card-in-library(creature)            | 127                | 0                         | 18317            |      |
 | attack · you                                         | 115                | 126                       | 18317            |      |
@@ -140,16 +140,16 @@ Counted over cards without Un-sets; wants on the card's own object ("when ~ ente
 | library · you · card-in-library                      | 105                | 0                         | 32913            |      |
 | control · you · creature [subtype:Sliver]            | 93                 | 8                         | 172              |      |
 | enters · you · creature                              | 93                 | 3140                      | 18317            |      |
-| counters · you · energy                              | 91                 | 3017                      | 0                |      |
+| counters · you · energy                              | 91                 | 122                       | 0                |      |
 | cast · you · spell(creature)                         | 87                 | 0                         | 18302            |      |
 | control · any · creature                             | 84                 | 3374                      | 18317            |      |
 | control · you · creature [type:artifact]             | 81                 | 333                       | 1292             |      |
 | counters · you                                       | 81                 | 4110                      | 0                |      |
-| hand · you · card-in-hand(creature)                  | 74                 | 0                         | 0                | none |
+| hand · you · card-in-hand(creature)                  | 74                 | 0                         | 18317            |      |
 | cast · opponent · spell                              | 72                 | 0                         | 0                | none |
 | control · you · land [subtype:Forest]                | 71                 | 47                        | 43               |      |
 | cast · any · spell                                   | 68                 | 0                         | 31688            |      |
-| graveyard · you · card-in-graveyard(land)            | 68                 | 0                         | 0                | none |
+| graveyard · you · card-in-graveyard(land)            | 68                 | 0                         | 1225             |      |
 | library · you · card-in-library [not-type:land]      | 68                 | 0                         | 31688            |      |
 | control · you · land [subtype:Swamp]                 | 67                 | 21                        | 42               |      |
 | control · you · creature [supertype:legendary]       | 65                 | 5                         | 3694             |      |
@@ -162,9 +162,23 @@ Cards without Un-sets, by whether `cardNeeds` finds a resource reference and whe
 | ---- | --------------- | ---------- | ------- |
 | 8247 | 1067            | 9597       | 14002   |
 
-## Precision, read by hand
+## Precision and recall, read by hand
 
-150 cards without Un-sets that have a read want (seed `wants-precision-5150`, in the work list), each want judged against the card's text and the guideline by three blind reviewers, 50 cards each. A gap (a want the guideline reads that is missing, or a piece left unread) is counted apart from a wrong want. The second reading is of the same 150 cards after the fixes, by the same reviewers.
+150 cards without Un-sets that have a read want and are in no gold set (seed `wants-precision-6160`, in the work list), each want judged against the card's text and the guideline by three blind reviewers, 50 cards each, who also listed the wants the reader missed. Recall is right wants over right and missed. The second reading is of the same 150 cards after the fixes, by three fresh reviewers whose packets also showed each card's type line and stats.
+
+| Reading      | Wants judged | Right | Wrong | Unclear | Cards with a wrong want | Missed | Precision | Recall |
+| ------------ | ------------ | ----- | ----- | ------- | ----------------------- | ------ | --------- | ------ |
+| Before fixes | 219          | 197   | 16    | 6       | 15                      | 23     | 92.5%     | 89.5%  |
+| After fixes  | 223          | 217   | 3     | 3       | 3                       | 13     | 98.6%     | 94.3%  |
+
+- Wrong before the fixes: self (an event or target that takes in the card, "whenever you attack" on a creature; becoming blocked; a card cast from a graveyard; "a creature or Vehicle" on a noncreature artifact; a maker that needs a target the card cannot be), who on a trigger that punishes the player who set it off (Bonecrusher Giant), a damage replacement read as its recipient (Jaya, Venerated Firemage), a shield replacement (Living Conundrum), "+3/-3" read as a help, delve without what it spends, and a blocker's kind dropped (Ghost Hounds). Missed and now read: discover, imprint and cheats from your hand, energy paid by an effect, a search by name, your creatures returned.
+- Left wrong after the fixes: Brain Gorgers' cast trigger, which an opponent's sacrifice turns into a counter; Savvy Trader, whose own ability lets you cast a spell from outside your hand but no maker rule says so. Nesting Wurm's search by name was read as a bonus and is now needed, fixed after the reading.
+- Missed after the fixes: mostly sentences the effect layer leaves unread (Ajani's Aid, Venerated Teacher, Way of the Pyromancer, Donatello, Territorial Aetherkite), counts of kinds or of events this turn (Bribe Taker, Nevinyrral, Obsessive Pursuit, Geralf), a lord over spells (Hatchery Sliver), and a second target the effect layer does not record (Brass Squire).
+- Unclear: who for a game-wide day and night change, whether giving an opponent a token is a harm (Skyclave Apparition), and whether a plain "becomes blocked" is the opponents' (now settled: yours).
+
+## Precision, read by hand (earlier sample)
+
+150 cards without Un-sets that have a read want (seed `wants-precision-5150`, drawn by an earlier version of the report), each want judged against the card's text and the guideline by three blind reviewers, 50 cards each. A gap (a want the guideline reads that is missing, or a piece left unread) is counted apart from a wrong want. The second reading is of the same 150 cards after the fixes, by the same reviewers.
 
 | Reading      | Wants judged | Right | Wrong | Unclear | Cards with a wrong want | Gaps |
 | ------------ | ------------ | ----- | ----- | ------- | ----------------------- | ---- |

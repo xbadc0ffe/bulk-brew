@@ -50,7 +50,7 @@ interface HandCheck {
   sample: string;
   /** Columns of verdict counts, one row per reading (before and after fixes). */
   columns: string[];
-  rows: { when: string; counts: number[] }[];
+  rows: { when: string; counts: (number | string)[] }[];
   findings: string[];
 }
 
@@ -336,9 +336,10 @@ export function wantsReport(): { summary: string; workList: string } {
   const top = [...sigs.entries()]
     .sort((a, b) => b[1].cards.size - a[1].cards.size || (a[0] < b[0] ? -1 : 1))
     .slice(0, TOP);
-  // A label says nothing of a token's or object's kind, so it counts only for a want of no kind.
   const makerRows = top.map(([sig, s]) => {
-    const labels = typedWant(s.want) ? new Set<string>() : new Set(makerLabels(s.want, g));
+    // A label says nothing of kind: it counts only for a want of no kind, card or counter.
+    const labels =
+      typedWant(s.want) || s.want.counter ? new Set<string>() : new Set(makerLabels(s.want, g));
     let byRecords = 0;
     let byBeing = 0;
     for (const r of nonUn) {
@@ -411,7 +412,7 @@ export function wantsReport(): { summary: string; workList: string } {
     '',
     `## The ${TOP} most common wants and their makers`,
     '',
-    'Counted over cards without Un-sets; wants on the card\'s own object ("when ~ enters") are left out. Makers: cards with an effect record that makes the want by the `makers` rules, where for a want of a kind (a card type or subtype) the rule must check that the record\'s object or token is of that kind; a label counts only for a want of no kind (drawing, gaining life). Made by being it: cards that are the thing (a land card for a land entering).',
+    'Counted over cards without Un-sets; wants on the card\'s own object ("when ~ enters") are left out. Makers: cards with an effect record that makes the want by the `makers` rules, where for a want of a kind (a card type or subtype) the rule must check that the record\'s object or token is of that kind; a label counts only for a want of no kind, card or counter (drawing, gaining life). Made by being it: cards that are the thing (a land card for a land entering).',
     '',
     table(
       ['Want', 'Cards that want it', 'Made by records or labels', 'Made by being it', ''],
