@@ -4,7 +4,10 @@
 // value and its drawbacks. Every number lives in config/card-score.json with
 // the reason for it. The score is meant to order similar cards (two removal
 // spells, two 3-drop creatures) and only that: its scale across roles means
-// nothing. No builder reads it yet (docs/guides/card-strength.md).
+// nothing. It has two views of the same parts: the body view for a creature
+// slot, the role view (the body a tapering bonus) for a role. No builder reads
+// it unless the builder's switch in the config turns it on
+// (docs/guides/card-strength.md).
 
 import { isCreature, isLand, manaCostsOf } from './matchers.ts';
 import {
@@ -12,7 +15,7 @@ import {
   type EffectAbilityStructure,
   type StructureConfig,
 } from './labeller/structure.ts';
-import { cardLabelsOf, cardReadWhole, type ReadLabel } from './reading.ts';
+import { cardLabelsOf, cardReadWhole, cardWantsOf, type ReadLabel } from './reading.ts';
 import { coloredPips } from './strength.ts';
 import type { CardRecord } from './types.ts';
 
@@ -110,8 +113,24 @@ export interface CardScoreConfig {
     powerRef: number;
     why: string;
   };
-  /** Amounts the text leaves open: X, and one that varies with the game. */
+  /** Amounts the text leaves open: an X outside the mana cost, and one that varies with the game. */
   amounts: { x: number; varies: number; why: string };
+  /**
+   * An X in the mana cost: X is what `mana` total mana pays (at least 1); an X
+   * that only sets a threshold costs at most `threshold`; `flex` points for
+   * casting it small early or big late.
+   */
+  x: { mana: number; threshold: number; flex: number; why: string };
+  /** The role view: the body and its keywords count as a bonus tapering toward `bodyCap`; a creature pays `creatureMana` a mana. */
+  views: { bodyCap: number; creatureMana: number; why: string };
+  /** Effects one ability offers as alternatives, where only the best counts: these keywords, and grants after `pattern`. */
+  choices: { keywords: string[]; pattern: string; why: string };
+  /** Text the labeller did not read: per ability, `share` of a read ability's mean worth on cards of its kind and rarity. */
+  unread: {
+    values: Record<UnreadKind, Record<UnreadRarity, number>>;
+    share: number;
+    why: string;
+  };
   /** Share of common and uncommon creatures that N damage (or -N/-N) kills, by N from 0. */
   killShare: { byAmount: number[]; why: string };
   labels: Record<string, LabelValue>;
@@ -129,22 +148,38 @@ export interface CardScoreConfig {
   objects: { values: Record<string, number>; why: string };
   /** Modal abilities: the best k modes count whole, the rest at this share. */
   modes: Reasoned;
-  /** A card the labeller did not read whole: its unread sentences most often do something. */
-  unread: Reasoned;
   landFace: Reasoned;
   planeswalker: Reasoned;
 }
+
+export type UnreadKind = 'creature' | 'noncreature';
+export type UnreadRarity = 'common' | 'uncommon' | 'rare';
+export const UNREAD_KINDS: readonly UnreadKind[] = ['creature', 'noncreature'];
+export const UNREAD_RARITIES: readonly UnreadRarity[] = ['common', 'uncommon', 'rare'];
+
+/** What a part is: the role view tapers the body and keeps effects and costs whole. */
+export type PartKind = 'effect' | 'body' | 'cost';
 
 export interface ScorePart {
   /** A name a person can read: "removal (destroy)", "body 2/2", "mana value 3". */
   name: string;
   value: number;
+  kind: PartKind;
 }
 
 export interface CardScore {
+  /** The body view, every part whole: how a creature slot compares cards. */
   score: number;
+  /** The role view: effects and costs whole, the body a tapering bonus: how a role compares cards. */
+  role: number;
   parts: ScorePart[];
 }
+
+/** Which view a builder decision reads. */
+export type ScoreView = 'role' | 'body';
+
+/** Cost parts that spend the card itself: the ability can be used once per casting, whatever the reading says. */
+const SELF_SPENT = new Set(['sacrifice-self', 'exile-self', 'return-self', 'discard-self']);
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -156,19 +191,34 @@ function stat(v: string | undefined): number | undefined {
   return v !== undefined && /^-?\d+$/.test(v) ? Number.parseInt(v, 10) : undefined;
 }
 
-function amountOf(l: ReadLabel, cfg: CardScoreConfig): number {
+/** How many X the first mana cost holds ({X}{X} is two). */
+function xCount(card: CardRecord): number {
+  return (manaCostsOf(card)[0] ?? '').match(/\{X\}/g)?.length ?? 0;
+}
+
+/** The X a deck usually pays for a card with X in its mana cost; undefined without one. */
+export function xPaid(card: CardRecord, cfg: CardScoreConfig): number | undefined {
+  const n = xCount(card);
+  return n ? Math.max(1, Math.floor((cfg.x.mana - card.mv) / n)) : undefined;
+}
+
+function amountOf(l: ReadLabel, cfg: CardScoreConfig, x: number | undefined): number {
   const v = l.amount?.value;
   if (typeof v === 'number') return v;
-  if (v === 'X') return cfg.amounts.x;
+  if (v === 'X') return x ?? cfg.amounts.x;
   if (l.amount?.varies) return cfg.amounts.varies;
   return 1;
 }
 
-/** "+3/+3" as power and toughness; "-1/-0" counts as nothing gained. */
-function statsOf(s: string | undefined): [number, number] {
+/** Whether a label's amount or token count is the X of the mana cost. */
+const namesX = (l: ReadLabel) =>
+  l.amount?.value === 'X' || l.token?.count?.value === 'X' || /X/.test(l.stats ?? '');
+
+/** "+3/+3" as power and toughness; "-1/-0" counts as nothing gained; X is the X paid, or 2. */
+function statsOf(s: string | undefined, x: number | undefined): [number, number] {
   const m = /^([+-]?\d+|[+-]?X)\/([+-]?\d+|[+-]?X)$/.exec(s ?? '');
   if (!m) return [1, 1];
-  const n = (t: string) => (/X/.test(t) ? 2 : Number.parseInt(t, 10));
+  const n = (t: string) => (/X/.test(t) ? (x ?? 2) : Number.parseInt(t, 10));
   return [Math.max(0, n(m[1]!)), Math.max(0, n(m[2]!))];
 }
 
@@ -192,13 +242,51 @@ function keywordValue(k: string, power: number, cfg: CardScoreConfig): number {
   return v * clamp(power / cfg.keywords.powerRef, 0.25, 2);
 }
 
-function limitFactor(l: ReadLabel, rules: { re: RegExp; factor: number }[], cfg: CardScoreConfig) {
+function limitFactor(
+  limits: readonly string[],
+  rules: { re: RegExp; factor: number }[],
+  cfg: CardScoreConfig,
+) {
   let f = 1;
-  for (const lim of l.limits) {
+  for (const lim of limits) {
     const r = rules.find((x) => x.re.test(lim));
     f *= r ? r.factor : cfg.otherLimit.value;
   }
   return Math.max(cfg.modifiers.limitFloor.value, f);
+}
+
+/**
+ * How narrow a triggered ability's event is: the limits on what its trigger
+ * watches for ("a Treefolk spell", "creatures with counters"), by the same
+ * rules as a target's limits. A color the card has itself is no limit: the
+ * deck plays that color.
+ */
+function triggerNarrowing(card: CardRecord, ability: number, cfg: CardScoreConfig): number {
+  const limits = cardWantsOf(card)
+    .filter((w) => w.ability === ability && w.place === 'trigger' && !w.self)
+    .flatMap((w) => w.object?.limits ?? [])
+    .filter((lim) => !(lim.startsWith('color:') && card.colors.includes(lim.slice(6) as never)));
+  return limits.length ? limitFactor(limits, limitRules(cfg), cfg) : 1;
+}
+
+const CONDITION_PLACES = new Set(['activation-condition', 'effect-condition', 'intervening-if']);
+
+/**
+ * Whether the reading's wants put a condition on the ability that the label
+ * does not carry ("Activate only if three or more cards left your graveyard"):
+ * a want at a condition's place that the ability needs and the card does not
+ * meet by itself.
+ */
+function wantsCondition(card: CardRecord, ability: number): boolean {
+  return cardWantsOf(card).some(
+    (w) =>
+      w.ability === ability &&
+      w.strength === 'needs' &&
+      !w.self &&
+      !w.madeBy?.length &&
+      w.place !== undefined &&
+      CONDITION_PLACES.has(w.place),
+  );
 }
 
 const compiled = new WeakMap<CardScoreConfig, { re: RegExp; factor: number }[]>();
@@ -238,11 +326,18 @@ export function labelValue(
   cfg: CardScoreConfig,
   ability?: EffectAbilityStructure,
 ): number {
-  const lv = cfg.labels[l.label];
+  // Mana a trigger adds (when it attacks) is a burst each time, not mana every turn.
+  const burst =
+    l.label === 'ramp' &&
+    l.kind === 'mana' &&
+    ability?.shape === 'triggered' &&
+    !/^the beginning of\b/i.test(ability.trigger?.normalized ?? '');
+  const lv = cfg.labels[burst ? 'ritual' : l.label];
   if (!lv) return 0;
   const m = (k: ScoreModifier) => cfg.modifiers[k].value;
   let v = (l.kind !== undefined ? lv.kinds?.[l.kind] : undefined) ?? lv.value;
-  const n = amountOf(l, cfg);
+  const x = xPaid(card, cfg);
+  const n = amountOf(l, cfg, x);
   const rule = lv.amountKinds && !lv.amountKinds.includes(l.kind ?? '') ? undefined : lv.amount;
   switch (rule) {
     case 'kill': {
@@ -255,11 +350,13 @@ export function labelValue(
       break;
     case 'cards': {
       const c = l.cards ?? { gained: n, spent: 0 };
-      v *= Math.min(c.gained, lv.cap ?? c.gained) - m('spentCard') * c.spent;
+      // "Draws X cards": the reading's count stands in for X; the X paid replaces it.
+      const gained = x !== undefined && l.amount?.value === 'X' && c.gained > 0 ? x : c.gained;
+      v *= Math.min(gained, lv.cap ?? gained) - m('spentCard') * c.spent;
       break;
     }
     case 'stats': {
-      const [p, t] = statsOf(l.stats);
+      const [p, t] = statsOf(l.stats, x);
       v *= cfg.body.power * p + cfg.body.toughness * t;
       break;
     }
@@ -270,9 +367,11 @@ export function labelValue(
           ? n
           : typeof c.value === 'number'
             ? c.value
-            : c.varies || c.value === 'X'
-              ? cfg.amounts.varies
-              : n;
+            : c.value === 'X' && x !== undefined
+              ? x
+              : c.varies || c.value === 'X'
+                ? cfg.amounts.varies
+                : n;
       const body = tokenWorth(l, cfg);
       v = (body > 0 ? body : v) * Math.min(count, lv.cap ?? count);
       break;
@@ -292,8 +391,10 @@ export function labelValue(
     const objs = (l.object ?? []).map((o) => table[o]).filter((x) => x !== undefined);
     if (objs.length) v *= Math.max(...objs);
   }
-  if (l.limits.length) v *= limitFactor(l, limitRules(cfg), cfg);
-  if (l.condition) v *= m('condition');
+  // A limit naming X ("mana value X or less") is the caster's to meet: X is paid to fit the target.
+  const limits = x !== undefined ? l.limits.filter((lim) => !/X/.test(lim)) : l.limits;
+  if (limits.length) v *= limitFactor(limits, limitRules(cfg), cfg);
+  if (l.condition || wantsCondition(card, l.ability)) v *= m('condition');
   if (l.choice) v *= m('choice');
   if (l.needs?.includes('combat')) v *= m('needsCombat');
   else if (l.needs?.some((x) => x === 'creature-you-control' || x === 'self'))
@@ -302,22 +403,27 @@ export function labelValue(
 
   const activated = (l.cost ?? []).some((c) => c !== 'sacrifice-self');
   const lasting = lv.lasting || (l.duration === 'while' && !activated);
+  // A cost that spends the card itself (sacrifice, exile, or return it) can be paid once.
+  const repeatable = l.repeatable && !(l.cost ?? []).some((c) => SELF_SPENT.has(c));
   const manaShare = (per: number) => Math.max(m('minCostShare'), 1 - per * (l.costMana ?? 0));
-  if (l.repeatable && !lasting) {
+  if (repeatable && !lasting) {
     v *= activated
       ? m('repeatActivated') * manaShare(m('perActivationMana'))
       : triggerFactor(ability, cfg);
   } else if (l.costMana) v *= manaShare(m('onceMana'));
+  // A narrow trigger fires less often, whether what it does lasts or not.
+  if (ability?.shape === 'triggered') v *= triggerNarrowing(card, l.ability, cfg);
   for (const c of l.cost ?? []) {
     const f = (cfg.costParts as Record<string, number>)[c];
     if (f !== undefined) v *= f;
   }
-  if (l.speed === 'instant' && !l.repeatable && !lasting) v *= m('instant');
+  if (l.speed === 'instant' && !repeatable && !lasting) v *= m('instant');
 
-  // An Aura goes with its creature (two cards for one); Equipment stays but costs to move.
+  // An Aura goes with its creature (two cards for one). Equipment stays but costs to
+  // move, and whatever it gives works only through a creature of yours that carries it.
   const onCreature = lv.aim === 'yours' && l.object?.includes('creature');
-  if (onCreature && /\bAura\b/.test(card.typeLine)) v *= m('aura');
-  else if (onCreature && /\bEquipment\b/.test(card.typeLine)) v *= m('equipment');
+  if (/\bEquipment\b/.test(card.typeLine)) v *= m('equipment') * m('needsCreature');
+  else if (onCreature && /\bAura\b/.test(card.typeLine)) v *= m('aura');
   return v;
 }
 
@@ -349,11 +455,19 @@ export function scoreWith(
   cfg: CardScoreConfig,
   abilities: readonly EffectAbilityStructure[],
 ): CardScore {
-  const parts = new Map<string, number>();
-  const add = (name: string, value: number) => {
-    if (Math.abs(value) >= 0.005) parts.set(name, (parts.get(name) ?? 0) + value);
+  type Parts = Map<string, { value: number; kind: PartKind }>;
+  const parts: Parts = new Map();
+  const addTo = (to: Parts, name: string, value: number, kind: PartKind = 'effect') => {
+    if (Math.abs(value) >= 0.005) to.set(name, { value: (to.get(name)?.value ?? 0) + value, kind });
   };
-  if (isLand(card) && card.layout !== 'modal_dfc') return { score: 0, parts: [] };
+  const add = (name: string, value: number, kind: PartKind = 'effect') =>
+    addTo(parts, name, value, kind);
+  // A split card, or a two-faced card with two spells, is cast as one face: each face is an option.
+  const faces = facesToChoose(card);
+  const byFace: Parts[] = faces.map(() => new Map());
+  const addAt = (a: number, name: string, value: number, kind?: PartKind) =>
+    addTo(faces.length ? (byFace[abilities[a]?.face ?? 0] ?? parts) : parts, name, value, kind);
+  if (isLand(card) && card.layout !== 'modal_dfc') return { score: 0, role: 0, parts: [] };
 
   const p = stat(card.power);
   const t = stat(card.toughness);
@@ -362,7 +476,7 @@ export function scoreWith(
     const pw = p ?? cfg.amounts.varies;
     const tw = t ?? cfg.amounts.varies;
     const body = (cfg.body.power * pw + cfg.body.toughness * tw) * (vehicle ? cfg.body.vehicle : 1);
-    add(`body ${card.power}/${card.toughness}`, body);
+    add(`body ${card.power}/${card.toughness}`, body, 'body');
     const front =
       TWO_PERMANENT_FACES.has(card.layout) && card.faces?.length
         ? (card.faces[0]!.text ?? '').toLowerCase()
@@ -375,7 +489,7 @@ export function scoreWith(
       if (v) names.push(k.toLowerCase());
       kw += v;
     }
-    if (names.length) add(`keywords (${names.join(', ')})`, kw);
+    if (names.length) add(`keywords (${names.join(', ')})`, kw, 'body');
   } else if (card.keywords.includes('Flash') && !card.types.includes('instant')) {
     add('keywords (flash)', cfg.keywords.values['Flash'] ?? 0);
   }
@@ -388,13 +502,14 @@ export function scoreWith(
     byAbility.set(l.ability, list);
   }
   const best = new Map<string, number>();
-  const abilityValue = new Map<number, { name: string; value: number }[]>();
+  const frontKeys = new Set(labels.filter((l) => !l.face).map(labelKey));
+  const abilityValue = new Map<number, { name: string; value: number; kind?: PartKind }[]>();
+  const choiceRe = choiceRules(cfg);
   for (const [a, ls] of [...byAbility].sort((x, y) => x[0] - y[0])) {
     const ab = abilities[a];
     const drain = ls.some((l) => l.label === 'drain');
     const answers = ls.some((l) => l.label === 'removal' || l.label === 'sweeper');
     const upgrade = ab?.sentences.some((x) => /\binstead\b/i.test(x.normalized)) ?? false;
-    const out: { name: string; value: number }[] = [];
     if (ab?.shape === 'additionalCost') {
       // An additional cost to cast the spell is its price, not an effect.
       const codes = new Set(ls.flatMap((l) => l.cost ?? []));
@@ -403,11 +518,14 @@ export function scoreWith(
       for (const c of codes)
         v += (cfg.spellCosts.values[c] ?? 0) * (c === 'sacrifice' && several ? 2 : 1);
       for (const l of ls) if (l.label === 'minus-counters') v += labelValue(card, l, cfg, ab);
-      out.push({ name: 'additional cost', value: v });
-      abilityValue.set(a, out);
+      abilityValue.set(a, [{ name: 'additional cost', value: v, kind: 'cost' }]);
       continue;
     }
+    const out: { name: string; value: number; label: ReadLabel }[] = [];
     for (const l of ls) {
+      // The back face of a permanent that transforms repeats much of its front: count that once.
+      const back = (l.face ?? 0) > 0 && !faces.length && TWO_PERMANENT_FACES.has(card.layout);
+      if (back && frontKeys.has(labelKey(l))) continue;
       // A creature's own lifelink is its keyword, valued with the body.
       if (l.label === 'lifegain' && l.kind === 'lifelink' && l.object?.includes('self')) continue;
       // A drain's life gained and lost are the drain itself.
@@ -420,9 +538,28 @@ export function scoreWith(
       const key = `${l.label}/${l.kind ?? ''}`;
       if (upgrade && best.has(key)) v = Math.max(0, v - best.get(key)!);
       else best.set(key, Math.max(best.get(key) ?? 0, v));
-      out.push({ name: partName(l), value: v });
+      out.push({ name: partName(l), value: v, label: l });
     }
-    abilityValue.set(a, out);
+    // Alternatives inside one ability count once, at the best of them.
+    const keepBest = (alt: (l: ReadLabel) => boolean) => {
+      const alts = out.filter((x) => alt(x.label));
+      const top = alts.reduce((m, x) => (x.value > m.value ? x : m), alts[0]!);
+      for (const x of alts) if (x !== top) x.value = 0;
+    };
+    // One effect read twice: a token copy as a token maker and a copy; a search as a card and a tutor.
+    for (const [one, two] of SAME_EFFECT)
+      if (out.some((x) => one(x.label)) && out.some((x) => two(x.label)))
+        keepBest((l) => one(l) || two(l));
+    // A keyword that offers a choice (fabricate: a counter or a Servo) gives one of its effects.
+    if (ab?.keywords?.some((k) => choiceRe.keywords.test(k.normalized))) keepBest(() => true);
+    // "Your choice of flying or lifelink": one of the keywords granted.
+    if (ab?.sentences.some((s) => choiceRe.pattern.test(s.normalized))) keepBest(isGrant);
+    // A die's row happens as often as its numbers come up.
+    const share = ab ? dieShare(abilities, a) : 1;
+    abilityValue.set(
+      a,
+      out.filter((x) => x.value !== 0).map((x) => ({ name: x.name, value: x.value * share })),
+    );
   }
 
   // Modes of one choice: the k best count whole, the rest at the modes share.
@@ -441,26 +578,179 @@ export function scoreWith(
     ranked.forEach(({ a }, i) => {
       modal.add(a);
       const share = i < k ? 1 : cfg.modes.value;
-      for (const x of abilityValue.get(a) ?? []) add(x.name, x.value * share);
+      for (const x of abilityValue.get(a) ?? []) addAt(a, x.name, x.value * share, x.kind);
     });
   }
-  for (const [a, vs] of abilityValue) if (!modal.has(a)) for (const x of vs) add(x.name, x.value);
+  for (const [a, vs] of abilityValue)
+    if (!modal.has(a)) for (const x of vs) addAt(a, x.name, x.value, x.kind);
 
   if (card.types.includes('planeswalker')) add('planeswalker', cfg.planeswalker.value);
   if (card.layout === 'modal_dfc' && card.faces?.some((f) => /\bLand\b/.test(f.typeLine)))
     add('land back face', cfg.landFace.value);
-  if (!cardReadWhole(card).effects) add('text the labeller did not read', cfg.unread.value);
+  const unread = unreadCount(card, labels, abilities);
+  if (unread) add('text the labeller did not read', unread * unreadAllowance(card, cfg));
 
-  const x = /\{X\}/.test(manaCostsOf(card)[0] ?? '') ? cfg.amounts.x : 0;
-  const perMv = isCreature(card) ? cfg.manaValue.creature : cfg.manaValue.noncreature;
-  add(
-    `mana value ${card.mv}${x ? ' plus X' : ''}`,
-    -perMv * Math.pow(card.mv + x, cfg.manaValue.exponent),
-  );
-  add('colored pips', -cfg.pips.value * Math.max(0, coloredPips(card) - 1));
+  // X is paid as a deck usually pays it; an X that only sets a threshold, only up to it.
+  const xs = xPaid(card, cfg);
+  const xMana =
+    xs === undefined
+      ? 0
+      : xCount(card) * (labels.some(namesX) ? xs : Math.min(xs, cfg.x.threshold));
+  if (xs !== undefined) add('X (cast small or big)', cfg.x.flex);
+  const creature = isCreature(card);
+  const perMv = creature ? cfg.manaValue.creature : cfg.manaValue.noncreature;
+  let mv = card.mv;
+  if (faces.length) {
+    // The face worth most for its mana counts whole, the other as a mode not chosen.
+    const net = byFace.map(
+      (ps, f) =>
+        [...ps.values()].reduce((t, x) => t + x.value, 0) -
+        perMv * Math.pow(faces[f]!, cfg.manaValue.exponent),
+    );
+    const top = net[1]! > net[0]! ? 1 : 0;
+    mv = faces[top]!;
+    byFace.forEach((ps, f) => {
+      for (const [name, x] of ps) add(name, x.value * (f === top ? 1 : cfg.modes.value), x.kind);
+    });
+  }
+  const mana = Math.pow(mv + xMana, cfg.manaValue.exponent);
+  const manaName = `mana value ${mv}${xMana ? ` plus X ${xMana}` : ''}`;
+  add(manaName, -perMv * mana, 'cost');
+  add('colored pips', -cfg.pips.value * Math.max(0, coloredPips(card) - 1), 'cost');
 
-  const list = [...parts].map(([name, value]) => ({ name, value: round2(value) }));
-  return { score: round2(list.reduce((s, x) => s + x.value, 0)), parts: list };
+  const list = [...parts].map(([name, x]) => ({ name, value: round2(x.value), kind: x.kind }));
+  const sum = (kind: PartKind) =>
+    list.filter((x) => x.kind === kind).reduce((s, x) => s + x.value, 0);
+  // The role view: a creature's mana buys its effect and a body that matters less the bigger it is.
+  const body = sum('body');
+  const cap = cfg.views.bodyCap;
+  const bonus = body > 0 ? cap * (1 - Math.exp(-body / cap)) : body;
+  const roleMana = creature ? (cfg.manaValue.creature - cfg.views.creatureMana) * mana : 0;
+  return {
+    score: round2(list.reduce((s, x) => s + x.value, 0)),
+    role: round2(sum('effect') + sum('cost') + roleMana + bonus),
+    parts: list,
+  };
+}
+
+/** The view of a score a builder decision reads. */
+export function scoreView(s: CardScore, view: ScoreView): number {
+  return view === 'role' ? s.role : s.score;
+}
+
+const labelKey = (l: ReadLabel) => `${l.label}/${l.kind ?? ''}`;
+
+/** A mana cost's mana value: numbers count as printed, X as nothing, every other symbol as one ({2/W} as two). */
+export function costMv(cost: string): number {
+  let mv = 0;
+  for (const [, sym] of cost.matchAll(/\{([^}]+)\}/g)) {
+    const n = /^(\d+)(?:\/.*)?$/.exec(sym!);
+    mv += n ? Number(n[1]) : /^[XYZ]$/.test(sym!) ? 0 : 1;
+  }
+  return mv;
+}
+
+/**
+ * The mana values of the faces a card is cast as one of: a split card's
+ * halves, or both faces of a two-faced card whose faces are both spells.
+ * Empty for every other card.
+ */
+function facesToChoose(card: CardRecord): number[] {
+  const f = card.faces ?? [];
+  if (f.length < 2) return [];
+  const choose =
+    card.layout === 'split' ||
+    (card.layout === 'modal_dfc' && !f.some((x) => /\bLand\b/.test(x.typeLine)));
+  return choose ? f.map((x) => costMv(x.manaCost ?? '')) : [];
+}
+
+/** Pairs of labels that read one effect twice when one ability has both. */
+const SAME_EFFECT: [(l: ReadLabel) => boolean, (l: ReadLabel) => boolean][] = [
+  [
+    (l) => l.label === 'token-maker' && l.kind === 'copy',
+    (l) => l.label === 'copy' && l.kind === 'token',
+  ],
+  [
+    (l) => l.label === 'tutor',
+    (l) => (l.label === 'card-advantage' || l.label === 'card-flow') && l.kind === 'search',
+  ],
+];
+/** A label that grants a keyword, the options of "your choice of". */
+const isGrant = (l: ReadLabel) =>
+  l.label === 'evasion-grant' || l.kind === 'keyword' || l.kind === 'lifelink';
+
+const compiledChoices = new WeakMap<CardScoreConfig, { keywords: RegExp; pattern: RegExp }>();
+function choiceRules(cfg: CardScoreConfig) {
+  let r = compiledChoices.get(cfg);
+  if (!r) {
+    const words = cfg.choices.keywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    r = {
+      keywords: new RegExp(`^(?:${words.join('|') || '(?!)'})\\b`, 'i'),
+      pattern: new RegExp(cfg.choices.pattern, 'i'),
+    };
+    compiledChoices.set(cfg, r);
+  }
+  return r;
+}
+
+const DIE_ROW = /^(\d+)(?:\s*[—–-]\s*(\d+))?\s*\|/;
+
+/**
+ * A die-roll row ("10—19 | Draw two cards") happens as often as its numbers
+ * come up: its width over the die's faces, the die read from the ability
+ * before the rows ("roll a d20") or, failing that, the rows' highest number.
+ */
+function dieShare(abilities: readonly EffectAbilityStructure[], a: number): number {
+  const row = DIE_ROW.exec(abilities[a]!.text);
+  if (!row) return 1;
+  let first = a;
+  while (first > 0 && DIE_ROW.test(abilities[first - 1]!.text)) first--;
+  const die = /\broll (?:a|one) d(\d+)\b/i.exec(abilities[first - 1]?.text ?? '');
+  let faces = die ? Number(die[1]) : 0;
+  if (!faces)
+    for (let i = first; i < abilities.length && DIE_ROW.test(abilities[i]!.text); i++) {
+      const m = DIE_ROW.exec(abilities[i]!.text)!;
+      faces = Math.max(faces, Number(m[2] ?? m[1]));
+    }
+  const lo = Number(row[1]);
+  const hi = Number(row[2] ?? row[1]);
+  return faces > 0 ? clamp((hi - lo + 1) / faces, 0, 1) : 1;
+}
+
+/**
+ * Abilities the labeller did not read, on a card it did not read whole: each
+ * with a label it read only in part, and each with no label that a keyword
+ * line or an additional cost does not explain; the modes of one choice count
+ * once. At least one, since the card says some text went unread.
+ */
+export function unreadCount(
+  card: CardRecord,
+  labels: readonly ReadLabel[],
+  abilities: readonly EffectAbilityStructure[],
+): number {
+  if (cardReadWhole(card).effects) return 0;
+  const labelled = new Set(labels.map((l) => l.ability));
+  const partial = new Set(labels.filter((l) => l.partial).map((l) => l.ability));
+  const choices = new Set<number>();
+  let n = 0;
+  abilities.forEach((ab, i) => {
+    if (ab.shape === 'keyword' || ab.shape === 'additionalCost' || ab.shape === 'modal') return;
+    if (labelled.has(i) && !partial.has(i)) return;
+    if (ab.parent !== undefined) {
+      if (choices.has(ab.parent)) return;
+      choices.add(ab.parent);
+    }
+    n += partial.has(i) ? 0.5 : 1;
+  });
+  return Math.max(0.5, n);
+}
+
+/** What one unread ability is allowed: `share` of a read ability's mean worth for the card's kind and rarity. */
+export function unreadAllowance(card: CardRecord, cfg: CardScoreConfig): number {
+  const kind: UnreadKind = isCreature(card) ? 'creature' : 'noncreature';
+  const rarity: UnreadRarity =
+    card.rarity === 'common' || card.rarity === 'uncommon' ? card.rarity : 'rare';
+  return cfg.unread.share * cfg.unread.values[kind][rarity];
 }
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -480,7 +770,25 @@ export function checkCardScore(c: CardScoreConfig): string[] {
   nums('body', c.body, ['power', 'toughness', 'vehicle']);
   nums('manaValue', c.manaValue, ['creature', 'noncreature', 'exponent']);
   nums('amounts', c.amounts, ['x', 'varies']);
-  for (const k of ['pips', 'otherLimit', 'modes', 'unread', 'landFace', 'planeswalker'] as const)
+  nums('x', c.x, ['mana', 'threshold', 'flex']);
+  nums('views', c.views, ['bodyCap', 'creatureMana']);
+  if (isNum(c.views?.bodyCap) && c.views.bodyCap <= 0) out.push('views.bodyCap: must be above 0');
+  why('choices', c.choices);
+  if (
+    !Array.isArray(c.choices?.keywords) ||
+    !c.choices.keywords.every((k) => typeof k === 'string')
+  )
+    out.push('choices.keywords: must be a list of keywords');
+  try {
+    new RegExp(c.choices?.pattern ?? '');
+  } catch {
+    out.push('choices.pattern: not a regular expression');
+  }
+  nums('unread', c.unread, ['share']);
+  for (const k of UNREAD_KINDS)
+    for (const r of UNREAD_RARITIES)
+      if (!isNum(c.unread?.values?.[k]?.[r])) out.push(`unread.values.${k}.${r}: must be a number`);
+  for (const k of ['pips', 'otherLimit', 'modes', 'landFace', 'planeswalker'] as const)
     nums(k, c[k] as unknown as Record<string, unknown>, ['value']);
   nums('keywords', c.keywords, ['powerRef']);
   for (const [k, v] of Object.entries(c.keywords?.values ?? {}))

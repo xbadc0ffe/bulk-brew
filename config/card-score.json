@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "body": {
     "power": 0.55,
     "toughness": 0.27,
@@ -70,7 +70,39 @@
   "amounts": {
     "x": 3,
     "varies": 2,
-    "why": "An X spell is read as cast with X = 3, and pays those 3 mana in its mana value part; an amount that varies with the game (a count, a creature's power) is read as 2, what bulk boards usually give."
+    "why": "An X outside the mana cost (an ability's X, a count the text calls X) is read as 3; an amount that varies with the game (a count, a creature's power) is read as 2, what bulk boards usually give. An X in the mana cost is under x."
+  },
+  "x": {
+    "mana": 5,
+    "threshold": 3,
+    "flex": 0.3,
+    "why": "An X in the mana cost is read as cast with the X a deck usually pays: what 5 mana in all leaves after the rest of the cost (at least 1; {X}{X} splits it), the mana a deck has when it casts an X spell around its fifth turn. X amounts, X tokens, X cards drawn, and +X/+0 count that X, and the mana value part charges it. An X that only sets a threshold (a limit \"mana value X or less\", \"unless its controller pays X\", converge) costs at most 3, a bulk creature's usual mana value, since the caster pays only what the target needs; such a limit is the caster's to meet, so it does not narrow the label. X spells are never dead, cast small early or big late: 0.3 points for that. Hand-set: the X pairs the judges saw are too few to fit on."
+  },
+  "views": {
+    "bodyCap": 1,
+    "creatureMana": 0.45,
+    "why": "Two views of the same parts. The body view counts every part whole and is how a creature slot compares cards. The role view is how a role compares cards, creatures against spells: the role's effect and the costs count whole, and the body and its keywords become a bonus that tapers toward 1 point (bodyCap: 1 - e^(-body/1)), and a creature pays 0.45 a mana there like a spell, since the mana buys the effect. Both fitted by hand on the design halves of both rounds (from no taper and 0.6): no taper ranked creatures over spells far more often than the judges did; a cap of 0.5 or 2, or a creature rate of 0.6, agreed with them less."
+  },
+  "choices": {
+    "keywords": ["Fabricate", "Riot"],
+    "pattern": "\\byour choice of\\b",
+    "why": "Some abilities offer their effects as alternatives, and only the best one happens: fabricate and riot (a counter or a token, a counter or haste), and \"your choice of\" a keyword among several granted. Modal spells (modes), die rolls (each row at the share of the die it covers), and the faces of a split card are read the same way elsewhere in card-score.ts."
+  },
+  "unread": {
+    "values": {
+      "creature": {
+        "common": 0.62,
+        "uncommon": 0.84,
+        "rare": 1.23
+      },
+      "noncreature": {
+        "common": 1.3,
+        "uncommon": 1.37,
+        "rare": 1.77
+      }
+    },
+    "share": 1,
+    "why": "A card the labeller did not read whole most often does something in the text it missed. Each ability with no label (keyword lines and additional costs aside; the modes of one choice once) is allowed what a read ability is worth on average on cards of its kind and rarity, and each ability the labeller read only in part half of that, at least half in all. The values are those means over every card read whole in the pinned pack (npm run score:compare -- --unread, 2026-12-21 pack, after the other numbers here); share scales them and is fitted (the fit kept 1). Nothing here reads popularity or tags."
   },
   "killShare": {
     "byAmount": [0, 0.26, 0.55, 0.78, 0.91, 0.97, 0.99, 1],
@@ -272,7 +304,7 @@
         "play": 0.8
       },
       "aim": "yours",
-      "why": "Finding the card you want is worth about a card; onto the battlefield it also saves the casting."
+      "why": "Finding the card you want is worth about a card; onto the battlefield it also saves the casting. A search read both as a tutor and as a card gained in one ability counts once, at the larger."
     },
     "ramp": {
       "value": 1.5,
@@ -289,7 +321,7 @@
     "ritual": {
       "value": 0.3,
       "aim": "yours",
-      "why": "Mana once is a burst that costs a card: little."
+      "why": "Mana once is a burst that costs a card: little. Mana a trigger adds (when the creature attacks) is read as this burst each time it triggers, not as mana every turn; only a trigger at the beginning of a step each turn makes lasting ramp."
     },
     "mana-token": {
       "value": 0.5,
@@ -344,7 +376,7 @@
       "cap": 5,
       "aim": "yours",
       "both": 0.4,
-      "why": "A creature token is worth its body and keywords at the body's rates; a noncreature token's own ability (a Clue's draw, a Food's life, a Treasure's mana) has its own label, so the token itself adds little. A token copy is worth a creature."
+      "why": "A creature token is worth its body and keywords at the body's rates; a noncreature token's own ability (a Clue's draw, a Food's life, a Treasure's mana) has its own label, so the token itself adds little. A token copy is worth a creature. A token copy read both as a token maker and as a copy in one ability counts once, at the larger."
     },
     "pump": {
       "value": 1,
@@ -488,11 +520,11 @@
   "modifiers": {
     "repeatActivated": {
       "value": 2.2,
-      "why": "An activated ability usable again and again is worth about two uses over a game, after the turns it waits and the mana it ties up (hand-set; the fit kept it)."
+      "why": "An activated ability usable again and again is worth about two uses over a game, after the turns it waits and the mana it ties up (hand-set; the fits kept it). One whose cost spends the card itself (sacrifice, exile, return, or discard it) is used once, whatever the reading says."
     },
     "repeatTriggered": {
       "value": 1.44,
-      "why": "A trigger that repeats and whose event no rule in triggers names (an upkeep has one): about one and a half uses over a game (fitted on the design half from a hand-set 1.8)."
+      "why": "A trigger that repeats and whose event no rule in triggers names (an upkeep has one): about one and a half uses over a game (fitted on the first design half from a hand-set 1.8). Any triggered ability also takes the limits on what its trigger watches for (a Treefolk spell, creatures with counters), by the limits rules, since a narrow event fires less often; a color the card has itself is no limit."
     },
     "perActivationMana": {
       "value": 0.12,
@@ -508,7 +540,7 @@
     },
     "condition": {
       "value": 0.55,
-      "why": "A condition the caster does not control holds about half the time."
+      "why": "A condition the caster does not control holds about half the time. The reading's wants supply one the label does not carry: a want at a condition's place (an \"activate only if\", an intervening if, an effect's condition) that the card does not meet by itself."
     },
     "choice": {
       "value": 0.8,
@@ -560,7 +592,7 @@
     },
     "equipment": {
       "value": 0.85,
-      "why": "Equipment stays when the creature dies but costs mana to move."
+      "why": "Equipment stays when the creature dies but costs mana to move, and what it gives works only through a creature of yours that carries it, so the needs-a-creature share applies too."
     },
     "anyTarget": {
       "value": 0.25,
@@ -703,11 +735,7 @@
   },
   "modes": {
     "value": 0.15,
-    "why": "Of a modal choice, the modes the card lets you pick count whole; each other mode adds a little, for the flexibility."
-  },
-  "unread": {
-    "value": 0.8,
-    "why": "A sentence the labeller could not read usually does something; about an average effect's worth, so an unread card is not ranked as blank."
+    "why": "Of a modal choice, the modes the card lets you pick count whole; each other mode adds a little, for the flexibility. The face of a split card (or of a two-faced card with a spell on each face) not cast counts the same way, and the mana value charged is the face cast."
   },
   "landFace": {
     "value": 1,

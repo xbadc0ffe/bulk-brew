@@ -5,17 +5,20 @@
 // The score only orders similar cards, so every measure is within a group;
 // cards fall in a design half (fitting) and a held-out half (proof) by their
 // oracle id (score-evidence.ts). The pairs and answers live in
-// eval/score-pairs.json, the win rates in eval/score-winrates.json, and the
+// eval/score-pairs.json and eval/score-pairs-2.json (one file a round), the
+// win rates in eval/score-winrates.json, and the
 // page in eval/score-compare.md.
 //
 // Usage: npm run score:compare                 the page, from the committed evidence
-//        npm run score:compare -- --design     design-half numbers only, on the console
-//        npm run score:compare -- --fit        the coordinate search on the design half, on the console
-//        npm run score:compare -- --pairs      sample the main pairs into the pairs file
+//        npm run score:compare -- --design     design-half numbers only, every round, on the console
+//        npm run score:compare -- --fit        the coordinate search on the design halves, on the console
+//        npm run score:compare -- --unread     the mean worth of a read ability, for config unread.values
+//        npm run score:compare -- --pairs      sample the main pairs (and from round 2 the weak spots) into the round's file
 //        npm run score:compare -- --sanity     sample the sanity panel: held-out pairs the scores disagree on
 //        npm run score:compare -- --packets <batch>   blind packets (main, second, sanity) in data/review/score/
-//        npm run score:compare -- --collect <batch>   the judges' answers into the pairs file
+//        npm run score:compare -- --collect <batch>   the judges' answers into the round's file
 //        npm run score:compare -- --winrates   17Lands win rates from data/corpus/raw into the win rates file
+//        --round <n> picks the round for --pairs, --sanity, --packets, and --collect (default 1)
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -40,7 +43,7 @@ import {
   type ScorePair,
   type WinRatesFile,
 } from './score-evidence.ts';
-import { fit, report, sanityPairs } from './score-report.ts';
+import { fit, report, sanityPairs, unreadMeans } from './score-report.ts';
 
 const PACK_PATH = path.join(ROOT, 'data', 'packs', PACK_FILE);
 const WINRATES_FILE = path.join(ROOT, 'eval', 'score-winrates.json');
@@ -398,10 +401,15 @@ async function main(): Promise<void> {
   const batch = arg('collect');
   if (batch) return collect(batch);
   const { pack, config } = load();
+  if (flag('unread')) return void console.log(unreadMeans(pack, config).join('\n'));
   const input = {
     pack,
     config,
-    pairs: readPairs(ROUNDS[0]!),
+    rounds: ROUNDS.filter((r) => existsSync(r.file)).map((r) => ({
+      n: r.n,
+      name: path.relative(ROOT, r.file),
+      file: readPairs(r),
+    })),
     winRates: existsSync(WINRATES_FILE)
       ? (JSON.parse(readFileSync(WINRATES_FILE, 'utf8')) as WinRatesFile)
       : undefined,
