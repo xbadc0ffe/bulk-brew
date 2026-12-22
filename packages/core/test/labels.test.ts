@@ -2374,3 +2374,15 @@ describe('a cost that removes counters the card only enters with', () => {
     expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
   });
 });
+
+describe('"that player" after a condition that names a player', () => {
+  it('is every player alike after "If a player would"', () => {
+    // "If a player would draw a card except the first one ..., that player discards a card instead."
+    expectLabel('Magus of the Chains', { label: 'card-advantage', side: 'both' });
+    expectLabel('Magus of the Chains', { label: 'discard', side: 'both' });
+  });
+
+  it('is the player hit after "If a player is dealt damage this way"', () => {
+    expectLabel('Sonic Shrieker', { label: 'discard', side: 'opponents' });
+  });
+});

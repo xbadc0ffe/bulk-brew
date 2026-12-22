@@ -1960,6 +1960,20 @@ function triggerSide(trigger: PartText | undefined, thatPlayer = false): LabelSi
   return undefined;
 }
 
+/**
+ * "If a player would draw a card ..., that player discards a card instead": the player a
+ * condition names, as a trigger's would (Magus of the Chains: every player alike).
+ */
+function conditionPlayerSide(env: SideEnv): LabelSide | undefined {
+  for (let i = env.at; i >= 0; i--)
+    for (const c of conditionTexts(env.list[i]!.rec)) {
+      // "If a player is dealt damage this way": the player the ability hit, not any player.
+      const m = /^(?:if )?(a|each|an) (player|opponent)\b(?!.*\bthis way\b)/i.exec(c.trim());
+      if (m) return m[2]!.toLowerCase() === 'opponent' ? 'opponents' : 'both';
+    }
+  return undefined;
+}
+
 interface SideEnv {
   aim: LabelAim;
   ctx: Ctx;
@@ -1997,7 +2011,7 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
       if (w === 'controller' || w === 'owner')
         return playerSide(w, { ...env, at: i, aim: recordAim(env.list[i]!.rec, env) });
     }
-    return triggerSide(env.ctx.trigger, true) ?? aimSide(env.aim);
+    return triggerSide(env.ctx.trigger, true) ?? conditionPlayerSide(env) ?? aimSide(env.aim);
   }
   if (who === 'controller' || who === 'owner') {
     // "Enchanted creature's controller", "target creature's owner": the object the text names.
