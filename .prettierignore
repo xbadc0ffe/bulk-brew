@@ -6,6 +6,8 @@ data/packs
 docs/rules
 package-lock.json
 eval/results
+# Written by npm run score:compare -- --winrates, one line
+eval/score-winrates.json
 # Written by npm run learn:build
 config/learned
 data/learned.json

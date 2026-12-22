@@ -10,6 +10,7 @@ import cardStrength from '../../../config/card-strength.json';
 import themeRules from '../../../config/theme-rules.json';
 import cardNeeds from '../../../config/card-needs.json';
 import themeBulk from '../../../config/theme-bulk.json';
+import cardScore from '../../../config/card-score.json';
 import learnedPlans from '../../../config/learned/plans.json';
 import learnedTags from '../../../config/learned/tags.json';
 import settingsDefaults from '../../../config/settings.defaults.json';
@@ -37,6 +38,7 @@ export const CONFIG = {
   cardNeeds,
   themeBulk,
   learned: { plans: learnedPlans, tags: learnedTags },
+  cardScore,
 } as unknown as BulkBrewConfig;
 
 /** The shipped config without the learned data: the hand-set minimums and best fit by deck score. */

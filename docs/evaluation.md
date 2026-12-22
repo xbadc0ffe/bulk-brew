@@ -15,6 +15,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval       | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel | whether the effect reads labels                 |
 | Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel    | whether a family's needs or supply move         |
+| A change to the card score on the reading     | `npm run score:compare`                         | whether it ranks similar cards better           |
 
 ## Principles
 
@@ -340,6 +341,20 @@ The same method as `roles:compare`, for card needs on the labeller's reading (`c
 
 `roles:compare`, `display-tags:compare`, `strength:compare`, and `needs:compare` share their sampling, packets, and collecting (`on-labels.ts`); each keeps its own purposes and page.
 
+## score:compare
+
+```sh
+npm run score:compare                 # eval/score-compare.md from the committed evidence
+npm run score:compare -- --design     # the design half only, on the console, with the pairs the new score gets wrong
+npm run score:compare -- --fit        # the fit on the design half, on the console
+npm run score:compare -- --winrates   # eval/score-winrates.json from the 17Lands game data (corpus:fetch -- --drafts <sets>)
+npm run score:compare -- --pairs | --sanity | --packets <batch> | --collect <batch>   # build the judged pairs (main, second, sanity)
+```
+
+Measures the card score on the reading (`docs/guides/card-strength.md`, "Card score on the reading") against card strength, only within a group: a role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with the two cards at most one mana value apart. Cards fall in a design half and a held-out half by a hash of their oracle id (`score-evidence.ts`); fit and design read only the design half.
+
+The evidence: `eval/score-pairs.json`, seeded pairs of commons and uncommons judged blind by fresh agents from the cards' text with names hidden and no score shown ("in an ordinary deck that wants this effect, which card would you rather have, or about equal?"), a fifth answered again by a second judge who sees each pair the other way round; and `eval/score-winrates.json`, each bulk card's 17Lands games-in-hand win rate per set less its color's one-color mean, paired at random within a set, a group, and a half. The page shows agreement (pairs ordered as the evidence orders them) per group and mana value on both halves, the held-out head to head with a sign test, the sanity panel (new held-out pairs where the two scores disagree, judged blind after the score was frozen), the 40 largest rank changes within a group with each score's largest parts, and the held-out pairs a judge called clear that the new score gets wrong. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one number at a time by a few multiples, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value. Nothing here reaches the builder, so `npm run eval` shows no deltas.
+
 ## Card and deck diagnostics
 
 ```sh
@@ -378,6 +393,7 @@ data/review/keys/<batch>.json            answer keys, never read by a judge
 data/review/judgments/<batch>/<id>.json  one answer per packet
 data/review/results/<batch>.json, .md    collations
 data/review/checks/                      review:check results
+data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity)
 ```
 
 Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`.

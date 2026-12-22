@@ -16,6 +16,7 @@ export * from './scan.ts';
 export * from './lands.ts';
 export * from './colors.ts';
 export * from './strength.ts';
+export * from './card-score.ts';
 export * from './builder.ts';
 export * from './grow.ts';
 export * from './options.ts';
