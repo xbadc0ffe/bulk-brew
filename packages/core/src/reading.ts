@@ -105,7 +105,7 @@ export const WANT_FLAGS = {
   granted: 'g',
 } as const;
 
-/** A token as a consumer reads it: `LabelToken` without its colors, keywords, name, or text. */
+/** A token as a consumer reads it: `LabelToken` without its name or text. */
 export interface ReadToken {
   types: string[];
   subtypes: string[];
@@ -113,6 +113,10 @@ export interface ReadToken {
   toughness?: string;
   /** How many: a number or X, and whether it varies with a count, a stat, or the text. */
   count: { value?: number | 'X'; varies?: true };
+  /** Color letters ("W", "B"; "C" for colorless); absent when the text gives none. */
+  colors?: string[];
+  /** Its keywords, lower case ("lifelink", "changeling": every creature type). */
+  keywords?: string[];
 }
 
 /** A label as a consumer reads it: `CardLabel` without its text, record paths, or details. */
@@ -231,6 +235,10 @@ function encodeToken(t: LabelToken): PackToken {
   if (t.toughness !== undefined) out.h = t.toughness;
   if (t.count.value !== undefined) out.n = t.count.value;
   if (varies(t.count)) out.f = LABEL_FLAGS.varies;
+  // One letter per color; a value that is no single letter has no place in the string.
+  const colors = (t.colors ?? []).filter((c) => /^[WUBRGC]$/.test(c));
+  if (colors.length) out.c = colors.join('');
+  if (t.keywords?.length) out.w = [...t.keywords];
   return out;
 }
 
@@ -504,6 +512,8 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
     if (t.h !== undefined) token.toughness = t.h;
     if (t.n !== undefined) token.count.value = t.n;
     if (t.f?.includes(F.varies)) token.count.varies = true;
+    if (t.c) token.colors = [...t.c];
+    if (t.w) token.keywords = [...t.w];
     out.token = token;
   }
   return out;

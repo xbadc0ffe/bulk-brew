@@ -192,6 +192,10 @@ export interface PackToken {
   n?: number | 'X';
   /** "v" when how many varies with a count, a stat, or the text. */
   f?: string;
+  /** Color letters as printed, "C" for colorless ("W", "BR"); absent when the text gives none. */
+  c?: string;
+  /** Keywords as printed, lower case ("lifelink", "changeling"). */
+  w?: string[];
 }
 
 /**

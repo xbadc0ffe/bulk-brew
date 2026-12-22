@@ -99,7 +99,8 @@
         "shield",
         "absorb.*"
       ],
-      "lifelink": ["lifelink"]
+      "lifelink": ["lifelink"],
+      "everyType": ["all creature types"]
     },
     "onceAbilityWords": ["Power-up", "Exhaust"],
     "helpVerbs": [
@@ -1393,12 +1394,12 @@
     },
     {
       "label": "lifegain",
-      "definition": "A player gains life, or your creatures have or gain lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
+      "definition": "A player gains life, or your creatures have or gain lifelink, a lifelink counter, or come as tokens with lifelink. Its side says who: when an opponent gains it (Swords to Plowshares), the side is opponents.",
       "aim": "help",
       "rules": [
         {
           "verbs": ["gain-life"],
-          "test": ["notReplacement"]
+          "test": ["notGainReplacement"]
         },
         {
           "verbs": ["grant-keyword", "has-keyword"],
@@ -1407,6 +1408,34 @@
           "set": {
             "kind": "lifelink"
           }
+        },
+        {
+          "verbs": ["grant-keyword"],
+          "keywordSet": "lifelink",
+          "test": ["stolen"],
+          "set": {
+            "kind": "lifelink",
+            "side": "yours"
+          },
+          "note": "A creature the same ability took for the turn gains you the life (Zidane, Tantalus Thief)."
+        },
+        {
+          "verbs": ["create-token"],
+          "tokenKeywordSet": "lifelink",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "lifelink"
+          },
+          "note": "Tokens with lifelink (Haazda Marshal, Call to the Feast)."
+        },
+        {
+          "verbs": ["put-counters"],
+          "counterSet": "lifelink",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "lifelink"
+          },
+          "note": "A lifelink counter on your creature (Duskfang Mentor, Unbreakable Bond)."
         }
       ],
       "tags": {
@@ -1889,6 +1918,34 @@
           "notSelf": true
         },
         "related": ["pump"]
+      }
+    },
+    {
+      "label": "creature-type",
+      "definition": "Your creatures, or the card itself, are every creature type: each tribe's cards count them. Changeling tokens show on the token-maker label's token keywords instead.",
+      "aim": "help",
+      "rules": [
+        {
+          "verbs": ["become-type"],
+          "detail": ["all-creature-types"],
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "every"
+          },
+          "note": "\"Creatures you control are every creature type\" (Maskwood Nexus), \"Equipped creature ... is every creature type\" (Amorphous Axe)."
+        },
+        {
+          "verbs": ["grant-keyword", "become-type"],
+          "keywordSet": "everyType",
+          "side": ["yours", "both"],
+          "set": {
+            "kind": "every"
+          },
+          "note": "\"Target creature gains all creature types until end of turn\" (Amoeboid Changeling)."
+        }
+      ],
+      "tags": {
+        "anyTags": ["gives-changeling", "becomes-changeling", "gains-changeling"]
       }
     },
     {

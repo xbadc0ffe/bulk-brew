@@ -139,6 +139,8 @@ export interface LabelRule {
   sideFrom?: 'other';
   /** A keyword set in the vocabulary: the record's counter kind must be in it ("a flying counter"). */
   counterSet?: string;
+  /** A keyword set in the vocabulary: some keyword of the token the record makes is in it ("a token with lifelink"). */
+  tokenKeywordSet?: string;
   /** The record has no object ("Prevent all combat damage"). */
   noObject?: boolean;
   /** The object as printed is not a reference back ("sacrifice it at the next end step"). */
@@ -319,6 +321,7 @@ export const COST_PARTS = [
 interface CompiledRule extends LabelRule {
   keywordRe?: RegExp;
   counterRe?: RegExp;
+  tokenKeywordRe?: RegExp;
 }
 
 interface CompiledLabel extends Omit<LabelDefinition, 'rules'> {
@@ -373,6 +376,7 @@ const RULE_KEYS = new Set([
   'aim',
   'sideFrom',
   'counterSet',
+  'tokenKeywordSet',
   'noObject',
   'notReferenced',
   'test',
@@ -563,13 +567,14 @@ function checkRule(
       !(r.keywordSet in cfg.vocabulary.keywordSets))
   )
     problems.push(`${at}.keywordSet: "${String(r.keywordSet)}" is not in vocabulary.keywordSets`);
-  if (
-    r.counterSet !== undefined &&
-    (typeof r.counterSet !== 'string' ||
-      !isObject(cfg.vocabulary?.keywordSets) ||
-      !(r.counterSet in cfg.vocabulary.keywordSets))
-  )
-    problems.push(`${at}.counterSet: "${String(r.counterSet)}" is not in vocabulary.keywordSets`);
+  for (const k of ['counterSet', 'tokenKeywordSet'] as const)
+    if (
+      r[k] !== undefined &&
+      (typeof r[k] !== 'string' ||
+        !isObject(cfg.vocabulary?.keywordSets) ||
+        !(r[k] in cfg.vocabulary.keywordSets))
+    )
+      problems.push(`${at}.${k}: "${String(r[k])}" is not in vocabulary.keywordSets`);
   for (const k of ['noObject', 'notReferenced', 'noGain'] as const)
     if (r[k] !== undefined && typeof r[k] !== 'boolean')
       problems.push(`${at}.${k}: must be true or false`);
@@ -628,6 +633,7 @@ export function compileLabels(
         ...r,
         ...(r.keywordSet ? { keywordRe: whole(sets[r.keywordSet]!) } : {}),
         ...(r.counterSet ? { counterRe: whole(sets[r.counterSet]!) } : {}),
+        ...(r.tokenKeywordSet ? { tokenKeywordRe: whole(sets[r.tokenKeywordSet]!) } : {}),
       })),
     })),
   };
@@ -2025,6 +2031,11 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
       if (w === 'controller' || w === 'owner')
         return playerSide(w, { ...env, at: i, aim: recordAim(env.list[i]!.rec, env) });
     }
+    // "Each opponent faces a villainous choice — You draw a card, or that player discards a
+    // card": the player the words before the dash name (Davros, Dalek Creator).
+    const own = env.list[env.at];
+    if (own && riderTexts(own.rec, 'label').some((t) => /\bopponents?\b/i.test(t)))
+      return 'opponents';
     return triggerSide(env.ctx.trigger, true) ?? conditionPlayerSide(env) ?? aimSide(env.aim);
   }
   if (who === 'controller' || who === 'owner') {
@@ -2169,6 +2180,8 @@ function matchRule(r: CompiledRule, info: Info, ctx: Ctx, test: TestEnv): boolea
   if (!has(r.counter, counterOf(rec))) return false;
   if (r.duration && !r.duration.includes(info.duration ?? durationOf(rec) ?? 'none')) return false;
   if (r.keywordRe && !keywordsOf(rec).some((k) => r.keywordRe!.test(k))) return false;
+  if (r.tokenKeywordRe && !(tokenOf(rec)?.keywords ?? []).some((k) => r.tokenKeywordRe!.test(k)))
+    return false;
   if (r.counterRe && !r.counterRe.test(counterOf(rec) ?? '')) return false;
   if (r.noObject && objectOf(rec)) return false;
   if (r.notReferenced) {
@@ -2425,6 +2438,20 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
       env.list.slice(0, env.at).some((x) => verbOf(x.rec) === 'gain-control')
     );
   },
+  /** The creature the same ability just took ("gain control ... It gains lifelink"): yours this turn. */
+  stolen: (i, c, env) => !RECORD_TESTS.notStolen!(i, c, env),
+  /**
+   * Not a replacement of a life gain ("If you would gain life, you gain that much life plus 1
+   * instead": Honor Troll adds to life gained, it makes none). A draw or a death replaced by a
+   * gain makes life (Words of Worship, The Darkness Crystal).
+   */
+  notGainReplacement: (i) =>
+    !(
+      isReplacement(i.rec) &&
+      (detailOf(i.rec) === 'replacement' ||
+        conditionEvents(i.rec).some((e) => e.event === 'gain-life') ||
+        conditionTexts(i.rec).some((t) => /\bwould gain life\b/.test(t)))
+    ),
   /** "+3/-3" on a creature that may be theirs: it loses at least as much toughness as it gains power. */
   harmfulStats: (i) => harmfulStats(i),
   notHarmfulStats: (i) => !harmfulStats(i),
@@ -2675,6 +2702,8 @@ interface Draft {
   cards?: { gained: number; spent: number };
   /** The rule's keyword set: only those keywords are the label's. */
   keywordRe?: RegExp;
+  /** The rule's token keyword set: only those keywords of the token are the label's. */
+  tokenKeywordRe?: RegExp;
   /** The rule's aim, where it differs from the label's. */
   aim?: LabelAim;
   /** The rule's `noGain`: dropped when another label of the ability gains you something. */
@@ -2794,6 +2823,7 @@ function ruleDrafts(
             ? { object: objectTypes(sideInfo.object!), limits: [...objectLimits(sideInfo.object!)] }
             : {}),
           ...(r.keywordRe ? { keywordRe: r.keywordRe } : {}),
+          ...(r.tokenKeywordRe ? { tokenKeywordRe: r.tokenKeywordRe } : {}),
           ...(r.aim ? { aim: r.aim } : {}),
           ...(r.noGain ? { noGain: true } : {}),
         }),
@@ -3464,21 +3494,102 @@ const FLIPPED: Record<LabelSide, LabelSide> = {
   both: 'both',
 };
 
-function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
+const CARD_TYPES = new Set([
+  'artifact',
+  'battle',
+  'creature',
+  'enchantment',
+  'land',
+  'planeswalker',
+]);
+
+/** A type line's card types, lower case, and its subtypes ("Artifact Creature — Alien Scientist"). */
+function typeLineFacts(typeLine: string): { types: string[]; subtypes: string[] } {
+  const [left = '', right = ''] = typeLine.split(' — ');
+  return {
+    types: left
+      .toLowerCase()
+      .split(' ')
+      .filter((w) => CARD_TYPES.has(w)),
+    subtypes: right.split(' ').filter(Boolean),
+  };
+}
+
+/** "It's a Food artifact", "it's a 4/4 black Zombie", "an artifact in addition to its other types". */
+const EXCEPT_IS =
+  /\b(?:it's|it is|they're|they are)(?: an?)?(?: (?:\d+|X)\/(?:\d+|X))?(?: (?:white|blue|black|red|green|colorless)(?:(?:,| and|, and) (?:white|blue|black|red|green))*)?((?: [A-Z][\w'-]*)*)((?: (?:artifact|battle|creature|enchantment|land|planeswalker))*)/g;
+
+/**
+ * The types and subtypes of a token copy where the text gives them: the card's own for a copy
+ * of itself, the copied object's one card type and subtype otherwise ("a copy of target
+ * artifact you control"), and what its "except" says it is ("except it's a Food artifact ...
+ * and it loses all other card types": Shelob, Child of Ungoliant).
+ */
+function copyTypes(
+  token: TokenSpec,
+  card: LabelCard,
+  ctx: Ctx,
+): { types: string[]; subtypes: string[] } {
+  // In a granted ability ("It gains myriad"), "~" is what receives it.
+  const of = isSelf(token.copyOf!) && ctx.granted ? ctx.receiver : token.copyOf!;
+  let types: string[] = [];
+  let subtypes: string[] = [];
+  if (!of) {
+    // A receiver the text does not name: its types are unknown.
+  } else if (isSelf(of)) ({ types, subtypes } = typeLineFacts(faceTypeLine(card, ctx.face)));
+  else {
+    const named = objectTypes(of).filter((t) => CARD_TYPES.has(t));
+    const limits = objectLimits(of);
+    // Alternatives ("artifact or creature") leave the type open.
+    if (named.length === 1 && !(of.alts?.length ?? 0)) {
+      types = [...limits.flatMap((l) => (/^type:[a-z]+$/.test(l) ? [l.slice(5)] : [])), named[0]!];
+      subtypes = limits.flatMap((l) => (/^subtype:[^|]+$/.test(l) ? [l.slice(8)] : []));
+    }
+  }
+  const except = token.except ?? '';
+  for (const m of except.matchAll(EXCEPT_IS)) {
+    const subs = m[1]!.trim().split(' ').filter(Boolean);
+    const ts = m[2]!.trim().split(' ').filter(Boolean);
+    // "It's a 1/1 green Frog" sets its creature types; "in addition to its other types" adds.
+    const adds = /^ in addition to its other types\b/.test(except.slice(m.index + m[0].length));
+    if (subs.length) subtypes = adds ? [...new Set([...subtypes, ...subs])] : subs;
+    types = /\bloses all other card types\b/.test(except) && ts.length ? ts : [...types, ...ts];
+  }
+  return { types: [...new Set(types)], subtypes };
+}
+
+/** An amass record's Army: "amass Zombies 2" makes a 0/0 black Zombie Army creature token. */
+function amassToken(rec: EffectRecord): LabelToken | undefined {
+  const m = /\bamass(?:es)? ([A-Z][\w'-]*?)s? (?:\d+|X|[a-z]+)\b/.exec(recordText(rec));
+  if (!m) return undefined;
+  return {
+    count: { value: 1 },
+    power: '0',
+    toughness: '0',
+    colors: ['B'],
+    types: ['creature'],
+    subtypes: [m[1]!, 'Army'],
+  };
+}
+
+function finish(d: Draft, pathOf: Map<Info, number[]>, card: LabelCard): CardLabel {
   const recs = d.infos.map((i) => i.rec);
   const first = recs[0];
   const token = d.def.label === 'token-maker' && first ? tokenOf(first) : undefined;
   const duration = d.infos[0]?.duration ?? (first ? durationOf(first) : undefined);
   const stats = first ? statsOf(first) : undefined;
-  const keywords = (first ? keywordsOf(first) : []).filter(
-    (k) => !d.keywordRe || d.keywordRe.test(k),
-  );
+  const keywords = (
+    first ? (d.tokenKeywordRe ? (tokenOf(first)?.keywords ?? []) : keywordsOf(first)) : []
+  ).filter((k) => !(d.keywordRe ?? d.tokenKeywordRe) || (d.keywordRe ?? d.tokenKeywordRe)!.test(k));
   const ctx = d.ctx;
   let lt: LabelToken | undefined;
   if (token) {
     const { text: _t, copyOf, ...rest } = token;
-    lt = { ...rest, ...(copyOf ? { copy: true as const } : {}) };
-  }
+    lt = {
+      ...rest,
+      ...(copyOf ? { ...copyTypes(token, card, ctx), copy: true as const } : {}),
+    };
+  } else if (first && verbOf(first) === 'amass') lt = amassToken(first);
   return {
     label: d.def.label,
     ability: ctx.ability,
@@ -3494,7 +3605,8 @@ function finish(d: Draft, pathOf: Map<Info, number[]>): CardLabel {
     limits: d.limits,
     ...(d.conditions.length ? { condition: [...new Set(d.conditions)].join('; ') } : {}),
     ...(d.choices?.length ? { choice: [...new Set(d.choices)].join('; ') } : {}),
-    ...(d.amount ? { amount: d.amount } : {}),
+    // A token's keyword is no amount: the record's amount counts the tokens.
+    ...(d.amount && !d.tokenKeywordRe ? { amount: d.amount } : {}),
     ...(d.kind ? { kind: d.kind } : {}),
     ...(d.needs ? { needs: d.needs } : {}),
     ...(duration ? { duration } : {}),
@@ -3792,7 +3904,7 @@ export function cardLabels(
       ),
     );
   const order = new Map(rules.labels.map((l) => [l.label, l.index]));
-  const labels = merge(withoutGain(drafts, listOf).map((d) => finish(d, pathOf)));
+  const labels = merge(withoutGain(drafts, listOf).map((d) => finish(d, pathOf, card)));
   return labels.sort(
     (a, b) =>
       a.ability - b.ability ||

@@ -2399,3 +2399,126 @@ describe('a static ability that acts as the card enters', () => {
     expectLabel('Vesuvan Shapeshifter', { label: 'copy', repeatable: true });
   });
 });
+
+describe("a token's facts", () => {
+  const tokenOf = (name: string) => labelsOf(name).find((l) => l.label === 'token-maker')?.token;
+  const amassOf = (name: string) =>
+    labelsOf(name).find((l) => l.label === 'counters' && l.kind === 'amass')?.token;
+
+  it('keeps the colors and keywords the text gives', () => {
+    // "Create a 1/1 white Soldier creature token with lifelink."
+    expect(tokenOf('Haazda Marshal')).toMatchObject({ colors: ['W'], keywords: ['lifelink'] });
+    expect(tokenOf('Maskwood Nexus')).toMatchObject({ colors: ['U'], keywords: ['changeling'] });
+  });
+
+  it("gives a copy the copied object's type, or the card's own for a copy of itself", () => {
+    // "a copy of target creature you control"; "a copy of target artifact you control".
+    expect(tokenOf('Cackling Counterpart')).toMatchObject({ types: ['creature'], copy: true });
+    expect(tokenOf('Cogwork Assembler')).toMatchObject({ types: ['artifact'], copy: true });
+    expect(tokenOf('Council of Reeds')).toMatchObject({
+      types: ['creature'],
+      subtypes: ['Human', 'Scientist', 'Hero'],
+    });
+  });
+
+  it('reads what the "except" says the copy is', () => {
+    // "except it's a 1/1 green Frog": its creature types are Frog alone.
+    expect(tokenOf('Croaking Counterpart')).toMatchObject({
+      types: ['creature'],
+      subtypes: ['Frog'],
+    });
+    // "except it's a Food artifact with ... and it loses all other card types".
+    expect(tokenOf('Shelob, Child of Ungoliant')).toMatchObject({
+      types: ['artifact'],
+      subtypes: ['Food'],
+    });
+  });
+
+  it('copies what receives a granted myriad, not the card that grants it', () => {
+    // Duke Ulder Ravengard is a Human Noble Soldier; the copies are of another creature.
+    expect(tokenOf('Duke Ulder Ravengard')).toMatchObject({ types: ['creature'], subtypes: [] });
+  });
+
+  it("gives amass its Army's creature type", () => {
+    // "amass Zombies 1": a 0/0 black Zombie Army.
+    expect(amassOf('Lazotep Reaver')).toMatchObject({
+      types: ['creature'],
+      subtypes: ['Zombie', 'Army'],
+      colors: ['B'],
+    });
+  });
+
+  it('reads a token maker whose trigger ends in a villainous choice', () => {
+    // "... create a 3/3 black Dalek artifact creature token with menace if an opponent lost 3
+    // or more life this turn. Then each opponent who lost 3 or more life this turn faces a
+    // villainous choice — You draw a card, or that player discards a card."
+    expectLabel('Davros, Dalek Creator', { label: 'token-maker', kind: 'creature', side: 'yours' });
+    expect(tokenOf('Davros, Dalek Creator')).toMatchObject({
+      types: ['artifact', 'creature'],
+      subtypes: ['Dalek'],
+      keywords: ['menace'],
+    });
+    expectLabel('Davros, Dalek Creator', { label: 'card-advantage', kind: 'draw', side: 'yours' });
+    expectLabel('Davros, Dalek Creator', { label: 'discard', side: 'opponents' });
+    // "Each opponent faces a villainous choice — You draw three cards, or that player discards
+    // three cards": "you" is the caster.
+    expectLabel("Great Intelligence's Plan", {
+      label: 'card-advantage',
+      side: 'yours',
+      cards: [3, 0],
+    });
+    // "That opponent discards all the cards in their hand, then draws that many cards minus one".
+    expectLabel('Sycorax Commander', { label: 'card-flow', kind: 'draw', side: 'opponents' });
+  });
+});
+
+describe('lifelink from tokens, counters, and a stolen creature', () => {
+  it('reads a token with lifelink as lifegain', () => {
+    expectLabel('Haazda Marshal', { label: 'lifegain', kind: 'lifelink', side: 'yours' });
+  });
+
+  it('reads a lifelink counter on your creature as lifegain', () => {
+    // "put a lifelink counter on up to one other target non-Human creature".
+    expectLabel('Duskfang Mentor', { label: 'lifegain', kind: 'lifelink', side: 'yours' });
+    expectLabel('Unbreakable Bond', { label: 'lifegain', kind: 'lifelink', side: 'yours' });
+  });
+
+  it('reads lifelink on a creature the same ability took for the turn as yours', () => {
+    // "gain control of target creature an opponent controls until end of turn. Untap it. It
+    // gains lifelink and haste until end of turn."
+    expectLabel('Zidane, Tantalus Thief', {
+      label: 'lifegain',
+      kind: 'lifelink',
+      side: 'yours',
+      duration: 'end-of-turn',
+    });
+  });
+
+  it('reads a draw replaced by a gain as lifegain, a gain made bigger as none', () => {
+    // "The next time you would draw a card this turn, you gain 5 life instead."
+    expectLabel('Words of Worship', { label: 'lifegain', side: 'yours', amount: 5 });
+    // "If you would gain life, you gain that much life plus 1 instead."
+    expectNo('Honor Troll', 'lifegain');
+  });
+});
+
+describe('every creature type', () => {
+  it('reads your creatures or the card being every creature type', () => {
+    expectLabel('Maskwood Nexus', {
+      label: 'creature-type',
+      kind: 'every',
+      scope: 'all',
+      side: 'yours',
+    });
+    expectLabel('Amorphous Axe', { label: 'creature-type', kind: 'every', duration: 'while' });
+    expectLabel('Mistform Ultimus', { label: 'creature-type', object: ['self'] });
+  });
+
+  it('reads a grant of all creature types', () => {
+    expectLabel('Amoeboid Changeling', {
+      label: 'creature-type',
+      ability: 1,
+      duration: 'end-of-turn',
+    });
+  });
+});
