@@ -58,6 +58,7 @@ import {
   sourceOf,
   statsOf,
   toOf,
+  fromOf,
   tokenOf,
   triggerOf,
   triggerWord,
@@ -1735,6 +1736,25 @@ interface Tally {
   sides: Set<LabelSide>;
 }
 
+/**
+ * The cards a discard of `n` spends, given its conditions. Avoided by paying another price
+ * ("unless you pay {E}{E}", "unless you return a land you control"), it spends none; "unless
+ * you discard an artifact card" spends one; avoided only by how the game stands ("unless you
+ * attacked this turn"), it spends them all, since the card does not promise more. Any other
+ * condition ("if you control a Wizard") makes it no sure cost.
+ */
+function avoidableDiscard(conditions: string[], n: number): number {
+  if (!conditions.length) return n;
+  if (conditions.some((c) => !/^unless /.test(c))) return 0;
+  const who = '(?:you|they|that player)';
+  if (conditions.some((c) => new RegExp(`^unless ${who} discards? an? .*card$`).test(c)))
+    return Math.min(n, 1);
+  const price = new RegExp(
+    `^unless ${who} (?:pays?|sacrifices?|returns?|exiles?|taps?|removes?|puts?|reveals?|waterbends?|discards?)\\b`,
+  );
+  return conditions.some((c) => price.test(c)) ? 0 : n;
+}
+
 /** Records that move cards without gaining any. */
 const FLOW_KINDS = new Set(['scry', 'surveil', 'arrange', 'explore', 'clash']);
 
@@ -1784,11 +1804,23 @@ function cardCounts(
           /^card(?:-in-(?:library|exile))?$/.test(objectKind(o))
         )
           gain(objectCount(o), 'impulse');
-        else if (verb === 'discard' && side !== 'opponents') {
-          // A discard the card lets you avoid ("unless you attacked") is not a sure cost.
-          if (conditionTexts(info.rec).length) return;
-          t.spent += again * countValue(amountOf(info.rec), o ? objectCount(o) : 1);
+        // "You may play lands and cast spells from the top of your library": its top card.
+        else if (verb === 'play-from-zone' && fromOf(info.rec) === 'library') gain(1, 'impulse');
+        // The monarch draws a card at each of its end steps: an open number of cards.
+        else if (verb === 'monarch') gain(VARIABLE_COUNT, 'draw');
+        else if (verb === 'connive' || verb === 'learn') {
+          // Connive is draw a card, then discard a card; learn counts as its rummage ("discard
+          // a card to draw a card"), since the decks have no sideboard to fetch a Lesson from.
+          const n = verb === 'connive' && o ? groupSize(o) : 1;
+          gain(n, 'draw');
+          t.spent += again * n;
           t.found.push({ member: mi, at, kind: 'discard', gain: false });
+        } else if (verb === 'discard' && side !== 'opponents') {
+          const n = countValue(amountOf(info.rec), o ? objectCount(o) : 1);
+          const conditions = conditionTexts(info.rec);
+          t.spent += again * avoidableDiscard(conditions, n);
+          // Its "unless" is the price's, not a condition on the cards gained.
+          if (!conditions.length) t.found.push({ member: mi, at, kind: 'discard', gain: false });
         } else if (verb === 'tuck' && o && objectKind(o) === 'card-in-hand') {
           t.spent += again * objectCount(o);
           t.found.push({ member: mi, at, kind: 'put-back', gain: false });

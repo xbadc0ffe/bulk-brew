@@ -85,6 +85,7 @@ export const keywordsOf = (r: EffectRecord): string[] => r.keywords ?? [];
 export const counterOf = (r: EffectRecord): string | undefined => r.counter;
 export const tokenOf = (r: EffectRecord): TokenSpec | undefined => r.token;
 export const toOf = (r: EffectRecord): string | undefined => r.to;
+export const fromOf = (r: EffectRecord): string | undefined => r.from;
 export const detailOf = (r: EffectRecord): string | undefined => r.detail;
 export const isOptional = (r: EffectRecord): boolean => !!r.optional;
 export const grantedOf = (r: EffectRecord): GrantedAbility[] => r.granted ?? [];

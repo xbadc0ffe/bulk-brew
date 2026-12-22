@@ -761,10 +761,31 @@ describe('rules from the tag comparison', () => {
     expectNo('Fatal Frenzy', 'sacrifice-outlet');
   });
 
-  it('costs read as alternatives; a discard you may avoid costs nothing', () => {
+  it('costs read as alternatives; a discard is avoided only by paying another price', () => {
     expectLabel('Final Payment', { label: 'sacrifice-outlet', cost: ['sacrifice'] });
     expectLabel('Final Payment', { label: 'removal', kind: 'destroy' });
-    expectLabel('Chart a Course', { label: 'card-advantage', cards: [2, 0] });
+    // "Then discard a card unless you attacked this turn": a condition, so the card spends one.
+    expectLabel('Chart a Course', { label: 'card-flow', cards: [2, 1] });
+    // "If you do, discard a card unless a permanent entered face down": a repeatable loot.
+    expectLabel('Oblivious Bookworm', { label: 'card-flow', kind: 'draw', cards: [1, 1] });
+    expectNo('Oblivious Bookworm', 'card-advantage');
+    // "Discard two cards unless you discard an artifact card": one card at least.
+    expectLabel('Thirst for Knowledge', { label: 'card-advantage', cards: [3, 1] });
+    // "Unless you return a land you control to its owner's hand": another price, no card spent.
+    expectLabel('Tragic Lesson', { label: 'card-advantage', cards: [2, 0] });
+  });
+
+  it('connive, learn, the monarch, and playing from the top of your library count cards', () => {
+    // Connive: draw a card, then discard a card.
+    expectLabel("Raffine's Silencer", { label: 'card-flow', kind: 'draw', cards: [1, 1] });
+    expectLabel('Mob Lookout', { label: 'card-flow', kind: 'draw', cards: [1, 1] });
+    expectLabel('Security Bypass', { label: 'card-flow', kind: 'draw', repeatable: true });
+    // Learn counts as its rummage: the decks have no sideboard to fetch a Lesson from.
+    expectLabel('Divide by Zero', { label: 'card-flow', kind: 'draw', cards: [1, 1] });
+    // The monarch draws a card each end step: an open number of cards.
+    expectLabel('Emberwilde Captain', { label: 'card-advantage', kind: 'draw' });
+    expectLabel('Future Sight', { label: 'card-advantage', kind: 'impulse', repeatable: true });
+    expectLabel('Courser of Kruphix', { label: 'card-advantage', kind: 'impulse' });
   });
 
   it('keyword counters, Lander tokens, mana a land makes anyway', () => {
