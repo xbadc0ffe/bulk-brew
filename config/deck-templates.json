@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "templates": {
     "100": {
       "size": 100,
@@ -31,7 +31,7 @@
         "ramp": { "min": 7, "target": 8 },
         "removal": { "min": 6, "target": 8 },
         "cardAdvantage": { "min": 8, "target": 12, "labels": { "min": 6, "target": 9 } },
-        "cardFlow": { "labels": { "min": 1, "target": 2 } },
+        "cardFlow": { "labels": { "min": 0, "target": 1 } },
         "sweeper": { "min": 1, "target": 3 },
         "commanderFinisher": { "min": 2, "target": 4 },
         "cheapInteraction": { "min": 2, "target": 3 },
@@ -70,7 +70,7 @@
       "roles": {
         "removal": { "min": 4, "target": 7 },
         "cardAdvantage": { "min": 2, "target": 4, "labels": { "min": 1, "target": 3 } },
-        "cardFlow": { "labels": { "min": 0, "target": 2 } },
+        "cardFlow": { "labels": { "min": 0, "target": 1 } },
         "cheapInteraction": { "min": 2, "target": 4 },
         "finisher": { "min": 2, "target": 4 },
         "ramp": { "min": 0, "target": 1 },
