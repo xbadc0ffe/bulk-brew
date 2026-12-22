@@ -862,321 +862,189 @@
       ]
     },
     "removal-that-hits-any-nonland-permanent": {
-      "seed": "strength-on-labels-102c",
+      "seed": "strength-on-labels-102a",
       "decision": "labels",
-      "why": "Stays on labels. Round 1 after the reading pass (`strength-on-labels-102a`): 25 to 0 (5 arguable) on the tags-only group, no labels-only card. The owed pair panel then showed Minimus Containment, read whole as a lock Aura on any nonland permanent, losing this +0.5 and its slot in 9 of 10 pairs; by the rule that the modifier reads the object of whatever earns removal, it now also reads the lock and steal clauses that earn removal, with their object any permanent, and was judged again. On a fresh sample (`strength-on-labels-102c`): 29 to 0 (1 arguable) on the tags-only group and 12 to 5 (5 arguable) on the labels-only group. The other side was right on labels only: Geyadrone Dihada, Temporal Distortion, Archmage's Charm, Confusion in the Ranks, Dack Fayden. Over-read: a steal that lasts one turn (Geyadrone Dihada), a freeze of tapped permanents (Temporal Distortion), a steal limited by mana value (Archmage's Charm), and a steal only of artifacts (Dack Fayden).",
+      "why": "Stays on labels after the reading pass. On a fresh sample (`strength-on-labels-102a`): 25 to 0 (5 arguable) on the tags-only group and no labels-only card. A version that also read the lock and steal clauses that earn removal, with their object any permanent, passed a fresh check (`strength-on-labels-102c`: 29 to 0 on the tags-only group, 12 to 5 with 5 arguable on the 22 cards only it gave, over-reading one-turn and exchange steals) and was taken back after the branch pair panel: the two requests it alone decided went to the build without it (Minimus Containment over Sword of Forge and Frontier, Confusion in the Ranks over Steel Wrecking Ball).",
       "cards": {
-        "bca3f496-ce2a-4715-ae47-5641c33d629e": {
-          "name": "Giant's Grasp",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Steals any nonland permanent while the Aura stays, but it needs a Giant you control, which most decks of its color lack."
-        },
-        "e1105d84-86b5-44ef-9efc-d994ee1c35cc": {
-          "name": "Geyadrone Dihada",
-          "group": "labels",
-          "answer": "no",
-          "why": "Corruption counters go only on creatures or planeswalkers, and the -3 steal lasts one turn."
-        },
-        "2097ac9e-0f9b-4cd0-8537-2518195e4549": {
-          "name": "Reality Strobe",
-          "group": "tags",
-          "answer": "no",
-          "why": "Repeated bounce; the permanent comes back."
-        },
         "8a9525f4-74a6-44f0-a1b1-d57937d7783b": {
           "name": "Temporal Fissure",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only, even with storm copies."
+          "why": "Returns permanents to hand (bounce), even with storm copies; nothing stays gone."
         },
-        "9dbfa026-e364-4111-a03a-e9b1693bc7b7": {
-          "name": "Rite of Undoing",
+        "6f23621e-eceb-402e-a8d3-8e2b734762b3": {
+          "name": "Banishing Knack",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Grants a bounce ability for a turn; bounce does not last."
         },
-        "7cfc14ce-9940-4c61-9daa-2c6dbf1a80ad": {
-          "name": "Gust of Wind",
+        "4567a42a-aa1c-4ca2-b5e2-b09acac3f276": {
+          "name": "Braids's Frightful Return",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Chapter III lets the opponent choose whether and what to sacrifice; an edict-style punisher, not targeted removal."
         },
-        "c7111365-b96b-4d6a-8c3c-73a0d8baf641": {
-          "name": "Lay Claim",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura that takes control of any permanent for as long as it stays."
-        },
-        "ca597a0d-b510-4b25-9a83-4d4e613546f5": {
-          "name": "Bound in Gold",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura on any permanent that stops it attacking, blocking, and using non-mana activated abilities while it stays."
-        },
-        "bda496f9-5362-46f2-ad4f-cd96410c3c61": {
-          "name": "Volition Reins",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura that takes control of any permanent for as long as it stays."
-        },
-        "b0a16783-31c2-4b2a-835d-774dc385f99a": {
-          "name": "Temporal Distortion",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only keeps tapped creatures and lands from untapping; removes nothing."
-        },
-        "112df1e4-01aa-4e01-b56f-b5ae519c87fd": {
-          "name": "Take Possession",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura that takes control of any permanent, and split second makes it hard to answer."
-        },
-        "8fe7436b-2467-486e-8a2d-7cbf21a65da9": {
-          "name": "Consign // Oblivion",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce on one half and discard on the other."
-        },
-        "9913da11-07f0-494a-8c47-11629dcb5be2": {
-          "name": "You Come to a River",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce or a combat trick."
-        },
-        "84d0c616-2fce-47f4-bfdd-783741a63fd2": {
-          "name": "Kiora Bests the Sea God",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Chapter III takes control of any permanent an opponent controls for good, two turns after it is cast."
-        },
-        "5383a1c1-662f-46fe-a0e5-0f38efe1a37a": {
-          "name": "Detention Vortex",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Locks down any nonland permanent, but the opponent can pay 3 at sorcery speed to destroy the Aura, so it may only delay."
-        },
-        "acd881eb-f3b4-4174-9fc2-e3c7c213886b": {
-          "name": "Boomerang Basics",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "a31a66ee-5ddf-4d70-9ae9-725fc7327706": {
-          "name": "Gone Missing",
+        "a2ae1a1b-5c4f-46ed-90da-bd50ca914e7c": {
+          "name": "Vanishment",
           "group": "tags",
           "answer": "arguable",
-          "why": "Hits any permanent, but putting it on top of the library means the owner redraws it next turn; it costs them a draw rather than the card."
+          "why": "Puts any nonland permanent into its library, but on top, so the owner redraws it next turn; closer to a strong bounce than lasting removal."
         },
-        "855353e2-b686-482a-b987-c6ae456f088c": {
-          "name": "Whoosh!",
+        "b1f2b26c-91b2-4f3c-9f48-6429ec3fde48": {
+          "name": "Repeal",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Bounce to hand with a card draw; does not last."
         },
-        "5068eba6-ccf0-45f2-b0db-40f787ee3308": {
-          "name": "Rules of Acquisition",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of any nonland permanent an opponent controls for good, though the opponent draws three cards."
-        },
-        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
-          "name": "Bilbo, Luckwearer // Burglar's Plot",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Exchange of control needs you to give up a permanent sharing a card type, so it is a trade rather than clean removal."
-        },
-        "6e127e6e-b292-4398-b3fa-8b520a7d26a3": {
-          "name": "Glare of Heresy",
+        "ef100544-3e6d-4661-a1d1-8b02e58c059c": {
+          "name": "Echoing Truth",
           "group": "tags",
           "answer": "no",
-          "why": "Only white permanents."
-        },
-        "8bb51dd2-cc62-48ea-ae8e-52351073a8c9": {
-          "name": "Blatant Thievery",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Permanently takes control of any permanent from each opponent."
-        },
-        "4cd82c7a-86df-4d29-b578-c009208c0d4b": {
-          "name": "Agent of Treachery",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Enters and takes control of any permanent for good."
-        },
-        "d599a38c-7719-443e-bb59-55bd43a8fee6": {
-          "name": "Confiscate",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura that takes control of any permanent for as long as it stays."
-        },
-        "f30943f1-473f-4fa4-b6a7-3dfbd1995ba9": {
-          "name": "Urborg Emissary",
-          "group": "tags",
-          "answer": "no",
-          "why": "Kicked bounce only."
+          "why": "Bounce of a permanent and its copies; does not last."
         },
         "b1eb7a92-3055-426e-9716-cc6d2a69f0af": {
           "name": "Dinrova Horror",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce plus a discard; the owner chooses what to discard, so it is not reliable removal."
+          "why": "Bounce plus a discard; the permanent can come back unless the discard happens to hit it."
         },
-        "b6f4148d-8511-46b3-93ec-2f5eb1e4ffad": {
-          "name": "Blizzard Specter",
+        "6343aa78-2df6-41f3-9366-4933f9e6a93e": {
+          "name": "Stand // Deliver",
           "group": "tags",
           "answer": "no",
-          "why": "The player chooses what to bounce, or discards instead."
-        },
-        "0ee9a743-c678-4a76-b106-53f57a84848d": {
-          "name": "Shifting Loyalties",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Exchange of control needs a permanent of yours sharing a card type, so it is a trade rather than clean removal."
-        },
-        "ae069ba4-8ca6-4eda-8f5d-fc82072d7d40": {
-          "name": "Depart the Realm",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "c7b235e1-746e-4467-be54-4e11e2bf6362": {
-          "name": "Johann's Stopgap",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "b7fde102-7b89-48c7-818c-bdf0eb33c2ee": {
-          "name": "Dream Leash",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Steals any permanent type, but only tapped ones, so enchantments and planeswalkers are rarely reachable."
-        },
-        "85cbb035-25df-43bb-ae06-ab098f448b02": {
-          "name": "Archmage's Charm",
-          "group": "labels",
-          "answer": "no",
-          "why": "The steal mode only reaches mana value 1 or less."
-        },
-        "9a18fb98-796a-43b1-8157-e3afca53a1c0": {
-          "name": "Eject",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "633b541b-e37f-451a-be73-3398e61e0f75": {
-          "name": "Hibernation",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce of green permanents only."
-        },
-        "e119ba58-85e4-49ec-a2f8-3d094187c99d": {
-          "name": "Pure // Simple",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only multicolored permanents, or only Auras and Equipment."
-        },
-        "c2b5d847-f52a-43e3-a5d2-d53cae3d8936": {
-          "name": "Flash Flood",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only red permanents."
-        },
-        "e477abb9-9b99-48a8-8c09-07b120b72540": {
-          "name": "Confusion in the Ranks",
-          "group": "labels",
-          "answer": "no",
-          "why": "A symmetric exchange engine whose swaps depend on what enters; not targeted removal you control."
-        },
-        "ec1f6188-2516-46ac-8a03-7b7285b23a62": {
-          "name": "Celestial Purge",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only black or red permanents."
-        },
-        "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8": {
-          "name": "Dack Fayden",
-          "group": "labels",
-          "answer": "no",
-          "why": "The steal hits artifacts only; the any-permanent emblem is a far-off ultimate."
+          "why": "Stand prevents damage; Deliver is bounce. Neither removes a permanent for good."
         },
         "2fa763ad-4d94-4c3a-a099-13ac22c09ce4": {
           "name": "Regress",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Plain bounce to hand."
         },
-        "2b2d76f5-4c9b-49dc-b202-68095e2d9b29": {
-          "name": "Faith's Fetters",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura on any permanent that stops it attacking, blocking, and using non-mana activated abilities while it stays."
+        "ad9b6737-22c4-45cc-976b-32743ed48462": {
+          "name": "Wipe Away",
+          "group": "tags",
+          "answer": "no",
+          "why": "Split second bounce; still returns to hand."
+        },
+        "d75357f4-d439-48ff-8fd7-52a02f07cc81": {
+          "name": "Intercessor's Arrest",
+          "group": "tags",
+          "answer": "no",
+          "why": "Stops attacking, blocking and activated abilities but leaves the permanent and its static and triggered abilities in play; it does not destroy or exile."
+        },
+        "9913da11-07f0-494a-8c47-11629dcb5be2": {
+          "name": "You Come to a River",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce mode or a pump mode; nothing lasting."
+        },
+        "06e2ce8e-7341-4448-8625-cb1574eb179d": {
+          "name": "Void Snare",
+          "group": "tags",
+          "answer": "no",
+          "why": "Sorcery-speed bounce."
+        },
+        "7fd2cac5-cd29-4a47-9e89-9c6be39a0b67": {
+          "name": "Plan for All Outcomes",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Tucks any nonland permanent into its library, but the owner picks top or bottom and will usually pick top to redraw it."
+        },
+        "96189b18-8cab-4709-b3b6-c4f2003829eb": {
+          "name": "Run Out of Town",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Puts any nonland permanent into its library, but the owner chooses top, so it is often just a delayed redraw."
+        },
+        "97369152-3b85-4cf1-aeb9-b3a8f1c37611": {
+          "name": "Invasion Submersible",
+          "group": "tags",
+          "answer": "no",
+          "why": "Enters-the-battlefield bounce; does not last."
+        },
+        "ecc435e2-deb1-420a-a79f-01dd08747314": {
+          "name": "Pyroblast",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroy mode only hits blue permanents; limited to one color."
         },
         "6b633e58-ea1b-4ed0-addb-6dfd93645ae4": {
           "name": "Banishing Betrayal",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Bounce with surveil; does not last."
         },
-        "38839894-1706-4e11-8310-5ea8dd8866d9": {
-          "name": "Bane of Bala Ged",
+        "9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8": {
+          "name": "Torment of Venom",
           "group": "tags",
           "answer": "no",
-          "why": "The defending player chooses what to exile, like an edict."
+          "why": "-1/-1 counters only reach creatures, and the sacrifice is the opponent's choice."
         },
-        "127ce189-2758-4789-9e02-4aa71d013431": {
-          "name": "Cut the Earthly Bond",
+        "b6f4148d-8511-46b3-93ec-2f5eb1e4ffad": {
+          "name": "Blizzard Specter",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce of enchanted permanents only."
+          "why": "The player chooses which permanent to return, and it is only bounce."
         },
-        "201a4455-1b6b-4e13-a0d5-4cf2116e1673": {
-          "name": "In Bolas's Clutches",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura that takes control of any permanent for as long as it stays."
-        },
-        "043d8dee-379f-4706-ad47-0bb562717007": {
-          "name": "Earth-Cult Elemental",
+        "e8ca5c7e-7d8a-4e86-91ee-2d3576f9fd5d": {
+          "name": "Void Squall",
           "group": "tags",
           "answer": "no",
-          "why": "Edict; each player chooses what to sacrifice."
+          "why": "Bounce twice via rebound; still returns to hand."
         },
-        "f9e31993-bfe1-46fb-8a32-418e97f9cfe1": {
-          "name": "Deny Reality",
+        "54748cb1-d92a-4212-ad76-417ee79b5ef1": {
+          "name": "Wash Out",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Mass bounce of one color; does not last and is limited to a color."
         },
-        "2707f9f4-2b80-47ac-af0a-99fc53af94bf": {
-          "name": "Retraction Helix",
+        "e0462a2c-fb88-495f-813b-6476ee3e62bb": {
+          "name": "Totally Lost",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Puts any nonland permanent into its library, but on top, where the owner redraws it next turn."
+        },
+        "679480aa-f9ad-4a6c-bd79-db9f9f75433d": {
+          "name": "Bespoke Bō",
           "group": "tags",
           "answer": "no",
-          "why": "Grants a one-shot bounce ability."
+          "why": "Enters-the-battlefield bounce; does not last."
         },
-        "7bb843b6-c55b-4796-b1a7-2fff7b05c276": {
-          "name": "Leave in the Dust",
+        "e59d70a2-40ac-45b0-995d-65b9caa290c8": {
+          "name": "Crosis's Charm",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Only the bounce mode hits any permanent; the destroy modes are limited to nonblack creatures or artifacts."
         },
-        "37069c66-c17a-40ac-80f4-14ef49d18008": {
-          "name": "Machine Over Matter",
+        "c2898bbd-82a4-4d26-b6ee-169b0ebe71b4": {
+          "name": "Into the Roil",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Bounce with an optional draw."
         },
-        "060b1a76-22a4-48a5-a353-4d0501367956": {
-          "name": "Surging Aether",
+        "bac52ae6-24ee-4c4f-a32c-3eb9859dc025": {
+          "name": "Trip Up",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Puts any nonland permanent into its library, but the owner chooses top or bottom and will usually choose top."
+        },
+        "acd881eb-f3b4-4174-9fc2-e3c7c213886b": {
+          "name": "Boomerang Basics",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Bounce; does not last."
         },
-        "e844ded0-821a-4378-8f58-bf1e1c0269d5": {
-          "name": "Suppression Bonds",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Aura on any nonland permanent that stops it attacking, blocking, and using activated abilities while it stays."
+        "184dba74-63ed-4820-9174-68adf26bfabf": {
+          "name": "Justice, Vance Astrovik",
+          "group": "tags",
+          "answer": "no",
+          "why": "Enters-the-battlefield bounce of a nontoken permanent; does not last."
+        },
+        "1579bf86-4400-4467-88e8-1c5ba1209804": {
+          "name": "Recoil",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce plus a discard the player chooses; the permanent usually stays in hand."
         }
       },
       "candidate": [
