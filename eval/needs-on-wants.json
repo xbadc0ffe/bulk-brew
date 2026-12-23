@@ -2640,189 +2640,189 @@
       }
     },
     "supply-tokens": {
-      "seed": "needs-on-wants-g10b",
+      "seed": "needs-on-wants-g10c",
       "decision": "labels",
       "why": "",
       "cards": {
-        "ac94860b-70b8-4624-9758-4bb024a56f60": {
-          "name": "Path to Redemption",
+        "c14bd133-ff17-48b3-a1c8-56c93d8c6e43": {
+          "name": "Dauntless Cathar",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its graveyard ability creates a 1/1 Spirit token, a planned second use of the card."
+        },
+        "b13c91be-079a-46f1-8a99-b7dba99bb9c0": {
+          "name": "Fallaji Excavation",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates three Powerstone artifact tokens."
+        },
+        "cb19d2f7-0511-4c66-ba4c-f38516920c20": {
+          "name": "Smashing Success",
           "group": "labels",
           "answer": "arguable",
-          "why": "It makes one Ally token, but only through an expensive five-mana activation; mostly it is a pacifism aura."
+          "why": "Makes a Treasure only when it destroys an artifact; against a land or with no artifact target there is no token."
         },
-        "8db0a379-4cf2-43a7-932b-c5646a604578": {
-          "name": "Into the Fae Court",
+        "d4e4c8a5-e97b-4295-a403-d17834f73502": {
+          "name": "Foul Roads",
           "group": "labels",
           "answer": "yes",
-          "why": "Always creates a 1/1 Faerie token along with the card draw."
+          "why": "Its one non-mana ability sacrifices the land to create a Pilot creature token."
         },
-        "fbb0173d-7ec9-4f43-b457-f8de6703497e": {
-          "name": "Fleeting Memories",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Clue token when it enters."
-        },
-        "693d20e9-ad92-44ad-9190-d247c94660eb": {
-          "name": "Squirrel Sanctuary",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Squirrel token on entering and can return to hand to be cast again for more."
-        },
-        "043dd2e5-21e4-49b9-90b2-831e587b2238": {
-          "name": "Containment Breach",
+        "83419229-c266-4022-8297-d1b05ec5ee20": {
+          "name": "Wurmweaver Coil",
           "group": "labels",
           "answer": "arguable",
-          "why": "The Pest token only comes when the destroyed artifact or enchantment costs 2 or less, which is common but not certain."
+          "why": "Mainly a +6/+6 Aura; the Wurm token comes only if you pay GGG and give up the Aura."
         },
-        "0c061a1b-206a-4fcc-92e5-30c8ed9d65c1": {
-          "name": "Artistic Process",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Token creation is one of three modes; it is often cast as removal instead."
-        },
-        "69ca69c7-403b-4b5d-be08-d9dce8ce410e": {
-          "name": "Daring Sleuth // Bearer of Overwhelming Truths",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Only the back face makes Clues, and it needs the deck to sacrifice a Clue from elsewhere before it transforms."
-        },
-        "caa02547-66e3-4e27-a2d3-5e94f3e7a069": {
-          "name": "Thraben Inspector",
+        "35553c2a-0150-49e4-81da-f356c6a17253": {
+          "name": "Sanguine Statuette",
           "group": "labels",
           "answer": "yes",
-          "why": "Investigates on entering, creating a Clue token."
+          "why": "Creates a Blood token when it enters."
         },
-        "27ca3201-a374-4a9d-b0ba-93b391f36844": {
-          "name": "Eriette's Whisper",
+        "a76adc88-e7db-43e2-8fbf-bae95c0838ef": {
+          "name": "Living History",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates a Wicked Role token attached to your creature, an Aura token rather than a creature."
-        },
-        "37f3eda9-3242-4d62-846f-935543d8f4fd": {
-          "name": "Adversary by Algorithm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a 3/3 Illusion token and can be cast again from the graveyard for another."
-        },
-        "2d80ee9c-55d4-4115-8a58-63e8460f9795": {
-          "name": "Desculpting Blast",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The Drone token only comes if the bounced permanent was attacking, so it depends on using it during combat."
-        },
-        "0b19082c-8f80-448b-9e1b-0f324a159409": {
-          "name": "Builder's Talent",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a 0/4 Wall token when the Class enters."
-        },
-        "7010bfbb-8aea-473b-a9a5-27488de13cc5": {
-          "name": "Disturbing Mirth",
-          "group": "labels",
-          "answer": "no",
-          "why": "Manifest dread puts a face-down card from the library onto the battlefield, which is not a token."
-        },
-        "c78d4cec-6764-4cce-96d2-a2d85a57b218": {
-          "name": "Eliminate the Impossible",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Investigates, creating a Clue token."
-        },
-        "4598c221-b111-4bde-b4dc-673186c4efe6": {
-          "name": "Book of Mazarbul",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Amass creates an Orc Army token if you have none, then grows it."
-        },
-        "cf27f1f8-2d95-4a00-97f8-72a244837f08": {
-          "name": "Hot Dog Cart",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Food token on entering."
-        },
-        "e67bd8eb-66db-48af-82f8-74f5595f1928": {
-          "name": "Curious Pair // Treats to Share",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The Adventure half creates a Food token before the creature is cast."
-        },
-        "85ee8ab6-8db5-45d7-85ae-64838771146a": {
-          "name": "Momo, Playful Pet",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A Food token is one of three choices, and only when Momo leaves the battlefield."
-        },
-        "7ca52e15-5a55-4d79-b0bf-0e2dc515ae6a": {
-          "name": "Warbeast of Gorgoroth",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Amass makes an Army token only when a power 4 or greater creature dies, and only one Army at a time."
-        },
-        "68c90a32-d6ee-4595-8517-5f4cb0e4062d": {
-          "name": "Vault Robber",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Repeatedly makes Treasure tokens as long as creature cards are in your graveyard."
-        },
-        "47f71408-5509-4651-9121-fd0867adae00": {
-          "name": "Kitchen",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A land that can make Clue tokens repeatedly, but each one costs five mana in total, so it is a slow late-game trickle."
-        },
-        "31d9a771-09ae-4cd4-bd19-6012f839a9e8": {
-          "name": "Stone Retrieval Unit",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Powerstone token when it enters."
-        },
-        "c6a46fc2-fc8f-4dcd-bca7-682abfbf303d": {
-          "name": "Secret Passage",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A land that can make Clue tokens repeatedly, but each one costs five mana in total, so it is a slow late-game trickle."
+          "why": "Creates a 2/2 Spirit creature token when it enters."
         },
         "1f3b0b15-2c38-4aaa-b527-afbb540a6715": {
           "name": "Toxin Analysis",
           "group": "labels",
           "answer": "yes",
-          "why": "Investigates, creating a Clue token."
+          "why": "Investigate creates a Clue token every time."
         },
-        "b1870fff-b87e-434e-8d4c-d9e60f7f4284": {
-          "name": "Mask of the Jadecrafter",
+        "3de0e14f-c917-4c00-8341-1170ac9b3cbc": {
+          "name": "Origin Spellbomb",
           "group": "labels",
           "answer": "yes",
-          "why": "Its main use is sacrificing itself to create an X/X Golem token, and unearth lets it do so again."
+          "why": "Its main ability creates a 1/1 Myr artifact creature token."
         },
-        "3c0be888-0d66-4bad-84f4-90c3934915d7": {
-          "name": "Falkenrath Celebrants",
+        "68c4f86f-ff12-44a6-8f18-f2ee9753b2cd": {
+          "name": "Tavern Scoundrel",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates two Blood tokens on entering."
+          "why": "Built to flip coins with its own ability and make two Treasure tokens on each win."
         },
-        "0180bed7-892a-4af9-ac4b-96c9cd4beb42": {
-          "name": "Gix's Caress",
+        "3c18113f-8d1e-4c63-a759-8cfc94e90876": {
+          "name": "Chainer's Torment",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates a Powerstone token along with the discard."
+          "why": "Chapter III always creates a large Nightmare Horror creature token."
         },
-        "26c2dd96-07e7-4294-9431-96d5aeff3761": {
-          "name": "True Ancestry",
+        "8a98f48d-a5e6-497f-ba9a-92af7b489871": {
+          "name": "Criminal Enterprise",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 2/1 Villain creature token when it enters."
+        },
+        "21486218-70ec-4c60-9844-8f7c80912333": {
+          "name": "Splashy Spellcaster",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Sorcerer Role token, an Aura token, each time you cast an instant or sorcery."
+        },
+        "389d459d-446a-4b84-82b2-a30fe6ced11f": {
+          "name": "Batterbone",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Living weapon creates a 0/0 Germ creature token when it enters."
+        },
+        "caa02547-66e3-4e27-a2d3-5e94f3e7a069": {
+          "name": "Thraben Inspector",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Clue token when it enters."
+        },
+        "e25e2a3f-4add-4744-b1f8-2e880998a51f": {
+          "name": "Recruit the Worthy",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 1/1 Soldier token, repeatably with buyback."
+        },
+        "c0c4ecf6-84e6-443e-8a81-e395b31c631d": {
+          "name": "Prizefight",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Always creates a Treasure token along with the fight."
+        },
+        "f2df375c-3741-409f-91d1-21bf632b2e1d": {
+          "name": "Lightform",
+          "group": "labels",
+          "answer": "no",
+          "why": "Manifest puts a face-down card onto the battlefield, not a token."
+        },
+        "96335212-ec57-4beb-bab1-11c8eaa62119": {
+          "name": "Cunning Maneuver",
           "group": "labels",
           "answer": "yes",
           "why": "Always creates a Clue token."
         },
-        "d3455e93-3a05-42db-945d-c4c85f4ac827": {
-          "name": "Seize the Storm",
+        "562684ca-6e3c-47df-9e94-8ff772c25a96": {
+          "name": "Renowned Weaver",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates an Elemental token, and flashback gives a second one."
+          "why": "Sacrifices itself to create a 1/3 Spider enchantment creature token."
         },
-        "92ea750e-62b7-4422-a527-ddf435759d08": {
-          "name": "Many Partings",
+        "7996222e-68c8-4a5c-9531-c60cdd88ae05": {
+          "name": "Startle",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates a Food token along with fetching a land."
+          "why": "Always creates a 2/2 Zombie creature token."
+        },
+        "cf16702d-9a0e-4e4c-82cb-d9b0b1e23f15": {
+          "name": "HYDRA Disintegrator",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 2/1 Villain creature token when it enters."
+        },
+        "3b577179-10d0-43f1-ac17-9dd2d12c965d": {
+          "name": "Littjara Mirrorlake",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Can create a copy token, but costs five mana plus the land, so it is used only late in a game."
+        },
+        "5f4939dc-6e87-47fa-8287-9da60d4b5db2": {
+          "name": "Gilded Ghoda",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Treasure token each time it attacks while saddled, and saddle 1 is easy to meet."
+        },
+        "0944ec2e-1dd9-459f-8f1d-667242cf52fe": {
+          "name": "Rapacious Dragon",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates two Treasure tokens when it enters."
+        },
+        "dd6601c6-810d-4883-89d2-5d31419fb1cc": {
+          "name": "Relm's Sketching",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a token copy of an artifact, creature, or land."
+        },
+        "40ff84c7-cd72-49a6-86ba-a8d23c819ee7": {
+          "name": "Strength of Arms",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Makes a Soldier token only if you control an Equipment, which many decks of its color lack."
+        },
+        "faeee3a7-c66c-48d8-a994-12377d3bb729": {
+          "name": "Hoarding Ogre",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates one to three Treasure tokens every time it attacks."
+        },
+        "3e969073-76cc-4a2c-9abd-3a4094488fe5": {
+          "name": "Vilespawn Spider",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrifices itself to create Insect tokens for each creature card in your graveyard, which its milling fills."
+        },
+        "e1905321-180b-41d2-b7ef-0974ab90f188": {
+          "name": "Felonious Rage",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Creates a Detective token only if the pumped creature dies that turn."
         }
       }
     },

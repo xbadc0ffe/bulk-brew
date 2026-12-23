@@ -5,8 +5,8 @@
   "themes": {
     "tokens-setup": {
       "seed": "themes-on-labels-g10b",
-      "decision": "labels",
-      "why": "Passes; on labels since the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 5 to 2 on the tags-only cards and 23 to 4 on the labels-only ones. Rules fixed after the second panel: a token engine keeps its tokens (none taken away again, no cap of one at a time) and works open-endedly (three uses or more, so not a Saga), and is paid by nothing but mana or tapping; a maker fed by a sacrifice, removed counters, or another resource, or whose tokens are temporary, weighs 1 (Kavaron Harrier, Golem Foundry, History of Benalia); a temporary burst and a maker that keeps one token weigh 0.5 (Glimmer Seeker, Ophiomancer). Kept after the panel `themes-gtp1`: Tokens pairs 4 to 5, a decent deck of its style 5 times each, and best-fit pairs that moved with Tokens 0 to 2. The misses: makers of one token once (Giant Caterpillar, Centaur's Herald) on the labels-only side, bursts of several tokens the labels miss (Season of the Burrow, Awaken the Erstwhile) on the tags-only side.",
+      "decision": "tags",
+      "why": "Passes the card check but went back after its panel, its candidate kept. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 5 to 2 on the tags-only cards and 23 to 4 on the labels-only ones. Rules fixed after the second panel: a token engine keeps its tokens (none taken away again, no cap of one at a time) and works open-endedly (three uses or more, so not a Saga), and is paid by nothing but mana or tapping; a maker fed by a sacrifice, removed counters, or another resource, or whose tokens are temporary, weighs 1 (Kavaron Harrier, Golem Foundry, History of Benalia); a temporary burst and a maker that keeps one token weigh 0.5 (Glimmer Seeker, Ophiomancer). Panel `themes-gtp1`: Tokens pairs 4 to 5, a decent deck of its style 5 times each, and every pair the move changed 4 to 7; both best-fit pairs it moved were lost by a clear margin, the decks taking slow Saproling makers and Garruk's Uprising over stronger cards (Thallid Germinator, Thallid Shell-Dweller). With the side lost 4 to 5 in the panel before, the deck panel does not support it. The misses: makers of one token once (Giant Caterpillar, Centaur's Herald) on the labels-only side, bursts of several tokens the labels miss (Season of the Burrow, Awaken the Erstwhile) on the tags-only side.",
       "cards": {
         "7c57d4aa-d221-4b36-a544-9fa89d63ffbe": {
           "name": "Dance of the Tumbleweeds",
@@ -236,6 +236,141 @@
           "answer": "yes",
           "why": "A creature that usually brings a Soldier token, when you discard a nonland card."
         }
+      },
+      "themeCandidate": {
+        "setup": [
+          {
+            "job": "token engine",
+            "weight": 2,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "condition": false,
+                "notCost": [
+                  "sacrifice-self",
+                  "exile-self",
+                  "discard-self",
+                  "energy",
+                  "sacrifice",
+                  "counters"
+                ],
+                "notAbilityWant": {
+                  "events": ["cast", "gain-life"]
+                },
+                "tokenTemporary": false,
+                "tokenCapped": false,
+                "minUses": 3
+              }
+            ]
+          },
+          {
+            "job": "token engine",
+            "weight": 2,
+            "repeatable": true,
+            "keywords": ["Myriad"]
+          },
+          {
+            "job": "token engine fed by another resource or temporary",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"],
+                "tokenCapped": false
+              }
+            ]
+          },
+          {
+            "job": "token engine every player shares",
+            "weight": 1,
+            "repeatable": true,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["both"],
+                "notCost": ["sacrifice-self", "exile-self", "discard-self"]
+              }
+            ]
+          },
+          {
+            "job": "burst of two or more tokens",
+            "weight": 1,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"],
+                "minAmount": 2,
+                "tokenTemporary": false
+              }
+            ]
+          },
+          {
+            "job": "burst of temporary tokens",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": false,
+                "sides": ["yours"],
+                "tokenTemporary": true
+              }
+            ]
+          },
+          {
+            "job": "keeps one token at a time",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature", "copy"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "tokenCapped": true
+              }
+            ]
+          },
+          {
+            "job": "creature plus one token",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["token-maker"],
+                "kinds": ["creature"],
+                "repeatable": false,
+                "sides": ["yours"]
+              }
+            ]
+          }
+        ],
+        "exclude": [
+          {
+            "job": "count scaler on a sweeper",
+            "labels": [
+              {
+                "anyLabels": ["sweeper"],
+                "abilityWant": {
+                  "states": ["control"],
+                  "kinds": ["creature"],
+                  "strengths": ["scales"],
+                  "self": true
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "tokens-payoff": {

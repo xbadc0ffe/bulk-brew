@@ -2217,7 +2217,7 @@
         "resources": "^tokens$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-g10a`), most of the 14 against cards that make the tokens they reward (Prava of the Steel Legion, Old Hob, Bone-Cairn Butcher's mobilize); old-only 14 to 3. Supply reads labels: 20 to 1 on the new-only cards, none old-only, on a fresh sample after Tokens setup moved to the reading (`needs-on-wants-g10b`), the one a face-down manifest read as a token (Disturbing Mirth)."
+        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-g10a`), most of the 14 against cards that make the tokens they reward (Prava of the Steel Legion, Old Hob, Bone-Cairn Butcher's mobilize); old-only 14 to 3. Supply reads labels: 24 to 1 on the new-only cards, none old-only, on a fresh sample after Tokens setup went back to tags (`needs-on-wants-g10c`), the one a face-down manifest read as a token (Lightform; Disturbing Mirth on the sample before)."
       },
       {
         "id": "death",
