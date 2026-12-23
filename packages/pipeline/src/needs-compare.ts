@@ -116,8 +116,14 @@ export function resourceWords(r: string): string {
       return tail === 'any'
         ? 'cards in your graveyard'
         : `${typeWords(tail, true)} in your graveyard`;
+    case 'not-from-hand':
+      return 'spells you cast from anywhere other than your hand';
+    case 'counterspell':
+      return 'a way to counter spells';
     case 'cast':
-      return `${typeWords(tail, false, true)} spells`;
+      return tail === 'not-from-hand'
+        ? resourceWords(tail)
+        : `${typeWords(tail, false, true)} spells`;
     case 'type':
       return typeWords(tail, false);
     default:

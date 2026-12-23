@@ -166,9 +166,20 @@ describe('the bulk baseline', () => {
     };
     expect(bulk.styles.tokens!.W.setupWeight).toBeGreaterThan(0);
     expect(computeThemeBulk(read, labelled).read!.styles.tokens!.W.setupWeight).toBe(0);
-    expect(withReading.read!.styles.tokens).toEqual(bulk.styles.tokens);
-    // Sides on their tag rules, Tokens and Graveyard here, read the same in both.
-    expect(withReading.read!.styles.graveyard).toEqual(bulk.styles.graveyard);
+    // Sides on their tag rules read the same in both: Tokens and Graveyard taken off the
+    // reading here, so the test holds whichever sides ship on it.
+    const { labels: _t, ...tokensOnTags } = tokens;
+    const { labels: _g, ...graveyardOnTags } = CONFIG.themeRules.styles.graveyard!;
+    const onTags = {
+      ...CONFIG,
+      themeRules: {
+        ...CONFIG.themeRules,
+        styles: { ...CONFIG.themeRules.styles, tokens: tokensOnTags, graveyard: graveyardOnTags },
+      },
+    };
+    const tagRead = computeThemeBulk(read, onTags).read!;
+    expect(tagRead.styles.tokens).toEqual(bulk.styles.tokens);
+    expect(tagRead.styles.graveyard).toEqual(bulk.styles.graveyard);
     expect(withReading.version).not.toBe(bulk.version);
   });
 

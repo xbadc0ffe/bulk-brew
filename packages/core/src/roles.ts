@@ -46,6 +46,9 @@ const LABEL_FIELDS = new Set([
   'tokenTypes',
   'tokenSubtypes',
   'tokenKeywords',
+  'tokenTemporary',
+  'tokenCapped',
+  'minUses',
   'durations',
   'stats',
   'maxCostMana',
@@ -137,6 +140,9 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
     return false;
   if (c.tokenKeywords && !l.token?.keywords?.some((k) => c.tokenKeywords!.includes(k)))
     return false;
+  if (c.tokenTemporary !== undefined && !!l.token?.temporary !== c.tokenTemporary) return false;
+  if (c.tokenCapped !== undefined && (l.token?.most !== undefined) !== c.tokenCapped) return false;
+  if (c.minUses !== undefined && l.uses !== undefined && l.uses < c.minUses) return false;
   if (c.maxCostMana !== undefined && (l.costMana ?? 0) > c.maxCostMana) return false;
   // A life cost of X is the payer's to choose, so it passes.
   if (c.maxCostLife !== undefined && typeof l.costLife === 'number' && l.costLife > c.maxCostLife)

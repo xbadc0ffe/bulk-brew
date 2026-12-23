@@ -225,6 +225,31 @@ describe('the clause fields theme rules read', () => {
     ).toBe(false);
   });
 
+  it('reads temporary and capped tokens, and the uses a card fixes', () => {
+    const tm = { anyLabels: ['token-maker'] };
+    // Kavaron Harrier's attacker is sacrificed at end of combat; Ophiomancer keeps one Snake.
+    const harrier: PackLabel = { l: 'token-maker', f: 'r', t: { t: ['creature'], f: 't' } };
+    const snake: PackLabel = { l: 'token-maker', f: 'r', t: { t: ['creature'], m: 1 } };
+    const plain: PackLabel = { l: 'token-maker', f: 'r', t: { t: ['creature'] } };
+    expect(matches([harrier], { ...tm, tokenTemporary: true })).toBe(true);
+    expect(matches([harrier], { ...tm, tokenTemporary: false })).toBe(false);
+    expect(matches([plain], { ...tm, tokenTemporary: false })).toBe(true);
+    expect(matches([snake], { ...tm, tokenCapped: true })).toBe(true);
+    expect(matches([plain], { ...tm, tokenCapped: false })).toBe(true);
+    expect(matches([snake], { ...tm, tokenCapped: false })).toBe(false);
+    // A Saga's token on two chapters works twice; an open count passes.
+    const saga: PackLabel = { ...plain, h: 2 };
+    expect(matches([saga], { ...tm, minUses: 3 })).toBe(false);
+    expect(matches([saga], { ...tm, minUses: 2 })).toBe(true);
+    expect(matches([plain], { ...tm, minUses: 3 })).toBe(true);
+    const problems: string[] = [];
+    checkLabelMatcher('x', [{ ...tm, tokenTemporary: 'yes', minUses: 'two' }], problems);
+    expect(problems).toEqual([
+      'x[0].tokenTemporary: must be true or false',
+      'x[0].minUses: must be a number',
+    ]);
+  });
+
   it("reads the wants of the label's own ability, and wants of at most a number", () => {
     const pump: PackLabel = { l: 'pump', k: 'stats' };
     const cast: PackWant = { e: 'cast', o: 'spell', t: ['instant', 'sorcery'] };

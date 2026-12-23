@@ -311,6 +311,32 @@ describe('supply from labels', () => {
   });
 });
 
+describe('wants the reading reads at grammar 10', () => {
+  const read = readCards([
+    'Smokebraider',
+    'Quick Sliver',
+    "Giant's Grasp",
+    'Flaming Tyrannosaurus',
+    "Multani's Presence",
+    'Counterspell',
+  ]);
+  const of = (n: string) => needs(read.get(n)!);
+
+  it('ask a kind for mana spent only on it, an Aura that enchants it, and flash for it', () => {
+    expect(of('Smokebraider')).toContain('tribe:cast:tribe:Elemental');
+    expect(of('Quick Sliver')).toContain('tribe:cast:tribe:Sliver');
+    expect(of("Giant's Grasp")).toContain('tribe:tribe:Giant');
+  });
+
+  it('ask for spells cast from elsewhere, and counterspells for an opponent spell countered', () => {
+    expect(of('Flaming Tyrannosaurus')).toContain('spells:cast:not-from-hand');
+    // "Whenever a spell an opponent casts is countered": the deck's counterspells do it.
+    expect(of("Multani's Presence")).toEqual(['spells:counterspell']);
+    // A counterspell aims at an opponent's spell, and that is what it supplies.
+    expect(labelSupplies(read.get('Counterspell')!, CONFIG)).toContain('counterspell');
+  });
+});
+
 describe('pairing validation', () => {
   const problems = (edit: (w: WantsPairing) => void) => {
     const c = clone(CONFIG);

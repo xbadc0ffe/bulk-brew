@@ -322,6 +322,8 @@ function wayResource(
     type === 'instant' || type === 'sorcery' ? 'instant-sorcery' : CARD_TYPES.has(type) ? type : '';
   for (const l of limits) {
     if (l === 'commander') return ['commander'];
+    // "A spell from anywhere other than your hand": what casts cards from elsewhere.
+    if (l === 'not-from-hand') return ['not-from-hand'];
     if (l === 'token') return ['tokens'];
     if (l === 'counter:+1/+1') return ['counters:+1/+1'];
     if (l === 'counter:any') return ['counters:any'];
@@ -540,7 +542,8 @@ export function wantIsOrdinary(w: ReadWant, config: BulkBrewConfig): boolean {
 /** The pair a want takes: the first whose clause it meets, if it is a need at all. */
 export function wantPair(w: ReadWant, config: BulkBrewConfig): WantPair | undefined {
   const p = config.cardNeeds.wants;
-  if (!p || !p.strengths.includes(w.strength) || w.opponents || w.atMost) return undefined;
+  // An opponents' want pairs only where its pair says `opponents` (wantClauseMatches).
+  if (!p || !p.strengths.includes(w.strength) || w.atMost) return undefined;
   if (w.self && !selfButDeck(w)) return undefined;
   // Only the opponents' cards make it happen ("an opponent's spell causes you to discard").
   if (w.qualifiers?.includes('opponent-source')) return undefined;
