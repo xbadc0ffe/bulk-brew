@@ -128,6 +128,10 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `zr1`  | 12 plain                                | `--seed-prefix zr1 --plain 12 --themes 0`                             | calibration, used  |
 | `zo1`  | 12 plain                                | `--seed-prefix zo1 --plain 12 --themes 0`                             | held out, used     |
 | `zb1`  | 12 plain                                | `--seed-prefix zb1 --plain 12 --themes 0`                             | held out, used     |
+| `luc1` | 12 plain                                | `--seed-prefix luc1 --plain 12 --themes 0`                            | calibration, used  |
+| `lut1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix lut1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used  |
+| `lup1` | 12 plain                                | `--seed-prefix lup1 --plain 12 --themes 0`                            | held out, used     |
+| `luq1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix luq1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -428,8 +432,6 @@ Judges are fresh agents, 20 pairs to a packet, who see the cards' text with name
 
 The page leads with the newest round's held-out half, the clean test: agreement (pairs ordered as the evidence orders them) per group for the new score, today's strength, and today's without popularity, with sign tests head to head, then the weak spots and the split by mana value. Earlier rounds' held-out halves follow, marked as seen, then the design halves, the sanity panel, the 40 largest rank changes within a group with each score's largest parts, and the clean held-out pairs a judge called clear that the new score gets wrong. A held-out half is measured once, after the score is final; the next change needs a new round. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one of 14 numbers at a time by a few multiples, on judges and win rates of the design halves weighted equally, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value.
 
-The builder reads the score only with `builder.withinSlot` on (off). To measure the switch: `npm run eval` with it off must show no deltas, and `review:build -- --compare shipped` against the commit before must show every deck the same on the labelled pack and on one without the reading. With it on in a scratch run, `npm run eval` gives the per-size deltas, and a panel pairs head (on) against shipped (the same commit, off) on fresh pools, as above.
-
 ## lands:compare
 
 ```sh
@@ -482,4 +484,4 @@ data/review/checks/                      review:check results
 data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`.

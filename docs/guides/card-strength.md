@@ -35,9 +35,9 @@ The builder uses strength as the main tiebreak after theme hits, and the objecti
 
 ## Card score on the reading
 
-A second card score, `cardScore` in `packages/core/src/card-score.ts` with `config/card-score.json`, built from the labeller's labels instead of tags and popularity. Decks are built on card strength above; the builder reads the score only when its switch is on (below), and the switch ships off.
+A second card score, `cardScore` in `packages/core/src/card-score.ts` with `config/card-score.json`, built from the labeller's labels instead of tags and popularity. It is a measurement tool: decks are built on card strength above, and no builder reads the score (letting it choose between similar cards made decks worse: `docs/builder.md`, "Tried and dropped").
 
-It answers one question: between two similar cards (two removal spells, two three-mana creatures), which is better? It does not compare across roles, and the builder must not need it to: the deck builder picks a plan and the jobs a deck needs, and the score only picks between cards that would fill the same slot. It is never a reason to play a card.
+It answers one question: between two similar cards (two removal spells, two three-mana creatures), which is better? It does not compare across roles.
 
 The score is a sum of named parts, so every score can be read back:
 
@@ -50,10 +50,6 @@ The score is a sum of named parts, so every score can be read back:
 The parts make two views. The **body view** adds them all and orders creatures in a creature slot. The **role view** orders the cards of a role, creatures against spells: the effect and the costs count whole, the body and its keywords become a bonus that tapers toward one point, and a creature pays a spell's rate a mana. Without it, a removal creature's body outranked removal spells far more often than the judges chose the creature.
 
 It is deterministic and cheap: no popularity, no model, no network. `eval/score-compare.md` measures it against card strength on blind judges' picks between similar cards and on 17Lands win rates, on halves of the cards it was not designed on. On the second round's fresh held-out pairs it is not better than strength with judges (65.6% against 69.0%, p 0.47) and better with 17Lands (65.1% against 58.8%, p 0.024), better on creatures of mana value 3 and worse on card advantage and card flow.
-
-**The builder switch** (`builder.withinSlot` in `config/card-score.json`, off). On, and only on a pack with the labeller's reading, the builder's choices among peers follow the score: a role's picks (grow.ts `fillRoles`, `replacementFor` by role; builder.ts `fillRoles`) read the role view; the slot's, a theme side's, and a need's suppliers (grow.ts `fillCurve` level 0, `themeCoreOnce`, `replacementFor` by theme and slot, `feedNeeds` incoming; builder.ts `fillTheme`, `fillSecondary`) read the body view. Each card takes the strength its rank holds among the cards it competes with for that pick in its slot and kind (`peerStrengths`), so a choice across slots weighs what it did. Strength still ranks the plans and archetypes, and the switch builds only the one chosen: the score chooses between similar cards for what the builder means to build, never what to build. The apps do not bundle the file, so the switch is off there; on, it enters the config version.
-
-With the switch on, decks were worse. On a blind pair panel of the same commit on and off, both on the labelled pack (`zp1`, after a calibration that passed on `zc1`; `docs/evaluation.md`), judges picked the decks built with it off 39 times and on 21 (p 0.027; 9 to 3 at 100, 14 to 10 at 60, 16 to 8 at 40), with 22 clear margins against 7, and called 52 of 60 decks decent off against 43 on. On, a deck held 2.3 fewer removal cards on average (fewer in 43 of 60 pairs), fewer sweepers, cheap interaction, card advantage, and card flow, and 1.2 more ramp, and `npm run eval` showed more filler at every size. Three of four swapped copies came in as curve picks, where every spell of a mana value competes, so there the score chose across roles, which it was never measured on. And it reads each card alone, so cards whose worth hangs on the rest of the deck ranked high: a Zombie payoff with no Zombies, a creature that needs Swamps in mono blue, Null Rod beside the deck's own mana rocks. Judges named the missing answers in most losses. The switch stays off.
 
 ## Deck score
 

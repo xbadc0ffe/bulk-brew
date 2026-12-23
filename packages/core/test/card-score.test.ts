@@ -10,8 +10,6 @@ import {
   cardScore,
   checkCardScore,
   labelValue,
-  peerStrengths,
-  scoreChoosesWithinSlot,
   scoreView,
   scoreWith,
   type CardScoreConfig,
@@ -101,18 +99,9 @@ describe('card score config', () => {
     expect(problems).toContain('unread.values.creature.rare: must be a number');
   });
 
-  it('ships with the builder switch off, and stays out of the config version while it is', () => {
-    expect(SCORE.builder.withinSlot).toBe(false);
-    expect(scoreChoosesWithinSlot(SCORE, true)).toBe(false);
+  it('stays out of the config version, since no builder reads it', () => {
     const { cardScore: _score, ...bare } = CONFIG;
     expect(configVersion(bare)).toBe(configVersion(CONFIG));
-    // On, builds read it: a deck records that it did.
-    const on = { ...SCORE, builder: { ...SCORE.builder, withinSlot: true } };
-    expect(configVersion({ ...CONFIG, cardScore: on })).not.toBe(configVersion(CONFIG));
-    expect(scoreChoosesWithinSlot(on, true)).toBe(true);
-    // A pack without the labeller's reading leaves the builder on strength.
-    expect(scoreChoosesWithinSlot(on, false)).toBe(false);
-    expect(scoreChoosesWithinSlot(undefined, true)).toBe(false);
   });
 });
 
@@ -398,46 +387,5 @@ describe('card score rules', () => {
     expect(murder.role).toBe(murder.score);
     expect(scoreView(imp, 'role')).toBe(imp.role);
     expect(scoreView(imp, 'body')).toBe(imp.score);
-  });
-});
-
-describe('peer strengths', () => {
-  const cards = readCards('Lightning Bolt', 'Disfigure', 'Murder', 'Fire Imp', 'Mulldrifter');
-  const strength = [5, 4, 3, 6, 7];
-  // Spells and creatures apart; removal ranked in the role view, every slot in the body view.
-  const peers = cards.map((card, i) => {
-    const kind = card.types.includes('creature') ? 'creature' : 'spell';
-    const removal = card.name !== 'Mulldrifter';
-    return {
-      id: card.id,
-      card,
-      strength: strength[i]!,
-      groups: [
-        { key: `slot:${kind}`, view: 'body' as const },
-        ...(removal ? [{ key: `removal:${kind}`, view: 'role' as const }] : []),
-      ],
-    };
-  });
-  const ranked = peerStrengths(peers, SCORE, CONFIG);
-
-  it("keeps each group's strengths and hands them out in the score's order", () => {
-    for (const [key, view] of [
-      ['slot:spell', 'body'],
-      ['slot:creature', 'body'],
-      ['removal:spell', 'role'],
-      ['removal:creature', 'role'],
-    ] as const) {
-      const g = peers.filter((p) => p.groups.some((x) => x.key === key));
-      const got = ranked.get(key)!;
-      expect(g.map((p) => got.get(p.id)!).sort()).toEqual(g.map((p) => p.strength).sort());
-      const byScore = [...g].sort(
-        (a, b) => scoreView(score(b.card), view) - scoreView(score(a.card), view),
-      );
-      const values = byScore.map((p) => got.get(p.id)!);
-      expect(values).toEqual([...values].sort((a, b) => b - a));
-    }
-    // Fire Imp alone among removal creatures keeps its own strength; among creatures it ranks.
-    const imp = cards.find((c) => c.name === 'Fire Imp')!;
-    expect(ranked.get('removal:creature')!.get(imp.id)).toBe(6);
   });
 });
