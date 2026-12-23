@@ -2565,6 +2565,23 @@
         {
           "verbs": ["copy"],
           "object": {
+            "kinds": [
+              "card",
+              "card-in-exile",
+              "card-in-graveyard",
+              "card-in-hand",
+              "card-in-library"
+            ]
+          },
+          "test": ["castCopy"],
+          "set": {
+            "kind": "spell"
+          },
+          "note": "God-Eternal Kefnet's \"copy that card and you may cast the copy\": the copy is cast, a spell."
+        },
+        {
+          "verbs": ["copy"],
+          "object": {
             "notKinds": ["spell", "ability"]
           },
           "set": {

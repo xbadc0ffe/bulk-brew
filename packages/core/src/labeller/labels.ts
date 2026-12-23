@@ -1130,6 +1130,8 @@ interface Info {
   undone?: boolean;
   /** Conditions read into the object's types or limits ("if it's red"): the limit says them. */
   asLimits?: string[];
+  /** The player who acts is one the caster picks: "target player", or "that player" after it. */
+  picked?: boolean;
 }
 
 function faceTypeLine(card: LabelCard, face: number): string {
@@ -1924,6 +1926,23 @@ function helps(rec: EffectRecord, rules: CompiledLabelRules): boolean {
   return true;
 }
 
+/** "Each creature that player controls", "that player or that planeswalker's controller". */
+const THAT_PLAYERS = /\bthat player(?: or that planeswalker's controller)? controls$/i;
+
+/** Whether the last player the ability named is one the caster picks ("target player"). */
+function pickedBefore(out: Info[]): boolean {
+  for (let i = out.length - 1; i >= 0; i--) {
+    const x = out[i]!;
+    if (x.picked) return true;
+    const o = objectOf(x.rec);
+    if (o && objectSelect(o) === 'target' && /^target player\b/i.test(o.text)) return true;
+    const w = whoOf(x.rec);
+    if (w && w !== 'you' && !REFERENCED_WHO.has(w)) return false;
+    if (o && isPlayerObject(o)) return false;
+  }
+  return false;
+}
+
 /**
  * The records of a list of sentences in order, objects resolved against those
  * before. In a quoted ability, "this creature" is what the ability is given to.
@@ -2166,6 +2185,21 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         !objectLimits(info.object).some((l) => /^(?:attacking|blocking)/.test(l))
       )
         info.object = { ...info.object, limits: [...objectLimits(info.object), role] };
+      // "Target player reveals ... That player discards that card", "each creature target player
+      // controls", "target player or planeswalker and each creature that player ... controls":
+      // the caster picks the player, so what they act on or control goes to the label's aim.
+      const picked =
+        whoOf(rec) === 'target-player' || (whoOf(rec) === 'that-player' && pickedBefore(out));
+      if (picked) info.picked = true;
+      if (
+        info.object &&
+        !isPlayerObject(info.object) &&
+        objectSelect(info.object) !== 'target' &&
+        objectWhose(info.object) === 'any' &&
+        !objectLimits(info.object).includes('target-player') &&
+        (picked || (THAT_PLAYERS.test(info.object.text) && pickedBefore(out)))
+      )
+        info.object = { ...info.object, limits: [...objectLimits(info.object), 'target-player'] };
       const killed = killedBefore(rec, out);
       if (killed) {
         info.object = { ...killed, text: info.object?.text ?? killed.text };
@@ -3194,6 +3228,11 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   undone: (i) => !!i.undone,
   /** A trigger on casting the card itself: what it names as "~" or "this spell" is the spell. */
   onOwnCast: (_i, ctx) => /^you cast ~$/.test(ctx.trigger?.normalized ?? ''),
+  /**
+   * A copy of a card off the battlefield is one to cast ("copy that card and you may cast the
+   * copy"), unless the card enters as it (Body Double, a clone).
+   */
+  castCopy: (i) => !/\benters? as a copy\b/i.test(recordText(i.rec)),
   /** A type change that leaves no creature: "is a colorless Clue artifact" (see dropsCreature). */
   dropsCreature: (i) => dropsCreature(i.rec),
   /** A keyword that harms the permanent that has it ("phasing"). */
@@ -3410,12 +3449,7 @@ function draftOf(
   // themselves; the limit lets a reader that wants your own graveyard filled count it.
   // So also where that player picks what it acts on: "Target player discards two cards at
   // random" (Hymn to Tourach), "Target player sacrifices a creature".
-  if (
-    main &&
-    whoOf(main.rec) === 'target-player' &&
-    (!o || (objectSelect(o) !== 'target' && objectWhose(o) === 'any'))
-  )
-    limits.push('target-player');
+  if (main?.picked && !o) limits.push('target-player');
   for (const i of infos)
     for (const t of riderTexts(i.rec, 'spend-only')) limits.push(`spend-only: ${t}`);
   const unless = wayOut(infos);
@@ -4628,9 +4662,17 @@ function finish(
     ? 'end-of-turn'
     : (d.infos[0]?.duration ?? (first ? durationOf(first) : undefined));
   const stats = first ? statsOf(first) : undefined;
+  // A keyword counter grants its keyword, which the label names as a grant does ("a trample
+  // counter": `keywords: [trample]`).
+  const counted =
+    d.kind === 'counter' && first && verbOf(first) === 'put-counters'
+      ? counterOf(first)
+      : undefined;
   const keywords = (
     first ? (d.tokenKeywordRe ? (tokenOf(first)?.keywords ?? []) : keywordsOf(first)) : []
-  ).filter((k) => !(d.keywordRe ?? d.tokenKeywordRe) || (d.keywordRe ?? d.tokenKeywordRe)!.test(k));
+  )
+    .filter((k) => !(d.keywordRe ?? d.tokenKeywordRe) || (d.keywordRe ?? d.tokenKeywordRe)!.test(k))
+    .concat(counted && !/\d/.test(counted) ? [counted] : []);
   const ctx = d.ctx;
   let lt: LabelToken | undefined;
   if (token) {
@@ -4734,14 +4776,18 @@ function altLimits(o: EffectObject): string[] {
     .filter((x) => !o.limits.includes(x));
   if (joined.length) return joined;
   const types = objectTypes(o);
-  // A subtype names its type: "Mountain" is `subtype:Mountain`, no `type:land` beside it.
-  const parts = alts.map((a) => [
-    ...(types.includes(a.type) ||
+  const own = alts.map((a) => a.limits.filter((l) => !o.limits.includes(l)));
+  // The object's types name each alternative, unless one alternative has limits of its own:
+  // "artifact, enchantment, or creature with flying" is `...|type:creature+keyword:flying`
+  // (Shattered Wings). A subtype names its type: "Mountain" is `subtype:Mountain`.
+  const named = !own.some((x) => x.length) || !alts.every((a) => CARD_TYPES.has(a.type));
+  const parts = alts.map((a, i) => [
+    ...((named && types.includes(a.type)) ||
     GENERIC_ALTERNATIVES.has(a.type) ||
     a.limits.some((l) => l.startsWith('subtype:'))
       ? []
       : [`type:${a.type}`]),
-    ...a.limits.filter((l) => !o.limits.includes(l)),
+    ...own[i]!,
   ]);
   if (parts.some((p) => p.length === 0)) return [];
   return [[...new Set(parts.map((p) => p.join('+')))].join('|')];
