@@ -1,7 +1,7 @@
 {
   "seed": "needs-on-wants-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l10-8-5.f1",
+  "dataVersion": "2026-12-21.s2.l11-9-6.f1",
   "items": {
     "need-tribe": {
       "seed": "needs-on-wants-g10a",
@@ -1093,297 +1093,135 @@
       }
     },
     "supply-graveyard": {
-      "seed": "needs-on-wants-7",
+      "seed": "needs-on-wants-g11a",
       "decision": "labels",
-      "why": "",
+      "why": "Judged again after the reading at grammar 11, on a fresh sample (`needs-on-wants-g11a`): 19 to 9 (2 arguable) on the old-only group and 21 to 4 (5 arguable) on the new-only group.",
       "cards": {
-        "776341cb-d2ec-423f-9250-92dc8bd8d503": {
-          "name": "Bitter Triumph",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Every cast offers discarding a card as the extra cost, and a graveyard deck takes that option."
-        },
-        "f1ea7dc5-01cb-4780-947c-08ea9324c52f": {
-          "name": "Reckless Handling",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It always ends by discarding a card at random from your hand."
-        },
-        "c023538d-2feb-4af5-a44e-b355a190f081": {
-          "name": "Sweet Oblivion",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You can target yourself to mill four, a common self-mill use."
-        },
-        "c3162232-b713-44be-b2af-29d801279ab2": {
-          "name": "Gempalm Sorcerer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Cycling only discards itself, a creature card, not a land."
-        },
-        "4beec1a6-a9c6-471f-b6fa-c754a42ad227": {
-          "name": "Jagged Poppet",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "You discard when it is dealt damage, which happens in combat but is not under your control."
-        },
-        "03e04cee-4727-44fe-96f3-42cbd08beb76": {
-          "name": "Statute of Denial",
+        "c425fe26-0027-4319-80a9-a053925651cb": {
+          "name": "Charm Peddler",
           "group": "tags",
           "answer": "arguable",
-          "why": "It loots only if you control a blue creature, which is common in blue decks but not certain."
+          "why": "A repeatable discard outlet lets you pitch spare lands, but each use costs mana and a tap for a small effect, so it is not a steady land supply."
         },
-        "894176e3-af9c-41ef-9f35-59dfdda3c17f": {
-          "name": "Spark Reaper",
+        "fbb0173d-7ec9-4f43-b457-f8de6703497e": {
+          "name": "Fleeting Memories",
           "group": "tags",
           "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
+          "why": "Each Clue you sacrifice lets you mill three, and you can target yourself."
         },
-        "258073aa-6500-46a2-a5e5-22378b14260b": {
-          "name": "Aven Trooper",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A repeatable discard outlet on a creature."
-        },
-        "f4ae18b5-2cf1-4720-8237-40a0c7b040ae": {
-          "name": "Soul Ransom",
+        "f99f44b4-a88f-403b-bbc8-bf1a45557124": {
+          "name": "Elder Mastery",
           "group": "labels",
           "answer": "no",
-          "why": "Only opponents can activate the discard ability, so they discard, not you."
-        },
-        "8fa0fe02-2452-4386-8e0c-165757b0f0a3": {
-          "name": "Witch's Oven",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
-        },
-        "40b43763-3fbf-4ecd-8187-5d2c2c9cda82": {
-          "name": "Inner Demons Gangsters",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A free discard outlet that lets you pitch extra lands."
-        },
-        "2c96ab90-155b-4bf4-acc9-65a2f0cd3189": {
-          "name": "Capital City",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Cycling puts only itself into the graveyard, and usually you just play it as a land."
-        },
-        "abfdfae5-61aa-42d6-9c8e-83fda59de233": {
-          "name": "Tell Me What You See",
-          "group": "labels",
-          "answer": "no",
-          "why": "The opponent chooses, usually letting you draw instead, and surveil 1 may not bin anything."
-        },
-        "d7dcd1a3-3163-4e26-94e8-f4072e477e6a": {
-          "name": "Halo-Charged Skaab",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its enter trigger mills you two cards."
-        },
-        "4ad34f85-a185-458a-a7a1-eb60f7efce5b": {
-          "name": "Brackish Blunder",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only a tapped target gives a Map, and its explore binning a card is a rare side effect."
-        },
-        "2c0fceb6-d92d-4f4a-85a2-0af5be5bba81": {
-          "name": "Lightning Storm",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "You may discard land cards to pump it, but it is optional and any player can do it."
-        },
-        "771210f7-0f00-4438-a886-a1f716e3d80e": {
-          "name": "Funeral Rites",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It mills you two cards every time."
+          "why": "Only the damaged opponent discards; nothing goes into your graveyard."
         },
         "eef931d8-4048-4c33-bd8c-0f67d1083ee6": {
           "name": "Skull Catapult",
           "group": "tags",
           "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
+          "why": "It sacrifices a creature each use, putting creature cards into your graveyard."
         },
-        "4288ba56-ddd0-4bd9-ba61-daf03e9f2d7f": {
-          "name": "Shore Lurker",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Surveil 1 on entering lets you put a card into your graveyard."
-        },
-        "0678beaf-564c-4e98-b45f-a544925683a1": {
-          "name": "Urborg Panther",
-          "group": "tags",
-          "answer": "no",
-          "why": "It sacrifices only itself, and the other sacrifice needs two specific named cards."
-        },
-        "75f7d9c7-5d52-4bfe-a730-62fef187b8b8": {
-          "name": "Hoarder's Overflow",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrificing it discards your whole hand."
-        },
-        "61e00946-7df7-4298-91b2-c656169e6601": {
-          "name": "Kjeldoran Dead",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its enter trigger forces you to sacrifice a creature."
-        },
-        "66f28905-c7fc-4ada-8fa0-199626d9bedb": {
-          "name": "Lórien Revealed",
-          "group": "tags",
-          "answer": "no",
-          "why": "Islandcycling discards itself, a sorcery, and the Island goes to hand."
-        },
-        "d6d7faa8-ecc9-408b-9c46-a0f62c74f567": {
-          "name": "Abolish",
+        "e30b4eb8-6393-486a-9f8e-970ad2351d8a": {
+          "name": "Wasteland Viper",
           "group": "labels",
           "answer": "arguable",
-          "why": "Discarding a Plains is only an optional alternative cost; usually you pay mana."
+          "why": "Bloodrush discards the card itself, so it only ever adds itself, once, and only when used that way."
         },
-        "e690461b-2925-4484-b6fa-69ca1166f5a2": {
-          "name": "Oblivion Crown",
+        "748c2723-dc59-4aa7-9667-d4679448c8b6": {
+          "name": "Phyrexian Ghoul",
           "group": "tags",
           "answer": "yes",
-          "why": "Gives a free discard outlet that lets you pitch extra lands."
+          "why": "A free sacrifice outlet that puts your creature cards into the graveyard."
         },
-        "17917b7a-2b2b-4a96-a21e-10cd91375660": {
-          "name": "Dark-Dweller Oracle",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
-        },
-        "3e3e2f71-2159-4f83-a9c1-a67ecac8a711": {
-          "name": "Brine Shaman",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
-        },
-        "1ba59349-a162-4444-b3e0-cddfc01ef03b": {
-          "name": "Rubblebelt Maverick",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Surveil 2 on entering lets you put cards into your graveyard."
-        },
-        "393586d3-1f1a-4f3a-96b8-ed1a8fdf00c6": {
-          "name": "Vampire Warlord",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A free repeatable sacrifice outlet for your other creatures."
-        },
-        "ea684e78-483c-4b89-b184-b2aeede83cc7": {
-          "name": "L'Rell, Fierce Visionary",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A sacrifice outlet that also surveils, both filling your graveyard."
-        },
-        "f0140f00-5414-493b-962d-33312d49f6ea": {
-          "name": "Haze of Pollen",
-          "group": "tags",
-          "answer": "no",
-          "why": "Cycling discards only itself, an instant, not a land."
-        },
-        "46f78c42-85d1-4cd4-9fc3-d5fdec04a4c8": {
-          "name": "Vivisection",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its extra cost sacrifices a creature."
-        },
-        "1a8185ed-636b-49ad-bf24-2ab02c7fb91e": {
-          "name": "Swallowed by Leviathan",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Surveil 2 lets you put cards into your graveyard."
-        },
-        "87424e20-00ab-4f6d-a905-1955897b358e": {
-          "name": "Ravenous Amulet",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
-        },
-        "5a88f616-986d-4e97-9457-26c783489123": {
-          "name": "Barbarian Bully",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A once-per-turn random discard outlet."
-        },
-        "2e1d5873-50e6-432a-b7a9-9f8d2632a0b9": {
-          "name": "Skinbrand Goblin",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Bloodrush puts only itself into the graveyard, and only when you choose that mode."
-        },
-        "36cd2364-d113-47d1-b2c4-b088d9eb88dd": {
-          "name": "Brainstorm",
+        "452d98ae-0fa2-4cff-9e18-eecd76ddb20b": {
+          "name": "Anthropede",
           "group": "labels",
           "answer": "no",
-          "why": "It puts cards back on the library, not into the graveyard."
+          "why": "The discard only happens to destroy a Room, which opponents rarely have; you can pay 2 instead."
         },
-        "d0783be9-e518-431a-8e71-121610da50e1": {
-          "name": "Clear",
+        "271b37b6-b60b-4687-bd82-ecacf3b66cb3": {
+          "name": "Vedalken Aethermage",
           "group": "tags",
           "answer": "no",
-          "why": "Cycling discards only itself, an instant, not a land."
+          "why": "Wizardcycling discards the card itself, which is a creature, not a land."
         },
-        "a38ebf4a-064c-4517-a553-15f0a252c159": {
-          "name": "The Three Seasons",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Chapter I mills you three cards."
-        },
-        "5e891927-b6cb-40ae-8270-0e72820fd7f5": {
-          "name": "Reinforced Ronin",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Channel puts only itself into the graveyard, and only when you choose that mode."
-        },
-        "bc548ecb-57c4-49ef-a7aa-312bf3665fab": {
-          "name": "Ravenous Bloodseeker",
+        "068b3692-411b-44d4-a7e9-005262760cfc": {
+          "name": "Sacrifice",
           "group": "tags",
           "answer": "yes",
-          "why": "A free discard outlet that lets you pitch extra lands."
+          "why": "Casting it sacrifices a creature, putting that card into your graveyard."
         },
-        "f25c5451-58fa-4916-8342-ae88c5e406cc": {
-          "name": "Wander in Death",
+        "fb6d24cb-4e79-4d0c-b32f-47d5f709de1b": {
+          "name": "Book Devourer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On combat damage you can discard your whole hand, lands included, filling the graveyard."
+        },
+        "aca7c0a7-b365-421e-aeb0-49d3a9873e4f": {
+          "name": "Improvised Armor",
           "group": "tags",
           "answer": "no",
-          "why": "Cycling discards only itself, a sorcery, not a land."
+          "why": "Cycling discards an Aura, not a land; nothing else reaches the graveyard."
         },
-        "5e186931-992b-491c-bffc-6877a613d5c3": {
-          "name": "Coral Colony",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable mill that can target yourself."
-        },
-        "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a": {
-          "name": "Shattered Landscape",
+        "8cd0fcac-800a-431c-aca9-804998704606": {
+          "name": "Mind Ravel",
           "group": "labels",
-          "answer": "yes",
-          "why": "It sacrifices itself to fetch a land, or cycles, putting a land card into your graveyard."
+          "answer": "no",
+          "why": "You aim the discard at an opponent; your own graveyard gets nothing."
         },
-        "4f25b125-1ded-4a34-9ed1-e6ce087ec48d": {
-          "name": "Barrier of Bones",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Surveil 1 on entering lets you put a card into your graveyard."
-        },
-        "eb161d0b-e534-463c-b1d1-7210bfba5d28": {
-          "name": "Miner's Guidewing",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Only on its death does the explore maybe bin a nonland card."
-        },
-        "db05f30f-2866-48ed-8a7d-264d94c0257a": {
-          "name": "Sunrise Seeker",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Explore on entering often lets you put a nonland card into your graveyard."
-        },
-        "cbb6139f-827f-490b-b9b7-e8c3ef714d44": {
-          "name": "Quakefoot Cyclops",
+        "158823ed-6015-437a-82b0-8dadb1e9aab2": {
+          "name": "Hexhaven Battalion",
           "group": "tags",
           "answer": "no",
-          "why": "Cycling discards only itself, a creature, not a land."
+          "why": "Landcycling discards a sorcery, not a land; the Jace token's surveil only bins a land now and then."
+        },
+        "24dbddad-998b-4755-b356-4c8aca3592b1": {
+          "name": "Flitting Guerrilla",
+          "group": "labels",
+          "answer": "yes",
+          "why": "When it dies each player mills two, including you."
+        },
+        "63d92baf-0007-4519-a5bc-d189448ea126": {
+          "name": "Disciple of Malice",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards a creature card, not a land."
+        },
+        "1831fe12-dbe0-437f-8fc8-f01bbb701fe1": {
+          "name": "Deceptive Landscape",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It sacrifices itself to fetch a land, or cycles, putting a land card into your graveyard either way."
+        },
+        "139af10d-a3e5-4ade-b876-87324e6c8017": {
+          "name": "Twisted Abomination",
+          "group": "tags",
+          "answer": "no",
+          "why": "Swampcycling discards the creature itself and puts the Swamp in hand, not the graveyard."
+        },
+        "701912d5-9995-4ac7-9858-188f78b2b8a3": {
+          "name": "Angel of the God-Pharaoh",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards a creature card, not a land."
+        },
+        "c1cf9d74-e700-456a-9e5a-1c4df22db268": {
+          "name": "Blood Divination",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its cost sacrifices a creature, putting that card into your graveyard."
+        },
+        "2774fcb7-8988-4a18-b5ec-7534dd8b2e05": {
+          "name": "Hour of Defeat",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Surveil 1 lets you put the top card of your library into your graveyard."
+        },
+        "11b21086-0779-4d16-8a56-252c6bee9bed": {
+          "name": "Djeru's Renunciation",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards an instant, not a land."
         },
         "5ca4e8c4-8358-49be-bafb-85849bf9bd01": {
           "name": "Those Old Scientists",
@@ -1391,438 +1229,600 @@
           "answer": "yes",
           "why": "Chapter I makes you discard two cards."
         },
-        "29f4c69a-ca59-4e9f-a808-87ba85b34f2f": {
-          "name": "Dark Privilege",
-          "group": "tags",
+        "c527eb80-ccac-40b8-8377-c31121613128": {
+          "name": "Dark Deal",
+          "group": "labels",
           "answer": "yes",
-          "why": "Gives a free repeatable sacrifice outlet."
+          "why": "You discard your whole hand into your graveyard."
         },
-        "f014b1a1-20ef-475c-bf83-f1a82e68ab97": {
-          "name": "Fiery Fall",
+        "4f25b125-1ded-4a34-9ed1-e6ce087ec48d": {
+          "name": "Barrier of Bones",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Surveil 1 on entering can put a card into your graveyard."
+        },
+        "cb1ae4f2-4fec-4cac-8992-616af82e0ade": {
+          "name": "Unhinge",
+          "group": "labels",
+          "answer": "no",
+          "why": "You aim the discard at an opponent; you just draw."
+        },
+        "ff59a95c-28de-44cf-abbe-772417851ffa": {
+          "name": "Veiled Serpent",
           "group": "tags",
           "answer": "no",
-          "why": "Landcycling discards itself, an instant, and the land goes to hand."
+          "why": "Cycling discards an enchantment, not a land."
         },
-        "2d92a035-dd7a-4426-a8c0-f04e0b836dad": {
-          "name": "Disciple of Griselbrand",
+        "20d09deb-6b78-4aa9-93c2-81385e0091a9": {
+          "name": "Ragamuffyn",
           "group": "tags",
           "answer": "yes",
-          "why": "A repeatable sacrifice outlet puts your creature cards into your graveyard."
+          "why": "It sacrifices creatures or lands to draw, though only while your hand is empty."
         },
-        "3617c4ec-dc70-4fa8-94f3-fbc48abcaeea": {
-          "name": "Indatha Crystal",
+        "1d6796ce-9316-430a-8126-8b0414cf181c": {
+          "name": "Uncharted Voyage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Surveil 1 can put a card into your graveyard."
+        },
+        "562aaf81-e70a-401d-a638-bb7ce4f40626": {
+          "name": "Ridge Rannet",
           "group": "tags",
           "answer": "no",
-          "why": "Cycling discards only itself, an artifact, not a land."
+          "why": "Cycling discards a creature card, not a land."
         },
-        "be09e83f-6486-4f42-8d2e-416cb95173f9": {
-          "name": "Smoldering Crater",
+        "91486e70-94e4-431f-8899-fef019bb206e": {
+          "name": "Tezzeret's Ambition",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "You discard a card only when you control no artifacts, which depends on the deck."
+        },
+        "a1379c25-6daf-4efa-a517-6e6e25c31875": {
+          "name": "Glassdust Hulk",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards an artifact creature, not a land."
+        },
+        "c2248d3d-3157-4610-868d-2b3fae2b1ec8": {
+          "name": "Raking Claws",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards an instant, not a land."
+        },
+        "74f4d505-e114-47be-be27-a7949e8abdc7": {
+          "name": "Escape Artist",
           "group": "labels",
           "answer": "arguable",
-          "why": "Cycling puts only itself into the graveyard, and usually you just play it as a land."
+          "why": "It is a repeatable discard outlet, but each use bounces the creature, so it is used mainly to save it."
         },
-        "b783246a-e00b-4cdf-9111-fe0afb896a8e": {
-          "name": "Easy Prey",
-          "group": "tags",
-          "answer": "no",
-          "why": "Cycling discards only itself, an instant, not a land."
-        },
-        "5460c76f-39dc-4db0-acf7-146d533d822b": {
-          "name": "Burning-Fist Minotaur",
+        "be2ab552-df82-49a0-8f0b-ee66de34e1a7": {
+          "name": "Sanitation Automaton",
           "group": "labels",
           "answer": "yes",
-          "why": "A repeatable discard outlet on a creature."
+          "why": "Surveil 1 on entering can put a card into your graveyard."
         },
-        "6dab0e1a-f39a-4113-9d13-b067cfefbdb3": {
-          "name": "Stern Mentor",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Gives a repeatable tap ability that can mill you two."
-        },
-        "ac00d3db-d9e4-4fc3-a4ea-dd1187f406bb": {
-          "name": "Silverglade Pathfinder",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A repeatable discard outlet where extra lands are the natural card to pitch."
-        },
-        "144bef8b-3583-4e98-9285-a1965e7e17f8": {
-          "name": "Landscaper Colos",
+        "a585186c-d7c2-4f8b-acdc-c5f9ab950398": {
+          "name": "Jungle Weaver",
           "group": "tags",
           "answer": "no",
-          "why": "Landcycling discards itself, a creature, and the land goes to hand."
+          "why": "Cycling discards a creature card, not a land."
         },
-        "13a3f2c1-0454-4661-a462-542254f8360d": {
-          "name": "Whirlpool Rider",
+        "0bc418c3-ebde-4e52-9284-65d7e3433f27": {
+          "name": "Wasteland Scorpion",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards a creature card, not a land."
+        },
+        "feb5e9a9-500a-4f20-881d-c97d052953ce": {
+          "name": "Snag",
           "group": "labels",
+          "answer": "yes",
+          "why": "Its usual free cost discards a Forest card into your graveyard."
+        },
+        "8c07878f-348c-4fd9-955f-87e975ed61fa": {
+          "name": "Exiled Boggart",
+          "group": "labels",
+          "answer": "yes",
+          "why": "When it dies you discard a card."
+        },
+        "b5918fb0-c33f-4e33-ac6d-8f94723d4296": {
+          "name": "Vinelasher Adept",
+          "group": "tags",
           "answer": "no",
-          "why": "It shuffles your hand into the library, nothing goes to the graveyard."
+          "why": "Landcycling discards the creature itself and puts the land in hand, not the graveyard."
+        },
+        "4c033502-2005-4e13-96b6-3f8c0a4b6a81": {
+          "name": "Painwracker Oni",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Without an Ogre it forces you to sacrifice a creature every upkeep."
+        },
+        "35069cdb-e5bd-4224-a1a8-b329054e003b": {
+          "name": "Rejuvenate",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards a sorcery, not a land."
+        },
+        "2be9c1e6-0226-497a-b548-21bf1cfbc286": {
+          "name": "Scuttletide",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A repeatable discard outlet: each Crab costs a discarded card."
+        },
+        "36d04190-7ce3-431a-b18e-3a1895ec6fc7": {
+          "name": "Nightblade Brigade",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Surveil 1 on entering can put a card into your graveyard."
+        },
+        "a426a258-fd8b-489c-8642-9868ee47de85": {
+          "name": "Golgari Thug",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Dredge 4 mills four cards each time you use it."
+        },
+        "94674840-c73c-4659-80b9-11140d1deaa3": {
+          "name": "Shimmering Barrier",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards a creature card, not a land."
+        },
+        "817464d8-1e2d-4e12-96f8-5c7ec9b3e681": {
+          "name": "Thundering Broodwagon",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards an artifact, not a land."
+        },
+        "431d6a2b-e22c-4921-a5f1-dd672f764f78": {
+          "name": "Grim Bauble",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrificing it surveils 2, which can bin two cards."
+        },
+        "190e664b-9875-4335-af46-353886ed18ff": {
+          "name": "Desert of the Glorified",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It is usually played as a land; cycling it adds only itself, and only late in a game."
+        },
+        "d1435f7b-a694-4c7f-a0f2-34c4c646e04b": {
+          "name": "Amber Gristle O'Maul",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each attack lets you discard your hand into your graveyard."
+        },
+        "575ffeb4-6d12-4f69-bcc9-15db325daac1": {
+          "name": "Archghoul of Thraben",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each Zombie death lets you put the top card into your graveyard if you do not keep it."
+        },
+        "ae0f65b4-3814-45fe-a869-8585f6869278": {
+          "name": "Nature's Blessing",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A repeatable discard outlet: each activation discards a card."
+        },
+        "86468528-833d-48f9-b299-cdf54dd47d77": {
+          "name": "Tishana's Wayfinder",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Explore can put a revealed nonland card into your graveyard."
+        },
+        "2c96ab90-155b-4bf4-acc9-65a2f0cd3189": {
+          "name": "Capital City",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It is usually played as a land; cycling it adds only itself."
+        },
+        "fa8f3827-8cd9-4896-ab0c-26fecacceb40": {
+          "name": "Fend Off",
+          "group": "tags",
+          "answer": "no",
+          "why": "Cycling discards an instant, not a land."
+        },
+        "52630eaf-995e-4d08-be99-888a38b598b2": {
+          "name": "Fireblade Artist",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each upkeep you may sacrifice a creature, putting it into your graveyard."
+        },
+        "d18ca75c-3572-4851-9580-27bafe10edd6": {
+          "name": "Kulrath Zealot",
+          "group": "tags",
+          "answer": "no",
+          "why": "Landcycling discards the creature itself; the entry effect exiles, not mills."
+        },
+        "62c949c8-0011-4ab7-8388-e643be79df83": {
+          "name": "Sage of Mysteries",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each enchantment you play lets a target player mill two, and you can target yourself."
+        },
+        "10db57b4-f895-4514-b610-2252ba676353": {
+          "name": "Bullseye, Death Dealer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its abilities discard nonland cards or sacrifice artifacts, putting them into your graveyard."
+        },
+        "ffc79d71-5a1f-40a8-80af-84c85e12ba6e": {
+          "name": "Creative Outburst",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Its cheap mode discards only the card itself to make a Treasure."
+        },
+        "e1ebb60e-fbf3-4f8f-a76f-d637ec59ffb0": {
+          "name": "Owlin Historian",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Surveil 1 on entering can put a card into your graveyard."
         }
       }
     },
     "need-spells": {
-      "seed": "needs-on-wants-g10a",
+      "seed": "needs-on-wants-g11a",
       "decision": "labels",
-      "why": "",
+      "why": "Judged again after the reading at grammar 11, on a fresh sample (`needs-on-wants-g11a`): 11 to 16 (3 arguable) on the old-only group and 18 to 10 (2 arguable) on the new-only group.",
       "cards": {
-        "1135ebc3-9537-4341-956b-6e22d8be5f20": {
-          "name": "Troyan, Gutsy Explorer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana ability only pays for spells of mana value 5 or more (or X spells), so it needs big spells in the deck; the loot works alone but the mana does not."
-        },
-        "650890bc-aba6-45fb-8096-3a36b0a015b3": {
-          "name": "Golem's Heart",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its only ability triggers on artifact spells, so it does nothing without artifacts being cast."
-        },
-        "6c44d62f-52de-446c-9824-6b474534a612": {
-          "name": "Patriot, Young Avenger",
+        "b1727c07-c829-4d64-a1c5-8b53c743888a": {
+          "name": "Master Pakku",
           "group": "labels",
           "answer": "yes",
-          "why": "Prowess needs noncreature spells and the anthem needs Equipment; both abilities lean on noncreature cards from the deck."
-        },
-        "d8863742-6c1c-415a-ad27-7def6d119c6a": {
-          "name": "Crimson Operative",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The enters-the-battlefield card draw is the main job and works alone; prowess is a bonus that grows with noncreature spells."
-        },
-        "9696ad3d-2e17-4ab7-88ee-3c56a632b7a8": {
-          "name": "Shrine of Loyal Legions",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gets one counter per upkeep alone but clearly more with each white spell the deck casts."
-        },
-        "4e73634a-9df8-4c36-b1d2-f366eae902fc": {
-          "name": "Parapet",
-          "group": "tags",
-          "answer": "no",
-          "why": "A simple toughness anthem with flash; nothing about it uses instants or sorceries."
-        },
-        "045488b3-0206-4dcd-91ab-59ec542f06c0": {
-          "name": "Guidelight Optimizer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana can only cast artifact spells or pay for activated abilities, so it needs artifacts (or such abilities) in the deck."
-        },
-        "722ee05f-6815-41b7-9813-5ec3902c1e9f": {
-          "name": "Aberrant Researcher // Perfected Form",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It only transforms when it mills an instant or sorcery, so it needs many of them in the deck."
-        },
-        "a8c047fc-20a9-4c62-b8a6-9ead56d60ad0": {
-          "name": "Shuri, Wakandan Inventor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Both the cost reduction and the copy ability need other artifacts you cast or control."
-        },
-        "b5029f21-e0d6-4f22-9afd-79452de26490": {
-          "name": "Mai, Jaded Edge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Prowess is its main way to grow, and with double strike each noncreature spell counts twice."
-        },
-        "e1c33cfe-1d48-463d-83bb-111374505194": {
-          "name": "Umara Mystic",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its pump triggers only on instants, sorceries or other Wizard spells you cast."
-        },
-        "16604fee-cd8d-41e4-8269-3c7ff756613d": {
-          "name": "Tomik, Izzet Sparkmage",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Prowess needs noncreature spells and the damage boost wants burn spells and other noncombat damage sources from the deck."
-        },
-        "0507a9d2-cbad-4a7b-b888-fbd5ac1ed02f": {
-          "name": "Karfell Harbinger",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana can only cast instants and sorceries or foretell cards."
-        },
-        "a6436330-f35a-4d31-9230-03e0c62f9e7e": {
-          "name": "Calamity's Wake",
-          "group": "tags",
-          "answer": "no",
-          "why": "It stops noncreature spells and exiles graveyards; it uses nothing from your own noncreature cards."
-        },
-        "a4154dac-3f6d-4f8f-a769-9f5b8acecda7": {
-          "name": "Merrow Levitator",
-          "group": "labels",
-          "answer": "no",
-          "why": "The flying grant works once a turn alone; untapping on blue spells is a small extra in a blue deck."
-        },
-        "7c25470c-7be0-495c-b756-6a4fc230d660": {
-          "name": "Wandermare",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It only grows when you cast Adventure creatures; otherwise it is a vanilla 3/3."
-        },
-        "eab16fd1-735c-411f-a23a-0b93131c2eb2": {
-          "name": "Volshe Tideturner",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana can only cast instants, sorceries or kicked spells."
-        },
-        "171a3ac4-0c9c-46ac-b273-089d566cca05": {
-          "name": "Altar of the Lost",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana only casts flashback spells from the graveyard, so it needs flashback cards (mostly instants and sorceries rather than creatures)."
-        },
-        "acee6f4f-8b66-495d-bb0e-71c339e7dc49": {
-          "name": "Soar",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flash-capable flying aura; it uses no instants or sorceries."
-        },
-        "018985f5-6a67-4f2f-855c-efa7254ad3f8": {
-          "name": "Mindclaw Shaman",
-          "group": "tags",
-          "answer": "no",
-          "why": "It casts spells from the opponent's hand, so only the opponents' cards matter."
-        },
-        "edd3a3ea-6bde-408c-8b16-85ed3cc312b2": {
-          "name": "Iguana Parrot",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A 2/2 flier with vigilance does a job alone; prowess makes it clearly better with noncreature spells."
-        },
-        "2636aafa-83f9-4b72-b729-04e1c3aa0eec": {
-          "name": "Spider Climb",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flash-capable reach aura; it uses no instants or sorceries."
-        },
-        "a9e28134-382b-45e5-8fd0-cc0e7d56fd0c": {
-          "name": "Gravelgill Duo",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A weak 2/1 that only grows or gains evasion when you cast blue or black spells."
-        },
-        "acf22340-7ff9-443f-a846-c44bb5a3f4e7": {
-          "name": "Creeping Peeper",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana only casts enchantments, unlocks doors or turns permanents face up."
-        },
-        "fde25440-1810-46ba-a112-b54091593b66": {
-          "name": "Urza's Chalice",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its only ability triggers on artifact spells."
-        },
-        "ea97fc76-3a32-414c-aa12-87be1a0eb9f3": {
-          "name": "Masked Admirers",
-          "group": "labels",
-          "answer": "no",
-          "why": "The draw on entering is its job; returning it when you cast a creature is ordinary play and a rider."
-        },
-        "97b37822-b030-4792-bcd7-c84499f51b18": {
-          "name": "Drooling Ogre",
-          "group": "tags",
-          "answer": "no",
-          "why": "It is a cheap 3/3 on its own; the artifact trigger is a drawback, not something it needs."
-        },
-        "77d5d435-d794-46c0-b630-a460973cf75a": {
-          "name": "Merfolk Falconer",
-          "group": "tags",
-          "answer": "no",
-          "why": "A 4/4 flier does its job alone; scry on kicked spells is a small rider."
-        },
-        "5c367b7d-3cb4-45db-b836-dad953efce15": {
-          "name": "Nettle Sentinel",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It does not untap normally, so it needs green spells from the deck to untap."
-        },
-        "befb211f-37ca-4083-98d4-9ff1f28be3f2": {
-          "name": "Goreclaw, Terror of Qal Sisma",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The cost reduction and attack buff both target other creatures with power 4 or more."
-        },
-        "aeeab1df-0b8b-4bc4-a5f9-aac413449bec": {
-          "name": "Mudflat Village",
-          "group": "labels",
-          "answer": "no",
-          "why": "A land that makes colorless mana on its own; its black mana for creature spells uses ordinary creature casting."
-        },
-        "7140d726-0136-43af-84b5-85005a66a186": {
-          "name": "Metamorphosis",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It needs a creature to sacrifice and its mana can only cast creature spells."
-        },
-        "c022b5df-1d85-44c0-94a1-d01b345b845b": {
-          "name": "Bureau Headmaster",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Both abilities only reduce Equipment costs; without Equipment it is a vanilla 2/2."
-        },
-        "c6321de2-80b0-4679-93cf-97df75344e97": {
-          "name": "Relic Ward",
-          "group": "tags",
-          "answer": "no",
-          "why": "An artifact protection aura with flash; it uses no instants or sorceries."
-        },
-        "41b2ea88-b3b9-44f0-8886-7b2f37b22ebf": {
-          "name": "Check for Traps",
-          "group": "tags",
-          "answer": "no",
-          "why": "It takes from the opponent's hand, so only the opponents' instants and flash cards matter."
-        },
-        "6bc668f4-8fc7-4aaf-891b-277d8328b376": {
-          "name": "Umara Wizard // Umara Skyfalls",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its only creature ability, gaining flying, triggers on instants, sorceries or Wizard spells you cast."
-        },
-        "341cf654-faf7-4db9-bd9a-70783f1ccff0": {
-          "name": "Bloodfire Expert",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Prowess is its only ability, so it needs noncreature spells to be more than a 3/1."
-        },
-        "6f7c29ff-955c-496b-9300-2efb9e99ba2d": {
-          "name": "Show of Confidence",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It copies itself for each other instant or sorcery cast this turn, so it scales with them."
-        },
-        "81d72511-88b4-45ec-a5a9-e722caf55577": {
-          "name": "Mystical Teachings",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It tutors only an instant or a flash card, so it needs good ones in the deck."
-        },
-        "4b6377da-83e7-4519-9582-16a9c16b8faa": {
-          "name": "Danitha Capashen, Paragon",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A strong first strike, vigilance, lifelink body alone; the Aura and Equipment discount needs those cards."
-        },
-        "d2a49109-6db8-4f08-828c-da7a456a78a7": {
-          "name": "Thorned Moloch",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Prowess is its main ability on a 2/2 body, so it wants noncreature spells."
-        },
-        "c4d1a78f-0cca-4042-862c-8f322ee25d50": {
-          "name": "Jukai Naturalist",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its cost reduction does nothing without enchantments to cast."
-        },
-        "9017da9a-2cd5-42fe-a82d-63c34e952344": {
-          "name": "Shrine of Piercing Vision",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gains a counter each upkeep alone but clearly more with every blue spell cast."
-        },
-        "e2535383-79f5-4900-8dce-227b0b3650c4": {
-          "name": "Shrine of Burning Rage",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It gains a counter each upkeep alone but clearly more with every red spell cast."
-        },
-        "10039992-d51a-47e7-9a70-02fe2227c163": {
-          "name": "Mysidian Elder",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its token only deals damage when you cast noncreature spells."
-        },
-        "1f00edd6-4321-48a1-9053-77c77b922aeb": {
-          "name": "Brinelin, the Moon Kraken",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It bounces once on entering by itself; repeat bounces need other spells of mana value 6 or more."
+          "why": "Prowess needs noncreature spells, and the mill counts Lesson cards, which are sorceries, in your graveyard."
         },
         "e6ad1be9-f13d-4590-b3db-e2d0fff46f03": {
           "name": "Waterlogged Teachings // Inundated Archive",
           "group": "tags",
           "answer": "yes",
-          "why": "Its spell side tutors only an instant or flash card, so it needs those in the deck."
+          "why": "The spell side only finds an instant or flash card, so the deck must hold them; the land face is the fallback."
         },
-        "de64eab5-9d7a-4408-8358-47d30a14ce40": {
-          "name": "Customs Depot",
+        "7b9a574f-6d56-421b-8fbd-94da1e6e3ce1": {
+          "name": "Traxos, Academy Guardian",
           "group": "labels",
-          "answer": "no",
-          "why": "It triggers on casting creature spells, which ordinary play gives."
+          "answer": "yes",
+          "why": "Both the cost cut and prowess need noncreature spells; without them it is a 4-mana 1/5 flier."
         },
-        "cc4e8b8e-f615-4842-84c5-d6154986b666": {
-          "name": "Nettle Drone",
+        "650890bc-aba6-45fb-8096-3a36b0a015b3": {
+          "name": "Golem's Heart",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its only ability triggers on artifact spells; relying on opponents' artifacts does not count."
+        },
+        "52925539-423a-42ec-91b9-0d39e7df565c": {
+          "name": "Iraxxa, Empress of Mars",
           "group": "labels",
           "answer": "arguable",
-          "why": "It pings once a turn alone; untapping on colorless spells doubles that and needs devoid or colorless cards."
+          "why": "A 5/4 trampler for 4 does its job alone, but the Paradox token engine needs spells cast from outside the hand."
+        },
+        "a9e28134-382b-45e5-8fd0-cc0e7d56fd0c": {
+          "name": "Gravelgill Duo",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Both triggers need blue or black spells; on its own it is a 3-mana 2/1."
         },
         "edd531b9-f615-4399-8c8c-1c5e18c4acbf": {
           "name": "Delver of Secrets // Insectile Aberration",
           "group": "tags",
           "answer": "yes",
-          "why": "It only transforms when the top card is an instant or sorcery."
+          "why": "It flips only when the top card is an instant or sorcery."
         },
-        "01376449-5cd2-4079-8aaa-5128634ef20b": {
-          "name": "Long List of the Ents",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Its only effect buffs creatures you cast, but it needs a new creature type each chapter, which asks for more than ordinary play."
-        },
-        "519fccdb-fde4-42cb-b2ca-35fc36cf984a": {
-          "name": "Elfhame Druid",
-          "group": "tags",
-          "answer": "no",
-          "why": "It makes G freely; the extra mana for kicked spells is a bonus."
-        },
-        "f7b754d3-9863-420d-895d-00e70b8b078a": {
-          "name": "Danitha, Sword of Hope",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its draw triggers on Equipment spells (or spells targeting your creature), so it needs those from the deck."
-        },
-        "600e1093-5619-49b3-b193-bd263e4fde33": {
-          "name": "Automated Artificer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its mana can only cast artifact spells or pay for activated abilities."
-        },
-        "30377bd5-99ab-4888-9ea7-e5a069b527e8": {
-          "name": "Return the Favor",
-          "group": "tags",
-          "answer": "no",
-          "why": "It can copy or redirect any spell or ability, including opponents' and triggered ones, so it does not need your instants and sorceries."
-        },
-        "9107ece7-a263-4203-ab09-069193cc4902": {
-          "name": "Ingenious Skaab",
+        "f01c779a-97be-4727-ab62-33579f52447a": {
+          "name": "Iceman and Firestar",
           "group": "labels",
           "answer": "yes",
-          "why": "Prowess is one of its two abilities and grows it with each noncreature spell."
+          "why": "Both its tap and loot triggers fire only on blue or red spells you cast."
         },
-        "6f54e7ea-bb87-4ce0-96b6-4fc82605ed2a": {
-          "name": "Grave Servitude",
-          "group": "tags",
-          "answer": "no",
-          "why": "A flash-capable pump aura; it uses no instants or sorceries."
-        },
-        "d2309fba-4273-4084-b206-642a43975c34": {
-          "name": "Triton Wavebreaker",
+        "3f27988b-0863-4cc1-8eb9-83bd0cd8561c": {
+          "name": "Mage Tower Referee",
           "group": "labels",
           "answer": "yes",
-          "why": "Prowess is its whole ability, on itself or the enchanted creature."
-        },
-        "49e3396a-a125-4cca-b02a-4a96102bcb16": {
-          "name": "The Mouth of Sauron",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Its army size counts instants and sorceries in a graveyard, and your own spells are the reliable source."
+          "why": "Its only ability grows it per multicolored spell you cast."
         },
         "2a95ebaa-543e-4407-8050-adf6d8319fc1": {
           "name": "Garenbrig Squire",
           "group": "tags",
           "answer": "yes",
           "why": "Its only ability pumps it when you cast Adventure creatures."
+        },
+        "96232342-3ec7-4740-a114-969537b8f2fc": {
+          "name": "Ballynock Trapper",
+          "group": "labels",
+          "answer": "no",
+          "why": "It taps a creature each turn on its own; untapping on white spells is an extra."
+        },
+        "519fccdb-fde4-42cb-b2ca-35fc36cf984a": {
+          "name": "Elfhame Druid",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes G for anything; the extra mana for kicked spells is a rider."
+        },
+        "9c482f1d-08b4-4882-918c-448a556d3fbe": {
+          "name": "Nivix, Aerie of the Firemind",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its utility ability only lets you cast an exiled instant or sorcery; otherwise it is a colorless land."
+        },
+        "a56d13b5-a84d-4629-b9ec-4f407ee62596": {
+          "name": "Tattermunge Duo",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Both triggers need red or green spells; on its own it is a 3-mana 2/3."
+        },
+        "2a56fe0b-f8a9-499c-bce1-cec6cb3b66f0": {
+          "name": "Lullmage's Familiar",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a mana creature; the life gain on kicked spells is a small extra."
+        },
+        "f02a4cbf-f0bb-4bc7-99c2-6afa1b41ebb8": {
+          "name": "Hazoret's Monument",
+          "group": "labels",
+          "answer": "no",
+          "why": "It rewards casting creature spells, which any deck that plays it does in ordinary play."
+        },
+        "acf22340-7ff9-443f-a846-c44bb5a3f4e7": {
+          "name": "Creeping Peeper",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its mana can only go to enchantments, doors, or turning cards face up."
+        },
+        "edd3a3ea-6bde-408c-8b16-85ed3cc312b2": {
+          "name": "Iguana Parrot",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess is its one ability beyond evasion and grows with each noncreature spell."
+        },
+        "97f1ac0d-a3a6-46d8-ae99-b17b636fe47c": {
+          "name": "Mistform Warchief",
+          "group": "labels",
+          "answer": "no",
+          "why": "It can take any creature type, so it discounts ordinary creature spells any deck casts."
+        },
+        "68ac061a-e4a3-46df-9169-62f6a8481584": {
+          "name": "Generator Servant",
+          "group": "labels",
+          "answer": "no",
+          "why": "The mana works for any spell; haste for a creature is a rider."
+        },
+        "1135ebc3-9537-4341-956b-6e22d8be5f20": {
+          "name": "Troyan, Gutsy Explorer",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its main mana ability only pays for spells with mana value 5 or more, or with X."
+        },
+        "f7b754d3-9863-420d-895d-00e70b8b078a": {
+          "name": "Danitha, Sword of Hope",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "The draw needs Equipment or spells that target your creatures, so auras and pump spells can feed it instead."
+        },
+        "49e3396a-a125-4cca-b02a-4a96102bcb16": {
+          "name": "The Mouth of Sauron",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Amass counts instants and sorceries in the targeted graveyard, which can be an opponent's."
+        },
+        "97b37822-b030-4792-bcd7-c84499f51b18": {
+          "name": "Drooling Ogre",
+          "group": "tags",
+          "answer": "no",
+          "why": "The artifact trigger is a drawback, not something it wants."
+        },
+        "05e73886-8311-4a0d-9c8d-4a03c7f20ea2": {
+          "name": "Roost of Drakes",
+          "group": "tags",
+          "answer": "yes",
+          "why": "After its own kicked drake, the ongoing engine needs other kicked spells."
+        },
+        "30377bd5-99ab-4888-9ea7-e5a069b527e8": {
+          "name": "Return the Favor",
+          "group": "tags",
+          "answer": "no",
+          "why": "It copies or redirects any spell or ability, including opponents' ones."
+        },
+        "863a5ddb-2d66-4a07-bafc-38290776d5c0": {
+          "name": "Mistral Singer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess is its only ability beyond flying."
+        },
+        "7c25470c-7be0-495c-b756-6a4fc230d660": {
+          "name": "Wandermare",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its only ability grows it per Adventure creature you cast."
+        },
+        "0507a9d2-cbad-4a7b-b888-fbd5ac1ed02f": {
+          "name": "Karfell Harbinger",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its mana only pays for instants, sorceries or foretell."
+        },
+        "a9596b05-e0bb-4e70-82fe-5db60f87bf3d": {
+          "name": "Vine Gecko",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Both its discount and its growth need kicked spells."
+        },
+        "2b0c82f1-078a-4e8b-8e43-407f5c5d8549": {
+          "name": "Lightning Reflexes",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a self-contained aura; it needs no other instants or sorceries."
+        },
+        "15a71d11-da00-4c1a-bf64-ec3f627ed6a3": {
+          "name": "Wicker Picker",
+          "group": "labels",
+          "answer": "no",
+          "why": "It gives creature spells sticker kicker, and any deck casts creature spells in ordinary play."
+        },
+        "01376449-5cd2-4079-8aaa-5128634ef20b": {
+          "name": "Long List of the Ents",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Every chapter needs a creature spell that turn, and of a new type each time, which asks for more than ordinary play."
+        },
+        "011371f0-a7f1-47a5-9883-22a14cfe4de9": {
+          "name": "Shrewd Hatchling",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It enters as a 2/2 and only grows with blue or red spells."
+        },
+        "2ad9f28c-94a9-4884-9e3b-42341adfaa5d": {
+          "name": "Ecstatic Electromancer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess needs noncreature spells; the rummage is the other half."
+        },
+        "f6777aee-c39b-49d8-9049-5d2b1e888dd0": {
+          "name": "Thistledown Duo",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Both triggers need white or blue spells; on its own it is a 3-mana 2/2."
+        },
+        "8da5c156-3688-4d6e-b5c4-95c082d1b426": {
+          "name": "Pyroconvergence",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its only ability fires on multicolored spells."
+        },
+        "0370afa0-07d3-4787-8a5b-10272cb3a486": {
+          "name": "Oketra's Monument",
+          "group": "labels",
+          "answer": "no",
+          "why": "It rewards casting creature spells, which any deck that plays it does in ordinary play."
+        },
+        "e682ad51-001c-4465-951e-43df96b7d3b9": {
+          "name": "Risen Riptide",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It is a 0/5 wall that only attacks as a 5/5 after a kicked spell."
+        },
+        "722ee05f-6815-41b7-9813-5ec3902c1e9f": {
+          "name": "Aberrant Researcher // Perfected Form",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It transforms only when it mills an instant or sorcery."
+        },
+        "acee6f4f-8b66-495d-bb0e-71c339e7dc49": {
+          "name": "Soar",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a self-contained aura; it needs no other instants or sorceries."
+        },
+        "6f54e7ea-bb87-4ce0-96b6-4fc82605ed2a": {
+          "name": "Grave Servitude",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a self-contained aura; it needs no other instants or sorceries."
+        },
+        "77d5d435-d794-46c0-b630-a460973cf75a": {
+          "name": "Merfolk Falconer",
+          "group": "tags",
+          "answer": "no",
+          "why": "A 4/4 flier for 5 does its job; scry on kicked spells is a rider."
+        },
+        "c47caa45-e7fc-414a-8a5d-59b58f1751f3": {
+          "name": "Burrog Barrage",
+          "group": "tags",
+          "answer": "no",
+          "why": "The bite works alone; the +1/+0 for another instant or sorcery is a rider."
+        },
+        "d1edb950-a118-4b4d-a0ef-9a6683d74c9f": {
+          "name": "Purple Dragon Punks",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its mana needs artifacts or activated abilities, so the deck must hold one or the other."
+        },
+        "31ead5a5-aa01-4601-8d3e-267b65fce3bb": {
+          "name": "Armor of Thorns",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a self-contained aura; it needs no other instants or sorceries."
+        },
+        "eab16fd1-735c-411f-a23a-0b93131c2eb2": {
+          "name": "Volshe Tideturner",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its mana only pays for instants, sorceries or kicked spells."
+        },
+        "439bf6d1-bd65-474b-a70c-7fdd446de4bb": {
+          "name": "Honest Rutstein",
+          "group": "labels",
+          "answer": "no",
+          "why": "It discounts creature spells and returns a creature card, both of which ordinary creature decks provide."
+        },
+        "2636aafa-83f9-4b72-b729-04e1c3aa0eec": {
+          "name": "Spider Climb",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a self-contained aura; it needs no other instants or sorceries."
+        },
+        "871c4b27-990a-4947-b962-8a6d0bfd85ad": {
+          "name": "Unblinking Observer",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its mana only pays for instants, sorceries or disturb."
+        },
+        "851a2214-5f87-4e5b-b099-1c5c90784a97": {
+          "name": "Rumbling Aftershocks",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its only ability fires on kicked spells."
+        },
+        "19ef24b7-25f5-4ae2-b892-3e15ed62d299": {
+          "name": "Boreal Outrider",
+          "group": "labels",
+          "answer": "no",
+          "why": "Creature spells are ordinary play; what it really needs is snow mana."
+        },
+        "79ba18fd-f184-43c1-86df-56ee18ce806c": {
+          "name": "Secluded Courtyard",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its colored mana only pays for creature spells of one chosen type, which the deck must supply in numbers."
+        },
+        "3726b9a0-67cb-4f45-ab50-62db50f93568": {
+          "name": "Ty Lee, Artful Acrobat",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess needs noncreature spells; the attack trigger is the other half."
+        },
+        "20004398-bd04-4583-8378-9df743246a32": {
+          "name": "Thryx, the Sudden Storm",
+          "group": "labels",
+          "answer": "no",
+          "why": "A flash 4/5 flier does its job; the help for big spells is a rider."
+        },
+        "76168d1b-266d-4d27-9e97-248b0c2c7e8f": {
+          "name": "Safehold Duo",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Both triggers need green or white spells; on its own it is a 4-mana 2/4."
+        },
+        "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c": {
+          "name": "Whirlwing Stormbrood // Dynamic Soar",
+          "group": "labels",
+          "answer": "no",
+          "why": "A flash 4/3 flier or its Omen pump does the job; flash for sorceries and Dragons is a rider."
+        },
+        "c35f4b80-90b6-467a-a666-1cc3437d49ab": {
+          "name": "Jeskai Windscout",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess is its only ability beyond flying."
+        },
+        "c8ebfc8b-3cee-491b-a568-8a8dcb22541d": {
+          "name": "Jeskai Student",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess is its only ability."
+        },
+        "0c7e261f-45d5-4c86-8cba-9b6edce8ef49": {
+          "name": "Whirlwind Adept",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Prowess is its main ability beyond hexproof and grows with each noncreature spell."
         }
       }
     },
@@ -3146,369 +3146,369 @@
       }
     },
     "supply-death": {
-      "seed": "needs-on-wants-g10b",
+      "seed": "needs-on-wants-g11a",
       "decision": "labels",
-      "why": "",
+      "why": "Judged again after the reading at grammar 11, on a fresh sample (`needs-on-wants-g11a`): 29 to 0 (1 arguable) on the old-only group and 19 to 4 (7 arguable) on the new-only group.",
       "cards": {
-        "df516046-7f83-4d64-aa0d-d687631d919a": {
-          "name": "Fault Riders",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It is a sacrifice outlet, but only for lands, once a turn, for a small pump, so it is rarely used."
-        },
-        "109899e1-abd7-4582-8b67-b0852755bf75": {
-          "name": "Quickling",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "You may sacrifice it instead of bouncing a creature, but most players bounce something and keep it."
-        },
-        "29c1f80e-f7e2-425e-a225-e88351fcbaab": {
-          "name": "Elderfang Ritualist",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only rewards its own death; nothing on it makes creatures die or sacrifices anything."
-        },
-        "ddc83b35-cf7c-495b-bd30-e409b622e299": {
-          "name": "Breeding Pit",
-          "group": "tags",
-          "answer": "no",
-          "why": "It makes 0/1 fodder but kills nothing; its own upkeep sacrifice happens at most once, when you stop paying."
-        },
-        "2f3bd1fc-387e-41b7-b19b-62dd9fbe2d10": {
-          "name": "Thousand-legged Kami",
-          "group": "tags",
-          "answer": "no",
-          "why": "A death trigger payoff with no way to make anything die."
-        },
-        "5f9ef763-22aa-4d43-b084-ef02465b489c": {
-          "name": "Dynamite Diver",
-          "group": "tags",
-          "answer": "no",
-          "why": "It rewards its own death but does not cause deaths or sacrifices."
-        },
-        "42c77495-5cdb-4140-827c-b1e017640c3d": {
-          "name": "Sandstone Deadfall",
+        "ae5ee92a-5915-49ce-aa4c-611ab711b2ef": {
+          "name": "D'Ghor Bloodletter",
           "group": "labels",
           "answer": "yes",
-          "why": "Its only ability sacrifices two lands and itself each time it is used."
-        },
-        "ccdd6376-9b74-4d13-9f80-87d0bd3d4a2a": {
-          "name": "Disease Carriers",
-          "group": "tags",
-          "answer": "no",
-          "why": "A death trigger payoff; it does not make your creatures die."
-        },
-        "92e2f982-f8b9-4c3b-ab50-14c025370e5c": {
-          "name": "Blaze Commando",
-          "group": "tags",
-          "answer": "no",
-          "why": "It makes tokens from spell damage but never sacrifices or kills your creatures."
-        },
-        "82284fe4-ecb3-4b27-bb03-27290ad15b17": {
-          "name": "Tempting Witch",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a Food and has a repeatable ability that sacrifices Food."
-        },
-        "4b35b928-1088-457d-bd0d-3b14dc4ab230": {
-          "name": "Marsh Lurker",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A Swamp-only sacrifice outlet for minor evasion; costly, so rarely activated."
-        },
-        "d9bc6841-9f71-46af-ac1f-a01caee290c1": {
-          "name": "War Effort",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Every attack makes a Warrior token that is sacrificed at end of turn."
-        },
-        "acb8d6a0-4bbd-4a42-bcac-3656367cc051": {
-          "name": "Arcbound Shikari",
-          "group": "tags",
-          "answer": "no",
-          "why": "Modular rewards its death but the card does not cause deaths or sacrifices."
-        },
-        "15ea4698-86b4-47c5-a9a7-60af16063a61": {
-          "name": "Sly Requisitioner",
-          "group": "tags",
-          "answer": "no",
-          "why": "It pays off artifacts going to the graveyard and makes Servos, but sacrifices nothing itself."
-        },
-        "4b1614fd-2810-4d4d-a0d6-934f27adbe65": {
-          "name": "Marker Beetles",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can sacrifice itself to draw a card, a normal use that makes a creature die."
-        },
-        "7f52993c-a20a-48fe-b463-2a33873b489a": {
-          "name": "Gnathosaur",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A free, repeatable outlet for sacrificing artifacts."
-        },
-        "1ef49064-eb2a-49ae-917e-3d441ba14bf9": {
-          "name": "Tel-Jilad Lifebreather",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A Forest-only sacrifice outlet that costs mana and a land, used only in a pinch."
-        },
-        "674c34eb-1080-4811-8f2a-5006e08d98b8": {
-          "name": "Aerie Worshippers",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes Bird tokens; nothing dies or is sacrificed."
-        },
-        "fae1d5d9-a50e-423e-8692-3e41f39df081": {
-          "name": "Skittering Skirge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It sacrifices itself whenever you cast a creature spell, which happens in almost every game."
-        },
-        "7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d": {
-          "name": "Bloodcrazed Socialite",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a Blood token and can sacrifice Blood when it attacks; Blood is sacrificed to loot."
-        },
-        "6c54fc14-2af8-46e8-a4dc-b2a0a88ef2e1": {
-          "name": "Yawgmoth Demon",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each upkeep it offers to sacrifice an artifact, a repeatable sacrifice."
-        },
-        "fcbada94-54fe-4330-8303-c46162420228": {
-          "name": "Ich-Tekik, Salvage Splicer",
-          "group": "tags",
-          "answer": "no",
-          "why": "A payoff for artifacts going to the graveyard; it does not sacrifice anything."
-        },
-        "7aef5d2e-b66d-4822-b563-44d21d008272": {
-          "name": "Restless Bloodseeker // Bloodsoaked Reveler",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes Blood tokens in a life gain deck and sacrifices two of them to transform; Blood is sacrificed to loot."
-        },
-        "11cb509d-21af-48f1-b355-135ebd3e4bd1": {
-          "name": "Doomed Dissenter",
-          "group": "tags",
-          "answer": "no",
-          "why": "Good sacrifice fodder, but it has no way to make itself or others die."
-        },
-        "3620ef25-d9e2-4460-b25f-592ff7df681b": {
-          "name": "Orzhov Pontiff",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its -1/-1 mode kills only opponents' small creatures; it does not make yours die."
-        },
-        "d8ad23a1-0b43-48ea-9fbe-d89b29194509": {
-          "name": "Accursed Marauder",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Each player, you included, sacrifices a nontoken creature when it enters."
-        },
-        "f4ad190a-6c82-4923-af54-b4cce8d6465f": {
-          "name": "It of the Horrid Swarm",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Emerge, its usual way to be cast, sacrifices a creature."
-        },
-        "a3112971-3af4-46e8-b2d6-a8759b39d0d1": {
-          "name": "Ganax, Astral Hunter",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a Treasure each time a Dragon enters, and Treasures are sacrificed for mana."
-        },
-        "132786bb-157c-4e2c-8f82-13df6a667448": {
-          "name": "Dross Scorpion",
-          "group": "tags",
-          "answer": "no",
-          "why": "A death trigger payoff only."
-        },
-        "300ad0f7-92a7-450d-a9de-b658836fe3cb": {
-          "name": "Sunstone",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Its only use sacrifices a land, but it needs snow lands and is a situational fog."
-        },
-        "4045c24e-098f-4582-8c50-576a94c7b705": {
-          "name": "Ambassador Oak",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes a token; nothing dies or is sacrificed."
-        },
-        "42de2d46-c98d-4ae5-a53d-97531592529b": {
-          "name": "Daysquad Marshal",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes a token; nothing dies or is sacrificed."
-        },
-        "0caeb396-e574-4e80-a1f6-79988fe9ba19": {
-          "name": "Rufus Shinra",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes a Dog token; nothing dies or is sacrificed."
-        },
-        "bc8427fb-e5ee-4b44-9a4f-6d9f01b4b896": {
-          "name": "Flamekin Gildweaver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a Treasure, which you sacrifice when you use it."
-        },
-        "e9c78601-4bec-4d16-8fd9-88c6053bd9c4": {
-          "name": "Bottle-Cap Blast",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It makes Treasures only when it deals excess damage to a permanent, which depends on the target."
-        },
-        "ef702a1a-4ace-43e0-8e86-dcceb0b1e4d5": {
-          "name": "Edgewall Pack",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes a Rat token; nothing dies or is sacrificed."
-        },
-        "f67084bb-07f8-420a-ad6e-9ab9842d3ee6": {
-          "name": "Pilgrim of the Ages",
-          "group": "tags",
-          "answer": "no",
-          "why": "It can return from the graveyard but does not make anything die."
-        },
-        "27d672a7-f73b-483d-80a3-a4cd2a9855f2": {
-          "name": "Coastal Hornclaw",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A land sacrifice outlet for flying; costly, so used only now and then."
-        },
-        "668a9b6b-731c-4127-9c88-1c6112ffd590": {
-          "name": "Cloak and Phaser",
-          "group": "tags",
-          "answer": "no",
-          "why": "It makes tokens and loots; nothing dies or is sacrificed."
-        },
-        "e05b850f-24cd-42b9-bc4f-0f05f9aea679": {
-          "name": "Keldon Marauders",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Vanishing sacrifices it after two turns in nearly every game."
-        },
-        "d0d35864-1edc-4af1-9b89-3d7e94908011": {
-          "name": "Ramunap Ruins",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It can sacrifice a Desert, often itself, for damage, but it is mostly a mana land and the ability is expensive."
-        },
-        "26eb7ee3-c0b6-4be0-bc80-92952f55a6f9": {
-          "name": "Emperor Crocodile",
-          "group": "labels",
-          "answer": "no",
-          "why": "Its self-sacrifice is a drawback you avoid, happening only when your board is empty."
-        },
-        "6f83da19-fd89-44ec-88f3-0c3fddfbd1b2": {
-          "name": "Long-Bodied Grey Dog",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It makes a Treasure, which you sacrifice when you use it."
-        },
-        "1c350891-8810-4c14-b8ea-84486864637b": {
-          "name": "Mark of Fury",
-          "group": "labels",
-          "answer": "no",
-          "why": "It returns to hand; nothing is sacrificed."
-        },
-        "ca130ba1-a4a8-4225-9799-75d56bac6fb3": {
-          "name": "Watchful Blisterzoa",
-          "group": "tags",
-          "answer": "no",
-          "why": "A death trigger payoff only."
-        },
-        "5c2dbe90-5784-4bc4-a715-76a61c1ecfbc": {
-          "name": "Anodet Lurker",
-          "group": "tags",
-          "answer": "no",
-          "why": "A death trigger payoff only."
-        },
-        "0191a93a-f304-4c20-9af4-7cdea82c07cf": {
-          "name": "Uurg, Spawn of Turg",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its repeatable land sacrifice feeds its own power and is a core part of how it plays."
-        },
-        "f27972da-ad2f-4df5-82d3-c909cce8cc91": {
-          "name": "Trove Tracker",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Encore makes tokens that are sacrificed at end of turn, but it costs seven mana and is a late-game option."
-        },
-        "b3eb8f65-5eba-42a9-a1b4-4f37b14d03d9": {
-          "name": "Attended Knight",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes a token; nothing dies or is sacrificed."
-        },
-        "6be663a5-70e2-435a-91ae-16168402787b": {
-          "name": "Sosuke's Summons",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only makes Snake tokens; nothing dies or is sacrificed."
-        },
-        "18d6b89a-3588-43d9-a247-4747a7d784fc": {
-          "name": "Balduvian Dead",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It repeatedly makes a token that is sacrificed at end of turn."
-        },
-        "3431338b-928a-47f2-bc2f-f3c5d8eda8d0": {
-          "name": "Host of the Hereafter",
-          "group": "tags",
-          "answer": "no",
-          "why": "It moves counters when creatures die but does not cause deaths."
-        },
-        "b5991a13-5fcd-4d2d-9db2-d3d5af7259f5": {
-          "name": "Spectral Prison",
-          "group": "labels",
-          "answer": "no",
-          "why": "The Aura is sacrificed only when the creature is targeted, usually by someone else, a rare side effect."
-        },
-        "16616aa2-5490-4fab-9de4-f37ca8c8be08": {
-          "name": "Ghoulcaller's Accomplice",
-          "group": "tags",
-          "answer": "no",
-          "why": "It exiles itself from the graveyard to make a Zombie; nothing dies or is sacrificed."
-        },
-        "9f7b2ec6-a828-499b-a2ac-766bdaaf30c1": {
-          "name": "Excavation",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its whole purpose is a repeatable land sacrifice outlet that draws cards."
-        },
-        "4c08b7e3-ebac-485d-9e79-fcc2599e219b": {
-          "name": "Lithatog",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A free, repeatable outlet for sacrificing artifacts and lands."
-        },
-        "0d787c6b-ab82-42c5-b840-8f3a09af30ac": {
-          "name": "Fasting",
-          "group": "labels",
-          "answer": "no",
-          "why": "It destroys itself rather than being sacrificed, and supplies nothing to sacrifice."
+          "why": "Its edict mode makes every player, you included, sacrifice a creature, and the -1/-1 mode kills small creatures."
         },
         "93cc6425-a13b-4b32-bb8f-fdc9bfa0ef9b": {
           "name": "Extruder",
           "group": "labels",
           "answer": "yes",
-          "why": "A free, repeatable outlet for sacrificing artifacts."
+          "why": "It is a repeatable free outlet to sacrifice artifacts, and its echo can be skipped to sacrifice it."
         },
-        "6de8bdc0-9b2a-4105-bbac-d5a2f73f52dc": {
-          "name": "Pirate's Prize",
+        "c442e8b0-a0a4-4839-8049-125b91b15c99": {
+          "name": "Heroic Reinforcements",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes tokens and pumps them but never makes anything die or get sacrificed."
+        },
+        "235bf0ba-658c-463f-b112-7478ba27bd7b": {
+          "name": "Captain Lannery Storm",
           "group": "labels",
           "answer": "yes",
-          "why": "It makes a Treasure, which you sacrifice when you use it."
+          "why": "It makes a Treasure every attack, and you sacrifice those Treasures for mana again and again."
         },
-        "b73bbdcc-e872-4da5-8d80-0fc9e52418bf": {
-          "name": "Chain Devil",
+        "7fe361ef-a168-4847-92a2-21c1661aac06": {
+          "name": "Thieves' Tools",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It makes one Treasure you will sacrifice, but only a single sacrifice for the whole card."
+        },
+        "9cfe86ae-eebe-44aa-a956-4b3e9e621105": {
+          "name": "Krenko's Command",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes two tokens; nothing dies or is sacrificed."
+        },
+        "7cecf129-3df9-4ebf-b194-28d1b34faaab": {
+          "name": "Dal R'El, Augment Orphan",
           "group": "labels",
           "answer": "yes",
-          "why": "Each player, you included, sacrifices a nontoken creature when it enters."
+          "why": "It is a repeatable outlet to sacrifice lands for cards."
+        },
+        "6c5c7b26-9cd6-4f29-bbb2-a0745153ee5d": {
+          "name": "Teferi's Care",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet to sacrifice enchantments, itself included."
+        },
+        "aef9fcf0-b755-40f6-821d-836ae1b5497a": {
+          "name": "Whirlpool Drake",
+          "group": "tags",
+          "answer": "no",
+          "why": "It has a death trigger it wants, but nothing makes creatures die."
+        },
+        "648e4072-b991-46fd-b057-1e807091dcdf": {
+          "name": "Cloudskate",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Fading makes you sacrifice it on its own after three turns as a regular part of the card."
+        },
+        "b5b0e85f-6651-4667-829c-2253ff8b130d": {
+          "name": "Madame Masque",
+          "group": "tags",
+          "answer": "no",
+          "why": "It connives and makes tokens but kills or sacrifices nothing."
+        },
+        "e9c03ed6-34dd-46f7-ab41-8004348328cc": {
+          "name": "Infested Fleshcutter",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes Mite tokens that could be fodder but never makes them die."
+        },
+        "da1c1c70-c2fa-4ba7-89fe-d9af3fb353b9": {
+          "name": "General Kreat, the Boltbringer",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes attacking Goblins and pings opponents; nothing dies or is sacrificed by it."
+        },
+        "86d2a45a-e452-4241-8ab4-28a2bb808ffa": {
+          "name": "Gaius van Baelsar",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Every mode makes each player, you included, sacrifice a creature or enchantment."
+        },
+        "82259c84-773d-4670-9b09-d73f5a3be7ea": {
+          "name": "Mushroom Watchdogs",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet to sacrifice Food."
+        },
+        "8fb599a7-2c61-446b-a7a7-cd5367f9b796": {
+          "name": "Spore Swarm",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes three tokens."
+        },
+        "88929373-b2c8-4a81-a809-fed87fd5b0d7": {
+          "name": "Dandân",
+          "group": "labels",
+          "answer": "no",
+          "why": "Its sacrifice only happens if you lose all your Islands, which is rare in a blue deck."
+        },
+        "0239b661-80be-4b52-b3b7-fca229192b58": {
+          "name": "Excavating Anurid",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It lets you sacrifice one land when it enters, a single optional sacrifice."
+        },
+        "8e819d68-3a6e-449a-8392-e072724b80f1": {
+          "name": "Goblin Boom Keg",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It always sacrifices itself on your next upkeep."
+        },
+        "b0493924-dc6d-4655-865f-7e9b40f547ea": {
+          "name": "Malcator's Watcher",
+          "group": "tags",
+          "answer": "no",
+          "why": "It wants to die for its card draw but does not make anything die."
+        },
+        "465843dc-57d0-46fd-ac47-238723034563": {
+          "name": "Arenson's Aura",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet to sacrifice enchantments, itself included."
+        },
+        "dbde53c1-c6b7-4775-87d3-e95166392e60": {
+          "name": "Reclusive Wight",
+          "group": "labels",
+          "answer": "yes",
+          "why": "In a normal deck you nearly always control another nonland permanent, so it sacrifices itself."
+        },
+        "fc2e441c-bc0b-439f-af71-daba3b033381": {
+          "name": "Seed Spark",
+          "group": "tags",
+          "answer": "no",
+          "why": "It destroys an artifact or enchantment and may make tokens; no creatures die and you sacrifice nothing."
+        },
+        "67c16435-54ef-4786-85cd-cacca4f06670": {
+          "name": "Runaway Carriage",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It sacrifices itself every time it attacks or blocks."
+        },
+        "e1c13a19-46cd-474b-a46b-a483be6b91bb": {
+          "name": "Cloudgoat Ranger",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes tokens and taps them, but nothing dies."
+        },
+        "f621dcaa-c500-4a17-a65a-60d9b5516a3b": {
+          "name": "Goblin Wizardry",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes two tokens."
+        },
+        "c8fbcef0-2cbf-4a59-8322-374dd9153ebf": {
+          "name": "Sleeping Potion",
+          "group": "labels",
+          "answer": "no",
+          "why": "It is sacrificed only if the creature becomes a target, an occasional drawback."
+        },
+        "ff3eeed9-6801-4cab-a97a-72f5f28acb24": {
+          "name": "Insidious Bookworms",
+          "group": "tags",
+          "answer": "no",
+          "why": "It has a death trigger but does not make creatures die."
+        },
+        "c0c4ecf6-84e6-443e-8a81-e395b31c631d": {
+          "name": "Prizefight",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It makes one Treasure you will sacrifice, a single sacrifice beside the fight."
+        },
+        "d981977d-acfa-432a-b1d7-1808a89a5998": {
+          "name": "Rise of the Varmints",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes tokens and counts dead creatures; it causes no deaths."
+        },
+        "a620a765-97ba-4687-acfd-4dec7da75d9f": {
+          "name": "Departed Deckhand",
+          "group": "labels",
+          "answer": "no",
+          "why": "It is sacrificed only when a spell targets it, usually an opponent's removal."
+        },
+        "9ae376d5-c68f-4a4b-851c-ebfd385b86dd": {
+          "name": "Tenacious Dead",
+          "group": "tags",
+          "answer": "no",
+          "why": "It returns when it dies but does not make creatures die."
+        },
+        "c4efae03-99de-4439-925b-504602623bfd": {
+          "name": "Sailor of Means",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It makes one Treasure you will sacrifice, only a single sacrifice."
+        },
+        "b77a7f4a-1b3a-440e-977c-1ba39e450581": {
+          "name": "Mire Shade",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet to sacrifice Swamps."
+        },
+        "66412a7a-4ec0-41f0-80ad-eb483213ff81": {
+          "name": "Maraleaf Rider",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet to sacrifice Food."
+        },
+        "bdf78365-5887-497e-af25-ca0cb731f35a": {
+          "name": "Festering Mummy",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a death payoff; its -1/-1 counter kills only an X/1 now and then."
+        },
+        "c11e84a1-dbda-429b-8cd6-fd0deaefc689": {
+          "name": "Demand Answers",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "You may sacrifice an artifact to cast it, but you can discard a card instead, and it is one sacrifice."
+        },
+        "692260bb-e01c-4550-832a-9611856a6ff0": {
+          "name": "Tergrid's Shadow",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each player, you included, sacrifices two creatures."
+        },
+        "d32f973e-38db-4f74-aec6-258d25c1fb7d": {
+          "name": "Keldon Arsonist",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet that sacrifices lands, two at a time."
+        },
+        "89ff1b0a-0cf3-455e-a381-1d93ef86a41b": {
+          "name": "Oculus Whelp",
+          "group": "tags",
+          "answer": "no",
+          "why": "It may draw when it dies but makes nothing die."
+        },
+        "d2e0d739-b441-4173-a8f1-b831a19ea98e": {
+          "name": "Agent of Shauku",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a repeatable outlet to sacrifice lands."
+        },
+        "bfd8daa9-029f-41aa-a947-cdfde3f4d6b6": {
+          "name": "Took Reaper",
+          "group": "tags",
+          "answer": "no",
+          "why": "It wants to die for the Ring but does not make creatures die."
+        },
+        "18ae6be7-cfb6-42e3-a04e-99e9c1471ecd": {
+          "name": "Dalek Squadron",
+          "group": "tags",
+          "answer": "no",
+          "why": "Myriad tokens are exiled, not killed or sacrificed."
+        },
+        "f39e2611-c837-4ad7-b3a8-1ee48b74777c": {
+          "name": "Corpse Connoisseur",
+          "group": "tags",
+          "answer": "no",
+          "why": "It puts a creature card into the graveyard from the library, which is not a creature dying."
+        },
+        "5c0c3f08-4f65-4b04-8bfc-1532160f3e28": {
+          "name": "Hornet Harasser",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "When it dies its -2/-2 often kills a small creature, but it is mainly a death payoff, not a way to make deaths."
+        },
+        "6de67fad-0d01-443d-9ae0-4126ae903069": {
+          "name": "HYDRA Troopers",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes a token or mills; nothing dies."
+        },
+        "aeaae9cc-f30f-4d7e-86f3-3132ef47e987": {
+          "name": "Molten Birth",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes tokens."
+        },
+        "4daa7b7d-e410-4bcf-b3e2-2751774bef47": {
+          "name": "Prava of the Steel Legion",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes and pumps tokens but nothing dies."
+        },
+        "5ffca600-5286-4086-9efe-c398babeb6ae": {
+          "name": "Polluted Dead",
+          "group": "tags",
+          "answer": "no",
+          "why": "It has a death trigger but does not make creatures die."
+        },
+        "50608b7e-b6b2-40ca-91ec-db3e03dbb1af": {
+          "name": "Spark Elemental",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It sacrifices itself at every end step it is on the battlefield."
+        },
+        "b25962ab-21b5-47f9-bdef-35b911b45671": {
+          "name": "Grave Birthing",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It makes one Scion that you sacrifice for mana, only a single sacrifice."
+        },
+        "7b860806-0118-40f8-861b-225a7c1cf151": {
+          "name": "Stampeding Scurryfoot",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes a token and a counter; nothing dies."
+        },
+        "5d808e64-a648-4f1b-a3a9-fd09568db281": {
+          "name": "Garrison Excavator",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes tokens when cards leave the graveyard; nothing dies."
+        },
+        "af231505-bd2e-4499-9fd5-f761dde2ecef": {
+          "name": "Death-Priest of Myrkul",
+          "group": "tags",
+          "answer": "no",
+          "why": "It rewards a creature dying but does not cause one."
+        },
+        "018327d1-a3ba-4912-9c88-f0f0c54a1750": {
+          "name": "Fear of Infinity",
+          "group": "tags",
+          "answer": "no",
+          "why": "It returns from the graveyard but makes nothing die."
+        },
+        "1d33d49f-ba12-4bf6-878b-04cee5d5b48d": {
+          "name": "Treacherous Vampire",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It is sacrificed when it attacks or blocks unless you exile a graveyard card, which you often can."
+        },
+        "e8a9350a-07c1-47ed-8c4f-88e4b3b17545": {
+          "name": "Hop to It",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes three tokens."
+        },
+        "f7ed301a-dce7-49d0-a68a-d3a099201f65": {
+          "name": "Aether Swooper",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes Servo tokens; nothing dies."
+        },
+        "eee83439-2dee-47d7-97f8-d75bef70c40e": {
+          "name": "Stoic Ephemera",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It is a defender that sacrifices itself after every block it makes."
+        },
+        "f267fb54-1881-464c-81af-9e03c3f3b41d": {
+          "name": "Zidane, Tantalus Thief",
+          "group": "labels",
+          "answer": "no",
+          "why": "It steals a creature without a way to sacrifice it, and its Treasure trigger is rare."
         }
       }
     },
@@ -4820,279 +4820,39 @@
       }
     },
     "supply-discard": {
-      "seed": "needs-on-wants-g10a",
+      "seed": "needs-on-wants-g11a",
       "decision": "labels",
-      "why": "",
+      "why": "Judged again after the reading at grammar 11, on a fresh sample (`needs-on-wants-g11a`): 9 to 18 (3 arguable) on the old-only group and 27 to 1 (2 arguable) on the new-only group.",
       "cards": {
-        "b92c2da9-eaa4-404b-8114-5527eec6390e": {
-          "name": "Roxxon Brutes",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Basic landcycling is a cycling ability that discards the card."
-        },
-        "5a3f9c4d-20a8-46aa-9cf3-3916f56a7906": {
-          "name": "Blood Servitor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes a Blood token, a discard outlet you control."
-        },
-        "42d86827-6459-42fc-86b6-6eb055604c36": {
-          "name": "Edge of Autumn",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling, which discards it."
-        },
-        "b4ed24b2-ba4f-492d-8b8d-44a5b21e4b33": {
-          "name": "Sinuous Striker",
+        "860a0e32-135b-4972-a1af-ebac60cae08f": {
+          "name": "Sacred Rites",
           "group": "tags",
-          "answer": "arguable",
-          "why": "Eternalize costs a discard, but only once and late in the game."
-        },
-        "8656a32b-eb95-402b-9daf-0b6d876b4b13": {
-          "name": "Titanoth Rex",
-          "group": "labels",
           "answer": "yes",
-          "why": "Has cycling, often used early."
+          "why": "Its whole effect is discarding any number of your own cards."
         },
-        "3a225d39-c1f8-4ab0-98ec-dad63bf268db": {
-          "name": "Repopulate",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "7bb7b937-a7ad-4f5c-b173-df71556c48e9": {
-          "name": "Serum Raker",
-          "group": "labels",
-          "answer": "yes",
-          "why": "When it dies, you discard a card too, not just opponents."
-        },
-        "1a4075f3-6c18-4cbe-99e0-f403dd78a7b0": {
-          "name": "Hollow Marauder",
+        "0b59099f-2172-4eab-9c0d-7048e6771018": {
+          "name": "Mighty Servant of Leuk-o",
           "group": "tags",
           "answer": "no",
-          "why": "Only opponents discard."
+          "why": "Ward makes only an opponent who targets it discard."
         },
-        "30fce201-03a8-4afc-a1ad-7a9b3fd59836": {
-          "name": "Sandbar Serpent",
+        "aca7c0a7-b365-421e-aeb0-49d3a9873e4f": {
+          "name": "Improvised Armor",
           "group": "labels",
           "answer": "yes",
-          "why": "Has cycling."
-        },
-        "6562f141-7f57-4218-b873-f2fc0211e124": {
-          "name": "Kindle the Carnage",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You discard cards at random as the main effect."
-        },
-        "d1d719e9-9c02-40cf-8849-91a5c120a516": {
-          "name": "Alabaster Host Intercessor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Plainscycling is a cycling ability that discards the card."
-        },
-        "3196e1f4-7f94-4eb6-ae2b-ed11ba392552": {
-          "name": "Last Rites",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You discard any number of cards to fuel it."
-        },
-        "03e04cee-4727-44fe-96f3-42cbd08beb76": {
-          "name": "Statute of Denial",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Loots only if you control a blue creature; mainly a counterspell."
-        },
-        "154e865f-1aab-4d72-9e84-44e5316bbf3c": {
-          "name": "Immobilizing Ink",
-          "group": "tags",
-          "answer": "no",
-          "why": "Usually put on an opponent's creature, so they get the discard option."
-        },
-        "f95f7b0c-2dd6-46e1-ae02-f51d275e7120": {
-          "name": "Team Avatar",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its removal mode discards it from your hand."
-        },
-        "1f295f2f-969a-4b82-98d1-7fe307ec83a7": {
-          "name": "Deepcavern Imp",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Echo is paid by discarding a card, which you usually do."
-        },
-        "bd7867f4-4f58-49c2-9c24-a124dfdb506d": {
-          "name": "Street Wraith",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling, often cycled for free."
-        },
-        "8ba2f559-f9bd-48ef-9fef-6dffe768f4ed": {
-          "name": "Fa'adiyah Seer",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Repeatable draw that discards every nonland card drawn."
-        },
-        "129476ae-9dab-4e04-8e8e-f249afd56ff9": {
-          "name": "Maha, Its Feathers Night",
-          "group": "tags",
-          "answer": "no",
-          "why": "Ward makes opponents discard, not you."
-        },
-        "37985fef-696e-4c6b-9a60-29c5051b5a25": {
-          "name": "Volcanic Submersion",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "fcaa5a54-eb73-4d78-96a3-826d1902f642": {
-          "name": "Mind Maggots",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You discard creature cards to grow it."
-        },
-        "dc81069b-b2cf-44b3-98fc-45bb24b815cb": {
-          "name": "Sindbad",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Repeatable draw that discards every nonland card drawn."
-        },
-        "46ba09a7-42e4-42cd-911c-71d0ade01180": {
-          "name": "Locutus, the One Who Speaks",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its removal mode discards it from your hand."
-        },
-        "7a07971a-bfc3-4d36-ad8a-b9d395cbd6e9": {
-          "name": "Rhystic Scrying",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You or an opponent can pay to make you discard three."
-        },
-        "34b4d137-780b-446c-8cdd-fd1673180971": {
-          "name": "Homing Sliver",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has slivercycling and gives it to Sliver cards in hand."
+          "why": "It has cycling."
         },
         "f5e9c69f-b949-4e9a-91d8-e0d52f8d8d3e": {
           "name": "Sunscourge Champion",
           "group": "tags",
-          "answer": "arguable",
-          "why": "Eternalize costs a discard, but only once and late in the game."
-        },
-        "619c7d51-51d1-4467-a58b-4f275ff9df0f": {
-          "name": "Injector Crocodile",
-          "group": "labels",
           "answer": "yes",
-          "why": "Swampcycling is a cycling ability that discards the card."
-        },
-        "8ca4ca66-30b1-4074-a2e3-545b7682381b": {
-          "name": "Depth Defiler",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its draw-two-discard-one mode is usually aimed at yourself."
+          "why": "Eternalizing it, a normal late use, makes you discard a card."
         },
         "fdd4b3a9-83ce-41bf-82e2-7808657e2c09": {
           "name": "Transcendent Archaic",
           "group": "tags",
           "answer": "yes",
-          "why": "Drawing cards makes you discard two."
-        },
-        "a8828c17-190b-4e64-a0f2-8d14c013d692": {
-          "name": "Rakdos Headliner",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Echo is paid by discarding a card, which you usually do."
-        },
-        "0fb9a928-9adb-4dc1-9761-857df7e6c643": {
-          "name": "Steamcore Scholar",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Enter trigger always makes you discard at least one card."
-        },
-        "3d28886c-46bf-4d2e-a257-cb9016cc3573": {
-          "name": "Waterbending Lesson",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Draws three, then you discard unless you choose to pay."
-        },
-        "d1dfed64-6e88-44c2-b479-9a2d072e4be7": {
-          "name": "Greater Sandwurm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "31a49fb9-1081-46c3-a352-0444869afdc9": {
-          "name": "Essence Fracture",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "52f0dcbd-ccf3-4525-8e55-2d38b4991834": {
-          "name": "Touch the Spirit Realm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Channel mode discards it from your hand."
-        },
-        "f88e7647-49dc-4d55-99f6-2f153854e5c0": {
-          "name": "Rites of Refusal",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You discard any number of cards to fuel it."
-        },
-        "a2743cb6-564d-43f1-99cc-4ba3ceb2e282": {
-          "name": "Bloody Betrayal",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes a Blood token, a discard outlet you control."
-        },
-        "ce184565-71fb-4e23-b45b-8786727d21f7": {
-          "name": "Copycrook",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Connives each attack, so you discard a card each time."
-        },
-        "8b9043d3-a1c6-4f49-9c49-ef78bbfbd4ac": {
-          "name": "Scarab Feast",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cheap cycling."
-        },
-        "092dd5be-da62-4198-b7fa-0813f075047c": {
-          "name": "Rune of Protection: Blue",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "c19e3560-d304-4d91-aa2a-463d7dbb35bb": {
-          "name": "Stupor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only the opponent discards."
-        },
-        "2d8635bd-ed96-4bb1-8718-6962a0eee3d5": {
-          "name": "Seething Landscape",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "817464d8-1e2d-4e12-96f8-5c7ec9b3e681": {
-          "name": "Thundering Broodwagon",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "ed10bb4c-f7ef-4046-8dde-465041b55078": {
-          "name": "Artificer's Epiphany",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Discards only when you control no artifacts."
-        },
-        "91486e70-94e4-431f-8899-fef019bb206e": {
-          "name": "Tezzeret's Ambition",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Discards only when you control no artifacts."
+          "why": "When it enters you draw and then discard two cards."
         },
         "738d2be9-c40b-4a9b-95ed-18d659080918": {
           "name": "Tourach's Canticle",
@@ -5100,89 +4860,329 @@
           "answer": "no",
           "why": "Only the opponent discards."
         },
-        "aa4ecefa-808e-4706-af16-4ea5af9743fc": {
-          "name": "Renewed Faith",
+        "c4fa89c7-f00d-42ef-bd67-407a288cd054": {
+          "name": "Step Through",
           "group": "labels",
           "answer": "yes",
-          "why": "Has cycling."
+          "why": "Wizardcycling is a form of cycling that discards it."
         },
-        "a350856c-87f2-4605-999f-4e26aa362a55": {
-          "name": "Proft, Sinister Mastermind",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its pump-removal mode discards it from your hand, often the main use early."
-        },
-        "516d1ac4-e831-44b6-8266-131dde7fe802": {
-          "name": "Tragic Lesson",
+        "f88e7647-49dc-4d55-99f6-2f153854e5c0": {
+          "name": "Rites of Refusal",
           "group": "tags",
           "answer": "yes",
-          "why": "Draws two, then you discard unless you bounce a land."
-        },
-        "860a0e32-135b-4972-a1af-ebac60cae08f": {
-          "name": "Sacred Rites",
-          "group": "tags",
-          "answer": "yes",
-          "why": "You discard any number of cards to fuel it."
-        },
-        "814f06aa-b48e-4c7f-b4cd-595d89176d0e": {
-          "name": "Rise // Fall",
-          "group": "tags",
-          "answer": "no",
-          "why": "Fall makes a target player discard, normally an opponent."
-        },
-        "f85edb4f-1eec-40cc-9e21-0a6fb71e8499": {
-          "name": "Pursue Glory",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Has cycling."
-        },
-        "c50354fc-7dfe-4ea7-87dd-488ca6213344": {
-          "name": "Psychic Overload",
-          "group": "tags",
-          "answer": "no",
-          "why": "Usually on an opponent's permanent, so they get the discard option."
+          "why": "You discard any number of cards to power the counter."
         },
         "77aa591d-efb5-48b5-98aa-5c8912ede11b": {
           "name": "Rites of Initiation",
           "group": "tags",
           "answer": "yes",
-          "why": "You discard cards at random to fuel it."
+          "why": "You discard any number of cards at random for the pump."
         },
-        "c20635d2-20e9-48f7-88f0-6de0f953bb08": {
-          "name": "Sylvan Bounty",
+        "1a4075f3-6c18-4cbe-99e0-f403dd78a7b0": {
+          "name": "Hollow Marauder",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only opponents discard."
+        },
+        "c19e3560-d304-4d91-aa2a-463d7dbb35bb": {
+          "name": "Stupor",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only the opponent discards."
+        },
+        "14878a5f-7983-4133-a1a7-9d539531e092": {
+          "name": "Angel of the Ruins",
           "group": "labels",
           "answer": "yes",
-          "why": "Basic landcycling is a cycling ability that discards the card."
+          "why": "Plainscycling is a form of cycling."
+        },
+        "acac15c8-877d-49d4-9b42-90181c05a684": {
+          "name": "Chitin Gravestalker",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "03e04cee-4727-44fe-96f3-42cbd08beb76": {
+          "name": "Statute of Denial",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It loots only if you control a blue creature, which depends on the deck."
+        },
+        "ffc79d71-5a1f-40a8-80af-84c85e12ba6e": {
+          "name": "Creative Outburst",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Discarding it for a Treasure is a common, cheap use of this costly spell."
+        },
+        "f99f44b4-a88f-403b-bbc8-bf1a45557124": {
+          "name": "Elder Mastery",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only the damaged player, an opponent, discards."
+        },
+        "48792146-e20c-4d93-83af-f746069fc6f1": {
+          "name": "Gempalm Strider",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling and is built to be cycled."
+        },
+        "a4689767-46c3-42ab-af27-5877e226bc05": {
+          "name": "Disciple of Law",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "6562f141-7f57-4218-b873-f2fc0211e124": {
+          "name": "Kindle the Carnage",
+          "group": "tags",
+          "answer": "yes",
+          "why": "You discard cards at random, as many times as you like."
+        },
+        "e91053ae-682a-4bbe-8394-fd65e626bacc": {
+          "name": "Stronghold Rats",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each player, you included, discards whenever it connects, and shadow makes that regular."
+        },
+        "1f295f2f-969a-4b82-98d1-7fe307ec83a7": {
+          "name": "Deepcavern Imp",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its echo cost is discarding a card on your next upkeep."
+        },
+        "d53f4c24-8deb-485a-b03a-945211fdf10d": {
+          "name": "Lull",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "f85edb4f-1eec-40cc-9e21-0a6fb71e8499": {
+          "name": "Pursue Glory",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "89c89499-23a8-412d-9406-1a7ffc88c64d": {
+          "name": "Wreck Remover",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "fcaa5a54-eb73-4d78-96a3-826d1902f642": {
+          "name": "Mind Maggots",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It makes you discard any number of creature cards."
+        },
+        "c478fb5c-9fde-400d-a2cd-f8c4fa6b957a": {
+          "name": "Trade the Helm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "ff59a95c-28de-44cf-abbe-772417851ffa": {
+          "name": "Veiled Serpent",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "8ba2f559-f9bd-48ef-9fef-6dffe768f4ed": {
+          "name": "Fa'adiyah Seer",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each activation discards the drawn card unless it is a land."
+        },
+        "814f06aa-b48e-4c7f-b4cd-595d89176d0e": {
+          "name": "Rise // Fall",
+          "group": "tags",
+          "answer": "no",
+          "why": "Fall makes a target player, normally an opponent, discard."
+        },
+        "436e7548-f8d5-43af-947d-b382da0d19b3": {
+          "name": "Arna Kennerüd, Skycaptain",
+          "group": "tags",
+          "answer": "no",
+          "why": "Ward makes only an opponent who targets it discard."
+        },
+        "c50354fc-7dfe-4ea7-87dd-488ca6213344": {
+          "name": "Psychic Overload",
+          "group": "tags",
+          "answer": "no",
+          "why": "It goes on an opponent's permanent, so the discard option is theirs."
+        },
+        "e60a9e8d-0be4-4d08-a03a-af9f9e2be65b": {
+          "name": "Lore Broker",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each activation makes you draw and then discard."
+        },
+        "c9de9f0b-bf07-4171-b54d-69033424a212": {
+          "name": "Valiant Rescuer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "7aef5d2e-b66d-4822-b563-44d21d008272": {
+          "name": "Restless Bloodseeker // Bloodsoaked Reveler",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Its Blood tokens let you discard, but it makes them only on turns you gained life."
+        },
+        "516d1ac4-e831-44b6-8266-131dde7fe802": {
+          "name": "Tragic Lesson",
+          "group": "tags",
+          "answer": "yes",
+          "why": "You discard a card unless you give up a land, and usually you discard."
+        },
+        "a8828c17-190b-4e64-a0f2-8d14c013d692": {
+          "name": "Rakdos Headliner",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its echo cost is discarding a card."
+        },
+        "b4ed24b2-ba4f-492d-8b8d-44a5b21e4b33": {
+          "name": "Sinuous Striker",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Eternalizing it, a normal late use, makes you discard a card."
+        },
+        "139af10d-a3e5-4ade-b876-87324e6c8017": {
+          "name": "Twisted Abomination",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Swampcycling is a form of cycling."
+        },
+        "ed10bb4c-f7ef-4046-8dde-465041b55078": {
+          "name": "Artificer's Epiphany",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It discards only if you control no artifacts, which depends on the deck."
+        },
+        "dc81069b-b2cf-44b3-98fc-45bb24b815cb": {
+          "name": "Sindbad",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each activation discards the drawn card unless it is a land."
+        },
+        "7a07971a-bfc3-4d36-ad8a-b9d395cbd6e9": {
+          "name": "Rhystic Scrying",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Any player, including you, can pay 2 to make you discard three."
+        },
+        "5437f560-7f61-4326-be8e-15d74bf4e6ec": {
+          "name": "Gloomfang Mauler",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Swampcycling is a form of cycling."
         },
         "73af8406-4447-41b2-9cec-1b471759f09c": {
           "name": "Gutwrencher Oni",
           "group": "tags",
           "answer": "yes",
-          "why": "Makes you discard every upkeep unless you have an Ogre."
+          "why": "You discard a card every upkeep unless you control an Ogre, which is rare."
+        },
+        "f9330a7b-8a65-4e04-a777-bf6512332850": {
+          "name": "Rocksteady, Crash Courser",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Forestcycling is a form of cycling."
+        },
+        "0618a217-2a6e-4fa1-bfe6-89c6612a594d": {
+          "name": "K'un-Lun Warrior",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On entering you may discard a card to draw one."
+        },
+        "91486e70-94e4-431f-8899-fef019bb206e": {
+          "name": "Tezzeret's Ambition",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It discards only if you control no artifacts, which depends on the deck."
+        },
+        "f60fb81a-969a-476c-a227-5231bbed4ad4": {
+          "name": "Forsake the Worldly",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "f3c5978a-70fa-431f-933b-b954bd0db0ea": {
+          "name": "Mox Diamond",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Playing it means discarding a land card."
+        },
+        "4849f2f8-0c0e-470d-a4f5-76547a9570a0": {
+          "name": "Rogue Artificial Intelligence",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Basic landcycling is a form of cycling."
+        },
+        "77630700-3828-4063-95a7-f6283f0f9da5": {
+          "name": "Viscera Dragger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "6ad18589-ece4-4809-80f6-6764d2822372": {
+          "name": "Desert Cerodon",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It has cycling."
+        },
+        "32ad5b3e-92c0-45be-b2e4-6f1794552f36": {
+          "name": "The Mountain-king's Return",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Chapter I makes you draw and then discard a card."
+        },
+        "3d28886c-46bf-4d2e-a257-cb9016cc3573": {
+          "name": "Waterbending Lesson",
+          "group": "tags",
+          "answer": "yes",
+          "why": "You discard a card unless you choose to pay the waterbend cost."
+        },
+        "3196e1f4-7f94-4eb6-ae2b-ed11ba392552": {
+          "name": "Last Rites",
+          "group": "tags",
+          "answer": "yes",
+          "why": "You discard any number of cards to power the effect."
+        },
+        "154e865f-1aab-4d72-9e84-44e5316bbf3c": {
+          "name": "Immobilizing Ink",
+          "group": "tags",
+          "answer": "no",
+          "why": "It goes on an opponent's creature, so the discard option is theirs."
         },
         "50c97054-77c9-4446-9a41-e4f8877b887d": {
           "name": "Forum Necroscribe",
           "group": "tags",
           "answer": "no",
-          "why": "Ward makes opponents discard, not you."
+          "why": "Ward makes only an opponent who targets it discard."
         },
-        "cf765efe-884c-48e2-9edb-9d45cf2756dd": {
-          "name": "Lake-town Lookout",
+        "abfa5753-8c02-4e2f-8f98-b0636907293a": {
+          "name": "Blood Fountain",
           "group": "labels",
           "answer": "yes",
-          "why": "Recruit on death draws then discards, and a 1/1 dies often."
+          "why": "It makes a Blood token, which lets you discard a card to draw."
         },
-        "7bb5c5af-6943-4958-a666-0c322d5b9f33": {
-          "name": "Swat",
+        "72a0e0f1-e8be-441a-bcaf-029fb1bd1fd2": {
+          "name": "Airship Crash",
           "group": "labels",
           "answer": "yes",
-          "why": "Has cycling."
+          "why": "It has cycling."
         },
-        "5ddcc7a5-c869-49fd-baa1-ab5f5f456f90": {
-          "name": "Bloated Toad",
+        "52f0dcbd-ccf3-4525-8e55-2d38b4991834": {
+          "name": "Touch the Spirit Realm",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Its channel mode discards itself, but it is mostly cast as removal."
+        },
+        "4233334d-bb19-41e4-a203-2b7bb0c48f52": {
+          "name": "Enthusiastic Study",
           "group": "labels",
           "answer": "yes",
-          "why": "Has cycling."
+          "why": "Learn usually means discarding a card to draw one, with no Lessons outside the game."
         }
       }
     },

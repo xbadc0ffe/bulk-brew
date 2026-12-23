@@ -1,7 +1,7 @@
 {
   "seed": "lands-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l10-8-5.f1",
+  "dataVersion": "2026-12-21.s2.l11-9-6.f1",
   "items": {
     "manaSource": {
       "seed": "lands-on-labels-g10a",
@@ -371,72 +371,96 @@
       }
     },
     "utility": {
-      "seed": "lands-on-labels-102a",
+      "seed": "lands-on-labels-g11a",
       "decision": "tags",
-      "why": "Stays on tags. On a fresh sample (`lands-on-labels-102a`) with life gained once as a land enters counted: 5 to 14 (11 arguable) on the tags-only group and 30 to 0 on the labels-only group. The tags-only lands the judges called utility carry no label at all: lands that become creatures (Dread Statuary, Nantuko Monastery, Svogthos, the Restless Tomb), a creature card returned to the top of the library (Mortuary Mire, Witch's Cottage) or a card to the bottom (Mistveil Plains), flash for creatures (Emergence Zone), morph (Zoetic Cavern). No clause can reach a land with no label, so there was no second round.",
+      "why": "Stays on tags. The tags-only lands the judges called utility carry no label at all: lands that become creatures (Dread Statuary, Nantuko Monastery, Svogthos, the Restless Tomb), a creature card returned to the top of the library (Mortuary Mire, Witch's Cottage) or a card to the bottom (Mistveil Plains), flash for creatures (Emergence Zone), morph (Zoetic Cavern). No clause can reach a land with no label, so there was no second round. Judged again after the reading at grammar 11, on a fresh sample (`lands-on-labels-g11a`): 5 to 20 (5 arguable) on the tags-only group and 30 to 0 on the labels-only group.",
       "cards": {
-        "a34a70b8-02e5-4e8c-a9e7-b21c5a11dddf": {
-          "name": "Svogthos, the Restless Tomb",
+        "dc31a6f8-6228-4a25-b937-5d8d78514333": {
+          "name": "Obscura Storefront",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Beyond fetching a basic, you gain 1 life, which the description counts."
+        },
+        "f780ee53-62b0-4c32-b5b7-047651f48e5f": {
+          "name": "Hidden Necropolis",
           "group": "tags",
           "answer": "yes",
-          "why": "It can become a large creature."
+          "why": "Discover 4 casts or draws a free spell, well beyond mana."
         },
-        "10fc2009-4212-47c6-8a97-ab0f45c1f91b": {
-          "name": "Avengers Hangar",
+        "01ee70d4-6527-45ae-9600-bd3d16b3037d": {
+          "name": "Illegitimate Business",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "1275653f-de4e-4fe9-aad8-88555fa11680": {
-          "name": "Wirewood Lodge",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Untapping a creature is a real effect, but it only works if the deck has Elves."
-        },
-        "73e7a2ad-d11c-4867-b97d-f971809da778": {
-          "name": "Glacial Chasm",
+        "7536eb66-959d-4dca-9b75-895572ef733c": {
+          "name": "Emergence Zone",
           "group": "tags",
           "answer": "yes",
-          "why": "Prevents all damage to you, a strong protective effect, even though it costs life and stops your attacks."
+          "why": "Lets you cast spells at instant speed for a turn."
+        },
+        "e19d5071-4ea1-4883-b067-a21e553f96e0": {
+          "name": "Hidden Courtyard",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Discover 4 casts or draws a free spell, well beyond mana."
+        },
+        "2f4ad084-2062-44c0-9975-15f100204531": {
+          "name": "Swiftwater Cliffs",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "a9789ce4-69cf-435c-b99a-78a21609830c": {
+          "name": "Dread Statuary",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Becomes a 4/2 creature."
+        },
+        "79134f5e-94db-4a40-ba75-2569b839cf35": {
+          "name": "Andoria",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "1a26e2d6-6bfc-4cdc-9bd6-8b37a9be2961": {
+          "name": "Hidden Nursery",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Discover 4 casts or draws a free spell, well beyond mana."
+        },
+        "c6de0ee9-785d-4cd8-8a7f-5bb715763131": {
+          "name": "Nantuko Monastery",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Becomes a 4/4 first strike creature once threshold is met."
+        },
+        "063dd25b-d4b4-4e09-acae-8c52dcb40803": {
+          "name": "Foot Headquarters",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
         },
         "3b7e7a11-bf59-413d-8796-640d17c2c1c6": {
           "name": "Nephalia Academy",
           "group": "tags",
           "answer": "yes",
-          "why": "Protects your cards from opponents' discard effects. Narrow, but it does something a basic land does not."
+          "why": "Protects your cards from opponents' discard effects by putting them back on top."
         },
-        "bd002797-a545-4bee-88bf-b878436e7cca": {
-          "name": "Brokers Hideout",
+        "0c25f6b1-8fb3-4406-9605-0282d2dbbcec": {
+          "name": "Faerie Conclave",
           "group": "labels",
           "answer": "yes",
-          "why": "The fetch part does not count, but it also gains 1 life, which the description counts."
+          "why": "Becomes a 2/1 flying creature."
         },
-        "365a4644-74f4-4af9-81ab-0d328ca5edce": {
-          "name": "Risa",
+        "f3bf22cf-0a6f-4fb6-ba82-63ce290308d6": {
+          "name": "Spawning Pool",
           "group": "labels",
           "answer": "yes",
-          "why": "Gains 1 life as it enters."
+          "why": "Becomes a 1/1 creature that can regenerate."
         },
-        "4474ecee-0ec3-409b-90df-738d9313fe3c": {
-          "name": "Urza's Cave",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only extra ability sacrifices itself to search for a land."
-        },
-        "1b3fb20a-e090-4286-9c03-6b71c27c45be": {
-          "name": "Mortuary Mire",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Puts a creature card from your graveyard back on top of your library as it enters."
-        },
-        "ec96cde2-f1e6-495c-94e2-3e8ae79e556c": {
-          "name": "Thornwood Falls",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "4139f40a-873b-4842-96a2-b7875de1c20a": {
-          "name": "TCRI Building",
+        "6c922206-6e68-4dcd-9559-88da1074f2c4": {
+          "name": "Rugged Highlands",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
@@ -447,179 +471,17 @@
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "bf29b215-d4f5-4641-97ef-b65d4c463e72": {
-          "name": "Adventurers' Guildhouse",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Grants banding, but only to green legendary creatures, so in most games it does nothing."
-        },
-        "c6de0ee9-785d-4cd8-8a7f-5bb715763131": {
-          "name": "Nantuko Monastery",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can become a 4/4 first strike creature."
-        },
-        "5d641bf6-0f93-4189-8dc1-ec7ea446dade": {
-          "name": "Tranquil Cove",
+        "47e3aa22-8806-408f-b93e-0d0b800866f6": {
+          "name": "Orion",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "2ac2b815-2d72-48e6-b43a-18884a74bf95": {
-          "name": "Skycoach Waypoint",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Makes a creature prepared, but only if the deck has creatures with prepare spells."
-        },
-        "af147bb6-aa46-4fc9-af96-de3740c19fd5": {
-          "name": "Mountain Stronghold",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Grants banding, but only to red legendary creatures, so in most games it does nothing."
-        },
-        "e19d5071-4ea1-4883-b067-a21e553f96e0": {
-          "name": "Hidden Courtyard",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Sacrificing it is only the cost. Discover 4 gives you a free spell."
-        },
-        "d9a10971-f32b-4978-952d-fed0a5bc9e36": {
-          "name": "Krosan Verge",
-          "group": "tags",
-          "answer": "no",
-          "why": "It only enters tapped, makes colorless mana and sacrifices itself to search for lands."
-        },
-        "a949c96c-362c-45a3-bd5c-ce5ce153ee9e": {
-          "name": "Terrain Generator",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Putting a land from your hand into play is ramp, close to the excluded mana and land search effects, but not one of them."
-        },
-        "c75d87b0-7de9-4c50-b781-9749d67c1e07": {
-          "name": "Earth, Sector 001",
+        "93d7f6e7-b6b0-48f3-891a-73970826af3b": {
+          "name": "Bajor",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
-        },
-        "6c8f276e-4e7b-4974-ab02-9356cc0ffb2b": {
-          "name": "Witch's Cottage",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Puts a creature card from your graveyard back on top of your library when it enters untapped."
-        },
-        "03332772-18b0-446a-a7e2-a4bdf38c4f0c": {
-          "name": "Kazandu Refuge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "dc31a6f8-6228-4a25-b937-5d8d78514333": {
-          "name": "Obscura Storefront",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The fetch part does not count, but it also gains 1 life, which the description counts."
-        },
-        "3763de30-28e1-4689-a71c-07d2fea3a466": {
-          "name": "Zoetic Cavern",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can be cast face down as a 2/2 creature."
-        },
-        "2cc075da-f79b-4050-84eb-2c1b9a30260c": {
-          "name": "Hexhaven Dueling Arena",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Makes a creature prepared, but only if the deck has creatures with prepare spells."
-        },
-        "abc04775-171d-41f3-83ea-4b4eb72723d5": {
-          "name": "Mech Hangar",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Turns a Vehicle into a creature, but only if the deck has Vehicles. Its limited mana does not count."
-        },
-        "d410027b-1c22-461e-939d-06a2c851352e": {
-          "name": "Unholy Citadel",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Grants banding, but only to black legendary creatures, so in most games it does nothing."
-        },
-        "2f4ad084-2062-44c0-9975-15f100204531": {
-          "name": "Swiftwater Cliffs",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca": {
-          "name": "Jungle Hollow",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "73b3e242-075d-4c4d-9b09-6fef1633c348": {
-          "name": "Sejiri Refuge",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "c3172c5d-c745-4422-b651-cd414c8da11b": {
-          "name": "Birnin Zana Plaza",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "7a30316b-dcd5-4a4b-b959-eecde7ca92e7": {
-          "name": "Branch of Vitu-Ghazi",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can be cast face down as a 2/2 creature with ward."
-        },
-        "4b9922b9-c5b5-467e-8a5b-1e45e862194d": {
-          "name": "Cathedral of Serra",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Grants banding, but only to white legendary creatures, so in most games it does nothing."
-        },
-        "7536eb66-959d-4dca-9b75-895572ef733c": {
-          "name": "Emergence Zone",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Sacrificing it is only the cost. It lets you cast your spells at instant speed for a turn."
-        },
-        "d49a7525-eca5-48e1-b94b-d618a706fd02": {
-          "name": "Subterranean Cavern",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "f3bf22cf-0a6f-4fb6-ba82-63ce290308d6": {
-          "name": "Spawning Pool",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It can become a creature that regenerates."
-        },
-        "f2c861d3-b302-4e84-b647-099551007269": {
-          "name": "Ghost Town",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its only extra ability returns itself to your hand, which the description excludes."
-        },
-        "f780ee53-62b0-4c32-b5b7-047651f48e5f": {
-          "name": "Hidden Necropolis",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Sacrificing it is only the cost. Discover 4 gives you a free spell."
-        },
-        "495214b5-2eab-4fe4-8879-a30a57a67163": {
-          "name": "Unstable Frontier",
-          "group": "tags",
-          "answer": "no",
-          "why": "Changing a land's basic type is, in practice, color fixing, close to the excluded mana and basic type effects."
-        },
-        "a9789ce4-69cf-435c-b99a-78a21609830c": {
-          "name": "Dread Statuary",
-          "group": "tags",
-          "answer": "yes",
-          "why": "It can become a 4/2 creature."
         },
         "1337d89e-a883-4568-a14f-9ca3305cc3df": {
           "name": "Hell's Kitchen",
@@ -627,65 +489,113 @@
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "c23e5b80-08d2-4e24-9908-fe2aa4f30f6f": {
-          "name": "Reliquary Tower",
-          "group": "tags",
-          "answer": "no",
-          "why": "No maximum hand size is excluded, and otherwise it only makes colorless mana."
-        },
         "52401cb4-1bce-4191-9220-0d93ea4108b8": {
           "name": "Stark Industries",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "8417f2d5-93c9-474a-a143-5c4e17097a88": {
-          "name": "A.I.M. Labs",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "bb5c1817-ac22-4779-9005-251bc354f181": {
-          "name": "Mistveil Plains",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Returns a card from your graveyard to your library, if you control two white permanents."
-        },
-        "b0af0c54-2a59-4075-8543-d41ff20c4c87": {
-          "name": "Wind-Scarred Crag",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "1a26e2d6-6bfc-4cdc-9bd6-8b37a9be2961": {
-          "name": "Hidden Nursery",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Sacrificing it is only the cost. Discover 4 gives you a free spell."
-        },
-        "45429b2c-be3b-4b2e-9bab-a059ccbda8cd": {
-          "name": "Blossoming Sands",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gains 1 life as it enters."
-        },
-        "0ee0b090-3f1e-49d6-bcad-91e0cf1d12ae": {
-          "name": "Madblind Mountain",
+        "af147bb6-aa46-4fc9-af96-de3740c19fd5": {
+          "name": "Mountain Stronghold",
           "group": "tags",
           "answer": "arguable",
-          "why": "Shuffling your library is an extra ability, but it only matters if you look at or set the top of your library."
+          "why": "It grants an ability, but banding with legendaries almost never matters in a typical game."
         },
-        "5a8977fc-0732-4807-b876-01819aedd70b": {
-          "name": "Pym Technologies",
+        "9464ddf2-4bcb-44f6-b945-89a132544de6": {
+          "name": "Maestros Theater",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Beyond fetching a basic, you gain 1 life, which the description counts."
+        },
+        "c75d87b0-7de9-4c50-b781-9749d67c1e07": {
+          "name": "Earth, Sector 001",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "0c25f6b1-8fb3-4406-9605-0282d2dbbcec": {
-          "name": "Faerie Conclave",
+        "495214b5-2eab-4fe4-8879-a30a57a67163": {
+          "name": "Unstable Frontier",
+          "group": "tags",
+          "answer": "no",
+          "why": "Changing a land's basic type in practice just fixes colors, close to the excluded basic-type and mana effects."
+        },
+        "3763de30-28e1-4689-a71c-07d2fea3a466": {
+          "name": "Zoetic Cavern",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Can be cast face down as a 2/2 creature."
+        },
+        "b6114962-035e-4e7f-9009-4739bf83a05a": {
+          "name": "Urborg",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Strips first strike or swampwalk from a creature."
+        },
+        "6c8f276e-4e7b-4974-ab02-9356cc0ffb2b": {
+          "name": "Witch's Cottage",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Returns a creature card from your graveyard to the top of your library when it enters untapped."
+        },
+        "f2c861d3-b302-4e84-b647-099551007269": {
+          "name": "Ghost Town",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only extra ability returns itself to hand, which is excluded."
+        },
+        "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca": {
+          "name": "Jungle Hollow",
           "group": "labels",
           "answer": "yes",
-          "why": "It can become a 2/1 flying creature."
+          "why": "Gains 1 life as it enters."
+        },
+        "4474ecee-0ec3-409b-90df-738d9313fe3c": {
+          "name": "Urza's Cave",
+          "group": "tags",
+          "answer": "no",
+          "why": "Sacrificing itself to search for a land is excluded."
+        },
+        "927979d7-9b5c-4448-aef0-baf2907a89f1": {
+          "name": "Hidden Cataract",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Discover 4 casts or draws a free spell, well beyond mana."
+        },
+        "abc04775-171d-41f3-83ea-4b4eb72723d5": {
+          "name": "Mech Hangar",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Animates a Vehicle without crewing; the restricted mana alone would not count."
+        },
+        "7a30316b-dcd5-4a4b-b959-eecde7ca92e7": {
+          "name": "Branch of Vitu-Ghazi",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Can be cast face down as a 2/2 creature with ward."
+        },
+        "a949c96c-362c-45a3-bd5c-ce5ce153ee9e": {
+          "name": "Terrain Generator",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Putting an extra basic from hand onto the battlefield is ramp, close to the excluded land search but not named."
+        },
+        "10fc2009-4212-47c6-8a97-ab0f45c1f91b": {
+          "name": "Avengers Hangar",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "2549bc57-9ffb-4053-9f10-f2a5f792b845": {
+          "name": "Myriad Landscape",
+          "group": "tags",
+          "answer": "no",
+          "why": "Sacrificing itself to search for lands is excluded."
+        },
+        "aff720b4-b8ef-46ea-9a3d-e101999e6526": {
+          "name": "Cardassia Prime",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
         },
         "c7b6bc1f-9161-415e-a097-d9c8cd81d4ae": {
           "name": "Vulcan",
@@ -697,16 +607,82 @@
           "name": "Seafarer's Quay",
           "group": "tags",
           "answer": "arguable",
-          "why": "Grants banding, but only to blue legendary creatures, so in most games it does nothing."
+          "why": "It grants an ability, but banding with legendaries almost never matters in a typical game."
         },
-        "79134f5e-94db-4a40-ba75-2569b839cf35": {
-          "name": "Andoria",
+        "1b3fb20a-e090-4286-9c03-6b71c27c45be": {
+          "name": "Mortuary Mire",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Returns a creature card from your graveyard to the top of your library."
+        },
+        "cab718af-8e6f-4766-856e-3a61ba98f94d": {
+          "name": "Qo'noS",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "d37f858e-03c8-4594-9b92-cd03699a1591": {
-          "name": "Scoured Barrens",
+        "c23e5b80-08d2-4e24-9908-fe2aa4f30f6f": {
+          "name": "Reliquary Tower",
+          "group": "tags",
+          "answer": "no",
+          "why": "No maximum hand size is excluded."
+        },
+        "1275653f-de4e-4fe9-aad8-88555fa11680": {
+          "name": "Wirewood Lodge",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Untaps an Elf, which often means extra mana or another attack or tap ability."
+        },
+        "5a8977fc-0732-4807-b876-01819aedd70b": {
+          "name": "Pym Technologies",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "ec96cde2-f1e6-495c-94e2-3e8ae79e556c": {
+          "name": "Thornwood Falls",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "8b96f837-7c32-473a-b5ae-1d66527eaf7b": {
+          "name": "Jwar Isle Refuge",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "865a2194-fca0-446e-aae3-ca475cd66e00": {
+          "name": "Dismal Backwater",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "a1c7cd7a-0795-4135-b787-effeb981d95b": {
+          "name": "Hidden Volcano",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Discover 4 casts or draws a free spell, well beyond mana."
+        },
+        "73e7a2ad-d11c-4867-b97d-f971809da778": {
+          "name": "Glacial Chasm",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Prevents all damage dealt to you; its other lines are harms to you."
+        },
+        "d49a7525-eca5-48e1-b94b-d618a706fd02": {
+          "name": "Subterranean Cavern",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gains 1 life as it enters."
+        },
+        "0ee0b090-3f1e-49d6-bcad-91e0cf1d12ae": {
+          "name": "Madblind Mountain",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Shuffling your library only matters alongside top-of-library tricks, so its value is unclear."
+        },
+        "8417f2d5-93c9-474a-a143-5c4e17097a88": {
+          "name": "A.I.M. Labs",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
@@ -717,20 +693,44 @@
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "6c922206-6e68-4dcd-9559-88da1074f2c4": {
-          "name": "Rugged Highlands",
+        "f3658894-3d3d-4cd4-b0ac-c53e1d08747c": {
+          "name": "Stalking Stones",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Becomes a 3/3 creature permanently."
+        },
+        "354fecd1-2371-49e3-81c6-7e47728dbb1f": {
+          "name": "Akoum Refuge",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."
         },
-        "65424bea-fd53-4f85-9757-0b91a6d40ba4": {
-          "name": "Cabaretti Courtyard",
+        "cf620c66-7db1-4db8-ae56-ee4bc2f77d74": {
+          "name": "Moonring Island",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Looks at the top card of a library."
+        },
+        "bf29b215-d4f5-4641-97ef-b65d4c463e72": {
+          "name": "Adventurers' Guildhouse",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It grants an ability, but banding with legendaries almost never matters in a typical game."
+        },
+        "a34a70b8-02e5-4e8c-a9e7-b21c5a11dddf": {
+          "name": "Svogthos, the Restless Tomb",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Becomes a creature sized by your graveyard."
+        },
+        "365a4644-74f4-4af9-81ab-0d328ca5edce": {
+          "name": "Risa",
           "group": "labels",
           "answer": "yes",
-          "why": "The fetch part does not count, but it also gains 1 life, which the description counts."
+          "why": "Gains 1 life as it enters."
         },
-        "8b96f837-7c32-473a-b5ae-1d66527eaf7b": {
-          "name": "Jwar Isle Refuge",
+        "4139f40a-873b-4842-96a2-b7875de1c20a": {
+          "name": "TCRI Building",
           "group": "labels",
           "answer": "yes",
           "why": "Gains 1 life as it enters."

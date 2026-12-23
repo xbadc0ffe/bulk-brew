@@ -1,258 +1,252 @@
 {
   "seed": "roles-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l10-8-5.f1",
+  "dataVersion": "2026-12-21.s2.l11-9-6.f1",
   "roles": {
     "removal": {
-      "seed": "roles-on-labels-fx1",
+      "seed": "roles-on-labels-g11a",
       "decision": "labels",
-      "why": "Stays on labels with the reading at grammar 10. A sweeper no longer keeps a targeted answer on the same card out of the role, so a card that can answer one creature has it whatever else it does (Chandra Nalaar's -X beside her -8, Damn and Mizzium Mortars, whose overload sweeps), and an exchange of control you pick both sides of counts as taking control (Switcheroo). On a fresh sample (`roles-on-labels-fx1`): 24 to 0 (6 arguable) on the tags-only group and 25 to 0 (5 arguable) on the labels-only group.",
+      "why": "Stays on labels with the reading at grammar 10. A sweeper no longer keeps a targeted answer on the same card out of the role, so a card that can answer one creature has it whatever else it does (Chandra Nalaar's -X beside her -8, Damn and Mizzium Mortars, whose overload sweeps), and an exchange of control you pick both sides of counts as taking control (Switcheroo). Judged again after the reading at grammar 11, on a fresh sample (`roles-on-labels-g11a`): 26 to 3 (1 arguable) on the tags-only group and 23 to 0 (7 arguable) on the labels-only group.",
       "cards": {
-        "d8b7b78e-91b2-4ad5-aeb8-6ebdca363e71": {
-          "name": "Rockslide Sorcerer",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Repeated 1-damage pings off each spell can kill small creatures or stack up in one turn, but each trigger alone only kills an X/1."
-        },
-        "f9275c99-0616-44b3-a19e-98c683e87ad3": {
-          "name": "Barbed Foliage",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only pings creatures without flying that attack you; a combat deterrent, not an answer to a chosen creature."
-        },
-        "ae2e6ffd-fb93-4c47-88e7-e84460eefbe5": {
-          "name": "Riftwing Cloudskate",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns a permanent to hand; bounce is tempo."
-        },
-        "1ea20ecb-1919-4be7-b0bb-d79d2dec98fd": {
-          "name": "Biting Tether",
+        "35a0e085-df04-454d-b4d3-42db387bbad0": {
+          "name": "Fear, Fire, Foes!",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of the creature for good, and the counters eventually kill it."
+          "why": "X damage to a target creature kills it."
         },
-        "604ad5b3-7f11-455e-9442-65b7484238e5": {
-          "name": "Stabbing Pain",
-          "group": "tags",
-          "answer": "no",
-          "why": "-1/-1 until end of turn only kills 1-toughness creatures; mostly a tap trick."
-        },
-        "a503d302-6b12-4d82-9ba6-73efbcb1b1a2": {
-          "name": "Persuasion",
+        "2a29d028-d1a4-413f-9c01-d6842294420a": {
+          "name": "Fulminous Forte",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of the creature for good."
+          "why": "The second mode deals 5 damage to a target creature."
         },
-        "38630f89-bc22-49b2-b97e-d31a5169decc": {
-          "name": "Pouncing Shoreshark",
+        "07c3e91c-3593-4797-b7be-ef4fb2913cef": {
+          "name": "Dream Spoilers",
           "group": "tags",
           "answer": "no",
-          "why": "Bounces the creature; tempo, not removal."
+          "why": "A -1/-1 until end of turn only kills the smallest creatures and needs instant-speed casting on their turn."
         },
-        "33510024-b1ff-428a-8ccd-2ca2a332d53c": {
-          "name": "Gremlin Mine",
+        "831623c9-8279-439e-a42b-ac47cacdb058": {
+          "name": "Tolarian Contempt",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Each end step it puts a marked opposing creature on top or bottom of its library."
+        },
+        "2097ac9e-0f9b-4cd0-8537-2518195e4549": {
+          "name": "Reality Strobe",
           "group": "tags",
           "answer": "no",
-          "why": "Only hits artifact creatures, a narrow kind."
+          "why": "Repeated bounce is tempo, not a permanent answer."
         },
-        "5f808e3b-6b69-4b46-8a92-36d960527acc": {
-          "name": "Nissa's Defeat",
-          "group": "tags",
-          "answer": "no",
-          "why": "Hits Forests, green enchantments, and green planeswalkers, never creatures."
-        },
-        "c333eb79-300e-4dc0-9126-8dca1bac6ef2": {
-          "name": "Demotion",
-          "group": "tags",
-          "answer": "no",
-          "why": "The creature can still attack; only blocking and activated abilities are stopped."
-        },
-        "3047ad53-1fbd-4b01-bf75-a3e633c863fe": {
-          "name": "Diver Skaab",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Puts a creature into its library, but the owner picks the top and draws it again, and you must sacrifice a creature to trigger it."
-        },
-        "2172b724-9004-488e-88d3-a5fc48c50e41": {
-          "name": "Demonic Torment",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Stops it attacking and dealing combat damage, but it can still block and its other abilities still work."
-        },
-        "3f23d7d3-28c6-4388-afb5-8f101b973083": {
-          "name": "Fire Bowman",
-          "group": "tags",
-          "answer": "no",
-          "why": "One ping of 1 damage, at sorcery timing; only kills X/1s."
-        },
-        "7ebaeef0-4e4c-4bf0-85dd-07c6b6be0741": {
-          "name": "Reduce in Stature",
+        "5068eba6-ccf0-45f2-b0db-40f787ee3308": {
+          "name": "Rules of Acquisition",
           "group": "labels",
           "answer": "yes",
-          "why": "Makes the creature a 0/2 for good."
+          "why": "The first mode takes control of an opposing creature for good, though the opponent draws three."
         },
-        "93d20859-249f-47ae-8f6d-095228e7b6e9": {
-          "name": "Calming Licid",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only stops attacking; it can still block, and you can end the effect."
-        },
-        "7e607fc7-ec22-4249-8936-70a026f9996d": {
-          "name": "Resounding Wave",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce, tempo only."
-        },
-        "8656d9c1-d890-4473-9da8-7ec339d7d546": {
-          "name": "Lightbringer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only exiles black creatures; limited to one color."
-        },
-        "68227969-39cf-42cf-b3b8-cf8a04647d7e": {
-          "name": "Switcheroo",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Exchanges control for good; you trade a weak creature of yours for their best one."
-        },
-        "d5cb0370-a6f0-40c0-8b8f-553fca23778d": {
-          "name": "Yavimaya's Embrace",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of the creature for good."
-        },
-        "4ce00fdf-c4da-492a-81c9-8c93dd0bf620": {
-          "name": "Mark of the Oni",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Permanent steal only while you control a Demon; without one the Aura is sacrificed at end step and the creature returns."
-        },
-        "ccc168ef-b93b-4bff-89a3-80984d3625de": {
-          "name": "Fractured Loyalty",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Steals the creature for good, but only after you target it again with another spell or ability."
-        },
-        "4baf3db8-6f35-4101-9b21-15f4384c249a": {
-          "name": "Krovikan Whispers",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Steals the creature, but the cumulative upkeep grows each turn, so it usually returns later and costs you life."
-        },
-        "ae5ee92a-5915-49ce-aa4c-611ab711b2ef": {
-          "name": "D'Ghor Bloodletter",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Edict mode makes each player sacrifice a creature, which answers an opponent's creature."
-        },
-        "fdac480b-03b5-4ece-b42a-e6928b609419": {
-          "name": "Lullmage's Domination",
+        "cd0d7141-46d2-4aa3-bc77-6b3b4513803e": {
+          "name": "Control Magic",
           "group": "labels",
           "answer": "yes",
           "why": "Takes control of a creature for good."
         },
-        "af384946-e22a-45cd-ba07-1a5fbd4a3f0c": {
-          "name": "Feast of Sanity",
+        "dc8210b4-8e17-4156-994b-e95e215e3e34": {
+          "name": "Engineered Plague",
           "group": "tags",
           "answer": "no",
-          "why": "1-damage pings that need a discard engine; not a reliable answer to a creature."
+          "why": "Hits only one creature type, and all of them, including your own; not a targeted answer."
         },
-        "52be3da7-1e55-44c4-88bc-fb578a635ec0": {
-          "name": "Monstrous Onslaught",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Deals damage equal to your biggest creature's power to their creatures, which kills them."
-        },
-        "1fd4204f-f627-4919-9d48-79b172f4560e": {
-          "name": "Spellweaver Duo",
+        "f5b374d8-bf22-44f7-a18a-18c096a84640": {
+          "name": "Quagmire Lamprey",
           "group": "tags",
           "answer": "no",
-          "why": "Bounces a tapped creature; tempo."
-        },
-        "cfec9d17-2d11-4b89-8b30-84bd25a38466": {
-          "name": "Goblin Masons",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only destroys Walls, a narrow kind."
-        },
-        "98950aaf-d0b8-420b-9e6a-c7d07d0f8588": {
-          "name": "Soul Seizer // Ghastly Haunting",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Once it connects, it becomes an Aura that takes control of their creature for good."
-        },
-        "106ca7bd-6dad-43fe-af58-8667ebddb2eb": {
-          "name": "Legacy's Allure",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Slow, but steals a creature for good once enough counters build up."
-        },
-        "879ba7c4-4557-4166-adb0-b52454816e5a": {
-          "name": "Enslave",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of the creature for good."
-        },
-        "92f8c8b1-1fd5-4e80-b8a9-51671937aaf2": {
-          "name": "Devout Decree",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Clean exile, but only of black or red creatures, so it depends on the opponent's colors."
-        },
-        "bda363b6-4be1-4415-8b3e-92882df1f630": {
-          "name": "Illusory Wrappings",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes the creature a 0/2 for good."
-        },
-        "98ec58aa-8776-4a19-bff8-e288a9bd6bac": {
-          "name": "Pyrrhic Blast",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifice your creature to deal damage equal to its power to their creature, killing it."
-        },
-        "ed99a0b8-d82d-4c80-af97-cabd333620df": {
-          "name": "Tractor Beam",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of the creature for good, even though it stays tapped."
-        },
-        "78f99c66-cb50-49e3-ab2d-e7755818ffd7": {
-          "name": "The Trickster-God's Heist",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Chapter I swaps a creature of yours for theirs for good."
-        },
-        "f9927216-edf2-4ef7-90eb-447b9e08f7b3": {
-          "name": "Scuttling Death",
-          "group": "tags",
-          "answer": "no",
-          "why": "-1/-1 until end of turn only kills 1-toughness creatures."
-        },
-        "ebdace8f-8e8e-411b-b1d5-5b27cca7d9fb": {
-          "name": "Duskmourn's Domination",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of the creature for good."
-        },
-        "95fbd573-c04c-408a-a8c3-f7e1ad5ddac0": {
-          "name": "Hubris",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce, tempo only."
-        },
-        "fcc9f3bc-0bc3-4189-a4d0-9698594b99a8": {
-          "name": "Enchanted River's Grasp",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Keeps the creature tapped for good and strips its abilities."
+          "why": "Only hurts a creature that blocks it."
         },
         "93265f4d-2bd5-414f-8f45-0447cf54a2f6": {
           "name": "Swallow the Hero Whole",
           "group": "labels",
           "answer": "arguable",
-          "why": "A Hydra challenge-deck card; each player exiles a creature of their choice, and the exiled cards return if a Head leaves, so it is not a normal answer."
+          "why": "Works like an edict that exiles, but the creatures can come back, and it is a Hydra challenge card that is not cast normally."
+        },
+        "3e8d1051-1739-4a10-9cef-78f7333b4979": {
+          "name": "Stingscourger",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "3a007dbd-18fd-44d1-a305-7cc8dd6231eb": {
+          "name": "Coerced to Kill",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "1ebdc091-16d5-4803-821a-ac8c4696b5bc": {
+          "name": "Binding Grasp",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for as long as you pay a small upkeep."
+        },
+        "d36fea45-d8aa-469a-bcfc-5c0e4a0e807b": {
+          "name": "Shrewd Negotiation",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Takes a creature for good but needs an artifact of your own to give away."
+        },
+        "03e1cdd5-b687-4dc0-967e-244b70f5ed15": {
+          "name": "Soratami Mirror-Mage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "6686b897-64a9-4482-9563-57c88bc83d71": {
+          "name": "Voidwielder",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "c4698dcc-baa0-44c5-a283-22f9dfe150f5": {
+          "name": "Avarice Totem",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Takes a creature, but the opponent gets the Totem and can pay 5 to swap it back."
+        },
+        "9ebe32fc-3b6e-4cb9-9af0-1a6c3c6ad885": {
+          "name": "Goblin Swine-Rider",
+          "group": "tags",
+          "answer": "no",
+          "why": "A combat ability that only hurts creatures in the same combat."
+        },
+        "0ee9a743-c678-4a76-b106-53f57a84848d": {
+          "name": "Shifting Loyalties",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Swapping one of your creatures for theirs takes their creature for good."
+        },
+        "f4ae18b5-2cf1-4720-8237-40a0c7b040ae": {
+          "name": "Soul Ransom",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Takes a creature, but the opponent can discard two cards to end it."
+        },
+        "a503d302-6b12-4d82-9ba6-73efbcb1b1a2": {
+          "name": "Persuasion",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "98ec58aa-8776-4a19-bff8-e288a9bd6bac": {
+          "name": "Pyrrhic Blast",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Damage equal to a sacrificed creature's power kills a target creature; needs a creature of your own."
+        },
+        "5a6bbc45-6cb8-40ff-9f7c-7b2c5713dd78": {
+          "name": "Griptide",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts a creature on top of its library, which the purpose counts."
+        },
+        "ba11db54-149d-427e-b9ff-d1e29bbcbb11": {
+          "name": "Stasis Cocoon",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only enchants artifacts."
+        },
+        "ac914d98-221e-426c-8a50-342896b15f9e": {
+          "name": "Snap",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "c8df3d1f-130e-4391-9bec-3f2d345a13fb": {
+          "name": "Sparkmage's Gambit",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage only kills the smallest creatures; mostly an attack trick."
+        },
+        "6b633e58-ea1b-4ed0-addb-6dfd93645ae4": {
+          "name": "Banishing Betrayal",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "da8dd2ee-0ce3-4ce6-abb9-7444cefcbe83": {
+          "name": "Flames of the Raze-Boar",
+          "group": "labels",
+          "answer": "yes",
+          "why": "4 damage to a target opposing creature."
+        },
+        "752b5a97-e2f7-43c0-b8c8-2c1efbbfbd2a": {
+          "name": "Evil Eye of Urborg",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only destroys a creature that blocks it."
+        },
+        "112df1e4-01aa-4e01-b56f-b5ae519c87fd": {
+          "name": "Take Possession",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a permanent, including a creature, for good."
+        },
+        "29ae5540-5fdf-48be-86ba-b4db0fe19f6c": {
+          "name": "Vapor Snare",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for as long as you return a land each upkeep."
+        },
+        "d5cb0370-a6f0-40c0-8b8f-553fca23778d": {
+          "name": "Yavimaya's Embrace",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good."
+        },
+        "98950aaf-d0b8-420b-9e6a-c7d07d0f8588": {
+          "name": "Soul Seizer // Ghastly Haunting",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Becomes a Control Magic only after the 1/3 flyer deals combat damage to a player."
+        },
+        "612c9079-adae-4fe5-9a72-8efc09ddfe5c": {
+          "name": "Practiced Tactics",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Only hits attacking or blocking creatures and its damage depends on your party size."
+        },
+        "7d0a1ae5-cd93-4789-9666-fc7bbbc6b613": {
+          "name": "Eyes Everywhere",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Takes a creature, but the opponent gets the enchantment and can swap back."
+        },
+        "57da1d3f-7469-4efa-9b82-b2d915177d89": {
+          "name": "Savage Alliance",
+          "group": "labels",
+          "answer": "yes",
+          "why": "2 damage to a target creature, plus 1 more to it with escalate, kills many creatures."
+        },
+        "d599a38c-7719-443e-bb59-55bd43a8fee6": {
+          "name": "Confiscate",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a permanent, including a creature, for good."
+        },
+        "d0e1904e-1a37-41f6-8582-b9ea794bb886": {
+          "name": "Abduction",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature for good; it only returns to its owner if it dies."
+        },
+        "1ea20ecb-1919-4be7-b0bb-d79d2dec98fd": {
+          "name": "Biting Tether",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of a creature, which then withers away under you."
+        },
+        "fcc9f3bc-0bc3-4189-a4d0-9698594b99a8": {
+          "name": "Enchanted River's Grasp",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Keeps a creature tapped for good and strips its abilities."
         },
         "2f94cb83-1f48-4293-b219-67830c074aeb": {
           "name": "Enthralling Hold",
@@ -260,113 +254,119 @@
           "answer": "yes",
           "why": "Takes control of a tapped creature for good."
         },
-        "89247308-e16f-4f60-a2a2-0b5e297c1fc1": {
-          "name": "Reckless Air Strike",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with flying, a narrow kind."
-        },
-        "2c6658c3-8c0e-46c9-8127-bc5b77eb0dab": {
-          "name": "Clutch of Currents",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce, tempo only."
-        },
-        "0de18ba2-84a7-4e07-84b2-771761d77aaf": {
-          "name": "Fireforger's Puzzleknot",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Two 1-damage pings in total; kills X/1s, or an X/2 if you spend both."
-        },
-        "237b87f4-783b-40ac-9fcf-4ae76a33229d": {
-          "name": "Vow of Torment",
-          "group": "tags",
-          "answer": "no",
-          "why": "A pump Aura; on an opposing creature it makes it bigger and it can still block."
-        },
-        "f4ae18b5-2cf1-4720-8237-40a0c7b040ae": {
-          "name": "Soul Ransom",
+        "879ba7c4-4557-4166-adb0-b52454816e5a": {
+          "name": "Enslave",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control for good unless the opponent discards two cards, which also gives you two cards."
+          "why": "Takes control of a creature for good."
         },
-        "9376ccf6-1b18-44e9-8f9d-c5ad38927e2f": {
-          "name": "Arc Spitter",
+        "177c1f2d-abb9-40ea-afe4-141b08fdeabb": {
+          "name": "Atarka Efreet",
           "group": "tags",
           "answer": "no",
-          "why": "Only damages creatures blocking the equipped creature; a combat ability."
+          "why": "1 damage only kills the smallest creatures."
+        },
+        "d06f0f7c-0270-44be-991a-a5ebbddb0900": {
+          "name": "Purge",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits artifact or black creatures."
+        },
+        "41011f09-ad8a-4eea-aa52-d20a219bc94c": {
+          "name": "Captivating Gyre",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "761ebd6a-8f53-46fa-b3cd-16616b773007": {
+          "name": "Just the Wind",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "38630f89-bc22-49b2-b97e-d31a5169decc": {
+          "name": "Pouncing Shoreshark",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce is tempo."
+        },
+        "c56726a6-d424-46a0-b3b3-2b44fbcbc63a": {
+          "name": "Orc Sureshot",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Repeated -1/-1 can pick off small creatures or stack up, but each one is small and conditional."
+        },
+        "ae5ee92a-5915-49ce-aa4c-611ab711b2ef": {
+          "name": "D'Ghor Bloodletter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode makes each player sacrifice a creature."
+        },
+        "b13f97b3-56ae-4131-a93b-b162c8ff7cca": {
+          "name": "Caltrops",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage to every attacker, including yours; not a targeted answer."
+        },
+        "06bea0b2-1d0f-4d64-a13e-723d08042e83": {
+          "name": "Arbalest Engineers",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage only kills the smallest creatures."
         },
         "f9cdaecd-9621-4a9a-888e-748ecfe551fd": {
           "name": "Deadly Allure",
           "group": "tags",
           "answer": "no",
-          "why": "A combat trick; it only kills a creature that blocks yours, and they choose the blocker."
+          "why": "A combat trick where the opponent picks which creature blocks and dies."
         },
-        "2002dd67-2347-4869-98de-299074206684": {
-          "name": "Hour of Need",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Exiles any creature, but its controller gets a 4/4 flyer, so it only helps against bigger threats."
-        },
-        "07c3e91c-3593-4797-b7be-ef4fb2913cef": {
-          "name": "Dream Spoilers",
+        "c8fd2232-e499-4889-a2ca-e486ea87d02b": {
+          "name": "Sunscape Battlemage",
           "group": "tags",
           "answer": "no",
-          "why": "-1/-1 until end of turn, only kills X/1s."
+          "why": "Only hits creatures with flying."
         },
-        "ad2e4ab0-d990-472d-8788-3f85215da51c": {
-          "name": "Mark for Death",
+        "e939ef5e-ebe1-48cd-9e9f-eb3fd516165c": {
+          "name": "Wallop",
           "group": "tags",
           "answer": "no",
-          "why": "Forces a block; it does not destroy anything by itself."
+          "why": "Only hits blue or black flyers."
         },
-        "8dd2e73a-d1b4-4d26-857f-9eb8e384c8ff": {
-          "name": "Iroh's Demonstration",
-          "group": "labels",
-          "answer": "yes",
-          "why": "4 damage to target creature kills most creatures."
-        },
-        "201a4455-1b6b-4e13-a0d5-4cf2116e1673": {
-          "name": "In Bolas's Clutches",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of a permanent, such as a creature, for good."
-        },
-        "b1eb7a92-3055-426e-9716-cc6d2a69f0af": {
-          "name": "Dinrova Horror",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Bounce plus discard; it only removes the creature for good when their hand is otherwise empty."
-        },
-        "bda496f9-5362-46f2-ad4f-cd96410c3c61": {
-          "name": "Volition Reins",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of a permanent, such as a creature, for good."
-        },
-        "0decd8ea-a3d6-436b-81e9-bdd836537a1c": {
-          "name": "Defiling Tears",
+        "f1f3df1c-5c51-445a-b66d-eee4aab23691": {
+          "name": "Desperate Measures",
           "group": "tags",
           "answer": "no",
-          "why": "+1/-1 until end of turn only kills X/1s; mostly a trick for your own creature."
+          "why": "-1 toughness only kills the smallest creatures; it is mainly a sacrifice-for-cards trick."
         },
-        "cd0d7141-46d2-4aa3-bc77-6b3b4513803e": {
-          "name": "Control Magic",
+        "1cdac498-3c94-48d6-b94c-1d98697370ea": {
+          "name": "Trailblazer's Torch",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hurts creatures blocking the equipped creature."
+        },
+        "68227969-39cf-42cf-b3b8-cf8a04647d7e": {
+          "name": "Switcheroo",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of the creature for good."
+          "why": "Swapping one of your creatures for theirs takes their creature for good."
         },
-        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
-          "name": "Bilbo, Luckwearer // Burglar's Plot",
+        "c5b4bc25-0f32-4e1d-b6fe-f122140f2207": {
+          "name": "Viridian Scout",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits creatures with flying."
+        },
+        "c7111365-b96b-4d6a-8c3c-73a0d8baf641": {
+          "name": "Lay Claim",
           "group": "labels",
           "answer": "yes",
-          "why": "The adventure swaps a creature of yours for one of theirs for good."
+          "why": "Takes control of a permanent, including a creature, for good."
         },
-        "1ebdc091-16d5-4803-821a-ac8c4696b5bc": {
-          "name": "Binding Grasp",
-          "group": "labels",
+        "98ebde8c-b47d-440b-93cb-a1407b807074": {
+          "name": "Unlucky Drop",
+          "group": "tags",
           "answer": "yes",
-          "why": "Takes control of the creature for as long as you pay a flat {1}{U} each upkeep."
+          "why": "Puts a creature into its library, top or bottom."
         }
       }
     },

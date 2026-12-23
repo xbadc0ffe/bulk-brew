@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "basics": {
     "names": {
       "W": "Plains",
@@ -125,10 +125,12 @@
       "graveyard": [
         {
           "anyLabels": ["mill"],
+          "notKinds": ["exile"],
           "sides": ["yours", "both"]
         },
         {
           "anyLabels": ["mill"],
+          "notKinds": ["exile"],
           "limits": ["^target-player$"]
         },
         {

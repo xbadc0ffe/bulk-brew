@@ -1,26 +1,26 @@
 # Roles on labels
 
-Written by `npm run roles:compare` from `config/roles.json` version 12 on data 2026-12-21.s2.l10-8-5.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run roles:compare` from `config/roles.json` version 12 on data 2026-12-21.s2.l11-9-6.f1. Each role's label clauses (`config/README.md`, "roles.json") against its tag matchers, over every card of the labelled pack outside the Un-sets. "Labels" is the role as a deck reads it: a card the labeller did not read whole keeps the roles its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per role
 
 | Role             | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | ---------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| removal          | 3500 | 243                 | 1200      | 166         | 2292      | 932            | 54               |
+| removal          | 3493 | 233                 | 1207      | 174         | 2285      | 939            | 58               |
 | sweeper          | 714  | 100                 | 127       | 13          | 209       | 43             | 8                |
-| cardAdvantage    | 2902 | 329                 | 2080      | 783         | 1005      | 1531           | 450              |
-| cardFlow         | 1265 | 28                  | 136       | 645         | 987       | 70             | 456              |
-| cheapInteraction | 1782 | 90                  | 585       | 125         | 1592      | 503            | 103              |
+| cardAdvantage    | 2952 | 320                 | 2030      | 794         | 1009      | 1527           | 450              |
+| cardFlow         | 1266 | 28                  | 135       | 660         | 988       | 69             | 457              |
+| cheapInteraction | 1782 | 89                  | 585       | 127         | 1592      | 503            | 105              |
 | ramp             | 680  | 23                  | 134       | 155         | 479       | 89             | 81               |
 
 ## Verdicts
 
-Each one-sided group got a seeded sample of up to 30 cards, commons and uncommons first (`roles-on-labels-1`, or the role's own seed where it was judged again: removal `roles-on-labels-fx1`, sweeper `roles-on-labels-102a`, cardFlow `roles-on-labels-102a`, cheapInteraction `roles-on-labels-102a`, ramp `roles-on-labels-102a`). A fresh judge per role read each card's printed text against the role's purpose below, without knowing which side gave it the role, and answered yes, no, or arguable. On a tags-only card a no means the new reading is right and a yes that the old one was; on a labels-only card the other way round. A role moves to labels when, in each group with cards, "new right" is at least 2 times "old right" (and above 0). The answers, with a reason for each, are in `eval/roles-on-labels.json`.
+Each one-sided group got a seeded sample of up to 30 cards, commons and uncommons first (`roles-on-labels-1`, or the role's own seed where it was judged again: removal `roles-on-labels-g11a`, sweeper `roles-on-labels-102a`, cardFlow `roles-on-labels-102a`, cheapInteraction `roles-on-labels-102a`, ramp `roles-on-labels-102a`). A fresh judge per role read each card's printed text against the role's purpose below, without knowing which side gave it the role, and answered yes, no, or arguable. On a tags-only card a no means the new reading is right and a yes that the old one was; on a labels-only card the other way round. A role moves to labels when, in each group with cards, "new right" is at least 2 times "old right" (and above 0). The answers, with a reason for each, are in `eval/roles-on-labels.json`.
 
 | Role             | Group       | Sampled | Judged | New right | Old right | Arguable | Rule   | Roles.json |
 | ---------------- | ----------- | ------- | ------ | --------- | --------- | -------- | ------ | ---------- |
-| removal          | tags only   | 30      | 30     | 24        | 0         | 6        | passes | labels     |
-| removal          | labels only | 30      | 30     | 25        | 0         | 5        | passes | labels     |
+| removal          | tags only   | 30      | 30     | 26        | 3         | 1        | passes | labels     |
+| removal          | labels only | 30      | 30     | 23        | 0         | 7        | passes | labels     |
 | sweeper          | tags only   | 30      | 30     | 26        | 0         | 4        | passes | labels     |
 | sweeper          | labels only | 13      | 13     | 3         | 0         | 10       | passes | labels     |
 | cardAdvantage    | tags only   | 30      | 30     | 28        | 2         | 0        | passes | labels     |
@@ -34,7 +34,8 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 
 ## Decisions
 
-- **removal** (labels): Stays on labels with the reading at grammar 10. A sweeper no longer keeps a targeted answer on the same card out of the role, so a card that can answer one creature has it whatever else it does (Chandra Nalaar's -X beside her -8, Damn and Mizzium Mortars, whose overload sweeps), and an exchange of control you pick both sides of counts as taking control (Switcheroo). On a fresh sample (`roles-on-labels-fx1`): 24 to 0 (6 arguable) on the tags-only group and 25 to 0 (5 arguable) on the labels-only group.
+- **removal** (labels): Stays on labels with the reading at grammar 10. A sweeper no longer keeps a targeted answer on the same card out of the role, so a card that can answer one creature has it whatever else it does (Chandra Nalaar's -X beside her -8, Damn and Mizzium Mortars, whose overload sweeps), and an exchange of control you pick both sides of counts as taking control (Switcheroo). Judged again after the reading at grammar 11, on a fresh sample (`roles-on-labels-g11a`): 26 to 3 (1 arguable) on the tags-only group and 23 to 0 (7 arguable) on the labels-only group.
+  Old was right on: Tolarian Contempt (tags only: Each end step it puts a marked opposing creature on top or bottom of its library.); Unlucky Drop (tags only: Puts a creature into its library, top or bottom.); Griptide (tags only: Puts a creature on top of its library, which the purpose counts.).
 - **sweeper** (labels): Stays on labels after the reading pass. On a fresh sample (`roles-on-labels-102a`): 26 to 0 (4 arguable) on the tags-only group and 3 to 0 (10 arguable) on the labels-only group.
 - **cardAdvantage** (labels): Moves to labels: 27 to 3 on the tags-only group (cantrips, looters, and cycling the tags count) and 25 to 0 on the labels-only group (regrowth on a creature, searches for a nonland card, draw-two spells the tags miss). The three the tags had right are draws the reading counts per ability: an unearth that draws again (Scrapwork Rager), and two draw-a-card abilities on one artifact or across faces (Implement of Examination, Mysterious Tome).
   Old was right on: Scrapwork Rager (tags only: Draws a card on entering, and unearth makes it enter and draw again, two cards from one.); Mysterious Tome // Chilling Chronicle (tags only: Flips back and forth, so it draws a card every other turn, a repeatable draw engine.).
