@@ -1,5 +1,5 @@
 {
-  "version": "2",
+  "version": "3",
   "body": {
     "power": 0.55,
     "toughness": 0.27,
@@ -103,10 +103,6 @@
     },
     "share": 1,
     "why": "A card the labeller did not read whole most often does something in the text it missed. Each ability with no label (keyword lines and additional costs aside; the modes of one choice once) is allowed what a read ability is worth on average on cards of its kind and rarity, and each ability the labeller read only in part half of that, at least half in all. The values are those means over every card read whole in the pinned pack (npm run score:compare -- --unread, 2026-12-21 pack, after the other numbers here); share scales them and is fitted (the fit kept 1). Nothing here reads popularity or tags."
-  },
-  "builder": {
-    "withinSlot": false,
-    "why": "Off: the builder orders cards by strength; with it on, a blind panel judged decks worse (docs/guides/card-strength.md, Card score on the reading). On, and only on a pack with the labeller's reading, the builder's choices among peers (cards of one curve slot, creatures and noncreature spells apart) follow the score's order: a role's picks read the role view, a slot's, a theme's, and a need's feeders the body view. Each card takes the strength its rank holds in its group, so choices across slots and kinds weigh what they did. It changes the config version only when on. The apps do not bundle this file, so there it is always off."
   },
   "killShare": {
     "byAmount": [0, 0.26, 0.55, 0.78, 0.91, 0.97, 0.99, 1],

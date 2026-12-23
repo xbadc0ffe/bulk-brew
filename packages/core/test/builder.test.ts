@@ -180,29 +180,6 @@ function total(deck: Deck): number {
   );
 }
 
-describe("the card score's builder switch", () => {
-  const on = {
-    ...CONFIG,
-    cardScore: {
-      ...CONFIG.cardScore!,
-      builder: { ...CONFIG.cardScore!.builder, withinSlot: true },
-    },
-  };
-  const { cardScore: _score, ...bare } = CONFIG;
-  const cards = (r: ReturnType<typeof build>) => r.deck.cards.map((c) => `${c.qty} ${c.cardId}`);
-
-  it('leaves the decks as strength builds them while it is off, and on a pack without the reading', () => {
-    for (const size of [60, 40, 20] as const) {
-      const shipped = build(size);
-      expect(cards(build(size, undefined, bare))).toEqual(cards(shipped));
-      expect(cards(build(size, undefined, on))).toEqual(cards(shipped));
-      const old = classic(size);
-      expect(cards(classic(size, undefined, bare))).toEqual(cards(old));
-      expect(cards(classic(size, undefined, on))).toEqual(cards(old));
-    }
-  });
-});
-
 describe('buildDeck', () => {
   it('builds exact-size, legal, deterministic decks for every size', () => {
     for (const size of [60, 40, 20] as const) {

@@ -47,7 +47,6 @@ import {
 } from './lands.ts';
 // A cycle: grow.ts reuses this file's reporting and checks, and buildDeck routes to it.
 // Both use the other's exports only inside functions, never at load time.
-import { peerStrengths, scoreChoosesWithinSlot } from './card-score.ts';
 import { buildGrowDeck, growBuilds } from './grow.ts';
 import {
   colorsLabel,
@@ -195,8 +194,6 @@ interface Ctx {
   onLabels: boolean;
   /** Learned card selection: plan fit, pairs, combos (see select.ts). */
   selection: Selection | undefined;
-  /** Strength in the card score's order among peers, when its switch is on (peerStrengths). */
-  peers: Map<string, Map<string, number>> | undefined;
 }
 
 /** Where real decks of a plan sit for each role and card type, as shares of their spells. */
@@ -669,19 +666,6 @@ export function compareCandidates(
   return a.facts.card.id < b.facts.card.id ? 1 : a.facts.card.id > b.facts.card.id ? -1 : 0;
 }
 
-/** Theme membership bits and the peer group each names. */
-const THEME_SIDES: readonly [number, string][] = [
-  [THEME_PE, 'theme:pe'],
-  [THEME_PP, 'theme:pp'],
-  [THEME_SE, 'theme:se'],
-  [THEME_SP, 'theme:sp'],
-];
-
-/** A card's peer group for a kind of pick: that pick's cards of its curve slot and kind. */
-function peerKey(c: Candidate, pick: string): string {
-  return `${pick}:${Math.max(1, Math.min(7, c.facts.bucket))}:${c.facts.creature ? 1 : 0}`;
-}
-
 /** Pick the best available candidate passing the filter; false when none can be added. */
 function pickBest(
   state: State,
@@ -690,7 +674,6 @@ function pickBest(
   why: string | ((c: Candidate) => string),
   kind: PickKind,
   relax: Relax = 'none',
-  peer?: string,
 ): boolean {
   const t = tally(state, ctx);
   const targets = curveTargets(ctx.curveShape, state.slots);
@@ -708,8 +691,7 @@ function pickBest(
     const id = c.facts.card.id;
     let v = values.get(id);
     if (v === undefined) {
-      const ranked = peer === undefined ? undefined : ctx.peers?.get(peerKey(c, peer))?.get(id);
-      v = (ranked ?? c.facts.strength) - (ctx.penalty.get(id) ?? 0);
+      v = c.facts.strength - (ctx.penalty.get(id) ?? 0);
       if (sel) v += per * learnedGain(ctx, t, id, state.slots);
       values.set(id, v);
     }
@@ -773,7 +755,6 @@ function fillRoles(state: State, ctx: Ctx, level: 'min' | 'target', kind: PickKi
           roleLabel(ctx, roleId),
           kind,
           relax,
-          `role:${roleId}`,
         );
         if (!ok) break;
       }
@@ -804,14 +785,14 @@ function fillTheme(state: State, ctx: Ctx): void {
     const pick = (c: Candidate) => isPayoff(c) && ok(c);
     while (
       count(isPayoff) < want.payoffs &&
-      pickBest(state, ctx, pick, theme.payoffWhy, 'theme', relax, 'theme:pp')
+      pickBest(state, ctx, pick, theme.payoffWhy, 'theme', relax)
     );
   }
   for (const [ok, relax] of passes) {
     const pick = (c: Candidate) => isEnabler(c) && ok(c);
     while (
       count(isEnabler) < want.enablers &&
-      pickBest(state, ctx, pick, theme.enablerWhy, 'theme', relax, 'theme:pe')
+      pickBest(state, ctx, pick, theme.enablerWhy, 'theme', relax)
     );
   }
 }
@@ -935,14 +916,14 @@ function fillSecondary(state: State, ctx: Ctx): void {
     const pick = (c: Candidate) => sec.isPayoff(c) && ok(c);
     while (
       count(sec.isPayoff) < sec.want.payoffs &&
-      pickBest(state, ctx, pick, payoffWhy, 'theme', relax, 'theme:sp')
+      pickBest(state, ctx, pick, payoffWhy, 'theme', relax)
     );
   }
   for (const [ok, relax] of passes) {
     const pick = (c: Candidate) => sec.isEnabler(c) && ok(c);
     while (
       count(sec.isEnabler) < sec.want.enablers &&
-      pickBest(state, ctx, pick, enablerWhy, 'theme', relax, 'theme:se')
+      pickBest(state, ctx, pick, enablerWhy, 'theme', relax)
     );
   }
 }
@@ -1389,7 +1370,6 @@ function contextFor(
   penalty: Map<string, number>,
   secondary: SecondaryTheme | undefined,
   commander: CardRecord | undefined,
-  withPeers = true,
 ): Ctx {
   // A shape as secondary style sets the curve, type mix, and roles under a themed primary.
   const shape = secondary?.shape;
@@ -1468,31 +1448,6 @@ function contextFor(
             size,
           )
         : undefined,
-    // The card score's switch: each card competes with the cards of its curve slot and kind that
-    // a pick weighs it against (a role's, a theme side's).
-    peers:
-      withPeers && config.cardScore && scoreChoosesWithinSlot(config.cardScore, index.read)
-        ? peerStrengths(
-            spells.map((c) => {
-              const flags = themeFlags.get(c.facts.card.id) ?? 0;
-              const sides = THEME_SIDES.filter(([bit]) => flags & bit);
-              return {
-                id: c.facts.card.id,
-                card: c.facts.card,
-                strength: c.facts.strength,
-                groups: [
-                  ...c.facts.roles.map((r) => ({
-                    key: peerKey(c, `role:${r}`),
-                    view: 'role' as const,
-                  })),
-                  ...sides.map(([, side]) => ({ key: peerKey(c, side), view: 'body' as const })),
-                ],
-              };
-            }),
-            config.cardScore,
-            config,
-          )
-        : undefined,
   };
   return ctx;
 }
@@ -1509,7 +1464,6 @@ function attempt(
   penalty: Map<string, number>,
   secondary: SecondaryTheme | undefined,
   commander: CardRecord | undefined,
-  withPeers = true,
 ): Attempt {
   const { size, settings } = request;
   // A Commander deck builds its 99 around the commander, who takes the hundredth slot.
@@ -1525,7 +1479,6 @@ function attempt(
     penalty,
     secondary,
     commander,
-    withPeers,
   );
   const theme = ctx.theme;
   const notes: string[] = [];
@@ -1893,30 +1846,23 @@ export function buildClassic(
   let best: Attempt | undefined;
   let firstError: unknown;
   const tried: Attempt[] = [];
-  // The card score's switch picks among similar cards for the archetype strength picks, never the archetype.
-  const peered = !!config.cardScore && scoreChoosesWithinSlot(config.cardScore, index.read);
-  const run = (a: Archetype, withPeers: boolean) => {
-    const resolved = styleBuilt ? resolveSecondary(request.secondary, a, config, size) : {};
-    const at = attempt(
-      a,
-      template,
-      cands,
-      config,
-      request,
-      index,
-      colorLabel,
-      colorPlanned,
-      penalty,
-      resolved.theme,
-      commander,
-      withPeers,
-    );
-    if (resolved.note) at.notes.unshift(resolved.note);
-    return at;
-  };
   for (const a of tryList) {
     try {
-      const at = run(a, !peered);
+      const resolved = styleBuilt ? resolveSecondary(request.secondary, a, config, size) : {};
+      const at = attempt(
+        a,
+        template,
+        cands,
+        config,
+        request,
+        index,
+        colorLabel,
+        colorPlanned,
+        penalty,
+        resolved.theme,
+        commander,
+      );
+      if (resolved.note) at.notes.unshift(resolved.note);
       tried.push(at);
       if (!best || rankOf(at) > rankOf(best)) best = at;
     } catch (err) {
@@ -1945,7 +1891,6 @@ export function buildClassic(
         : `Compared ${tried.length} archetypes and kept the strongest, ${best.archetype.label}. Next: ${shown.join(', ')}.`,
     );
   }
-  if (peered) best = run(best.archetype, true);
   const { archetype, ctx, state, lands, plan, mana, score } = best;
   // Whether the deck holds the secondary style's minimums.
   let secondaryInfo: BuildExplanation['secondary'];
