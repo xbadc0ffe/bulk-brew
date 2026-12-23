@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "vocabulary": {
     "manaTokens": ["Treasure", "Gold"],
     "playerVerbs": [
@@ -1515,11 +1515,12 @@
           "object": {
             "kinds": ["card-in-hand"]
           },
+          "test": ["notReturned", "notLoot"],
           "side": ["opponents", "both"],
           "set": {
             "kind": "exile"
           },
-          "note": "\"You choose a nonland card from it and exile that card\": the card leaves their hand as if discarded (Thought-Knot Seer, Tidehollow Sculler)."
+          "note": "\"You choose a nonland card from it and exile that card\": the card leaves their hand as if discarded (Thought-Knot Seer, Tidehollow Sculler); not when the same ability gives it back (Suppress), nor as the price of a draw that player just made (Arcane Artisan)."
         }
       ],
       "tags": {
@@ -1541,11 +1542,12 @@
             "whose": ["opponent", "any"],
             "limits": ["^top$"]
           },
+          "test": ["notForDraw"],
           "side": ["opponents", "both"],
           "set": {
             "kind": "exile"
           },
-          "note": "\"Target opponent exiles the top card of their library\": the library empties as by milling (Thought Harvester, ingest)."
+          "note": "\"Target opponent exiles the top card of their library\": the library empties as by milling (Thought Harvester, ingest); not in place of a draw, which empties it no faster (Urabrask, Heretic Praetor)."
         },
         {
           "verbs": ["put-into-graveyard"],
@@ -2658,12 +2660,29 @@
               "card-in-library"
             ]
           },
-          "test": ["castCopy"],
+          "test": ["castCopy", "ownCopy"],
           "set": {
             "kind": "spell",
             "side": "yours"
           },
           "note": "God-Eternal Kefnet's \"copy that card and you may cast the copy\": the copy is cast, a spell, and yours whosever the card was (Spelltwine)."
+        },
+        {
+          "verbs": ["copy"],
+          "object": {
+            "kinds": [
+              "card",
+              "card-in-exile",
+              "card-in-graveyard",
+              "card-in-hand",
+              "card-in-library"
+            ]
+          },
+          "test": ["castCopy"],
+          "set": {
+            "kind": "spell"
+          },
+          "note": "\"That player copies each instant or sorcery card exiled with this enchantment\": the copier's (Eye of the Storm)."
         },
         {
           "verbs": ["copy"],

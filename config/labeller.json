@@ -1,5 +1,5 @@
 {
-  "version": "10",
+  "version": "11",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -7167,7 +7167,7 @@
     }
   ],
   "wants": {
-    "version": "5",
+    "version": "6",
     "events": {
       "enters": "A permanent enters the battlefield (landfall is a land entering).",
       "leaves": "A permanent leaves the battlefield.",

@@ -158,7 +158,7 @@ interface Mention {
   coref?: boolean;
   /** Chosen over the record's other fitting mentions: the card an "until" found. */
   prefer?: boolean;
-  /** The card a clone record makes of itself: what its "except" clauses name (Moritte of the Frost). */
+  /** The card a clone record makes of itself: what its "except" clauses name (Imposter Mech). */
   clone?: boolean;
   /** Several objects named together, as one: a set or a plural reference takes it over its members. */
   group?: boolean;
@@ -822,10 +822,16 @@ function readTrigger(
     ) ??
     (ACTS_ON.test(verb) ? /^ (?<x>.+)$/.exec(rest) : null);
   const x = obj?.groups?.x;
+  // "Whenever a creature you control deals combat damage to a player", "whenever this creature
+  // attacks a player": the player attacked, an opponent (Grenzo, Havoc Raiser's "that player's
+  // library").
+  const yourHit =
+    (/^ combat damage to /.test(rest) || /^attacks?$/.test(verb)) &&
+    (subj === '~' || /\byou control\b/.test(subj) || /^(?:equipped|this) creature\b/.test(subj));
   if (x) {
     for (const part of x.split(/,? or (?=you\b|a player\b|an opponent\b|target)/)) {
       const p = playerSide(part, g);
-      if (p) addPlayer(p, false);
+      if (p) addPlayer(yourHit && p.whose === 'any' ? { ...p, whose: 'opponent' } : p, false);
       else
         for (const o of objectsIn(part, g, /^cast/.test(verb) ? caster : 'any')) {
           const named = o.kind === 'card' && /^cast/.test(verb) ? { ...o, kind: 'spell' } : o;
@@ -1707,8 +1713,8 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);
-  // "You may have Moritte enter as a copy of a permanent you control, except ... it enters with
-  // two additional +1/+1 counters on it": what comes after a clone is the card itself.
+  // "You may have this creature enter as a copy of a creature an opponent controls, except it's a
+  // Vehicle artifact ... and it loses all other card types": after a clone, "it" is the card itself.
   if (r.verb === 'copy' && r.detail === 'clone') add(SELF, false, { clone: true });
   // "You gain life equal to target creature's power. The next time that creature would deal
   // damage": a target named only in the amount is named too.

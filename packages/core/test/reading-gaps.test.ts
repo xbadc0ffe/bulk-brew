@@ -261,3 +261,62 @@ describe('coverage', () => {
     expect(labelsOf('Hellrider', 'player-damage')[0]?.side).toBe('opponents');
   });
 });
+
+describe('the changed-card panel', () => {
+  it("reads a card put onto the battlefield under your control as yours, whoever's it was", () => {
+    expect(labelsOf('Sepulchral Primordial', 'reanimation')[0]?.side).toBe('yours');
+    expect(labelsOf('Lord of the Void', 'card-advantage')[0]?.side).toBe('yours');
+  });
+
+  it('reads the player your creature hits in combat as an opponent', () => {
+    expect(labelsOf('Grenzo, Havoc Raiser', 'mill')).toMatchObject([
+      { kind: 'exile', side: 'opponents' },
+    ]);
+  });
+
+  it('reads "that player" the reference layer found an opponent as the opponents\' side', () => {
+    expect(labelsOf('Boseiju, Who Endures', 'fetch')).toEqual([]);
+  });
+
+  it('counts "spells from among them" as an open number of cards', () => {
+    expect(labelsOf('Apex of Power', 'card-advantage')[0]?.cards).toEqual({
+      gained: 2,
+      spent: 0,
+    });
+  });
+
+  it("never reads a reference to another ability's record as this ability's own", () => {
+    expect(labelsOf('The Spot, Living Portal', 'recursion')).toEqual([]);
+    expect(labelsOf('The Spot, Living Portal', 'card-flow')[0]?.object).toEqual(['card-in-exile']);
+  });
+
+  it('reads no discard in a hand the same ability gives back', () => {
+    expect(labelsOf('Suppress', 'discard')).toEqual([]);
+    expect(labelsOf('Thought-Knot Seer', 'discard')).toHaveLength(1);
+  });
+
+  it("keeps a copy another player makes on that player's side", () => {
+    expect(labelsOf('Eye of the Storm', 'copy')[0]?.side).toBe('both');
+  });
+});
+
+describe('the changed-card panel, second round', () => {
+  it("reads no discard in a hand exile that pays for the same player's draw", () => {
+    expect(labelsOf('Arcane Artisan', 'discard')).toEqual([]);
+  });
+
+  it('reads no mill in an exile that replaces a draw, but one that replaces damage', () => {
+    expect(labelsOf('Urabrask, Heretic Praetor', 'mill')).toEqual([]);
+    expect(labelsOf('Crumbling Sanctuary', 'mill')[0]?.kind).toBe('exile');
+  });
+
+  it('reads a harm whose branch also sweeps as the price of the sweep', () => {
+    expect(labelsOf('Fraying Line', 'drawback')).toEqual([]);
+    expect(labelsOf("Lim-Dûl's Paladin", 'drawback')[0]?.kind).toBe('upkeep');
+  });
+
+  it('reads what a lasting steal took as yours after it, not in a second steal', () => {
+    expect(labelsOf('Kevin, Questing Dragon', 'ritual')[0]?.side).toBe('yours');
+    expect(labelsOf('Welcome to the Fold', 'steal')).toHaveLength(2);
+  });
+});

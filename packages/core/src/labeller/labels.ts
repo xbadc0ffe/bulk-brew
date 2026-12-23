@@ -2084,6 +2084,9 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
         const there = opts.objectAt(at);
         if (there && objectSelect(there) !== 'referenced' && objectKind(there) === objectKind(o))
           return resolvedObject(o, [there]);
+        // Never this ability's own records: The Spot's "return the exiled cards" is not the
+        // card it put on its library first.
+        return resolvedObject(o, []);
       }
       return resolvedObject(o, earlier);
     };
@@ -2361,6 +2364,30 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           castByYou(out, objectRef(o)?.at, prefix.length)
         )
           info.object = { ...info.object, whose: 'yours' };
+        // "Gain control of target land that player controls. Untap it": yours for good once
+        // taken. A steal for the turn keeps its untap and haste as its own (Act of Treason).
+        if (
+          objectSelect(o) === 'referenced' &&
+          objectWhose(info.object) !== 'yours' &&
+          verbOf(rec) !== 'gain-control'
+        ) {
+          const at = objectRef(o)?.at;
+          const there =
+            at && at.ability === undefined
+              ? out.find(
+                  (x) =>
+                    x.path[prefix.length] === at.sentence &&
+                    x.path[prefix.length + 1] === at.effect,
+                )
+              : undefined;
+          if (
+            there &&
+            verbOf(there.rec) === 'gain-control' &&
+            (!whoOf(there.rec) || whoOf(there.rec) === 'you') &&
+            there.rec.duration?.kind === 'lasting'
+          )
+            info.object = { ...info.object, whose: 'yours' };
+        }
         // A creature an Aura takes is yours: what the Aura then does to it helps you.
         if (
           attached?.stolen &&
@@ -2566,6 +2593,9 @@ function playerSide(who: string | undefined, env: SideEnv): LabelSide {
     // "That opponent may put ... onto the battlefield" (Metamorphose): an opponent, whoever it is.
     const self = env.list[env.at];
     if (self && /^(?:then,? )?that opponent\b/i.test(recordText(self.rec))) return 'opponents';
+    // The reference layer found an opponent: "Destroy target ... an opponent controls. That
+    // player may search their library" (Boseiju, Who Endures).
+    if (self?.rec.whoRef?.whose === 'opponent') return 'opponents';
     // "That player" is the last player named before it other than you.
     for (let i = env.at - 1; i >= 0; i--) {
       const w = whoOf(env.list[i]!.rec);
@@ -2651,6 +2681,15 @@ function sideOf(info: Info, env: SideEnv): LabelSide {
     // library, hand, or graveyard is on that player's side.
     const who = whoOf(info.rec);
     if (givesControl(info.rec)) return playerSide(who!, env);
+    // "Put target creature card from that player's graveyard onto the battlefield under your
+    // control": the permanent is yours, whoever's graveyard or library it left (Sepulchral
+    // Primordial, Lord of the Void).
+    if (
+      (verb === 'return-from-graveyard' || verb === 'put-onto-battlefield') &&
+      toOf(info.rec) === 'battlefield' &&
+      /\bunder your control\b/i.test(info.rec.text ?? '')
+    )
+      return 'yours';
     if (
       who &&
       who !== 'you' &&
@@ -3000,6 +3039,14 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * changes another event. A kicked "destroy all creatures instead" is no replacement.
    */
   notReplacement: (i) => !isReplacement(i.rec),
+  /** Not in place of a draw, which empties a library no faster ("the next time they would draw a card this turn, instead they exile the top card of their library": Urabrask, Heretic Praetor). */
+  notForDraw: (i) =>
+    !(isReplacement(i.rec) && (i.rec.conditions ?? []).some((c) => c.event?.event === 'draw')),
+  /** Not a loot's price: the same player drew first ("Target player draws a card, then exiles a card from their hand": Arcane Artisan). */
+  notLoot: (i, _c, env) =>
+    !env.list
+      .slice(0, env.at)
+      .some((x) => verbOf(x.rec) === 'draw' && whoOf(x.rec) === whoOf(i.rec)),
   /**
    * Not done to what the same ability just put onto the battlefield: persist's "return it
    * ... with a -1/-1 counter on it", unearth's "Exile it at the beginning of the next end
@@ -3304,6 +3351,11 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * copy"), unless the card enters as it (Body Double, a clone).
    */
   castCopy: (i) => !/\benters? as a copy\b/i.test(recordText(i.rec)),
+  /** You make the copy: no other player is named as copying it (Eye of the Storm's "that player"). */
+  ownCopy: (i) => {
+    const who = whoOf(i.rec);
+    return !who || who === 'you';
+  },
   /** A type change that leaves no creature: "is a colorless Clue artifact" (see dropsCreature). */
   dropsCreature: (i) => dropsCreature(i.rec),
   /** A keyword that harms the permanent that has it ("phasing"). */
@@ -3332,6 +3384,9 @@ function usedUp(i: Info, ctx: Ctx): boolean {
 const isReplacement = (rec: EffectRecord): boolean =>
   detailOf(rec) === 'replacement' ||
   (hasRider(rec, 'instead') && conditionTexts(rec).some((t) => /\bwould\b/i.test(t)));
+
+/** The labels that count cards gained. */
+const CARD_GAINS = new Set(['card-advantage', 'card-flow']);
 
 /** Verbs that make tokens: what an ability made and then loses was never a card of yours. */
 const MAKES_TOKENS = new Set(['create-token', 'copy']);
@@ -4151,7 +4206,12 @@ function cardCounts(
         else if (PLACE_VERBS.has(verb) && keptFromLibrary(list, at)) {
           const printed = objectOf(info.rec)!;
           const src = list.find((x) => pointsAt(info.rec, x))!;
-          gain(objectCount(printed), verbOf(src.rec) === 'exile' ? 'impulse' : 'look');
+          // "You may cast spells from among them": a part of open size, as an open draw counts.
+          const open = !printed.count && !printed.upTo && objectSelect(printed) === 'each';
+          gain(
+            open ? VARIABLE_COUNT : objectCount(printed),
+            verbOf(src.rec) === 'exile' ? 'impulse' : 'look',
+          );
         }
         // The monarch draws a card at each of its end steps: an open number of cards.
         else if (verb === 'monarch') gain(VARIABLE_COUNT, 'draw');
@@ -4961,10 +5021,12 @@ function withoutGain(drafts: Draft[], listOf: Map<Info, Info[]>): Draft[] {
     const side = d.ctx.both ? 'both' : d.ctx.flip ? FLIPPED[d.side] : d.side;
     return (d.aim ?? d.def.aim) === 'help' ? side !== 'opponents' : side !== 'yours';
   };
-  // "If you don't, sacrifice this creature and draw a card": a gain only on the harm's own branch
-  // softens the harm and buys nothing (Lim-Dul's Paladin).
+  // "If you don't, sacrifice this creature and draw a card": a card only on the harm's own branch
+  // softens the harm and buys nothing (Lim-Dul's Paladin). Another gain there is what the harm
+  // pays for (Fraying Line's sweep).
   // The gain's leading record says where it sits (a card count's first gain).
   const consolation = (x: Draft, d: Draft) =>
+    CARD_GAINS.has(x.def.label) &&
     !!x.infos[0] &&
     BRANCH_RIDERS.some(
       (k) => hasRider(x.infos[0]!.rec, k) && d.infos.some((j) => hasRider(j.rec, k)),
