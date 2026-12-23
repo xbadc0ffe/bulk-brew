@@ -1,0 +1,174 @@
+// Reading gaps and misreads closed at grammar 11, each by a rule shared by every card of its
+// shape (docs/guides/labels.md), on real cards (reading-gaps-cards.ts).
+import { describe, expect, it } from 'vitest';
+import cardNeeds from '../../../config/card-needs.json';
+import labeller from '../../../config/labeller.json';
+import labelsConfig from '../../../config/labels.json';
+import type { CardNeedsConfig } from '../src/card-needs.ts';
+import { cardEffects } from '../src/labeller/effects.ts';
+import type { EffectRecord } from '../src/labeller/effects.ts';
+import { compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
+import {
+  cardLabels,
+  compileLabels,
+  type CardLabel,
+  type LabelsConfig,
+} from '../src/labeller/labels.ts';
+import { GAP_CARD } from './reading-gaps-cards.ts';
+
+const GRAMMAR = compileGrammar(
+  labeller as unknown as LabellerConfig,
+  cardNeeds as unknown as CardNeedsConfig,
+);
+const RULES = compileLabels(
+  labelsConfig as unknown as LabelsConfig,
+  labeller as unknown as LabellerConfig,
+);
+
+function card(name: string) {
+  const c = GAP_CARD[name];
+  if (!c) throw new Error(`no fixture card ${name}`);
+  return c;
+}
+
+function labelsOf(name: string, label?: string): CardLabel[] {
+  const c = card(name);
+  return cardLabels(cardEffects(c, GRAMMAR), RULES, c).filter((l) => !label || l.label === label);
+}
+
+function recordsOf(name: string): EffectRecord[] {
+  return cardEffects(card(name), GRAMMAR).abilities.flatMap((a) =>
+    a.sentences.flatMap((s) => s.effects),
+  );
+}
+
+describe('costs', () => {
+  it('reads putting the card itself into its library as a cost that spends it', () => {
+    const [turn] = labelsOf('Timestream Navigator', 'extra-turn');
+    expect(turn?.cost?.parts).toContain('tuck-self');
+    expect(turn?.repeatable).toBe(false);
+  });
+});
+
+describe('tokens', () => {
+  it('reads an amass that opens its ability with a capital', () => {
+    const [amass] = labelsOf('Barad-dûr', 'counters');
+    expect(amass?.token?.subtypes).toEqual(['Orc', 'Army']);
+  });
+});
+
+describe('clones', () => {
+  it('reads entering as a copy as once, as it enters', () => {
+    expect(labelsOf('Clone', 'copy')[0]?.repeatable).toBe(false);
+  });
+
+  it('keeps the words after "except" it does not read', () => {
+    const copy = recordsOf('Spark Double').find((r) => r.verb === 'copy');
+    expect(copy?.words).toMatch(/^it enters with an additional \+1\/\+1 counter/);
+  });
+
+  it("reads the clone's own counters, keywords and abilities", () => {
+    const ego = recordsOf('Altered Ego').find((r) => r.verb === 'put-counters');
+    expect([ego?.object?.kind, ego?.counter, ego?.amount?.value, ego?.detail]).toEqual([
+      'self',
+      '+1/+1',
+      'X',
+      'as-enters',
+    ]);
+    const dack = recordsOf("Dack's Duplicate").find((r) => r.verb === 'has-keyword');
+    expect(dack?.keywords).toEqual(['haste', 'dethrone']);
+    expect(labelsOf("Dack's Duplicate", 'counters')[0]?.keyword).toBe('dethrone');
+    const crook = recordsOf('Copycrook').find((r) => r.verb === 'grant-ability');
+    expect(crook?.object?.kind).toBe('self');
+    expect(labelsOf('Copycrook', 'card-flow')[0]?.kind).toBe('draw');
+  });
+});
+
+describe('card advantage', () => {
+  it('counts spells cast from the top of your library, of a kind too', () => {
+    for (const name of ['Galea, Kindler of Hope', 'Vizier of the Menagerie']) {
+      const [ca] = labelsOf(name, 'card-advantage');
+      expect([ca?.kind, ca?.repeatable]).toEqual(['impulse', true]);
+    }
+  });
+
+  it('counts cards from among a look put onto the battlefield or cast', () => {
+    expect(labelsOf('Collected Company', 'card-advantage')[0]?.cards).toEqual({
+      gained: 2,
+      spent: 0,
+    });
+    expect(labelsOf('Gilgamesh, Master-at-Arms', 'card-advantage')[0]?.kind).toBe('look');
+    expect(labelsOf('Svella, Ice Shaper', 'card-advantage')[0]?.repeatable).toBe(true);
+  });
+
+  it('leaves a part of open size to "the rest" put into your hand', () => {
+    expect(labelsOf('Glorious Purpose', 'card-advantage')[0]?.cards?.gained).toBe(4);
+  });
+});
+
+describe('answers', () => {
+  it('reads an exchange of one of yours for one of theirs as a steal of theirs', () => {
+    expect(labelsOf('Political Trickery', 'steal')).toMatchObject([
+      { kind: 'exchange', side: 'opponents', object: ['land'] },
+    ]);
+    expect(labelsOf('Gilded Drake', 'steal')[0]?.object).toEqual(['creature']);
+  });
+
+  it("reads a card exiled from an opponent's hand as discard", () => {
+    expect(labelsOf('Thought-Knot Seer', 'discard')).toMatchObject([
+      { kind: 'exile', side: 'opponents' },
+    ]);
+  });
+
+  it("reads that player's library as the chosen opponent's", () => {
+    const [loss] = labelsOf('The Ruinous Powers', 'player-damage');
+    expect(loss?.side).toBe('opponents');
+  });
+
+  it('gives no fight to a creature that fights one of your own', () => {
+    expect(labelsOf('Hans Eriksson', 'fight')).toEqual([]);
+    expect(labelsOf('Prey Upon', 'fight')).toHaveLength(1);
+  });
+
+  it('reads the copies of cards you cast as yours', () => {
+    expect(labelsOf('Spelltwine', 'copy')).toMatchObject([{ side: 'yours', kind: 'spell' }]);
+    expect(labelsOf('Spelltwine').every((l) => !l.partial)).toBe(true);
+  });
+
+  it('lets a pronoun name the enchanted creature its condition names', () => {
+    expect(labelsOf('Dog Umbra', 'drawback')).toEqual([]);
+    expect(labelsOf('Dog Umbra', 'lockdown')[0]?.side).toBe('opponents');
+    expect(labelsOf('Dog Umbra', 'protection')[0]?.keyword).toBe('umbra armor');
+  });
+});
+
+describe('drawbacks', () => {
+  it('reads damage to your own creature at your upkeep', () => {
+    expect(labelsOf('Spiteful Bully', 'drawback')[0]?.kind).toBe('upkeep');
+  });
+
+  it('reads a harm to the card that an opponent may pay for', () => {
+    expect(labelsOf('Flailing Ogre', 'drawback')[0]?.kind).toBe('opponent-use');
+    expect(labelsOf('Carrion Wurm', 'drawback')[0]?.kind).toBe('opponent-use');
+  });
+
+  it('keeps an upkeep price whose harm comes with a card', () => {
+    expect(labelsOf("Lim-Dûl's Paladin", 'drawback')[0]?.kind).toBe('upkeep');
+  });
+
+  it('reads no drawback in a card put onto the battlefield for the turn', () => {
+    expect(labelsOf('Shallow Grave', 'drawback')).toEqual([]);
+    expect(labelsOf('Shallow Grave', 'reanimation')[0]?.scope).toBe('one');
+    expect(labelsOf('Scampire', 'drawback')).toEqual([]);
+    expect(labelsOf('Stone Giant', 'drawback')[0]?.kind).toBe('destroy-own');
+  });
+
+  it('reads no drawback on a back face reached by dying', () => {
+    expect(labelsOf('Loyal Cathar // Unhallowed Cathar', 'drawback')).toEqual([]);
+  });
+
+  it('reads no drawback in a sacrifice once the uses are spent', () => {
+    expect(labelsOf('Serrated Arrows', 'drawback')).toEqual([]);
+    expect(labelsOf('Blastoderm', 'drawback')[0]?.kind).toBe('sacrifice');
+  });
+});

@@ -178,7 +178,13 @@ export interface CardScore {
 export type ScoreView = 'role' | 'body';
 
 /** Cost parts that spend the card itself: the ability can be used once per casting, whatever the reading says. */
-const SELF_SPENT = new Set(['sacrifice-self', 'exile-self', 'return-self', 'discard-self']);
+const SELF_SPENT = new Set([
+  'sacrifice-self',
+  'exile-self',
+  'return-self',
+  'discard-self',
+  'tuck-self',
+]);
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));

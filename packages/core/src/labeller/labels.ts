@@ -359,6 +359,7 @@ export const COST_PARTS = [
   'tap-other',
   'return',
   'return-self',
+  'tuck-self',
   'other',
 ] as const;
 
@@ -819,6 +820,14 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
       add('tap-other');
     else if (/^return /i.test(t))
       add(isSelf(lower.slice('return '.length)) ? 'return-self' : 'return');
+    else if (
+      // "Put this creature on the bottom of its owner's library": the card is gone, as exiled.
+      /^(?:put|shuffle) (.+?) (?:on (?:the )?(?:top|bottom) of|into) (?:its owner's|your) library$/i.test(
+        t,
+      ) &&
+      isSelf(/^(?:put|shuffle) (.+?) (?:on (?:the )?(?:top|bottom) of|into)/i.exec(lower)![1]!)
+    )
+      add('tuck-self');
     else add('other');
   }
   const mana = manaSymbols(p.text).reduce((a, b) => a + b, 0);
@@ -840,7 +849,7 @@ function readCost(p: PartText | undefined, names: string[] = []): CostRead | und
 const VARIABLE_DISCARD = 2;
 
 /** Cost parts that use the card itself up, so the ability works once. */
-const SELF_SPENT = new Set(['sacrifice-self', 'exile-self', 'discard-self']);
+const SELF_SPENT = new Set(['sacrifice-self', 'exile-self', 'discard-self', 'tuck-self']);
 
 /** Riders that put a record on a branch the ability may not take. */
 const BRANCH_RIDERS = [
@@ -1000,7 +1009,7 @@ const ONCE_DETAILS = new Set(['monstrosity', 'adapt']);
 
 /** A sentence that acts only as the card enters: "~ enters with two +1/+1 counters on it". */
 const AS_IT_ENTERS =
-  /^(?:if [^,]+, )?(?:~|it|this \w+) (?:enters|escapes)(?: the battlefield)?(?: tapped| prepared)?(?: with\b| as\b|[,.]|$)|^as (?:~|it|this \w+) enters\b/i;
+  /^(?:if [^,]+, )?(?:~|it|this \w+) (?:enters|escapes)(?: the battlefield)?(?: tapped| prepared)?(?: with\b| as\b|[,.]|$)|^as (?:~|it|this \w+) enters\b|^(?:you may )?have (?:~|it|this \w+) enter(?: the battlefield)? as\b/i;
 
 /** A sentence that follows from the one before it: "If you do, ...", "If you exiled a card ... this way, ...". */
 const FOLLOWS = /^if (?:you do\b|.*\bthis way,)/i;
@@ -1069,6 +1078,12 @@ interface Ctx {
   keyword?: string;
   /** It works only on an opponent's turn ("Activate only during an opponent's upkeep"). */
   theirTurn?: boolean;
+  /** An activated ability any player may activate ("Any player may activate this ability"). */
+  anyPlayer?: boolean;
+  /** On a back face the card returns to only after it dies (`secondLife`). */
+  secondLife?: boolean;
+  /** Counter kinds the card's activated abilities remove from it as a cost (`spentKinds`). */
+  spentKinds?: string[];
   /** A quoted ability of a token the card makes that triggers on the token dying or leaving. */
   tokenDeath?: boolean;
   /** Records on the branch of a use of the card itself (`onceRecords`): they work once. */
@@ -1312,6 +1327,28 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
     (a) => shapeOf(a) === 'triggered' && /^~ enters\b/.test(triggerOf(a)?.normalized ?? ''),
   );
   const cardRecs = abs.flatMap((a) => sentencesOf(a).flatMap(recordsIn));
+  // "When this creature dies, return it to the battlefield transformed": the back face is a
+  // second life, and its own harms cost nothing the card had (Loyal Cathar).
+  const secondLife = abs.some(
+    (a) =>
+      faceOf(a) === 0 &&
+      /\bdies$/.test(triggerOf(a)?.normalized ?? '') &&
+      sentencesOf(a)
+        .flatMap(recordsIn)
+        .some(
+          (r) =>
+            verbOf(r) === 'return-from-graveyard' &&
+            detailOf(r) === 'transformed' &&
+            !!objectOf(r) &&
+            isSelf(objectOf(r)!),
+        ),
+  );
+  // Counters the card's own activated abilities remove from it as a cost: its uses.
+  const spentKinds = abs.flatMap((b) => {
+    if (shapeOf(b) !== 'activated') return [];
+    const k = REMOVE_OWN.exec(readCost(costOf(b))?.cost.text ?? '')?.[2]?.toLowerCase();
+    return k ? [k] : [];
+  });
   const out = abs.map((a, i): Ctx => {
     const p = parentOf(a) !== undefined ? abs[parentOf(a)!] : undefined;
     const head = p ?? a;
@@ -1435,6 +1472,9 @@ function printedContexts(e: CardEffects, card: LabelCard, rules: CompiledLabelRu
       // A transforming card's land back face is a land the card became, not one it was played as.
       landSource: /\bLand\b/.test(typeLine) && !(card.layout === 'transform' && faceOf(a) > 0),
       ...(theirTurn ? { theirTurn } : {}),
+      ...(shape === 'activated' && notes.includes('any-player') ? { anyPlayer: true } : {}),
+      ...(secondLife && faceOf(a) > 0 ? { secondLife: true } : {}),
+      ...(spentKinds.length ? { spentKinds } : {}),
       ...(inGraveyard ? { inGraveyard } : {}),
       ...(shapeOf(a) === 'mode' && p ? { mode: true } : {}),
       ...(ownEnters ? { ownEnters } : {}),
@@ -2283,10 +2323,21 @@ function infosOf(sentences: SentenceEffects[], opts: InfoOptions = {}): Info[] {
           ) {
             if (whose === 'any' && rules.harmVerbs.has(verbOf(rec)))
               info.object = { ...info.object, whose: 'yours' };
-            // Tokens the ability made for the turn are no loss (encore, Kiki-style copies), and
-            // "the rest" are the cards it did not help.
+            // Tokens the ability made for the turn are no loss (encore, Kiki-style copies), nor
+            // is a card it put onto the battlefield until the next end step: that is how it
+            // comes (Shallow Grave, Sneak Attack). "The rest" are the cards it did not help.
+            const forTheTurn =
+              hasRider(rec, 'delayed') &&
+              out.some(
+                (x) =>
+                  (verbOf(x.rec) === 'put-onto-battlefield' ||
+                    (verbOf(x.rec) === 'return-from-graveyard' && toOf(x.rec) === 'battlefield')) &&
+                  (x === from || pointsThrough(from.rec, x, out)),
+              );
             info.undone =
-              !out.some((x) => MAKES_TOKENS.has(verbOf(x.rec))) && !/^the rest\b/i.test(o.text);
+              !forTheTurn &&
+              !out.some((x) => MAKES_TOKENS.has(verbOf(x.rec))) &&
+              !/^the rest\b/i.test(o.text);
           }
         }
         // "Whenever you cast a noncreature spell, counter that spell": the spell is yours; one
@@ -2628,10 +2679,9 @@ function sideOf(info: Info, env: SideEnv): LabelSide {
 }
 
 function objectScope(o: EffectObject): LabelScope {
-  // "The top card of target player's library" is one card, however the reader selects it.
-  const pile =
-    objectKind(o).startsWith('card-in-library') &&
-    objectLimits(o).some((x) => x === 'top' || x === 'bottom');
+  // "The top card of target player's library" is one card, however the reader selects it, and
+  // so is "the top creature card of your graveyard", also where it went (Shallow Grave).
+  const pile = objectLimits(o).some((x) => x === 'top' || x === 'bottom');
   if (objectSelect(o) === 'each' && !pile) return 'all';
   return objectCount(o) > 1 ? 'several' : 'one';
 }
@@ -3175,6 +3225,8 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    */
   ownDrawback: (i, ctx) =>
     !ctx.landSource &&
+    !ctx.secondLife &&
+    !usedUp(i, ctx) &&
     !ctx.mode &&
     !i.object?.upTo &&
     !ctx.flip &&
@@ -3226,6 +3278,17 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   },
   /** A harm on what the same ability just helped: Shallow Grave's exile, War Barge's destroy. */
   undone: (i) => !!i.undone,
+  /** An activated ability any player may activate: an opponent pays for what it does (Flailing Ogre). */
+  anyPlayer: (_i, ctx) => !!ctx.anyPlayer,
+  /**
+   * On the branch of another player's choice: "any player may exile three cards from their
+   * graveyard. If a player does, this creature assigns no combat damage" (Carrion Wurm).
+   */
+  theirChoice: (i, _c, env) =>
+    hasRider(i.rec, 'if-they-do') &&
+    env.list
+      .slice(0, env.at)
+      .some((x) => isOptional(x.rec) && !['you', undefined].includes(whoOf(x.rec))),
   /** A trigger on casting the card itself: what it names as "~" or "this spell" is the spell. */
   onOwnCast: (_i, ctx) => /^you cast ~$/.test(ctx.trigger?.normalized ?? ''),
   /**
@@ -3241,6 +3304,18 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
   forOpponent: (i, ctx, env) =>
     sideOf(i, { aim: 'help', ctx, list: env.list, at: env.at, rules: env.rules }) === 'opponents',
 };
+
+/**
+ * "If there are no arrowhead counters on this artifact, sacrifice it", where its abilities spend
+ * those counters: the card is used up, which its uses already count (Serrated Arrows).
+ */
+function usedUp(i: Info, ctx: Ctx): boolean {
+  if (!ctx.spentKinds) return false;
+  return [ctx.condition ?? '', ...conditionTexts(i.rec)].some((t) => {
+    const m = /\bno ([\w+/-]+) counters\b/i.exec(t);
+    return !!m && ctx.spentKinds!.includes(m[1]!.toLowerCase());
+  });
+}
 
 /**
  * Not a replacement ("If a card would be put into a graveyard, exile it instead"): it changes
@@ -3285,6 +3360,34 @@ function toughnessLost(stats: string | undefined): Amount | undefined {
 }
 
 const PLAY_VERBS = new Set(['play-from-zone', 'cast-free']);
+/** Verbs that put a card to use from where it lies: onto the battlefield, or cast. */
+const PLACE_VERBS = new Set([...PLAY_VERBS, 'put-onto-battlefield']);
+
+/**
+ * `list[at]` puts onto the battlefield or casts a part of known size, not land cards alone, from
+ * among cards looked at, revealed or exiled from a library's top. A part of open size that "the
+ * rest" into your hand already holds is counted there (Glorious Purpose).
+ */
+function keptFromLibrary(list: Info[], at: number): boolean {
+  const printed = objectOf(list[at]!.rec);
+  if (!printed || !printed.limits.includes('among')) return false;
+  const part = objectRef(printed)?.part;
+  if (part !== 'one' && part !== 'some') return false;
+  const types = printed.types ?? [];
+  if (types.length > 0 && types.every((t) => t === 'land')) return false;
+  const src = list.find((x) => pointsAt(list[at]!.rec, x));
+  const so = src && objectOf(src.rec);
+  if (!so || objectKind(so) !== 'card-in-library' || !so.limits.includes('top')) return false;
+  if (!['look', 'reveal', 'exile'].includes(verbOf(src.rec))) return false;
+  const restToHand = list.some(
+    (x, i) =>
+      i > at &&
+      verbOf(x.rec) === 'put-into-hand' &&
+      objectRef(objectOf(x.rec)!)?.part === 'rest' &&
+      pointsAt(x.rec, src),
+  );
+  return !(restToHand && objectCount(printed) === VARIABLE_COUNT);
+}
 
 /** Named ways a rule's `set.kindOf` reads the kind from the record. */
 const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number }> = {
@@ -4013,8 +4116,25 @@ function cardCounts(
               : objectCount(o),
             'impulse',
           );
-        // "You may play lands and cast spells from the top of your library": its top card.
-        else if (verb === 'play-from-zone' && fromOf(info.rec) === 'library') gain(1, 'impulse');
+        // "You may play lands and cast spells from the top of your library": its top card, also
+        // when only some spells may be cast ("creature spells": Vizier of the Menagerie).
+        else if (
+          (verb === 'play-from-zone' && fromOf(info.rec) === 'library') ||
+          (PLAY_VERBS.has(verb) &&
+            o &&
+            objectKind(o) === 'spell' &&
+            objectWhose(o) === 'yours' &&
+            o.limits.includes('top'))
+        )
+          gain(1, 'impulse');
+        // "Put up to two creature cards ... from among them onto the battlefield", "cast a spell
+        // from among them without paying its mana cost": cards kept from a library's top, as if
+        // put into your hand (Collected Company, Svella). A land card so put is ramp's.
+        else if (PLACE_VERBS.has(verb) && keptFromLibrary(list, at)) {
+          const printed = objectOf(info.rec)!;
+          const src = list.find((x) => pointsAt(info.rec, x))!;
+          gain(objectCount(printed), verbOf(src.rec) === 'exile' ? 'impulse' : 'look');
+        }
         // The monarch draws a card at each of its end steps: an open number of cards.
         else if (verb === 'monarch') gain(VARIABLE_COUNT, 'draw');
         else if (verb === 'connive' || verb === 'learn') {
@@ -4574,7 +4694,8 @@ function faceDownToken(rec: EffectRecord): LabelToken {
 
 /** An amass record's Army: "amass Zombies 2" makes a 0/0 black Zombie Army creature token. */
 function amassToken(rec: EffectRecord): LabelToken | undefined {
-  const m = /\bamass(?:es)? ([A-Z][\w'-]*?)s? (?:\d+|X|[a-z]+)\b/.exec(recordText(rec));
+  // "Amass Orcs X." opens an ability with a capital: only the type must be capitalized.
+  const m = /\b[Aa]mass(?:es)? ([A-Z][\w'-]*?)s? (?:\d+|X|[a-z]+)\b/.exec(recordText(rec));
   if (!m) return undefined;
   return {
     count: { value: 1 },
@@ -4813,11 +4934,21 @@ function withoutGain(drafts: Draft[], listOf: Map<Info, Info[]>): Draft[] {
     const side = d.ctx.both ? 'both' : d.ctx.flip ? FLIPPED[d.side] : d.side;
     return (d.aim ?? d.def.aim) === 'help' ? side !== 'opponents' : side !== 'yours';
   };
+  // "If you don't, sacrifice this creature and draw a card": a gain only on the harm's own branch
+  // softens the harm and buys nothing (Lim-Dul's Paladin).
+  // The gain's leading record says where it sits (a card count's first gain).
+  const consolation = (x: Draft, d: Draft) =>
+    !!x.infos[0] &&
+    BRANCH_RIDERS.some(
+      (k) => hasRider(x.infos[0]!.rec, k) && d.infos.some((j) => hasRider(j.rec, k)),
+    );
   return drafts.filter(
     (d) =>
       !d.noGain ||
       (!d.ctx.partial &&
-        !drafts.some((x) => x.def !== d.def && ability(x) === ability(d) && gains(x))),
+        !drafts.some(
+          (x) => x.def !== d.def && ability(x) === ability(d) && gains(x) && !consolation(x, d),
+        )),
   );
 }
 

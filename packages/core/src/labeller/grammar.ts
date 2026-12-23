@@ -98,7 +98,11 @@ export interface EffectTemplate {
    * `object: "source"` gives it the {object} capture as its source and no object ("damage that
    * would be dealt to and dealt by that creature").
    */
-  also?: { verb: string; set?: TemplateSet; object?: 'object2' | 'source' }[];
+  /**
+   * More records the same words make. `object`: "object2" or "source" give the record that
+   * capture; any other phrase is read by the object reader ("~": the card itself).
+   */
+  also?: { verb: string; set?: TemplateSet; object?: string }[];
   /**
    * The object of words that name it only by a possessive they hold ("its activated abilities
    * can't be activated"): a phrase the object reader reads ("it"), for a template with no
@@ -683,11 +687,12 @@ function compile(cfg: LabellerConfig, needs: CardNeedsConfig, problems: string[]
       if (!verbs.has(a.verb)) problems.push(`${at}.also: "${a.verb}" is not a verb in "verbs"`);
       if (
         a.object !== undefined &&
-        !(a.object === 'object2' && t.re.includes('{object2}')) &&
-        !(a.object === 'source' && t.re.includes('{object}'))
+        (typeof a.object !== 'string' ||
+          (a.object === 'object2' && !t.re.includes('{object2}')) ||
+          (a.object === 'source' && !t.re.includes('{object}')))
       )
         problems.push(
-          `${at}.also: "object" is "object2", for a template with {object2}, or "source", for one with {object}`,
+          `${at}.also: "object" is "object2", for a template with {object2}, "source", for one with {object}, or a phrase the object reader reads ("~")`,
         );
     }
     if (t.subject !== undefined && !['player', 'object', 'source'].includes(t.subject))

@@ -2404,13 +2404,14 @@ describe('drawbacks: harms the card does to you or itself', () => {
     expectLabel("Captain's Hook", { label: 'drawback', kind: 'destroy-own', ability: 1 });
     expectLabel('Thirsting Axe', { label: 'drawback', kind: 'destroy-own', ability: 1 });
     expectLabel('Alpine Guide', { label: 'drawback', kind: 'destroy-own' });
-    // A harm on what the same ability just helped.
-    expectLabel('Shallow Grave', { label: 'drawback', kind: 'destroy-own' });
+    // A harm on what the same ability just helped, not on a card it put onto the battlefield
+    // for the turn.
+    expectNo('Shallow Grave', 'drawback');
     expectLabel('Stone Giant', { label: 'drawback', kind: 'destroy-own' });
     // Power alone keeps nothing alive: Blood Frenzy's delayed destroy is removal.
     expectNo('Blood Frenzy', 'drawback');
     expectLabel('War Barge', { label: 'drawback', kind: 'destroy-own', cost: ['mana'] });
-    expectLabel('Sneak Attack', { label: 'drawback', kind: 'destroy-own' });
+    expectNo('Sneak Attack', 'drawback');
   });
 
   it('leaves out a price paid for a gain, a choice, and what is not on the battlefield', () => {

@@ -1,5 +1,5 @@
 {
-  "version": "1x2kpnp",
+  "version": "1qomhps",
   "dataVersion": "2026-12-21",
   "rulesVersion": "13",
   "styles": {
@@ -2366,8 +2366,8 @@
           "payoffWeight": 0.068348
         },
         "R": {
-          "setupUnits": 0.043966,
-          "setupWeight": 0.058217,
+          "setupUnits": 0.043663,
+          "setupWeight": 0.057914,
           "repeatable": 0.01607,
           "payoffUnits": 0.02168,
           "payoffWeight": 0.024712

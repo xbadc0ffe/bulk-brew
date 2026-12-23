@@ -60,6 +60,7 @@ export const COST_CODES: Readonly<Record<string, string>> = {
   'tap-other': 'T',
   return: 'r',
   'return-self': 'R',
+  'tuck-self': 'K',
   other: 'o',
 };
 

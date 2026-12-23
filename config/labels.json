@@ -1087,6 +1087,9 @@
             "whose": ["yours"],
             "notSelect": ["self"]
           },
+          "other": {
+            "whose": ["any", "opponent"]
+          },
           "sideFrom": "other",
           "set": {
             "kind": "fight",
@@ -1098,6 +1101,9 @@
           "object": {
             "select": ["self"]
           },
+          "other": {
+            "whose": ["any", "opponent"]
+          },
           "sideFrom": "other",
           "set": {
             "kind": "fight",
@@ -1108,6 +1114,9 @@
           "verbs": ["fight"],
           "object": {
             "limits": ["^holder$"]
+          },
+          "other": {
+            "whose": ["any", "opponent"]
           },
           "sideFrom": "other",
           "set": {
@@ -1480,12 +1489,23 @@
     },
     {
       "label": "discard",
-      "definition": "Makes an opponent, or every player, discard cards. Discarding your own cards is card flow or a cost, not this.",
+      "definition": "Makes an opponent, or every player, discard cards, or takes cards from their hand into exile (kind exile). Discarding your own cards is card flow or a cost, not this.",
       "aim": "harm",
       "rules": [
         {
           "verbs": ["discard"],
           "side": ["opponents", "both"]
+        },
+        {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": ["card-in-hand"]
+          },
+          "side": ["opponents", "both"],
+          "set": {
+            "kind": "exile"
+          },
+          "note": "\"You choose a nonland card from it and exile that card\": the card leaves their hand as if discarded (Thought-Knot Seer, Tidehollow Sculler)."
         }
       ],
       "tags": {
@@ -2466,6 +2486,41 @@
         },
         {
           "verbs": ["gain-control"],
+          "detail": ["exchange"],
+          "object": {
+            "whose": ["yours"]
+          },
+          "other": {
+            "kinds": [
+              "creature",
+              "planeswalker",
+              "artifact",
+              "enchantment",
+              "battle",
+              "permanent",
+              "token",
+              "land"
+            ],
+            "whose": ["any", "opponent"],
+            "notSelect": ["self"]
+          },
+          "notReferenced": true,
+          "notWho": [
+            "target-opponent",
+            "each-opponent",
+            "opponent",
+            "defending-player",
+            "each-other-player"
+          ],
+          "sideFrom": "other",
+          "test": ["notToOpponent"],
+          "set": {
+            "kind": "exchange"
+          },
+          "note": "\"Exchange control of target land you control and target land an opponent controls\", \"this creature and target creature\": what you gain is the second permanent (Political Trickery, Gilded Drake)."
+        },
+        {
+          "verbs": ["gain-control"],
           "notDetail": ["exchange"],
           "object": {
             "kinds": [
@@ -2578,9 +2633,10 @@
           },
           "test": ["castCopy"],
           "set": {
-            "kind": "spell"
+            "kind": "spell",
+            "side": "yours"
           },
-          "note": "God-Eternal Kefnet's \"copy that card and you may cast the copy\": the copy is cast, a spell."
+          "note": "God-Eternal Kefnet's \"copy that card and you may cast the copy\": the copy is cast, a spell, and yours whosever the card was (Spelltwine)."
         },
         {
           "verbs": ["copy"],
@@ -2954,6 +3010,68 @@
             "side": "yours"
           },
           "note": "\"At the beginning of your upkeep, put a -1/-1 counter on this creature\" (Magmaroth)"
+        },
+        {
+          "verbs": ["damage"],
+          "object": {
+            "kinds": ["creature", "planeswalker", "permanent"],
+            "whose": ["yours"]
+          },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["ownDrawback", "yourUpkeep"],
+          "noGain": true,
+          "set": {
+            "kind": "upkeep",
+            "side": "yours"
+          },
+          "note": "\"At the beginning of your upkeep, this creature deals 3 damage to target creature you control\" (Spiteful Bully)"
+        },
+        {
+          "verbs": [
+            "shrink",
+            "bounce",
+            "tuck",
+            "destroy",
+            "exile",
+            "sacrifice",
+            "lose-abilities",
+            "tap"
+          ],
+          "object": {
+            "select": ["self"]
+          },
+          "shapes": ["activated"],
+          "test": ["anyPlayer"],
+          "noGain": true,
+          "set": {
+            "kind": "opponent-use",
+            "side": "yours"
+          },
+          "note": "\"{1}: This creature gets -1/-1 until end of turn. Any player may activate this ability\": an opponent pays to harm it (Flailing Ogre, Ribbon Snake, Quicksilver Wall)."
+        },
+        {
+          "verbs": [
+            "restrict",
+            "shrink",
+            "bounce",
+            "tuck",
+            "destroy",
+            "exile",
+            "sacrifice",
+            "lose-abilities",
+            "tap"
+          ],
+          "object": {
+            "select": ["self"]
+          },
+          "notShapes": ["activated", "spell", "additionalCost"],
+          "test": ["theirChoice"],
+          "noGain": true,
+          "set": {
+            "kind": "opponent-use",
+            "side": "yours"
+          },
+          "note": "\"Any player may exile three cards from their graveyard. If a player does, this creature assigns no combat damage this turn\" (Carrion Wurm)."
         },
         {
           "verbs": ["put-counters"],
