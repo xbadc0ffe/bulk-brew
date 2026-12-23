@@ -1,6 +1,6 @@
 # Labeller coverage
 
-Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 9. The full unread work list is in `data/review/labels/unread.md` (not committed).
+Written by `npm run labels:report` (packages/pipeline/src/labels-report.ts). Pack 2026-12-21, 34239 cards; grammar `config/labeller.json` version 10. The full unread work list is in `data/review/labels/unread.md` (not committed).
 
 A sentence is read when every clause in it is accounted for by the grammar; otherwise it is left unread whole. A card is fully read when every effect sentence on it is read (keyword lines and costs are not sentences).
 
@@ -8,9 +8,9 @@ A sentence is read when every clause in it is accounted for by the grammar; othe
 
 | Population                             | Sentences | Read  | Share  | Cards | Fully read | Share  |
 | -------------------------------------- | --------- | ----- | ------ | ----- | ---------- | ------ |
-| Whole pack                             | 62212     | 56687 | 91.12% | 34239 | 29887      | 87.29% |
-| Without Un-sets                        | 58924     | 54844 | 93.08% | 32913 | 29459      | 89.51% |
-| Commons and uncommons, without Un-sets | 31659     | 30608 | 96.68% | 20744 | 19809      | 95.49% |
+| Whole pack                             | 62212     | 56915 | 91.49% | 34239 | 30069      | 87.82% |
+| Without Un-sets                        | 58924     | 55067 | 93.45% | 32913 | 29641      | 90.06% |
+| Commons and uncommons, without Un-sets | 31659     | 30675 | 96.89% | 20744 | 19869      | 95.78% |
 
 Keyword lines: 13140 keywords on 10403 cards stand for records from the keyword table in `config/labeller.json`; 0 of them have a sentence the reader leaves unread. They are not sentences and do not count above.
 
@@ -18,12 +18,12 @@ Keyword lines: 13140 keywords on 10403 cards stand for records from the keyword 
 
 | Shape          | Sentences | Whole pack | Without Un-sets | Commons and uncommons |
 | -------------- | --------- | ---------- | --------------- | --------------------- |
-| triggered      | 20862     | 92.44%     | 93.94%          | 96.94%                |
-| activated      | 14603     | 94.23%     | 95.42%          | 97.75%                |
-| spell          | 12769     | 91.35%     | 92.90%          | 96.43%                |
-| static         | 10671     | 83.85%     | 87.98%          | 95.04%                |
-| mode           | 2405      | 91.56%     | 94.24%          | 96.55%                |
-| chapter        | 847       | 91.62%     | 92.11%          | 96.76%                |
+| triggered      | 20862     | 92.81%     | 94.31%          | 97.14%                |
+| activated      | 14603     | 94.54%     | 95.74%          | 97.89%                |
+| spell          | 12769     | 91.63%     | 93.20%          | 96.71%                |
+| static         | 10671     | 84.36%     | 88.54%          | 95.31%                |
+| mode           | 2405      | 91.89%     | 94.60%          | 96.72%                |
+| chapter        | 847       | 92.33%     | 92.84%          | 96.76%                |
 | modal          | 55        | 94.55%     | 94.55%          | 88.89%                |
 | additionalCost | 0         | -          | -               | -                     |
 | keyword        | 0         | -          | -               | -                     |
@@ -35,75 +35,75 @@ Records by verb, granted abilities and keyword lines included. The verbs and the
 | Verb                  | Whole pack | Commons and uncommons |
 | --------------------- | ---------- | --------------------- |
 | has-keyword           | 10048      | 5313                  |
-| put-counters          | 4941       | 2543                  |
-| pump                  | 4937       | 3474                  |
-| draw                  | 4290       | 2349                  |
-| create-token          | 4172       | 1777                  |
-| grant-keyword         | 3726       | 2296                  |
-| damage                | 3385       | 2084                  |
-| add-mana              | 3091       | 1676                  |
-| exile                 | 2667       | 1011                  |
-| restrict              | 2200       | 1359                  |
-| gain-life             | 2017       | 1326                  |
-| destroy               | 1861       | 1166                  |
-| return-from-graveyard | 1677       | 900                   |
-| reveal                | 1375       | 728                   |
-| sacrifice             | 1212       | 571                   |
-| shuffle               | 1209       | 645                   |
-| discard               | 1195       | 742                   |
-| lose-life             | 1190       | 625                   |
-| search                | 1143       | 629                   |
-| put-into-hand         | 1084       | 572                   |
-| become-type           | 1070       | 535                   |
-| choose                | 1042       | 396                   |
-| attach                | 934        | 576                   |
-| protect               | 875        | 435                   |
-| play-from-zone        | 859        | 341                   |
+| put-counters          | 5030       | 2565                  |
+| pump                  | 4940       | 3474                  |
+| draw                  | 4297       | 2350                  |
+| create-token          | 4258       | 1800                  |
+| grant-keyword         | 3838       | 2325                  |
+| damage                | 3434       | 2098                  |
+| add-mana              | 3102       | 1682                  |
+| exile                 | 2674       | 1012                  |
+| restrict              | 2239       | 1370                  |
+| gain-life             | 2020       | 1327                  |
+| destroy               | 1863       | 1166                  |
+| return-from-graveyard | 1678       | 900                   |
+| reveal                | 1382       | 732                   |
+| sacrifice             | 1213       | 572                   |
+| shuffle               | 1210       | 646                   |
+| discard               | 1197       | 743                   |
+| lose-life             | 1192       | 625                   |
+| search                | 1144       | 630                   |
+| put-into-hand         | 1085       | 572                   |
+| become-type           | 1075       | 540                   |
+| choose                | 1043       | 396                   |
+| attach                | 936        | 576                   |
+| protect               | 902        | 441                   |
+| play-from-zone        | 860        | 341                   |
 | put-onto-battlefield  | 849        | 222                   |
 | enters-tapped         | 830        | 475                   |
 | bounce                | 797        | 534                   |
 | tap                   | 788        | 576                   |
 | untap                 | 765        | 443                   |
 | shrink                | 730        | 572                   |
-| grant-ability         | 646        | 386                   |
-| look                  | 631        | 320                   |
-| cost-change           | 622        | 333                   |
-| mill                  | 616        | 328                   |
+| grant-ability         | 662        | 394                   |
+| look                  | 632        | 320                   |
+| cost-change           | 623        | 333                   |
+| mill                  | 617        | 328                   |
 | pay                   | 609        | 282                   |
 | prevent-damage        | 553        | 359                   |
 | counter               | 531        | 373                   |
-| tuck                  | 519        | 287                   |
+| tuck                  | 518        | 287                   |
 | set-stats             | 513        | 217                   |
-| arrange               | 508        | 251                   |
-| land-to-battlefield   | 482        | 283                   |
-| copy                  | 481        | 106                   |
+| arrange               | 511        | 252                   |
+| copy                  | 483        | 107                   |
+| land-to-battlefield   | 483        | 284                   |
 | scry                  | 452        | 310                   |
-| cast-free             | 433        | 90                    |
-| gain-control          | 393        | 146                   |
+| cast-free             | 432        | 90                    |
+| gain-control          | 397        | 147                   |
 | freeze                | 385        | 267                   |
-| force-sacrifice       | 362        | 167                   |
-| transform             | 340        | 153                   |
+| force-sacrifice       | 363        | 167                   |
+| transform             | 341        | 153                   |
 | regenerate            | 289        | 228                   |
-| surveil               | 250        | 170                   |
+| surveil               | 252        | 172                   |
 | remove-counters       | 238        | 112                   |
 | put-into-graveyard    | 214        | 104                   |
 | random                | 192        | 70                    |
 | lose-abilities        | 174        | 114                   |
 | double                | 169        | 33                    |
 | change-rule           | 152        | 93                    |
-| fight                 | 149        | 78                    |
+| fight                 | 151        | 79                    |
 | alternative-cost      | 118        | 59                    |
-| proliferate           | 95         | 52                    |
+| proliferate           | 96         | 52                    |
 | move-counters         | 82         | 55                    |
 | prepare               | 77         | 43                    |
 | amass                 | 75         | 52                    |
 | goad                  | 75         | 18                    |
 | emblem                | 73         | 0                     |
 | redirect              | 72         | 31                    |
-| manifest              | 65         | 35                    |
+| manifest              | 67         | 36                    |
 | monarch               | 62         | 14                    |
 | venture               | 61         | 38                    |
-| extra-turn            | 55         | 1                     |
+| extra-turn            | 56         | 1                     |
 | skip                  | 52         | 11                    |
 | sticker               | 51         | 32                    |
 | win-game              | 51         | 3                     |
@@ -147,7 +147,6 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | You choose a nonland card from that player's graveyard or hand and exile it.                                                                                                             | 4     | 3                     | Covetous Urge; Memory Leak; Never Happened                                                                     |
 | Lands you control enter untapped.                                                                                                                                                        | 4     | 2                     | Horizon Explorer; Spelunking; The Wandering Minstrel                                                           |
 | ~ is also a TYPE, TYPE, TYPE, and TYPE.                                                                                                                                                  | 4     | 2                     | Burakos, Party Leader; Stonework Packbeast; Tajuru Paragon                                                     |
-| Activated abilities of sources with the chosen name can't be activated unless they're mana abilities.                                                                                    | 4     | 1                     | Disruptor Flute; Petrified Hamlet; Pithing Needle                                                              |
 | Cards in graveyards can't be the targets of spells or abilities.                                                                                                                         | 4     | 1                     | Dennick, Pious Apprentice // Dennick, Pious Apparition; Ground Seal; Silent Gravestone                         |
 | Change the text of target spell or permanent by replacing all instances of N color word with another.                                                                                    | 4     | 1                     | Alter Reality; Glamerdye; Sleight of Mind                                                                      |
 | Create a copy of the card with the chosen name.                                                                                                                                          | 4     | 1                     | Ersta, Friend to All; Garth One-Eye; Interrogation Robot                                                       |
@@ -164,12 +163,13 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 | Any player may have ~ deal N damage to them.                                                                                                                                             | 3     | 2                     | Book Burning; Breaking Point; Browbeat                                                                         |
 | If you would roll N or more dice, instead roll that many dice plus N and ignore the lowest roll.                                                                                         | 3     | 2                     | Barbarian Class; Pixie Guide; Wyll, Blade of Frontiers                                                         |
 | You get {M}{M}{M} , then you may pay any amount of {M}.                                                                                                                                  | 3     | 2                     | Galvanic Discharge; Harnessed Lightning; Wheel of Potential                                                    |
-| ~ attacks or blocks each combat if able.                                                                                                                                                 | 3     | 2                     | Iron Golem; Khârn the Betrayer; Relentless Raptor                                                              |
 | Then those choices are revealed.                                                                                                                                                         | 3     | 1                     | Buzzing Whack-a-Doodle; Call to the Void; Expert-Level Safe                                                    |
 | Until your next turn, whenever a creature attacks you or a planeswalker you control, it gets +N/+N until end of turn.                                                                    | 3     | 1                     | Jace, Reality Sculptor; Tamiyo Meets the Story Circle; Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar |
 | any opponent may sacrifice a creature of their choice.                                                                                                                                   | 3     | 1                     | Clackbridge Troll; Desecration Demon; Innocent Traveler // Malicious Invader                                   |
 | choose a letter.                                                                                                                                                                         | 3     | 1                     | Alpha Guard; Gray Merchant of Alphabet; _____ _____ Rocketship                                                 |
+| turn the exiled card face up.                                                                                                                                                            | 3     | 1                     | Clone Shell; Compleated Clone Shell; Summoner's Egg                                                            |
+| you and that player each draw that many cards.                                                                                                                                           | 3     | 1                     | Diviner Spirit; Sergeant John Benton; Xyris, the Writhing Storm                                                |
 
 ## Speed and determinism
 
-Reading: 764 ms per 1,000 cards (26.2 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `7d6a9755a49970c5`.
+Reading: 761 ms per 1,000 cards (26.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `5b404bc00e8decd6`.
