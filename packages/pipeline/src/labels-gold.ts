@@ -1,13 +1,11 @@
-// Blind gold sets for the labeller's effects layer (PLAN-labeller.md, layer 2):
-// cards whose correct readings were written by hand from their rules text and
-// the verb definitions alone, before the reader was run on them
-// (eval/labels/README.md). There are two sets of 200: the first, used to fix
-// the reader, and a held-out set that stays a blind measure. The `--sample`
-// mode picks a set's cards and prints only what a writer may see; it never
-// runs the reader. With no flag it scores the reader against both sets: the
-// summary goes to eval/labels/results.md (committed; counts only for the
-// held-out set), every miss to data/review/labels/gold-misses.md and
-// gold-misses-held-out.md (not committed).
+// Blind gold sets for the labeller: cards whose correct readings were written
+// by hand from their rules text alone, before the reader was run on them. The
+// sets (GOLD_SETS), what held out means, and the matching rule:
+// eval/labels/README.md. The `--sample` mode picks a set's cards and prints
+// only what a writer may see; it never runs the reader. With no flag it scores
+// the reader against every set: the summary goes to eval/labels/results.md
+// (committed; counts only for the held-out and final sets), every miss to the
+// set's file in data/review/labels/ (not committed).
 //
 // Usage: npm run labels:gold                 (score the reader)
 //        npm run labels:gold -- --sample     (the cards, to write expectations for)

@@ -11,6 +11,7 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 | A builder change that moves decks players see | the blind panel on new held-out pools            | whether it ships                                |
 | Beside the panel                              | `npm run review:check`, `npm run review:agree`   | sanity gates, never a decent rate               |
 | A change to the rubric, packets, or judges    | `npm run review:calibrate`, plain and `--themed` | whether the panel can be trusted                |
+| A change to the labeller or its config        | `npm run labels:diff`, the labeller's checks     | which cards moved; coverage, precision          |
 | Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel     | whether the role reads labels                   |
 | Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval        | whether the tag reads labels                    |
 | Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel  | whether the effect reads labels                 |
@@ -368,6 +369,10 @@ npm run review:agree -- [--sizes 60,40,20,100] [--commanders 2] <pool files...>
 ```
 
 On best fit's requests per pool, it checks that the scan, the Analyze pane, the Build page, and the builder name the same viable styles, that each can be built, and that each deck's views show the setup and payoff counts its builder counted. It prints counts and style ids only, so it can run on held-out pools, and exits 1 on any disagreement.
+
+## The labeller's checks
+
+The labeller is measured on its own, before any deck: `npm run labels:diff` (the cards an edit to it or its config changes), `labels:report` and `wants:report` (coverage and the unread work lists), `labels:gold` (precision and recall on blind, hand-written gold sets: `eval/labels/README.md`), and `labels:compare` (our labels beside the Scryfall tags that mean the same). What each writes is in `config/README.md`. Agreement with the tags is never the goal; an unexplained jump in disagreement on a new pack is the alarm. Label accuracy is not deck quality: a consumer that moves from tags to labels still ships on its own card check and the deck measures its section below names (`npm run eval`, the panel).
 
 ## roles:compare
 

@@ -59,8 +59,8 @@ const check = new LabelCheck({
 
 /**
  * What each role is for, as the judges read it: the role's description in
- * roles.json with the owner's calls on what counts (PLAN-labeller.md and
- * docs/guides/labels.md), never which side gave a card the role.
+ * roles.json with the owner's calls on what counts (SPEC.md, "Roles on labels",
+ * and docs/guides/labels.md), never which side gave a card the role.
  */
 export const PURPOSES: Record<string, string> = {
   removal:

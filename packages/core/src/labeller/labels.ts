@@ -1,6 +1,6 @@
-// The card labeller's third layer: labels (PLAN-labeller.md, "Labels"). Each
-// ability's effect records (labeller/effects.ts) are matched against the label
-// rules in config/labels.json. A label says what the ability does, the
+// The card labeller's third layer: labels. Each ability's effect records
+// (labeller/effects.ts) are matched against the label rules in
+// config/labels.json. A label says what the ability does, the
 // "Makes" side only, and carries attributes read from the structure and the
 // records, never guessed: repeatable, speed, cost, scope, side, limits,
 // condition, amount. It never reads the pack's tags and never says how good a

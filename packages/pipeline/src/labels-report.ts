@@ -1,5 +1,5 @@
-// Coverage of the labeller's effects layer (PLAN-labeller.md, layer 2) over
-// the whole pack: how many effect sentences it reads into records, by
+// Coverage of the labeller's effects layer (config/README.md, "labeller.json")
+// over the whole pack: how many effect sentences it reads into records, by
 // population and ability shape, which verbs it finds, and the shapes it leaves
 // unread. Writes the short summary to eval/labels-coverage.md (committed) and
 // the full unread work list to data/review/labels/unread.md.
