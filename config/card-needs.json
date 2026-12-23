@@ -2217,7 +2217,7 @@
         "resources": "^tokens$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-g10a`), most of the 14 against cards that make the tokens they reward (Prava of the Steel Legion, Old Hob, Bone-Cairn Butcher's mobilize); old-only 14 to 3. Supply reads labels: 24 to 1 on the new-only cards, none old-only (`needs-on-wants-7`)."
+        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-g10a`), most of the 14 against cards that make the tokens they reward (Prava of the Steel Legion, Old Hob, Bone-Cairn Butcher's mobilize); old-only 14 to 3. Supply reads labels: 20 to 1 on the new-only cards, none old-only, on a fresh sample after Tokens setup moved to the reading (`needs-on-wants-g10b`), the one a face-down manifest read as a token (Disturbing Mirth)."
       },
       {
         "id": "death",
@@ -2225,7 +2225,7 @@
         "resources": "^(?:death|sacrifice)$",
         "needs": "wants",
         "supply": "labels",
-        "why": "Needs read wants, a creature dying and a count of creatures that died this turn being ordinary play, a sacrifice made on purpose: on a fresh sample after the reading at grammar 10 (`needs-on-wants-g10a`) 15 to 4 on the old-only cards and 22 to 4 on the new-only ones. The misses: a self-sacrifice that needs another card's outlet (Biolume Egg) and triggers on several deaths (Buzzard-Wasp Colony) on the old-only side, cards that make their own deaths (Rot Wolf, Blood Cultist) on the new-only side. Supply reads labels: 29 to 1 and 21 to 4 (`needs-on-wants-g10a`), the four a return or a drawback read as a sacrifice (Mark of Fury, Fallow Wurm)."
+        "why": "Needs read wants, a creature dying and a count of creatures that died this turn being ordinary play, a sacrifice made on purpose: on a fresh sample after the reading at grammar 10 (`needs-on-wants-g10a`) 15 to 4 on the old-only cards and 22 to 4 on the new-only ones. The misses: a self-sacrifice that needs another card's outlet (Biolume Egg) and triggers on several deaths (Buzzard-Wasp Colony) on the old-only side, cards that make their own deaths (Rot Wolf, Blood Cultist) on the new-only side. Supply reads labels: 25 to 4 and 18 to 4 on a fresh sample after Aristocrats setup moved to the reading (`needs-on-wants-g10b`). The misses: temporary tokens sacrificed at end of turn and emerge on the old-only side (War Effort, Balduvian Dead, It of the Horrid Swarm), a return or a drawback read as a sacrifice on the new-only side (Mark of Fury, Emperor Crocodile, Spectral Prison)."
       },
       {
         "id": "counters",

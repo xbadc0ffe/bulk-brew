@@ -2640,189 +2640,189 @@
       }
     },
     "supply-tokens": {
-      "seed": "needs-on-wants-7",
+      "seed": "needs-on-wants-g10b",
       "decision": "labels",
       "why": "",
       "cards": {
-        "8b6ef0a2-cd90-44c8-8f11-e1983f2b1dfd": {
-          "name": "Kamahl's Summons",
-          "group": "labels",
-          "answer": "yes",
-          "why": "You create a Bear token for each creature card you reveal; opponents get some too, but you reliably get tokens."
-        },
-        "1b3e841e-0f8f-467d-9983-f9b8d081a67f": {
-          "name": "Mahadi, Emporium Master",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes Treasure tokens each end step whenever creatures died, which happens most turns in a typical game."
-        },
-        "919d21ad-3d1e-4f80-8005-64e3f8bf64d1": {
-          "name": "Call of the Nightwing",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a flying Horror token, and cipher can repeat it each time the encoded creature connects."
-        },
-        "a213c650-06cc-4ea8-86f8-78ccfe103b38": {
-          "name": "Bosco, Just a Bear",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Bosco is legendary himself, so it always makes at least one Food token on entering."
-        },
-        "58f12f0d-e2c1-48f9-9e27-d1de8db743cb": {
-          "name": "Soul Search",
+        "ac94860b-70b8-4624-9758-4bb024a56f60": {
+          "name": "Path to Redemption",
           "group": "labels",
           "answer": "arguable",
-          "why": "The Spirit token only comes if the exiled card costs 1 or less, which happens sometimes but not reliably."
+          "why": "It makes one Ally token, but only through an expensive five-mana activation; mostly it is a pacifism aura."
         },
-        "25ab42a5-ec1a-4510-b957-1d4f14fa10b0": {
-          "name": "Herald of Hadar",
+        "8db0a379-4cf2-43a7-932b-c5646a604578": {
+          "name": "Into the Fae Court",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Always creates a 1/1 Faerie token along with the card draw."
+        },
+        "fbb0173d-7ec9-4f43-b457-f8de6703497e": {
+          "name": "Fleeting Memories",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Clue token when it enters."
+        },
+        "693d20e9-ad92-44ad-9190-d247c94660eb": {
+          "name": "Squirrel Sanctuary",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Squirrel token on entering and can return to hand to be cast again for more."
+        },
+        "043dd2e5-21e4-49b9-90b2-831e587b2238": {
+          "name": "Containment Breach",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The Pest token only comes when the destroyed artifact or enchantment costs 2 or less, which is common but not certain."
+        },
+        "0c061a1b-206a-4fcc-92e5-30c8ed9d65c1": {
+          "name": "Artistic Process",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Token creation is one of three modes; it is often cast as removal instead."
+        },
+        "69ca69c7-403b-4b5d-be08-d9dce8ce410e": {
+          "name": "Daring Sleuth // Bearer of Overwhelming Truths",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Only the back face makes Clues, and it needs the deck to sacrifice a Clue from elsewhere before it transforms."
+        },
+        "caa02547-66e3-4e27-a2d3-5e94f3e7a069": {
+          "name": "Thraben Inspector",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Investigates on entering, creating a Clue token."
+        },
+        "27ca3201-a374-4a9d-b0ba-93b391f36844": {
+          "name": "Eriette's Whisper",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Wicked Role token attached to your creature, an Aura token rather than a creature."
+        },
+        "37f3eda9-3242-4d62-846f-935543d8f4fd": {
+          "name": "Adversary by Algorithm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 3/3 Illusion token and can be cast again from the graveyard for another."
+        },
+        "2d80ee9c-55d4-4115-8a58-63e8460f9795": {
+          "name": "Desculpting Blast",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The Drone token only comes if the bounced permanent was attacking, so it depends on using it during combat."
+        },
+        "0b19082c-8f80-448b-9e1b-0f324a159409": {
+          "name": "Builder's Talent",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a 0/4 Wall token when the Class enters."
+        },
+        "7010bfbb-8aea-473b-a9a5-27488de13cc5": {
+          "name": "Disturbing Mirth",
           "group": "labels",
           "answer": "no",
-          "why": "Treasures only on a roll of 20, a 1 in 20 chance; a rare side effect."
+          "why": "Manifest dread puts a face-down card from the library onto the battlefield, which is not a token."
         },
-        "14b180d2-5701-452d-8deb-cf0845c95df5": {
-          "name": "Saurian Symbiote",
+        "c78d4cec-6764-4cce-96d2-a2d85a57b218": {
+          "name": "Eliminate the Impossible",
           "group": "labels",
           "answer": "yes",
-          "why": "One of its two entry modes creates a Saproling token, so a token deck can always pick it."
-        },
-        "8c65d5bd-5d90-4e84-8251-cfef21dd6332": {
-          "name": "Multiversal Recruitment",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a token copy of a creature, twice with flashback."
-        },
-        "f267fb54-1881-464c-81af-9e03c3f3b41d": {
-          "name": "Zidane, Tantalus Thief",
-          "group": "labels",
-          "answer": "yes",
-          "why": "When its own steal effect ends, the opponent regains control from you, giving a Treasure; a regular part of the card."
-        },
-        "384c61f2-17ed-4c7a-8722-e0a05e9dcaf9": {
-          "name": "Psychotrope Thallid",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes a Saproling token every three upkeeps, slow but steady."
-        },
-        "5f04d4b0-2c75-4f2d-97d5-96220b624b17": {
-          "name": "Queen Allenal of Ruadach",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It adds a Soldier token, but only when another effect is already making creature tokens; it multiplies rather than supplies."
-        },
-        "f7574379-d10e-4bbf-b0b1-13feee753d8b": {
-          "name": "Grand Entryway // Elegant Rotunda",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Unlocking the Grand Entryway door creates a Glimmer creature token."
-        },
-        "741dc9c3-1998-4f4c-9c07-6f34fea2bae4": {
-          "name": "Rulik Mons, Warren Chief",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Goblin token on most attacks, whenever the top card is not a land put onto the battlefield."
-        },
-        "f00dc657-4695-497d-aad3-af7b6a3ccf94": {
-          "name": "Fortifying Provisions",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Food token on entering."
-        },
-        "6a69d4b1-72dd-4599-a16d-32299de5b0b9": {
-          "name": "Sold Out",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The Clue only comes if the target was dealt damage this turn, which needs setup like combat or a burn spell."
-        },
-        "bcbef58b-0c16-40f2-9b5c-14dfcc00f5e5": {
-          "name": "Furnace Gremlin",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Dying makes an Incubator token, which is a reliable part of the card."
+          "why": "Investigates, creating a Clue token."
         },
         "4598c221-b111-4bde-b4dc-673186c4efe6": {
           "name": "Book of Mazarbul",
           "group": "labels",
           "answer": "yes",
-          "why": "Chapter I creates an Orc Army token if you have no Army."
+          "why": "Amass creates an Orc Army token if you have none, then grows it."
         },
-        "55a4b186-c6d4-4b08-bf45-481429693948": {
-          "name": "Strandwalker",
+        "cf27f1f8-2d95-4a00-97f8-72a244837f08": {
+          "name": "Hot Dog Cart",
           "group": "labels",
           "answer": "yes",
-          "why": "Living weapon creates a Germ creature token on entering."
+          "why": "Creates a Food token on entering."
         },
-        "2065e9d0-c6e9-4270-898e-9822b532d467": {
-          "name": "Cogworker's Puzzleknot",
+        "e67bd8eb-66db-48af-82f8-74f5595f1928": {
+          "name": "Curious Pair // Treats to Share",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates a Servo token on entering and another when sacrificed."
+          "why": "The Adventure half creates a Food token before the creature is cast."
         },
-        "86a7f685-05d0-4167-b5bb-8f6943c23087": {
-          "name": "Zhentarim Bandit",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Can create a Treasure token every time it attacks for 1 life."
-        },
-        "68a58e0b-1506-492e-8ca3-016e520c10ba": {
-          "name": "Cornered by Black Mages",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Always creates a Wizard creature token."
-        },
-        "75237b2c-232b-479a-ab3a-e1566c8a9fe7": {
-          "name": "Steampath Charger",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Paying offspring creates a token copy; it is an optional but normal way to cast it."
-        },
-        "60bfcaef-9014-4707-b681-cc3920bf223e": {
-          "name": "Foray of Orcs",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates an Orc Army token if you have no Army, which is the usual case."
-        },
-        "e055bc6d-d395-4f85-8e15-3bce65b7fcca": {
-          "name": "Redcap Thief",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Creates a Treasure token on entering."
-        },
-        "1fb736bf-c9bd-45ab-86ce-7f138f1724b2": {
-          "name": "Gaseous Anomaly",
+        "85ee8ab6-8db5-45d7-85ae-64838771146a": {
+          "name": "Momo, Playful Pet",
           "group": "labels",
           "answer": "arguable",
-          "why": "Makes one land token, but only through a 6 mana sacrifice late in the game; mainly a colorless land."
+          "why": "A Food token is one of three choices, and only when Momo leaves the battlefield."
         },
-        "94fa21f1-826a-4d51-9ccd-d72e5cf13f3d": {
-          "name": "Gremlin Infestation",
+        "7ca52e15-5a55-4d79-b0bf-0e2dc515ae6a": {
+          "name": "Warbeast of Gorgoroth",
           "group": "labels",
           "answer": "arguable",
-          "why": "You get a Gremlin token only when the enchanted artifact goes to the graveyard, which usually needs a separate removal spell."
+          "why": "Amass makes an Army token only when a power 4 or greater creature dies, and only one Army at a time."
         },
-        "0944ec2e-1dd9-459f-8f1d-667242cf52fe": {
-          "name": "Rapacious Dragon",
+        "68c90a32-d6ee-4595-8517-5f4cb0e4062d": {
+          "name": "Vault Robber",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates two Treasure tokens on entering."
+          "why": "Repeatedly makes Treasure tokens as long as creature cards are in your graveyard."
         },
-        "9a691e96-fb47-4c23-a063-3b287c51147b": {
-          "name": "Treasure Dredger",
+        "47f71408-5509-4651-9121-fd0867adae00": {
+          "name": "Kitchen",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A land that can make Clue tokens repeatedly, but each one costs five mana in total, so it is a slow late-game trickle."
+        },
+        "31d9a771-09ae-4cd4-bd19-6012f839a9e8": {
+          "name": "Stone Retrieval Unit",
           "group": "labels",
           "answer": "yes",
-          "why": "Can make a Treasure token every turn with its tap ability."
+          "why": "Creates a Powerstone token when it enters."
         },
-        "542e7d60-3fc8-46e2-8786-f7c8b3d4c979": {
-          "name": "Diamond Pick-Axe",
+        "c6a46fc2-fc8f-4dcd-bca7-682abfbf303d": {
+          "name": "Secret Passage",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A land that can make Clue tokens repeatedly, but each one costs five mana in total, so it is a slow late-game trickle."
+        },
+        "1f3b0b15-2c38-4aaa-b527-afbb540a6715": {
+          "name": "Toxin Analysis",
           "group": "labels",
           "answer": "yes",
-          "why": "The equipped creature makes a Treasure token each time it attacks."
+          "why": "Investigates, creating a Clue token."
         },
-        "ab28a801-6ab1-4db2-8ae2-c24bb4c10ebb": {
-          "name": "Ancestral Blade",
+        "b1870fff-b87e-434e-8d4c-d9e60f7f4284": {
+          "name": "Mask of the Jadecrafter",
           "group": "labels",
           "answer": "yes",
-          "why": "Creates a Soldier creature token on entering."
+          "why": "Its main use is sacrificing itself to create an X/X Golem token, and unearth lets it do so again."
+        },
+        "3c0be888-0d66-4bad-84f4-90c3934915d7": {
+          "name": "Falkenrath Celebrants",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates two Blood tokens on entering."
+        },
+        "0180bed7-892a-4af9-ac4b-96c9cd4beb42": {
+          "name": "Gix's Caress",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Powerstone token along with the discard."
+        },
+        "26c2dd96-07e7-4294-9431-96d5aeff3761": {
+          "name": "True Ancestry",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Always creates a Clue token."
+        },
+        "d3455e93-3a05-42db-945d-c4c85f4ac827": {
+          "name": "Seize the Storm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates an Elemental token, and flashback gives a second one."
+        },
+        "92ea750e-62b7-4422-a527-ddf435759d08": {
+          "name": "Many Partings",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Creates a Food token along with fetching a land."
         }
       }
     },
@@ -3146,369 +3146,369 @@
       }
     },
     "supply-death": {
-      "seed": "needs-on-wants-g10a",
+      "seed": "needs-on-wants-g10b",
       "decision": "labels",
       "why": "",
       "cards": {
-        "b7326fd9-7648-4db3-b506-61a7de8a4094": {
-          "name": "Thallid Devourer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices Saprolings as a repeatable outlet and makes its own Saprolings to feed it."
-        },
-        "5f4939dc-6e87-47fa-8287-9da60d4b5db2": {
-          "name": "Gilded Ghoda",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes a Treasure each saddled attack, and Treasures are sacrificed for mana."
-        },
-        "a95a0b13-d50f-41cf-8668-de60d445e7b0": {
-          "name": "Ancestors' Aid",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Always makes a Treasure, which you sacrifice to use."
-        },
-        "42d86827-6459-42fc-86b6-6eb055604c36": {
-          "name": "Edge of Autumn",
+        "df516046-7f83-4d64-aa0d-d687631d919a": {
+          "name": "Fault Riders",
           "group": "labels",
           "answer": "arguable",
-          "why": "Cycling it sacrifices a land, but it is often cast for the ramp instead."
+          "why": "It is a sacrifice outlet, but only for lands, once a turn, for a small pump, so it is rarely used."
         },
-        "8d7194f7-1525-4f6e-b974-b947a254f437": {
-          "name": "Etherium Astrolabe",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Repeatable outlet that sacrifices artifacts to draw."
-        },
-        "f97de425-c7ab-4688-8606-159370d179ee": {
-          "name": "Defiled Crypt // Cadaver Lab",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes tokens and returns a creature card, never sacrifices or kills your creatures."
-        },
-        "1c350891-8810-4c14-b8ea-84486864637b": {
-          "name": "Mark of Fury",
-          "group": "labels",
-          "answer": "no",
-          "why": "Returns to hand each turn; no sacrifice involved."
-        },
-        "1a04f70c-288d-4010-a6d5-24e9778b9b45": {
-          "name": "Hoard Robber",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes a Treasure on each combat hit, and Treasures are sacrificed for mana."
-        },
-        "b3eb8f65-5eba-42a9-a1b4-4f37b14d03d9": {
-          "name": "Attended Knight",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes a token as fodder but nothing makes anything die."
-        },
-        "018627e1-ba32-4452-b3d1-6c2a39759aff": {
-          "name": "Complaints Clerk",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes tokens on rolls; no death or sacrifice."
-        },
-        "602b30a0-ecf3-4639-a512-ee020675e432": {
-          "name": "Facevaulter",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Repeatable outlet that sacrifices Goblins."
-        },
-        "a35e1882-b878-49cf-a06c-be12a06d4977": {
-          "name": "Arrogant Bloodlord",
-          "group": "labels",
-          "answer": "no",
-          "why": "It can be destroyed in combat, but that is not a sacrifice."
-        },
-        "c17d5153-cc74-4fbb-9d75-f7ee7b557b0a": {
-          "name": "Scatter the Seeds",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only makes Saproling tokens; no death or sacrifice."
-        },
-        "88522a0f-5377-4522-97f4-4148bef954af": {
-          "name": "Bolg of the North",
-          "group": "labels",
-          "answer": "yes",
-          "why": "On entering you may sacrifice another creature, which is central to the card."
-        },
-        "9dbccdc5-61f7-4a7d-bbbc-5cab393e24f7": {
-          "name": "Rith's Charm",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes tokens or destroys an opponent's land; nothing of yours dies."
-        },
-        "eb50b5f2-4840-4f90-9c85-40fc581be9c7": {
-          "name": "Autarch Mammoth",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes Elephant tokens; no death or sacrifice."
-        },
-        "8305715e-f711-47d6-8efe-d0efe4ced418": {
-          "name": "Shefet Dunes",
+        "109899e1-abd7-4582-8b67-b0852755bf75": {
+          "name": "Quickling",
           "group": "labels",
           "answer": "arguable",
-          "why": "Can sacrifice a Desert (even itself), but it is an expensive late-game option."
-        },
-        "5d575b78-3d7b-4860-abc3-e99e429279a1": {
-          "name": "Mine Raider",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Makes one Treasure only if you control another outlaw."
-        },
-        "cfaa0d5d-d9f1-4586-a7b1-6576a58c0f1e": {
-          "name": "Symbiotic Elf",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "fcd4f816-2de1-4b30-82fb-cb87f45747ea": {
-          "name": "Cathodion",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "0ad44727-41c3-471c-b038-1bf43c5f296a": {
-          "name": "Core Prowler",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "2cdcf65c-03d2-416f-8a3f-0322f75e8595": {
-          "name": "Heartstring Puller",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes a token; no death or sacrifice."
+          "why": "You may sacrifice it instead of bouncing a creature, but most players bounce something and keep it."
         },
         "29c1f80e-f7e2-425e-a225-e88351fcbaab": {
           "name": "Elderfang Ritualist",
           "group": "tags",
           "answer": "no",
-          "why": "Rewards its own death but does not cause any."
+          "why": "It only rewards its own death; nothing on it makes creatures die or sacrifices anything."
         },
-        "cc300649-ae50-47e7-ad0f-ffbdffddb989": {
-          "name": "Runewing",
+        "ddc83b35-cf7c-495b-bd30-e409b622e299": {
+          "name": "Breeding Pit",
           "group": "tags",
           "answer": "no",
-          "why": "Rewards its own death but does not cause any."
+          "why": "It makes 0/1 fodder but kills nothing; its own upkeep sacrifice happens at most once, when you stop paying."
         },
-        "542e7d60-3fc8-46e2-8786-f7c8b3d4c979": {
-          "name": "Diamond Pick-Axe",
+        "2f3bd1fc-387e-41b7-b19b-62dd9fbe2d10": {
+          "name": "Thousand-legged Kami",
+          "group": "tags",
+          "answer": "no",
+          "why": "A death trigger payoff with no way to make anything die."
+        },
+        "5f9ef763-22aa-4d43-b084-ef02465b489c": {
+          "name": "Dynamite Diver",
+          "group": "tags",
+          "answer": "no",
+          "why": "It rewards its own death but does not cause deaths or sacrifices."
+        },
+        "42c77495-5cdb-4140-827c-b1e017640c3d": {
+          "name": "Sandstone Deadfall",
           "group": "labels",
           "answer": "yes",
-          "why": "Makes a Treasure on every attack, and Treasures are sacrificed for mana."
+          "why": "Its only ability sacrifices two lands and itself each time it is used."
         },
-        "f8bf3d91-cb50-48ce-88c6-cdcb37b64b57": {
-          "name": "Kazuul, Tyrant of the Cliffs",
+        "ccdd6376-9b74-4d13-9f80-87d0bd3d4a2a": {
+          "name": "Disease Carriers",
           "group": "tags",
           "answer": "no",
-          "why": "Makes Ogre tokens when attacked; no death or sacrifice."
+          "why": "A death trigger payoff; it does not make your creatures die."
         },
-        "08a01139-1b1e-4a32-bb00-3a9660cce1ef": {
-          "name": "Goblin Clearcutter",
+        "92e2f982-f8b9-4c3b-ab50-14c025370e5c": {
+          "name": "Blaze Commando",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes tokens from spell damage but never sacrifices or kills your creatures."
+        },
+        "82284fe4-ecb3-4b27-bb03-27290ad15b17": {
+          "name": "Tempting Witch",
           "group": "labels",
           "answer": "yes",
-          "why": "Repeatable outlet that sacrifices Forests for mana."
+          "why": "It makes a Food and has a repeatable ability that sacrifices Food."
         },
-        "cff8dd65-e531-4496-aa49-e8d4350b9620": {
-          "name": "Infected Defector",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "5b0b6c8f-472a-4ee2-8368-3b17a2df498d": {
-          "name": "Corpse Cobble",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices any number of your creatures as its cost, twice with flashback."
-        },
-        "d5b4e9fd-3df6-4d1d-8135-d7c8615b05a7": {
-          "name": "Tiger-Tribe Hunter",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Can sacrifice another creature each attack once pack tactics is met."
-        },
-        "1f612df3-53b6-4317-9d63-1f903ee3f0c4": {
-          "name": "Soldevi Sage",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Repeatable outlet that sacrifices two lands to draw."
-        },
-        "0527b7b5-a55d-4720-af1f-17fc1178f4a6": {
-          "name": "Queen Brahne",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes Wizard tokens; no death or sacrifice."
-        },
-        "eb161d0b-e534-463c-b1d1-7210bfba5d28": {
-          "name": "Miner's Guidewing",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "8ae8a583-9843-474a-bd46-8090df883621": {
-          "name": "Riptide Crab",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "147eabab-9d93-4cf4-811b-0efa3b84c5b5": {
-          "name": "Mardu Charm",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its damage mode kills an opponent's creature, not yours; the rest is tokens or discard."
-        },
-        "0e0d40a6-e0a4-4fb2-be72-314f7d66b7eb": {
-          "name": "Highland Game",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "20aecb7b-7e37-4efe-ac27-f9f9042203f4": {
-          "name": "Goblin Grenade",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices a Goblin as its cost."
-        },
-        "6af2b898-7ba0-4641-8234-5171397cf602": {
-          "name": "Trigon of Infestation",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes Insect tokens; no death or sacrifice."
-        },
-        "681fc668-cb26-4ba4-a915-48ddfa2b9520": {
-          "name": "Prized Statue",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Makes two Treasures over its life, which you sacrifice for mana."
-        },
-        "df020a47-1784-479b-9882-be77b7f30950": {
-          "name": "Highway Robbery",
+        "4b35b928-1088-457d-bd0d-3b14dc4ab230": {
+          "name": "Marsh Lurker",
           "group": "labels",
           "answer": "arguable",
-          "why": "Can sacrifice a land, but discarding a card is the usual choice."
+          "why": "A Swamp-only sacrifice outlet for minor evasion; costly, so rarely activated."
         },
-        "2d584333-b25e-4291-a2c9-80c6d9f8732a": {
-          "name": "Squirrel Nest",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes Squirrel tokens; no death or sacrifice."
-        },
-        "f5f4d78b-ed2b-471b-9ece-237fb55adc13": {
-          "name": "Syndicate Messenger",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "240e85d3-e495-4877-8609-4b4056c402f7": {
-          "name": "Victimize",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices a creature as part of its effect."
-        },
-        "93e38650-ce22-4ab9-b79d-cc7b6477c075": {
-          "name": "The Gold Saucer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Repeatable outlet that sacrifices two artifacts, and can make Treasures."
-        },
-        "7b414f70-a9b1-42c3-9655-6aa520d3b19b": {
-          "name": "Fallow Wurm",
-          "group": "labels",
-          "answer": "no",
-          "why": "The sacrifice is a drawback you avoid by discarding a land."
-        },
-        "55bc5d06-7dd1-4403-af32-0e10d8bbe327": {
-          "name": "Bucky Barnes, Eager Ally",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "045b2b84-96bd-46fb-8aae-a33968e741c7": {
-          "name": "Mudbutton Torchrunner",
-          "group": "tags",
-          "answer": "no",
-          "why": "Rewards its own death but does not cause any."
-        },
-        "4ac53b34-20d2-4a53-bade-4f998fb6ae67": {
-          "name": "Thopter Engineer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Makes a Thopter and gives haste; no death or sacrifice."
-        },
-        "0f9b78ca-1556-4157-a91c-55276fd78127": {
-          "name": "Sand Golem",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns when an opponent makes you discard it; no death or sacrifice."
-        },
-        "a6a257bd-ee19-4246-b997-5288e6fa41e1": {
-          "name": "Lesser Masticore",
-          "group": "tags",
-          "answer": "no",
-          "why": "Persist makes it good fodder, but it does not cause deaths."
-        },
-        "06494c26-3822-43ee-bedf-611c9ec7cc6b": {
-          "name": "Puppet Conjurer",
+        "d9bc6841-9f71-46af-ac1f-a01caee290c1": {
+          "name": "War Effort",
           "group": "tags",
           "answer": "yes",
-          "why": "Makes Homunculus tokens and sacrifices one every upkeep."
+          "why": "Every attack makes a Warrior token that is sacrificed at end of turn."
         },
-        "8e819d68-3a6e-449a-8392-e072724b80f1": {
-          "name": "Goblin Boom Keg",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices itself at your next upkeep every time."
-        },
-        "d7f777ae-6122-4af9-b962-7574bc8e2691": {
-          "name": "Gadget Technician",
+        "acb8d6a0-4bbd-4a42-bcac-3656367cc051": {
+          "name": "Arcbound Shikari",
           "group": "tags",
           "answer": "no",
-          "why": "Makes a Thopter; no death or sacrifice."
+          "why": "Modular rewards its death but the card does not cause deaths or sacrifices."
         },
-        "00173df7-a584-410c-af1d-ada9c791056a": {
-          "name": "Greta, Sweettooth Scourge",
+        "15ea4698-86b4-47c5-a9a7-60af16063a61": {
+          "name": "Sly Requisitioner",
+          "group": "tags",
+          "answer": "no",
+          "why": "It pays off artifacts going to the graveyard and makes Servos, but sacrifices nothing itself."
+        },
+        "4b1614fd-2810-4d4d-a0d6-934f27adbe65": {
+          "name": "Marker Beetles",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It can sacrifice itself to draw a card, a normal use that makes a creature die."
+        },
+        "7f52993c-a20a-48fe-b463-2a33873b489a": {
+          "name": "Gnathosaur",
           "group": "labels",
           "answer": "yes",
-          "why": "Makes Food and has two outlets that sacrifice Food."
+          "why": "A free, repeatable outlet for sacrificing artifacts."
         },
-        "fe6337dc-df02-4baa-9fe0-b14e8d34186a": {
-          "name": "Synod Centurion",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only sacrifices itself if you run out of other artifacts, which is rare."
-        },
-        "da2d27f7-cced-4118-bddc-41712e37e916": {
-          "name": "Plundering Barbarian",
+        "1ef49064-eb2a-49ae-917e-3d441ba14bf9": {
+          "name": "Tel-Jilad Lifebreather",
           "group": "labels",
           "answer": "arguable",
-          "why": "Can make one Treasure, but only if you pick that mode over destroying an artifact."
+          "why": "A Forest-only sacrifice outlet that costs mana and a land, used only in a pinch."
         },
-        "67c16435-54ef-4786-85cd-cacca4f06670": {
-          "name": "Runaway Carriage",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifices itself after every attack or block."
-        },
-        "b1fbf818-6699-4f05-9a91-19aa296526bf": {
-          "name": "One Dozen Eyes",
+        "674c34eb-1080-4811-8f2a-5006e08d98b8": {
+          "name": "Aerie Worshippers",
           "group": "tags",
           "answer": "no",
-          "why": "Only makes tokens; no death or sacrifice."
+          "why": "It only makes Bird tokens; nothing dies or is sacrificed."
         },
-        "9bbee1a5-2eb0-4fad-9524-4ad9cc5ca998": {
-          "name": "Arc Runner",
+        "fae1d5d9-a50e-423e-8692-3e41f39df081": {
+          "name": "Skittering Skirge",
           "group": "labels",
           "answer": "yes",
-          "why": "Sacrifices itself at every end step it is around."
+          "why": "It sacrifices itself whenever you cast a creature spell, which happens in almost every game."
         },
-        "bbcd2045-cf51-4346-a561-ebae8ffdc181": {
-          "name": "Razing Snidd",
+        "7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d": {
+          "name": "Bloodcrazed Socialite",
           "group": "labels",
           "answer": "yes",
-          "why": "Makes each player, you included, sacrifice a land on entering."
+          "why": "It makes a Blood token and can sacrifice Blood when it attacks; Blood is sacrificed to loot."
+        },
+        "6c54fc14-2af8-46e8-a4dc-b2a0a88ef2e1": {
+          "name": "Yawgmoth Demon",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each upkeep it offers to sacrifice an artifact, a repeatable sacrifice."
+        },
+        "fcbada94-54fe-4330-8303-c46162420228": {
+          "name": "Ich-Tekik, Salvage Splicer",
+          "group": "tags",
+          "answer": "no",
+          "why": "A payoff for artifacts going to the graveyard; it does not sacrifice anything."
+        },
+        "7aef5d2e-b66d-4822-b563-44d21d008272": {
+          "name": "Restless Bloodseeker // Bloodsoaked Reveler",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes Blood tokens in a life gain deck and sacrifices two of them to transform; Blood is sacrificed to loot."
+        },
+        "11cb509d-21af-48f1-b355-135ebd3e4bd1": {
+          "name": "Doomed Dissenter",
+          "group": "tags",
+          "answer": "no",
+          "why": "Good sacrifice fodder, but it has no way to make itself or others die."
+        },
+        "3620ef25-d9e2-4460-b25f-592ff7df681b": {
+          "name": "Orzhov Pontiff",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its -1/-1 mode kills only opponents' small creatures; it does not make yours die."
+        },
+        "d8ad23a1-0b43-48ea-9fbe-d89b29194509": {
+          "name": "Accursed Marauder",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each player, you included, sacrifices a nontoken creature when it enters."
+        },
+        "f4ad190a-6c82-4923-af54-b4cce8d6465f": {
+          "name": "It of the Horrid Swarm",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Emerge, its usual way to be cast, sacrifices a creature."
+        },
+        "a3112971-3af4-46e8-b2d6-a8759b39d0d1": {
+          "name": "Ganax, Astral Hunter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes a Treasure each time a Dragon enters, and Treasures are sacrificed for mana."
+        },
+        "132786bb-157c-4e2c-8f82-13df6a667448": {
+          "name": "Dross Scorpion",
+          "group": "tags",
+          "answer": "no",
+          "why": "A death trigger payoff only."
+        },
+        "300ad0f7-92a7-450d-a9de-b658836fe3cb": {
+          "name": "Sunstone",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Its only use sacrifices a land, but it needs snow lands and is a situational fog."
+        },
+        "4045c24e-098f-4582-8c50-576a94c7b705": {
+          "name": "Ambassador Oak",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes a token; nothing dies or is sacrificed."
+        },
+        "42de2d46-c98d-4ae5-a53d-97531592529b": {
+          "name": "Daysquad Marshal",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes a token; nothing dies or is sacrificed."
+        },
+        "0caeb396-e574-4e80-a1f6-79988fe9ba19": {
+          "name": "Rufus Shinra",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes a Dog token; nothing dies or is sacrificed."
+        },
+        "bc8427fb-e5ee-4b44-9a4f-6d9f01b4b896": {
+          "name": "Flamekin Gildweaver",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes a Treasure, which you sacrifice when you use it."
+        },
+        "e9c78601-4bec-4d16-8fd9-88c6053bd9c4": {
+          "name": "Bottle-Cap Blast",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It makes Treasures only when it deals excess damage to a permanent, which depends on the target."
+        },
+        "ef702a1a-4ace-43e0-8e86-dcceb0b1e4d5": {
+          "name": "Edgewall Pack",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes a Rat token; nothing dies or is sacrificed."
+        },
+        "f67084bb-07f8-420a-ad6e-9ab9842d3ee6": {
+          "name": "Pilgrim of the Ages",
+          "group": "tags",
+          "answer": "no",
+          "why": "It can return from the graveyard but does not make anything die."
+        },
+        "27d672a7-f73b-483d-80a3-a4cd2a9855f2": {
+          "name": "Coastal Hornclaw",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A land sacrifice outlet for flying; costly, so used only now and then."
+        },
+        "668a9b6b-731c-4127-9c88-1c6112ffd590": {
+          "name": "Cloak and Phaser",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes tokens and loots; nothing dies or is sacrificed."
+        },
+        "e05b850f-24cd-42b9-bc4f-0f05f9aea679": {
+          "name": "Keldon Marauders",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Vanishing sacrifices it after two turns in nearly every game."
+        },
+        "d0d35864-1edc-4af1-9b89-3d7e94908011": {
+          "name": "Ramunap Ruins",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It can sacrifice a Desert, often itself, for damage, but it is mostly a mana land and the ability is expensive."
+        },
+        "26eb7ee3-c0b6-4be0-bc80-92952f55a6f9": {
+          "name": "Emperor Crocodile",
+          "group": "labels",
+          "answer": "no",
+          "why": "Its self-sacrifice is a drawback you avoid, happening only when your board is empty."
+        },
+        "6f83da19-fd89-44ec-88f3-0c3fddfbd1b2": {
+          "name": "Long-Bodied Grey Dog",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes a Treasure, which you sacrifice when you use it."
+        },
+        "1c350891-8810-4c14-b8ea-84486864637b": {
+          "name": "Mark of Fury",
+          "group": "labels",
+          "answer": "no",
+          "why": "It returns to hand; nothing is sacrificed."
+        },
+        "ca130ba1-a4a8-4225-9799-75d56bac6fb3": {
+          "name": "Watchful Blisterzoa",
+          "group": "tags",
+          "answer": "no",
+          "why": "A death trigger payoff only."
+        },
+        "5c2dbe90-5784-4bc4-a715-76a61c1ecfbc": {
+          "name": "Anodet Lurker",
+          "group": "tags",
+          "answer": "no",
+          "why": "A death trigger payoff only."
+        },
+        "0191a93a-f304-4c20-9af4-7cdea82c07cf": {
+          "name": "Uurg, Spawn of Turg",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its repeatable land sacrifice feeds its own power and is a core part of how it plays."
+        },
+        "f27972da-ad2f-4df5-82d3-c909cce8cc91": {
+          "name": "Trove Tracker",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Encore makes tokens that are sacrificed at end of turn, but it costs seven mana and is a late-game option."
+        },
+        "b3eb8f65-5eba-42a9-a1b4-4f37b14d03d9": {
+          "name": "Attended Knight",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes a token; nothing dies or is sacrificed."
+        },
+        "6be663a5-70e2-435a-91ae-16168402787b": {
+          "name": "Sosuke's Summons",
+          "group": "tags",
+          "answer": "no",
+          "why": "It only makes Snake tokens; nothing dies or is sacrificed."
+        },
+        "18d6b89a-3588-43d9-a247-4747a7d784fc": {
+          "name": "Balduvian Dead",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It repeatedly makes a token that is sacrificed at end of turn."
+        },
+        "3431338b-928a-47f2-bc2f-f3c5d8eda8d0": {
+          "name": "Host of the Hereafter",
+          "group": "tags",
+          "answer": "no",
+          "why": "It moves counters when creatures die but does not cause deaths."
+        },
+        "b5991a13-5fcd-4d2d-9db2-d3d5af7259f5": {
+          "name": "Spectral Prison",
+          "group": "labels",
+          "answer": "no",
+          "why": "The Aura is sacrificed only when the creature is targeted, usually by someone else, a rare side effect."
+        },
+        "16616aa2-5490-4fab-9de4-f37ca8c8be08": {
+          "name": "Ghoulcaller's Accomplice",
+          "group": "tags",
+          "answer": "no",
+          "why": "It exiles itself from the graveyard to make a Zombie; nothing dies or is sacrificed."
+        },
+        "9f7b2ec6-a828-499b-a2ac-766bdaaf30c1": {
+          "name": "Excavation",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its whole purpose is a repeatable land sacrifice outlet that draws cards."
+        },
+        "4c08b7e3-ebac-485d-9e79-fcc2599e219b": {
+          "name": "Lithatog",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A free, repeatable outlet for sacrificing artifacts and lands."
+        },
+        "0d787c6b-ab82-42c5-b840-8f3a09af30ac": {
+          "name": "Fasting",
+          "group": "labels",
+          "answer": "no",
+          "why": "It destroys itself rather than being sacrificed, and supplies nothing to sacrifice."
+        },
+        "93cc6425-a13b-4b32-bb8f-fdc9bfa0ef9b": {
+          "name": "Extruder",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A free, repeatable outlet for sacrificing artifacts."
+        },
+        "6de8bdc0-9b2a-4105-bbac-d5a2f73f52dc": {
+          "name": "Pirate's Prize",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It makes a Treasure, which you sacrifice when you use it."
+        },
+        "b73bbdcc-e872-4da5-8d80-0fc9e52418bf": {
+          "name": "Chain Devil",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each player, you included, sacrifices a nontoken creature when it enters."
         }
       }
     },
