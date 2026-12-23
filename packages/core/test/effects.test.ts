@@ -494,8 +494,8 @@ const EXPECTED: Record<string, string[]> = {
   'Kindle the Inner Flame': ['create-token who=you n=1 tok=1x granted=1'],
   // Tokens created under your control: you create the Angels.
   'Divine Visitation': ['create-token who=you n=text tok=textx4/4 Angel'],
-  // Removing from combat is its own verb, after the untap.
-  'Gustcloak Runner': ['untap o=self/self/yours opt + remove-from-combat o=self/self/yours opt'],
+  // Removing from combat has no verb, so the sentence is not half read.
+  'Gustcloak Runner': ['UNREAD'],
   'Falconer Adept': ['create-token who=you n=1 tok=1x1/1 Bird'],
   'Kaalia of the Vast': [
     'put-onto-battlefield o=card-in-hand/chosen/yours who=you to=battlefield opt tapped attacking',

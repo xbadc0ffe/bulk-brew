@@ -68,13 +68,9 @@ export function keywordParts(line: string): string[] {
   return out.map((p) => p.trim());
 }
 
-/**
- * The card's own names (full, faces, short "Lo and Li" before a comma, a legend's "Uglúk" before
- * " of ") as "~", longest first.
- */
+/** The card's own names (full, faces, short "Lo and Li" or "MJ" before a comma) as "~", longest first. */
 export function selfNames(card: CardRecord): RegExp[] {
   const names = new Set<string>();
-  const legend = /\bLegendary\b/.test(card.typeLine);
   for (const n of [card.name, ...(card.faces ?? []).map((f) => f.name)]) {
     for (const part of n.split(' // ')) {
       names.add(part);
@@ -83,9 +79,6 @@ export function selfNames(card: CardRecord): RegExp[] {
       if (short.length >= 3 || (short !== part && /^[A-Z]{2}$/.test(short))) names.add(short);
       const the = / the /.exec(part);
       if (the && the.index >= 3) names.add(part.slice(0, the.index));
-      // "Uglúk of the White Hand" says "Uglúk".
-      const of = legend && !part.includes(', ') ? / of /.exec(part) : null;
-      if (of && of.index >= 3) names.add(part.slice(0, of.index));
     }
   }
   return (

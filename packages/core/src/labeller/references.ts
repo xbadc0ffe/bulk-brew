@@ -158,6 +158,8 @@ interface Mention {
   coref?: boolean;
   /** Chosen over the record's other fitting mentions: the card an "until" found. */
   prefer?: boolean;
+  /** The card a clone record makes of itself: what its "except" clauses name (Moritte of the Frost). */
+  clone?: boolean;
   /** Several objects named together, as one: a set or a plural reference takes it over its members. */
   group?: boolean;
   /** Named only in passing ("as long as you control exactly one creature"): a demonstrative may point at it, not a pronoun. */
@@ -1063,8 +1065,13 @@ function nearest<T>(
   return undefined;
 }
 
-/** Among several fitting mentions in one record: not the card itself, and what an "until" found before the cards revealed. */
+/**
+ * Among several fitting mentions in one record: not the card itself, unless a clone makes it, and
+ * what an "until" found before the cards revealed.
+ */
 const dropSelf = (hits: Mention[]) => {
+  const clone = hits.filter((h) => h.clone);
+  if (clone.length) return clone;
   const others = hits.filter((h) => h.named.select !== 'self');
   const left = others.length ? others : hits;
   const found = left.filter((h) => h.prefer);
@@ -1700,6 +1707,9 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);
+  // "You may have Moritte enter as a copy of a permanent you control, except ... it enters with
+  // two additional +1/+1 counters on it": what comes after a clone is the card itself.
+  if (r.verb === 'copy' && r.detail === 'clone') add(SELF, false, { clone: true });
   // "You gain life equal to target creature's power. The next time that creature would deal
   // damage": a target named only in the amount is named too.
   const of = r.amount?.of;

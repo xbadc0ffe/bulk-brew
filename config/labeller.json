@@ -36,7 +36,6 @@
     "return-from-graveyard": "Returns a card from a graveyard to a hand or the battlefield (`to`).",
     "tap": "Taps a permanent.",
     "untap": "Untaps a permanent.",
-    "remove-from-combat": "Removes a creature from combat: it stops attacking or blocking.",
     "freeze": "A permanent doesn't untap during an untap step.",
     "enters-tapped": "A permanent enters the battlefield tapped.",
     "goad": "Goads a creature: it attacks each combat, and not its goader if able.",
@@ -3251,10 +3250,6 @@
       "verb": "untap",
       "subject": "player",
       "re": "untaps {object}"
-    },
-    {
-      "verb": "remove-from-combat",
-      "re": "remove {object} from combat"
     },
     {
       "verb": "goad",
