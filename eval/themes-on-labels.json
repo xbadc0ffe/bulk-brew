@@ -6,7 +6,7 @@
     "tokens-setup": {
       "seed": "themes-on-labels-g10b",
       "decision": "labels",
-      "why": "Passes; moved to labels with the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 5 to 2 on the tags-only cards and 23 to 4 on the labels-only ones. Rules fixed after the second panel: a token engine keeps its tokens (none taken away again, no cap of one at a time) and works open-endedly (three uses or more, so not a Saga), and is paid by nothing but mana or tapping; a maker fed by a sacrifice, removed counters, or another resource, or whose tokens are temporary, weighs 1 (Kavaron Harrier, Golem Foundry, History of Benalia); a temporary burst and a maker that keeps one token weigh 0.5 (Glimmer Seeker, Ophiomancer). The misses: makers of one token once (Giant Caterpillar, Centaur's Herald) on the labels-only side, bursts of several tokens the labels miss (Season of the Burrow, Awaken the Erstwhile) on the tags-only side.",
+      "why": "Passes; on labels since the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 5 to 2 on the tags-only cards and 23 to 4 on the labels-only ones. Rules fixed after the second panel: a token engine keeps its tokens (none taken away again, no cap of one at a time) and works open-endedly (three uses or more, so not a Saga), and is paid by nothing but mana or tapping; a maker fed by a sacrifice, removed counters, or another resource, or whose tokens are temporary, weighs 1 (Kavaron Harrier, Golem Foundry, History of Benalia); a temporary burst and a maker that keeps one token weigh 0.5 (Glimmer Seeker, Ophiomancer). Kept after the panel `themes-gtp1`: Tokens pairs 4 to 5, a decent deck of its style 5 times each, and best-fit pairs that moved with Tokens 0 to 2. The misses: makers of one token once (Giant Caterpillar, Centaur's Herald) on the labels-only side, bursts of several tokens the labels miss (Season of the Burrow, Awaken the Erstwhile) on the tags-only side.",
       "cards": {
         "7c57d4aa-d221-4b36-a544-9fa89d63ffbe": {
           "name": "Dance of the Tumbleweeds",
@@ -1610,7 +1610,7 @@
     "aristocrats-setup": {
       "seed": "themes-on-labels-g10b",
       "decision": "labels",
-      "why": "Passes; moved to labels with the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 11 to 3 on the tags-only cards and 21 to 2 on the labels-only ones. Rules fixed after the second panel: token engines count as fodder, not as outlets, so the repeatable floor counts outlets alone, as the tag rules do, and a Saga's few chapters make no engine; Eldrazi Monument's and Demonic Taskmaster's forced sacrifices now read as drawbacks and give no setup. The misses: recursive creatures and a burst of tokens the labels miss (Persistent Marshstalker, Resurrected Cultist, Season of the Burrow), an outlet for artifacts or lands only (Marwyn, the Clearcutter).",
+      "why": "Passes; on labels since the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 11 to 3 on the tags-only cards and 21 to 2 on the labels-only ones. Rules fixed after the second panel: token engines count as fodder, not as outlets, so the repeatable floor counts outlets alone, as the tag rules do, and a Saga's few chapters make no engine; Eldrazi Monument's and Demonic Taskmaster's forced sacrifices now read as drawbacks and give no setup. Kept after the panel `themes-gtp1`, judged with its payoff side: Aristocrats pairs 4 to 5, a decent deck of its style 9 times against 8; all pairs that moved with Aristocrats 12 to 7 themed and 5 to 7 best fit. The misses: recursive creatures and a burst of tokens the labels miss (Persistent Marshstalker, Resurrected Cultist, Season of the Burrow), an outlet for artifacts or lands only (Marwyn, the Clearcutter).",
       "cards": {
         "411cf990-972c-4ee3-9ae4-98602f269407": {
           "name": "Carefree Swinemaster",
@@ -1899,7 +1899,7 @@
     "aristocrats-payoff": {
       "seed": "themes-on-labels-g10b",
       "decision": "labels",
-      "why": "Passes; moved to labels with the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 11 to 2 on the tags-only cards and 13 to 4 on the labels-only ones. Rule fixed after the second panel: a count of creatures that died this turn weighs 0.5, as morbid does on tags (Gadrak, the Crown-Scourge), and the payoffs for each death read only triggers, so a discount or condition on deaths this turn falls to that count. The misses: rewards for opponents' creatures dying and a one-target save (Gimli, Counter of Kills; Malakir Cullblade; Graceful Reprieve) on the labels-only side, morbid on a land and a one-turn Rat maker (Caravan Vigil, Gnawing Crescendo) on the tags-only side.",
+      "why": "Passes; on labels since the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 11 to 2 on the tags-only cards and 13 to 4 on the labels-only ones. Rule fixed after the second panel: a count of creatures that died this turn weighs 0.5, as morbid does on tags (Gadrak, the Crown-Scourge), and the payoffs for each death read only triggers, so a discount or condition on deaths this turn falls to that count. Kept after the panel `themes-gtp1`, judged with its setup side: Aristocrats pairs 4 to 5, a decent deck of its style 9 times against 8; all pairs that moved with Aristocrats 12 to 7 themed and 5 to 7 best fit. The misses: rewards for opponents' creatures dying and a one-target save (Gimli, Counter of Kills; Malakir Cullblade; Graceful Reprieve) on the labels-only side, morbid on a land and a one-turn Rat maker (Caravan Vigil, Gnawing Crescendo) on the tags-only side.",
       "cards": {
         "a0218a14-8301-4484-aed5-90334349620e": {
           "name": "Warhost's Frenzy",
@@ -2193,8 +2193,8 @@
     },
     "graveyard-setup": {
       "seed": "themes-on-labels-g10a",
-      "decision": "labels",
-      "why": "Passes; moved to labels with the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10a`), new right to old right: 10 to 3 on the tags-only cards and 14 to 6 on the labels-only ones. The reading at grammar 10 reads Demonic Taskmaster's forced sacrifice as a drawback, no outlet; outlets with nothing to feed (Ashnod's Altar) are a card needs matter and stay. The misses: cards that put cards back on the library or exile them read as filling the graveyard (Brainsurge, Brainstone, Hex Magic, Credit Voucher) on the labels-only side, a loot and a free discard to transform (Tragic Lesson, Heir of Falkenrath) on the tags-only side.",
+      "decision": "tags",
+      "why": "Passes the card check but went back after its panels, its candidate kept. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10a`), new right to old right: 10 to 3 on the tags-only cards and 14 to 6 on the labels-only ones. Panel `themes-gtp1`: Graveyard pairs 2 to 7, a decent deck of its style 3 times each; its label rules for looters and self-millers lacked the repeatable mark of the tag rules, so they did not count toward the repeatable floor and the build made a Graveyard deck for 90 of 110 requests at 100 where the tag rules made 106. With the marks fixed, on fresh pools (`themes-gtp2`): 5 to 4 (3 to 0 at 100, 2 to 1 at 60, 0 to 3 at 40), but a decent deck of its style 3 times against 4; at 40 the label rules took setup the judges called idle (two Gathering Stones, Grinding Station without artifacts to feed it). The misses: cards that put cards back on the library or exile them read as filling the graveyard (Brainsurge, Brainstone, Hex Magic, Credit Voucher) on the labels-only side, a loot and a free discard to transform (Tragic Lesson, Heir of Falkenrath) on the tags-only side.",
       "cards": {
         "eab71e4e-27c3-4c41-b95f-259c1d14b97a": {
           "name": "Dragon Mage",
@@ -2556,6 +2556,380 @@
           "answer": "arguable",
           "why": "Can discard a creature card every turn from the graveyard, but 3 mana each time."
         }
+      },
+      "themeCandidate": {
+        "setup": [
+          {
+            "job": "looter or rummager on a permanent",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "repeatable": true,
+                "minSpent": 1,
+                "sides": ["yours", "both"],
+                "maxCostMana": 2,
+                "notKinds": ["look", "scry"]
+              }
+            ],
+            "repeatable": true,
+            "priority": 1
+          },
+          {
+            "job": "expensive looter on a permanent",
+            "weight": 0.5,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "repeatable": true,
+                "minSpent": 1,
+                "sides": ["yours", "both"],
+                "notKinds": ["look", "scry"]
+              }
+            ]
+          },
+          {
+            "job": "dredge",
+            "weight": 2,
+            "repeatable": true,
+            "priority": 1,
+            "keywords": ["Dredge"]
+          },
+          {
+            "job": "mills itself two or more every turn",
+            "weight": 2,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "minAmount": 2,
+                "notCost": ["sacrifice-self", "exile-self"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["opponents", "both"],
+                "minAmount": 2,
+                "notCost": ["sacrifice-self", "exile-self"],
+                "limits": ["^target-player$"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["both"],
+                "scopes": ["all"],
+                "minAmount": 2,
+                "notCost": ["sacrifice-self", "exile-self"]
+              }
+            ],
+            "repeatable": true,
+            "priority": 1
+          },
+          {
+            "job": "mills itself one a turn",
+            "weight": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["yours"],
+                "notCost": ["sacrifice-self", "exile-self"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["opponents", "both"],
+                "notCost": ["sacrifice-self", "exile-self"],
+                "limits": ["^target-player$"]
+              },
+              {
+                "anyLabels": ["card-flow"],
+                "kinds": ["surveil"],
+                "repeatable": true,
+                "sides": ["yours"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "repeatable": true,
+                "sides": ["both"],
+                "scopes": ["all"],
+                "notCost": ["sacrifice-self", "exile-self"]
+              }
+            ],
+            "repeatable": true,
+            "priority": 1
+          },
+          {
+            "job": "discard outlet",
+            "weight": 1,
+            "repeatable": true,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": [
+                  "removal",
+                  "sweeper",
+                  "tempo",
+                  "lockdown",
+                  "fight",
+                  "card-advantage",
+                  "card-flow",
+                  "ramp",
+                  "ritual",
+                  "mana-token",
+                  "counterspell",
+                  "discard",
+                  "mill",
+                  "lifegain",
+                  "drain",
+                  "player-damage",
+                  "token-maker",
+                  "pump",
+                  "counters",
+                  "minus-counters",
+                  "protection",
+                  "evasion-grant",
+                  "creature-type",
+                  "reanimation",
+                  "recursion",
+                  "tutor",
+                  "sacrifice-outlet",
+                  "edict",
+                  "steal",
+                  "copy",
+                  "blink",
+                  "land-destruction",
+                  "stax",
+                  "cost-reducer",
+                  "wincon",
+                  "extra-turn",
+                  "extra-combat",
+                  "goad",
+                  "graveyard-hate"
+                ],
+                "repeatable": true,
+                "costs": ["discard"],
+                "maxCostMana": 1
+              }
+            ]
+          },
+          {
+            "job": "discard outlet costing two or less",
+            "weight": 0.5,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": [
+                  "removal",
+                  "sweeper",
+                  "tempo",
+                  "lockdown",
+                  "fight",
+                  "card-advantage",
+                  "card-flow",
+                  "ramp",
+                  "ritual",
+                  "mana-token",
+                  "counterspell",
+                  "discard",
+                  "mill",
+                  "lifegain",
+                  "drain",
+                  "player-damage",
+                  "token-maker",
+                  "pump",
+                  "counters",
+                  "minus-counters",
+                  "protection",
+                  "evasion-grant",
+                  "creature-type",
+                  "reanimation",
+                  "recursion",
+                  "tutor",
+                  "sacrifice-outlet",
+                  "edict",
+                  "steal",
+                  "copy",
+                  "blink",
+                  "land-destruction",
+                  "stax",
+                  "cost-reducer",
+                  "wincon",
+                  "extra-turn",
+                  "extra-combat",
+                  "goad",
+                  "graveyard-hate"
+                ],
+                "repeatable": true,
+                "costs": ["discard"],
+                "maxCostMana": 2
+              }
+            ]
+          },
+          {
+            "job": "free sacrifice outlet",
+            "weight": 1,
+            "repeatable": true,
+            "priority": 1,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": true,
+                "objects": ["creature"],
+                "maxCostMana": 0,
+                "notLimits": ["^subtype:"]
+              }
+            ]
+          },
+          {
+            "job": "sacrifice outlet costing two or less",
+            "weight": 0.5,
+            "repeatable": true,
+            "notTypes": ["instant", "sorcery"],
+            "labels": [
+              {
+                "anyLabels": ["sacrifice-outlet"],
+                "repeatable": true,
+                "objects": ["creature"],
+                "maxCostMana": 2,
+                "notLimits": ["^subtype:"]
+              }
+            ]
+          },
+          {
+            "job": "big one-shot self-mill",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["yours"],
+                "minAmount": 3
+              },
+              {
+                "anyLabels": ["mill"],
+                "kinds": ["dig"],
+                "sides": ["yours"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "minAmount": 3,
+                "limits": ["^target-player$"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["both"],
+                "scopes": ["all"],
+                "minAmount": 3
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["yours", "both"],
+                "amountX": true
+              }
+            ]
+          },
+          {
+            "job": "entomb",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "anyLabels": ["tutor"],
+                "kinds": ["graveyard"]
+              }
+            ]
+          },
+          {
+            "job": "loots or rummages two cards once",
+            "weight": 1,
+            "priority": 1,
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "minSpent": 2,
+                "sides": ["yours", "both"],
+                "notKinds": ["look", "scry"]
+              }
+            ]
+          },
+          {
+            "job": "loot spell with flashback",
+            "weight": 1.5,
+            "priority": 1,
+            "keywords": ["Flashback"],
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "minSpent": 2,
+                "sides": ["yours", "both"],
+                "notKinds": ["look", "scry"]
+              }
+            ]
+          },
+          {
+            "job": "loots or rummages one card once",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["card-flow", "card-advantage"],
+                "minSpent": 1,
+                "sides": ["yours", "both"],
+                "notKinds": ["look", "scry"]
+              }
+            ]
+          },
+          {
+            "job": "mills two once on a creature",
+            "weight": 0.5,
+            "types": ["creature"],
+            "labels": [
+              {
+                "anyLabels": ["mill"],
+                "sides": ["yours"],
+                "minAmount": 2
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["opponents", "both"],
+                "minAmount": 2,
+                "limits": ["^target-player$"]
+              },
+              {
+                "anyLabels": ["mill"],
+                "sides": ["both"],
+                "scopes": ["all"],
+                "minAmount": 2
+              }
+            ]
+          },
+          {
+            "job": "cycling",
+            "weight": 0.5,
+            "keywords": ["Cycling"],
+            "notTypes": ["land"]
+          },
+          {
+            "job": "each player discards",
+            "weight": 0.5,
+            "labels": [
+              {
+                "anyLabels": ["discard"],
+                "sides": ["both"],
+                "scopes": ["all"]
+              }
+            ]
+          }
+        ]
       }
     },
     "graveyard-payoff": {
@@ -5413,7 +5787,7 @@
     "auras-setup": {
       "seed": "themes-on-labels-g10b",
       "decision": "labels",
-      "why": "Passes; moved to labels with the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 16 to 6 on the tags-only cards and 18 to 6 on the labels-only ones. Rules fixed after the first panel: an Equipment counts by what it gives the equipped creature, not by wanting one (Nemesis Mask), and an Equipment that grants shroud is left out, as on tags (Lightning Greaves). The misses: Auras that neuter a creature read as buffs (Gaseous Form, Heart of Light, Defensive Stance) and a Genju on a land on the labels-only side; an Equipment with shroud and buffs the labels miss (Cloak and Dagger, Tahngarth's Rage, Traveler's Cloak) on the tags-only side.",
+      "why": "Passes; on labels since the change at grammar 10. On a fresh sample after the reading at grammar 10 (`themes-on-labels-g10b`), new right to old right: 16 to 6 on the tags-only cards and 18 to 6 on the labels-only ones. Rules fixed after the first panel: an Equipment counts by what it gives the equipped creature, not by wanting one (Nemesis Mask), and an Equipment that grants shroud is left out, as on tags (Lightning Greaves). Kept after its panels: Voltron pairs 7 to 2 (`themes-gtp1`, a decent deck of its style 7 times each) and, with the repeatable and priority marks of the tag rules given to its label rules, 5 to 4 on fresh pools (`themes-gtp2`, 6 times each). The misses: Auras that neuter a creature read as buffs (Gaseous Form, Heart of Light, Defensive Stance) and a Genju on a land on the labels-only side; an Equipment with shroud and buffs the labels miss (Cloak and Dagger, Tahngarth's Rage, Traveler's Cloak) on the tags-only side.",
       "cards": {
         "73ca14bb-0586-4716-8d4c-738a93950ed5": {
           "name": "Cloak and Dagger",

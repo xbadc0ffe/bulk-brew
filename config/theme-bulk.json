@@ -1,5 +1,5 @@
 {
-  "version": "jq8sg1",
+  "version": "gvwimy",
   "dataVersion": "2026-12-21",
   "rulesVersion": "13",
   "styles": {
@@ -2753,53 +2753,53 @@
       },
       "graveyard": {
         "W": {
-          "setupUnits": 0.019581,
-          "setupWeight": 0.020478,
-          "repeatable": 0.010164,
+          "setupUnits": 0.018386,
+          "setupWeight": 0.018685,
+          "repeatable": 0.006876,
           "payoffUnits": 0.03139,
           "payoffWeight": 0.03139
         },
         "U": {
-          "setupUnits": 0.093585,
-          "setupWeight": 0.128293,
-          "repeatable": 0.046793,
-          "payoffUnits": 0.030524,
-          "payoffWeight": 0.030524
+          "setupUnits": 0.090641,
+          "setupWeight": 0.117911,
+          "repeatable": 0.044004,
+          "payoffUnits": 0.030834,
+          "payoffWeight": 0.030834
         },
         "B": {
-          "setupUnits": 0.073663,
-          "setupWeight": 0.079435,
-          "repeatable": 0.050729,
-          "payoffUnits": 0.093104,
-          "payoffWeight": 0.093104
+          "setupUnits": 0.067132,
+          "setupWeight": 0.070778,
+          "repeatable": 0.024909,
+          "payoffUnits": 0.09432,
+          "payoffWeight": 0.09432
         },
         "R": {
-          "setupUnits": 0.050485,
-          "setupWeight": 0.065494,
-          "repeatable": 0.029109,
-          "payoffUnits": 0.028957,
-          "payoffWeight": 0.028957
+          "setupUnits": 0.042602,
+          "setupWeight": 0.05185,
+          "repeatable": 0.018799,
+          "payoffUnits": 0.029715,
+          "payoffWeight": 0.029715
         },
         "G": {
-          "setupUnits": 0.034335,
-          "setupWeight": 0.038013,
-          "repeatable": 0.011956,
-          "payoffUnits": 0.041539,
-          "payoffWeight": 0.041539
+          "setupUnits": 0.033875,
+          "setupWeight": 0.035714,
+          "repeatable": 0.007664,
+          "payoffUnits": 0.041845,
+          "payoffWeight": 0.041845
         },
         "M": {
-          "setupUnits": 0.073252,
-          "setupWeight": 0.09367,
-          "repeatable": 0.043389,
-          "payoffUnits": 0.058959,
-          "payoffWeight": 0.058959
+          "setupUnits": 0.063042,
+          "setupWeight": 0.07657,
+          "repeatable": 0.028076,
+          "payoffUnits": 0.059214,
+          "payoffWeight": 0.059214
         },
         "C": {
-          "setupUnits": 0.04248,
-          "setupWeight": 0.059127,
-          "repeatable": 0.035017,
-          "payoffUnits": 0.01349,
-          "payoffWeight": 0.01349
+          "setupUnits": 0.036739,
+          "setupWeight": 0.047646,
+          "repeatable": 0.025258,
+          "payoffUnits": 0.013777,
+          "payoffWeight": 0.013777
         }
       },
       "groupHug": {
