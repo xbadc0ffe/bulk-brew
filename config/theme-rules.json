@@ -1140,7 +1140,9 @@
                 "maxCostMana": 2,
                 "notKinds": ["look", "scry"]
               }
-            ]
+            ],
+            "repeatable": true,
+            "priority": 1
           },
           {
             "job": "expensive looter on a permanent",
@@ -1191,7 +1193,9 @@
                 "minAmount": 2,
                 "notCost": ["sacrifice-self", "exile-self"]
               }
-            ]
+            ],
+            "repeatable": true,
+            "priority": 1
           },
           {
             "job": "mills itself one a turn",
@@ -1224,7 +1228,9 @@
                 "scopes": ["all"],
                 "notCost": ["sacrifice-self", "exile-self"]
               }
-            ]
+            ],
+            "repeatable": true,
+            "priority": 1
           },
           {
             "job": "discard outlet",
@@ -2445,7 +2451,9 @@
             "job": "sticky Aura, umbra armor",
             "weight": 1.5,
             "typeLine": "^[^/]*\\bAura\\b",
-            "keywords": ["Umbra armor", "Totem armor"]
+            "keywords": ["Umbra armor", "Totem armor"],
+            "repeatable": true,
+            "priority": 2
           },
           {
             "job": "sticky Aura, bestow",
@@ -2458,7 +2466,9 @@
                 "objects": ["creature"],
                 "repeatable": true
               }
-            ]
+            ],
+            "repeatable": true,
+            "priority": 2
           },
           {
             "job": "sticky Aura, returns to hand",
@@ -2473,7 +2483,9 @@
                   "self": true
                 }
               }
-            ]
+            ],
+            "repeatable": true,
+            "priority": 2
           },
           {
             "job": "buff Aura",
@@ -2515,7 +2527,8 @@
                 "notLimits": ["^blocking$", "^subtype:", "^holder$"],
                 "durations": ["while"]
               }
-            ]
+            ],
+            "priority": 2
           },
           {
             "job": "Aura or Equipment finder",

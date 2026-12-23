@@ -7437,7 +7437,8 @@
                   "from": ["trigger"]
                 }
               }
-            ]
+            ],
+            "priority": 1
           }
         ]
       }
@@ -8886,7 +8887,8 @@
                 "sides": ["yours"],
                 "repeatable": false
               }
-            ]
+            ],
+            "priority": 1
           },
           {
             "job": "puts lands every turn",
@@ -8964,7 +8966,8 @@
                 "tokenSubtypes": ["Lander"],
                 "sides": ["yours"]
               }
-            ]
+            ],
+            "priority": 1
           }
         ]
       }
@@ -9660,7 +9663,9 @@
                 "notCost": ["sacrifice-self", "exile-self"],
                 "limits": ["^target-player$"]
               }
-            ]
+            ],
+            "repeatable": true,
+            "priority": 1
           },
           {
             "job": "engine, one a turn",
@@ -9680,7 +9685,8 @@
                 "notCost": ["sacrifice-self", "exile-self"],
                 "limits": ["^target-player$"]
               }
-            ]
+            ],
+            "repeatable": true
           },
           {
             "job": "fed engine",
@@ -11964,7 +11970,8 @@
                   "limits": ["^untapped$"]
                 }
               }
-            ]
+            ],
+            "priority": 1
           },
           {
             "job": "removal or count for tapped creatures",
