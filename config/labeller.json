@@ -36,6 +36,7 @@
     "return-from-graveyard": "Returns a card from a graveyard to a hand or the battlefield (`to`).",
     "tap": "Taps a permanent.",
     "untap": "Untaps a permanent.",
+    "remove-from-combat": "Removes a creature from combat: it stops attacking or blocking.",
     "freeze": "A permanent doesn't untap during an untap step.",
     "enters-tapped": "A permanent enters the battlefield tapped.",
     "goad": "Goads a creature: it attacks each combat, and not its goader if able.",
@@ -855,7 +856,7 @@
         "select": "referenced"
       },
       {
-        "re": "defending player|the defending player",
+        "re": "defending player|the defending player|the player or planeswalker (?:it's|that creature is|~ is) attacking",
         "who": "defending-player",
         "whose": "opponent",
         "select": "referenced"
@@ -1056,6 +1057,14 @@
       {
         "re": "with mana value {n} or less",
         "limit": "mv<={n}"
+      },
+      {
+        "re": "(?:with a basic land type|that each have a basic land type)",
+        "limit": "basic-land-type"
+      },
+      {
+        "re": "that share a land type",
+        "limit": "shares-land-type"
       },
       {
         "re": "with mana value {n} or greater",
@@ -3242,6 +3251,10 @@
       "verb": "untap",
       "subject": "player",
       "re": "untaps {object}"
+    },
+    {
+      "verb": "remove-from-combat",
+      "re": "remove {object} from combat"
     },
     {
       "verb": "goad",

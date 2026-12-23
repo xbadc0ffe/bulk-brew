@@ -237,3 +237,30 @@ describe('the failing theme sides', () => {
     });
   });
 });
+
+describe('coverage', () => {
+  it("reads a legend's short name as the card", () => {
+    expect(labelsOf('Uglúk of the White Hand', 'counters')[0]?.object).toEqual(['self']);
+    expect(labelsOf('MJ, Rising Star', 'counters')[0]?.object).toEqual(['self']);
+  });
+
+  it('reads him or her returned or put somewhere as the card itself', () => {
+    const recs = recordsOf("Jace, Vryn's Prodigy // Jace, Telepath Unbound");
+    expect(recs.find((r) => r.verb === 'put-onto-battlefield')?.detail).toBe('transformed');
+  });
+
+  it('reads removing a creature from combat', () => {
+    expect(recordsOf('Gustcloak Runner').map((r) => r.verb)).toEqual([
+      'untap',
+      'remove-from-combat',
+    ]);
+  });
+
+  it('reads a land with a basic land type as a limit', () => {
+    expect(labelsOf('Perilous Forays', 'ramp')[0]?.limits).toEqual(['basic-land-type']);
+  });
+
+  it('reads the player or planeswalker it is attacking as the defending player', () => {
+    expect(labelsOf('Hellrider', 'player-damage')[0]?.side).toBe('opponents');
+  });
+});
