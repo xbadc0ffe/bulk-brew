@@ -138,6 +138,12 @@ export interface LabelClause extends Omit<
   tokenSubtypes?: string[];
   /** It makes a token with one of these keywords, lower case ("lifelink"); a label with no token fails. */
   tokenKeywords?: string[];
+  /** Its token is (true) or is not (false) taken away again by the same ability (Kavaron Harrier's attacker); a label with no token is not. */
+  tokenTemporary?: boolean;
+  /** It keeps (true) or does not keep (false) only a few of its tokens at once (Ophiomancer's one Snake); a label with no token does not. */
+  tokenCapped?: boolean;
+  /** Its ability, where the card fixes how many times it works (two Saga chapters), works at least this many times; an open count passes. */
+  minUses?: number;
   /** It lasts one of these ("while", "end-of-turn"); a label with no duration fails. */
   durations?: string[];
   /** Its stats match one of these regular expressions ("^[0-9X]+/[0-9X]+$": base power and toughness set, not changed); a label with no stats fails. */
@@ -1063,6 +1069,9 @@ const LABEL_OTHER_KEYS = [
   'maxAmount',
   'minSpent',
   'faces',
+  'tokenTemporary',
+  'tokenCapped',
+  'minUses',
 ] as const;
 
 function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
@@ -1089,10 +1098,24 @@ function checkLabelFields(w: string, c: LabelClause, problems: string[]): void {
         problems.push(`${w}.${k}: bad regular expression "${re}"`);
       }
     }
-  for (const k of ['repeatable', 'condition', 'varies', 'amountX'] as const)
+  for (const k of [
+    'repeatable',
+    'condition',
+    'varies',
+    'amountX',
+    'tokenTemporary',
+    'tokenCapped',
+  ] as const)
     if (c[k] !== undefined && typeof c[k] !== 'boolean')
       problems.push(`${w}.${k}: must be true or false`);
-  for (const k of ['maxCostMana', 'maxCostLife', 'minAmount', 'maxAmount', 'minSpent'] as const)
+  for (const k of [
+    'maxCostMana',
+    'maxCostLife',
+    'minAmount',
+    'maxAmount',
+    'minSpent',
+    'minUses',
+  ] as const)
     if (c[k] !== undefined && !isNum(c[k])) problems.push(`${w}.${k}: must be a number`);
   const u = c.unless;
   if (u !== undefined && typeof u !== 'boolean') {

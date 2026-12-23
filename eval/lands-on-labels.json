@@ -1,204 +1,30 @@
 {
   "seed": "lands-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l9-6-4.f1",
+  "dataVersion": "2026-12-21.s2.l10-8-5.f1",
   "items": {
     "manaSource": {
-      "seed": "lands-on-labels-102a",
+      "seed": "lands-on-labels-g10a",
       "decision": "labels",
-      "why": "Stays on labels. On a fresh sample after the reading pass (`lands-on-labels-102a`): 25 to 1 on the tags-only group and 19 to 7 on the labels-only group. The misses: a search for a basic land read with no search limit, lands put from your hand by cards that name a basic (Gaea's Touch, Elvish Pioneer), mana that lasts a few turns or is stored (Song of Freyalise, Iceberg), a creature that returns a land to fetch a land (Murasa Rootgrazer), and a mana ability the tags miss (Navigation Orb on tags only).",
+      "why": "Stays on labels. On a fresh sample after the reading at grammar 10 (`lands-on-labels-g10a`): 25 to 0 on the tags-only group and 19 to 7 on the labels-only group. The misses: lands put from your hand by cards that name a basic (Gaea's Touch, Elvish Pioneer, Firebrand Ranger), mana that is stored or pays only upkeep (Petalmane Baku, Snowfall), a land that becomes one only late (Twists and Turns), and a recast loop read as mana (Grinning Ignus).",
       "cards": {
-        "acf22340-7ff9-443f-a846-c44bb5a3f4e7": {
-          "name": "Creeping Peeper",
+        "7779525d-080d-4669-bb65-af532bf0983e": {
+          "name": "Catalyst Elemental",
           "group": "tags",
           "answer": "no",
-          "why": "Its mana only casts enchantment spells or unlocks doors, a narrow restriction."
+          "why": "It sacrifices itself for mana once."
         },
-        "287cd5e8-51e2-42a4-a139-c112ff89706d": {
-          "name": "Adarkar Unicorn",
+        "503928cd-1abd-44cd-92c3-6dc19bb07f78": {
+          "name": "Hydraulic Helper",
           "group": "tags",
           "answer": "no",
-          "why": "Its mana only pays cumulative upkeep costs."
+          "why": "Its mana can only cast artifact spells, a narrow use."
         },
-        "eab16fd1-735c-411f-a23a-0b93131c2eb2": {
-          "name": "Volshe Tideturner",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only casts instants, sorceries or kicked spells."
-        },
-        "40c1375b-1d15-4525-894a-16b7a0ac02b4": {
-          "name": "Renowned Weaponsmith",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only goes to artifact spells and abilities."
-        },
-        "f2c408f6-3994-4a90-a9f5-f248eb976017": {
-          "name": "Sheltered Aerie",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana Aura that makes a land tap for two mana every turn."
-        },
-        "8ceb1acf-5ff3-4f1a-af04-9f07ad454526": {
-          "name": "Ronin, Shadow Stalker",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only goes to Equipment spells and equip costs."
-        },
-        "d75b2b8e-05c9-47da-b359-a867256d78ea": {
-          "name": "Insidious Roots",
+        "8d6b94d5-bb53-4941-8c6b-7ebef764c1ce": {
+          "name": "Elvish Guidance",
           "group": "labels",
           "answer": "arguable",
-          "why": "It turns creature tokens into mana makers, but that depends on having tokens, which it only makes when creatures leave your graveyard."
-        },
-        "cff3fba2-9c5d-4e98-9ff0-0cc0b3bc8dbe": {
-          "name": "Iceberg",
-          "group": "labels",
-          "answer": "no",
-          "why": "A store of counters that runs out, not lasting extra mana. Adding counters costs as much mana as they give back."
-        },
-        "43a86d36-9653-4498-a533-8b30b919cdbf": {
-          "name": "Gift of Paradise",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana Aura that makes a land tap for two mana every turn."
-        },
-        "f7b2606c-42b8-46d6-bcaa-8d4506b348eb": {
-          "name": "Restorative Technique",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana sorcery that puts a basic land from your library onto the battlefield."
-        },
-        "171a3ac4-0c9c-46ac-b273-089d566cca05": {
-          "name": "Altar of the Lost",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only casts flashback spells from a graveyard."
-        },
-        "fcd4f816-2de1-4b30-82fb-cb87f45747ea": {
-          "name": "Cathodion",
-          "group": "tags",
-          "answer": "no",
-          "why": "One-shot mana when it dies."
-        },
-        "917652c7-ac12-4cd7-ab2d-f2260a620d02": {
-          "name": "Utopia Vow",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It makes a creature tap for any color, but it stops that creature attacking or blocking, so it is usually put on an opponent's creature as removal."
-        },
-        "860eb9eb-c318-4eae-9b54-088f667115ec": {
-          "name": "Find the Path",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana Aura that makes a land tap for GG every turn."
-        },
-        "21f1c6d7-8289-44b2-b88f-c09e202be200": {
-          "name": "Fertilid",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana creature whose ability puts basic lands from your library onto the battlefield, up to twice."
-        },
-        "cf14d4e5-5965-45ad-97f7-26facf2884b5": {
-          "name": "Fertile Ground",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 2-mana Aura that makes a land add one more mana every time it is tapped."
-        },
-        "5e10fd35-9768-48e4-8cdb-95224ad33b9b": {
-          "name": "Blighted Burgeoning",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana Aura that makes a land add one more mana every time it is tapped."
-        },
-        "a06a35a9-a23e-4a0a-90bc-84e7a52d2cef": {
-          "name": "Oaken Siren",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only goes to artifact spells and artifact abilities."
-        },
-        "ddd053ea-5b91-4def-a003-2e297a170d99": {
-          "name": "Gaea's Touch",
-          "group": "labels",
-          "answer": "no",
-          "why": "It puts Forests from your hand and sacrifices itself for one-shot mana."
-        },
-        "bd7c328e-0380-46f8-bb85-7bf4e201b7ac": {
-          "name": "Sidequest: Catch a Fish // Cooking Campsite",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "It may turn into a land that taps for W, but only after it finds an artifact or creature on top of your library, so it is slow and unreliable."
-        },
-        "ef5d7b38-b782-4fb0-b6cd-3da36995ab39": {
-          "name": "Isolinear Processor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only goes to artifact spells and artifact abilities."
-        },
-        "1efe485e-6874-4f4c-b981-e10f41670865": {
-          "name": "Kiora, Behemoth Beckoner",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Its -1 can untap a land every turn for extra mana, and it starts at 7 loyalty."
-        },
-        "7579f57d-c76e-4703-a030-34fb7160cb23": {
-          "name": "Wolfwillow Haven",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 2-mana Aura that makes a land add an extra G every time it is tapped."
-        },
-        "e6ccebf4-f4f0-404f-a634-4d751ef9c8aa": {
-          "name": "Overgrowth",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 3-mana Aura that makes a land add an extra GG every time it is tapped."
-        },
-        "68c4f86f-ff12-44a6-8f18-f2ee9753b2cd": {
-          "name": "Tavern Scoundrel",
-          "group": "tags",
-          "answer": "no",
-          "why": "Treasures from coin flips are one-shot mana, and the flips cost you permanents."
-        },
-        "9ab101c2-215b-4736-873a-4a1ef6666b6d": {
-          "name": "Nature's Embrace",
-          "group": "labels",
-          "answer": "yes",
-          "why": "On a land it makes that land tap for two mana every turn."
-        },
-        "68ac061a-e4a3-46df-9169-62f6a8481584": {
-          "name": "Generator Servant",
-          "group": "tags",
-          "answer": "no",
-          "why": "It sacrifices itself for one-shot mana."
-        },
-        "e05c6c80-a91a-45e0-b991-0014fd5a6472": {
-          "name": "Blood Pet",
-          "group": "tags",
-          "answer": "no",
-          "why": "It sacrifices itself for one-shot mana."
-        },
-        "740aa9d9-91a9-431e-8bf9-1344e5273e27": {
-          "name": "Twists and Turns // Mycoid Maze",
-          "group": "labels",
-          "answer": "no",
-          "why": "It only becomes a land once you already control seven lands, so it does not let you play fewer."
-        },
-        "8a98ddac-7341-4118-b188-51d8d03afd1d": {
-          "name": "Uncle Iroh",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only appears when it attacks and lasts only until the end of combat. Its discount applies only to Lesson spells."
-        },
-        "78d74d6a-e1aa-4d70-92c3-b5338959d2fb": {
-          "name": "Horned Stoneseeker",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Powerstone's mana cannot cast nonartifact spells, a narrow restriction."
-        },
-        "fc3e48c9-e303-435c-bdb1-7dc7881a9858": {
-          "name": "Karametra's Favor",
-          "group": "labels",
-          "answer": "yes",
-          "why": "A 2-mana Aura that makes your creature tap for any color every turn."
+          "why": "The land adds extra mana only if Elves are on the battlefield, so it depends on the deck."
         },
         "0a708566-2994-47b3-8d89-0547cc115e7c": {
           "name": "Life of Toshiro Umezawa // Memory of Toshiro",
@@ -206,167 +32,341 @@
           "answer": "no",
           "why": "The back face's mana only casts instants and sorceries."
         },
-        "9da50130-3f83-4968-983c-7dcba257cf1b": {
-          "name": "Basal Thrull",
+        "359a570e-92a7-4954-9a05-89cc75df57e7": {
+          "name": "Sage of the Unknowable",
           "group": "tags",
           "answer": "no",
-          "why": "It sacrifices itself for one-shot mana."
+          "why": "Its mana only casts colorless spells or pays for abilities."
         },
-        "4eba0e29-985b-4763-9a70-0946ba044b43": {
-          "name": "Mishra, Excavation Prodigy",
+        "8ceb1acf-5ff3-4f1a-af04-9f07ad454526": {
+          "name": "Ronin, Shadow Stalker",
           "group": "tags",
           "answer": "no",
-          "why": "Its mana needs you to discard artifact cards, so it is conditional and not a dependable source."
+          "why": "Its mana only goes to Equipment and equip costs."
         },
-        "ce0b3c22-3f77-4a6c-a126-9ed3c06b4482": {
-          "name": "Pelargir Survivor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only casts instants and sorceries."
-        },
-        "1c586d8a-9d1a-48a7-bb3e-9b2c0c329f8d": {
-          "name": "Journey of Discovery",
-          "group": "tags",
-          "answer": "no",
-          "why": "It puts lands into your hand or lets you play extra lands, so you still need the lands."
-        },
-        "81c223a5-5ff2-43e5-bd0b-25c4f72b2150": {
-          "name": "Multani's Harmony",
+        "00d8efa6-a2d9-4249-8da7-b45173675329": {
+          "name": "Utopia Sprawl",
           "group": "labels",
           "answer": "yes",
-          "why": "A 1-mana Aura that makes your creature tap for any color every turn."
+          "why": "One-mana Aura that makes a Forest add an extra mana every turn."
         },
-        "9fe1f3ef-2c30-4ccc-9a67-5349e98e2502": {
-          "name": "Song of Freyalise",
-          "group": "labels",
-          "answer": "no",
-          "why": "Creatures tap for mana for only two turns before the Saga ends, so the mana does not last."
-        },
-        "5f4138e9-5471-467f-a15e-89e9e7929f0c": {
-          "name": "Elvish Pioneer",
-          "group": "labels",
-          "answer": "no",
-          "why": "It puts a land from your hand onto the battlefield."
-        },
-        "c38db10f-c0b7-4391-b49a-77079a4d087c": {
-          "name": "Curious Homunculus // Voracious Reader",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only casts instants and sorceries, and the back face's discount applies only to them too."
-        },
-        "eca27964-accc-46cc-8aff-a06183e61e9c": {
-          "name": "Grinning Ignus",
-          "group": "labels",
-          "answer": "no",
-          "why": "It returns itself to your hand for a burst of mana, and recasting it costs that mana back, so it gives no lasting extra mana."
-        },
-        "09381494-393d-4ddf-b79f-7c0ae5dce912": {
-          "name": "Verdant Haven",
+        "e6ccebf4-f4f0-404f-a634-4d751ef9c8aa": {
+          "name": "Overgrowth",
           "group": "labels",
           "answer": "yes",
-          "why": "A 3-mana Aura that makes a land add one more mana every time it is tapped."
+          "why": "Three-mana Aura that makes a land add two extra green every turn."
         },
-        "06bea0b2-1d0f-4d64-a13e-723d08042e83": {
-          "name": "Arbalest Engineers",
-          "group": "tags",
-          "answer": "no",
-          "why": "The Powerstone option makes mana that cannot cast nonartifact spells."
-        },
-        "600e1093-5619-49b3-b193-bd263e4fde33": {
-          "name": "Automated Artificer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only goes to abilities and artifact spells."
-        },
-        "d3cc22ea-2ccf-409b-b471-51adb63c7fda": {
-          "name": "Gnarlroot Trapper",
-          "group": "tags",
+        "7fd8a508-335c-4d5a-9916-23bf26dfff38": {
+          "name": "Svella, Ice Shaper",
+          "group": "labels",
           "answer": "arguable",
-          "why": "Its mana only casts Elf creature spells. That is fine in an Elf deck but narrower than any creature spell."
-        },
-        "c552bd73-ce75-40fd-9d80-9e90b6f45274": {
-          "name": "Flamebraider",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Two mana a turn, but only for Elemental spells and abilities. That is fine in an Elemental deck but narrow anywhere else."
+          "why": "It makes lasting mana rocks, but each one costs 3 mana and a tap, so the payoff is slow."
         },
         "9ce5cc2f-e223-4c3b-adc1-c0109fd31762": {
           "name": "Weirding Wood",
           "group": "labels",
           "answer": "yes",
-          "why": "A 3-mana Aura that makes a land tap for two mana every turn."
+          "why": "The enchanted land taps for two mana every turn."
         },
-        "49bfecc3-6258-454e-a8fd-fc49098a0898": {
-          "name": "Pit Automaton",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only activates abilities."
-        },
-        "c63402b2-1f8c-4004-82d8-48ea26bfe3fc": {
-          "name": "Shimmerwilds Growth",
+        "f3ed157f-a09b-405f-aec4-0e7a81d80fc8": {
+          "name": "Woodwork Prodigy // Soul Tether",
           "group": "labels",
           "answer": "yes",
-          "why": "A 2-mana Aura that makes a land add one more mana every time it is tapped."
+          "why": "Its spell side makes a lasting mana rock token for 3."
         },
-        "9eb7f301-b9b6-48c3-9dad-e7df9cc15355": {
-          "name": "Civic Gardener",
+        "6c31f06d-bf02-48a7-9c17-be2a226b8eae": {
+          "name": "Thran Turbine",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana can't be spent to cast spells."
+        },
+        "cc9d3868-9814-4506-80b3-660bc462ff98": {
+          "name": "Argothian Opportunist",
+          "group": "tags",
+          "answer": "no",
+          "why": "The Powerstone's mana can't cast nonartifact spells."
+        },
+        "4921dac2-4adf-4ac4-b1f4-d53385afd802": {
+          "name": "Turtle Tracks",
+          "group": "labels",
+          "answer": "yes",
+          "why": "You can target just yourself to put an extra land from your library onto the battlefield."
+        },
+        "e75bec5c-538d-44ce-a6c7-85580d04fac8": {
+          "name": "Chandra's Embercat",
           "group": "tags",
           "answer": "arguable",
-          "why": "It untaps a land each turn, but only when it attacks, and it is a fragile 2/2."
+          "why": "Its mana only casts Elementals or Chandra, which is real ramp only in an Elemental deck."
         },
-        "0507a9d2-cbad-4a7b-b888-fbd5ac1ed02f": {
-          "name": "Karfell Harbinger",
-          "group": "tags",
-          "answer": "no",
-          "why": "Its mana only foretells or casts instants and sorceries."
-        },
-        "ba7a46f1-c2a5-42d3-93eb-4dcea7186e5e": {
-          "name": "Navigation Orb",
-          "group": "tags",
-          "answer": "yes",
-          "why": "A 3-mana artifact whose ability puts a basic land from your library onto the battlefield."
-        },
-        "ca7964a1-b4ce-412b-bcae-e0dfbb95389a": {
-          "name": "Murasa Rootgrazer",
+        "4ceb49f3-a997-468d-9653-8ca5ceb2bcfb": {
+          "name": "Firebrand Ranger",
           "group": "labels",
           "answer": "no",
-          "why": "It puts lands from your hand onto the battlefield."
+          "why": "It puts lands from your hand onto the battlefield, so you need more lands, not fewer."
+        },
+        "770b2097-5178-42d2-be6c-393b4bfe3727": {
+          "name": "Steelswarm Operator",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only casts artifact spells or pays for artifact abilities."
+        },
+        "740aa9d9-91a9-431e-8bf9-1344e5273e27": {
+          "name": "Twists and Turns // Mycoid Maze",
+          "group": "labels",
+          "answer": "no",
+          "why": "It adds no extra mana; it only becomes a land once you already have seven."
+        },
+        "eab16fd1-735c-411f-a23a-0b93131c2eb2": {
+          "name": "Volshe Tideturner",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only casts instants, sorceries or kicked spells."
+        },
+        "2750451f-348e-452f-88d0-bc921c46e8cc": {
+          "name": "Undercity Scrounger",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can make a Treasure every turn, but only on turns a creature died, and each Treasure is used once."
+        },
+        "1c586d8a-9d1a-48a7-bb3e-9b2c0c329f8d": {
+          "name": "Journey of Discovery",
+          "group": "tags",
+          "answer": "no",
+          "why": "It puts lands into your hand or lets you play extra lands, which needs more lands."
+        },
+        "aebeaf0b-4df1-4c34-919b-740bfab19e56": {
+          "name": "Sidequest: Raise a Chocobo // Black Chocobo",
+          "group": "tags",
+          "answer": "no",
+          "why": "The land search needs four Birds first, which rarely happens."
         },
         "2013df0b-9e8c-4dbf-87b2-0dec983266fa": {
           "name": "Glittering Frost",
           "group": "labels",
           "answer": "yes",
-          "why": "A 3-mana Aura that makes a land add one more mana every time it is tapped."
+          "why": "The enchanted land adds an extra mana of any color every turn."
         },
-        "3ea71eed-e1ae-4e28-a4f5-44ff115949f4": {
-          "name": "Overeager Apprentice",
+        "e8ebf5cb-3a26-4bbd-812b-414c129e4bb7": {
+          "name": "Abstruse Interference",
           "group": "tags",
           "answer": "no",
-          "why": "It sacrifices itself for one-shot mana."
+          "why": "The Scion gives one mana once, when sacrificed."
         },
-        "fb8efd6e-b8f8-4da8-ac65-5b745c02d2bb": {
-          "name": "Jolene, Plundering Pugilist",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "It makes a Treasure on most of its attacks, a repeating supply, but each Treasure is one-shot and it depends on attacking."
-        },
-        "8d6b94d5-bb53-4941-8c6b-7ebef764c1ce": {
-          "name": "Elvish Guidance",
+        "9ab101c2-215b-4736-873a-4a1ef6666b6d": {
+          "name": "Nature's Embrace",
           "group": "labels",
-          "answer": "arguable",
-          "why": "Its extra mana depends entirely on how many Elves are on the battlefield. It gives none without Elves."
+          "answer": "yes",
+          "why": "On a land it makes that land tap for two mana every turn."
+        },
+        "5e10fd35-9768-48e4-8cdb-95224ad33b9b": {
+          "name": "Blighted Burgeoning",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enchanted land adds an extra mana of any color every turn."
+        },
+        "43a86d36-9653-4498-a533-8b30b919cdbf": {
+          "name": "Gift of Paradise",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enchanted land taps for two mana every turn."
+        },
+        "f7b2606c-42b8-46d6-bcaa-8d4506b348eb": {
+          "name": "Restorative Technique",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Targeting yourself puts an extra basic land from your library onto the battlefield."
+        },
+        "7579f57d-c76e-4703-a030-34fb7160cb23": {
+          "name": "Wolfwillow Haven",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Two-mana Aura that makes a land add an extra green every turn."
         },
         "8834d3c9-cdb5-423b-bc78-94a94add5e74": {
           "name": "New Horizons",
           "group": "labels",
           "answer": "yes",
-          "why": "A 3-mana Aura that makes a land tap for two mana every turn."
+          "why": "The enchanted land taps for two mana every turn."
+        },
+        "24472823-d33c-4d96-add1-233116f6f4f7": {
+          "name": "Wild Cantor",
+          "group": "tags",
+          "answer": "no",
+          "why": "It sacrifices itself for mana once."
+        },
+        "ddd053ea-5b91-4def-a003-2e297a170d99": {
+          "name": "Gaea's Touch",
+          "group": "labels",
+          "answer": "no",
+          "why": "It puts Forests from your hand onto the battlefield, and its mana ability sacrifices it."
+        },
+        "eca27964-accc-46cc-8aff-a06183e61e9c": {
+          "name": "Grinning Ignus",
+          "group": "labels",
+          "answer": "no",
+          "why": "Bouncing and recasting it costs more mana than it makes; it is a combo piece, not ramp."
+        },
+        "18e7ba0d-88a5-466b-9228-d3f5aae8f83e": {
+          "name": "Basal Sliver",
+          "group": "tags",
+          "answer": "no",
+          "why": "The Slivers sacrifice themselves for mana once."
+        },
+        "b36accb4-cde6-4b1d-b549-8c975cfa999d": {
+          "name": "Vedalken Engineer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only goes to artifact spells and artifact abilities."
+        },
+        "04f2c320-dfcc-440a-9e24-3c2083d74e7c": {
+          "name": "Jiang Yanggu, Wildcrafter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Three-mana planeswalker whose counters turn your creatures into lasting mana creatures."
+        },
+        "95630a83-3699-4340-b3e5-17e81db1b82f": {
+          "name": "Hydro-Channeler",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only casts instants and sorceries."
+        },
+        "7e3085d8-9d46-41e0-ad9d-54c44d9ef267": {
+          "name": "Freya Crescent",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only goes to Equipment and equip costs."
+        },
+        "530140f1-e992-4b5e-882c-c15bacc328fa": {
+          "name": "Trace of Abundance",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enchanted land adds an extra mana of any color every turn."
+        },
+        "d75b2b8e-05c9-47da-b359-a867256d78ea": {
+          "name": "Insidious Roots",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It adds mana only through creature tokens, which depends on the deck making them."
+        },
+        "06600efe-1718-4cc1-b1c0-59c82e2efd73": {
+          "name": "Soldevi Machinist",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only pays for artifact abilities."
+        },
+        "68c4f86f-ff12-44a6-8f18-f2ee9753b2cd": {
+          "name": "Tavern Scoundrel",
+          "group": "tags",
+          "answer": "no",
+          "why": "Treasures come only from won coin flips, cost a permanent each time, and are used once."
+        },
+        "d3cc22ea-2ccf-409b-b471-51adb63c7fda": {
+          "name": "Gnarlroot Trapper",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its mana only casts Elf creatures, which is real ramp in an Elf deck and useless elsewhere."
+        },
+        "0c052420-2d8b-4bbf-8197-b8a36e7208c9": {
+          "name": "Loyal Fire Sage",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana comes only when it attacks and lasts only until end of combat."
+        },
+        "f73f8eca-55fe-418f-a244-29ef82cfc47c": {
+          "name": "Petalmane Baku",
+          "group": "labels",
+          "answer": "no",
+          "why": "It needs Spirit or Arcane spells to store counters and costs mana to cash them in."
+        },
+        "860eb9eb-c318-4eae-9b54-088f667115ec": {
+          "name": "Find the Path",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enchanted land taps for two green every turn."
+        },
+        "5f4138e9-5471-467f-a15e-89e9e7929f0c": {
+          "name": "Elvish Pioneer",
+          "group": "labels",
+          "answer": "no",
+          "why": "It puts a land from your hand onto the battlefield, so you need more lands."
+        },
+        "338619f2-bb33-4988-bafe-7460f86acef8": {
+          "name": "La Forge, Perceptive Engineer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only casts artifact spells."
+        },
+        "917652c7-ac12-4cd7-ab2d-f2260a620d02": {
+          "name": "Utopia Vow",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "On your own creature it makes a mana creature, but it is usually put on an opponent's creature as removal, giving them the mana."
+        },
+        "54f8acb1-58f3-49d1-bff8-c1b578245936": {
+          "name": "Kessig Naturalist // Lord of the Ulvenwald",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It adds mana each turn it attacks, which needs it to attack safely."
         },
         "706ae742-1807-44b7-a4fa-f2e26f61519a": {
           "name": "Wild Growth",
           "group": "labels",
           "answer": "yes",
-          "why": "A 1-mana Aura that makes a land add an extra G every time it is tapped."
+          "why": "One-mana Aura that makes a land add an extra green every turn."
+        },
+        "215fd0b4-5817-4335-a0ed-1694e44bde41": {
+          "name": "Omen Hawker",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana only pays for abilities."
+        },
+        "43b339ec-4d7d-41ac-a5ab-96c6a6de00e2": {
+          "name": "Vindictive Warden",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its mana comes only when it attacks and lasts only until end of combat."
+        },
+        "1efe485e-6874-4f4c-b981-e10f41670865": {
+          "name": "Kiora, Behemoth Beckoner",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Its minus ability untaps a land for extra mana each turn, with loyalty for many turns."
+        },
+        "9e62f30d-3130-416e-b459-48b5f71f8be9": {
+          "name": "Pillar of Origins",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its mana only casts creatures of one chosen type, good in a tribal deck and weak elsewhere."
+        },
+        "f2c408f6-3994-4a90-a9f5-f248eb976017": {
+          "name": "Sheltered Aerie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The enchanted land taps for two mana every turn."
+        },
+        "132859dd-de66-45c6-8af4-ab5e202a17b0": {
+          "name": "Sanctum of Fruitful Harvest",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It adds at least one mana every turn in your first main phase."
+        },
+        "5ffed544-1656-4753-ac8f-ad8fb4442c7f": {
+          "name": "Snowfall",
+          "group": "labels",
+          "answer": "no",
+          "why": "Its extra mana only pays cumulative upkeep."
+        },
+        "3e922661-80df-4e84-a12a-524bc74e6c9d": {
+          "name": "Myr Moonvessel",
+          "group": "tags",
+          "answer": "no",
+          "why": "It gives one mana once, when it dies."
+        },
+        "993b92f4-4160-4171-9e67-90dc935030fe": {
+          "name": "Cleansing Wildfire",
+          "group": "tags",
+          "answer": "no",
+          "why": "It destroys a land and replaces it, so you gain no extra land."
         }
       }
     },

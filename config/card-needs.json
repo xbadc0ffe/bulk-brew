@@ -1,5 +1,5 @@
 {
-  "version": "13",
+  "version": "14",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -664,7 +664,7 @@
     "Modular": ["counters:+1/+1", "counters:any"],
     "Fading": ["counters:fade", "counters:any"],
     "Vanishing": ["counters:time", "counters:any"],
-    "Suspend": ["counters:time", "counters:any"],
+    "Suspend": ["counters:time", "counters:any", "not-from-hand"],
     "Outlast": ["counters:+1/+1", "counters:any"],
     "Sunburst": ["counters:+1/+1", "counters:charge", "counters:any"],
     "Adapt": ["counters:+1/+1", "counters:any"],
@@ -703,7 +703,22 @@
     "Lifelink": ["lifegain"],
     "Exploit": ["sacrifice"],
     "Casualty": ["sacrifice"],
-    "Emerge": ["sacrifice"]
+    "Emerge": ["sacrifice"],
+    "Flashback": ["not-from-hand"],
+    "Jump-start": ["not-from-hand"],
+    "Retrace": ["not-from-hand"],
+    "Rebound": ["not-from-hand"],
+    "Escape": ["not-from-hand"],
+    "Disturb": ["not-from-hand"],
+    "Foretell": ["not-from-hand"],
+    "Aftermath": ["not-from-hand"],
+    "Plot": ["not-from-hand"],
+    "Madness": ["not-from-hand"],
+    "Harmonize": ["not-from-hand"],
+    "Mayhem": ["not-from-hand"],
+    "Warp": ["not-from-hand"],
+    "Cascade": ["not-from-hand"],
+    "Discover": ["not-from-hand"]
   },
   "keywordActions": [
     "Proliferate",
@@ -2170,7 +2185,7 @@
         "resources": "^(?:cast:|graveyard:)?tribe:",
         "needs": "wants",
         "supply": "text",
-        "why": "Needs read wants: on a fresh sample (`needs-on-wants-7`) new right 18 to 8 on the old-only cards and 21 to 6 on the new-only ones, with a lord's own kind counted as others it wants and a kind the card keeps making itself (Pack Rat) as met. The reading has no want for mana spent only on a creature type (Smokebraider), an Aura that enchants only one (Giant's Grasp), or flash for a type's spells (Quick Sliver). Supply stays on text: old-only 11 to 14 (`needs-on-wants-7`), since the labels carry no changeling on tokens and no \"every creature type\" grant."
+        "why": "Needs read wants: on a fresh sample after the reading at grammar 10 (`needs-on-wants-g10a`) new right 17 to 7 on the old-only cards and 20 to 8 on the new-only ones, with a lord's own kind counted as others it wants and a kind the card keeps making itself (Pack Rat) as met. Mana spent only on a creature type (Smokebraider), an Aura that enchants only one (Giant's Grasp), and flash for a type's spells (Quick Sliver) pair as needs for that type. The misses: a spell or a transform that needs a creature of the type (Crush Underfoot, Waxing Moon) and casting a type from the library (Korlessa) on the old-only side, a drawback that a creature of the type lifts read as a need (Sarkhan's Rage, Marauding Boneslasher) on the new-only side. Supply stays on text: old-only 13 to 15 (`needs-on-wants-g10a`), since the labels carry no changeling on tokens and no \"every creature type\" grant (Springleaf Parade, Amorphous Axe)."
       },
       {
         "id": "graveyard",
@@ -2183,10 +2198,10 @@
       {
         "id": "spells",
         "label": "spells of a kind cast from the rest of the deck, such as instants and sorceries or noncreature spells",
-        "resources": "^(?:spells|cast:.*|type:instant-sorcery)$",
+        "resources": "^(?:spells|cast:.*|type:instant-sorcery|counterspell|not-from-hand)$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: on the old-only cards the old reading was right 24 to 5; the wants miss copying a target spell, mana spent only on spells, and \"the next spell you cast\". Supply reads labels: both readings agree on every card, since a spell supplies by what it is."
+        "why": "Needs stay on text: old-only 12 to 18 on a fresh sample (`needs-on-wants-g10a`); the wants miss mana spent only on artifact or big spells (Guidelight Optimizer, Troyan, Gutsy Explorer) and triggers on artifact or Adventure spells (Golem's Heart, Wandermare). Supply reads labels: none old-only and 26 to 0 on the new-only cards (`needs-on-wants-g10a`), counterspells as a way to counter spells and impulse draws and the cast-from-elsewhere keywords (flashback, foretell, cascade) as spells cast from anywhere other than your hand."
       },
       {
         "id": "lifegain",
@@ -2194,7 +2209,7 @@
         "resources": "^lifegain$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: on a fresh sample (`needs-on-wants-7`) the new-only cards were right 9 to 10, against cards whose own lifelink or life gain feeds the trigger. Supply reads labels: 23 to 1 on the new-only cards and 2 to 1 on the old-only ones (`needs-on-wants-7`; 7 arguable, mostly a lifelink counter among other choices)."
+        "why": "Needs stay on text: old-only 2 to 13 on a fresh sample (`needs-on-wants-g10a`), life-gain triggers the wants miss on a Class's levels, a discarded card, and a mana ability (Gourmand's Talent, Titanbones, Accomplished Alchemist), and new-only 9 to 9, a discount or a rider read as a need (Mortality Spear, Tenured Concocter). Supply reads labels: 23 to 1 on the new-only cards and 2 to 1 on the old-only ones (`needs-on-wants-7`; 7 arguable, mostly a lifelink counter among other choices)."
       },
       {
         "id": "tokens",
@@ -2202,7 +2217,7 @@
         "resources": "^tokens$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-7`), most of the 14 against cards that make the tokens they reward. Supply reads labels: 24 to 1 on the new-only cards, none old-only (`needs-on-wants-7`)."
+        "why": "Needs stay on text: new-only 14 to 14 on a fresh sample (`needs-on-wants-g10a`), most of the 14 against cards that make the tokens they reward (Prava of the Steel Legion, Old Hob, Bone-Cairn Butcher's mobilize); old-only 14 to 3. Supply reads labels: 24 to 1 on the new-only cards, none old-only, on a fresh sample after Tokens setup went back to tags (`needs-on-wants-g10c`), the one a face-down manifest read as a token (Lightform; Disturbing Mirth on the sample before)."
       },
       {
         "id": "death",
@@ -2210,15 +2225,15 @@
         "resources": "^(?:death|sacrifice)$",
         "needs": "wants",
         "supply": "labels",
-        "why": "Needs read wants, a creature dying and a count of creatures that died this turn being ordinary play, a sacrifice made on purpose. On a fresh sample (`needs-on-wants-7`) the new-only cards failed 11 to 12: counts of deaths this turn on cards that work without more (a Zubera counts itself, a discount). With those counts ordinary, a second fresh sample (`needs-on-wants-8`) passed 29 to 1 on the old-only cards and 17 to 5 on the new-only ones; the five are Food that sacrifices itself, read as another object (Carrot Cake, Heaped Harvest), and cards that grant exploit or evoke. Supply reads labels: 27 to 3 and 20 to 5."
+        "why": "Needs read wants, a creature dying and a count of creatures that died this turn being ordinary play, a sacrifice made on purpose: on a fresh sample after the reading at grammar 10 (`needs-on-wants-g10a`) 15 to 4 on the old-only cards and 22 to 4 on the new-only ones. The misses: a self-sacrifice that needs another card's outlet (Biolume Egg) and triggers on several deaths (Buzzard-Wasp Colony) on the old-only side, cards that make their own deaths (Rot Wolf, Blood Cultist) on the new-only side. Supply reads labels: 25 to 4 and 18 to 4 on a fresh sample after Aristocrats setup moved to the reading (`needs-on-wants-g10b`). The misses: temporary tokens sacrificed at end of turn and emerge on the old-only side (War Effort, Balduvian Dead, It of the Horrid Swarm), a return or a drawback read as a sacrifice on the new-only side (Mark of Fury, Emperor Crocodile, Spectral Prison)."
       },
       {
         "id": "counters",
         "label": "+1/+1 counters",
         "resources": "^counters:\\+1/\\+1$",
         "needs": "text",
-        "supply": "labels",
-        "why": "Needs stay on text: new-only 5 to 15, many of them counters the card puts on itself. Supply reads labels: 17 to 1 on the new-only cards and 4 to 0 on the old-only ones (`needs-on-wants-7`; 11 arguable, mostly amplify, which needs cards of a type in hand)."
+        "supply": "text",
+        "why": "Needs stay on text: old-only 15 to 15 on a fresh sample (`needs-on-wants-g10a`), moving, doubling, or counting counters the wants miss (Bioshift, Solidarity of Heroes, Armorcraft Judge), and new-only 17 to 9, many of them counters the card puts on itself (Fetid Gargantua's adapt). Supply went back to text after the reading at grammar 10: 19 to 2 on the new-only cards but 4 to 4 on the old-only ones (`needs-on-wants-g10a`; 11 arguable, mostly amplify). All four old-only misses are clones whose rider the labeller does not read (Altered Ego's X counters, Spark Double's counter, Copycrook's connive, Dack's Duplicate's dethrone)."
       },
       {
         "id": "draw",
@@ -2226,7 +2241,7 @@
         "resources": "^draw$",
         "needs": "wants",
         "supply": "labels",
-        "why": "The text reader has no draw resource, so every one-sided card is new. Needs read wants, a draw each turn being ordinary play: 24 to 4 (`needs-on-wants-4`). Supply reads labels: 25 to 0."
+        "why": "The text reader has no draw resource, so every one-sided card is new. Needs read wants, a draw each turn being ordinary play: 23 to 3 on a fresh sample (`needs-on-wants-g10a`), the three a second draw each turn the card gives itself (Kang, Temporal Tyrant's connive). Supply reads labels: 23 to 0 (`needs-on-wants-g10a`)."
       },
       {
         "id": "discard",
@@ -2234,7 +2249,7 @@
         "resources": "^(?:discard|keyword:cycling)$",
         "needs": "text",
         "supply": "text",
-        "why": "Needs stay on text: new-only 4 to 17 on a fresh sample (`needs-on-wants-7`), cards that loot or discard by themselves. Supply stays on text: old-only 9 to 16 (`needs-on-wants-7`): optional discards, discard at random, and discarding as a cost go unlabelled."
+        "why": "Needs stay on text: new-only 4 to 17 on a fresh sample (`needs-on-wants-7`), cards that loot or discard by themselves. Supply stays on text: old-only 8 to 17 on a fresh sample (`needs-on-wants-g10a`): discards at random or to fuel a spell, echo paid by discarding, and draws that discard (Kindle the Carnage, Last Rites, Deepcavern Imp, Fa'adiyah Seer) go unlabelled."
       },
       {
         "id": "lands",
@@ -2242,7 +2257,7 @@
         "resources": "^(?:land:.*|type:land)$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text: on the old-only cards the old reading was right 24 to 6; the wants miss \"Enchant Forest\" and sweep, and read \"unless you control\" lands as drawbacks. Supply reads labels: 10 to 0 on its new-only cards, none old-only (`needs-on-wants-7`)."
+        "why": "Needs stay on text: old-only 9 to 20 on a fresh sample (`needs-on-wants-g10a`), counts of basic land types and basic cards in hand the wants miss (Wandering Stream, Exotic Curse, Gaea's Touch), and new-only 4 to 25, ordinary land drops read as needs (Hallowed Ground, Argothian Elder). Supply reads labels: 10 to 0 on its new-only cards, none old-only (`needs-on-wants-7`)."
       },
       {
         "id": "creatures",
@@ -2250,7 +2265,7 @@
         "resources": "^(?:type:(?:[a-z]+&)*creature(?:&.*)?|creatures|power|keyword:.*)$",
         "needs": "text",
         "supply": "labels",
-        "why": "Needs stay on text after two rounds: old-only 15 to 9 (the wants miss creature keywords in brackets and in library searches, and rate ferocious a bonus). Supply reads labels: 25 to 0, none old-only."
+        "why": "Needs stay on text: old-only 13 to 7 on a fresh sample (`needs-on-wants-g10a`): the wants miss creatures of great power (Mayael's Aria, Fight Rigging), copies of the card itself (Shadowborn Apostle), several untapped creatures (Aziza, Mage Tower Captain), and a sacrifice on entering (Lord of Tresserhorn); new-only 26 to 1. Supply reads labels: 25 to 0, none old-only."
       },
       {
         "id": "permanents",
@@ -2258,7 +2273,7 @@
         "resources": "^(?:type:.*|subtype:.*|mv:.*)$",
         "needs": "text",
         "supply": "text",
-        "why": "Needs stay on text: old-only 10 to 15 on a fresh sample (`needs-on-wants-7`): snow mana, Aura discounts, an untapped artifact as a cost, and Equipment you attach go unread. Supply stays on text after three rounds: old-only 5 to 13, since copy tokens carry no types and a Treasure read as a mana token carries none; the new-only 15 to 13 of round three came from a clause that read Eldrazi Spawn as artifacts, since removed."
+        "why": "Needs stay on text: old-only 11 to 17 on a fresh sample (`needs-on-wants-g10a`): snow mana costs (Grim Draugr, Chillerpillar), historic cards (Ballad of the Black Flag), and other artifacts to untap or animate (Voltaic Servant, Unctus's Retrofitter) go unread. Supply stays on text: old-only 1 to 6 (`needs-on-wants-g10a`), since a vote's Treasure and a Saga's legendary creature token (Tivit, Battle at the Helvault) carry no types in the labels."
       },
       {
         "id": "other",
@@ -2450,6 +2465,15 @@
           "who": ["you"]
         },
         "needs": ["commander"]
+      },
+      {
+        "want": {
+          "events": ["countered"],
+          "from": ["trigger"],
+          "opponents": true
+        },
+        "needs": ["counterspell"],
+        "note": "An opponent's spell countered (Multani's Presence): the deck's counterspells make it, though the spell is theirs."
       }
     ],
     "ordinary": [
@@ -2503,6 +2527,25 @@
       }
     ],
     "supply": [
+      {
+        "resource": "not-from-hand",
+        "labels": [
+          {
+            "anyLabels": ["card-advantage", "card-flow"],
+            "kinds": ["impulse"],
+            "sides": ["yours"]
+          }
+        ]
+      },
+      {
+        "resource": "counterspell",
+        "labels": [
+          {
+            "anyLabels": ["counterspell"],
+            "sides": ["opponents", "both"]
+          }
+        ]
+      },
       {
         "resource": "{token}",
         "labels": [
