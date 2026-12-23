@@ -52,5 +52,6 @@ Read down the table with care:
 | 2026-12-22 | Tokens, Aristocrats, Burn, Landfall, and +1/+1 counters jobs back on tags after the themed panel | 64 | 21.58 | 1.23 | 0.42 | 0.31 | 8.27 | 5.7 | | 0 |
 | 2026-12-22 | A creature dying needs deaths again, a death that only scales is a soft need, and a maker that only adds to others' tokens does not meet its count | 64 | 21.59 | 1.22 | 0.42 | 0.31 | 8.23 | 5.71 | | 0 |
 | 2026-12-22 | Counterspell and repeatable card advantage read labels, after a fresh card check of every item | 64 | 21.56 | 1.3 | 0.42 | 0.3 | 8.36 | 5.69 | | 0 |
+| 2026-12-23 | The labeller reads at grammar 10, with sweepers, exchanges of control, and drawbacks fixed after its panel | 64 | 21.56 | 1.3 | 0.42 | 0.3 | 8.41 | 5.68 | | 0 |
 
-The last row is the current baseline, `2026-12-22-9d66442.json`.
+The last row is the current baseline, `2026-12-23-1c7c546.json`.
