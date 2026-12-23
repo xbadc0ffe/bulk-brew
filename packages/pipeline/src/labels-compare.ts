@@ -1,4 +1,4 @@
-// Our labels (PLAN-labeller.md, layer 3) against the pack's Scryfall tags.
+// Our labels (docs/guides/labels.md) against the pack's Scryfall tags.
 // For each label config/labels.json pairs with tags, every card falls on one
 // side: both, ours only, or theirs only. Writes the counts to
 // eval/labels-compare.md (committed), with the hand-checked verdicts from
