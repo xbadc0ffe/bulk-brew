@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
-  "runAt": "2026-12-23T06:38:52.354Z",
-  "sha": "74c1c4b",
+  "runAt": "2026-12-23T06:45:30.968Z",
+  "sha": "e18b7b2",
   "dirty": false,
   "dataVersion": "2026-12-21.s2.l10-8-5.f1",
   "configVersion": "t10.c4.r12.a15.s9.l9.w13.k9.h13.n14.qgvwimy.p135zwc0.gfp6aj1",
@@ -36,7 +36,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 12
+      "ms": 10
     },
     "bulk-blue": {
       "decks": 5,
@@ -87,7 +87,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 7
+      "ms": 8
     },
     "creatures-only-green": {
       "decks": 3,
@@ -172,7 +172,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 1
+      "ms": 2
     },
     "tiny-blue": {
       "decks": 3,
@@ -206,7 +206,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 24
+      "ms": 22
     }
   },
   "bySize": {
@@ -225,7 +225,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 5
     },
     "40": {
       "decks": 16,
@@ -242,7 +242,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 8
+      "ms": 7
     },
     "60": {
       "decks": 16,
@@ -259,7 +259,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 10
+      "ms": 9
     },
     "100": {
       "decks": 16,
@@ -1008,7 +1008,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 27,
+      "ms": 18,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1102,7 +1102,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 8,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1196,7 +1196,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -1291,7 +1291,7 @@
       "commander": "Iron Monger, Sadistic Tycoon",
       "ok": true,
       "archetype": "midrange",
-      "ms": 11,
+      "ms": 10,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1778,7 +1778,7 @@
       "commander": "H.M.S. Bounty, Unlikely Timeship",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1878,7 +1878,7 @@
       "commander": "La Forge, Perceptive Engineer",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2459,7 +2459,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 8,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -2647,7 +2647,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2742,7 +2742,7 @@
       "commander": "Breeches, Eager Pillager",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 11,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2842,7 +2842,7 @@
       "commander": "Hobgoblin, Mantled Marauder",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -3223,7 +3223,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 14,
+      "ms": 15,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3881,7 +3881,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 11,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -4257,7 +4257,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4445,7 +4445,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4634,7 +4634,7 @@
       "commander": "Abomination of Llanowar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 46,
+      "ms": 45,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4833,7 +4833,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 9,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5021,7 +5021,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5115,7 +5115,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5398,7 +5398,7 @@
       "commander": "Lyzolda, the Blood Witch",
       "ok": true,
       "archetype": "aggro",
-      "ms": 10,
+      "ms": 11,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5691,7 +5691,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5980,7 +5980,7 @@
       "commander": "Ms. Marvel, Kamala Khan",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6173,7 +6173,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 2,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6361,7 +6361,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6549,7 +6549,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 0,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6643,7 +6643,7 @@
       "style": "best",
       "ok": true,
       "archetype": "control",
-      "ms": 24,
+      "ms": 25,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6742,7 +6742,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 34,
+      "ms": 22,
       "metrics": {
         "total": 40,
         "exactSize": true,
