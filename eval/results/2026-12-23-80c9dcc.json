@@ -1,10 +1,10 @@
 {
   "date": "2026-12-23",
-  "runAt": "2026-12-23T06:45:30.968Z",
-  "sha": "e18b7b2",
+  "runAt": "2026-12-23T06:54:44.972Z",
+  "sha": "80c9dcc",
   "dirty": false,
   "dataVersion": "2026-12-21.s2.l10-8-5.f1",
-  "configVersion": "t10.c4.r12.a15.s9.l9.w13.k9.h13.n14.qgvwimy.p135zwc0.gfp6aj1",
+  "configVersion": "t10.c4.r12.a15.s9.l9.w13.k9.h13.n14.q1x2kpnp.p135zwc0.gfp6aj1",
   "styles": false,
   "poolFilter": null,
   "poolNames": [
@@ -70,7 +70,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 7
     },
     "bulk-red": {
       "decks": 5,
@@ -87,7 +87,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 8
+      "ms": 7
     },
     "creatures-only-green": {
       "decks": 3,
@@ -138,7 +138,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 5
     },
     "lands-blue": {
       "decks": 5,
@@ -155,7 +155,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 9
     },
     "thin-red": {
       "decks": 3,
@@ -172,7 +172,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 2
+      "ms": 1
     },
     "tiny-blue": {
       "decks": 3,
@@ -206,7 +206,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 22
+      "ms": 21
     }
   },
   "bySize": {
@@ -242,7 +242,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 7
+      "ms": 8
     },
     "60": {
       "decks": 16,
@@ -1008,7 +1008,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 18,
+      "ms": 19,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1102,7 +1102,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 9,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1678,7 +1678,7 @@
       "style": "best",
       "ok": true,
       "archetype": "control",
-      "ms": 5,
+      "ms": 4,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2071,7 +2071,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 8,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2165,7 +2165,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2360,7 +2360,7 @@
       "commander": "Nylea, God of the Hunt",
       "ok": true,
       "archetype": "aggro",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2553,7 +2553,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2647,7 +2647,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 4,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2742,7 +2742,7 @@
       "commander": "Breeches, Eager Pillager",
       "ok": true,
       "archetype": "midrange",
-      "ms": 11,
+      "ms": 9,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2842,7 +2842,7 @@
       "commander": "Hobgoblin, Mantled Marauder",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -3035,7 +3035,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 4,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3317,7 +3317,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 8,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3599,7 +3599,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3693,7 +3693,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 9,
+      "ms": 10,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3787,7 +3787,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 8,
+      "ms": 7,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -4257,7 +4257,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4445,7 +4445,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4734,7 +4734,7 @@
       "commander": "Harald, King of Skemfar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 36,
+      "ms": 37,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4833,7 +4833,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 9,
+      "ms": 8,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -4927,7 +4927,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5021,7 +5021,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5303,7 +5303,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 2,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5398,7 +5398,7 @@
       "commander": "Lyzolda, the Blood Witch",
       "ok": true,
       "archetype": "aggro",
-      "ms": 11,
+      "ms": 10,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5597,7 +5597,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5691,7 +5691,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 5,
+      "ms": 14,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5785,7 +5785,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 8,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5880,7 +5880,7 @@
       "commander": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
       "ok": true,
       "archetype": "aggro",
-      "ms": 7,
+      "ms": 10,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5980,7 +5980,7 @@
       "commander": "Ms. Marvel, Kamala Khan",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 9,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6173,7 +6173,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6455,7 +6455,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 1,
+      "ms": 0,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6549,7 +6549,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 0,
+      "ms": 1,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6836,7 +6836,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 15,
+      "ms": 14,
       "metrics": {
         "total": 20,
         "exactSize": true,
