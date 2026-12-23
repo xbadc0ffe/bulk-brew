@@ -5,7 +5,7 @@ import cardNeeds from '../../../config/card-needs.json';
 import labeller from '../../../config/labeller.json';
 import labelsConfig from '../../../config/labels.json';
 import type { CardNeedsConfig } from '../src/card-needs.ts';
-import { cardEffects } from '../src/labeller/effects.ts';
+import { cardEffects, fullyRead } from '../src/labeller/effects.ts';
 import { compileGrammar, type LabellerConfig } from '../src/labeller/grammar.ts';
 import {
   cardLabels,
@@ -13,6 +13,12 @@ import {
   type CardLabel,
   type LabelsConfig,
 } from '../src/labeller/labels.ts';
+import { readWants } from '../src/labeller/wants.ts';
+import { CardIndex } from '../src/pack.ts';
+import { encodeReadings, placedWants, READING_FORM } from '../src/reading.ts';
+import { cardHasRole } from '../src/roles.ts';
+import { cardHasEffect, cardStrength } from '../src/strength.ts';
+import { CONFIG } from './config.test.ts';
 import { FRESH_CARD } from './fresh-checks-cards.ts';
 
 const GRAMMAR = compileGrammar(
@@ -46,7 +52,16 @@ describe('answers', () => {
   });
 
   it('reads an exchange of control as its own kind of steal', () => {
-    expect(labelsOf('Confusion in the Ranks', 'steal')[0]?.kind).toBe('exchange');
+    expect(labelsOf('Switcheroo', 'steal')).toMatchObject([
+      { kind: 'exchange', side: 'opponents' },
+    ]);
+  });
+
+  it('gives no steal for an exchange you gain nothing from or may not pick', () => {
+    // "Two target creatures you don't control": neither comes to you.
+    expect(labelsOf('Visions of Duplicity', 'steal')).toEqual([]);
+    // "Its controller chooses ... those permanents": an opponent may pick both.
+    expect(labelsOf('Confusion in the Ranks', 'steal')).toEqual([]);
   });
 
   it('lets Equipment attached to the target ride with its removal', () => {
@@ -107,6 +122,83 @@ describe('cards', () => {
 
   it("reads a draw on the card's own mutating as once", () => {
     expect(labelsOf('Dreamtail Heron', 'card-flow')[0]?.repeatable).toBe(false);
+  });
+
+  it('spends no card on a discard you may leave after a draw, but does on an optional loot', () => {
+    expect(labelsOf('Serum-Core Chimera', 'card-advantage')).toMatchObject([
+      { repeatable: true, cards: { gained: 1, spent: 0 } },
+    ]);
+    // "You may draw a card, then discard a card": the "may" is the whole loot's.
+    expect(labelsOf('Visitor from Planet Q', 'card-advantage')).toEqual([]);
+    expect(labelsOf('Visitor from Planet Q', 'card-flow')[0]?.cards).toEqual({
+      gained: 1,
+      spent: 1,
+    });
+  });
+});
+
+describe('the consumers on these readings', () => {
+  const cards = Object.values(FRESH_CARD);
+  const enc = encodeReadings(
+    cards.map((card) => {
+      const e = cardEffects(card, GRAMMAR);
+      return {
+        labels: cardLabels(e, RULES, card),
+        wants: placedWants(readWants(card, e, GRAMMAR)),
+        effectsRead: fullyRead(e),
+      };
+    }),
+  );
+  const read = new Map(cards.map((c, i) => [c.name, { ...c, ...enc.cards[i]! }]));
+  new CardIndex({
+    schema: 2,
+    version: '2026-12-22',
+    builtAt: '2026-12-22T00:00:00Z',
+    cardCount: read.size,
+    cards: [...read.values()],
+    reading: { form: READING_FORM, grammar: '10', labels: '8', wants: '5' },
+    labelTable: enc.labelTable,
+    wantTable: enc.wantTable,
+  });
+  const card = (name: string) => read.get(name)!;
+  const removalRole = CONFIG.roles.roles.find((r) => r.id === 'removal')!;
+  const effect = (label: string) => CONFIG.cardStrength.effects.find((e) => e.label === label)!;
+  const parts = (name: string) =>
+    cardStrength(card(name), CONFIG.cardStrength).parts.map((p) => p.label);
+
+  it('keeps a targeted answer removal beside a sweeper in another ability', () => {
+    // Chandra Nalaar's -X burns one creature; only her -8 hits them all.
+    for (const name of ['Chandra Nalaar', 'Savage Alliance']) {
+      expect(cardHasRole(card(name), removalRole), name).toBe(true);
+      expect(parts(name), name).toEqual(expect.arrayContaining(['removal', 'sweeper']));
+    }
+  });
+
+  it('gives the role to a targeted answer that can sweep, and the score one effect for it', () => {
+    // Overload turns the one ability's "target" into "each": the card answers one creature or all.
+    expect(cardHasRole(card('Mizzium Mortars'), removalRole)).toBe(true);
+    expect(parts('Mizzium Mortars')).toContain('sweeper');
+    expect(parts('Mizzium Mortars')).not.toContain('removal');
+  });
+
+  it('counts an exchange of control you choose as removal', () => {
+    expect(cardHasRole(card('Switcheroo'), removalRole)).toBe(true);
+    expect(cardHasEffect(card('Switcheroo'), effect('removal'))).toBe(true);
+    expect(cardHasRole(card('Visions of Duplicity'), removalRole)).toBe(false);
+  });
+
+  it('marks a shrink that comes again as a drawback, and not one paid as the body enters', () => {
+    const drawback = effect('drawback');
+    // "At the beginning of your upkeep, put a -1/-1 counter on this creature."
+    expect(cardHasEffect(card('Wicker Warcrawler'), drawback)).toBe(true);
+    // "When this creature enters, put two -1/-1 counters on target creature you control."
+    expect(cardHasEffect(card('Plague Belcher'), drawback)).toBe(false);
+  });
+
+  it("marks a gift to an opponent as a drawback, unless it is the card's own exile handed back", () => {
+    const drawback = effect('drawback');
+    expect(cardHasEffect(card('Phantasmal Sphere'), drawback)).toBe(true);
+    expect(cardHasEffect(card('Skyclave Apparition'), drawback)).toBe(false);
   });
 });
 

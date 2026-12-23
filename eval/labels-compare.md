@@ -1,6 +1,6 @@
 # Labels against Scryfall tags
 
-Written by `npm run labels:compare` from `config/labels.json` version 7. Our labels come from the card text alone (`packages/core/src/labeller/labels.ts`); the tags are the pack's Scryfall tags with the local overlay. What each label means: `docs/guides/labels.md`. The cards on each side and the samples to check are in `data/review/labels/compare.md` (not committed).
+Written by `npm run labels:compare` from `config/labels.json` version 8. Our labels come from the card text alone (`packages/core/src/labeller/labels.ts`); the tags are the pack's Scryfall tags with the local overlay. What each label means: `docs/guides/labels.md`. The cards on each side and the samples to check are in `data/review/labels/compare.md` (not committed).
 
 "Bulk" is commons and uncommons outside the Un-sets. A partial label comes from an ability with a sentence the effect layer could not read.
 
@@ -13,8 +13,8 @@ Written by `npm run labels:compare` from `config/labels.json` version 7. Our lab
 | tempo            | 1627       | 40              | 1199  | 25              |
 | lockdown         | 243        | 4               | 208   | 4               |
 | fight            | 333        | 6               | 199   | 2               |
-| card-advantage   | 3983       | 148             | 1685  | 18              |
-| card-flow        | 3102       | 97              | 2230  | 28              |
+| card-advantage   | 3988       | 148             | 1687  | 18              |
+| card-flow        | 3097       | 97              | 2228  | 28              |
 | ramp             | 1428       | 26              | 773   | 6               |
 | fetch            | 57         | 1               | 40    | 0               |
 | ritual           | 260        | 12              | 149   | 2               |
@@ -39,7 +39,7 @@ Written by `npm run labels:compare` from `config/labels.json` version 7. Our lab
 | tutor            | 495        | 2               | 191   | 0               |
 | sacrifice-outlet | 1207       | 33              | 648   | 6               |
 | edict            | 319        | 14              | 148   | 3               |
-| steal            | 165        | 10              | 53    | 0               |
+| steal            | 163        | 9               | 53    | 0               |
 | copy             | 845        | 65              | 165   | 4               |
 | blink            | 162        | 6               | 69    | 0               |
 | land-destruction | 294        | 14              | 173   | 2               |
@@ -51,7 +51,7 @@ Written by `npm run labels:compare` from `config/labels.json` version 7. Our lab
 | goad             | 124        | 8               | 47    | 4               |
 | graveyard-hate   | 337        | 10              | 177   | 2               |
 | drawback         | 1331       | 10              | 741   | 3               |
-| Any label        | 29019      |                 | 17897 |                 |
+| Any label        | 29017      |                 | 17897 |                 |
 | Cards            | 34239      |                 | 20744 |                 |
 
 ## Agreement
@@ -67,8 +67,8 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | tempo            | 1367 | 260       | 269         | 72%       | 120    | 135     | 0    |
 | lockdown         | 169  | 74        | 50          | 58%       | 11     | 35      | 0    |
 | fight            | 278  | 55        | 35          | 76%       | 17     | 14      | 0    |
-| card-advantage   | 3350 | 588       | 2260        | 54%       | 464    | 1649    | 0    |
-| card-flow        | 1957 | 1112      | 431         | 56%       | 83     | 199     | 0    |
+| card-advantage   | 3355 | 588       | 2255        | 54%       | 463    | 1644    | 0    |
+| card-flow        | 1952 | 1112      | 436         | 56%       | 84     | 204     | 0    |
 | ramp             | 1247 | 181       | 275         | 73%       | 105    | 30      | 158  |
 | fetch            | 18   | 39        | 2           | 31%       | 1      | 0       | 0    |
 | ritual           | 137  | 123       | 20          | 49%       | 13     | 6       | 92   |
@@ -93,7 +93,7 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | tutor            | 471  | 24        | 126         | 76%       | 113    | 17      | 0    |
 | sacrifice-outlet | 1191 | 16        | 299         | 79%       | 54     | 0       | 0    |
 | edict            | 306  | 13        | 127         | 69%       | 74     | 6       | 0    |
-| steal            | 159  | 6         | 205         | 43%       | 80     | 47      | 0    |
+| steal            | 157  | 6         | 207         | 42%       | 82     | 47      | 0    |
 | copy             | 578  | 267       | 134         | 59%       | 110    | 0       | 0    |
 | blink            | 161  | 1         | 40          | 80%       | 21     | 0       | 0    |
 | land-destruction | 281  | 13        | 236         | 53%       | 71     | 0       | 0    |
@@ -114,8 +114,8 @@ For each label with tags to compare, the cards both sides mark, the cards only w
 | tempo            | 996  | 203       | 134         | 75%       | 31     | 88      | 0    |
 | lockdown         | 147  | 61        | 23          | 64%       | 4      | 15      | 0    |
 | fight            | 171  | 28        | 13          | 81%       | 4      | 8       | 0    |
-| card-advantage   | 1361 | 311       | 1283        | 46%       | 85     | 1140    | 0    |
-| card-flow        | 1446 | 774       | 234         | 59%       | 23     | 100     | 0    |
+| card-advantage   | 1363 | 311       | 1281        | 46%       | 85     | 1138    | 0    |
+| card-flow        | 1444 | 774       | 236         | 59%       | 23     | 102     | 0    |
 | ramp             | 731  | 42        | 73          | 86%       | 14     | 15      | 41   |
 | fetch            | 14   | 26        | 2           | 33%       | 1      | 0       | 0    |
 | ritual           | 94   | 55        | 7           | 60%       | 3      | 3       | 38   |

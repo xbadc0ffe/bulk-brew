@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -58,12 +58,12 @@
             "^no-keyword:flanking$",
             "^not-type:creature$"
           ],
-          "notSameCard": {
+          "notKinds": ["burn", "shrink", "minus-counters"],
+          "maxCostLife": 20,
+          "notSameAbility": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
-          },
-          "notKinds": ["burn", "shrink", "minus-counters"],
-          "maxCostLife": 20
+          }
         },
         {
           "anyLabels": ["removal"],
@@ -78,13 +78,13 @@
             "^no-keyword:flanking$",
             "^not-type:creature$"
           ],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          },
           "kinds": ["burn", "shrink", "minus-counters"],
           "minAmount": 2,
-          "maxCostLife": 20
+          "maxCostLife": 20,
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         },
         {
           "anyLabels": ["removal"],
@@ -99,20 +99,20 @@
             "^no-keyword:flanking$",
             "^not-type:creature$"
           ],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          },
           "kinds": ["burn", "shrink", "minus-counters"],
           "repeatable": true,
           "speeds": ["instant", "sorcery"],
-          "maxCostLife": 20
+          "maxCostLife": 20,
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          }
         },
         {
           "anyLabels": ["fight"],
           "sides": ["opponents"],
           "objects": ["creature", "any", "self"],
-          "notSameCard": {
+          "notSameAbility": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
           }
@@ -123,7 +123,7 @@
           "objects": ["creature", "permanent", "planeswalker"],
           "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
           "condition": false,
-          "notSameCard": {
+          "notSameAbility": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
           }
@@ -138,11 +138,7 @@
             "anyLabels": ["pump"],
             "sides": ["yours"]
           },
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
         },
         {
           "anyLabels": ["lockdown"],
@@ -156,20 +152,16 @@
             "anyLabels": ["pump"],
             "sides": ["yours"]
           },
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
         },
         {
           "anyLabels": ["steal"],
           "sides": ["opponents"],
-          "kinds": ["while", "lasting"],
+          "kinds": ["while", "lasting", "exchange"],
           "condition": false,
           "objects": ["creature", "permanent", "planeswalker"],
           "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
+          "notSameAbility": {
             "anyLabels": ["sweeper"],
             "sides": ["opponents", "both"]
           }
@@ -725,7 +717,33 @@
       "labels": [
         {
           "anyLabels": ["drawback"],
-          "sides": ["yours"]
+          "sides": ["yours"],
+          "notKinds": ["minus-counters", "opponent-gain"]
+        },
+        {
+          "anyLabels": ["drawback"],
+          "sides": ["yours"],
+          "kinds": ["minus-counters"],
+          "repeatable": true
+        },
+        {
+          "anyLabels": ["drawback"],
+          "sides": ["yours"],
+          "kinds": ["opponent-gain"],
+          "notAbilityWant": {
+            "events": ["leaves"],
+            "from": ["trigger"],
+            "self": true
+          }
+        },
+        {
+          "anyLabels": ["drawback"],
+          "sides": ["yours"],
+          "kinds": ["opponent-gain"],
+          "notSameCard": {
+            "anyLabels": ["removal", "steal", "discard"],
+            "sides": ["opponents"]
+          }
         }
       ]
     },

@@ -1,5 +1,5 @@
 {
-  "version": "7",
+  "version": "8",
   "vocabulary": {
     "manaTokens": ["Treasure", "Gold"],
     "playerVerbs": [
@@ -2447,9 +2447,10 @@
               "token",
               "land"
             ],
-            "whose": ["any", "opponent"],
+            "whose": ["any"],
             "notSelect": ["self"]
           },
+          "notReferenced": true,
           "notWho": [
             "target-opponent",
             "each-opponent",
@@ -2461,10 +2462,11 @@
           "set": {
             "kind": "exchange"
           },
-          "note": "\"Exchange control of target creature you control and target creature an opponent controls\": you give one back, so it is told apart from a plain steal."
+          "note": "\"Exchange control of two target creatures\": you give one back, so it is told apart from a plain steal. Two permanents you don't control (Visions of Duplicity) give you neither, and permanents another sentence picked (Confusion in the Ranks: \"its controller chooses\") may be picked by an opponent: no steal."
         },
         {
           "verbs": ["gain-control"],
+          "notDetail": ["exchange"],
           "object": {
             "kinds": [
               "creature",
@@ -2517,6 +2519,7 @@
           ],
           "test": ["notToOpponent"],
           "duration": ["lasting", "none"],
+          "notDetail": ["exchange"],
           "set": {
             "kind": "lasting"
           }

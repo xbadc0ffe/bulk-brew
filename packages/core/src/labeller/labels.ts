@@ -4025,6 +4025,14 @@ function cardCounts(
           t.spent += again * n;
           t.found.push({ member: mi, at, kind: 'discard', gain: false });
         } else if (verb === 'discard' && side !== 'opponents') {
+          // "Draw a card, then you may discard a card": after the draw, a discard you may leave
+          // is your choice, not a price (Serum-Core Chimera). Before a gain, "you may discard a
+          // card. If you do" still pays for it (Resonance Technician), and so does "you may draw a
+          // card, then discard a card", where the "may" is the loot's (Visitor from Planet Q).
+          const drawnFirst = t.found.some(
+            (f) => f.gain && f.member === mi && !isOptional(list[f.at]!.rec),
+          );
+          if (isOptional(info.rec) && drawnFirst) return;
           const n = countValue(amountOf(info.rec), o ? objectCount(o) : 1);
           const conditions = conditionTexts(info.rec);
           t.spent += again * per * avoidableDiscard(conditions, n);

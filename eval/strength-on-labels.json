@@ -1,204 +1,138 @@
 {
   "seed": "strength-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l9-6-4.f1",
+  "dataVersion": "2026-12-21.s2.l10-8-5.f1",
   "effects": {
     "removal": {
-      "seed": "strength-on-labels-102a",
+      "seed": "strength-on-labels-fx1",
       "decision": "labels",
-      "why": "Stays on labels after the reading pass. Its clauses now leave out an ability whose cost pays more life than a player starts with (`maxCostLife` 20: Aetherflux Reservoir). On a fresh sample (`strength-on-labels-102a`): 25 to 0 (5 arguable) on the tags-only group and 23 to 3 (4 arguable) on the labels-only group. The other side was right on labels only: Krovikan Whispers, Captivating Glance, Blood Lust.",
+      "why": "Stays on labels with the reading at grammar 10. Its clauses leave out an ability whose cost pays more life than a player starts with (`maxCostLife` 20: Aetherflux Reservoir), and a sweeper keeps out only the answer in its own ability, so a card with a targeted answer and a sweeper in another ability earns both (Chandra Nalaar); an exchange of control you choose both sides of counts (Switcheroo). On a fresh sample (`strength-on-labels-fx1`): 29 to 0 (1 arguable) on the tags-only group and 25 to 3 (2 arguable) on the labels-only group. The other side was right on labels only: Swallow the Hero Whole, Hour of Need, Mark of the Oni.",
       "cards": {
-        "863bb8d8-4571-4775-87e3-d6f3ec88c835": {
-          "name": "Consuming Vortex",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only; the creature comes back."
-        },
-        "d9d76570-d951-4c09-aa0e-c204c3407aaf": {
-          "name": "Gideon's Defeat",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits white attacking or blocking creatures, a one-color answer."
-        },
-        "5c615c99-77b7-4bea-9286-1e8d257153fb": {
-          "name": "Power of Persuasion",
-          "group": "tags",
-          "answer": "no",
-          "why": "Random: nearly half the rolls are a plain bounce, the library result lets the owner put it on top, and the steal is temporary."
-        },
-        "d3d67bf0-2e9e-463f-8df8-990ab906fdec": {
-          "name": "Leaf Arrow",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with flying."
-        },
-        "201a4455-1b6b-4e13-a0d5-4cf2116e1673": {
-          "name": "In Bolas's Clutches",
+        "98950aaf-d0b8-420b-9e6a-c7d07d0f8588": {
+          "name": "Soul Seizer // Ghastly Haunting",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of any permanent for good."
+          "why": "After it connects, it becomes a Control Magic on one of that player's creatures, a steal for good."
+        },
+        "cd0d7141-46d2-4aa3-bc77-6b3b4513803e": {
+          "name": "Control Magic",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of any creature for good."
         },
         "2c37d4e1-6b76-4feb-933b-1752ecc6d3e8": {
           "name": "Modify Memory",
           "group": "labels",
           "answer": "yes",
-          "why": "Swap a weak creature of yours for their best one, a lasting steal."
+          "why": "Exchanging control takes their creature for good; you give up a weaker one, much like sacrificing one of your own too."
         },
-        "5068eba6-ccf0-45f2-b0db-40f787ee3308": {
-          "name": "Rules of Acquisition",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Steals any nonland permanent for good, though the opponent draws three."
-        },
-        "1579bf86-4400-4467-88e8-1c5ba1209804": {
-          "name": "Recoil",
+        "f4bd26d5-4448-451f-9909-b6dea1551af7": {
+          "name": "Implement of Combustion",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce; the player can discard another card and keep the creature."
+          "why": "One point of damage, once, and only to a player or planeswalker."
         },
-        "661a99ef-8d5b-4aac-98f6-52b17a8ecf52": {
-          "name": "Turntimber Basilisk",
+        "205ffa76-ff8e-4405-b21a-42358a9883c2": {
+          "name": "Active Volcano",
           "group": "tags",
+          "answer": "no",
+          "why": "Destroys only blue permanents, an answer limited to one color."
+        },
+        "29ae5540-5fdf-48be-86ba-b4db0fe19f6c": {
+          "name": "Vapor Snare",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A lasting steal; the upkeep cost only bounces a land that you can play again."
+        },
+        "9af9b8de-eff6-48da-979b-4125e7965a11": {
+          "name": "Cut the Tethers",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounces Spirits only, and bounce does not last."
+        },
+        "5a81755f-bc44-47ac-8039-8847a5e37922": {
+          "name": "Brainwash",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only taxes attacking; the creature still blocks and stays."
+        },
+        "adfba95e-c73c-415d-adea-edcd04372ba4": {
+          "name": "Virulent Plague",
+          "group": "tags",
+          "answer": "no",
+          "why": "Hits only tokens."
+        },
+        "c645fab4-51ac-440c-b112-57777c8f4676": {
+          "name": "Corrupted Conscience",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of any creature for good."
+        },
+        "612c9079-adae-4fe5-9a72-8efc09ddfe5c": {
+          "name": "Practiced Tactics",
+          "group": "labels",
           "answer": "arguable",
-          "why": "Forcing a chosen creature to block a deathtoucher kills it, but it works through combat and the Basilisk usually dies too."
+          "why": "Damage depends on party size: it deals 0 with no party and 2 with one member, so it is real removal only in a party deck, and only in combat."
         },
-        "bca3f496-ce2a-4715-ae47-5641c33d629e": {
-          "name": "Giant's Grasp",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A lasting steal of any nonland permanent, but only castable with a Giant you control."
-        },
-        "98ec58aa-8776-4a19-bff8-e288a9bd6bac": {
-          "name": "Pyrrhic Blast",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifice a creature to deal its power in damage to any target, like Fling."
-        },
-        "b46351cf-73c7-493c-b8a7-5d7bedc8b205": {
-          "name": "Ambulatory Edifice",
+        "618cd1bc-4422-441b-906f-1a209277be93": {
+          "name": "Crushing Canopy",
           "group": "tags",
           "answer": "no",
-          "why": "A single -1/-1 until end of turn, like one ping."
+          "why": "The creature mode hits only flyers; the other mode is enchantment removal."
         },
-        "879ba7c4-4557-4166-adb0-b52454816e5a": {
-          "name": "Enslave",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of a creature for good."
-        },
-        "ebdace8f-8e8e-411b-b1d5-5b27cca7d9fb": {
-          "name": "Duskmourn's Domination",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of a creature for good."
-        },
-        "77db8db4-9fe4-478e-b919-5348b0b87b0d": {
-          "name": "Dominate",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Instant-speed permanent steal of a creature, scaled by X."
-        },
-        "1056b27c-125c-4daa-a0c8-533efc9ccc32": {
-          "name": "Vanish from Sight",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Puts any nonland permanent into its library, but the owner picks the top and draws it again."
-        },
-        "d0e1904e-1a37-41f6-8582-b9ea794bb886": {
-          "name": "Abduction",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of a creature for good; it only goes home if it dies."
-        },
-        "c16367eb-1c0a-4197-8e2f-2d74e4381024": {
-          "name": "Akoum Boulderfoot",
+        "b0d66546-c6a3-4052-b86e-98c3c2ab44b3": {
+          "name": "Kessig Forgemaster // Flameheart Werewolf",
           "group": "tags",
           "answer": "no",
-          "why": "One point of damage once."
+          "why": "Combat damage only to a creature that blocks it or is blocked by it."
         },
-        "4baf3db8-6f35-4101-9b21-15f4384c249a": {
-          "name": "Krovikan Whispers",
-          "group": "labels",
+        "bcc6eece-75ea-494c-b33a-d4477d504e0b": {
+          "name": "Sink into Stupor // Soporific Springs",
+          "group": "tags",
           "answer": "no",
-          "why": "Cumulative upkeep makes the steal temporary, and you lose life when it ends."
+          "why": "Bounce, which does not last."
+        },
+        "2a29d028-d1a4-413f-9c01-d6842294420a": {
+          "name": "Fulminous Forte",
+          "group": "labels",
+          "answer": "yes",
+          "why": "5 damage to target creature or planeswalker kills most of them."
         },
         "86da33ac-f8ac-48c8-a50b-22fd761dff8f": {
           "name": "Domestication",
           "group": "labels",
           "answer": "yes",
-          "why": "Lasting steal of any creature with power 3 or less, which is most creatures."
+          "why": "A lasting steal of any creature with power 3 or less, which is a broad class."
         },
-        "37043e1e-4556-45f7-9484-15dd8ed5272b": {
-          "name": "Rat Out",
-          "group": "tags",
-          "answer": "no",
-          "why": "A single -1/-1 until end of turn."
+        "112df1e4-01aa-4e01-b56f-b5ae519c87fd": {
+          "name": "Take Possession",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of any permanent, creatures included, for good."
         },
-        "ccc168ef-b93b-4bff-89a3-80984d3625de": {
-          "name": "Fractured Loyalty",
+        "1ebdc091-16d5-4803-821a-ac8c4696b5bc": {
+          "name": "Binding Grasp",
           "group": "labels",
           "answer": "arguable",
-          "why": "Needs your own targeting effect to take the creature, and the opponent can take it back the same way."
+          "why": "The steal lasts only while you pay {1}{U} every upkeep, a heavy ongoing cost."
         },
-        "e35c8206-98d0-44ab-8770-823a5ff7ab72": {
-          "name": "Goblin Javelineer",
-          "group": "tags",
-          "answer": "no",
-          "why": "One damage only to a creature blocking it."
-        },
-        "bb039957-9e88-48cf-b41c-38d42eb87251": {
-          "name": "Polygraph Orb",
-          "group": "tags",
-          "answer": "no",
-          "why": "The opponent chooses; they can discard or lose life instead of sacrificing."
-        },
-        "d2497a5e-ff2b-4024-9b14-634304d583fe": {
-          "name": "Sea God's Scorn",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "bda363b6-4be1-4415-8b3e-92882df1f630": {
-          "name": "Illusory Wrappings",
+        "188a3f61-3f7c-450d-8ee7-e12ad13b86c6": {
+          "name": "Gnashing of Teeth",
           "group": "labels",
           "answer": "yes",
-          "why": "An Aura that makes the creature a 0/2 for good."
+          "why": "-5/-5 kills most creatures and exiles them."
         },
-        "6af596d2-f075-4f55-b088-a5237fcdaa51": {
-          "name": "Psychic Purge",
-          "group": "tags",
-          "answer": "no",
-          "why": "One point of damage once."
-        },
-        "78f99c66-cb50-49e3-ab2d-e7755818ffd7": {
-          "name": "The Trickster-God's Heist",
+        "ed99a0b8-d82d-4c80-af97-cabd333620df": {
+          "name": "Tractor Beam",
           "group": "labels",
           "answer": "yes",
-          "why": "Chapter I swaps your weak creature for their best one for good."
-        },
-        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
-          "name": "Bilbo, Luckwearer // Burglar's Plot",
-          "group": "labels",
-          "answer": "yes",
-          "why": "The adventure swaps a weak permanent of yours for their best one of the same type for good."
+          "why": "Takes control of a creature for good."
         },
         "5912546a-acc2-448c-b042-64bdac5ec129": {
           "name": "Mind Control",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of a creature for good."
-        },
-        "54831951-2cd3-41bb-8326-6cfce48feb34": {
-          "name": "Boggart Arsonists",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits Scarecrows or Plains."
-        },
-        "2002dd67-2347-4869-98de-299074206684": {
-          "name": "Hour of Need",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Exiles the creature but gives its controller a 4/4 flyer, so it only answers creatures better than that."
+          "why": "Takes control of any creature for good."
         },
         "bda496f9-5362-46f2-ad4f-cd96410c3c61": {
           "name": "Volition Reins",
@@ -206,167 +140,233 @@
           "answer": "yes",
           "why": "Takes control of any permanent for good."
         },
-        "ed3652da-0127-4c9e-9913-f20becdd0ba9": {
-          "name": "Scattershot",
+        "c8df3d1f-130e-4391-9bec-3f2d345a13fb": {
+          "name": "Sparkmage's Gambit",
+          "group": "tags",
+          "answer": "no",
+          "why": "A single point of damage once to each target."
+        },
+        "b5c8e24a-f4d7-42dc-8117-905ad0bad888": {
+          "name": "Atlantis Attacks",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce or a token, neither of which removes for good."
+        },
+        "7aba1039-f108-423e-8aa4-d9d8b4da2414": {
+          "name": "Mold Shambler",
           "group": "tags",
           "answer": "arguable",
-          "why": "One damage per copy; it depends on how many spells you cast first in the turn."
+          "why": "Can destroy a planeswalker when kicked, but never a creature; it is mostly artifact, enchantment and land removal."
         },
-        "a37adc18-ea11-4972-8d04-936cf3fe2613": {
-          "name": "Lost in the Spirit World",
+        "e4f44a37-1e66-4f60-9af2-1e67ba58445b": {
+          "name": "Gore Vassal",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "One -1/-1 counter once, and it is built as a regeneration trick."
         },
-        "7fd7d20d-d44c-443c-a2cf-320f39a3bec4": {
-          "name": "Stinging Shot",
+        "8ec6b0f1-8928-457c-adf0-c74a28edc86f": {
+          "name": "Blister Beetle",
           "group": "tags",
           "answer": "no",
-          "why": "Only hits creatures with flying."
+          "why": "-1/-1 once, the same as a single point of damage."
         },
-        "736168bb-0a5c-4b29-9f82-1319cd112873": {
-          "name": "Quillmane Baku",
+        "ccf1336c-2ea5-4582-84a5-0b29b3cca6c2": {
+          "name": "Forced Retreat",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "Puts it on top of the library, so it is drawn again next turn; it does not get rid of it for good."
         },
-        "1ebdc091-16d5-4803-821a-ac8c4696b5bc": {
-          "name": "Binding Grasp",
+        "2707f9f4-2b80-47ac-af0a-99fc53af94bf": {
+          "name": "Retraction Helix",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce, which does not last."
+        },
+        "03008c7d-c738-473d-a968-1922b2899d1a": {
+          "name": "Roadside Blowout",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce plus a card, which does not last."
+        },
+        "bd7ad427-11d9-40d1-b292-71f985711665": {
+          "name": "Barrin's Unmaking",
+          "group": "tags",
+          "answer": "no",
+          "why": "Conditional bounce, which does not last."
+        },
+        "879ba7c4-4557-4166-adb0-b52454816e5a": {
+          "name": "Enslave",
           "group": "labels",
           "answer": "yes",
-          "why": "Lasting steal as long as you keep paying two mana a turn."
+          "why": "Takes control of any creature for good."
+        },
+        "761ebd6a-8f53-46fa-b3cd-16616b773007": {
+          "name": "Just the Wind",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce, which does not last."
+        },
+        "4d5a970b-dd36-4871-a2aa-36ba21917cdf": {
+          "name": "Into the Void",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce, which does not last."
+        },
+        "93265f4d-2bd5-414f-8f45-0447cf54a2f6": {
+          "name": "Swallow the Hero Whole",
+          "group": "labels",
+          "answer": "no",
+          "why": "Each player exiles their own creature, which returns later; temporary, and not an ordinary deck card."
         },
         "fcc9f3bc-0bc3-4189-a4d0-9698594b99a8": {
           "name": "Enchanted River's Grasp",
           "group": "labels",
           "answer": "yes",
-          "why": "Keeps the creature tapped for good and strips its abilities."
+          "why": "An Aura that taps the creature and keeps it from untapping for good, also stripping its abilities."
         },
-        "bcc6eece-75ea-494c-b33a-d4477d504e0b": {
-          "name": "Sink into Stupor // Soporific Springs",
+        "b7639d86-4c7c-423f-8b13-fde3086d3cbb": {
+          "name": "Plague Wight",
           "group": "tags",
           "answer": "no",
-          "why": "Bounce only."
+          "why": "-1/-1 only to creatures blocking it, a combat-only effect."
         },
-        "57831c07-6915-4579-b3e1-de93a3664444": {
-          "name": "Aven Surveyor",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "4ce00fdf-c4da-492a-81c9-8c93dd0bf620": {
-          "name": "Mark of the Oni",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A lasting steal only if you control a Demon; otherwise it returns at end of turn."
-        },
-        "5751df7a-aa9a-4a27-b7ab-445ec4bcbdee": {
-          "name": "Trip Wire",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits creatures with horsemanship."
-        },
-        "11a372c7-3c7c-431c-9532-f2bae93f1c33": {
-          "name": "Captivating Glance",
-          "group": "labels",
-          "answer": "no",
-          "why": "Control flips with a clash each turn; not a lasting steal."
-        },
-        "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3": {
-          "name": "Geistflame",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Two single pings over two casts; kills small creatures but is not a repeatable ping."
-        },
-        "29ae5540-5fdf-48be-86ba-b4db0fe19f6c": {
-          "name": "Vapor Snare",
+        "0c061a1b-206a-4fcc-92e5-30c8ed9d65c1": {
+          "name": "Artistic Process",
           "group": "labels",
           "answer": "yes",
-          "why": "Lasting steal; returning a land each upkeep can be replayed."
+          "why": "6 damage to target creature kills almost anything."
         },
-        "b94c0336-2ca8-4bb1-bb1f-e9babd1826ad": {
-          "name": "Hydroblast",
+        "2002dd67-2347-4869-98de-299074206684": {
+          "name": "Hour of Need",
+          "group": "labels",
+          "answer": "no",
+          "why": "Swaps their creature for a 4/4 flyer, so it is mostly a trick for your own creatures, not removal."
+        },
+        "8a9525f4-74a6-44f0-a1b1-d57937d7783b": {
+          "name": "Temporal Fissure",
           "group": "tags",
           "answer": "no",
-          "why": "Only hits red permanents."
+          "why": "Bounce, even when copied by storm."
         },
-        "ed99a0b8-d82d-4c80-af97-cabd333620df": {
-          "name": "Tractor Beam",
+        "0ee9a743-c678-4a76-b106-53f57a84848d": {
+          "name": "Shifting Loyalties",
           "group": "labels",
           "answer": "yes",
-          "why": "Steals a creature for good, though it stays tapped."
+          "why": "Exchanging two creatures takes their creature for good in return for a weaker one of yours."
         },
-        "4ce95005-82b3-4921-b1c4-60d775a012a2": {
-          "name": "Hearth Charm",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hits artifact creatures."
-        },
-        "b400700c-1d82-4721-a166-56f88ba6ad19": {
-          "name": "Academy Journeymage",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "8ab71a49-ce81-44f7-b940-50e7aba64df9": {
-          "name": "Sea God's Revenge",
-          "group": "tags",
-          "answer": "no",
-          "why": "Bounce only."
-        },
-        "55a253f9-f44d-4898-af83-fea68b7b279d": {
-          "name": "Blood Lust",
-          "group": "labels",
-          "answer": "no",
-          "why": "Always leaves the creature with at least 1 toughness, so it never kills alone."
-        },
-        "c645fab4-51ac-440c-b112-57777c8f4676": {
-          "name": "Corrupted Conscience",
+        "106ca7bd-6dad-43fe-af58-8667ebddb2eb": {
+          "name": "Legacy's Allure",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of a creature for good."
+          "why": "A lasting steal of a creature, once enough counters have built up."
         },
-        "a3b3b9ae-1e48-481d-80a5-7e2a26cf2f50": {
-          "name": "Screams from Within",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "A lasting -1/-1 that returns after each kill, but only kills toughness 1 creatures."
-        },
-        "a503d302-6b12-4d82-9ba6-73efbcb1b1a2": {
-          "name": "Persuasion",
+        "78f99c66-cb50-49e3-ab2d-e7755818ffd7": {
+          "name": "The Trickster-God's Heist",
           "group": "labels",
           "answer": "yes",
-          "why": "Takes control of a creature for good."
+          "why": "Chapter I exchanges creatures for good, taking their best for your worst."
         },
-        "9abeb38c-2243-424c-bfbc-87aa45b6ea4f": {
-          "name": "Blindblast",
+        "d0e1904e-1a37-41f6-8582-b9ea794bb886": {
+          "name": "Abduction",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of any creature for good."
+        },
+        "24d2cbf6-6268-4da3-8413-6c76679576fe": {
+          "name": "Execute",
           "group": "tags",
           "answer": "no",
-          "why": "One point of damage once."
+          "why": "Hits only white creatures."
         },
-        "2f94cb83-1f48-4293-b219-67830c074aeb": {
-          "name": "Enthralling Hold",
+        "ae5ee92a-5915-49ce-aa4c-611ab711b2ef": {
+          "name": "D'Ghor Bloodletter",
           "group": "labels",
           "answer": "yes",
-          "why": "Lasting steal of a tapped creature, such as one that attacked."
+          "why": "Each player sacrifices a creature, an edict that counts even though you sacrifice too."
+        },
+        "a73d9109-36e0-40ea-ab06-5c5f7eb4ac54": {
+          "name": "Bilbo, Luckwearer // Burglar's Plot",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The Adventure exchanges two creatures for good, taking theirs."
+        },
+        "39050823-ccda-43c0-818d-d5db15d82b99": {
+          "name": "Kjeldoran Frostbeast",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroys only creatures in combat with it."
+        },
+        "5e35df8a-2404-4b3b-888a-25d663bd4383": {
+          "name": "Goblin Shrine",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage only to Goblins."
+        },
+        "a7fe7621-9bb1-4d0d-8b50-c179c685d79d": {
+          "name": "Proctor's Gaze",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce plus a land, which does not last."
+        },
+        "80559618-9dd9-4987-b3bc-1a1b5537bbc5": {
+          "name": "Tunnel",
+          "group": "tags",
+          "answer": "no",
+          "why": "Walls only."
+        },
+        "5c28fc22-7da6-4f15-b02b-6ff10981466c": {
+          "name": "Magnetic Mountain",
+          "group": "tags",
+          "answer": "no",
+          "why": "Affects blue creatures only, and only by tapping."
+        },
+        "d599a38c-7719-443e-bb59-55bd43a8fee6": {
+          "name": "Confiscate",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of any permanent for good."
+        },
+        "7bb41690-f8ec-462a-ba29-be453eb86fca": {
+          "name": "Sandstorm",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage to attackers once."
+        },
+        "386b8c1f-620c-4561-a9d5-d01e2eb5f12a": {
+          "name": "Murk Strider",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounce, which does not last."
+        },
+        "8dd2e73a-d1b4-4d26-857f-9eb8e384c8ff": {
+          "name": "Iroh's Demonstration",
+          "group": "labels",
+          "answer": "yes",
+          "why": "4 damage to target creature kills most of them."
+        },
+        "c333eb79-300e-4dc0-9126-8dca1bac6ef2": {
+          "name": "Demotion",
+          "group": "tags",
+          "answer": "no",
+          "why": "It stops blocking, but the creature can still attack."
+        },
+        "5068eba6-ccf0-45f2-b0db-40f787ee3308": {
+          "name": "Rules of Acquisition",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Takes control of any nonland permanent for good, though the opponent draws three."
         },
         "fdac480b-03b5-4ece-b42a-e6928b609419": {
           "name": "Lullmage's Domination",
           "group": "labels",
           "answer": "yes",
-          "why": "Lasting steal of a creature with mana value X."
-        },
-        "33ef3d51-845d-460b-97a0-95e7591cf466": {
-          "name": "Gnawing Vermin",
-          "group": "tags",
-          "answer": "no",
-          "why": "A single -1/-1 until end of turn when it dies."
-        },
-        "cd0d7141-46d2-4aa3-bc77-6b3b4513803e": {
-          "name": "Control Magic",
-          "group": "labels",
-          "answer": "yes",
           "why": "Takes control of a creature for good."
+        },
+        "4ce00fdf-c4da-492a-81c9-8c93dd0bf620": {
+          "name": "Mark of the Oni",
+          "group": "labels",
+          "answer": "no",
+          "why": "Without a Demon it is sacrificed at the first end step, so outside a Demon deck it is only a one-turn steal."
         }
       }
     },
@@ -831,6 +831,12 @@
           "group": "tags",
           "answer": "no",
           "why": "It only takes creatures with shadow and returns them when it leaves the battlefield."
+        },
+        "2a18b3f0-8a78-46d8-b60f-3cd634062f1b": {
+          "name": "Refute Destiny",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Exiles for good, but only green or blue targets; two colors is wider than the one-color limit yet still a narrow, opponent-dependent answer."
         }
       },
       "candidate": [
@@ -1045,6 +1051,12 @@
           "group": "tags",
           "answer": "no",
           "why": "Bounce plus a discard the player chooses; the permanent usually stays in hand."
+        },
+        "c3c25a2c-f71c-4cb7-9117-0bcda9248bfd": {
+          "name": "Prismari Charm",
+          "group": "tags",
+          "answer": "no",
+          "why": "Its only any-permanent mode is bounce to hand, which does not last; the damage mode is just 1 to creatures, players, or planeswalkers."
         }
       },
       "candidate": [
@@ -1555,6 +1567,12 @@
           "group": "tags",
           "answer": "no",
           "why": "The sacrifice comes from combat damage to creatures and the opponent picks any noncreature, nonland permanent."
+        },
+        "5f808e3b-6b69-4b46-8a92-36d960527acc": {
+          "name": "Nissa's Defeat",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hits green enchantments (plus Forests and green planeswalkers), an answer to one color only."
         }
       }
     },
@@ -2860,6 +2878,18 @@
           "group": "tags",
           "answer": "no",
           "why": "Every player draws a card alike."
+        },
+        "5a7b89a6-d42d-4fd4-8754-d9c3e3df2118": {
+          "name": "Battle of Frost and Fire",
+          "group": "tags",
+          "answer": "no",
+          "why": "Chapter III draws two then discards one per big spell, a draw of two at once (card draw), not a one-card cantrip or loot."
+        },
+        "e4e6cb61-f673-4f36-b95c-c84a68459503": {
+          "name": "Hypothesizzle",
+          "group": "tags",
+          "answer": "no",
+          "why": "Draws two cards at once; the optional discard only fuels the damage, so its draw is rated as card draw."
         }
       }
     },
@@ -3227,6 +3257,12 @@
           "group": "labels",
           "answer": "yes",
           "why": "Once a creature card is exiled with it, it can pay {6} again and again for another 6/6 copy."
+        },
+        "734be5ec-6148-48b9-9021-380e9b62ec23": {
+          "name": "Trumpeting Gnarr",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Makes a 3/3 Beast when it mutates, usually once; repeats only if more mutate creatures go on the same pile."
         }
       },
       "candidate": [
@@ -4035,6 +4071,30 @@
           "group": "tags",
           "answer": "yes",
           "why": "Makes two lasting Vibranium mana rocks, restricted to artifacts, which still counts."
+        },
+        "f93dc9cc-3dd2-4e2b-b972-217ab9d89dfe": {
+          "name": "Brazen Collector",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Adds R every time it attacks, so repeated mana, but only on turns it can attack safely and only for use after combat."
+        },
+        "54f8acb1-58f3-49d1-bff8-c1b578245936": {
+          "name": "Kessig Naturalist // Lord of the Ulvenwald",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Adds R or G each attack on both faces, repeated mana, but tied to attacking and usable only after combat that turn."
+        },
+        "91303465-4b98-4ecc-82f4-cfd2f9a0f8a7": {
+          "name": "Gemstone Array",
+          "group": "tags",
+          "answer": "no",
+          "why": "Pays {2} to store one mana later; it never adds net mana, it only stores and fixes colors."
+        },
+        "5f4939dc-6e87-47fa-8287-9da60d4b5db2": {
+          "name": "Gilded Ghoda",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A permanent that keeps making a Treasure each time it attacks saddled, so lasting extra mana."
         }
       }
     },
@@ -4402,6 +4462,36 @@
           "group": "labels",
           "answer": "arguable",
           "why": "A lasting team +1 power, but the -1 toughness kills X/1s and weakens defense."
+        },
+        "366a218e-84d3-4cf9-bbc8-f2f8ecce92a3": {
+          "name": "Herald of Secret Streams",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Static: all your creatures with +1/+1 counters can't be blocked, a lasting team evasion grant in a counters deck."
+        },
+        "aebfdcc0-c5b9-4737-8498-764a5021b087": {
+          "name": "Graaz, Unstoppable Juggernaut",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Static: your other creatures become 5/3 Juggernauts for as long as it stays, a big team boost for small creatures and tokens."
+        },
+        "915b75d1-b5e3-4aca-a54c-beaccef0a2e4": {
+          "name": "Innkeeper's Talent",
+          "group": "labels",
+          "answer": "no",
+          "why": "Puts a counter on one creature each combat and doubles counters; the ward 1 for countered permanents is minor protection, not a team boost."
+        },
+        "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c": {
+          "name": "Skeletal Swarming",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Skeleton lord: every Skeleton gets trample and +X/+0 for as long as it stays."
+        },
+        "2b934761-5720-477b-94b7-d1d91dc581a6": {
+          "name": "Marrow-Gnawer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "A Rat lord: all Rats have fear, lasting evasion for your Rats."
         }
       },
       "candidate": [
@@ -4815,6 +4905,102 @@
           "group": "labels",
           "answer": "no",
           "why": "It only returns with a counter on itself."
+        },
+        "d3b62851-6013-49e5-8808-fa61b1bdfe98": {
+          "name": "Mysterious Egg",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Gets a counter each time something mutates onto it, which repeats only in a deck with several mutate creatures."
+        },
+        "90ec956f-b6de-4214-9b5a-895280e542c1": {
+          "name": "Spike Rogue",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can keep moving counters by activated ability, but only shifts its own fixed two counters (or ones already on your creatures), so the total never grows."
+        },
+        "d7fcf43a-191f-4f44-aade-0cf89079a0c5": {
+          "name": "Spike Worker",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves its two starting counters to other creatures one at a time; repeated placement, but no new counters."
+        },
+        "7776b2dd-5795-458d-81da-54fed22d5ee2": {
+          "name": "Spike Weaver",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves its three starting counters to other creatures; repeated placement from a fixed supply, no net growth."
+        },
+        "5b147eab-39dd-4c2a-8f59-d778037788aa": {
+          "name": "Spike Feeder",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves its two starting counters to other creatures; repeated placement from a fixed supply, no net growth."
+        },
+        "f088817a-570d-4480-bc59-f2ad6675a71b": {
+          "name": "Tromell, Seymour's Butler",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Every other nontoken creature you play enters with an extra +1/+1 counter, all game long, plus proliferate."
+        },
+        "f6f684f6-0c8a-4676-ba4e-d3e064293128": {
+          "name": "Ludevic, Necrogenius // Olag, Ludevic's Hubris",
+          "group": "labels",
+          "answer": "no",
+          "why": "Only puts counters on itself once, when it transforms."
+        },
+        "fae87115-8749-4d25-a594-7139dd01a034": {
+          "name": "Marath, Will of the Wild",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Can move its entering counters onto other creatures again and again, but only from the fixed supply it entered with."
+        },
+        "15902a15-090a-44e6-b8d2-59e0f26ed46f": {
+          "name": "Spike Colony",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves its four starting counters to other creatures; repeated placement from a fixed supply, no net growth."
+        },
+        "dd6d15c0-c294-42c9-a6cf-57b0b5d40823": {
+          "name": "Spike Drone",
+          "group": "tags",
+          "answer": "no",
+          "why": "Has only one counter to move, so at most one counter goes elsewhere once."
+        },
+        "b2b76070-f103-4f83-ad21-119e6352f2cd": {
+          "name": "Glowstone Recluse",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Two counters when it mutates, usually once; repeats only if more mutate creatures go on the same pile."
+        },
+        "06f11ff8-cc99-411d-b00b-464ba4b7b87d": {
+          "name": "Summon: Magus Sisters",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Each of three chapters picks a random mode, only one of which adds three counters, so it may add counters several times or never."
+        },
+        "9398fbb4-a2b9-4ae4-9e0f-2553eb570501": {
+          "name": "Salt Road Quartermasters",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves its two starting counters to other creatures at {2}{G} each; repeated placement from a fixed supply."
+        },
+        "a972630e-651e-439d-9412-5be50da9b934": {
+          "name": "Invigorating Hot Spring",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Its counters sit on an enchantment, so each turn it hands a real new +1/+1 counter to one of your creatures, four turns running."
+        },
+        "11d0c8a4-1dd0-4707-9c1d-19ed27d1934e": {
+          "name": "Vulpikeet",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "One counter when it mutates, usually once; repeats only if more mutate creatures go on the same pile."
+        },
+        "a34d1845-e02f-4795-b445-d73366c2baea": {
+          "name": "Spike Soldier",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Moves its three starting counters to other creatures; repeated placement from a fixed supply, no net growth."
         }
       },
       "candidate": [
@@ -5209,6 +5395,12 @@
           "group": "labels",
           "answer": "arguable",
           "why": "Returns any cards, including creatures, but only as many as the black permanents an opponent controls, often zero."
+        },
+        "48ad5bd6-9568-4813-be29-99aef8b9327a": {
+          "name": "Split the Spoils",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Returns permanent cards from your graveyard to hand, which can be creatures; the opponent only picks which pile you get."
         }
       }
     },
@@ -5957,373 +6149,379 @@
           "group": "tags",
           "answer": "no",
           "why": "-3/-0 is meant to shrink an opponent's creature."
+        },
+        "553b9606-0519-4b85-b6ae-acc126e537e1": {
+          "name": "Hope Against Hope",
+          "group": "labels",
+          "answer": "yes",
+          "why": "An Aura that only gives a scaling +1/+1 per creature and first strike on a Human; nothing else."
         }
       }
     },
     "drawback": {
-      "seed": "strength-on-labels-102a",
+      "seed": "strength-on-labels-fx1",
       "decision": "labels",
-      "why": "Stays on labels after the reading pass. On a fresh sample (`strength-on-labels-102a`): 25 to 3 (2 arguable) on the tags-only group and 17 to 1 (12 arguable) on the labels-only group. The other side was right on tags only: Qal Sisma Behemoth, Sulam Djinn, Goblin Assault; labels only: Goblin Boom Keg.",
+      "why": "Stays on labels with the reading at grammar 10. A -1/-1 counter on your own creature counts when it comes again (Wicker Warcrawler's upkeep, Ammit Eternal), not once as the creature enters (Plague Belcher), as entering with counters does not; a gift to an opponent as the card leaves does not count on a card whose own removal exiled their card, since it is that removal's price (Skyclave Apparition, Baffling End). On a fresh sample (`strength-on-labels-fx1`): 25 to 4 (1 arguable) on the tags-only group and 20 to 4 (6 arguable) on the labels-only group. The other side was right on tags only: Spiteful Bully, Flailing Ogre, Lim-Dûl's Paladin, Carrion Wurm; labels only: Scampire, Dog Umbra, Loyal Cathar, Serrated Arrows.",
       "cards": {
-        "7f9116e1-9aab-470b-90eb-f51a3fbb3c0e": {
-          "name": "Lim-Dûl's Hex",
-          "group": "tags",
-          "answer": "no",
-          "why": "The upkeep damage hits every player alike, and paying or not is each player's choice."
-        },
-        "449ed4b4-9e1e-4181-9090-af91802eba49": {
-          "name": "Coastal Bulwark",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only defender and an optional activated ability; neither counts."
-        },
-        "8771e241-e69b-4e21-9108-223a9488e9c7": {
-          "name": "Wall of Resurgence",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender plus an optional enters effect; no built-in downside."
-        },
-        "6e67551b-1f6e-4ef4-9baf-520607b8cb61": {
-          "name": "Dream Stalker",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Forced bounce of your own permanent costs tempo, but it can rebuy an enters effect or even return itself."
-        },
-        "a55202a9-bddb-40df-b93f-06678ae1e0ea": {
-          "name": "Fortified Rampart",
-          "group": "tags",
-          "answer": "no",
-          "why": "Just a defender wall."
-        },
-        "ca011fb1-fdc6-4eec-9344-c247339292ab": {
-          "name": "Saprazzan Raider",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Being bounced when blocked means it never deals damage when blocked and must be recast, but it also saves the creature."
-        },
-        "b26c3563-d289-4ca3-8736-9d89e191a840": {
-          "name": "Wall of Blood",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender and a pay-life pump you choose to use."
-        },
-        "6a951d2d-fc5a-4f41-bd77-3e301b76cf47": {
-          "name": "Watchdog",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It must block each combat, so it is forced into bad blocks, like a must-attack creature."
-        },
-        "0b8e3f9b-a4da-49a3-8545-ce7a265e5856": {
-          "name": "Stone Giant",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The ability destroys the creature it helped, but it is an optional activated ability you pick targets for."
-        },
-        "9a5b404c-b55f-47ad-8f5d-322a1ec6650f": {
-          "name": "Squealing Devil",
-          "group": "labels",
-          "answer": "yes",
-          "why": "In a red deck without black mana it sacrifices itself on entering."
-        },
-        "ecba74bd-850e-4cbe-9b1c-b0d4d6f27d1c": {
-          "name": "Drought",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Upkeep price: sacrifice it unless you pay WW each turn."
-        },
-        "120b565a-e22b-4d5d-9841-b11750b4ee49": {
-          "name": "Samite Alchemist",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "The protected creature is tapped and does not untap, a harm to what it helped, but only when you choose to activate."
-        },
-        "79d34537-4633-4728-a1b3-5822119f0c84": {
-          "name": "Bonded Fetch",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender and an optional loot ability."
-        },
-        "6e61ae7b-f2e8-421c-870b-a48c08d07503": {
-          "name": "Elaborate Firecannon",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It does not untap on its own; untapping it costs a discard each upkeep."
-        },
-        "c1f4a440-638a-4e3e-8a3e-af4a4a73ec91": {
-          "name": "Dark Favor",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A one-time 1 life loss on a separate trigger from the bonus; small, and arguably just the price of the aura."
-        },
-        "b8a65e49-2379-42bf-823e-c208c2550aeb": {
-          "name": "Makindi Shieldmate",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender only, with an upside trigger."
-        },
-        "0586fdc7-3025-4040-8eaf-f8a57a21aff0": {
-          "name": "Justice",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Upkeep price: sacrifice it unless you pay WW each turn."
-        },
-        "30868d69-2ba3-4373-9d47-4bc8978f35d1": {
-          "name": "Yarok's Wavecrasher",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Must return another creature you control, a tempo loss unless it rebuys an enters effect; nothing happens with no other creature."
-        },
-        "c1b8cfe9-e8fc-4321-94ce-86ab1f1ae2d0": {
-          "name": "Vertigo Spawn",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with an upside block trigger."
-        },
-        "9adf1568-248a-4a41-807e-2d7bc6f4f84d": {
-          "name": "Lost Auramancers",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Vanishing removes the body after three turns, but the sacrifice is what triggers its enchantment tutor."
-        },
-        "b6c38a2b-2fe8-4080-80ce-cfa12aaf57f0": {
-          "name": "Aggression",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Destroys the enchanted creature if it did not attack, harming what it buffed."
-        },
-        "39cae244-96e1-4ea3-899a-3aa871cca31c": {
-          "name": "Slumbering Cerberus",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It does not untap normally; only a creature dying untaps it."
-        },
-        "636e9863-29ac-476a-86db-d8f73b4adbf4": {
-          "name": "Qal Sisma Behemoth",
+        "410acdbc-3a00-49db-a712-ad970d24b363": {
+          "name": "Spiteful Bully",
           "group": "tags",
           "answer": "yes",
-          "why": "It cannot attack or block unless you pay 2 each time."
-        },
-        "6ec7a7fb-0bf9-47fa-af2b-5b13b3af3947": {
-          "name": "Parallax Dementia",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Fading 1 then destroying the creature is the point when used as delayed removal, but it gives the opponent +3/+2 for a turn or kills your own creature."
-        },
-        "18a8b50b-2328-459b-979d-04c4c769e569": {
-          "name": "Revered Unicorn",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Cumulative upkeep; the life gain on leaving is only partial compensation."
-        },
-        "6ee51134-c4ad-4101-8ce2-23dde9359cd4": {
-          "name": "Drift of Phantasms",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender, flying, and transmute; no built-in downside."
-        },
-        "48dab180-4ffd-4b39-9f5a-6bdc017a1eae": {
-          "name": "Tuktuk Rubblefort",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with an upside haste grant."
-        },
-        "86da33ac-f8ac-48c8-a50b-22fd761dff8f": {
-          "name": "Domestication",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "The aura sacrifices itself if the creature reaches power 4, which opponents can force, but mostly it just limits targets."
-        },
-        "3835cb81-b6e4-4be8-9d49-8307ddc2e1a2": {
-          "name": "Chained Brute",
-          "group": "labels",
-          "answer": "yes",
-          "why": "It does not untap during your untap step; untapping costs mana and another creature."
+          "why": "Every upkeep it must deal 3 damage to one of your own creatures, often itself."
         },
         "0e741c79-5ea4-457d-a7d3-b11154459246": {
           "name": "Species Gorger",
           "group": "labels",
           "answer": "yes",
-          "why": "Every upkeep it forces you to return a creature you control to hand."
+          "why": "Every upkeep you must bounce one of your creatures, possibly itself; ETB synergy can soften it but it is a forced cost."
         },
-        "bb8a55a5-596e-427c-b745-4de8b0dfb095": {
-          "name": "Defender en-Vec",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Fading 4: it is sacrificed after a few turns."
-        },
-        "b2ca8824-6bd8-4aa3-b156-618118eb98a4": {
-          "name": "Wall of Mist",
+        "b9dcdf5b-0fdb-4d8e-8ddf-08e44f67018d": {
+          "name": "Grim Strider",
           "group": "tags",
-          "answer": "no",
-          "why": "Just a defender wall."
-        },
-        "ed99a0b8-d82d-4c80-af97-cabd333620df": {
-          "name": "Tractor Beam",
-          "group": "labels",
           "answer": "arguable",
-          "why": "The stolen creature never untaps under your control, limiting its use, but that mostly works as removal rather than a cost to you."
+          "why": "Shrinks for each card in your hand, a built-in penalty, but it is a stat scaling on an oversized body rather than a listed drawback."
         },
-        "4f25b125-1ded-4a34-9ed1-e6ce087ec48d": {
-          "name": "Barrier of Bones",
+        "1d6f3934-d8f1-4758-b87a-8df8d7dc492c": {
+          "name": "Marsh Crocodile",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On entering you must return one of your blue or black creatures to hand; the discard hits every player alike and does not count."
+        },
+        "9ad4f876-e923-4a09-8e70-eb826aacf89d": {
+          "name": "Minamo Scrollkeeper",
           "group": "tags",
           "answer": "no",
-          "why": "Defender with an upside surveil."
-        },
-        "cffcd887-660c-4646-9333-bcc8549f6609": {
-          "name": "Fathom Fleet Boarder",
-          "group": "labels",
-          "answer": "yes",
-          "why": "In a typical black deck without other Pirates you lose 2 life for nothing."
-        },
-        "b9985370-d908-431c-ad33-ec532fe07d1f": {
-          "name": "Patagia Viper",
-          "group": "labels",
-          "answer": "yes",
-          "why": "In a green deck without blue mana it sacrifices itself on entering, leaving only the tokens."
+          "why": "Only defender, which does not count."
         },
         "91486e70-94e4-431f-8899-fef019bb206e": {
           "name": "Tezzeret's Ambition",
           "group": "tags",
+          "answer": "no",
+          "why": "A spell; the conditional discard is part of a draw-three effect, not a cost while in play."
+        },
+        "29b925e9-1e98-471c-9b23-e0372ac86485": {
+          "name": "Icehide Golem",
+          "group": "tags",
+          "answer": "no",
+          "why": "Vanilla creature with no downside."
+        },
+        "e275cbfb-3d25-4189-84f0-3162eadc7d65": {
+          "name": "Diabolic Servitude",
+          "group": "labels",
           "answer": "arguable",
-          "why": "Without artifacts you must discard, but the discard rides on the same spell that draws three, like looting."
+          "why": "The returned creature is exiled if the enchantment leaves, a fragility like Animate Dead rather than a cost you pay; its death trigger even returns the enchantment."
         },
-        "ce8750d4-1b74-4b02-afd8-6b639c1a9a78": {
-          "name": "Carrion Wall",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender plus an optional regenerate ability."
-        },
-        "5e186931-992b-491c-bffc-6877a613d5c3": {
-          "name": "Coral Colony",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender plus an optional mill ability."
-        },
-        "8b67d192-9a05-4a47-82ae-5fc4b7834d88": {
-          "name": "Berserk",
+        "b8c0c102-f0ef-4ab6-9b1a-ee82ee159c54": {
+          "name": "Keymaster Rogue",
           "group": "labels",
           "answer": "yes",
-          "why": "Destroys the creature it pumped if it attacked, a spell that harms what it helped."
+          "why": "On entering you must return a creature you control to hand, possibly itself."
         },
-        "9be9625e-b98b-416b-aac4-9f7b2dfbd39d": {
-          "name": "Colossus of Sardia",
+        "8ad0d89b-beef-40f7-8ce8-65589e3970be": {
+          "name": "Walking Bulwark",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and an optional activated ability; neither counts."
+        },
+        "d8dd601f-3615-4cef-b837-52329cb361f8": {
+          "name": "Brimstone Trebuchet",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only defender, which does not count."
+        },
+        "94366283-3b28-4d6a-96e7-c04e5aead5a6": {
+          "name": "Impending Doom",
           "group": "labels",
           "answer": "yes",
-          "why": "It does not untap during your untap step unless you pay 9."
+          "why": "Enchanted creature must attack each combat, and when it dies the Aura deals 3 damage to its controller."
         },
-        "f13f5705-e3e0-4e1e-a5b3-61e04e23a374": {
-          "name": "Thrill-Kill Assassin",
+        "35e684fd-69e3-4137-bf15-94f705191f5e": {
+          "name": "Murmuring Phantasm",
           "group": "tags",
           "answer": "no",
-          "why": "Unleash is a choice; the can't-block clause only applies if you take the counter."
+          "why": "Only defender, which does not count."
         },
-        "1eb9e401-8975-447b-839d-f7cd23897465": {
-          "name": "Gleaming Barrier",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with an upside death trigger."
+        "6560517d-41c0-4c9c-b9d5-3ecfcb2b99fd": {
+          "name": "Viashino Sandsprinter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Returns itself to hand every end step, so it never stays to block and must be recast."
         },
-        "01e311d2-8fe6-4e64-9575-3ef266985f0b": {
-          "name": "Sulam Djinn",
+        "e81fe764-8b26-40b3-8e17-741ab5e231b4": {
+          "name": "Flailing Ogre",
           "group": "tags",
           "answer": "yes",
-          "why": "In a green deck it usually gets -2/-2 because green is the most common color, itself included."
+          "why": "Any opponent may pay to give it -1/-1, handing opponents a way to shrink or kill it."
         },
-        "6a88784c-d3be-4076-83eb-895cc1b50947": {
-          "name": "Roving Keep",
+        "b56f375f-35b3-4d96-9749-c059c2d29c8b": {
+          "name": "Stinging Barrier",
           "group": "tags",
           "answer": "no",
-          "why": "Defender plus an optional activated ability to attack."
+          "why": "Defender and an optional activated ability; neither counts."
+        },
+        "c4161335-1150-4f0d-bd2b-9211efb3bea6": {
+          "name": "Lim-Dûl's Paladin",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Upkeep price: discard a card each upkeep or sacrifice it."
+        },
+        "503928cd-1abd-44cd-92c3-6dc19bb07f78": {
+          "name": "Hydraulic Helper",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and a mana spending restriction; neither is a listed drawback."
+        },
+        "69db9cb8-9152-4d1b-9ac9-16aac42c0908": {
+          "name": "Virtual Assistant",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only defender, which does not count."
+        },
+        "ed7f64d1-69ba-40f5-9863-3edba10e23c7": {
+          "name": "Nocturnal Hunger",
+          "group": "tags",
+          "answer": "no",
+          "why": "A spell whose gift or 2 life is the price of the removal on the same ability."
+        },
+        "5f83fd2f-c4cb-4bcf-a4db-0238df251740": {
+          "name": "Bloodfray Giant",
+          "group": "tags",
+          "answer": "no",
+          "why": "Unleash is an optional choice that trades blocking for a counter."
+        },
+        "af55096c-af6b-479f-8257-144e596e89d8": {
+          "name": "Vindictive Mob",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On entering you must sacrifice a creature, possibly itself."
+        },
+        "d06be0a6-0d45-4e95-b132-88ce80dd7cb6": {
+          "name": "Subterranean Shambler",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Echo is an upkeep price."
+        },
+        "d5e48041-5f21-48e6-bd0c-000f02dfbe8a": {
+          "name": "Cunning",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The Aura sacrifices itself after the creature attacks or blocks, so the bonus is one use only."
+        },
+        "fd05f23e-8974-445d-9059-d706a3740d89": {
+          "name": "Monastery Flock",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and morph; neither counts."
+        },
+        "b7efcb42-aa52-4d13-8c7c-b2db2dd51afd": {
+          "name": "Deadwood Treefolk",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Vanishing sacrifices it after three turns, like fading; the leave trigger is a bonus that also happens on removal."
+        },
+        "fce29dd8-23b1-465c-a977-526f716dc8f6": {
+          "name": "Dragon Mask",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The optional ability bounces the creature it pumped, which harms what it helped, but you choose to use it and the bounce can rebuy enters effects."
+        },
+        "94674840-c73c-4659-80b9-11140d1deaa3": {
+          "name": "Shimmering Barrier",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and cycling; neither counts."
+        },
+        "25c8a3b0-c393-4fc6-a373-808cd8e9850c": {
+          "name": "Air Bladder",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Grants flying but limits blocking to flyers, a partial block restriction on an evasion Aura."
+        },
+        "54ddf766-b528-488d-9b98-8a101bdb5de9": {
+          "name": "Last Voyage of the _____",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The returned creature is sacrificed if the Aura leaves, a fragility like Animate Dead rather than a cost paid while in play."
+        },
+        "51ce0158-c9a5-4fa5-9704-46ab02f01b86": {
+          "name": "Wall of Vines",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and reach; neither counts."
+        },
+        "8d4d70c4-0490-4239-ac8f-dd1d1a008f08": {
+          "name": "Anurid Scavenger",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Upkeep price: put a graveyard card on the bottom each upkeep or sacrifice it."
+        },
+        "64dbed80-b3a2-4a0f-afe4-c3d968173e50": {
+          "name": "Scampire",
+          "group": "labels",
+          "answer": "no",
+          "why": "The end-step exile is part of an optional activated reanimation you choose to pay for."
+        },
+        "9e2f854b-17f7-4d52-927c-abdfef86c1f8": {
+          "name": "Grave Bramble",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and a protection; neither counts."
+        },
+        "6e67551b-1f6e-4ef4-9baf-520607b8cb61": {
+          "name": "Dream Stalker",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On entering you must return a permanent you control to hand, such as a land or itself."
+        },
+        "ed0cf504-c365-4486-92bc-c329b83b99d0": {
+          "name": "Carrion Wurm",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Any opponent can exile three graveyard cards to stop its combat damage, giving them a way to blank it."
+        },
+        "3e159175-78e5-40df-8fe9-e694938e7222": {
+          "name": "Boarded Window",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Exiles itself at end step if you took 4 or more damage, a self-destroying trigger."
         },
         "eda37caa-d676-460a-804b-3ba9d8a8d044": {
           "name": "Stratus Walk",
           "group": "labels",
           "answer": "arguable",
-          "why": "On your own creature it can block only fliers, but it is a cantrip and can be used on an opponent's creature."
+          "why": "Grants flying and draws a card but limits blocking to flyers, a partial block restriction."
         },
-        "8e819d68-3a6e-449a-8392-e072724b80f1": {
-          "name": "Goblin Boom Keg",
+        "e475c96f-6cf8-4139-92fd-f68ecaae4893": {
+          "name": "Dog Umbra",
           "group": "labels",
           "answer": "no",
-          "why": "The upkeep self-sacrifice is how it deals its 3 damage, so something is gained."
+          "why": "The can't attack or block clause only applies to a creature an opponent controls, which is a benefit to you."
         },
-        "e43eb15e-e910-4165-b9df-25cbe7054e0a": {
-          "name": "Storm Sculptor",
+        "7243b935-73fc-47d2-ac65-ab390ed94f3f": {
+          "name": "Squeaking Pie Sneak",
+          "group": "tags",
+          "answer": "no",
+          "why": "An additional cost to cast, which does not count."
+        },
+        "2c85c9ea-c3fd-4981-a65c-4405bd87764e": {
+          "name": "Wall of Souls",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only defender plus an upside trigger."
+        },
+        "bf28a2ed-cad7-48a7-9dec-06e43af73e9c": {
+          "name": "Loyal Cathar // Unhallowed Cathar",
+          "group": "labels",
+          "answer": "no",
+          "why": "The back face's can't-block is on a free extra body you get after it dies, so nothing is lost."
+        },
+        "ff3fae6e-d8a1-46b3-a6cc-fb4e8800ee68": {
+          "name": "Sanctum Plowbeast",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and landcycling; neither counts."
+        },
+        "62e54c6d-d775-4597-bd4d-dc38460b33ec": {
+          "name": "Push the Limit",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Sacrifices the Mounts and Vehicles it returned at end of turn, harming what it just helped."
+        },
+        "05608055-d97a-4c8f-833d-47b3dd1ea255": {
+          "name": "Perimeter Captain",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only defender plus an upside trigger."
+        },
+        "24d2e266-2dcb-40f1-a465-cfc63e9aa6ae": {
+          "name": "Basilica Guards",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only defender plus extort."
+        },
+        "81a38340-9558-49d3-8de6-d7d01babfd97": {
+          "name": "Goblin War Wagon",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Doesn't untap normally and needs {2} each upkeep to untap."
+        },
+        "5fa4607a-6731-4599-80f3-19d6097b4b28": {
+          "name": "Serrated Arrows",
+          "group": "labels",
+          "answer": "no",
+          "why": "It sacrifices itself only once its counters are spent, when it does nothing anyway."
+        },
+        "16dddf03-449c-4df0-9902-f8901f05656e": {
+          "name": "Consuming Fervor",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Puts a -1/-1 counter on the enchanted creature each upkeep, slowly killing what it boosted."
+        },
+        "b2d3da40-e2f7-4480-9da9-33019d6f4071": {
+          "name": "Wall of Air",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender and flying; neither counts."
+        },
+        "dd33af3e-ab8c-486c-baae-a37cc857f180": {
+          "name": "See Red",
+          "group": "labels",
+          "answer": "yes",
+          "why": "The Aura sacrifices itself at end step on any turn you don't attack."
+        },
+        "8ec3c334-8a53-46d8-8cfb-c647c3a1ef74": {
+          "name": "Stalked Researcher",
+          "group": "tags",
+          "answer": "no",
+          "why": "Defender with a conditional way to attack; defender does not count."
+        },
+        "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f": {
+          "name": "Illusory Angel",
+          "group": "tags",
+          "answer": "no",
+          "why": "A casting restriction, not a cost while it is in play."
+        },
+        "63f414ed-01f4-428a-b65f-5c640679d5ef": {
+          "name": "Sokenzan Renegade",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Each upkeep control can pass to the player with the most cards in hand, giving it to an opponent."
+        },
+        "30868d69-2ba3-4373-9d47-4bc8978f35d1": {
+          "name": "Yarok's Wavecrasher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On entering you must return another creature you control to hand."
+        },
+        "1adcc4a8-b2dd-4d9a-bded-188b81c84a10": {
+          "name": "Grim Roustabout",
+          "group": "tags",
+          "answer": "no",
+          "why": "Unleash is optional and regeneration is an activated ability; neither counts."
+        },
+        "9be9625e-b98b-416b-aac4-9f7b2dfbd39d": {
+          "name": "Colossus of Sardia",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Doesn't untap during your untap step and needs {9} in upkeep to untap."
+        },
+        "093112dd-ebfd-4983-9357-0a9b07e10bb1": {
+          "name": "Deadly Grub",
           "group": "labels",
           "answer": "arguable",
-          "why": "Must return a creature you control, itself if alone, a tempo loss unless it rebuys an enters effect."
+          "why": "Vanishing removes it, but running out of counters is the trigger that gives a 6/1 shroud token, so the loss pays for a gain."
         },
-        "0cd77ee1-408c-4c51-ac87-24f4fc50083d": {
-          "name": "Academy Wall",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with an optional loot trigger."
-        },
-        "00ed7aca-b3c1-4d48-acd5-b1596daeb4c3": {
-          "name": "Whiplash, Vengeful Engineer",
-          "group": "tags",
-          "answer": "no",
-          "why": "Entering tapped does not count."
-        },
-        "bab28608-b388-4c48-92a4-689943bbbf4a": {
-          "name": "Rusted Sentinel",
-          "group": "tags",
-          "answer": "no",
-          "why": "Entering tapped does not count."
-        },
-        "7c565975-aebc-4599-ac32-5594c718e2cb": {
-          "name": "Guard Gomazoa",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with an upside damage shield."
-        },
-        "be291913-dd50-4443-ad06-7cfd04a643eb": {
-          "name": "Faceless Devourer",
-          "group": "tags",
-          "answer": "no",
-          "why": "It exiles an opponent's shadow creature only while it stays; nothing costs you."
-        },
-        "916d2a0d-1c3e-4102-958d-524b6b4df509": {
-          "name": "Novice Knight",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with a way around it."
-        },
-        "b1bc8e58-ea4f-46a9-b833-d780cf6758b3": {
-          "name": "Static Prison",
+        "7dbf9e96-e61f-43db-8767-63a351cf4ef8": {
+          "name": "Alirios, Enraptured",
           "group": "labels",
           "answer": "yes",
-          "why": "It must be paid energy each turn or sacrificed, so the exile ends after a few turns."
+          "why": "Doesn't untap while you control a Reflection, which it creates itself; entering tapped does not count."
         },
-        "5a12e989-d6bc-441e-88dd-779e68a9fee3": {
-          "name": "Souls of the Faultless",
+        "99e24041-910e-4ae2-a55b-b938d752eeff": {
+          "name": "Wingmantle Chaplain",
           "group": "tags",
           "answer": "no",
-          "why": "Defender with an upside damage trigger."
-        },
-        "054a0193-861e-4644-ab0a-8aa33407abc8": {
-          "name": "Kor Skyfisher",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Forced bounce of your own permanent costs tempo, but it often rebuys a land or an enters effect for value."
-        },
-        "7b8f4879-578e-40e4-863a-41d0c32c6bdd": {
-          "name": "Mogg War Marshal",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Echo is an upkeep price, though skipping it still leaves a token."
-        },
-        "42b28dfb-de4d-4005-b0d7-1db3917cf159": {
-          "name": "Guardians of Oboro",
-          "group": "tags",
-          "answer": "no",
-          "why": "Defender with an upside for modified creatures."
-        },
-        "d1255776-b88b-4f05-9b71-ff89a2eba453": {
-          "name": "Goblin Assault",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Your Goblins, including the tokens it makes, must attack each combat, even into bad blocks."
+          "why": "Only defender plus token-making triggers."
         }
       },
       "candidate": [
