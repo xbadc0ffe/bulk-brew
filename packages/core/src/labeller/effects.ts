@@ -1279,6 +1279,9 @@ function build(
         const q = o && QUALIFIED.get(o);
         if (q) d.conditions = qualified(q);
         if (tk && !d.amount) d.amount = tk.count;
+        // "Create two Walker tokens": a predefined token the template sets is made as many times.
+        if (!tk && d.token && !d.token.count && d.amount)
+          d.token = { ...d.token, count: { ...d.amount } };
         recs.push(d);
       }
   for (const a of t.also ?? []) {

@@ -14,6 +14,7 @@ import {
   type CardLabel,
   type LabelsConfig,
 } from '../src/labeller/labels.ts';
+import { cardWants } from '../src/labeller/wants.ts';
 import { GAP_CARD } from './reading-gaps-cards.ts';
 
 const GRAMMAR = compileGrammar(
@@ -62,9 +63,12 @@ describe('clones', () => {
     expect(labelsOf('Clone', 'copy')[0]?.repeatable).toBe(false);
   });
 
-  it('keeps the words after "except" it does not read', () => {
+  it('reads the counter a clone enters with and keeps the words after it', () => {
     const copy = recordsOf('Spark Double').find((r) => r.verb === 'copy');
-    expect(copy?.words).toMatch(/^it enters with an additional \+1\/\+1 counter/);
+    expect(copy?.words).toMatch(/^it enters with an additional loyalty counter/);
+    expect(labelsOf('Spark Double', 'copy')[0]?.object).toEqual(['creature', 'planeswalker']);
+    expect(labelsOf('Spark Double', 'counters')[0]?.object).toEqual(['self']);
+    expect(labelsOf('Littjara Mirrorlake', 'counters')[0]?.limits).toEqual(['token']);
   });
 
   it("reads the clone's own counters, keywords and abilities", () => {
@@ -170,5 +174,66 @@ describe('drawbacks', () => {
   it('reads no drawback in a sacrifice once the uses are spent', () => {
     expect(labelsOf('Serrated Arrows', 'drawback')).toEqual([]);
     expect(labelsOf('Blastoderm', 'drawback')[0]?.kind).toBe('sacrifice');
+  });
+});
+
+describe('the failing theme sides', () => {
+  it('reads "is goaded" after an "if able" without taking "able" as a condition', () => {
+    expect(labelsOf('Predatory Impetus', 'goad')).toHaveLength(1);
+  });
+
+  it("reads exiling an opponent's top cards as a mill of kind exile, ingest too", () => {
+    expect(labelsOf('Thought Harvester', 'mill')[0]).toMatchObject({
+      kind: 'exile',
+      side: 'opponents',
+    });
+    expect(labelsOf('Mist Intruder', 'mill')[0]?.kind).toBe('exile');
+  });
+
+  it('says how many of the cards spent go to your graveyard when not all do', () => {
+    expect(labelsOf('Brainstorm', 'card-flow')[0]?.cards).toEqual({
+      gained: 3,
+      spent: 2,
+      discarded: 0,
+    });
+    expect(labelsOf('Faithless Looting', 'card-flow')[0]?.cards?.discarded).toBeUndefined();
+  });
+
+  it('reads an Aura that silences or weakens what it is on as meant for theirs', () => {
+    expect(labelsOf('Gaseous Form', 'lockdown')[0]?.kind).toBe('prevent');
+    expect(labelsOf('Gaseous Form', 'protection')).toEqual([]);
+    expect(labelsOf('Defensive Stance', 'lockdown')[0]?.kind).toBe('weaken');
+    expect(labelsOf('Defensive Stance', 'pump')).toEqual([]);
+    expect(labelsOf('Maze of Ith', 'protection')).toHaveLength(1);
+  });
+
+  it('tells a drawback that sacrifices the card from one that takes it away otherwise', () => {
+    expect(labelsOf('Mark of Fury', 'drawback')[0]?.kind).toBe('leaves');
+    expect(labelsOf('Emperor Crocodile', 'drawback')[0]?.kind).toBe('sacrifice');
+  });
+
+  it('reads "that\'s a Wolf or a Werewolf" as subtype alternatives', () => {
+    expect(labelsOf('Howlpack Resurgence', 'pump')[0]?.limits).toEqual(['subtype:Wolf|Werewolf']);
+  });
+
+  it('reads mana spent only on kicked spells as a want of them', () => {
+    const c = card('Elfhame Druid');
+    const [want] = cardWants(c, cardEffects(c, GRAMMAR), GRAMMAR);
+    expect([want?.event, want?.object?.kind, want?.object?.limits]).toEqual([
+      'cast',
+      'spell',
+      ['kicked'],
+    ]);
+  });
+
+  it('reads counters "on her" as on the card itself', () => {
+    expect(labelsOf('Arwen, Mortal Queen', 'protection')[0]?.kind).toBe('counter');
+  });
+
+  it('reads a Walker as a 2/2 black Zombie creature token', () => {
+    expect(labelsOf('Enkira, Hostile Scavenger', 'token-maker')[0]).toMatchObject({
+      kind: 'creature',
+      token: { count: { value: 2 }, subtypes: ['Zombie'], name: 'Walker' },
+    });
   });
 });

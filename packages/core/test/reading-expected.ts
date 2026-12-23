@@ -45,7 +45,12 @@ export function expectedLabel(l: CardLabel, wants: readonly PlacedWant[] = []): 
   if (l.face) out.face = l.face;
   if (l.stats) out.stats = l.stats;
   if (l.duration) out.duration = l.duration;
-  if (l.cards) out.cards = { gained: l.cards.gained, spent: l.cards.spent };
+  if (l.cards)
+    out.cards = {
+      gained: l.cards.gained,
+      spent: l.cards.spent,
+      ...(l.cards.discarded !== undefined ? { discarded: l.cards.discarded } : {}),
+    };
   if (l.token) {
     const t = l.token;
     const c = t.count;

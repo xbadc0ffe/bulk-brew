@@ -229,6 +229,10 @@
         "limit": "unblocked"
       },
       {
+        "re": "kicked",
+        "limit": "kicked"
+      },
+      {
         "re": "nontoken",
         "limit": "nontoken"
       },
@@ -1308,7 +1312,8 @@
       },
       {
         "re": "(?:that's|that are) (?:an? )?(?<text>[A-Z][\\w-]+(?: or (?:an? )?[A-Z][\\w-]+)?)",
-        "limit": "is:{text}"
+        "limit": "subtype:{subs}",
+        "note": "\"Each creature you control that's a Wolf or a Werewolf\": the subtypes as alternatives; words that are not all subtypes stay as is:<words>."
       },
       {
         "re": "that (?:are|is) (?<text>enchanted|equipped|enchanted or equipped)",
@@ -1793,8 +1798,9 @@
         "rider": "if-able"
       },
       {
-        "re": "{rest} if {condition}",
-        "condition": "if"
+        "re": "{rest} if (?!able\\b){condition}",
+        "condition": "if",
+        "note": "\"Must be blocked if able, and is goaded\": \"if able\" ends its own clause"
       },
       {
         "re": "{rest} unless {condition}",
@@ -2546,6 +2552,23 @@
       "verb": "look",
       "subject": "player",
       "re": "looks? at {object}"
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
+      "re": "creates? {amount} Walker tokens?",
+      "set": {
+        "token": {
+          "power": "2",
+          "toughness": "2",
+          "colors": ["B"],
+          "types": ["creature"],
+          "subtypes": ["Zombie"],
+          "name": "Walker",
+          "text": "Walker"
+        }
+      },
+      "note": "A Walker is a predefined token, a 2/2 black Zombie creature named Walker (Enkira, Hostile Scavenger)."
     },
     {
       "verb": "create-token",
@@ -5794,7 +5817,7 @@
     {
       "verb": "copy",
       "subject": "player",
-      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) enters with an additional \\+1/\\+1 counter on it",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) enters with an additional \\+1/\\+1 counter on it(?: if it's a creature)?",
       "set": {
         "detail": "clone",
         "optional": true
@@ -5811,6 +5834,27 @@
         }
       ],
       "note": "A clone's rider is the card's own: the counter goes on it as it enters"
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) enters with an additional \\+1/\\+1 counter on it(?: if it's a creature)?, {text}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      },
+      "also": [
+        {
+          "verb": "put-counters",
+          "object": "~",
+          "set": {
+            "counter": "+1/+1",
+            "detail": "as-enters",
+            "amount": 1
+          }
+        }
+      ],
+      "note": "The words after the counter stay text (Spark Double's loyalty counter and \"it isn't legendary\")"
     },
     {
       "verb": "copy",
@@ -6691,6 +6735,12 @@
       "text": "If you cast ~ for {cost}, put {param} +1/+1 counters on target land you control and it becomes a 0/0 Elemental creature with haste. It's still a land.",
       "shape": "spell",
       "source": "Ruinous Path"
+    },
+    {
+      "keyword": "ingest",
+      "param": "none",
+      "text": "Whenever ~ deals combat damage to a player, that player exiles the top card of their library.",
+      "source": "Mist Intruder"
     },
     {
       "keyword": "umbra armor",

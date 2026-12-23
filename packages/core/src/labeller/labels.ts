@@ -310,8 +310,11 @@ export interface CardLabel {
   stats?: string;
   keywords?: string[];
   token?: LabelToken;
-  /** Card advantage and card flow: cards into your hand and out of it. */
-  cards?: { gained: number; spent: number };
+  /**
+   * Card advantage and card flow: cards into your hand and out of it. `discarded`: how many of
+   * the spent go to your graveyard, given only when not all do (Brainstorm puts two back).
+   */
+  cards?: { gained: number; spent: number; discarded?: number };
   optional?: true;
   /**
    * A way out the effect holds against, as printed: a payment or an act another player may make
@@ -3184,8 +3187,13 @@ const RECORD_TESTS: Record<string, (info: Info, ctx: Ctx, env: TestEnv) => boole
    * shield for a player ("would deal damage to you") is none.
    */
   fogLike: (i) => !i.object && !conditionEvents(i.rec).some((e) => e.object),
-  /** Not the "dealt by" half of damage prevented both to and by one object (Gaseous Form). */
+  /**
+   * Not the "dealt by" half of damage prevented both to and by one object of yours or anyone's
+   * (Maze of Ith keeps a creature safe), unless the card means it for theirs: an Aura that
+   * silences what it is on (Gaseous Form).
+   */
   oneWay: (i, _c, env) =>
+    (!!i.source && objectWhose(i.source) === 'opponent') ||
     !mutualPrevention(
       i.rec,
       env.list.map((x) => x.rec),
@@ -3397,6 +3405,13 @@ const KIND_OF: Record<string, (env: TestEnv) => { kind?: string; extra?: number 
     if (/\battack or block\b/i.test(t)) return { kind: 'cant-attack-block' };
     return { kind: /\bblock\b/i.test(t) ? 'cant-block' : 'cant-attack' };
   },
+  /**
+   * The card itself taken away: sacrificed (kind `sacrifice`), or destroyed, exiled, or returned
+   * to hand or library (kind `leaves`), which no "whenever you sacrifice" sees (Mark of Fury).
+   */
+  selfGone: (env) => ({
+    kind: verbOf(env.list[env.at]!.rec) === 'sacrifice' ? 'sacrifice' : 'leaves',
+  }),
   /** "Manifest the top card of your library", "cloak two of them": the face-down creature's kind. */
   faceDown: (env) => ({ kind: detailOf(env.list[env.at]!.rec) === 'cloak' ? 'cloak' : 'manifest' }),
   tokenKind: (env) => {
@@ -3449,7 +3464,7 @@ interface Draft {
   kind?: string;
   needs?: string[];
   amount?: Amount;
-  cards?: { gained: number; spent: number };
+  cards?: { gained: number; spent: number; discarded?: number };
   /** The rule's keyword set: only those keywords are the label's. */
   keywordRe?: RegExp;
   /** The rule's token keyword set: only those keywords of the token are the label's. */
@@ -3906,6 +3921,8 @@ interface Tally {
   otherwise: number;
   /** Cards a recast spends from hand (jump-start's discard): the cost of a second cast. */
   recast: number;
+  /** Of the spent, those not put into your graveyard: put back, exiled, or a skipped draw. */
+  kept: number;
   /** Where each gain, spend, or flow record is: [member, index in its list]. */
   found: { member: number; at: number; kind: string; gain: boolean }[];
   sides: Set<LabelSide>;
@@ -4022,6 +4039,7 @@ function cardCounts(
       unsure: 0,
       otherwise: 0,
       recast: 0,
+      kept: 0,
       found: [],
       sides: new Set(),
     });
@@ -4165,6 +4183,7 @@ function cardCounts(
         ) {
           // "If you do, you skip your draw step this turn": the card that draw would give.
           t.spent += again;
+          t.kept += again;
           t.found.push({ member: mi, at, kind: 'skip', gain: false });
         } else if (
           (verb === 'tuck' || verb === 'exile') &&
@@ -4174,6 +4193,7 @@ function cardCounts(
         ) {
           // "Then exile a card from your hand face down" spends it, as putting one back does.
           t.spent += again * objectCount(o);
+          t.kept += again * objectCount(o);
           t.found.push({ member: mi, at, kind: 'put-back', gain: false });
         } else if (
           verb === 'scry' ||
@@ -4248,7 +4268,11 @@ function cardCounts(
     out.push(
       draftOf(def, { ...ctx, partial }, infos, side, scopeOf(list[first.at]!, rules), {
         kind: first.kind,
-        cards: { gained: counted, spent: t.spent },
+        cards: {
+          gained: counted,
+          spent: t.spent,
+          ...(t.kept > 0 ? { discarded: Math.max(0, t.spent - t.kept) } : {}),
+        },
       }),
     );
   }
@@ -4338,6 +4362,9 @@ function attachedWhose(
           continue;
         // "Enchanted permanent is a colorless Clue artifact ... and loses all other abilities".
         if (aura && unmakes(r)) harm = true;
+        // "Enchanted creature gets -1/+1": less power is a weakening, whatever toughness comes
+        // with it (Defensive Stance).
+        if (aura && v === 'pump' && /^-(?:\d+|X)\//.test(statsOf(r) ?? '')) harm = true;
         const stats = /^\+(?:\d+|X)\/\+(\d+|X)$/.exec(statsOf(r) ?? '');
         const kw = keywordsOf(r);
         if (
@@ -4430,8 +4457,8 @@ function mayTakeAway(r: EffectRecord, a: AbilityEffects): boolean {
  */
 function preventsItsDamage(r: EffectRecord, a: AbilityEffects): boolean {
   const src = sourceOf(r);
-  // "Dealt to and dealt by enchanted creature" keeps it safe too: a shield (Gaseous Form).
-  if (sentencesOf(a).some((s) => mutualPrevention(r, recordsIn(s)))) return false;
+  // "Dealt to and dealt by enchanted creature" silences it as well: what it is on deals no
+  // damage, the point of the Aura (Gaseous Form, Heart of Light).
   return (
     verbOf(r) === 'prevent-damage' &&
     shapeOf(a) === 'static' &&

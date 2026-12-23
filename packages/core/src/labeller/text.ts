@@ -160,5 +160,7 @@ export function normalizeText(
     };
   }
   for (const re of names) m = replaceMapped(m, re, '~');
+  // "~ enters with a shield counter on him": a named character is "it" to the rules.
+  m = replaceMapped(m, /(?<=\bcounters? on )(?:him|her)\b/g, 'it');
   return replaceMapped(m, selfNoun, '~');
 }

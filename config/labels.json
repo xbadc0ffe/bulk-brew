@@ -1033,6 +1033,20 @@
           "note": "\"Enchanted creature gets -4/-0\"."
         },
         {
+          "verbs": ["pump"],
+          "duration": ["while", "lasting", "none"],
+          "object": {
+            "kinds": ["creature"],
+            "whose": ["opponent"],
+            "select": ["attached"]
+          },
+          "test": ["keepsToughness"],
+          "set": {
+            "kind": "weaken"
+          },
+          "note": "\"Enchanted creature gets -1/+1\": an Aura that takes power is meant for theirs (Defensive Stance)."
+        },
+        {
           "verbs": ["set-stats"],
           "duration": ["while", "lasting", "none"],
           "object": {
@@ -1059,7 +1073,7 @@
           "set": {
             "kind": "prevent"
           },
-          "note": "\"Prevent all damage that would be dealt by enchanted creature\"; not when the damage dealt to it is prevented too (Gaseous Form keeps it safe).",
+          "note": "\"Prevent all damage that would be dealt by enchanted creature\", also when the damage dealt to it is prevented too (Gaseous Form silences it).",
           "noObject": true
         }
       ],
@@ -1519,6 +1533,19 @@
       "rules": [
         {
           "verbs": ["mill"]
+        },
+        {
+          "verbs": ["exile"],
+          "object": {
+            "kinds": ["card-in-library"],
+            "whose": ["opponent", "any"],
+            "limits": ["^top$"]
+          },
+          "side": ["opponents", "both"],
+          "set": {
+            "kind": "exile"
+          },
+          "note": "\"Target opponent exiles the top card of their library\": the library empties as by milling (Thought Harvester, ingest)."
         },
         {
           "verbs": ["put-into-graveyard"],
@@ -2641,6 +2668,20 @@
         {
           "verbs": ["copy"],
           "object": {
+            "select": ["self"]
+          },
+          "other": {
+            "notKinds": ["spell", "ability"]
+          },
+          "sideFrom": "other",
+          "set": {
+            "kind": "permanent"
+          },
+          "note": "\"This creature enters as a copy of a creature or planeswalker you control\": what is copied is the second object (Spark Double)."
+        },
+        {
+          "verbs": ["copy"],
+          "object": {
             "notKinds": ["spell", "ability"]
           },
           "set": {
@@ -2957,7 +2998,7 @@
           },
           "test": ["ownDrawback", "undone", "notReturned"],
           "set": {
-            "kind": "sacrifice",
+            "kindOf": "selfGone",
             "side": "yours"
           },
           "note": "Unearth's and Scampire's exile of what the ability returned"
@@ -3114,7 +3155,7 @@
           "test": ["ownDrawback", "onField", "notReturned", "noReplay"],
           "noGain": true,
           "set": {
-            "kind": "sacrifice",
+            "kindOf": "selfGone",
             "side": "yours"
           }
         },

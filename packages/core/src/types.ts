@@ -177,8 +177,11 @@ export interface PackLabel {
   s?: string;
   /** How long it lasts ("end-of-turn", "while"). */
   u?: string;
-  /** Cards into your hand and out of it: [gained, spent]. */
-  g?: [number, number];
+  /**
+   * Cards into your hand and out of it: [gained, spent], and a third number, how many of the
+   * spent go to your graveyard, when not all do (cards put back on the library: Brainstorm).
+   */
+  g?: [number, number] | [number, number, number];
   /** The token it makes. */
   t?: PackToken;
   /**
