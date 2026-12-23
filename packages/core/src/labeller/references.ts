@@ -162,6 +162,8 @@ interface Mention {
   group?: boolean;
   /** Named only in passing ("as long as you control exactly one creature"): a demonstrative may point at it, not a pronoun. */
   weak?: boolean;
+  /** A spell the condition says you cast ("if you cast a creature spell this way"): "it" is that spell. */
+  cast?: boolean;
 }
 
 interface PlayerMention {
@@ -264,12 +266,13 @@ export function plural(o: EffectObject): boolean {
 }
 
 /** An object in a zone: a card there, or a permanent when it is the battlefield. */
-function inZone(o: EffectObject, zone: string, yours: boolean): EffectObject {
+/** `control`: whose the object is once it enters ("under your control", "under their control"). */
+function inZone(o: EffectObject, zone: string, control: Whose | false): EffectObject {
   // "The top two cards of your library" are not on top of anything once they leave it.
   if (zone !== 'library' && o.limits.some((l) => l === 'top' || l === 'bottom'))
     o = { ...o, limits: o.limits.filter((l) => l !== 'top' && l !== 'bottom') };
   if (zone === 'battlefield') {
-    const side = yours ? { whose: 'yours' as Whose } : {};
+    const side = control ? { whose: control } : {};
     if (o.select === 'self' || o.kind === 'self') return { ...o, kind: 'self', ...side };
     if (!isCardish(o)) return { ...o, ...side };
     const { types, ...rest } = o;
@@ -419,7 +422,16 @@ function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
       !/\b(?:spell|ability)\b/.test(t) || ['spell', 'ability', 'object'].some((k) => kinds.has(k))
     );
   // "That permanent or player" after "any target".
-  if (o.kind === 'any') return kinds.has('any') || [...kinds].some((k) => PERMANENT.has(k));
+  // "That player or planeswalker" is not the creature named beside it.
+  if (o.kind === 'any')
+    return (
+      kinds.has('any') ||
+      [...kinds].some(
+        (k) =>
+          PERMANENT.has(k) &&
+          (!o.types?.length || o.types.includes(k) || o.types.includes('permanent')),
+      )
+    );
   // "Cast target instant card ... If that spell would ...": the card cast is the spell.
   if (o.kind === 'spell')
     return kinds.has('spell') || kinds.has('object') || (castBy(m) && isCardish(m.named));
@@ -432,6 +444,8 @@ function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
 
 function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (m.named.kind === 'player') return false;
+  // "If you cast a creature spell this way, it gains haste": the one spell cast.
+  if (m.cast && f.kind === 'pronoun' && !f.plural) return m.made !== 'copy';
   // "Cards milled this way", "a creature destroyed this way": what that record acted on, one or more.
   if (m.weak && f.kind !== 'demonstrative') return false;
   // Another ability's set ("cards exiled with ~") is found only by the linked rule.
@@ -861,6 +875,20 @@ function ownStep(
         step.objects.push({ rule: 'condition', named: o, now: o, weak: true });
       continue;
     }
+    // "If that mana is spent on a creature spell, it gains haste": the spell cast with it.
+    const spent = /^(?:any of )?(?:this|that) mana is spent (?:to cast|on) (.+)$/.exec(text);
+    if (spent) {
+      for (const o of objectsIn(spent[1]!, g, 'yours'))
+        if (o.kind === 'spell' && o.select !== 'referenced')
+          step.objects.push({
+            rule: 'condition',
+            named: { ...o, whose: 'yours' },
+            now: { ...o, whose: 'yours' },
+            weak: true,
+            cast: true,
+          });
+      continue;
+    }
     // "If damage would be dealt to a player", "If a creature would deal damage to an opponent".
     const to = /\bto (a player|an opponent|target player|each opponent|enchanted player)\b/.exec(
       text,
@@ -885,14 +913,22 @@ function ownStep(
           m.verb,
         )
       )
-        for (const o of objectsIn(x, g, p.whose))
+        for (const found of objectsIn(x, g, p.whose)) {
+          const cast = /^cast/.test(m.verb);
+          // The caster's spell: "if you cast a creature spell this way".
+          const o =
+            cast && found.whose === 'any' && p.whose !== 'any'
+              ? { ...found, whose: p.whose }
+              : found;
           if (o.select !== 'referenced')
             step.objects.push({
               rule: 'condition',
-              named: /^cast/.test(m.verb) && o.kind === 'card' ? { ...o, kind: 'spell' } : o,
+              named: cast && o.kind === 'card' ? { ...o, kind: 'spell' } : o,
               now: o,
               weak: true,
+              ...(cast ? { cast: true } : {}),
             });
+        }
       continue;
     }
     const parsed = subj === '~' ? SELF : parseObject(subj, g);
@@ -1211,8 +1247,13 @@ function resolveThing(o: EffectObject, r: EffectRecord, ctx: Ctx, role: Role): E
   // 3b. cost: "Sacrifice a creature: ... the sacrificed creature's power"
   const paid = nearFirst ? pick(ctx.cost.objects.filter((x) => fits(f, o, x))) : undefined;
   if (paid) return stated(paid, alt, { rule: 'cost' });
-  // 4. trigger, then the intervening "if"
-  for (const st of [ctx.trigger, ctx.iff]) {
+  // 4. trigger, then the intervening "if"; an "if" whose subject is the card names it last
+  // ("When an opponent casts an enchantment spell, if ~ is an enchantment, it becomes a 5/5").
+  const iffSelf =
+    f.kind === 'pronoun' &&
+    !f.plural &&
+    ctx.iff.objects.some((x) => x.subject && x.named.select === 'self');
+  for (const st of iffSelf ? [ctx.iff, ctx.trigger] : [ctx.trigger, ctx.iff]) {
     const m = pick(st.objects.filter((x) => fits(f, o, x)));
     if (m) return stated(m, alt, { rule: m.rule, ...(f.part ? { part: f.part } : {}) });
   }
@@ -1465,7 +1506,7 @@ function resolveRecord(
     r.object = { ...r.object, whose: r.whoRef.whose };
   if (r.object) r.object = ownedBy(r.object, r, ctx, true);
   if (r.other) r.other = ownedBy(r.other, r, ctx, false);
-  if (r.amount?.each) r.amount = { ...r.amount, each: ownedBy(r.amount.each, r, ctx, false) };
+  if (r.amount?.each) r.amount = { ...r.amount, each: countOwnedBy(r.amount.each, r, ctx) };
   ctx.steps.push(mentions(r, at, ctx));
   // The card itself moves with what this ability does to it.
   if (r.object?.select === 'self') {
@@ -1483,6 +1524,8 @@ function resolveRecord(
 
 /** "Creatures they control", "lands that player controls": the qualifier that names a player. */
 const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
+/** "The top card of their library" when you act: a zone of a player named before. */
+const THEIR_ZONE = /\btheir (?:library|hand|graveyard)\b/i;
 
 /**
  * Whose an object is when the clause says so by a player: "sacrifice a land" is the sacrificing
@@ -1504,6 +1547,10 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
       : o;
   if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
     return actor === 'any' ? o : { ...o, whose: actor };
+  if (r.who === 'you' && isCardish(o) && THEIR_ZONE.test(o.text)) {
+    const whose = resolveWho('that-player', undefined, r, ctx).whose;
+    return whose === 'any' ? o : { ...o, whose };
+  }
   const m = THEY_CONTROL.exec(o.text);
   if (!m) return o;
   const whose =
@@ -1511,6 +1558,37 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
       ? actor
       : resolveWho('that-player', undefined, r, ctx).whose;
   return whose === 'any' ? o : { ...o, whose };
+}
+
+/**
+ * A count over what a player controls, where that player is the one the record names: "deals
+ * damage to that player equal to the number of snow lands they control", "that player loses 1
+ * life for each artifact they control". The count is that player's own, in turn for each player
+ * the record reaches: the limit `named-player`, with that player's side. "They" there is the
+ * record's player (the one who acts, or the player object), not one named before.
+ */
+function countOwnedBy(o: EffectObject, r: EffectRecord, ctx: Ctx): EffectObject {
+  const m = o.whose === 'any' && o.select !== 'self' ? THEY_CONTROL.exec(o.text) : null;
+  if (!m) return ownedBy(o, r, ctx, false);
+  // The player the record hits; never you, whose things are "you control".
+  const player =
+    r.object?.kind === 'player' && !r.who && r.object.select !== 'you' && r.object.who !== 'you'
+      ? r.object
+      : undefined;
+  const they = m[1]!.toLowerCase() === 'they';
+  // "That player loses 1 life for each artifact they control": the player who acts.
+  const acts =
+    !!r.who && r.who !== 'you' && (they || /^(?:that|target)-(?:player|opponent)$/.test(r.who));
+  // "Deals damage to target player equal to the number of lands that player controls": the
+  // player hit, "that player" being the one just named.
+  const hit = !!player;
+  if (!acts && !hit) return ownedBy(o, r, ctx, false);
+  const whose = acts ? sideOfWho(r) : player!.whose;
+  return {
+    ...o,
+    whose,
+    limits: o.limits.includes('named-player') ? o.limits : [...o.limits, 'named-player'],
+  };
 }
 
 function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
@@ -1550,13 +1628,21 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
       key: `p:${r.object.text}`,
     });
   const zone = zoneAfter(r);
-  const yours = /\bunder your control\b/i.test(r.text);
+  // "Target opponent puts target creature card from your graveyard onto the battlefield under
+  // their control": theirs from then on.
+  const theirs =
+    r.who && r.who !== 'you' && /\bunder (?:their|that player's) control\b/i.test(r.text)
+      ? sideOfWho(r)
+      : 'any';
+  const control: Whose | false = /\bunder your control\b/i.test(r.text)
+    ? 'yours'
+    : theirs !== 'any' && theirs;
   const add = (o: EffectObject, moves: boolean, extra: Partial<Mention> = {}) =>
     step.objects.push({
       at,
       rule: 'previous',
       named: o,
-      now: moves && zone && zone !== 'dies' ? inZone(o, zone, yours) : o,
+      now: moves && zone && zone !== 'dies' ? inZone(o, zone, control) : o,
       ...(moves && zone === 'dies' ? { dies: true } : {}),
       ...(o.ref?.part === 'one' || o.ref?.part === 'some'
         ? { part: o.ref.part }
@@ -1584,6 +1670,10 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
         named: r.object,
         now: faceDown,
         made: 'permanent',
+        // "Manifest one of those cards, then put the other ...": the other is not this one.
+        ...(r.object.ref?.part === 'one' || r.object.ref?.part === 'some'
+          ? { part: r.object.ref.part }
+          : {}),
       });
     else if ((r.verb === 'cast-free' || r.verb === 'play-from-zone') && r.who === 'you')
       // What you cast is yours, whoever owned the card (Strago and Relm's haste).
@@ -1591,6 +1681,10 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);
+  // "You gain life equal to target creature's power. The next time that creature would deal
+  // damage": a target named only in the amount is named too.
+  const of = r.amount?.of;
+  if (of && of.kind !== 'player' && of.select === 'target' && !r.object) add(of, false);
   // "Reveal cards until you reveal a land card": the card found is named too, where the cards went.
   const until = r.conditions?.find((c) => c.kind === 'until');
   const found =
@@ -1608,7 +1702,7 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
             ? r.object.kind.slice(8)
             : undefined;
       const side = { ...o, whose: o.whose === 'any' ? r.object.whose : o.whose };
-      const card = z ? inZone(side, z, yours) : side;
+      const card = z ? inZone(side, z, control) : side;
       step.objects.push({ at, rule: 'previous', named: card, now: card, prefer: true });
     }
   }
@@ -1700,6 +1794,15 @@ function walk(sentences: SentenceEffects[], ctx: Ctx, ability: number): void {
     let list: { r: EffectRecord; step: Step }[] = [];
     s.effects.forEach((r, ei) => {
       resolveRecord(r, ctx, { ability, sentence: si, effect: ei }, prevWho);
+      // "It enters with a flying counter on it if ... The same is true for first strike": the
+      // copy's "it" is the one its record names, which its own words ("The same is true") don't.
+      const orig = r.copyOf
+        ? ctx.all[r.copyOf.ability ?? ability]?.sentences[r.copyOf.sentence]?.effects[
+            r.copyOf.effect
+          ]
+        : undefined;
+      if (orig?.object?.ref && r.object?.ref && orig.object.text === r.object.text)
+        r.object = orig.object;
       for (const ga of r.granted ?? []) resolveGranted(ga, ctx.g, ctx.norm, ctx.all);
       // "Search for an Island card, a Swamp card, and a Mountain card" is read as one record per
       // object: the last of them names all of them, and the group ("those cards").
@@ -1711,7 +1814,9 @@ function walk(sentences: SentenceEffects[], ctx: Ctx, ability: number): void {
         prev.start === r.start &&
         prev.end === r.end &&
         prev.object &&
-        r.object
+        r.object &&
+        // Not one object with several counter kinds ("a +1/+1 counter and a reach counter on target creature").
+        prev.object.text !== r.object.text
       )
         list.push({ r, step });
       else list = [{ r, step }];

@@ -1,306 +1,18 @@
 {
   "seed": "display-tags-on-labels-1",
   "sampleSize": 30,
-  "dataVersion": "2026-12-21.s2.l9-6-4.f1",
+  "dataVersion": "2026-12-21.s2.l10-8-5.f1",
   "tags": {
     "removal": {
-      "seed": "display-tags-on-labels-102a",
+      "seed": "display-tags-on-labels-fx1",
       "decision": "labels",
-      "why": "Stays on labels after the reading pass. On a fresh sample (`display-tags-on-labels-102a`): 20 to 2 (8 arguable) on the tags-only group and 16 to 3 (11 arguable) on the labels-only group. The other side was right on tags only: Submerge, Harmonic Convergence; labels only: Inertia Bubble, Hooded Blightfang, Consuming Rage.",
+      "why": "Stays on labels with the reading at grammar 10; an exchange of control you choose both sides of counts as taking control (Switcheroo). On a fresh sample (`display-tags-on-labels-fx1`): 21 to 3 (6 arguable) on the tags-only group and 20 to 2 (8 arguable) on the labels-only group. The other side was right on tags only: Aethertow, Run Out of Town, Gone Missing; labels only: Consuming Rage, Chainer, Dementia Master.",
       "cards": {
-        "b996ae86-3bf6-4e84-8302-6ec6edaa6ff0": {
-          "name": "Carnival // Carnage",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "1 damage kills only creatures or planeswalkers with 1 toughness or loyalty."
-        },
-        "56828166-eaa3-4711-91b6-401a3e3b733f": {
-          "name": "Turn to Dust",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Destroys an Equipment; one kind of permanent still counts."
-        },
-        "e16c5516-f73c-40c4-9ffa-39c6b2e92ab7": {
-          "name": "Escape Detection",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns a creature to its owner's hand."
-        },
-        "a1b5c83e-cf8b-4644-8315-35387a4f491f": {
-          "name": "Hope Charm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode destroys target Aura, a nonland permanent."
-        },
-        "ca283839-864f-4252-8452-480e3ba29b20": {
-          "name": "Domineer",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of an artifact creature for good."
-        },
         "bc84a4e7-5f5f-4105-b0f8-c06ebcde6218": {
           "name": "Setessan Starbreaker",
           "group": "labels",
           "answer": "yes",
-          "why": "Destroys target Aura when it enters."
-        },
-        "864c7575-4589-416c-b143-310d5ef238c5": {
-          "name": "Inertia Bubble",
-          "group": "labels",
-          "answer": "no",
-          "why": "It does not tap the artifact, so it only holds if the artifact is already tapped."
-        },
-        "f73ba6ae-87c1-4e5d-ae52-59d11d7d6ba6": {
-          "name": "Draconian Gate-Bot",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "One mode destroys an Attraction, but Attractions only exist in Attraction games."
-        },
-        "cd8ae9f2-edac-473a-8846-c08219e617c3": {
-          "name": "Steal Artifact",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of an artifact for good."
-        },
-        "f57901c2-80c6-49d6-8de3-c96aaeb72bbf": {
-          "name": "Devout Harpist",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Repeatedly destroys Auras on creatures."
-        },
-        "ed3652da-0127-4c9e-9913-f20becdd0ba9": {
-          "name": "Scattershot",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Each copy deals only 1 damage; it kills bigger creatures only with a large storm count."
-        },
-        "342eb666-838c-43d0-bf52-2f704f2a80e3": {
-          "name": "Hooded Blightfang",
-          "group": "labels",
-          "answer": "no",
-          "why": "Only matters when its deathtouch creatures damage planeswalkers in combat."
-        },
-        "6df2e8c9-d87e-4f0d-a3d3-b8eee5cdafd0": {
-          "name": "Haazda Exonerator",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Sacrifice to destroy target Aura."
-        },
-        "7c779721-cd1b-4696-9ae9-68ccc284ed2a": {
-          "name": "Aetherize",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns attackers to hand."
-        },
-        "a6e12be3-4166-4bd7-8254-e28b7c8588c7": {
-          "name": "Expel from Orazca",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "Normally just a bounce; puts the permanent on top of the library only with the city's blessing."
-        },
-        "262c5ac9-af41-42d1-a53a-8a671eedd5a6": {
-          "name": "Duel Tactics",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "1 damage, twice with flashback, kills only small creatures."
-        },
-        "bba30360-c54a-4906-8b2e-84bb1209c43d": {
-          "name": "Mind Harness",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Steals a red or green creature, but the rising upkeep means it is given back eventually."
-        },
-        "a32b8502-7427-48a5-a880-14516ff2fe77": {
-          "name": "Master Thief",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Steals an artifact only as long as you keep this creature."
-        },
-        "a45b3934-1c9b-4cff-98b1-c9ac2f7759ea": {
-          "name": "Rustspore Ram",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Destroys an Equipment when it enters."
-        },
-        "5d144825-594a-454b-9276-fe92e87c19c0": {
-          "name": "Drake Familiar",
-          "group": "tags",
-          "answer": "no",
-          "why": "Returns an enchantment to hand, which is bounce, and often your own."
-        },
-        "473c9f27-2091-4d87-b279-64b3662c9af8": {
-          "name": "Sawtooth Ogre",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hurts creatures in combat with it."
-        },
-        "7b1c1a0c-f443-4eb5-a430-9eea886361ca": {
-          "name": "Divide by Zero",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns a spell or permanent to hand."
-        },
-        "78ba3363-0fc8-42a9-b586-69d0795ca65e": {
-          "name": "Hammer of Ruin",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Destroys an Equipment only after the equipped creature hits a player."
-        },
-        "cc2eb3e4-084c-471b-9fe0-72aa9ff2019a": {
-          "name": "Manriki-Gusari",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Gives a repeatable tap ability to destroy an Equipment."
-        },
-        "be836ed0-fe0e-40a0-a7f2-cad50d36cee8": {
-          "name": "Consuming Rage",
-          "group": "labels",
-          "answer": "no",
-          "why": "Destroys your own attacking Minotaurs."
-        },
-        "6ec2d957-c6d9-469f-8190-8b621c490238": {
-          "name": "Air-Cult Elemental",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns a creature to hand."
-        },
-        "ca68f436-2522-4007-87bf-2669c7743db0": {
-          "name": "Spider-Slayer, Hatred Honed",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only kills Spiders it damages, usually in combat."
-        },
-        "613d1a33-9fe5-48db-8277-955a055a787e": {
-          "name": "Street Sweeper",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Destroys Auras, but only those on a land, which is close to mana denial."
-        },
-        "177c1f2d-abb9-40ea-afe4-141b08fdeabb": {
-          "name": "Atarka Efreet",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "1 damage to any target kills only 1-toughness creatures."
-        },
-        "31a49fb9-1081-46c3-a352-0444869afdc9": {
-          "name": "Essence Fracture",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns creatures to hand."
-        },
-        "47a66451-8a4e-4fc6-8685-96e1feb8f997": {
-          "name": "Dispersal Technician",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns an artifact to hand."
-        },
-        "9a410f83-ed92-4b55-834a-c7cec8f5d1e2": {
-          "name": "Aladdin",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Repeatedly steals artifacts, but only as long as you keep this creature."
-        },
-        "99427ebe-c00d-4206-84ca-9764f6e952c6": {
-          "name": "Submerge",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Puts a creature into its owner's library."
-        },
-        "400adeec-11b4-4a9c-9466-dcab524d87ea": {
-          "name": "Harmonic Convergence",
-          "group": "tags",
-          "answer": "yes",
-          "why": "Puts every enchantment on top of its owner's library, a one-sided answer to enchantments if you have few."
-        },
-        "7e607fc7-ec22-4249-8936-70a026f9996d": {
-          "name": "Resounding Wave",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns permanents to hand."
-        },
-        "330e109c-1885-4946-9edc-895408519b3d": {
-          "name": "Savaen Elves",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Destroys Auras, but only those on lands, which is close to mana denial."
-        },
-        "957e8ded-90e7-4bc6-98c1-eb6af1fd0ce5": {
-          "name": "Strip Bare",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Destroys all Auras and Equipment on a creature."
-        },
-        "913b57de-f921-40ea-9124-0da35a269181": {
-          "name": "Carry Away",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of an Equipment for good."
-        },
-        "d7f28d00-2ec3-4d4e-b3a6-89d33c66da28": {
-          "name": "Freyalise's Radiance",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only keeps snow permanents from untapping, yours included."
-        },
-        "93d20859-249f-47ae-8f6d-095228e7b6e9": {
-          "name": "Calming Licid",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only stops attacking, not blocking, and can be ended."
-        },
-        "5a651557-ce08-46ba-aecd-0e4fbfdef3c0": {
-          "name": "Bile-Vial Boggart",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "A permanent -1/-1 counter kills only 1-toughness creatures."
-        },
-        "f56c6c35-d09b-4bee-a685-98e9afed13d1": {
-          "name": "Azula Always Lies",
-          "group": "tags",
-          "answer": "arguable",
-          "why": "-1/-1 until end of turn kills only 1-toughness creatures."
-        },
-        "1e0bb57a-f5c7-45e9-b5b9-5bb3ec930108": {
-          "name": "Ephara's Dispersal",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns a creature to hand."
-        },
-        "455dc001-3f6d-4d44-afa7-0f83a2520baf": {
-          "name": "Down for Repairs",
-          "group": "labels",
-          "answer": "arguable",
-          "why": "Can destroy an Attraction, but Attractions only exist in Attraction games."
-        },
-        "3d4ec57a-8541-42ed-9790-7933f96c8adf": {
-          "name": "Piety Charm",
-          "group": "labels",
-          "answer": "yes",
-          "why": "One mode destroys an Aura on a creature."
-        },
-        "23d4f436-a417-4a26-b5b8-c698f11a186b": {
-          "name": "Acid Web Spider",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Can destroy an Equipment when it enters."
-        },
-        "567a3fa7-5ca9-4812-b81d-4953c401c83d": {
-          "name": "Steal Enchantment",
-          "group": "labels",
-          "answer": "yes",
-          "why": "Takes control of an enchantment for good."
-        },
-        "c4fa89c7-f00d-42ef-bd67-407a288cd054": {
-          "name": "Step Through",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns creatures to hand."
-        },
-        "a2404d88-0621-49ae-9908-052c23a96ac6": {
-          "name": "Abu Ja'far",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only hurts creatures in combat with it."
+          "why": "Destroys an Aura when it enters; an answer limited to one kind of permanent still counts."
         },
         "4c95b2fe-d107-44f9-b877-8bd4799f5a65": {
           "name": "Grip of Phyresis",
@@ -308,65 +20,353 @@
           "answer": "yes",
           "why": "Takes control of an Equipment for good."
         },
-        "d9dafa31-41ea-4f1c-bc63-ec84b01d57fa": {
-          "name": "Ogre Marauder",
+        "ad9b6737-22c4-45cc-976b-32743ed48462": {
+          "name": "Wipe Away",
           "group": "tags",
           "answer": "no",
-          "why": "The defending player chooses whether to sacrifice, and picks the creature."
+          "why": "Returns a permanent to hand, which is Control, not Removal."
+        },
+        "e05b850f-24cd-42b9-bc4f-0f05f9aea679": {
+          "name": "Keldon Marauders",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage to a player or planeswalker; mostly face damage and rarely kills anything."
+        },
+        "f22c3624-6bd5-4761-b8ad-ac301ad9351c": {
+          "name": "Curse of the Pierced Heart",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage a turn to a player or planeswalker; essentially player damage."
+        },
+        "4ba5bcee-fc95-4d05-965e-b1762529ec5f": {
+          "name": "Torment of Scarabs",
+          "group": "tags",
+          "answer": "no",
+          "why": "The victim chooses whether to sacrifice anything and what, so it holds only sometimes."
+        },
+        "8651da8e-9b2c-4530-a521-aea490ad88d4": {
+          "name": "Alchemist's Retrieval",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns a permanent to hand, which is Control."
+        },
+        "78ba3363-0fc8-42a9-b586-69d0795ca65e": {
+          "name": "Hammer of Ruin",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Destroys Equipment for good, but only after the equipped creature connects with a player."
+        },
+        "3d4ec57a-8541-42ed-9790-7933f96c8adf": {
+          "name": "Piety Charm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode destroys an Aura on any creature; a narrow answer still counts."
+        },
+        "a45b3934-1c9b-4cff-98b1-c9ac2f7759ea": {
+          "name": "Rustspore Ram",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Destroys an Equipment when it enters."
+        },
+        "02847b0d-03a1-4e30-902e-60bdf6952c58": {
+          "name": "Greater Werewolf",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only hurts creatures in combat with it."
+        },
+        "864c7575-4589-416c-b143-310d5ef238c5": {
+          "name": "Inertia Bubble",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Keeps an artifact from untapping, but does not tap it, so it only locks it once it has been tapped."
+        },
+        "7e1da4a1-5922-4a2e-8bbc-25fbcbf20935": {
+          "name": "Wanderwine Farewell",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns permanents to hand, which is Control."
+        },
+        "957e8ded-90e7-4bc6-98c1-eb6af1fd0ce5": {
+          "name": "Strip Bare",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Destroys every Aura and Equipment on a creature for good."
+        },
+        "128304af-4555-4276-bf26-638017beb3ff": {
+          "name": "Aura Flux",
+          "group": "tags",
+          "answer": "no",
+          "why": "A tax the controller can pay, and it also hits your own enchantments."
+        },
+        "613d1a33-9fe5-48db-8277-955a055a787e": {
+          "name": "Street Sweeper",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Repeatedly destroys Auras on a land; a narrow answer to one kind of permanent still counts."
         },
         "d1767573-713d-4f63-a09d-e94150655093": {
           "name": "Burden of Proof",
           "group": "labels",
           "answer": "yes",
-          "why": "On an opponent's creature it sets base power and toughness to 1/1 for good."
+          "why": "An Aura that makes an opponent's creature base 1/1 for good."
         },
-        "746768bc-9abc-495f-ad00-4b58497dce0d": {
-          "name": "Cunning Geysermage",
-          "group": "tags",
-          "answer": "no",
-          "why": "Only returns a creature to hand."
+        "f57901c2-80c6-49d6-8de3-c96aaeb72bbf": {
+          "name": "Devout Harpist",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Repeatedly destroys an Aura on any creature."
         },
-        "fb84b94c-dc8c-4182-9b96-abd092b20981": {
-          "name": "Specimen Freighter",
+        "b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854": {
+          "name": "Phyrexian Denouncer",
           "group": "tags",
-          "answer": "no",
-          "why": "Only returns creatures to hand."
+          "answer": "arguable",
+          "why": "-1/-1 kills only toughness-1 creatures."
         },
         "ffcffad7-6c33-4265-82c9-04045fdf371b": {
           "name": "Dread Tiller",
           "group": "labels",
           "answer": "arguable",
-          "why": "A permanent -1/-1 counter kills only 1-toughness creatures."
+          "why": "A -1/-1 counter kills only toughness-1 creatures, though the shrink is permanent."
         },
-        "6f6ac768-4c97-44db-933a-f2d442e7f665": {
-          "name": "Frostling",
+        "dd0cac88-0a78-408f-8eb0-080f79150180": {
+          "name": "Aethertow",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts an attacking or blocking creature into its owner's library."
+        },
+        "4ed9bccf-c655-426e-8192-65beab830fcd": {
+          "name": "Skirk Ridge Exhumer",
           "group": "tags",
           "answer": "arguable",
-          "why": "1 damage kills only 1-toughness creatures."
+          "why": "Makes tokens that give -1/-1 when they die; indirect and kills only toughness-1 creatures."
         },
-        "471f6ad3-cf01-42dd-a519-ea8e13039fea": {
-          "name": "Afflict",
+        "41011f09-ad8a-4eea-aa52-d20a219bc94c": {
+          "name": "Captivating Gyre",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns creatures to hand, which is Control."
+        },
+        "bba30360-c54a-4906-8b2e-84bb1209c43d": {
+          "name": "Mind Harness",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Steals a red or green creature, but rising cumulative upkeep means the control is not for good."
+        },
+        "da74cb57-f6de-4d05-a339-6412beb8df25": {
+          "name": "Phyrexian Slayer",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only destroys a white creature that blocks it, a combat ability."
+        },
+        "81036c9f-fe0a-45a7-bcd5-0d344f31055a": {
+          "name": "Spikefield Hazard // Spikefield Cave",
           "group": "tags",
           "answer": "arguable",
-          "why": "-1/-1 until end of turn kills only 1-toughness creatures."
+          "why": "1 damage with exile kills only toughness-1 creatures."
         },
-        "f4bd26d5-4448-451f-9909-b6dea1551af7": {
-          "name": "Implement of Combustion",
+        "cc2eb3e4-084c-471b-9fe0-72aa9ff2019a": {
+          "name": "Manriki-Gusari",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Gives a repeatable tap ability that destroys Equipment."
+        },
+        "56828166-eaa3-4711-91b6-401a3e3b733f": {
+          "name": "Turn to Dust",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Destroys an Equipment."
+        },
+        "b46efd59-eda7-4fe6-ace7-67ca8f6c088d": {
+          "name": "Wrap in Flames",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "1 damage to up to three creatures kills only toughness-1 ones; mostly a combat push."
+        },
+        "96189b18-8cab-4709-b3b6-c4f2003829eb": {
+          "name": "Run Out of Town",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts any nonland permanent into its owner's library."
+        },
+        "23985249-c54e-4bfa-b69a-512422a46a77": {
+          "name": "String of Disappearances",
           "group": "tags",
           "answer": "no",
-          "why": "Deals only 1 damage to a player or planeswalker, mostly a player."
+          "why": "Returns a creature to hand, which is Control."
         },
-        "256b8c23-589e-429d-9e6e-433d55079eb4": {
-          "name": "Sunscorched Desert",
+        "03e1cdd5-b687-4dc0-967e-244b70f5ed15": {
+          "name": "Soratami Mirror-Mage",
           "group": "tags",
           "answer": "no",
-          "why": "Deals only 1 damage to a player or planeswalker, mostly a player."
+          "why": "Returns a creature to hand, which is Control."
+        },
+        "f73ba6ae-87c1-4e5d-ae52-59d11d7d6ba6": {
+          "name": "Draconian Gate-Bot",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode destroys an Attraction; a narrow answer to one kind of permanent still counts."
+        },
+        "5a651557-ce08-46ba-aecd-0e4fbfdef3c0": {
+          "name": "Bile-Vial Boggart",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "A -1/-1 counter on death kills only toughness-1 creatures."
+        },
+        "be836ed0-fe0e-40a0-a7f2-cad50d36cee8": {
+          "name": "Consuming Rage",
+          "group": "labels",
+          "answer": "no",
+          "why": "Destroys your own attacking Minotaurs."
+        },
+        "7661dda6-4e7b-42d0-8374-0a1fe65b83e4": {
+          "name": "Kyren Sniper",
+          "group": "tags",
+          "answer": "no",
+          "why": "Damage only to a player or planeswalker, 1 at a time."
         },
         "86ddbc56-3318-49cf-be95-78772ef87637": {
           "name": "Miracle Worker",
           "group": "labels",
           "answer": "arguable",
-          "why": "Removes an opponent's Aura only when it is on your own creature."
+          "why": "Destroys an opponent's Aura, but only one on your own creature, so it frees your creature rather than answering their threat."
+        },
+        "9a410f83-ed92-4b55-834a-c7cec8f5d1e2": {
+          "name": "Aladdin",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Steals an artifact only for as long as you keep this creature, not for good."
+        },
+        "2d80ee9c-55d4-4115-8a58-63e8460f9795": {
+          "name": "Desculpting Blast",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns a permanent to hand, which is Control."
+        },
+        "6df2e8c9-d87e-4f0d-a3d3-b8eee5cdafd0": {
+          "name": "Haazda Exonerator",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Destroys any Aura."
+        },
+        "a31a66ee-5ddf-4d70-9ae9-725fc7327706": {
+          "name": "Gone Missing",
+          "group": "tags",
+          "answer": "yes",
+          "why": "Puts any permanent on top of its owner's library."
+        },
+        "ca283839-864f-4252-8452-480e3ba29b20": {
+          "name": "Domineer",
+          "group": "labels",
+          "answer": "yes",
+          "why": "An Aura that takes control of an artifact creature for good."
+        },
+        "cd8ae9f2-edac-473a-8846-c08219e617c3": {
+          "name": "Steal Artifact",
+          "group": "labels",
+          "answer": "yes",
+          "why": "An Aura that takes control of an artifact for good."
+        },
+        "23d4f436-a417-4a26-b5b8-c698f11a186b": {
+          "name": "Acid Web Spider",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Destroys an Equipment when it enters."
+        },
+        "7421b711-81a4-4042-b024-f55bf9ff203f": {
+          "name": "Boiling Seas",
+          "group": "tags",
+          "answer": "no",
+          "why": "Destroys only lands."
+        },
+        "8fe7436b-2467-486e-8a2d-7cbf21a65da9": {
+          "name": "Consign // Oblivion",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns a permanent to hand and makes an opponent discard; neither is Removal."
+        },
+        "455dc001-3f6d-4d44-afa7-0f83a2520baf": {
+          "name": "Down for Repairs",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Destroys an opponent's Attraction besides the discard; a narrow answer still counts."
+        },
+        "cb905eb0-bb20-41c0-9695-0f5c71972561": {
+          "name": "Chainer, Dementia Master",
+          "group": "labels",
+          "answer": "no",
+          "why": "Reanimates from graveyards; it never removes an opponent's permanent on the battlefield."
+        },
+        "f24634f3-49aa-4362-8faa-93598b9324d9": {
+          "name": "Spark Jolt",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "1 damage kills only toughness-1 creatures."
+        },
+        "330e109c-1885-4946-9edc-895408519b3d": {
+          "name": "Savaen Elves",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Repeatedly destroys Auras on lands; a narrow answer to one kind of permanent still counts."
+        },
+        "c3f841c4-6e12-46fc-802a-3025182e7ff4": {
+          "name": "Close Quarters",
+          "group": "tags",
+          "answer": "no",
+          "why": "1 damage only when the opponent chooses to block; it holds only sometimes."
+        },
+        "1b26dbb7-0ae5-4279-87b6-1b722c30a386": {
+          "name": "Wooden Stake",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only destroys a Vampire in combat with the equipped creature."
+        },
+        "567a3fa7-5ca9-4812-b81d-4953c401c83d": {
+          "name": "Steal Enchantment",
+          "group": "labels",
+          "answer": "yes",
+          "why": "An Aura that takes control of an enchantment for good."
+        },
+        "6e2a695d-305a-4bbe-b302-11fdc5c2a451": {
+          "name": "Rushing River",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns permanents to hand, which is Control."
+        },
+        "e89cce0e-4fd7-40fa-8a55-b07d72826956": {
+          "name": "Floodwaters",
+          "group": "tags",
+          "answer": "no",
+          "why": "Returns creatures to hand, which is Control."
+        },
+        "913b57de-f921-40ea-9124-0da35a269181": {
+          "name": "Carry Away",
+          "group": "labels",
+          "answer": "yes",
+          "why": "An Aura that takes control of an Equipment for good."
+        },
+        "a32b8502-7427-48a5-a880-14516ff2fe77": {
+          "name": "Master Thief",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Steals an artifact only for as long as you keep this creature, not for good."
+        },
+        "b6a89457-1581-46d4-b75b-c5b8704d9f6f": {
+          "name": "First Volley",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "1 damage kills only toughness-1 creatures."
+        },
+        "811c8364-fafb-49c8-a5bf-7b6cdfceb475": {
+          "name": "Contempt",
+          "group": "tags",
+          "answer": "no",
+          "why": "Bounces the creature only if it attacks; a deterrent, not Removal."
+        },
+        "a1b5c83e-cf8b-4644-8315-35387a4f491f": {
+          "name": "Hope Charm",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One mode destroys any Aura."
         }
       }
     },
@@ -1420,6 +1420,18 @@
           "group": "labels",
           "answer": "yes",
           "why": "A creature that sacrifices to draw one card, once."
+        },
+        "ed54a59b-b24c-4681-b862-fa634fe759fd": {
+          "name": "Serum-Core Chimera",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "A slow repeatable draw where the discard is optional: discarding makes it a repeatable loot (counts), keeping the card makes it a repeatable draw (does not count)."
+        },
+        "ffd469b4-413d-49f5-a873-e3f654240b31": {
+          "name": "Explosion of Riches",
+          "group": "labels",
+          "answer": "no",
+          "why": "Every other player may draw a card too, so it is a draw everyone gets alike, and the card is really a damage spell."
         }
       },
       "candidate": [
@@ -1687,6 +1699,12 @@
           "group": "tags",
           "answer": "no",
           "why": "It is a land itself."
+        },
+        "54f8acb1-58f3-49d1-bff8-c1b578245936": {
+          "name": "Kessig Naturalist // Lord of the Ulvenwald",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It makes an extra mana every turn, but only when it attacks, so the mana comes mid-combat and only if attacking with a 2/2 is safe."
         }
       },
       "candidate": [
@@ -1930,6 +1948,18 @@
           "group": "tags",
           "answer": "no",
           "why": "It only makes Thopter tokens that fly."
+        },
+        "1871af55-f7cd-4b8e-affb-5d010df811b1": {
+          "name": "Ironhoof Ox",
+          "group": "tags",
+          "answer": "no",
+          "why": "Any single creature can still block it; it only stops double blocks, which does not make it hard to block."
+        },
+        "a87abe7a-fee9-45fd-b3d8-896e43ed6b3c": {
+          "name": "Agent's Toolkit",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It can move its flying counter onto a creature of yours that enters, giving that creature flying for good."
         }
       }
     },
@@ -2664,6 +2694,18 @@
           "group": "labels",
           "answer": "yes",
           "why": "Can repeatedly give a creature vigilance, a keyword the meaning names."
+        },
+        "bc92988c-d628-45ea-8606-516a1211cef3": {
+          "name": "Prishe's Wanderings",
+          "group": "tags",
+          "answer": "no",
+          "why": "It is a land search whose only growth is a +1/+1 counter, which belongs to the +1/+1 tag."
+        },
+        "dfa8415d-2474-46ca-b92f-6e12e3268cf5": {
+          "name": "Unexpected Fangs",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It is an instant combat trick, but the size comes from a +1/+1 counter and the keyword it adds is lifelink, which is not one of the named combat keywords."
         }
       }
     },
@@ -3549,6 +3591,12 @@
           "group": "labels",
           "answer": "yes",
           "why": "Prevents damage divided among any targets, including your creatures, and has flashback."
+        },
+        "b7902113-9ddf-4d81-a76a-b54b8a36c154": {
+          "name": "Treacherous Link",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "On your own creature it keeps damage off it by sending the damage to you, but it is mainly meant for an opponent's creature, and it does nothing against destroy or exile."
         }
       },
       "candidate": [
@@ -3800,6 +3848,72 @@
           "group": "labels",
           "answer": "yes",
           "why": "Amass makes an Orc Army token."
+        },
+        "b5d2f8e7-89d3-4015-ab99-ba4d66918e37": {
+          "name": "Summon: Fat Chocobo",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Chapter I creates a 2/2 Bird creature token."
+        },
+        "56ba78c1-d1eb-4cc1-b70d-98c35d2972ba": {
+          "name": "Everquill Phoenix",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes only a noncreature Feather token when it mutates, a narrow side effect for returning Phoenixes."
+        },
+        "8b0689b5-7c68-46b3-a72a-4f97ef1d0a15": {
+          "name": "Fairgrounds Patrol",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It can be exiled from the graveyard to create a 1/1 flying Thopter creature token."
+        },
+        "015004d7-989b-4549-9ffa-b062126d04d2": {
+          "name": "Inquisitive Puppet",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It exiles itself to create a 1/1 Human creature token."
+        },
+        "fc8c54c4-a436-43cc-888b-f4ba3e751c16": {
+          "name": "Highspire Artisan",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Fabricate 1 lets it create a 1/1 Servo creature token instead of taking the counter."
+        },
+        "f70b9eee-3874-4391-8df8-e10bbd19307e": {
+          "name": "Bucknard's Everfull Purse",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It makes several Treasures each use, but then passes to another player, so how often you get Treasures from it depends on the table."
+        },
+        "7b62c53a-46a2-4c57-9eab-0c6706795b4e": {
+          "name": "Defiant Survivor",
+          "group": "labels",
+          "answer": "no",
+          "why": "Manifest dread puts a face-down card onto the battlefield, not a token."
+        },
+        "d459b3f5-a18c-4c17-a855-dc147f7c2161": {
+          "name": "Spider-Girl, Legacy Hero",
+          "group": "labels",
+          "answer": "yes",
+          "why": "When it leaves the battlefield it creates a 1/1 Human Citizen creature token."
+        },
+        "89b88a6c-92be-43eb-9de4-f79cc75c6d90": {
+          "name": "Guardian of the Forgotten",
+          "group": "labels",
+          "answer": "no",
+          "why": "Manifest puts a face-down card from your library onto the battlefield, not a token."
+        },
+        "08e8a63c-9fcc-48cf-a9af-15cbaeec943f": {
+          "name": "Avatar of Burgeoning Echoes",
+          "group": "tags",
+          "answer": "no",
+          "why": "It makes one Jace planeswalker token and keeps adding loyalty to it; no creature tokens and no stream of new tokens."
+        },
+        "467f756f-75db-4748-99d3-62651776adfe": {
+          "name": "Lord Skitter's Butcher",
+          "group": "labels",
+          "answer": "yes",
+          "why": "One of its modes creates a 1/1 Rat creature token."
         }
       },
       "candidate": [
@@ -4268,6 +4382,132 @@
           "group": "labels",
           "answer": "yes",
           "why": "Can proliferate on entering."
+        },
+        "619c7d51-51d1-4467-a58b-4f275ff9df0f": {
+          "name": "Injector Crocodile",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On death it incubates 3: a token whose creature side is made of three +1/+1 counters, which counter doublers and proliferate grow."
+        },
+        "c08e0958-8fa2-49c7-ab17-a70dfc1ef33a": {
+          "name": "Terrapact Intimidator",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It gets two +1/+1 counters only if the opponent refuses to give you Landers, so the opponent decides whether the counters ever happen."
+        },
+        "cc21b29f-2d1a-4769-9b65-f92bd2ca1cc8": {
+          "name": "From the Catacombs",
+          "group": "tags",
+          "answer": "no",
+          "why": "It uses a corpse counter, not a +1/+1 counter."
+        },
+        "e4d2dcbb-9910-482e-9e46-dfed2097509b": {
+          "name": "Caves of Chaos Adventurer",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters anywhere on it; it is about the initiative and card advantage."
+        },
+        "12172602-89db-4c8b-b752-4f8380896589": {
+          "name": "Marauding Dreadship",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It incubates 2 on entering, making a creature built from two +1/+1 counters."
+        },
+        "a24d3d60-2bd7-40cb-8002-b092943f61fe": {
+          "name": "Assimilate Essence",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "The Incubator with +1/+1 counters comes only if the opponent pays to save their spell, so it is a side effect the opponent controls."
+        },
+        "c00a13cc-3c2b-473f-801c-3cfcca642ac0": {
+          "name": "Gift of Compleation",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It incubates 3 on entering, a creature made of three +1/+1 counters."
+        },
+        "2c7818f4-a818-4603-9af1-05aee2d56ec8": {
+          "name": "Assaultron Dominator",
+          "group": "tags",
+          "answer": "yes",
+          "why": "When your artifact creatures attack it can pay energy to put a +1/+1 counter on them."
+        },
+        "bcbef58b-0c16-40f2-9b5c-14dfcc00f5e5": {
+          "name": "Furnace Gremlin",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On death it incubates X, a token made of +1/+1 counters equal to its power."
+        },
+        "51f091a7-9b0b-4362-8e9c-c174752f369b": {
+          "name": "White Plume Adventurer",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters; it untaps creatures and gives the initiative."
+        },
+        "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2": {
+          "name": "Merciless Repurposing",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Besides the removal it reliably incubates 3, a creature made of three +1/+1 counters."
+        },
+        "e47253d1-9b12-4989-80c0-604906c88b5e": {
+          "name": "Traumatic Revelation",
+          "group": "labels",
+          "answer": "yes",
+          "why": "You choose whether to take a card or incubate 3, so you can always get a creature made of three +1/+1 counters."
+        },
+        "4f429b99-6aca-409f-9d2e-5743d81f1f22": {
+          "name": "Tomb of Horrors Adventurer",
+          "group": "tags",
+          "answer": "no",
+          "why": "No +1/+1 counters; it copies spells."
+        },
+        "cb45860a-1937-4803-b6d8-331a35be39fd": {
+          "name": "Fractal Tender",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It puts +1/+1 counters on itself and makes Fractal tokens that get three +1/+1 counters."
+        },
+        "5e10fd35-9768-48e4-8cdb-95224ad33b9b": {
+          "name": "Blighted Burgeoning",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It incubates 2 on entering, a creature made of two +1/+1 counters, alongside its mana boost."
+        },
+        "9a1622a5-c982-407b-a158-7b8ad9238aac": {
+          "name": "Searing Barb",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It always incubates 1, a small creature made of a +1/+1 counter, though the burn is the main point."
+        },
+        "cff8dd65-e531-4496-aa49-e8d4350b9620": {
+          "name": "Infected Defector",
+          "group": "labels",
+          "answer": "yes",
+          "why": "On death it incubates 3, a creature made of three +1/+1 counters."
+        },
+        "7fbb9547-a805-4768-8574-e283e64600a4": {
+          "name": "Converter Beast",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It incubates 5 on entering, a creature made of five +1/+1 counters, which counter doublers make much bigger."
+        },
+        "2965bae9-0d2b-42e1-b735-01ea57a72409": {
+          "name": "Tangled Skyline",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It incubates 5 on entering, a creature made of five +1/+1 counters."
+        },
+        "b6d2f392-5637-49ec-b6cb-603edd89e788": {
+          "name": "Tiller of Flesh",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It repeatedly incubates 2 whenever you cast a targeting spell, making creatures from +1/+1 counters."
+        },
+        "90fa1303-ad1c-46da-a4d6-4b29ea49b7ca": {
+          "name": "Sculpted Perfection",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It incubates 2 on entering, a creature made of two +1/+1 counters, and the anthem pumps it once it transforms."
         }
       },
       "candidate": [
@@ -4710,6 +4950,12 @@
           "group": "tags",
           "answer": "yes",
           "why": "Exile your own permanent and recast it for free, so its enter effects happen again; blink players use it that way."
+        },
+        "076584c8-ec58-4711-8f59-4839a4fa88ad": {
+          "name": "Battle at the Helvault",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It can exile one of your own permanents and bring it back when the Saga is sacrificed after chapter III, a slow blink, but its main job is temporary removal of opponents' permanents."
         }
       },
       "candidate": [
@@ -4993,6 +5239,198 @@
           "group": "tags",
           "answer": "no",
           "why": "Sacrifices a Food for its own ability."
+        },
+        "a0892be5-3272-431e-bbed-fc6520b259a7": {
+          "name": "Slurrk, All-Ingesting",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It pays off when your creatures with +1/+1 counters die by spreading more counters."
+        },
+        "c26887e1-27f4-4550-921b-53460e43c079": {
+          "name": "Undead Augur",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It draws a card whenever one of your Zombies dies, a death payoff."
+        },
+        "af55096c-af6b-479f-8257-144e596e89d8": {
+          "name": "Vindictive Mob",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It forces you to sacrifice a creature once as a drawback; a sacrifice deck can feed it a token to trigger death payoffs, but it is no outlet."
+        },
+        "973504d6-e2e4-49c4-86cb-69f31d66388b": {
+          "name": "Village Cannibals",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It grows whenever another Human dies, so your own Humans dying pay it off."
+        },
+        "69565f6e-2e23-4cd8-bd21-1283e06729a3": {
+          "name": "Soulcatchers' Aerie",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It grows your Birds each time one of your Birds dies, a death payoff, though only for Birds."
+        },
+        "94806688-329d-429d-8126-2c9187e71f54": {
+          "name": "Kyscu Drake",
+          "group": "labels",
+          "answer": "no",
+          "why": "It sacrifices itself and one specific named card to fetch a specific Dragon; it is a named combo, not a sacrifice outlet."
+        },
+        "a066eeb1-61fc-448b-bbab-650d672652ad": {
+          "name": "Targ Wrangler",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "Its sacrifice is a drawback after attacking; a sacrifice deck could feed it tokens, but it gives no value for what it sacrifices."
+        },
+        "575ffeb4-6d12-4f69-bcc9-15db325daac1": {
+          "name": "Archghoul of Thraben",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It digs for a Zombie whenever one of your Zombies dies, a death payoff."
+        },
+        "325032d5-c452-4454-8976-82f86fee5ab8": {
+          "name": "Agent of the Iron Throne",
+          "group": "labels",
+          "answer": "yes",
+          "why": "Your commander drains each opponent whenever your artifacts or creatures die."
+        },
+        "c00a13cc-3c2b-473f-801c-3cfcca642ac0": {
+          "name": "Gift of Compleation",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It does pay off when your Phyrexians die, but the payoff is only surveil 1 and the card is mainly an incubate."
+        },
+        "595a15f0-77f3-4544-8acc-10630e12cc14": {
+          "name": "Shadowborn Apostle",
+          "group": "labels",
+          "answer": "no",
+          "why": "It only sacrifices copies of itself for a named-card combo; it does not sacrifice your other permanents for value."
+        },
+        "6895d7a2-264b-4731-9294-c02e1e220384": {
+          "name": "Miara, Thorn of the Glade",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It draws a card when your Elves die, a death payoff."
+        },
+        "290323d7-d8cb-4706-87d9-b920a4e2f680": {
+          "name": "Daemogoth Woe-Eater",
+          "group": "tags",
+          "answer": "yes",
+          "why": "It makes you sacrifice a creature every upkeep and rewards being sacrificed itself, a natural fit for a sacrifice deck."
+        },
+        "f86bcdde-8b1f-4efa-a01d-39e09dc826d0": {
+          "name": "Angelic Renewal",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It brings back one of your creatures right after it dies, a death payoff that works well with a sacrifice outlet."
+        },
+        "277c8ee9-0157-4e45-96ad-1b67716955ee": {
+          "name": "Vengeful Dead",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It drains each opponent whenever a Zombie dies, including your own."
+        },
+        "9d3c7c96-056f-408e-a834-fa45a430d3d4": {
+          "name": "Daxos, Blessed by the Sun",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gains life whenever another creature you control dies, a small death payoff."
+        },
+        "16fe1f04-9bbf-43a3-ab14-395fdf4a3a43": {
+          "name": "Akki Blizzard-Herder",
+          "group": "tags",
+          "answer": "no",
+          "why": "Only its own death matters and it makes every player sacrifice a land."
+        },
+        "5d58aefe-a3df-4e0a-b679-b967cd5fd2c6": {
+          "name": "Boggart Cursecrafter",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It pings each opponent whenever another of your Goblins dies, a death payoff."
+        },
+        "754e5238-00a2-45fa-9b20-40980b73f1cc": {
+          "name": "Exuberant Fuseling",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It grows each time another of your creatures or artifacts dies."
+        },
+        "49039519-62db-4605-b600-cef6f34c893f": {
+          "name": "Rampage of the Valkyries",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It pays off when your Angels die by making each other player sacrifice a creature, and sacrificing its Angel is the natural way to use it."
+        },
+        "9fa0c9d1-2a63-41a8-8733-39bfaee4eb0a": {
+          "name": "Explorer's Cache",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It gains a counter when your creatures with +1/+1 counters die, a death payoff."
+        },
+        "7b5c3d28-6d8b-488b-b088-567b24faadc7": {
+          "name": "Shirei, Shizo's Caretaker",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It returns your small creatures that die, a classic sacrifice-deck recursion engine."
+        },
+        "cb029c0f-b08a-4952-b236-8166b9f17119": {
+          "name": "Sigil of the New Dawn",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It returns your creatures to hand when they die, a death payoff for sacrifice decks."
+        },
+        "dc69a130-967a-4d9f-992f-db7fad2fcd6d": {
+          "name": "Ondu Knotmaster // Throw a Line",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It grows when your other modified creatures die, a death payoff."
+        },
+        "10c31317-71e8-42e0-85e0-3e64bd0c3dd3": {
+          "name": "Vat of Rebirth",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It counts your artifacts and creatures dying and turns that into reanimation."
+        },
+        "76cef1af-ff7e-4eab-9be6-81ba6049d222": {
+          "name": "Graceful Reprieve",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It returns one target creature if it dies this turn, which pairs with a sacrifice outlet, but it covers only that single creature."
+        },
+        "726d9d2c-736a-4852-9938-a0f50d8fd89f": {
+          "name": "Marionette Apprentice",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It drains each opponent whenever your other creatures or artifacts die, a classic sacrifice payoff."
+        },
+        "132786bb-157c-4e2c-8f82-13df6a667448": {
+          "name": "Dross Scorpion",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It untaps an artifact whenever an artifact creature dies, a death payoff for artifact sacrifice decks."
+        },
+        "ac3d07cd-88c4-4e22-9d86-f92d34f406d4": {
+          "name": "Wolfkin Outcast // Wedding Crasher",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "Only its night side pays off, drawing when your Wolves or Werewolves die, so the payoff is not always there."
+        },
+        "6b87a933-b0d2-4120-b4a0-65ab0f3dbe48": {
+          "name": "Ugin's Construct",
+          "group": "tags",
+          "answer": "arguable",
+          "why": "It forces you to sacrifice a colored permanent once as a drawback; a sacrifice deck could feed it a token, but it is no outlet."
+        },
+        "41dd7ec7-a238-4723-a244-9a112d4fbfd2": {
+          "name": "Necrosquito",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It grows whenever your other creatures or artifacts die."
+        },
+        "89b88a6c-92be-43eb-9de4-f79cc75c6d90": {
+          "name": "Guardian of the Forgotten",
+          "group": "labels",
+          "answer": "yes",
+          "why": "It manifests a card whenever your modified creatures die, a death payoff."
         }
       }
     },
@@ -5360,6 +5798,12 @@
           "group": "labels",
           "answer": "no",
           "why": "Works with exile, not the graveyard."
+        },
+        "37e44e1c-481d-4f5d-b76b-036f40e9124e": {
+          "name": "Flame Burst",
+          "group": "labels",
+          "answer": "arguable",
+          "why": "It does count graveyards, but only its own copies, so it rewards running several Flame Bursts rather than filling a graveyard; a graveyard deck gains little from it."
         }
       },
       "candidate": [

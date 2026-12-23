@@ -1,5 +1,5 @@
 {
-  "version": "8",
+  "version": "9",
   "tags": [
     {
       "id": "removal",
@@ -68,7 +68,7 @@
         {
           "anyLabels": ["steal"],
           "sides": ["opponents"],
-          "kinds": ["while", "lasting"],
+          "kinds": ["while", "lasting", "exchange"],
           "condition": false,
           "objects": ["creature", "permanent", "artifact", "enchantment", "planeswalker"]
         },

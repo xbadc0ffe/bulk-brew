@@ -276,7 +276,7 @@ const EXPECTED: Record<string, string[]> = {
   ],
   Windfall: ['discard o=card-in-hand/each/any who=each-player + draw who=each-player n=text'],
   'Altar of Mogis': ['UNREAD', 'UNREAD', 'UNREAD'],
-  'Pithing Needle': ['choose who=you', 'UNREAD'],
+  'Pithing Needle': ['choose who=you', 'restrict o=source/each/any dur=while d=activate'],
   'Sleight of Mind': ['UNREAD'],
   'Arcane Adaptation': [
     'choose who=you',
@@ -332,7 +332,18 @@ const EXPECTED: Record<string, string[]> = {
   ],
   'Torbran, Thane of Red Fell': ['damage src=source/referenced n=2 d=plus'],
   // The copy's condition would name first strike, which no printed words say: not copied.
-  'Concerted Effort': ['grant-keyword o=creature/each/yours kw=flying dur=end-of-turn', 'UNREAD'],
+  'Concerted Effort': [
+    'grant-keyword o=creature/each/yours kw=flying dur=end-of-turn',
+    [
+      'grant-keyword o=creature/each/yours kw=fear dur=end-of-turn',
+      'grant-keyword o=creature/each/yours kw=first strike dur=end-of-turn',
+      'grant-keyword o=creature/each/yours kw=double strike dur=end-of-turn',
+      'grant-keyword o=creature/each/yours kw=landwalk dur=end-of-turn',
+      'protect o=creature/each/yours kw=protection dur=end-of-turn',
+      'grant-keyword o=creature/each/yours kw=trample dur=end-of-turn',
+      'grant-keyword o=creature/each/yours kw=vigilance dur=end-of-turn',
+    ].join(' + '),
+  ],
   'Curse of Opulence': [
     'create-token who=you n=1 tok=1xGold granted=1',
     'create-token who=each-attacking-opponent n=1 tok=1xGold granted=1',
@@ -663,7 +674,7 @@ const EXPECTED: Record<string, string[]> = {
   // An act with an amount of its own done twice would need two amounts: unread.
   'Glissa, Herald of Predation': [
     'note:choose-modes',
-    'UNREAD',
+    'create-token who=you n=2 tok=2xIncubator d=incubate',
     'transform o=artifact/each/yours',
     'grant-keyword o=creature/each/yours kw=first strike,deathtouch dur=end-of-turn',
   ],
@@ -937,7 +948,8 @@ describe('effects layer', () => {
 
   it('marks a card fully read only when every sentence is read', () => {
     expect(fullyRead(read('Lightning Bolt'))).toBe(true);
-    expect(fullyRead(read('Pithing Needle'))).toBe(false);
+    expect(fullyRead(read('Pithing Needle'))).toBe(true);
+    expect(fullyRead(read('Sleight of Mind'))).toBe(false);
     expect(read('Sleight of Mind').abilities[0]!.sentences[0]!.unread).toBe(
       'Change the text of target spell or permanent by replacing all instances of N color word with another.',
     );
@@ -1703,10 +1715,12 @@ describe('replacements', () => {
       "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
       "The same is true for creature spells you control and creature cards you own that aren't on the battlefield",
     ]);
-    // The copy keeps the condition of the record it repeats, as written, unless that condition
-    // names the keyword the copy replaces.
-    const [, effort] = read('Concerted Effort').abilities[0]!.sentences;
-    expect(effort!.unread).toBeDefined();
+    // The copy keeps the condition of the record it repeats, as written; where that condition
+    // names the keyword the copy replaces, the copy reads it with its own keyword.
+    const [flying, effort] = read('Concerted Effort').abilities[0]!.sentences;
+    const trample = effort!.effects.find((r) => r.keywords?.[0] === 'trample')!;
+    expect(trample.conditions?.[0]?.text).toBe(flying!.effects[0]!.conditions?.[0]?.text);
+    expect(trample.conditions?.[0]?.reads).toBe('a creature you control has trample');
   });
 
   it('marks a replacement without a condition', () => {

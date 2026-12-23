@@ -306,9 +306,10 @@ describe('card score rules', () => {
     );
   });
 
-  it("reads a condition the label lacks from the reading's wants", () => {
+  it("counts an activation condition once, on the label and in the reading's wants", () => {
     const c = card('Bonecache Overseer');
-    expect(labelOf(c, 'card-advantage').condition).toBe(false);
+    // "Activate only if ...": the label carries it, as the wants do.
+    expect(labelOf(c, 'card-advantage').condition).toBe(true);
     const cond = SCORE.modifiers.condition.value;
     expect(
       valueWith(c, 'card-advantage', SCORE) /
@@ -332,7 +333,9 @@ describe('card score rules', () => {
   it("reads mana a trigger adds as a burst, and a back face's repeat once", () => {
     const c = card('Kessig Naturalist // Lord of the Ulvenwald');
     const attack = SCORE.triggers.find((r) => new RegExp(r.pattern, 'i').test('~ attacks'))!;
-    expect(part(c, 'ramp (mana)')).toBeCloseTo(SCORE.labels['ritual']!.value * attack.factor, 2);
+    // The reading itself calls it a ritual now: the same worth, once for the two faces.
+    expect(part(c, 'ritual')).toBeCloseTo(SCORE.labels['ritual']!.value * attack.factor, 2);
+    expect(part(c, 'ramp (mana)')).toBe(0);
   });
 
   it('needs a creature to carry what an Equipment gives', () => {

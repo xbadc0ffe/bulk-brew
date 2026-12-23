@@ -1,5 +1,5 @@
 {
-  "version": "11",
+  "version": "12",
   "roles": [
     {
       "id": "removal",
@@ -26,10 +26,6 @@
             "^not-type:creature$"
           ],
           "notKinds": ["burn", "shrink", "minus-counters"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          },
           "maxCostLife": 20
         },
         {
@@ -47,10 +43,6 @@
           ],
           "kinds": ["burn", "shrink", "minus-counters"],
           "minAmount": 2,
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          },
           "maxCostLife": 20
         },
         {
@@ -69,43 +61,27 @@
           "kinds": ["burn", "shrink", "minus-counters"],
           "repeatable": true,
           "speeds": ["instant", "sorcery"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          },
           "maxCostLife": 20
         },
         {
           "anyLabels": ["fight"],
           "sides": ["opponents"],
           "objects": ["creature", "any", "self"],
-          "notKinds": ["bite"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notKinds": ["bite"]
         },
         {
           "anyLabels": ["fight"],
           "sides": ["opponents"],
           "objects": ["creature", "any", "self"],
           "kinds": ["bite"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
         },
         {
           "anyLabels": ["edict"],
           "sides": ["opponents", "both"],
           "objects": ["creature", "permanent"],
           "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "condition": false,
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "condition": false
         },
         {
           "anyLabels": ["lockdown"],
@@ -117,11 +93,7 @@
             "anyLabels": ["pump"],
             "sides": ["yours"]
           },
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
         },
         {
           "anyLabels": ["lockdown"],
@@ -135,23 +107,15 @@
             "anyLabels": ["pump"],
             "sides": ["yours"]
           },
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
         },
         {
           "anyLabels": ["steal"],
           "sides": ["opponents"],
-          "kinds": ["while", "lasting"],
+          "kinds": ["while", "lasting", "exchange"],
           "condition": false,
           "objects": ["creature", "permanent"],
-          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
-          "notSameCard": {
-            "anyLabels": ["sweeper"],
-            "sides": ["opponents", "both"]
-          }
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"]
         }
       ]
     },

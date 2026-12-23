@@ -1,35 +1,35 @@
 # Card needs on wants
 
-Written by `npm run needs:compare` from `config/card-needs.json` version 13 on data 2026-12-21.s2.l9-6-4.f1. For each family of resources in the pairing (`config/README.md`, "card-needs.json", `wants`), what each card needs from the rest of the deck and what it supplies at 60 cards, read by the text reader ("old") and by the labeller's wants and labels ("new", with the fallback a deck reads: a card whose wants were not read whole keeps the text reader's needs of a family its wants give nothing of, and one whose effects were not read whole keeps the text reader's supply beside its labels'), over every read card of the labelled pack outside the Un-sets. A card where the two name different resources counts on both sides. Bulk is commons and uncommons.
+Written by `npm run needs:compare` from `config/card-needs.json` version 13 on data 2026-12-21.s2.l10-8-5.f1. For each family of resources in the pairing (`config/README.md`, "card-needs.json", `wants`), what each card needs from the rest of the deck and what it supplies at 60 cards, read by the text reader ("old") and by the labeller's wants and labels ("new", with the fallback a deck reads: a card whose wants were not read whole keeps the text reader's needs of a family its wants give nothing of, and one whose effects were not read whole keeps the text reader's supply beside its labels'), over every read card of the labelled pack outside the Un-sets. A card where the two name different resources counts on both sides. Bulk is commons and uncommons.
 
 ## Cards per family
 
 | Item              | Both  | Old only | New only | Bulk both | Bulk old only | Bulk new only |
 | ----------------- | ----- | -------- | -------- | --------- | ------------- | ------------- |
-| need-tribe        | 1126  | 272      | 618      | 529       | 159           | 377           |
-| supply-tribe      | 19579 | 24       | 155      | 12228     | 15            | 53            |
-| need-graveyard    | 1410  | 273      | 287      | 761       | 104           | 172           |
-| supply-graveyard  | 1746  | 938      | 766      | 1158      | 686           | 399           |
-| need-spells       | 754   | 116      | 377      | 298       | 48            | 190           |
+| need-tribe        | 1126  | 272      | 616      | 532       | 156           | 377           |
+| supply-tribe      | 19579 | 28       | 152      | 12228     | 16            | 52            |
+| need-graveyard    | 1408  | 275      | 288      | 761       | 104           | 173           |
+| supply-graveyard  | 1741  | 949      | 767      | 1156      | 692           | 400           |
+| need-spells       | 752   | 118      | 386      | 298       | 48            | 191           |
 | supply-spells     | 7225  | 0        | 0        | 5221      | 0             | 0             |
 | need-lifegain     | 106   | 18       | 26       | 56        | 7             | 7             |
-| supply-lifegain   | 2054  | 10       | 462      | 1278      | 2             | 324           |
-| need-tokens       | 81    | 18       | 58       | 33        | 7             | 14            |
-| supply-tokens     | 1673  | 0        | 2111     | 733       | 0             | 1001          |
-| need-death        | 200   | 21       | 427      | 85        | 10            | 218           |
-| supply-death      | 841   | 2021     | 1299     | 418       | 1072          | 662           |
+| supply-lifegain   | 2054  | 10       | 477      | 1278      | 2             | 327           |
+| need-tokens       | 81    | 18       | 57       | 33        | 7             | 14            |
+| supply-tokens     | 1673  | 0        | 2201     | 733       | 0             | 1046          |
+| need-death        | 199   | 22       | 428      | 84        | 11            | 219           |
+| supply-death      | 819   | 2043     | 1252     | 414       | 1076          | 641           |
 | need-counters     | 92    | 40       | 74       | 48        | 23            | 50            |
-| supply-counters   | 2402  | 19       | 892      | 1356      | 10            | 511           |
+| supply-counters   | 2402  | 19       | 907      | 1356      | 10            | 516           |
 | need-draw         | 0     | 0        | 96       | 0         | 0             | 51            |
 | supply-draw       | 0     | 0        | 4037     | 0         | 0             | 2306          |
 | need-discard      | 67    | 19       | 24       | 37        | 10            | 8             |
-| supply-discard    | 996   | 61       | 737      | 586       | 28            | 523           |
-| need-lands        | 390   | 49       | 866      | 231       | 29            | 480           |
+| supply-discard    | 994   | 63       | 738      | 586       | 28            | 523           |
+| need-lands        | 390   | 49       | 860      | 231       | 29            | 475           |
 | supply-lands      | 1239  | 0        | 11       | 665       | 0             | 3             |
-| need-creatures    | 156   | 32       | 5924     | 82        | 17            | 3766          |
-| supply-creatures  | 18317 | 0        | 1332     | 11596     | 0             | 608           |
-| need-permanents   | 1025  | 387      | 546      | 493       | 195           | 332           |
-| supply-permanents | 31834 | 3        | 179      | 20150     | 0             | 76            |
+| need-creatures    | 156   | 32       | 5943     | 82        | 17            | 3774          |
+| supply-creatures  | 18317 | 0        | 1392     | 11596     | 0             | 638           |
+| need-permanents   | 1026  | 386      | 546      | 493       | 195           | 332           |
+| supply-permanents | 31834 | 8        | 180      | 20150     | 1             | 76            |
 
 ## Verdicts
 
@@ -37,10 +37,10 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 
 | Item              | Group    | Sampled | Judged | New right | Old right | Arguable | Rule       | Reads  |
 | ----------------- | -------- | ------- | ------ | --------- | --------- | -------- | ---------- | ------ |
-| need-tribe        | old only | 30      | 28     | 17        | 7         | 4        | not judged | wants  |
+| need-tribe        | old only | 30      | 25     | 17        | 4         | 4        | not judged | wants  |
 | need-tribe        | new only | 30      | 30     | 19        | 8         | 3        | not judged | wants  |
-| supply-tribe      | old only | 24      | 24     | 11        | 13        | 0        | fails      | text   |
-| supply-tribe      | new only | 30      | 30     | 25        | 1         | 4        | fails      | text   |
+| supply-tribe      | old only | 28      | 24     | 11        | 13        | 0        | not judged | text   |
+| supply-tribe      | new only | 30      | 29     | 25        | 0         | 4        | not judged | text   |
 | need-graveyard    | old only | 30      | 30     | 13        | 14        | 3        | fails      | text   |
 | need-graveyard    | new only | 30      | 30     | 19        | 9         | 2        | fails      | text   |
 | supply-graveyard  | old only | 30      | 30     | 11        | 18        | 1        | fails      | text   |
@@ -57,10 +57,10 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | need-tokens       | new only | 30      | 29     | 14        | 14        | 1        | not judged | text   |
 | supply-tokens     | old only | 0       | 0      | 0         | 0         | 0        | passes     | labels |
 | supply-tokens     | new only | 30      | 30     | 24        | 1         | 5        | passes     | labels |
-| need-death        | old only | 21      | 20     | 15        | 2         | 3        | not judged | wants  |
+| need-death        | old only | 22      | 20     | 15        | 2         | 3        | not judged | wants  |
 | need-death        | new only | 30      | 30     | 20        | 7         | 3        | not judged | wants  |
-| supply-death      | old only | 30      | 30     | 27        | 3         | 0        | passes     | labels |
-| supply-death      | new only | 30      | 30     | 20        | 5         | 5        | passes     | labels |
+| supply-death      | old only | 30      | 30     | 27        | 3         | 0        | not judged | labels |
+| supply-death      | new only | 30      | 29     | 19        | 5         | 5        | not judged | labels |
 | need-counters     | old only | 30      | 4      | 1         | 3         | 0        | not judged | text   |
 | need-counters     | new only | 30      | 16     | 4         | 2         | 10       | not judged | text   |
 | supply-counters   | old only | 19      | 15     | 4         | 0         | 11       | not judged | labels |
@@ -71,7 +71,7 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | supply-draw       | new only | 30      | 29     | 24        | 0         | 5        | not judged | labels |
 | need-discard      | old only | 19      | 19     | 15        | 4         | 0        | fails      | text   |
 | need-discard      | new only | 24      | 24     | 4         | 17        | 3        | fails      | text   |
-| supply-discard    | old only | 30      | 28     | 7         | 16        | 5        | not judged | text   |
+| supply-discard    | old only | 30      | 27     | 6         | 16        | 5        | not judged | text   |
 | supply-discard    | new only | 30      | 30     | 25        | 5         | 0        | not judged | text   |
 | need-lands        | old only | 30      | 16     | 5         | 11        | 0        | not judged | text   |
 | need-lands        | new only | 30      | 25     | 20        | 4         | 1        | not judged | text   |
@@ -81,9 +81,9 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 | need-creatures    | new only | 30      | 29     | 25        | 3         | 1        | not judged | text   |
 | supply-creatures  | old only | 0       | 0      | 0         | 0         | 0        | passes     | labels |
 | supply-creatures  | new only | 30      | 30     | 25        | 0         | 5        | passes     | labels |
-| need-permanents   | old only | 30      | 30     | 10        | 15        | 5        | fails      | text   |
-| need-permanents   | new only | 30      | 30     | 25        | 3         | 2        | fails      | text   |
-| supply-permanents | old only | 3       | 3      | 0         | 2         | 1        | not judged | text   |
+| need-permanents   | old only | 30      | 30     | 10        | 15        | 5        | not judged | text   |
+| need-permanents   | new only | 30      | 29     | 25        | 3         | 1        | not judged | text   |
+| supply-permanents | old only | 8       | 3      | 0         | 2         | 1        | not judged | text   |
 | supply-permanents | new only | 30      | 17     | 15        | 0         | 2        | not judged | text   |
 
 ## Decisions
@@ -104,9 +104,9 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 ## Judged answers by item
 
 - **need-tribe** (wants):
-  Old was right on: Brotherhood Headquarters (old only: Without Assassins or freerunning it only makes colorless mana; the colored ability is the reason to play it.); Crush Underfoot (old only: Needs a Giant you control to deal the damage.); Umara Mystic (old only: A 1-power flier needs the pump from instants, sorceries, or Wizard spells cast from the rest of the deck.); Kumena's Speaker (old only: Its only ability needs another Merfolk or an Island from the deck.); Cabal Slaver (old only: Its only ability triggers on Goblins dealing damage, and it is not a Goblin.); Valentina Allegra de Fontaine (old only: Her connive ability needs a Hero, which she makes only from other Villains; she does not count herself.); Feast of Blood (old only: Cannot be cast without two Vampires.); Polliwallop (new only: A four-mana instant bite works alone; Frogs only make it cheaper.); Biomathematician (new only: It makes its own Fractal, which its counter ability grows.); Fathom Fleet Boarder (new only: A 3/3 for three either way; another Pirate only avoids the life loss.); Necrotic Sliver (new only: One is enough: it can sacrifice itself to destroy a permanent.); Village Watch // Village Reavers (new only: It does its job as a hasty 4/3 that becomes a 5/4 on its own; giving other Wolves and Werewolves haste on the night face is a rider beside that body.); Dire Tactics (new only: Exiles a creature either way; a Human only avoids the life loss.); Drey Keeper (new only: It makes its own two Squirrels for its pump ability.); Temple of the Dragon Queen (new only: Taps for a chosen color either way; a Dragon only lets it enter untapped.).
+  Old was right on: Brotherhood Headquarters (old only: Without Assassins or freerunning it only makes colorless mana; the colored ability is the reason to play it.); Crush Underfoot (old only: Needs a Giant you control to deal the damage.); Umara Mystic (old only: A 1-power flier needs the pump from instants, sorceries, or Wizard spells cast from the rest of the deck.); Valentina Allegra de Fontaine (old only: Her connive ability needs a Hero, which she makes only from other Villains; she does not count herself.); Polliwallop (new only: A four-mana instant bite works alone; Frogs only make it cheaper.); Biomathematician (new only: It makes its own Fractal, which its counter ability grows.); Fathom Fleet Boarder (new only: A 3/3 for three either way; another Pirate only avoids the life loss.); Necrotic Sliver (new only: One is enough: it can sacrifice itself to destroy a permanent.); Village Watch // Village Reavers (new only: It does its job as a hasty 4/3 that becomes a 5/4 on its own; giving other Wolves and Werewolves haste on the night face is a rider beside that body.); Dire Tactics (new only: Exiles a creature either way; a Human only avoids the life loss.); Drey Keeper (new only: It makes its own two Squirrels for its pump ability.); Temple of the Dragon Queen (new only: Taps for a chosen color either way; a Dragon only lets it enter untapped.).
 - **supply-tribe** (text):
-  Old was right on: Amorphous Axe (old only: The equipped creature is every creature type.); Personify (old only: Makes a changeling token, which is every creature type.); Specimen Collector (old only: Makes a Crab token on entering.); Birthing Boughs (old only: Repeatedly makes changeling tokens, which are every creature type.); Runed Stalactite (old only: The equipped creature is every creature type.); Stalactite Dagger (old only: Makes a changeling token and makes the equipped creature every creature type.); Arachnoform (old only: The enchanted creature is every creature type.); Springleaf Parade (old only: Makes X changeling tokens, which are every creature type.); Belonging (old only: Makes three changeling tokens, which are every creature type.); The Bears of Littjara (old only: Chapter I makes a changeling token, which is every creature type.); Black Market Connections (old only: Each turn you can choose to make a changeling token, which is every creature type.); Maskwood Nexus (old only: Makes all your creatures every type and can make changeling tokens.); Abundant Countryside (old only: A repeatable, if costly, way to make changeling tokens.); Contraband Livestock (new only: It exiles an opponent's creature, so the opponent gets the token.).
+  Old was right on: Amorphous Axe (old only: The equipped creature is every creature type.); Personify (old only: Makes a changeling token, which is every creature type.); Specimen Collector (old only: Makes a Crab token on entering.); Birthing Boughs (old only: Repeatedly makes changeling tokens, which are every creature type.); Runed Stalactite (old only: The equipped creature is every creature type.); Stalactite Dagger (old only: Makes a changeling token and makes the equipped creature every creature type.); Arachnoform (old only: The enchanted creature is every creature type.); Springleaf Parade (old only: Makes X changeling tokens, which are every creature type.); Belonging (old only: Makes three changeling tokens, which are every creature type.); The Bears of Littjara (old only: Chapter I makes a changeling token, which is every creature type.); Black Market Connections (old only: Each turn you can choose to make a changeling token, which is every creature type.); Maskwood Nexus (old only: Makes all your creatures every type and can make changeling tokens.); Abundant Countryside (old only: A repeatable, if costly, way to make changeling tokens.).
 - **need-graveyard** (text):
   Old was right on: Restoration Specialist (old only: Its sacrifice ability does nothing without artifact or enchantment cards from the deck in your graveyard.); Summon: Esper Ramuh (old only: Chapter I deals damage equal to noncreature, nonland cards in your graveyard; with few it barely hits.); Sigil of Myrkul (old only: It does nothing until four creature cards are in your graveyard; its one-card mill alone is slow to reach that.); Another Chance (old only: Its job is returning up to two creature cards from your graveyard; the optional mill two rarely supplies them.); Viridian Harvest (old only: It must enchant an artifact to do anything, and opponents may have none, so it needs the deck's own artifacts.); Bond of Insight (old only: Its job is returning instants and sorceries; the mill helps, but it only finds what the deck holds.); Fates' Reversal (old only: Its main effect returns a creature card from your graveyard; with none there it only ventures.); Retrieve (old only: Its whole effect returns cards from your graveyard; with no creature card there it does far less.); Dragonfly Swarm (old only: Its power counts noncreature, nonland cards in your graveyard; without the deck's spells there it is a 0-power flier.); The Grey Havens (old only: Its colored mana ability does nothing without legendary creature cards from the deck in your graveyard; otherwise it only makes colorless.); Crystal Chimes (old only: It only returns enchantment cards from your graveyard, which ordinary play rarely puts there; it needs an enchantment deck.); Undercity Upheaval (old only: X counts creature cards in your graveyard; the more the deck puts there, the more counters.); Badlands Revival (old only: Its whole effect returns cards from your graveyard; without creature and permanent cards there it does nothing.); Crackling Drake (old only: Its power counts instant and sorcery cards in your graveyard and exile; it needs many from the deck.); Owlin Historian (new only: A 2/3 flier does its job; the pump when cards leave the graveyard is a small extra.); Transplant Theorist (new only: Its job is looting when artifacts enter; the graveyard-to-library ability is a small utility extra.); Molt Tender (new only: It mills itself with its first ability and spends those cards for mana.); Wand of Vertebrae (new only: It mills cards itself, and the shuffle-back ability uses whatever is there.); Seedship Broodtender (new only: A 2/3 that mills three itself, so its later reanimation usually has a target.); Plundered Statue (new only: A Horde card whose reward is drawing a card; it does not use your graveyard's contents.); Paramecia Coloniex (new only: A 2/2 that mills three itself; the death trigger is a small extra it largely feeds on its own.); Vitality Salve (new only: A Horde card; its reward uses creature cards that die in ordinary play, and it asks nothing of your deck.); Taigam, Sidisi's Hand (new only: Its own upkeep trigger puts two cards in the graveyard each turn, fueling its removal ability.).
 - **supply-graveyard** (text):

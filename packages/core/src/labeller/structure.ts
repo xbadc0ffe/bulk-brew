@@ -131,7 +131,8 @@ function isCostPrefix(prefix: string): boolean {
   if (prefix.includes('"') || prefix.includes("'{") || /^(?:When|Whenever|At)\b/i.test(prefix))
     return false;
   if (/\{/.test(prefix)) return true;
-  if (/^[+-]?(?:\d+|X)$/.test(prefix)) return true;
+  // A loyalty cost; in a quoted ability it is in brackets ("[+1]: Add {R}.").
+  if (/^\[?[+−-]?(?:\d+|X)\]?$/.test(prefix)) return true;
   return /^(?:sacrifice|discard|exile|pay|tap|untap|remove|return|put|collect evidence|forage|reveal|mill|behold|exert|blight)\b/i.test(
     prefix,
   );

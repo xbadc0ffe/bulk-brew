@@ -117,7 +117,9 @@ export const hasRider = (r: EffectRecord, kind: string): boolean =>
 
 /** The record's conditions as "kind text" ("if it's red", "unless its controller pays {3}"). */
 export function conditionTexts(r: EffectRecord): string[] {
-  return (r.conditions ?? []).map((c) => `${c.kind.replace(/-/g, ' ')} ${c.text}`.trim());
+  return (r.conditions ?? []).map((c) =>
+    `${c.kind.replace(/-/g, ' ')} ${c.reads ?? c.text}`.trim(),
+  );
 }
 
 /** The record's conditions as read: kind, words, and an "unless" condition's act. */

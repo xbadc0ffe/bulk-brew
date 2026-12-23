@@ -1,6 +1,6 @@
 # Labeller gold set results
 
-Written by `npm run labels:gold` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in `eval/labels/` (how they were written, what held out means, and the matching rule: `eval/labels/README.md`). Pack 2026-12-21; grammar `config/labeller.json` version 9.
+Written by `npm run labels:gold` (packages/pipeline/src/labels-gold.ts) from the blind gold sets in `eval/labels/` (how they were written, what held out means, and the matching rule: `eval/labels/README.md`). Pack 2026-12-21; grammar `config/labeller.json` version 10.
 
 Precision is match / (match + wrong + over-read). The sets are scored apart and never added together: the first is used to fix the reader, so only the held-out set and the final set stay blind measures. The final set also scores labels and wants, and is the acceptance measure before a consumer of labels moves.
 
@@ -99,13 +99,13 @@ Aligned sentences whose ability shape differs from the gold's (not part of the c
 
 ### Labels
 
-Expected labels 196: found 181, missing 11, a stated attribute wrong 4. Recall 92.3%. False labels (a `notLabels` label the reader gave): 2, on 2 cards. Cards with every expected label found and no false label: 123 of the 134 cards that expect a label or rule one out (91.8%). Reader labels the gold does not list (not errors): 30.
+Expected labels 196: found 180, missing 12, a stated attribute wrong 4. Recall 91.8%. False labels (a `notLabels` label the reader gave): 2, on 2 cards. Cards with every expected label found and no false label: 122 of the 134 cards that expect a label or rule one out (91.0%). Reader labels the gold does not list (not errors): 31.
 
 All labels, then the ten labels the gold expects most:
 
 | Label            | Expected | Found | Missing | Attribute wrong | False labels | Recall |
 | ---------------- | -------- | ----- | ------- | --------------- | ------------ | ------ |
-| All              | 196      | 181   | 11      | 4               | 2            | 92.3%  |
+| All              | 196      | 180   | 12      | 4               | 2            | 91.8%  |
 | pump             | 30       | 30    | 0       | 0               | 0            | 100.0% |
 | counters         | 25       | 22    | 3       | 0               | 0            | 88.0%  |
 | removal          | 19       | 18    | 0       | 1               | 0            | 94.7%  |
@@ -114,7 +114,7 @@ All labels, then the ten labels the gold expects most:
 | player-damage    | 13       | 13    | 0       | 0               | 0            | 100.0% |
 | card-flow        | 10       | 10    | 0       | 0               | 1            | 100.0% |
 | protection       | 8        | 7     | 0       | 1               | 0            | 87.5%  |
-| sacrifice-outlet | 8        | 8     | 0       | 0               | 1            | 100.0% |
+| sacrifice-outlet | 8        | 7     | 1       | 0               | 1            | 87.5%  |
 | tempo            | 6        | 6     | 0       | 0               | 0            | 100.0% |
 
 Labels with a stated attribute wrong, by attribute (a label counts once under each attribute that differed):

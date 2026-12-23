@@ -66,6 +66,11 @@ export interface Span {
 /** A condition on an effect ("if", "unless", "as long as"), kept as text. */
 export interface EffectCondition extends Span {
   kind: string;
+  /**
+   * A copied condition as the copy reads it ("a creature you control has first strike"), where
+   * `text` stays the printed words it copies ("... has flying. The same is true for first strike").
+   */
+  reads?: string;
   /** A "would" condition read into the event it watches for. */
   event?: ReplacedEvent;
   /** An "unless" condition that is a player's act, read by the effect templates. */
@@ -412,7 +417,7 @@ function readPlaceholder(
       case 'mana':
         return parseMana(t, g);
       case 'counter':
-        return parseCounter(t, g);
+        return parseCounter(t, g) ?? counterList(t, g);
       case 'token': {
         const granted: GrantedDraft[] = [];
         const tokens = parseTokens(
@@ -704,6 +709,19 @@ function once(a: Amount | undefined): boolean {
   return !a || (a.value === 1 && Object.keys(a).length === 1);
 }
 
+/** Verbs that cast or play a card, which one card does once. */
+const CAST_VERBS = new Set(['cast-free', 'play-from-zone']);
+
+/** One card named back ("it", "that card"), not a group ("them", "those cards"). */
+function oneReferenced(o: EffectObject | undefined): boolean {
+  return (
+    !!o &&
+    o.select === 'referenced' &&
+    !o.count &&
+    !/\b(?:them|those|these|each|all)\b|s$/i.test(o.text)
+  );
+}
+
 /** A clause with its riders; `many` lets a rider's {rest} hold several clauses. */
 const ORDER_RIDERS = new Set(['any-order', 'random-order']);
 
@@ -738,6 +756,9 @@ function readRidered(
           return readPlaceholder(c, ph, a, b);
         });
         if (!caps) continue;
+        // "With a +1/+1 counter and a flying counter on it": a list of counters is one record per
+        // kind, which a rider on one record cannot make.
+        if (caps.some((x) => x.ph === 'counter' && (x.value as { list?: unknown }).list)) continue;
         const restCap = caps.find((x) => x.ph === 'rest')!;
         const read = restCap.value as Read;
         // "Trample as long as you control a Beast, haste as long as ...": a trailing condition
@@ -804,12 +825,18 @@ function readRidered(
         const counted =
           r.r.rider === 'with-counters' ? read.recs.filter(applies).at(-1) : undefined;
         // "Proliferate twice", "copy it three times": the last clause's act, that many times. An
-        // act with an amount of its own ("incubate 2 twice") would need two, so is left unread.
+        // act with an amount of its own ("mill two cards twice") would need two, so is left
+        // unread, except incubate, whose amount is its Incubator's counters: "incubate 2 twice"
+        // makes two Incubators, two counters on each.
         const repeated = r.r.rider === 'times' ? read.recs.at(-1) : undefined;
         const times =
           (caps.find((x) => x.ph === 'amount')?.value as Amount | undefined) ??
           (r.r.amount ? { value: r.r.amount } : undefined);
-        if (repeated && (!times || !once(repeated.amount))) continue;
+        const incubated =
+          repeated?.detail === 'incubate' && !!repeated.token && once(repeated.token.count);
+        if (repeated && (!times || (!once(repeated.amount) && !incubated))) continue;
+        // "You may cast it without paying its mana cost four times": one card is cast once.
+        if (repeated && CAST_VERBS.has(repeated.verb) && oneReferenced(repeated.object)) continue;
         return {
           recs: read.recs.flatMap((d) =>
             counted
@@ -818,9 +845,14 @@ function readRidered(
                 : [d]
               : repeated
                 ? [
-                    d === repeated
-                      ? { ...applyRider(c, d, r.r, caps, span, trail), amount: times! }
-                      : d,
+                    d !== repeated
+                      ? d
+                      : incubated
+                        ? {
+                            ...applyRider(c, d, r.r, caps, span, trail),
+                            token: { ...d.token!, count: times! },
+                          }
+                        : { ...applyRider(c, d, r.r, caps, span, trail), amount: times! },
                   ]
                 : [applies(d) && !own(d) ? applyRider(c, d, r.r, caps, span, trail) : d],
           ),
@@ -897,6 +929,30 @@ function unlessAction(c: Ctx, from: number, to: number): ConditionAction | undef
   };
 }
 
+/** One kind of counter in a list, with how many. */
+interface Counted {
+  kind: string;
+  amount: Amount;
+}
+
+/**
+ * "Two +1/+1 counters and a flying counter", "a +1/+1 counter, a reach counter, and a
+ * deathtouch counter": each kind with its number, or undefined unless every item reads.
+ */
+function counterList(t: string, g: Grammar): { amount: Amount; list: Counted[] } | undefined {
+  const parts = t.split(/, and |, | and /);
+  if (parts.length < 2) return undefined;
+  const list: Counted[] = [];
+  for (const p of parts) {
+    const one = parseCounter(p, g);
+    if (!one?.kind || one.choice) return undefined;
+    list.push({ kind: one.kind, amount: one.amount });
+  }
+  return new Set(list.map((x) => x.kind)).size === list.length
+    ? { amount: list[0]!.amount, list }
+    : undefined;
+}
+
 function applyRider(
   c: Ctx,
   d: Draft,
@@ -946,13 +1002,15 @@ function applyRider(
     }
     if (cap.ph === 'text' && r.rider) {
       out.keptRider = true;
-      if (r.rider === 'where-x' && d.amount?.value === 'X') {
+      // "Gets +X/+X until end of turn, where X is ...": the stats' X, as an amount of X.
+      const xStats = !d.amount && /(?:^|\/)[+-]?X$|^[+-]?X\//.test(d.stats ?? '');
+      if (r.rider === 'where-x' && (d.amount?.value === 'X' || xStats)) {
         // "Where X is the exiled card's mana value": a stat of an object the reference step resolves.
         const t = text(c, cap.from, cap.to);
         // "Where X is the number of cards in your hand": X counts them.
         const stat = parseStat(t, c.g) ?? parseCountOf(t, c.g);
         out.amount = {
-          ...d.amount,
+          ...(d.amount ?? { value: 'X' as const }),
           text: t,
           ...(stat?.stat ? { stat: stat.stat } : {}),
           ...(stat?.of ? { of: stat.of } : {}),
@@ -1023,6 +1081,7 @@ function build(
   applySet(base, t.set);
   let objects: EffectObject[] | undefined;
   let tokens: TokenSpec[] | undefined;
+  let counters: Counted[] | undefined;
   const subject: Subject = {};
   // The player's qualifier ("each player who can't"): a condition on what that player does.
   let whoCond: Qualifier | undefined;
@@ -1103,7 +1162,11 @@ function build(
         base.mana = val as ManaSpec;
         break;
       case 'counter': {
-        const cv = val as { kind?: string; amount: Amount; choice?: string[] };
+        const cv = val as { kind?: string; amount: Amount; choice?: string[]; list?: Counted[] };
+        if (cv.list) {
+          counters = cv.list;
+          break;
+        }
         if (cv.kind) base.counter = cv.kind;
         if (cv.choice) choice(base, cap);
         base.amount = { ...cv.amount, ...(base.amount ?? {}) };
@@ -1134,14 +1197,17 @@ function build(
   }
   // A card in a zone the template names ("search your library for a card",
   // "discard a card"), or in "their library" when a player acts, is in the
-  // zone of the player who acts.
+  // zone of the player who acts. "You look at the top card of their library":
+  // "their" is never yours, so the reference step finds the player.
   const named = !/(?:'s|s') (?:library|hand|graveyard)/.test(text(c, from, to));
   const actors = (o: EffectObject) =>
     o.whose === 'any' &&
     o.kind.startsWith('card-in-') &&
     (t.set?.zone
       ? named
-      : t.subject === 'player' && /\btheir (?:library|hand|graveyard)\b/i.test(o.text));
+      : t.subject === 'player' &&
+        base.who !== 'you' &&
+        /\btheir (?:library|hand|graveyard)\b/i.test(o.text));
   if (objects?.some(actors)) {
     const whose: Whose | undefined =
       base.who === 'you' ? 'yours' : /opponent/.test(base.who ?? '') ? 'opponent' : undefined;
@@ -1199,15 +1265,22 @@ function build(
   const recs: Draft[] = [];
   const objs: (EffectObject | undefined)[] = objects ?? [undefined];
   const toks: (TokenSpec | undefined)[] = tokens ?? [undefined];
+  const cnts: (Counted | undefined)[] = counters ?? [undefined];
   for (const o of objs)
-    for (const tk of toks) {
-      const d: Draft = { ...base, ...(o ? { object: o } : {}), ...(tk ? { token: tk } : {}) };
-      // "Deals 2 damage to each player who sacrificed a Plains this way": the damage's condition.
-      const q = o && QUALIFIED.get(o);
-      if (q) d.conditions = qualified(q);
-      if (tk && !d.amount) d.amount = tk.count;
-      recs.push(d);
-    }
+    for (const tk of toks)
+      for (const cn of cnts) {
+        const d: Draft = {
+          ...base,
+          ...(o ? { object: o } : {}),
+          ...(tk ? { token: tk } : {}),
+          ...(cn ? { counter: cn.kind, amount: { ...cn.amount, ...(base.amount ?? {}) } } : {}),
+        };
+        // "Deals 2 damage to each player who sacrificed a Plains this way": the damage's condition.
+        const q = o && QUALIFIED.get(o);
+        if (q) d.conditions = qualified(q);
+        if (tk && !d.amount) d.amount = tk.count;
+        recs.push(d);
+      }
   for (const a of t.also ?? []) {
     const d: Draft = { verb: a.verb, from, to };
     if (base.who) d.who = base.who;
@@ -1910,9 +1983,8 @@ function copySame(
         from = last.effects.map((x, ei): [EffectRecord, number] => [x, ei]);
       }
       const copies = from.flatMap(([x, ei]) => {
-        const c = sameAs(r, x);
         const copyOf = { ...(ability !== undefined ? { ability } : {}), sentence: at, effect: ei };
-        return c ? [{ ...c, copyOf }] : [];
+        return sameAs(r, x).map((c) => ({ ...c, copyOf }));
       });
       // One object stands for one: "the same is true for spells" after two records is unclear,
       // and so is a new amount after two damage records.
@@ -1924,8 +1996,12 @@ function copySame(
   return out;
 }
 
-/** A copy of `x` with what the `same` record `r` names, or undefined when `x` has no such part. */
-function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
+/**
+ * Copies of `x` with what the `same` record `r` names, or none when `x` has no such part: one,
+ * or one per keyword when `x`'s condition names its keyword ("if a creature you control has
+ * flying"), each with that keyword in its condition.
+ */
+function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord[] {
   // The copy stands where its own sentence is.
   const own = {
     text: r.text,
@@ -1943,28 +2019,45 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
   };
   // "It deals 4 damage instead": the damage before, with the new amount.
   if (r.detail === 'amount')
-    return r.amount && x.verb === 'damage'
-      ? { ...x, ...own, ...merged, amount: r.amount }
-      : undefined;
+    return r.amount && x.verb === 'damage' ? [{ ...x, ...own, ...merged, amount: r.amount }] : [];
   if (r.keywords) {
-    if (!x.keywords) return undefined;
+    // "It enters with a flying counter on it if ...": a keyword counter is the keyword copied.
+    const counted = !x.keywords && !!x.counter && !x.counter.includes('/');
+    const words = x.keywords ?? (counted ? [x.counter!] : undefined);
+    if (!words) return [];
     // "... gain flying if a creature card in your graveyard has flying. The same is true for
-    // first strike": the copy's condition would name first strike, which no printed words say.
+    // first strike": the same words with first strike, one copy for each keyword it names.
+    const word = words.length === 1 ? words[0]! : undefined;
+    const re = word ? new RegExp(`\\b${escapeRe(word)}\\b`, 'gi') : undefined;
     const named = (c: { text: string }) =>
-      x.keywords!.some((k) => new RegExp(`\\b${escapeRe(k)}\\b`, 'i').test(c.text));
-    if (x.conditions?.some((c) => !c.event && !c.action && named(c))) return undefined;
-    return { ...x, ...own, ...merged, keywords: r.keywords };
+      words.some((k) => new RegExp(`\\b${escapeRe(k)}\\b`, 'i').test(c.text));
+    const naming = x.conditions?.filter((c) => !c.event && !c.action && named(c)) ?? [];
+    const swap = (k: string) => (x.keywords ? { keywords: [k] } : { counter: k });
+    if (!naming.length)
+      return x.keywords
+        ? [{ ...x, ...own, ...merged, keywords: r.keywords }]
+        : r.keywords.map((k) => ({ ...x, ...own, ...merged, ...swap(k) }));
+    // Two keywords in the record leave unsaid which one the condition swaps.
+    if (!re || naming.some((c) => !c.text.match(re))) return [];
+    return r.keywords.map((k) => ({
+      ...x,
+      ...own,
+      ...merged,
+      ...swap(k),
+      conditions: merged.conditions!.map((c) =>
+        naming.includes(c) ? { ...c, reads: c.text.replace(re, k) } : c,
+      ),
+    }));
   }
   if (r.object) {
     const o = x.object;
-    if (!o || o.kind === 'player' || r.object.select === 'referenced') return undefined;
+    if (!o || o.kind === 'player' || r.object.select === 'referenced') return [];
     const cardish = (k: string) => k === 'card' || k.startsWith('card-in-');
     // "Return all non-Aura enchantment cards from your graveyard ..., then do the same for Aura
     // cards": the cards keep the zone and side. Cards from a set ("revealed this way") would need
     // the set too, so those are not copied.
-    if (cardish(o.kind) && !cardish(r.object.kind)) return undefined;
-    if (cardish(o.kind) && o.limits.some((l) => l === 'this-way' || l === 'among'))
-      return undefined;
+    if (cardish(o.kind) && !cardish(r.object.kind)) return [];
+    if (cardish(o.kind) && o.limits.some((l) => l === 'this-way' || l === 'among')) return [];
     // "Each opponent who controls more creatures than you can't cast creature spells. The same
     // is true for artifacts": the copy's condition would name artifacts, which no printed words say.
     const named = [...(o.types ?? []), o.kind].filter((w) => /^[a-z]+$/.test(w));
@@ -1974,18 +2067,18 @@ function sameAs(r: EffectRecord, x: EffectRecord): EffectRecord | undefined {
           !c.event && !c.action && named.some((w) => new RegExp(`\\b${w}s?\\b`, 'i').test(c.text)),
       )
     )
-      return undefined;
+      return [];
     const object =
       cardish(o.kind) && r.object.kind === 'card'
         ? { ...r.object, kind: o.kind, whose: r.object.whose === 'any' ? o.whose : r.object.whose }
         : r.object;
-    return { ...x, ...own, ...merged, object };
+    return [{ ...x, ...own, ...merged, object }];
   }
   if (r.who) {
     const { whoRef: _w, ...rest } = x;
-    return { ...rest, ...own, ...merged, who: r.who, ...(r.whoRef ? { whoRef: r.whoRef } : {}) };
+    return [{ ...rest, ...own, ...merged, who: r.who, ...(r.whoRef ? { whoRef: r.whoRef } : {}) }];
   }
-  return undefined;
+  return [];
 }
 
 const CARD_TYPES = 'land|creature|artifact|enchantment|planeswalker|instant|sorcery|battle';

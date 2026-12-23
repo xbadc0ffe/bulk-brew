@@ -83,6 +83,20 @@ export const LABEL_FLAGS = {
   choice: 'k',
   /** A way out another player may take ("unless its controller pays {3}"): `CardLabel.unless`. */
   unless: 'w',
+  /** It belongs to an ability the card gives in quotes to another permanent, a token, or you. */
+  granted: 'g',
+  /** Its trigger watches for something narrower than a kind and whose it is (ReadLabel.trigger). */
+  narrow: 'n',
+  /** Its trigger is the card's own event only ("this creature attacks", "~ enters"). */
+  own: 'x',
+} as const;
+
+/** The letters of `PackToken.f`. */
+export const TOKEN_FLAGS = {
+  /** How many varies with a count, a stat, or the text: the same letter as LABEL_FLAGS.varies. */
+  varies: 'v',
+  /** The same ability takes it away again: sacrificed or exiled at end of combat or turn. */
+  temporary: 't',
 } as const;
 
 /** The letters of `PackWant.f`, written in this order. A letter left out means the default. */
@@ -122,6 +136,22 @@ export interface ReadToken {
   colors?: string[];
   /** Its keywords, lower case ("lifelink", "changeling": every creature type). */
   keywords?: string[];
+  /** The same ability takes it away again (Kavaron Harrier's attacker, a copy exiled at end of turn). */
+  temporary?: true;
+  /** The most the ability keeps at once: it makes one only while you control fewer of its kind (Ophiomancer is 1). */
+  most?: number;
+}
+
+/**
+ * What a label's trigger watches for, from the wants read off the trigger: the events they name,
+ * whether one watches for something narrower than a kind and whose it is (a limit other than
+ * NOT_NARROWING: "creatures with counters", "a red spell"), and whether all are the card's own.
+ */
+export interface ReadTrigger {
+  /** Want events ("enters", "attack", "cast"), "step" for a step or end of combat, "other" for none read. */
+  events: string[];
+  narrow: boolean;
+  own: boolean;
 }
 
 /** A label as a consumer reads it: `CardLabel` without its text, record paths, or details. */
@@ -145,6 +175,16 @@ export interface ReadLabel {
   costMana?: number;
   /** The life that cost pays ("Pay 50 life"); absent for none or a life total in words. */
   costLife?: number | 'X';
+  /** The energy that cost pays ("Pay eight {E}" is 8); absent for none. */
+  costEnergy?: number | 'X';
+  /** The counters that cost removes ("Remove three quest counters" is 3, all of them X); absent for none. */
+  costCounters?: number | 'X';
+  /** How many times a repeatable ability works where the card fixes it (two Saga chapters); absent when open. */
+  uses?: number;
+  /** Its trigger, for an ability with one (ReadTrigger). */
+  trigger?: ReadTrigger;
+  /** It belongs to an ability the card gives in quotes to another permanent, a token, or you. */
+  granted?: true;
   /** What it needs of your own to work ("combat", "creature-you-control"). */
   needs?: string[];
   /** The keywords it grants ("trample", "flying"). */
@@ -253,7 +293,10 @@ function encodeToken(t: LabelToken): PackToken {
   if (t.power !== undefined) out.p = t.power;
   if (t.toughness !== undefined) out.h = t.toughness;
   if (t.count.value !== undefined) out.n = t.count.value;
-  if (varies(t.count)) out.f = LABEL_FLAGS.varies;
+  const f =
+    (varies(t.count) ? TOKEN_FLAGS.varies : '') + (t.temporary ? TOKEN_FLAGS.temporary : '');
+  if (f) out.f = f;
+  if (t.most !== undefined) out.m = t.most;
   // One letter per color; a value that is no single letter has no place in the string.
   const colors = (t.colors ?? []).filter((c) => /^[WUBRGC]$/.test(c));
   if (colors.length) out.c = colors.join('');
@@ -261,8 +304,60 @@ function encodeToken(t: LabelToken): PackToken {
   return out;
 }
 
+/**
+ * Limits on what a trigger watches for that say only which one or whose it is; one that leaves
+ * out a type or subtype ("a noncreature spell", "a non-Human creature") narrows nothing much either.
+ */
+const NOT_NARROWING = new Set([
+  'another',
+  'nontoken',
+  'token',
+  'attached',
+  'equipped',
+  'enchanted',
+  'holder',
+  'targets',
+  'targets-yours',
+]);
+
+/** "At the beginning of your upkeep", "at end of combat": a step, which no want names. */
+const STEP_TRIGGER = /^(?:the beginning of|(?:the )?end of combat)\b/i;
+
+/**
+ * A label's trigger as the reading carries it, from the wants read off the same ability's
+ * trigger (and the same side of a grant); undefined for a label without one.
+ */
+export function labelTrigger(l: CardLabel, wants: readonly PlacedWant[]): ReadTrigger | undefined {
+  if (!l.trigger) return undefined;
+  const own = wants.filter(
+    (w) =>
+      w.unread === undefined &&
+      w.from === 'trigger' &&
+      w.ability === l.ability &&
+      !!w.granted === !!l.granted,
+  );
+  const events: string[] = [];
+  for (const w of own) {
+    const e = w.event ?? w.state;
+    if (e && !events.includes(e)) events.push(e);
+  }
+  if (STEP_TRIGGER.test(l.trigger) && !events.includes('step')) events.unshift('step');
+  if (!events.length) events.push('other');
+  return {
+    events,
+    narrow: own.some(
+      (w) =>
+        !w.self &&
+        (w.object?.limits ?? []).some(
+          (x) => !NOT_NARROWING.has(x) && !/^not-(?:type|subtype):/.test(x),
+        ),
+    ),
+    own: own.length > 0 && own.every((w) => w.self),
+  };
+}
+
 /** A label as a label table entry: everything the form keeps but its ability. */
-export function encodeLabel(l: CardLabel): PackLabel {
+export function encodeLabel(l: CardLabel, trigger?: ReadTrigger): PackLabel {
   const F = LABEL_FLAGS;
   const amount = l.amount;
   let f = '';
@@ -275,6 +370,9 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (l.partial) f += F.partial;
   if (l.choice) f += F.choice;
   if (l.unless) f += F.unless;
+  if (l.granted) f += F.granted;
+  if (trigger?.narrow) f += F.narrow;
+  if (trigger?.own) f += F.own;
   const out: PackLabel = { l: l.label };
   if (l.kind) out.k = l.kind;
   if (l.object?.length) out.o = [...l.object];
@@ -292,6 +390,10 @@ export function encodeLabel(l: CardLabel): PackLabel {
   if (l.duration) out.u = l.duration;
   if (l.cards) out.g = [l.cards.gained, l.cards.spent];
   if (l.token) out.t = encodeToken(l.token);
+  if (trigger) out.r = [...trigger.events];
+  if (l.uses !== undefined) out.h = l.uses;
+  if (l.cost?.energy !== undefined) out.q = l.cost.energy;
+  if (l.cost?.counters !== undefined) out.b = l.cost.counters;
   return out;
 }
 
@@ -409,7 +511,10 @@ export function encodeReadings(readings: readonly CardReading[]): {
   const labels = interner<PackLabel>();
   const wants = interner<PackWant>();
   const read = readings.map((r) => ({
-    labels: r.labels.map((l) => ({ ref: labels.add(encodeLabel(l)), ability: l.ability })),
+    labels: r.labels.map((l) => ({
+      ref: labels.add(encodeLabel(l, labelTrigger(l, r.wants))),
+      ability: l.ability,
+    })),
     wants: r.wants.flatMap((w) => {
       const e = encodeWant(w);
       return e ? [{ ref: wants.add(e), ability: w.ability }] : [];
@@ -509,6 +614,7 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
     partial: f.includes(F.partial),
     choice: f.includes(F.choice),
   };
+  if (f.includes(F.granted)) out.granted = true;
   if (f.includes(F.instant)) out.speed = 'instant';
   else if (f.includes(F.sorcery)) out.speed = 'sorcery';
   if (p.k !== undefined) out.kind = p.k;
@@ -521,6 +627,10 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
   if (p.p) out.cost = costParts(p.p);
   if (p.c) out.costMana = p.c;
   if (p.i !== undefined) out.costLife = p.i;
+  if (p.q !== undefined) out.costEnergy = p.q;
+  if (p.b !== undefined) out.costCounters = p.b;
+  if (p.h !== undefined) out.uses = p.h;
+  if (p.r) out.trigger = { events: [...p.r], narrow: f.includes(F.narrow), own: f.includes(F.own) };
   if (f.includes(F.unless)) out.unless = p.y !== undefined ? { mana: p.y } : {};
   if (p.d) out.needs = [...p.d];
   if (p.w) out.keywords = [...p.w];
@@ -538,9 +648,11 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
     if (t.p !== undefined) token.power = t.p;
     if (t.h !== undefined) token.toughness = t.h;
     if (t.n !== undefined) token.count.value = t.n;
-    if (t.f?.includes(F.varies)) token.count.varies = true;
+    if (t.f?.includes(TOKEN_FLAGS.varies)) token.count.varies = true;
     if (t.c) token.colors = [...t.c];
     if (t.w) token.keywords = [...t.w];
+    if (t.f?.includes(TOKEN_FLAGS.temporary)) token.temporary = true;
+    if (t.m !== undefined) token.most = t.m;
     out.token = token;
   }
   return out;

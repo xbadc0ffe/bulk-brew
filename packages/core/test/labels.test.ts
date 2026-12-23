@@ -584,17 +584,21 @@ describe('the stack, hands, and libraries', () => {
   });
 
   // "Creature or legendary spell", "triggered ability or colorless spell": the last noun's words
-  // are its own, so neither is a legendary creature or a colorless ability.
+  // are its own, so neither is a legendary creature or a colorless ability. Each alternative
+  // that narrows the object is said in one limit, joined by "|".
   it('what a counter of two kinds can counter', () => {
     const one = (name: string) => labelsOf(name).find((l) => l.label === 'counterspell')!;
-    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([['spell'], []]);
+    expect([one('Icy Reception').object, one('Icy Reception').limits]).toEqual([
+      ['spell'],
+      ['type:creature|supertype:legendary'],
+    ]);
     expect([one('Consign to Memory').object, one('Consign to Memory').limits]).toEqual([
       ['ability', 'spell'],
       [],
     ]);
     // "A Swamp, Mountain, black permanent, or red permanent" is no black and red Mountain.
     const tap = labelsOf('Royal Decree').find((l) => l.label === 'tempo')!;
-    expect([tap.object, tap.limits]).toEqual([['permanent'], []]);
+    expect([tap.object, tap.limits]).toEqual([['permanent'], ['subtype:Mountain|color:B|color:R']]);
   });
 
   it("discard of an opponent's hand", () => {
@@ -1302,10 +1306,11 @@ describe('rules from the second role check', () => {
     expectLabel('Unstable Mutation', { label: 'pump', side: 'yours' });
   });
 
-  it('reads an exile whose return is on a branch as removal, not a blink', () => {
-    // "If the gift wasn't promised, return that creature to the battlefield".
+  it('reads an exile whose return is on a branch as removal, a blink of yours only on your branch', () => {
+    // "If the gift wasn't promised, return that creature to the battlefield": removal of theirs,
+    // and a blink of yours when you keep the gift.
     expectLabel('Parting Gust', { label: 'removal', kind: 'exile', side: 'opponents' });
-    expectNo('Parting Gust', 'blink');
+    expectLabel('Parting Gust', { label: 'blink', side: 'yours' });
     // "you may pay {3}{B}. If you don't, return that card to the battlefield".
     expectLabel('Koya, Death from Above', { label: 'removal', kind: 'exile' });
     expectNo('Koya, Death from Above', 'blink');
@@ -2359,11 +2364,11 @@ describe('drawbacks: harms the card does to you or itself', () => {
     expectLabel('Goblin Raider', { label: 'drawback', kind: 'cant-block', repeatable: true });
     expectLabel('Bloodrock Cyclops', { label: 'drawback', kind: 'must-attack' });
     expectLabel('Mogg Flunkies', { label: 'drawback', kind: 'cant-attack-block' });
-    expectLabel('Sea Serpent', {
-      label: 'drawback',
-      kind: 'cant-attack',
-      condition: /unless defending player controls an Island/,
-    });
+    // The opponent's Island is a way out, not a condition: the drawback holds without one.
+    expectLabel('Sea Serpent', { label: 'drawback', kind: 'cant-attack' });
+    expect(
+      labelsOf('Sea Serpent').find((l) => l.label === 'drawback' && l.kind === 'cant-attack'),
+    ).toMatchObject({ unless: { text: 'unless defending player controls an Island' } });
     expectLabel('Colossus of Sardia', { label: 'drawback', kind: 'no-untap', ability: 1 });
   });
 
@@ -2654,8 +2659,14 @@ describe('a cost that removes counters the card only enters with', () => {
     expectLabel('Icatian Javelineers', { label: 'removal', repeatable: false });
     // "A +1/+1 counter on it for each creature card in your graveyard" is no fixed count.
     expectLabel('Golgari Grave-Troll', { label: 'protection', repeatable: true });
-    // "Remove a counter from this creature" after "enters with a -1/-1 counter on it": once.
-    expectLabel('Flitterwing Nuisance', { label: 'card-flow', kind: 'draw', repeatable: false });
+    // "Remove a counter from this creature" after "enters with a -1/-1 counter on it": once. Its
+    // "Whenever a creature you control deals combat damage ... this turn, draw a card" draws
+    // an open number of cards.
+    expectLabel('Flitterwing Nuisance', {
+      label: 'card-advantage',
+      kind: 'draw',
+      repeatable: false,
+    });
   });
 
   it('repeats for +1/+1 counters, which the deck adds too', () => {
@@ -2915,13 +2926,13 @@ describe('sides a combat foe or a redirect gives', () => {
     expectNo('Nessian Boar', 'tempo');
   });
 
-  it('reads damage to any creature dealt to you instead as protection for every creature', () => {
+  it('reads damage to any creature you may have dealt to you instead as protection for yours', () => {
     // "Until end of turn, if damage would be dealt to any creature, you may have that damage
-    // dealt to you instead."
+    // dealt to you instead": you choose each time, so you keep only your own creatures safe.
     expectLabel('Blood of the Martyr', {
       label: 'protection',
       kind: 'prevent',
-      side: 'both',
+      side: 'yours',
       scope: 'all',
     });
   });
@@ -3210,13 +3221,14 @@ describe('a player qualified by "who"', () => {
 });
 
 describe('a flip card', () => {
-  it('uses up the face that flips, as a transform does', () => {
+  it('uses up the face that flips only once it does', () => {
     // "{T}: This creature deals 1 damage to target creature that was dealt damage this turn. When
-    // that creature dies this turn, flip this creature."
+    // that creature dies this turn, flip this creature": the creature may not die, so the
+    // ability stays to use again.
     expectLabel('Initiate of Blood // Goka the Unjust', {
       label: 'removal',
       ability: 0,
-      repeatable: false,
+      repeatable: true,
     });
     // Goka's "{T}: Goka deals 4 damage to target creature that was dealt damage this turn."
     expectLabel('Initiate of Blood // Goka the Unjust', {

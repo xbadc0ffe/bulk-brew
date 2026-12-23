@@ -1,17 +1,17 @@
 # Land rules on labels
 
-Written by `npm run lands:compare` from `config/land-rules.json` version 9 on data 2026-12-21.s2.l9-6-4.f1. Each land rule's label clauses (`config/README.md`, "land-rules.json") against its tag reads, over every card of the labelled pack outside the Un-sets that the rule applies to: nonland cards for the land count's mana sources, nonbasic lands for the rest. "Labels" is the rule as the mana base reads it: a card the labeller did not read whole keeps what its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
+Written by `npm run lands:compare` from `config/land-rules.json` version 9 on data 2026-12-21.s2.l10-8-5.f1. Each land rule's label clauses (`config/README.md`, "land-rules.json") against its tag reads, over every card of the labelled pack outside the Un-sets that the rule applies to: nonland cards for the land count's mana sources, nonbasic lands for the rest. "Labels" is the rule as the mana base reads it: a card the labeller did not read whole keeps what its tags give and its labels miss ("by fallback"). Bulk is commons and uncommons.
 
 ## Cards per rule
 
 | Rule           | Both | Of them by fallback | Tags only | Labels only | Bulk both | Bulk tags only | Bulk labels only |
 | -------------- | ---- | ------------------- | --------- | ----------- | --------- | -------------- | ---------------- |
-| manaSource     | 671  | 26                  | 143       | 82          | 475       | 93             | 39               |
-| utility        | 501  | 26                  | 66        | 75          | 258       | 37             | 47               |
+| manaSource     | 674  | 23                  | 140       | 84          | 477       | 91             | 41               |
+| utility        | 500  | 25                  | 67        | 76          | 258       | 37             | 47               |
 | plan.graveyard | 50   | 1                   | 0         | 0           | 23        | 0              | 0                |
 | plan.flyers    | 11   | 0                   | 2         | 0           | 6         | 1              | 0                |
 
-Mana sources both readings give a credit with a different kind (rock, dork, land ramp): none.
+Mana sources both readings give a credit with a different kind (rock, dork, land ramp): Konstrari Improviser // Soul Tether (rock on tags, dork on labels), Tenured Tethermage (rock on tags, dork on labels).
 
 ## Verdicts
 
@@ -19,8 +19,8 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 
 | Rule           | Group       | Sampled | Judged | New right | Old right | Arguable | Rule check | Land-rules.json |
 | -------------- | ----------- | ------- | ------ | --------- | --------- | -------- | ---------- | --------------- |
-| manaSource     | tags only   | 30      | 30     | 25        | 1         | 4        | passes     | labels          |
-| manaSource     | labels only | 30      | 30     | 19        | 7         | 4        | passes     | labels          |
+| manaSource     | tags only   | 30      | 28     | 24        | 0         | 4        | not judged | labels          |
+| manaSource     | labels only | 30      | 28     | 18        | 6         | 4        | not judged | labels          |
 | utility        | tags only   | 30      | 30     | 5         | 14        | 11       | fails      | tags            |
 | utility        | labels only | 30      | 30     | 30        | 0         | 0        | fails      | tags            |
 | plan.graveyard | tags only   | 0       | 0      | 0         | 0         | 0        | passes     | labels          |
@@ -31,7 +31,7 @@ Each one-sided group got a seeded sample of up to 30 cards, commons and uncommon
 ## Decisions
 
 - **manaSource** (labels): Stays on labels. On a fresh sample after the reading pass (`lands-on-labels-102a`): 25 to 1 on the tags-only group and 19 to 7 on the labels-only group. The misses: a search for a basic land read with no search limit, lands put from your hand by cards that name a basic (Gaea's Touch, Elvish Pioneer), mana that lasts a few turns or is stored (Song of Freyalise, Iceberg), a creature that returns a land to fetch a land (Murasa Rootgrazer), and a mana ability the tags miss (Navigation Orb on tags only).
-  Old was right on: Navigation Orb (tags only: A 3-mana artifact whose ability puts a basic land from your library onto the battlefield.); Grinning Ignus (labels only: It returns itself to your hand for a burst of mana, and recasting it costs that mana back, so it gives no lasting extra mana.); Gaea's Touch (labels only: It puts Forests from your hand and sacrifices itself for one-shot mana.); Song of Freyalise (labels only: Creatures tap for mana for only two turns before the Saga ends, so the mana does not last.); Twists and Turns // Mycoid Maze (labels only: It only becomes a land once you already control seven lands, so it does not let you play fewer.); Elvish Pioneer (labels only: It puts a land from your hand onto the battlefield.); Iceberg (labels only: A store of counters that runs out, not lasting extra mana. Adding counters costs as much mana as they give back.); Murasa Rootgrazer (labels only: It puts lands from your hand onto the battlefield.).
+  Old was right on: Grinning Ignus (labels only: It returns itself to your hand for a burst of mana, and recasting it costs that mana back, so it gives no lasting extra mana.); Gaea's Touch (labels only: It puts Forests from your hand and sacrifices itself for one-shot mana.); Song of Freyalise (labels only: Creatures tap for mana for only two turns before the Saga ends, so the mana does not last.); Twists and Turns // Mycoid Maze (labels only: It only becomes a land once you already control seven lands, so it does not let you play fewer.); Elvish Pioneer (labels only: It puts a land from your hand onto the battlefield.); Murasa Rootgrazer (labels only: It puts lands from your hand onto the battlefield.).
 - **utility** (tags): Stays on tags. On a fresh sample (`lands-on-labels-102a`) with life gained once as a land enters counted: 5 to 14 (11 arguable) on the tags-only group and 30 to 0 on the labels-only group. The tags-only lands the judges called utility carry no label at all: lands that become creatures (Dread Statuary, Nantuko Monastery, Svogthos, the Restless Tomb), a creature card returned to the top of the library (Mortuary Mire, Witch's Cottage) or a card to the bottom (Mistveil Plains), flash for creatures (Emergence Zone), morph (Zoetic Cavern). No clause can reach a land with no label, so there was no second round.
   Old was right on: Mistveil Plains (tags only: Returns a card from your graveyard to your library, if you control two white permanents.); Dread Statuary (tags only: It can become a 4/2 creature.); Mortuary Mire (tags only: Puts a creature card from your graveyard back on top of your library as it enters.); Nephalia Academy (tags only: Protects your cards from opponents' discard effects. Narrow, but it does something a basic land does not.); Nantuko Monastery (tags only: It can become a 4/4 first strike creature.); Hidden Nursery (tags only: Sacrificing it is only the cost. Discover 4 gives you a free spell.); Witch's Cottage (tags only: Puts a creature card from your graveyard back on top of your library when it enters untapped.); Branch of Vitu-Ghazi (tags only: It can be cast face down as a 2/2 creature with ward.); Hidden Courtyard (tags only: Sacrificing it is only the cost. Discover 4 gives you a free spell.); Emergence Zone (tags only: Sacrificing it is only the cost. It lets you cast your spells at instant speed for a turn.); Zoetic Cavern (tags only: It can be cast face down as a 2/2 creature.); Glacial Chasm (tags only: Prevents all damage to you, a strong protective effect, even though it costs life and stops your attacks.); Hidden Necropolis (tags only: Sacrificing it is only the cost. Discover 4 gives you a free spell.); Svogthos, the Restless Tomb (tags only: It can become a large creature.).
 - **plan.graveyard** (labels): Labels and tags agree on every nonbasic land in the pack (50, one of them by fallback): self-mill, mill of a target player, surveil, and explore. No one-sided card to judge, so it passes on agreement.

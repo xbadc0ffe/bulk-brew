@@ -232,6 +232,24 @@ export function parseStat(t: string, g: Grammar): Amount | undefined {
  * object, the counters of that kind on it.
  */
 export function parseCountOf(t: string, g: Grammar): Amount | undefined {
+  // "3 plus the number of artifacts you control": the count, its base kept in the words.
+  const plus = /^(?:\d+|one|two|three|four|five) plus (the number of .+)$/i.exec(t);
+  if (plus) {
+    const c = parseCountOf(plus[1]!, g);
+    return c && c.value === undefined ? { ...c, text: t } : undefined;
+  }
+  // "The number of creatures you control plus the number of Foods you control": either one,
+  // as alternatives of one object ("creatures and Foods you control").
+  const sum = /^the number of (.+?) plus the number of (.+)$/i.exec(t);
+  if (sum) {
+    const [a, b] = [sum[1]!, sum[2]!];
+    const side = / (?:you control|on the battlefield)$/;
+    const qa = side.exec(a);
+    const qb = side.exec(b);
+    const both = qa && qb && qa[0] === qb[0] ? `${a.slice(0, qa.index)} and ${b}` : `${a} and ${b}`;
+    const each = parseObject(both, g);
+    return each && each.select !== 'referenced' ? { text: t, each } : undefined;
+  }
   const m = /^(?:(?<n>twice|\w+ times) )?the number of (?<what>.+)$/i.exec(t);
   if (!m) return undefined;
   const n = m.groups!.n;
@@ -573,6 +591,7 @@ function reference(t: string, g: Grammar): EffectObject | undefined {
       whose: q.whose ?? e.whose ?? 'any',
       select: e.select,
       ...(n !== undefined && n !== 1 ? { count: { value: n } } : {}),
+      ...(e.upTo ? { upTo: true as const } : {}),
       limits: [...new Set(limits)],
       ...(q.compare ? { compare: q.compare } : {}),
       text: t,
@@ -728,12 +747,30 @@ function assemble(t: string, ws: Word[], o: Framing, g: Grammar): EffectObject |
   }
   if (alts.length > 1) {
     const own = alternatives(ws, alts, segOf, [category, ...repeated], g);
-    limits.splice(o.limits.length);
-    limits.push(...own.shared);
-    return finish(t, alts, category, o, limits, own.whose ?? whose, g, own.alts);
+    // "Target artifact, enchantment, or creature with flying": a qualifier only a creature can
+    // meet belongs to the last alternative, the creature, not to every one before it.
+    const headType = (a: Word[]) => typeOf(a[a.length - 1]!, g);
+    const lone =
+      headType(alts[alts.length - 1]!) === 'creature' &&
+      alts.some((a) => headType(a) !== 'creature')
+        ? o.limits.filter((l) => CREATURE_ONLY.test(l))
+        : [];
+    limits.splice(0, limits.length, ...o.limits.filter((l) => !lone.includes(l)), ...own.shared);
+    let altList = own.alts;
+    if (lone.length) {
+      const base = altList ?? alts.map((a) => ({ type: headType(a), limits: [] as string[] }));
+      altList = base.map((x, i) =>
+        i === base.length - 1 ? { ...x, limits: [...x.limits, ...lone] } : x,
+      );
+    }
+    return finish(t, alts, category, o, limits, own.whose ?? whose, g, altList);
   }
   return finish(t, alts, category, o, limits, whose, g);
 }
+
+/** Limits only a creature meets: a stat, a creature keyword, a combat role. */
+const CREATURE_ONLY =
+  /^(?:power|toughness)\b|^(?:no-)?keyword:|^(?:attacking|blocking|blocked|unblocked)(?:\||$)/;
 
 function typeOf(w: Word, g: Grammar): string {
   if (w.cls === 'type') return w.value;
@@ -1079,7 +1116,7 @@ export function parseCounter(
   const choice = counterChoice(t, g);
   if (choice) return { amount: { value: 1 }, choice };
   const m = new RegExp(
-    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|[a-z]+) )?counters?$`,
+    `^(?:(?<n>${g.numberSrc}|an additional|that many|a number of|twice that many|any number of|all|all the|up to (?:${g.numberSrc}|that many))(?: additional)? )(?:(?<kind>[+-]\\d+/[+-]\\d+|first strike|double strike|[a-z]+) )?counters?$`,
     'i',
   ).exec(t);
   if (!m) return undefined;
@@ -1093,7 +1130,7 @@ export function parseCounter(
 // ---------------------------------------------------------------- tokens and types
 
 const TOKEN_WORDS =
-  /^(?:(?<tapped>tapped) )?(?:(?<legendary>legendary) )?(?:(?<snow>snow) )?(?:(?<pt>(?:\d+|X|\*)\/(?:\d+|X|\*)) )?(?:(?<colors>colorless|(?:white|blue|black|red|green)(?:(?:, | and |, and )(?:white|blue|black|red|green))*) )?(?<subs>(?:[A-Z][\w'-]*(?: |$))*)(?<types>(?:(?:artifact|enchantment|land|creature|kindred|tribal)s?(?: |$))*)/;
+  /^(?:(?<tapped>tapped) )?(?:(?<legendary>legendary) )?(?:(?<snow>snow) )?(?:(?<pt>(?:\d+|X|\*)\/(?:\d+|X|\*)) )?(?:(?<colors>colorless|(?:white|blue|black|red|green)(?:(?:, | and |, and )(?:white|blue|black|red|green))*) )?(?:(?<snow2>snow) )?(?<subs>(?:[A-Z][\w'-]*(?: |$))*)(?<types>(?:(?:artifact|enchantment|land|creature|kindred|tribal)s?(?: |$))*)/;
 
 export interface TokenRead {
   spec: Omit<TokenSpec, 'count' | 'text'>;
@@ -1142,7 +1179,7 @@ function tokenWords(t: string, g: Grammar, needNoun: 'token' | 'type'): TokenRea
       ? ['C']
       : gr.colors.split(/, and |, | and /).map((c) => g.colors.get(c) ?? c)
     : undefined;
-  const supertypes = [gr.legendary, gr.snow].filter((x): x is string => !!x);
+  const supertypes = [gr.legendary, gr.snow ?? gr.snow2].filter((x): x is string => !!x);
   return {
     spec: {
       ...(power !== undefined ? { power, toughness: toughness! } : {}),
@@ -1193,6 +1230,15 @@ export function parseToken(
   quote: (from: number, to: number) => boolean,
   objects: (text: string) => EffectObject | undefined,
 ): TokenSpec | undefined {
+  // "Create Mowu, a legendary 3/3 green Dog creature token": the token's name, then one token.
+  const named = /^((?:[A-Z~][\w'-]*|of|the)(?: (?:[A-Z~][\w'-]*|of|the))*), (?=an? )/.exec(t);
+  if (named) {
+    const at = named[0].length;
+    const one = parseToken(t.slice(at), g, (f, e) => quote(f + at, e + at), objects);
+    return one && !one.name && !one.copyOf && one.count.value === 1
+      ? { ...one, name: named[1]!, text: t }
+      : undefined;
+  }
   // Longer counts first: "a number of" also begins with the number "a".
   const cm = new RegExp(
     `^(?<n>a number of|that many|twice that many|an additional|${g.numberSrc}) `,
@@ -1236,6 +1282,17 @@ export function parseToken(
   // What follows, in its printed order.
   const tail: [RegExp, (m: RegExpExecArray) => boolean][] = [
     [/^ named ([A-Z~][^,"]*?)(?= with| that|,|$)/, (m) => ((spec.name = m[1]!), true)],
+    // "A 4/4 Dragon creature token named Reliquary Dragon that's all colors".
+    [
+      /^,? (?:that's|that are) (all colors|(?:white|blue|black|red|green)(?:(?:, | and |, and )(?:white|blue|black|red|green))*)(?= with| named|,|$)/,
+      (m) =>
+        !spec.colors &&
+        ((spec.colors =
+          m[1] === 'all colors'
+            ? ['W', 'U', 'B', 'R', 'G']
+            : m[1]!.split(/, and |, | and /).map((c) => g.colors.get(c) ?? c)),
+        true),
+    ],
     [
       /^,?(?: and)? (?:that's|that are) tapped and attacking(?: (?:that player|that opponent|defending player)(?: or a planeswalker (?:they control|that player controls))?)?/,
       () => ((spec.tapped = true), (spec.attacking = true), true),
@@ -1307,24 +1364,37 @@ function copyExcept(
   return out;
 }
 
-/** Tokens joined by "and" ("a 1/1 Soldier token and a Treasure token"). */
+/**
+ * Tokens joined by "and" ("a 1/1 Soldier token and a Treasure token"), or listed with commas
+ * up to a last "and" ("a Clue token, a Food token, and a Treasure token"). `listed`: the rest
+ * of a comma list, which must still end with "and".
+ */
 export function parseTokens(
   t: string,
   g: Grammar,
   quote: (from: number, to: number) => boolean,
   objects: (text: string) => EffectObject | undefined,
+  listed = false,
 ): TokenSpec[] | undefined {
-  const one = parseToken(t, g, quote, objects);
+  const one = listed ? undefined : parseToken(t, g, quote, objects);
   if (one) return [one];
-  let i = t.indexOf(' and ');
-  while (i > 0) {
-    const a = parseToken(t.slice(0, i), g, quote, objects);
-    if (a) {
-      const off = i + 5;
-      const rest = parseTokens(t.slice(off), g, (f, e) => quote(f + off, e + off), objects);
-      if (rest) return [a, ...rest];
-    }
-    i = t.indexOf(' and ', i + 1);
+  for (const m of t.matchAll(/,? and |, /g)) {
+    // A comma or "and" inside a granted ability joins no tokens.
+    if ((t.slice(0, m.index).match(/"/g)?.length ?? 0) % 2) continue;
+    const a = parseToken(t.slice(0, m.index), g, quote, objects);
+    if (!a) continue;
+    const off = m.index + m[0].length;
+    const at = (f: number, e: number) => quote(f + off, e + off);
+    const tail = t.slice(off);
+    const rest =
+      m[0] === ', and '
+        ? [parseToken(tail, g, at, objects)].filter((x) => !!x)
+        : m[0] === ', '
+          ? parseTokens(tail, g, at, objects, true)
+          : listed
+            ? undefined
+            : parseTokens(tail, g, at, objects);
+    if (rest?.length) return [a, ...rest];
   }
   return undefined;
 }
