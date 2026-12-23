@@ -473,9 +473,9 @@ export function report(input: ReportInput): string {
   lines.push(
     "# Card score against today's card strength",
     '',
-    "Written by `npm run score:compare` (`packages/pipeline/src/score-compare.ts`). The new score is `cardScore` in `packages/core/src/card-score.ts` with `config/card-score.json`; today's is `cardStrength` (`strength.ts`, `config/card-strength.json`). No builder reads the new score unless its switch is on (`docs/guides/card-strength.md`).",
+    "Written by `npm run score:compare` (`packages/pipeline/src/score-compare.ts`). The new score is `cardScore` in `packages/core/src/card-score.ts` with `config/card-score.json`; today's is `cardStrength` (`strength.ts`, `config/card-strength.json`). No builder reads the new score (`docs/guides/card-strength.md`).",
     '',
-    'The score only has to rank similar cards, so every measure compares two cards of one group: a builder role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with mana values at most one apart. Nothing compares cards across groups, and the builder must not need it to. The new score is read in the view its group asks for: a role compares cards in the role view (the effect whole, a body a tapering bonus), a creature slot in the body view (the whole card). Cards fall in two halves by a hash of their oracle id: the new score was designed and fitted on the design halves only.',
+    'The score only has to rank similar cards, so every measure compares two cards of one group: a builder role (removal, sweeper, card advantage, card flow, ramp, cheap interaction that is not removal) or a creature slot by mana value, with mana values at most one apart. Nothing compares cards across groups. The new score is read in the view its group asks for: a role compares cards in the role view (the effect whole, a body a tapering bonus), a creature slot in the body view (the whole card). Cards fall in two halves by a hash of their oracle id: the new score was designed and fitted on the design halves only.',
     '',
     '## Evidence',
     '',

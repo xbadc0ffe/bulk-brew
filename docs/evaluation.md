@@ -432,8 +432,6 @@ Judges are fresh agents, 20 pairs to a packet, who see the cards' text with name
 
 The page leads with the newest round's held-out half, the clean test: agreement (pairs ordered as the evidence orders them) per group for the new score, today's strength, and today's without popularity, with sign tests head to head, then the weak spots and the split by mana value. Earlier rounds' held-out halves follow, marked as seen, then the design halves, the sanity panel, the 40 largest rank changes within a group with each score's largest parts, and the clean held-out pairs a judge called clear that the new score gets wrong. A held-out half is measured once, after the score is final; the next change needs a new round. The fit (`fit` in `score-report.ts`) tries the two mana rates together on a grid, then moves one of 14 numbers at a time by a few multiples, on judges and win rates of the design halves weighted equally, keeping a move only for half a point of agreement or more, never past half or twice its hand-set value.
 
-The builder reads the score only with `builder.withinSlot` on (off). To measure the switch: `npm run eval` with it off must show no deltas, and `review:build -- --compare shipped` against the commit before must show every deck the same on the labelled pack and on one without the reading. With it on in a scratch run, `npm run eval` gives the per-size deltas, and a panel pairs head (on) against shipped (the same commit, off) on fresh pools, as above.
-
 ## lands:compare
 
 ```sh

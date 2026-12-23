@@ -5,9 +5,8 @@
 // the reason for it. The score is meant to order similar cards (two removal
 // spells, two 3-drop creatures) and only that: its scale across roles means
 // nothing. It has two views of the same parts: the body view for a creature
-// slot, the role view (the body a tapering bonus) for a role. The builder
-// reads it only when its switch in the config is on, and then only to order
-// cards within a slot (peerStrengths; docs/guides/card-strength.md).
+// slot, the role view (the body a tapering bonus) for a role. No builder reads
+// it: npm run score:compare measures it (docs/guides/card-strength.md).
 
 import { isCreature, isLand, manaCostsOf } from './matchers.ts';
 import {
@@ -131,12 +130,6 @@ export interface CardScoreConfig {
     share: number;
     why: string;
   };
-  /**
-   * The builder's switch: when on (and the pack carries the reading), the
-   * builder's choices within a slot read the score's order instead of
-   * strength's. Off until the eval and the panel back it.
-   */
-  builder: { withinSlot: boolean; why: string };
   /** Share of common and uncommon creatures that N damage (or -N/-N) kills, by N from 0. */
   killShare: { byAmount: number[]; why: string };
   labels: Record<string, LabelValue>;
@@ -181,7 +174,7 @@ export interface CardScore {
   parts: ScorePart[];
 }
 
-/** Which view a builder decision reads. */
+/** Which view a comparison reads: the role view within a role, the body view within a creature slot. */
 export type ScoreView = 'role' | 'body';
 
 /** Cost parts that spend the card itself: the ability can be used once per casting, whatever the reading says. */
@@ -639,66 +632,12 @@ export function scoreWith(
   };
 }
 
-/** The view of a score a builder decision reads. */
+/** The view of a score a comparison reads. */
 export function scoreView(s: CardScore, view: ScoreView): number {
   return view === 'role' ? s.role : s.score;
 }
 
 const labelKey = (l: ReadLabel) => `${l.label}/${l.kind ?? ''}`;
-
-/** Whether the builder's choices within a slot read the score: its switch on and the pack read. */
-export function scoreChoosesWithinSlot(cfg: CardScoreConfig | undefined, read: boolean): boolean {
-  return read && cfg?.builder?.withinSlot === true;
-}
-
-/**
- * A card the builder ranks among its peers: each group names the cards that
- * compete for one kind of pick in one curve slot and card kind (a role's
- * cards, a theme side's, a slot's), with the view that pick reads.
- */
-export interface PeerCard {
-  id: string;
-  card: CardRecord;
-  strength: number;
-  groups: readonly { key: string; view: ScoreView }[];
-}
-
-/**
- * Per group, each member's strength reassigned in the score's order: the
- * best-scoring member takes the group's highest strength, and so on. The
- * group's own values stay, so a choice among peers follows the score while a
- * choice across groups (a dearer slot against a cheaper one) weighs what it
- * did. Keyed by group, then card id.
- */
-export function peerStrengths(
-  peers: readonly PeerCard[],
-  cfg: CardScoreConfig,
-  structure: StructureConfig,
-): Map<string, Map<string, number>> {
-  const scores = new Map<string, CardScore>();
-  const scoreOf = (x: PeerCard) => {
-    let s = scores.get(x.id);
-    if (!s) scores.set(x.id, (s = cardScore(x.card, cfg, structure)));
-    return s;
-  };
-  const groups = new Map<string, { view: ScoreView; members: PeerCard[] }>();
-  for (const x of peers)
-    for (const { key, view } of x.groups) {
-      const g = groups.get(key) ?? { view, members: [] };
-      g.members.push(x);
-      groups.set(key, g);
-    }
-  const out = new Map<string, Map<string, number>>();
-  for (const [key, { view, members }] of groups) {
-    const values = members.map((x) => x.strength).sort((a, b) => b - a);
-    const at = (x: PeerCard) => scoreView(scoreOf(x), view);
-    const order = [...members].sort(
-      (a, b) => at(b) - at(a) || b.strength - a.strength || (a.id < b.id ? -1 : 1),
-    );
-    out.set(key, new Map(order.map((x, i) => [x.id, values[i]!])));
-  }
-  return out;
-}
 
 /** A mana cost's mana value: numbers count as printed, X as nothing, every other symbol as one ({2/W} as two). */
 export function costMv(cost: string): number {
@@ -831,9 +770,6 @@ export function checkCardScore(c: CardScoreConfig): string[] {
   nums('manaValue', c.manaValue, ['creature', 'noncreature', 'exponent']);
   nums('amounts', c.amounts, ['x', 'varies']);
   nums('x', c.x, ['mana', 'threshold', 'flex']);
-  if (typeof c.builder?.withinSlot !== 'boolean')
-    out.push('builder.withinSlot: must be true or false');
-  why('builder', c.builder);
   nums('views', c.views, ['bodyCap', 'creatureMana']);
   if (isNum(c.views?.bodyCap) && c.views.bodyCap <= 0) out.push('views.bodyCap: must be above 0');
   why('choices', c.choices);
