@@ -4776,18 +4776,14 @@ function altLimits(o: EffectObject): string[] {
     .filter((x) => !o.limits.includes(x));
   if (joined.length) return joined;
   const types = objectTypes(o);
-  const own = alts.map((a) => a.limits.filter((l) => !o.limits.includes(l)));
-  // The object's types name each alternative, unless one alternative has limits of its own:
-  // "artifact, enchantment, or creature with flying" is `...|type:creature+keyword:flying`
-  // (Shattered Wings). A subtype names its type: "Mountain" is `subtype:Mountain`.
-  const named = !own.some((x) => x.length) || !alts.every((a) => CARD_TYPES.has(a.type));
-  const parts = alts.map((a, i) => [
-    ...((named && types.includes(a.type)) ||
+  // A subtype names its type: "Mountain" is `subtype:Mountain`, no `type:land` beside it.
+  const parts = alts.map((a) => [
+    ...(types.includes(a.type) ||
     GENERIC_ALTERNATIVES.has(a.type) ||
     a.limits.some((l) => l.startsWith('subtype:'))
       ? []
       : [`type:${a.type}`]),
-    ...own[i]!,
+    ...a.limits.filter((l) => !o.limits.includes(l)),
   ]);
   if (parts.some((p) => p.length === 0)) return [];
   return [[...new Set(parts.map((p) => p.join('+')))].join('|')];

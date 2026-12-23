@@ -172,4 +172,4 @@ Names, numbers, types, and mana symbols normalized (N, TYPE, {M}). Cards counts 
 
 ## Speed and determinism
 
-Reading: 761 ms per 1,000 cards (26.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `5b404bc00e8decd6`.
+Reading: 763 ms per 1,000 cards (26.1 s for the pack, grammar compiled, fresh cache). SHA-256 of every card's records: `5b404bc00e8decd6`.

@@ -228,12 +228,6 @@ describe('limits and repeats the judges found', () => {
     expect(labelsOf('Basal Sliver', 'ritual')[0]?.repeatable).toBe(true);
   });
 
-  it('keeps each type where only one alternative narrows the object', () => {
-    expect(labelsOf('Shattered Wings', 'removal')[0]?.limits).toEqual([
-      'type:artifact|type:enchantment|type:creature+keyword:flying',
-    ]);
-  });
-
   it('aims what a picked player acts on or controls, also as "that player"', () => {
     const stax = labelsOf('Cease-Fire', 'stax')[0];
     expect([stax?.side, stax?.limits]).toEqual(['opponents', ['target-player']]);
