@@ -158,12 +158,16 @@ interface Mention {
   coref?: boolean;
   /** Chosen over the record's other fitting mentions: the card an "until" found. */
   prefer?: boolean;
+  /** The card a clone record makes of itself: what its "except" clauses name (Imposter Mech). */
+  clone?: boolean;
   /** Several objects named together, as one: a set or a plural reference takes it over its members. */
   group?: boolean;
   /** Named only in passing ("as long as you control exactly one creature"): a demonstrative may point at it, not a pronoun. */
   weak?: boolean;
   /** A spell the condition says you cast ("if you cast a creature spell this way"): "it" is that spell. */
   cast?: boolean;
+  /** One card the condition says you moved "this way" ("when you put a creature card onto the battlefield this way, it fights ~"): "it" is that card. */
+  moved?: boolean;
 }
 
 interface PlayerMention {
@@ -259,7 +263,8 @@ export function plural(o: EffectObject): boolean {
   if (/^either of\b/i.test(o.text)) return false;
   if (/\band\/or\b| and (?:a|an|target|up to|another)\b/i.test(o.text)) return true;
   if (/\beach (?:player|opponent)'s\b/i.test(o.text)) return true;
-  if (o.select === 'each') return !/^the (?:top|bottom) card\b/i.test(o.text);
+  // "The top creature card of your graveyard" is one card too.
+  if (o.select === 'each') return !/^the (?:top|bottom) (?:[\w-]+ )?card\b/i.test(o.text);
   // "A card with mana value less than the number of lands you control" is one card.
   const own = (o.compare ?? []).reduce((t, c) => t.replace(c.text, ''), o.text);
   return PLURAL_NOUN.test(own);
@@ -444,8 +449,8 @@ function nounFits(o: EffectObject, m: Mention, f: Form): boolean {
 
 function fits(f: Form, o: EffectObject, m: Mention): boolean {
   if (m.named.kind === 'player') return false;
-  // "If you cast a creature spell this way, it gains haste": the one spell cast.
-  if (m.cast && f.kind === 'pronoun' && !f.plural) return m.made !== 'copy';
+  // "If you cast a creature spell this way, it gains haste": the one spell cast, or card moved.
+  if ((m.cast || m.moved) && f.kind === 'pronoun' && !f.plural) return m.made !== 'copy';
   // "Cards milled this way", "a creature destroyed this way": what that record acted on, one or more.
   if (m.weak && f.kind !== 'demonstrative') return false;
   // Another ability's set ("cards exiled with ~") is found only by the linked rule.
@@ -817,10 +822,16 @@ function readTrigger(
     ) ??
     (ACTS_ON.test(verb) ? /^ (?<x>.+)$/.exec(rest) : null);
   const x = obj?.groups?.x;
+  // "Whenever a creature you control deals combat damage to a player", "whenever this creature
+  // attacks a player": the player attacked, an opponent (Grenzo, Havoc Raiser's "that player's
+  // library").
+  const yourHit =
+    (/^ combat damage to /.test(rest) || /^attacks?$/.test(verb)) &&
+    (subj === '~' || /\byou control\b/.test(subj) || /^(?:equipped|this) creature\b/.test(subj));
   if (x) {
     for (const part of x.split(/,? or (?=you\b|a player\b|an opponent\b|target)/)) {
       const p = playerSide(part, g);
-      if (p) addPlayer(p, false);
+      if (p) addPlayer(yourHit && p.whose === 'any' ? { ...p, whose: 'opponent' } : p, false);
       else
         for (const o of objectsIn(part, g, /^cast/.test(verb) ? caster : 'any')) {
           const named = o.kind === 'card' && /^cast/.test(verb) ? { ...o, kind: 'spell' } : o;
@@ -869,10 +880,21 @@ function ownStep(
       continue;
     }
     // "As long as you control exactly one creature, that creature ...".
-    const ctl = /^(?:you|an opponent|that player|each opponent) controls? (.+)$/.exec(text);
+    const ctl =
+      /^(?:you|an opponent|that player|each opponent|another player|a player) controls? (.+)$/.exec(
+        text,
+      );
     if (ctl) {
+      // "As long as another player controls enchanted creature, it can't attack": one object
+      // the card names outright, which a pronoun may take.
+      const named = /^(?:enchanted|equipped|fortified) /.test(ctl[1]!);
       for (const o of objectsIn(ctl[1]!, g, 'any'))
-        step.objects.push({ rule: 'condition', named: o, now: o, weak: true });
+        step.objects.push({
+          rule: 'condition',
+          named: o,
+          now: o,
+          ...(named ? {} : { weak: true }),
+        });
       continue;
     }
     // "If that mana is spent on a creature spell, it gains haste": the spell cast with it.
@@ -920,13 +942,17 @@ function ownStep(
             cast && found.whose === 'any' && p.whose !== 'any'
               ? { ...found, whose: p.whose }
               : found;
+          // "When you put a creature card onto the battlefield this way": that one card, there.
+          const moved = !cast && /\bthis way\b/.test(m.rest) && !plural(o);
+          const onto = /\bonto the battlefield\b/.test(m.rest);
           if (o.select !== 'referenced')
             step.objects.push({
               rule: 'condition',
               named: cast && o.kind === 'card' ? { ...o, kind: 'spell' } : o,
-              now: o,
+              now: moved && onto ? inZone(o, 'battlefield', p.whose === 'yours' && 'yours') : o,
               weak: true,
               ...(cast ? { cast: true } : {}),
+              ...(moved ? { moved: true } : {}),
             });
         }
       continue;
@@ -1045,8 +1071,13 @@ function nearest<T>(
   return undefined;
 }
 
-/** Among several fitting mentions in one record: not the card itself, and what an "until" found before the cards revealed. */
+/**
+ * Among several fitting mentions in one record: not the card itself, unless a clone makes it, and
+ * what an "until" found before the cards revealed.
+ */
 const dropSelf = (hits: Mention[]) => {
+  const clone = hits.filter((h) => h.clone);
+  if (clone.length) return clone;
   const others = hits.filter((h) => h.named.select !== 'self');
   const left = others.length ? others : hits;
   const found = left.filter((h) => h.prefer);
@@ -1525,7 +1556,7 @@ function resolveRecord(
 /** "Creatures they control", "lands that player controls": the qualifier that names a player. */
 const THEY_CONTROL = /\b(they|that player|that opponent) (?:controls?|owns?)$/i;
 /** "The top card of their library" when you act: a zone of a player named before. */
-const THEIR_ZONE = /\btheir (?:library|hand|graveyard)\b/i;
+const THEIR_ZONE = /\b(?:their|that player's|that opponent's) (?:library|hand|graveyard)\b/i;
 
 /**
  * Whose an object is when the clause says so by a player: "sacrifice a land" is the sacrificing
@@ -1547,7 +1578,8 @@ function ownedBy(o: EffectObject, r: EffectRecord, ctx: Ctx, object: boolean): E
       : o;
   if (object && r.verb === 'sacrifice' && !isCardish(o) && o.kind !== 'player' && o.kind !== 'self')
     return actor === 'any' ? o : { ...o, whose: actor };
-  if (r.who === 'you' && isCardish(o) && THEIR_ZONE.test(o.text)) {
+  // "Exile the top card of that player's library": an order with no subject is yours too.
+  if ((r.who === 'you' || r.who === undefined) && isCardish(o) && THEIR_ZONE.test(o.text)) {
     const whose = resolveWho('that-player', undefined, r, ctx).whose;
     return whose === 'any' ? o : { ...o, whose };
   }
@@ -1681,6 +1713,9 @@ function mentions(r: EffectRecord, at: RefAt, ctx: Ctx): Step {
     else add(r.object, true, { verb: r.verb });
   }
   if (r.other && r.other.kind !== 'player') add(r.other, false);
+  // "You may have this creature enter as a copy of a creature an opponent controls, except it's a
+  // Vehicle artifact ... and it loses all other card types": after a clone, "it" is the card itself.
+  if (r.verb === 'copy' && r.detail === 'clone') add(SELF, false, { clone: true });
   // "You gain life equal to target creature's power. The next time that creature would deal
   // damage": a target named only in the amount is named too.
   const of = r.amount?.of;

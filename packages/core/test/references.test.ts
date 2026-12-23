@@ -381,8 +381,9 @@ const EXPECTED: Record<string, string[]> = {
   "Trespasser's Curse": ['lose-life who=that-player/any ref=trigger + gain-life who=you'],
   'Blizzard Specter': [
     'note:choose-modes',
-    'bounce o=permanent/chosen/any who=that-player/any ref=trigger to=hand',
-    'discard who=that-player/any ref=trigger',
+    // The player its combat damage hit is an opponent.
+    'bounce o=permanent/chosen/opponent who=that-player/opponent ref=trigger to=hand',
+    'discard who=that-player/opponent ref=trigger',
   ],
   // linked: another ability's token or target player.
   'Dance of Many': [

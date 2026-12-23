@@ -68,21 +68,22 @@ export function keywordParts(line: string): string[] {
   return out.map((p) => p.trim());
 }
 
-/** The card's own names (full, faces, short "Lo and Li" before a comma) as "~", longest first. */
+/** The card's own names (full, faces, short "Lo and Li" or "MJ" before a comma) as "~", longest first. */
 export function selfNames(card: CardRecord): RegExp[] {
   const names = new Set<string>();
   for (const n of [card.name, ...(card.faces ?? []).map((f) => f.name)]) {
     for (const part of n.split(' // ')) {
       names.add(part);
       const short = part.split(', ')[0]!;
-      if (short.length >= 3) names.add(short);
+      // "MJ, Rising Star" says "MJ": two capitals are a name too.
+      if (short.length >= 3 || (short !== part && /^[A-Z]{2}$/.test(short))) names.add(short);
       const the = / the /.exec(part);
       if (the && the.index >= 3) names.add(part.slice(0, the.index));
     }
   }
   return (
     [...names]
-      .filter((n) => n.length >= 3)
+      .filter((n) => n.length >= 3 || /^[A-Z]{2}$/.test(n))
       .sort((a, b) => b.length - a.length)
       // "A Lukka planeswalker" is any card of that planeswalker type, not this one.
       .map((n) => new RegExp(`(?<![\\w'])${escapeRe(n)}(?![\\w]| planeswalker\\b)`, 'g'))
@@ -160,5 +161,13 @@ export function normalizeText(
     };
   }
   for (const re of names) m = replaceMapped(m, re, '~');
+  // "~ enters with a shield counter on him", "return her to the battlefield transformed under
+  // her owner's control": a named character is "it" to the rules.
+  m = replaceMapped(
+    m,
+    /(?<=\b(?:counters? on|return|exile|put|untap|tap|sacrifice|destroy) )(?:him|her)\b/g,
+    'it',
+  );
+  m = replaceMapped(m, /\b(?:his|her)(?= (?:owner's|other types)\b)/g, 'its');
   return replaceMapped(m, selfNoun, '~');
 }

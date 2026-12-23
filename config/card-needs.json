@@ -1,5 +1,5 @@
 {
-  "version": "14",
+  "version": "15",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2737,6 +2737,7 @@
         "labels": [
           {
             "anyLabels": ["mill"],
+            "notKinds": ["exile"],
             "sides": ["yours", "both"]
           },
           {
@@ -2790,6 +2791,7 @@
         "labels": [
           {
             "anyLabels": ["mill"],
+            "notKinds": ["exile"],
             "sides": ["yours", "both"]
           },
           {

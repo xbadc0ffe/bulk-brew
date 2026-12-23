@@ -359,7 +359,7 @@ describe('the table form', () => {
     expect(cardWantsOf(card)[0]!.object!.subtypes).toEqual(['Elf', 'Forest']);
   });
 
-  it('round-trips the trigger, uses, grant, built-up costs, and token marks', () => {
+  it('round-trips the trigger, uses, grant, built-up costs, token marks, and cards kept', () => {
     const base = { records: [[0, 0]], scope: 'one' as const, side: 'yours' as const, limits: [] };
     const watched: CardLabel = {
       ...base,
@@ -397,6 +397,14 @@ describe('the table form', () => {
       repeatable: true,
       uses: 2,
       cost: { text: '', parts: ['energy', 'counters'], energy: 8, counters: 'X' },
+    };
+    // Brainstorm: of the two cards spent, none goes to the graveyard.
+    const putBack: CardLabel = {
+      ...base,
+      label: 'card-flow',
+      ability: 5,
+      repeatable: false,
+      cards: { gained: 3, spent: 2, discarded: 0 },
     };
     const want = {
       text: '',
@@ -449,8 +457,9 @@ describe('the table form', () => {
     });
     expect(encodeLabel(upkeep, labelTrigger(upkeep, wants)).t).toMatchObject({ f: 't', m: 1 });
     expect(encodeLabel(built)).toMatchObject({ h: 2, q: 8, b: 'X', p: 'ec' });
+    expect(encodeLabel(putBack).g).toEqual([3, 2, 0]);
 
-    const labels = [watched, upkeep, own, built];
+    const labels = [watched, upkeep, own, built, putBack];
     const [card] = shipped([LABEL_CARD['Murder']!], [{ labels, wants, effectsRead: true }])
       .cards as [CardRecord];
     expect(cardLabelsOf(card)).toEqual(labels.map((l) => expectedLabel(l, wants)));
@@ -460,6 +469,7 @@ describe('the table form', () => {
     });
     expect(cardLabelsOf(card)[1]!.token).toMatchObject({ temporary: true, most: 1 });
     expect(cardLabelsOf(card)[3]).toMatchObject({ uses: 2, costEnergy: 8, costCounters: 'X' });
+    expect(cardLabelsOf(card)[4]!.cards).toEqual({ gained: 3, spent: 2, discarded: 0 });
   });
 
   it('numbers entries most used first, so the same readings give the same tables', () => {

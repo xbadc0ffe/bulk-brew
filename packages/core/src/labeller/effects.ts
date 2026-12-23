@@ -1279,6 +1279,9 @@ function build(
         const q = o && QUALIFIED.get(o);
         if (q) d.conditions = qualified(q);
         if (tk && !d.amount) d.amount = tk.count;
+        // "Create two Walker tokens": a predefined token the template sets is made as many times.
+        if (!tk && d.token && !d.token.count && d.amount)
+          d.token = { ...d.token, count: { ...d.amount } };
         recs.push(d);
       }
   for (const a of t.also ?? []) {
@@ -1298,12 +1301,32 @@ function build(
     } else if (a.object === 'source') {
       // "Dealt to and dealt by that creature": what the damage is dealt by is the same object.
       if (objs[0]) d.source = objs[0];
+    } else if (a.object !== undefined) {
+      // A phrase of its own: a clone's "except it enters with an additional +1/+1 counter on
+      // it" puts the counter on the card itself ("~").
+      const own = parseObjects(a.object, c.g)?.[0];
+      if (own) d.object = own;
     } else if (objs[0]) d.object = objs[0];
     if (base.optional) d.optional = true;
     // "Enters with a +1/+1 counter on it and with haste": the keywords are the granted ones.
     if (a.verb === 'grant-keyword' && base.keywords) {
       d.keywords = base.keywords;
       for (const r of recs) if (r.verb !== 'grant-keyword') delete r.keywords;
+    }
+    // A clone's "except it has haste and dethrone": the keywords are the card's own.
+    if (a.verb === 'has-keyword' && base.keywords) {
+      d.keywords = base.keywords;
+      for (const r of recs) if (r.verb !== 'has-keyword') delete r.keywords;
+    }
+    // "Except it has "Whenever this creature attacks, it connives."": the card's own ability.
+    if (a.verb === 'grant-ability' && base.granted) {
+      d.granted = base.granted;
+      for (const r of recs) if (r.verb !== 'grant-ability') delete r.granted;
+    }
+    // "Except it enters with X additional +1/+1 counters on it": the counters' number.
+    if (a.verb === 'put-counters' && base.amount && !a.set?.amount) {
+      d.amount = base.amount;
+      for (const r of recs) if (r.verb !== 'put-counters') delete r.amount;
     }
     // "Becomes a Golem with base power and toughness 3/3" (or "each equal to ..."): the
     // stats or the amount are the set ones.
@@ -1807,7 +1830,9 @@ function giveKeywordAbilities(
   names: RegExp[],
   selfNoun: RegExp,
 ): void {
-  if (r.verb !== 'grant-keyword' || !r.keywords?.length) return;
+  // A clone's "except it has dethrone" is the card's own keyword, read the same way.
+  const own = r.verb === 'has-keyword' && r.object?.kind === 'self';
+  if ((r.verb !== 'grant-keyword' && !own) || !r.keywords?.length) return;
   for (const kw of r.keywords) {
     const e = g.keywordAbilities.find(
       (k) =>

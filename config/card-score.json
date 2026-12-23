@@ -496,6 +496,7 @@
       "kinds": {
         "upkeep": -1.6,
         "sacrifice": -1.2,
+        "leaves": -1.2,
         "destroy-own": -1,
         "cant-attack": -1.8,
         "cant-block": -0.6,
@@ -505,6 +506,7 @@
         "damage": -0.15,
         "discard": -0.8,
         "opponent-gain": -0.6,
+        "opponent-use": -0.8,
         "counter": -1,
         "skip": -1,
         "lose-game": -3

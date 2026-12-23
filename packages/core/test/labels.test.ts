@@ -1923,9 +1923,9 @@ describe('lockdown, damage shields, and untaps from the label fixes', () => {
     expectLabel('Temporal Isolation', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
     expectNo('Temporal Isolation', 'evasion-grant');
     expectLabel('Muzzle', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
-    // Damage to and by it: a shield on your own creature.
-    expectLabel('Gaseous Form', { label: 'protection', kind: 'prevent', side: 'yours' });
-    expectNo('Gaseous Form', 'lockdown');
+    // Damage to and by it: what it is on deals none, the Aura's point (Gaseous Form).
+    expectLabel('Gaseous Form', { label: 'lockdown', kind: 'prevent', side: 'opponents' });
+    expectNo('Gaseous Form', 'protection');
   });
 
   it("reads damage prevented to and by an attacker as tempo, and one creature's as no fog", () => {
@@ -2352,8 +2352,8 @@ describe('drawbacks: harms the card does to you or itself', () => {
       condition: /unless you discard/,
     });
     expectLabel('Sea Serpent', { label: 'drawback', kind: 'sacrifice', ability: 1 });
-    // "When this creature blocks, return it to its owner's hand."
-    expectLabel('Zephyr Spirit', { label: 'drawback', kind: 'sacrifice' });
+    // "When this creature blocks, return it to its owner's hand": it leaves, no sacrifice.
+    expectLabel('Zephyr Spirit', { label: 'drawback', kind: 'leaves' });
     // Fading and vanishing end with the card sacrificed.
     expectLabel('Blastoderm', { label: 'drawback', kind: 'sacrifice', ability: 1 });
     expectLabel('Aven Riftwatcher', { label: 'drawback', kind: 'sacrifice', ability: 1 });
@@ -2404,13 +2404,14 @@ describe('drawbacks: harms the card does to you or itself', () => {
     expectLabel("Captain's Hook", { label: 'drawback', kind: 'destroy-own', ability: 1 });
     expectLabel('Thirsting Axe', { label: 'drawback', kind: 'destroy-own', ability: 1 });
     expectLabel('Alpine Guide', { label: 'drawback', kind: 'destroy-own' });
-    // A harm on what the same ability just helped.
-    expectLabel('Shallow Grave', { label: 'drawback', kind: 'destroy-own' });
+    // A harm on what the same ability just helped, not on a card it put onto the battlefield
+    // for the turn.
+    expectNo('Shallow Grave', 'drawback');
     expectLabel('Stone Giant', { label: 'drawback', kind: 'destroy-own' });
     // Power alone keeps nothing alive: Blood Frenzy's delayed destroy is removal.
     expectNo('Blood Frenzy', 'drawback');
     expectLabel('War Barge', { label: 'drawback', kind: 'destroy-own', cost: ['mana'] });
-    expectLabel('Sneak Attack', { label: 'drawback', kind: 'destroy-own' });
+    expectNo('Sneak Attack', 'drawback');
   });
 
   it('leaves out a price paid for a gain, a choice, and what is not on the battlefield', () => {

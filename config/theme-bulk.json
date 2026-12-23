@@ -1,5 +1,5 @@
 {
-  "version": "1x2kpnp",
+  "version": "x2tnoh",
   "dataVersion": "2026-12-21",
   "rulesVersion": "13",
   "styles": {
@@ -2239,7 +2239,7 @@
     }
   },
   "read": {
-    "reading": "f1.g10.l8.w5",
+    "reading": "f1.g11.l9.w6",
     "styles": {
       "aristocrats": {
         "W": {
@@ -2345,15 +2345,15 @@
       },
       "auras": {
         "W": {
-          "setupUnits": 0.062182,
-          "setupWeight": 0.077429,
+          "setupUnits": 0.061286,
+          "setupWeight": 0.076532,
           "repeatable": 0.017937,
           "payoffUnits": 0.076981,
           "payoffWeight": 0.081465
         },
         "U": {
-          "setupUnits": 0.033468,
-          "setupWeight": 0.040285,
+          "setupUnits": 0.032848,
+          "setupWeight": 0.039665,
           "repeatable": 0.009297,
           "payoffUnits": 0.105826,
           "payoffWeight": 0.107685
@@ -2366,15 +2366,15 @@
           "payoffWeight": 0.068348
         },
         "R": {
-          "setupUnits": 0.043966,
-          "setupWeight": 0.058217,
+          "setupUnits": 0.043663,
+          "setupWeight": 0.057914,
           "repeatable": 0.01607,
           "payoffUnits": 0.02168,
           "payoffWeight": 0.024712
         },
         "G": {
-          "setupUnits": 0.039853,
-          "setupWeight": 0.04905,
+          "setupUnits": 0.039546,
+          "setupWeight": 0.048743,
           "repeatable": 0.012569,
           "payoffUnits": 0.01073,
           "payoffWeight": 0.013182

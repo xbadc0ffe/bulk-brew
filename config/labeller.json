@@ -1,5 +1,5 @@
 {
-  "version": "10",
+  "version": "11",
   "verbs": {
     "destroy": "Destroys a permanent.",
     "exile": "Exiles an object: a permanent, a spell, or a card from any zone.",
@@ -227,6 +227,10 @@
       {
         "re": "unblocked",
         "limit": "unblocked"
+      },
+      {
+        "re": "kicked",
+        "limit": "kicked"
       },
       {
         "re": "nontoken",
@@ -851,7 +855,7 @@
         "select": "referenced"
       },
       {
-        "re": "defending player|the defending player",
+        "re": "defending player|the defending player|the player or planeswalker (?:it's|that creature is|~ is) attacking",
         "who": "defending-player",
         "whose": "opponent",
         "select": "referenced"
@@ -957,16 +961,16 @@
         "whose": "yours"
       },
       {
-        "re": "(?:in|from) your graveyard",
+        "re": "(?:in|from|of) your graveyard",
         "zone": "graveyard",
         "whose": "yours"
       },
       {
-        "re": "(?:in|from) (?:a|their|that player's|target player's|its owner's|their owner's|its controller's|each player's) graveyard",
+        "re": "(?:in|from|of) (?:a|their|that player's|target player's|its owner's|their owner's|its controller's|each player's) graveyard",
         "zone": "graveyard"
       },
       {
-        "re": "(?:in|from) (?:an opponent's|target opponent's|each opponent's) graveyard|(?:in|from) your opponents' graveyards|(?:in|from) opponents' graveyards",
+        "re": "(?:in|from|of) (?:an opponent's|target opponent's|each opponent's) graveyard|(?:in|from) your opponents' graveyards|(?:in|from) opponents' graveyards",
         "zone": "graveyard",
         "whose": "opponent"
       },
@@ -1052,6 +1056,14 @@
       {
         "re": "with mana value {n} or less",
         "limit": "mv<={n}"
+      },
+      {
+        "re": "(?:with a basic land type|that each have a basic land type)",
+        "limit": "basic-land-type"
+      },
+      {
+        "re": "that share a land type",
+        "limit": "shares-land-type"
       },
       {
         "re": "with mana value {n} or greater",
@@ -1140,6 +1152,10 @@
       {
         "re": "with (?:a counter|counters) on (?:it|them)",
         "limit": "counter:any"
+      },
+      {
+        "re": "with (?:a sticker|stickers) on (?:it|them)",
+        "limit": "sticker"
       },
       {
         "re": "without (?:a|any) {counter} counters? on (?:it|them)",
@@ -1304,7 +1320,8 @@
       },
       {
         "re": "(?:that's|that are) (?:an? )?(?<text>[A-Z][\\w-]+(?: or (?:an? )?[A-Z][\\w-]+)?)",
-        "limit": "is:{text}"
+        "limit": "subtype:{subs}",
+        "note": "\"Each creature you control that's a Wolf or a Werewolf\": the subtypes as alternatives; words that are not all subtypes stay as is:<words>."
       },
       {
         "re": "that (?:are|is) (?<text>enchanted|equipped|enchanted or equipped)",
@@ -1477,6 +1494,7 @@
       "changeling",
       "decayed",
       "myriad",
+      "umbra armor",
       "cascade",
       "convoke",
       "split second",
@@ -1788,8 +1806,9 @@
         "rider": "if-able"
       },
       {
-        "re": "{rest} if {condition}",
-        "condition": "if"
+        "re": "{rest} if (?!able\\b){condition}",
+        "condition": "if",
+        "note": "\"Must be blocked if able, and is goaded\": \"if able\" ends its own clause"
       },
       {
         "re": "{rest} unless {condition}",
@@ -2541,6 +2560,23 @@
       "verb": "look",
       "subject": "player",
       "re": "looks? at {object}"
+    },
+    {
+      "verb": "create-token",
+      "subject": "player",
+      "re": "creates? {amount} Walker tokens?",
+      "set": {
+        "token": {
+          "power": "2",
+          "toughness": "2",
+          "colors": ["B"],
+          "types": ["creature"],
+          "subtypes": ["Zombie"],
+          "name": "Walker",
+          "text": "Walker"
+        }
+      },
+      "note": "A Walker is a predefined token, a 2/2 black Zombie creature named Walker (Enkira, Hostile Scavenger)."
     },
     {
       "verb": "create-token",
@@ -4644,7 +4680,7 @@
     {
       "verb": "cast-free",
       "subject": "player",
-      "re": "(?:may )?cast (?:any number of )?the copies without paying their mana costs"
+      "re": "(?:may )?cast (?:any number of )?the copies(?: if able)? without paying their mana costs"
     },
     {
       "verb": "restrict",
@@ -5739,7 +5775,7 @@
     {
       "verb": "cast-free",
       "subject": "player",
-      "re": "(?:may )?(?:play|cast)s? {object} without paying (?:its|their) mana costs?"
+      "re": "(?:may )?(?:play|cast)s? {object}(?: if able)? without paying (?:its|their) mana costs?"
     },
     {
       "verb": "cast-free",
@@ -5785,6 +5821,105 @@
         "detail": "clone",
         "optional": true
       }
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) enters with an additional \\+1/\\+1 counter on it(?: if it's a creature)?",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      },
+      "also": [
+        {
+          "verb": "put-counters",
+          "object": "~",
+          "set": {
+            "counter": "+1/+1",
+            "detail": "as-enters",
+            "amount": 1
+          }
+        }
+      ],
+      "note": "A clone's rider is the card's own: the counter goes on it as it enters"
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) enters with an additional \\+1/\\+1 counter on it(?: if it's a creature)?, {text}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      },
+      "also": [
+        {
+          "verb": "put-counters",
+          "object": "~",
+          "set": {
+            "counter": "+1/+1",
+            "detail": "as-enters",
+            "amount": 1
+          }
+        }
+      ],
+      "note": "The words after the counter stay text (Spark Double's loyalty counter and \"it isn't legendary\")"
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) enters with {amount} additional \\+1/\\+1 counters on it",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      },
+      "also": [
+        {
+          "verb": "put-counters",
+          "object": "~",
+          "set": {
+            "counter": "+1/+1",
+            "detail": "as-enters"
+          }
+        }
+      ]
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) has {keywords}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      },
+      "also": [
+        {
+          "verb": "has-keyword",
+          "object": "~",
+          "set": {
+            "duration": "while"
+          }
+        }
+      ],
+      "note": "Keywords a clone keeps beside the copied card's: Dack's Duplicate's haste and dethrone"
+    },
+    {
+      "verb": "copy",
+      "subject": "player",
+      "re": "(?:may )?have ~ enter as a copy of {object}, except (?:it|~) has {ability}",
+      "set": {
+        "detail": "clone",
+        "optional": true
+      },
+      "also": [
+        {
+          "verb": "grant-ability",
+          "object": "~",
+          "set": {
+            "duration": "while"
+          }
+        }
+      ],
+      "note": "An ability a clone keeps beside the copied card's: Copycrook's connive"
     },
     {
       "verb": "copy",
@@ -6610,6 +6745,12 @@
       "source": "Ruinous Path"
     },
     {
+      "keyword": "ingest",
+      "param": "none",
+      "text": "Whenever ~ deals combat damage to a player, that player exiles the top card of their library.",
+      "source": "Mist Intruder"
+    },
+    {
       "keyword": "umbra armor",
       "param": "none",
       "text": "If enchanted creature would be destroyed, instead remove all damage from it and destroy ~.",
@@ -7026,7 +7167,7 @@
     }
   ],
   "wants": {
-    "version": "5",
+    "version": "6",
     "events": {
       "enters": "A permanent enters the battlefield (landfall is a land entering).",
       "leaves": "A permanent leaves the battlefield.",

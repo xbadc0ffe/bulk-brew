@@ -170,9 +170,18 @@ export function numberOf(word: string, g: Grammar): number | 'X' | undefined {
   return g.numbers.get(w);
 }
 
-/** A limit with "{n}", "{kw}", "{color}", "{type}", "{counter}", "{name}" filled from the match. */
+/** A limit with "{n}", "{kw}", "{color}", "{type}", "{counter}", "{name}", "{subs}" filled from the match. */
 function fill(limit: string, m: RegExpExecArray, g: Grammar): string {
   const gr = m.groups ?? {};
+  // "that's a Wolf or a Werewolf": each subtype, as alternatives; words that are not all
+  // subtypes stay as printed.
+  if (limit.includes('{subs}')) {
+    const words = (gr.text ?? '').split(/ or (?:an? )?/);
+    const subs = words.map((w) => g.subtypes.get(w)?.subtype);
+    return subs.every((x) => x !== undefined)
+      ? limit.replace('{subs}', [...new Set(subs)].join('|'))
+      : `is:${gr.text ?? ''}`;
+  }
   return (
     limit
       .replace('{n}', () => String(gr.n !== undefined ? (numberOf(gr.n, g) ?? gr.n) : ''))
@@ -1258,6 +1267,13 @@ export function parseToken(
       body,
     );
   if (copy) {
+    // "Except it enters with an additional +1/+1 counter on it" is the clause's own rider
+    // ("with-counters"), read as counters put on the token (Littjara Mirrorlake).
+    if (
+      /^(?:it|they) enters? with an additional [^,]+ counters? on (?:it|them)$/.test(copy[3] ?? '')
+    )
+      return undefined;
+    const except = /^(?:it|they) enters?$/.test(copy[3] ?? '') ? undefined : copy[3];
     const of = objects(copy[1]!);
     if (!of) return undefined;
     const state = pre?.[1] ?? copy[2];
@@ -1266,7 +1282,7 @@ export function parseToken(
       types: [],
       subtypes: [],
       copyOf: of,
-      ...(copy[3] ? { ...copyExcept(t, copy[3], g, quote), except: copy[3] } : {}),
+      ...(except ? { ...copyExcept(t, except, g, quote), except } : {}),
       ...(state ? { tapped: true as const } : {}),
       ...(state && /attacking/i.test(state) ? { attacking: true as const } : {}),
       text: t,

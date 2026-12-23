@@ -162,7 +162,7 @@ export interface LabelClause extends Omit<
   minAmount?: number;
   /** Its amount is a number no more than this ("draw a card" passes 1; X or no number fails). */
   maxAmount?: number;
-  /** It takes at least this many cards from your hand (a loot's discard; card-advantage and card-flow count it). */
+  /** It puts at least this many cards from your hand into your graveyard (a loot's discard; card-advantage and card-flow count it; Brainstorm's put back do not). */
   minSpent?: number;
   /** Its amount varies with a count, a stat, or the text (true: "a token for each creature") or not. */
   varies?: boolean;

@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "tags": [
     {
       "id": "removal",
@@ -619,6 +619,7 @@
       "labels": [
         {
           "anyLabels": ["mill"],
+          "notKinds": ["exile"],
           "sides": ["opponents", "both"]
         }
       ],

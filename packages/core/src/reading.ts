@@ -60,6 +60,7 @@ export const COST_CODES: Readonly<Record<string, string>> = {
   'tap-other': 'T',
   return: 'r',
   'return-self': 'R',
+  'tuck-self': 'K',
   other: 'o',
 };
 
@@ -206,8 +207,8 @@ export interface ReadLabel {
   stats?: string;
   /** How long it lasts ("end-of-turn", "while"). */
   duration?: string;
-  /** Cards into your hand and out of it. */
-  cards?: { gained: number; spent: number };
+  /** Cards into your hand and out of it; `discarded` when not all the spent go to your graveyard. */
+  cards?: { gained: number; spent: number; discarded?: number };
   /** The token it makes. */
   token?: ReadToken;
 }
@@ -388,7 +389,11 @@ export function encodeLabel(l: CardLabel, trigger?: ReadTrigger): PackLabel {
   if (l.face) out.e = l.face;
   if (l.stats) out.s = l.stats;
   if (l.duration) out.u = l.duration;
-  if (l.cards) out.g = [l.cards.gained, l.cards.spent];
+  if (l.cards)
+    out.g =
+      l.cards.discarded !== undefined
+        ? [l.cards.gained, l.cards.spent, l.cards.discarded]
+        : [l.cards.gained, l.cards.spent];
   if (l.token) out.t = encodeToken(l.token);
   if (trigger) out.r = [...trigger.events];
   if (l.uses !== undefined) out.h = l.uses;
@@ -637,7 +642,12 @@ function readLabel(p: PackLabel, ability: number): ReadLabel {
   if (p.e) out.face = p.e;
   if (p.s !== undefined) out.stats = p.s;
   if (p.u !== undefined) out.duration = p.u;
-  if (p.g) out.cards = { gained: p.g[0], spent: p.g[1] };
+  if (p.g)
+    out.cards = {
+      gained: p.g[0],
+      spent: p.g[1],
+      ...(p.g[2] !== undefined ? { discarded: p.g[2] } : {}),
+    };
   if (p.t) {
     const t = p.t;
     const token: ReadToken = {

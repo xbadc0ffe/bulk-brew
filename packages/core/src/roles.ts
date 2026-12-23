@@ -153,7 +153,9 @@ function labelMeets(l: ReadLabel, c: LabelClause): boolean {
   if (c.maxAmount !== undefined && (typeof n !== 'number' || n > c.maxAmount)) return false;
   if (c.varies !== undefined && !!l.amount?.varies !== c.varies) return false;
   if (c.amountX !== undefined && (n === 'X' && !l.amount?.varies) !== c.amountX) return false;
-  if (c.minSpent !== undefined && (l.cards?.spent ?? 0) < c.minSpent) return false;
+  // Cards put back on the library or exiled are spent but fill no graveyard (Brainstorm).
+  const discarded = l.cards?.discarded ?? l.cards?.spent ?? 0;
+  if (c.minSpent !== undefined && discarded < c.minSpent) return false;
   if (c.notNeeds && l.needs?.some((n) => c.notNeeds!.includes(n))) return false;
   if (c.condition !== undefined && l.condition !== c.condition) return false;
   if (c.faces && !c.faces.includes(l.face ?? 0)) return false;
