@@ -148,6 +148,7 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `rgt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rgt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used  |
 | `rgp1` | 16 plain                                | `--seed-prefix rgp1 --plain 16 --themes 0`                            | held out, used     |
 | `rgq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix rgq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used     |
+| `rgr1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rgr1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used     |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -500,4 +501,4 @@ data/review/checks/                      review:check results
 data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`, `cal-rpc1`, `cal-rpt1`, `pairs-rpp1`, `themes-rpq1`, `cal-fxc1`, `cal-fxt1`, `pairs-fxp1`, `themes-fxq1`, `cal-gtc1`, `cal-gpc1`, `themes-gtp1`, `pairs-gtp1`, `themes-gtp2`, `cal-rgc1`, `cal-rgt1`, `pairs-rgp1`, `themes-rgq1`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`, `cal-rpc1`, `cal-rpt1`, `pairs-rpp1`, `themes-rpq1`, `cal-fxc1`, `cal-fxt1`, `pairs-fxp1`, `themes-fxq1`, `cal-gtc1`, `cal-gpc1`, `themes-gtp1`, `pairs-gtp1`, `themes-gtp2`, `cal-rgc1`, `cal-rgt1`, `pairs-rgp1`, `themes-rgq1`, `themes-rgr1`.
