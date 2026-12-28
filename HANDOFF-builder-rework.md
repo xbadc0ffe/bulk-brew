@@ -60,6 +60,7 @@ Settled; do not reopen. The lasting ones live in `docs/todo.md` ("Builder defect
 ## How to verify and record
 
 - Gate: `npm run check` before every commit. Every push to main deploys the web app, so push only commits that pass it. After each push, check the GitHub runs; `gh` is not logged in on the Mac, but the public API at `api.github.com/repos/<owner>/<repo>/actions/runs` shows them.
+- On 2026-12-28 the local gate failed once and passed unchanged on the next run and on CI; the log was not kept, so the cause is unknown. If it fails again without a cause, keep the log and find the flaky test before pushing.
 - After a builder or config change: `npm run eval` and the per-size deltas against the baseline in `eval/results/`; `npm run config:check`.
 - Panels: calibrate once on fresh pools (`review:calibrate` with `--check`, and `--themed` for themed requests), then reuse that calibration for the panels of the same period. A calibrated panel costs 300 to 400 judge calls, and the weekly usage limit was reached once by running about ten in two days. Sample pairs from requests whose decks differ.
 - Machine limits: the Mac ran out of memory once when panels and a large download ran together. One heavy node process at a time, judge waves of at most 6.
