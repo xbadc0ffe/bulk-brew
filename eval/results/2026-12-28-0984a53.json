@@ -1,7 +1,7 @@
 {
   "date": "2026-12-28",
-  "runAt": "2026-12-28T20:00:32.344Z",
-  "sha": "7c2147e",
+  "runAt": "2026-12-28T20:02:01.292Z",
+  "sha": "0984a53",
   "dirty": false,
   "dataVersion": "2026-12-21.s2.l11-9-6.f1",
   "configVersion": "t10.c4.r12.a15.s9.l10.w13.k10.h13.n16.qx2tnoh.p135zwc0.gfp6aj1",
@@ -36,7 +36,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 11
+      "ms": 13
     },
     "bulk-blue": {
       "decks": 5,
@@ -47,30 +47,30 @@
       "curveDeviation": 0,
       "rolesBelowMin": 1.2,
       "synergyDensity": 0.25,
-      "filler": 13.2,
-      "strength": 5.6,
+      "filler": 13.4,
+      "strength": 5.58,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 9
     },
     "bulk-green": {
       "decks": 5,
       "failures": 0,
       "skipped": 12,
       "lands": 23,
-      "averageMv": 2.98,
+      "averageMv": 2.97,
       "curveDeviation": 2.4,
       "rolesBelowMin": 0.8,
-      "synergyDensity": 0.39,
-      "filler": 18,
-      "strength": 5.46,
+      "synergyDensity": 0.4,
+      "filler": 17.8,
+      "strength": 5.47,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 9
     },
     "bulk-red": {
       "decks": 5,
@@ -87,7 +87,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 7
+      "ms": 12
     },
     "creatures-only-green": {
       "decks": 3,
@@ -104,7 +104,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 5
+      "ms": 6
     },
     "elf-tribe": {
       "decks": 17,
@@ -121,7 +121,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 14
+      "ms": 15
     },
     "gold-heavy-black": {
       "decks": 8,
@@ -155,7 +155,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 7
+      "ms": 6
     },
     "thin-red": {
       "decks": 3,
@@ -172,7 +172,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 2
+      "ms": 1
     },
     "tiny-blue": {
       "decks": 3,
@@ -199,14 +199,14 @@
       "averageMv": 3.13,
       "curveDeviation": 0,
       "rolesBelowMin": 0.4,
-      "synergyDensity": 0.4,
-      "filler": 4.8,
-      "strength": 6.82,
+      "synergyDensity": 0.42,
+      "filler": 5.2,
+      "strength": 6.79,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 25
+      "ms": 23
     }
   },
   "bySize": {
@@ -225,7 +225,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 6
+      "ms": 7
     },
     "40": {
       "decks": 16,
@@ -242,7 +242,7 @@
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 8
+      "ms": 9
     },
     "60": {
       "decks": 16,
@@ -270,13 +270,13 @@
       "curveDeviation": 3.63,
       "rolesBelowMin": 1.38,
       "synergyDensity": 0.4,
-      "filler": 21.44,
-      "strength": 5.18,
+      "filler": 21.56,
+      "strength": 5.17,
       "unsupported": 0,
       "themeShort": 0,
       "uncastable": 0,
       "sizeErrors": 0,
-      "ms": 14
+      "ms": 17
     }
   },
   "overall": {
@@ -288,13 +288,13 @@
     "curveDeviation": 1.2,
     "rolesBelowMin": 0.42,
     "synergyDensity": 0.31,
-    "filler": 8.55,
+    "filler": 8.58,
     "strength": 5.59,
     "unsupported": 0,
     "themeShort": 0,
     "uncastable": 0,
     "sizeErrors": 0,
-    "ms": 10
+    "ms": 11
   },
   "skips": [
     {
@@ -1102,7 +1102,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 9,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -1291,7 +1291,7 @@
       "commander": "Iron Monger, Sadistic Tycoon",
       "ok": true,
       "archetype": "midrange",
-      "ms": 11,
+      "ms": 19,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1391,7 +1391,7 @@
       "commander": "Swarm, Being of Bees",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 13,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1490,7 +1490,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 13,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -1678,7 +1678,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -1773,7 +1773,7 @@
       "commander": "H.M.S. Bounty, Unlikely Timeship",
       "ok": true,
       "archetype": "aggro",
-      "ms": 7,
+      "ms": 12,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1873,7 +1873,7 @@
       "commander": "La Forge, Perceptive Engineer",
       "ok": true,
       "archetype": "aggro",
-      "ms": 6,
+      "ms": 7,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -1885,10 +1885,10 @@
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.57,
+        "averageMv": 3.56,
         "curve": [
-          0,
-          5,
+          1,
+          4,
           13,
           15,
           12,
@@ -1908,8 +1908,8 @@
         ],
         "curveDeviation": 0,
         "creatureShare": 0.705,
-        "instantSorceryShare": 0.18,
-        "noncreaturePermanentShare": 0.115,
+        "instantSorceryShare": 0.115,
+        "noncreaturePermanentShare": 0.18,
         "typeMixOk": true,
         "roles": {
           "ramp": {
@@ -1923,12 +1923,12 @@
             "target": 7
           },
           "cardAdvantage": {
-            "have": 11,
+            "have": 13,
             "min": 6,
             "target": 9
           },
           "cardFlow": {
-            "have": 4,
+            "have": 5,
             "min": 1,
             "target": 2
           },
@@ -1943,22 +1943,22 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 4,
+            "have": 3,
             "min": 1,
             "target": 2
           },
           "earlyCreature": {
-            "have": 11,
+            "have": 9,
             "min": 3,
             "target": 5
           }
         },
         "rolesBelowMin": 3,
         "rolesBelowTarget": 3,
-        "synergyPairs": 23,
-        "synergyDensity": 0.346,
-        "filler": 27,
-        "strength": 4.82,
+        "synergyPairs": 21,
+        "synergyDensity": 0.313,
+        "filler": 28,
+        "strength": 4.74,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -1972,7 +1972,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -2066,7 +2066,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 8,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2160,7 +2160,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2254,8 +2254,8 @@
       "style": "best",
       "commander": "Bushmaster, Coiled Henchman",
       "ok": true,
-      "archetype": "aggro",
-      "ms": 6,
+      "archetype": "midrange",
+      "ms": 12,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2267,11 +2267,11 @@
         "landMin": 35,
         "landMax": 40,
         "landsInClamp": true,
-        "averageMv": 3.06,
+        "averageMv": 3.03,
         "curve": [
           0,
-          9,
-          17,
+          11,
+          15,
           15,
           12,
           8,
@@ -2289,13 +2289,13 @@
           4
         ],
         "curveDeviation": 7,
-        "creatureShare": 0.719,
-        "instantSorceryShare": 0.188,
-        "noncreaturePermanentShare": 0.094,
+        "creatureShare": 0.516,
+        "instantSorceryShare": 0.281,
+        "noncreaturePermanentShare": 0.203,
         "typeMixOk": true,
         "roles": {
           "ramp": {
-            "have": 9,
+            "have": 8,
             "min": 7,
             "target": 8
           },
@@ -2310,7 +2310,7 @@
             "target": 9
           },
           "cardFlow": {
-            "have": 1,
+            "have": 2,
             "min": 1,
             "target": 2
           },
@@ -2325,22 +2325,22 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 2,
+            "have": 5,
             "min": 1,
             "target": 2
           },
           "earlyCreature": {
-            "have": 21,
+            "have": 14,
             "min": 3,
             "target": 5
           }
         },
         "rolesBelowMin": 2,
-        "rolesBelowTarget": 5,
-        "synergyPairs": 29,
-        "synergyDensity": 0.402,
-        "filler": 36,
-        "strength": 4.84,
+        "rolesBelowTarget": 4,
+        "synergyPairs": 31,
+        "synergyDensity": 0.431,
+        "filler": 35,
+        "strength": 4.89,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -2355,7 +2355,7 @@
       "commander": "Nylea, God of the Hunt",
       "ok": true,
       "archetype": "aggro",
-      "ms": 6,
+      "ms": 10,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2454,7 +2454,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 11,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -2548,7 +2548,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 13,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -2642,7 +2642,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 9,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -2737,7 +2737,7 @@
       "commander": "Breeches, Eager Pillager",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 14,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2837,7 +2837,7 @@
       "commander": "Hobgoblin, Mantled Marauder",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 12,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -2936,7 +2936,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 9,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3030,7 +3030,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3124,7 +3124,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 4,
+      "ms": 3,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -3218,7 +3218,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 26,
+      "ms": 18,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3312,7 +3312,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 9,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3406,7 +3406,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 13,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3500,7 +3500,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 11,
+      "ms": 12,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3594,7 +3594,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 12,
+      "ms": 14,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -3688,7 +3688,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 15,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -3970,7 +3970,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 11,
+      "ms": 10,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -4064,7 +4064,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 9,
+      "ms": 11,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -4158,7 +4158,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 9,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4252,7 +4252,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 10,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4346,7 +4346,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 8,
+      "ms": 9,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4440,7 +4440,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 10,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -4629,7 +4629,7 @@
       "commander": "Abomination of Llanowar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 44,
+      "ms": 46,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4729,7 +4729,7 @@
       "commander": "Harald, King of Skemfar",
       "ok": true,
       "archetype": "tribal:Elf",
-      "ms": 38,
+      "ms": 48,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -4828,7 +4828,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 10,
+      "ms": 15,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -4922,7 +4922,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 3,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5204,7 +5204,7 @@
       "style": "best",
       "ok": true,
       "archetype": "burn",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5393,7 +5393,7 @@
       "commander": "Lyzolda, the Blood Witch",
       "ok": true,
       "archetype": "aggro",
-      "ms": 12,
+      "ms": 11,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5493,7 +5493,7 @@
       "commander": "Totentanz, Swarm Piper",
       "ok": true,
       "archetype": "aggro",
-      "ms": 13,
+      "ms": 9,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5592,7 +5592,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 7,
+      "ms": 6,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -5686,7 +5686,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 6,
+      "ms": 5,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -5780,7 +5780,7 @@
       "style": "best",
       "ok": true,
       "archetype": "aggro",
-      "ms": 8,
+      "ms": 6,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -5875,7 +5875,7 @@
       "commander": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
       "ok": true,
       "archetype": "aggro",
-      "ms": 8,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -5975,7 +5975,7 @@
       "commander": "Ms. Marvel, Kamala Khan",
       "ok": true,
       "archetype": "midrange",
-      "ms": 5,
+      "ms": 6,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6074,7 +6074,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 3,
+      "ms": 1,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6262,7 +6262,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 2,
+      "ms": 1,
       "metrics": {
         "total": 20,
         "exactSize": true,
@@ -6450,7 +6450,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 1,
+      "ms": 0,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6638,7 +6638,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 33,
+      "ms": 27,
       "metrics": {
         "total": 60,
         "exactSize": true,
@@ -6732,7 +6732,7 @@
       "style": "best",
       "ok": true,
       "archetype": "midrange",
-      "ms": 28,
+      "ms": 24,
       "metrics": {
         "total": 40,
         "exactSize": true,
@@ -6921,7 +6921,7 @@
       "commander": "Danitha Capashen, Paragon",
       "ok": true,
       "archetype": "midrange",
-      "ms": 27,
+      "ms": 25,
       "metrics": {
         "total": 100,
         "exactSize": true,
@@ -6955,9 +6955,9 @@
           4
         ],
         "curveDeviation": 0,
-        "creatureShare": 0.475,
-        "instantSorceryShare": 0.295,
-        "noncreaturePermanentShare": 0.23,
+        "creatureShare": 0.459,
+        "instantSorceryShare": 0.23,
+        "noncreaturePermanentShare": 0.311,
         "typeMixOk": true,
         "roles": {
           "ramp": {
@@ -6966,7 +6966,7 @@
             "target": 8
           },
           "removal": {
-            "have": 31,
+            "have": 29,
             "min": 5,
             "target": 7
           },
@@ -6976,7 +6976,7 @@
             "target": 9
           },
           "cardFlow": {
-            "have": 1,
+            "have": 2,
             "min": 1,
             "target": 2
           },
@@ -6991,22 +6991,22 @@
             "target": 4
           },
           "cheapInteraction": {
-            "have": 10,
+            "have": 9,
             "min": 1,
             "target": 2
           },
           "earlyCreature": {
-            "have": 4,
+            "have": 3,
             "min": 3,
             "target": 5
           }
         },
         "rolesBelowMin": 1,
-        "rolesBelowTarget": 4,
-        "synergyPairs": 29,
-        "synergyDensity": 0.451,
-        "filler": 11,
-        "strength": 6.48,
+        "rolesBelowTarget": 3,
+        "synergyPairs": 33,
+        "synergyDensity": 0.516,
+        "filler": 13,
+        "strength": 6.34,
         "unsupported": 0,
         "themeShort": false,
         "castable": true,
@@ -7021,7 +7021,7 @@
       "commander": "Leonardo, Big Brother",
       "ok": true,
       "archetype": "midrange",
-      "ms": 24,
+      "ms": 22,
       "metrics": {
         "total": 100,
         "exactSize": true,
