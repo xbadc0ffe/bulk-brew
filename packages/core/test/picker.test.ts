@@ -78,12 +78,12 @@ describe('the plan picker', () => {
     expect(bestFit(pool, idx, 60, ['W']).deck.archetype).toBe('midrange');
   });
 
-  it('puts Aggro above another shape at 60 and 40 only by the clear margin', () => {
+  it('puts Aggro above another shape at 60 and 40 only by a margin', () => {
     const { pool, idx } = plainPool();
-    const { themeMargin, scoreStep } = CONFIG.builderWeights.picker;
+    const { scoreStep } = CONFIG.builderWeights.picker;
     for (const [size, margin] of [
-      [60, themeMargin],
-      [40, themeMargin],
+      [60, 1.04],
+      [40, 1.04],
       [20, 1],
     ] as const) {
       const aggro = buildDeck(

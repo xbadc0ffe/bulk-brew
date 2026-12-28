@@ -2123,6 +2123,15 @@ function castShare(ctx: GrowContext, deck: Deck): number {
 }
 
 /**
+ * What Aggro must lead the other plans by at 60 and 40 cards. Quality compares a
+ * card only with others of its mana value, so a deck of one-drops scores as well
+ * as one with finishers. On plain pools Aggro's lead never passed 1.032, and
+ * judges took the other deck 46 times to 10. A pool of cheap attackers, where
+ * Midrange cannot fill its curve, clears it. Not at 20, where they leaned to Aggro.
+ */
+const AGGRO_MARGIN = 1.04;
+
+/**
  * The plan picker's one score for a finished deck, whatever built it:
  * quality times fit times the share of supported copies, times the share of
  * spells its mana casts on curve to `picker.castWeight`, times
@@ -2133,9 +2142,9 @@ function castShare(ctx: GrowContext, deck: Deck): number {
  * baseline), its depth above the floors, and the commander's lead
  * (commanderLead), and is divided by `picker.themeMargin`, so it ranks above
  * a plain shape only by that clear margin and never on richness noise. Aggro
- * needs the same margin over the other shapes at 60 and 40. The
- * score is rounded to `picker.scoreStep`, below which the parts do not tell
- * decks apart, and plans that tie go by planOrder (Midrange first).
+ * needs AGGRO_MARGIN. The score is rounded to `picker.scoreStep`, below which
+ * the parts do not tell decks apart, and plans that tie go by planOrder
+ * (Midrange first).
  */
 function pickScore(ctx: GrowContext, plan: Plan, deck: Deck): PickScore {
   const d = deckFor(ctx, plan, deck);
@@ -2174,10 +2183,7 @@ function pickScore(ctx: GrowContext, plan: Plan, deck: Deck): PickScore {
       ...(lead > 1 ? { lead: round3(lead) } : {}),
     });
   }
-  // Quality compares a card only with others of its mana value, so a deck of one-drops scores as
-  // well as one with finishers, and judges take the Midrange deck of the same cards (26 to 6).
-  // Not at 20, where judges leaned the other way (3 to 7), nor at 100, where no panel asked.
-  if (plan.style === 'aggro' && (ctx.size === 60 || ctx.size === 40)) score /= picker.themeMargin;
+  if (plan.style === 'aggro' && (ctx.size === 60 || ctx.size === 40)) score /= AGGRO_MARGIN;
   out.score =
     picker.scoreStep > 0 ? Math.round(score / picker.scoreStep) * picker.scoreStep : score;
   return out;
