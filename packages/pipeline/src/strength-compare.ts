@@ -121,6 +121,15 @@ export const PURPOSES: Record<string, string> = {
     'An Aura or Equipment whose only job is to make the creature it is on bigger or give it keywords (flying, first strike, trample, lifelink, hexproof, ...), and nothing else. Counts: "Enchanted creature gets +2/+2", "Equipped creature gets +1/+0 and has flying", also with a drawback, an equip cost, or a bonus that scales. Does not count: an Aura or Equipment that does anything else as well (draws a card, makes a token, returns to your hand, deals damage, gives its creature an ability that does something, triggers when the creature deals combat damage); an Aura meant for an opponent\'s creature (it shrinks or stops it); an Aura on a land.',
 };
 
+/** The other half of an effect's value waits on this (`<effect> ready to use`). */
+const READY =
+  'On top of that, the effect must be cheap to use once the card is cast: using it takes at most two mana, no sacrificing or discarding, and no condition to meet first, and the card is no Equipment.';
+PURPOSES['removal-ready-to-use'] = `${PURPOSES.removal} ${READY}`;
+PURPOSES['sweeper-ready-to-use'] = `${PURPOSES.sweeper} ${READY}`;
+PURPOSES['repeatable-card-advantage-ready-to-use'] =
+  `${PURPOSES['repeatable-card-advantage']} ${READY}`;
+PURPOSES['recursion-ready-to-use'] = `${PURPOSES.recursion} ${READY}`;
+
 interface Split {
   effect: StrengthEffect;
   id: string;
