@@ -1,5 +1,5 @@
 {
-  "version": "15",
+  "version": "16",
   "vocabulary": {
     "creatureTypes": [
       "Advisor",
@@ -2006,7 +2006,13 @@
       "removal": {
         "role": "removal"
       },
+      "removal ready to use": {
+        "role": "removal"
+      },
       "sweeper": {
+        "role": "sweeper"
+      },
+      "sweeper ready to use": {
         "role": "sweeper"
       },
       "exile removal": {
@@ -2025,6 +2031,9 @@
         "clause": "\\bcounter target\\b|\\bcounter (?:it|that spell|all|up to)\\b"
       },
       "repeatable card advantage": {
+        "role": "cardAdvantage"
+      },
+      "repeatable card advantage ready to use": {
         "role": "cardAdvantage"
       },
       "card draw": {
@@ -2049,6 +2058,9 @@
         "clause": "\\+1/\\+1 counters?\\b|\\bproliferate\\b"
       },
       "recursion": {
+        "clause": "\\breturn [^.]*from your graveyard|\\bfrom your graveyard (?:to|onto)\\b"
+      },
+      "recursion ready to use": {
         "clause": "\\breturn [^.]*from your graveyard|\\bfrom your graveyard (?:to|onto)\\b"
       },
       "protection": {

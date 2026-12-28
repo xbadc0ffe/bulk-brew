@@ -394,17 +394,21 @@ describe('strength effects on the labeller reading', () => {
   /** The effects card-strength.json reads from labels; the others stay on tags (eval/strength-on-labels.md). */
   const ON_LABELS = [
     'removal',
+    'removal ready to use',
     'sweeper',
+    'sweeper ready to use',
     'exile removal',
     'removal that hits any nonland permanent',
     'removal only for attackers or blockers',
     'artifact or enchantment removal',
     'counterspell',
     'repeatable card advantage',
+    'repeatable card advantage ready to use',
     'card draw',
     'cantrip or looting',
     'mana source',
     'recursion',
+    'recursion ready to use',
     'protection',
     'drawback',
     'aura or equipment that only adds stats or keywords',
@@ -414,12 +418,12 @@ describe('strength effects on the labeller reading', () => {
 
   it('gives the effects on labels by their label clauses', () => {
     const want: Record<string, string[]> = {
-      Murder: ['removal'],
+      Murder: ['removal', 'removal ready to use'],
       // Taking control for good is removal; bounce is tempo and a color hoser is no removal.
-      'Control Magic': ['removal'],
+      'Control Magic': ['removal', 'removal ready to use'],
       Unsummon: [],
       'Celestial Purge': [],
-      'Wrath of God': ['sweeper'],
+      'Wrath of God': ['sweeper', 'sweeper ready to use'],
       Divination: ['card draw'],
       Mulldrifter: ['card draw'],
       // A cantrip and a looter replace themselves: no card draw.
@@ -429,12 +433,19 @@ describe('strength effects on the labeller reading', () => {
       'Rampant Growth': ['mana source'],
       // A ritual is not lasting mana.
       'Dark Ritual': [],
-      Gravedigger: ['recursion'],
-      'Animate Dead': ['recursion'],
+      Gravedigger: ['recursion', 'recursion ready to use'],
+      'Animate Dead': ['recursion', 'recursion ready to use'],
       // The removal quality modifiers read the removal label's own kind, objects, and limits.
-      'Path to Exile': ['removal', 'exile removal'],
-      Vindicate: ['removal', 'removal that hits any nonland permanent'],
-      'Divine Verdict': ['removal', 'removal only for attackers or blockers'],
+      'Path to Exile': ['removal', 'removal ready to use', 'exile removal'],
+      Vindicate: ['removal', 'removal ready to use', 'removal that hits any nonland permanent'],
+      'Divine Verdict': [
+        'removal',
+        'removal ready to use',
+        'removal only for attackers or blockers',
+      ],
+      // Seven mana to use, or a creature each time: half of the removal's worth.
+      'Goblin Firebomb': ['removal', 'removal that hits any nonland permanent'],
+      'Blasting Station': ['removal'],
       // Anthem reads tags: its card check failed (eval/strength-on-labels.md).
       'Glorious Anthem': [],
       'Gods Willing': ['protection'],

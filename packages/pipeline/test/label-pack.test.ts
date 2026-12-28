@@ -202,5 +202,6 @@ describe.skipIf(!CURRENT)('the local pack', () => {
       n++;
     }
     expect(n).toBeGreaterThan(1000);
-  });
+    // It reads over a thousand cards: a busy machine takes longer than the default 5 seconds.
+  }, 60_000);
 });

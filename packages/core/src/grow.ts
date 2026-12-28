@@ -56,6 +56,7 @@ import {
 import {
   bucketOf,
   factsFor,
+  landsInHand,
   listCandidates,
   type Candidate,
   type CardFacts,
@@ -954,6 +955,9 @@ function planJob(plan: Plan, jobs: readonly (Job | undefined)[]): Job | undefine
   return plan.kind === 'theme' ? jobs[plan.index] : undefined;
 }
 
+/** The last turn the cast model looks at: a dearer spell is asked for its colors by then. */
+const LAST_TURN = 10;
+
 /**
  * Cast chance on curve, given the deck made its land drops. Before any card
  * is picked, each color's sources are its share of the pool's colored weight
@@ -982,7 +986,7 @@ function castModel(
   const memo = new Map<string, number>();
   return (card) => {
     const dem = pipDemand(card, colors);
-    const turn = Math.max(1, Math.min(10, Math.ceil(card.mv)));
+    const turn = Math.max(1, Math.min(LAST_TURN, Math.ceil(card.mv)));
     const seen = Math.min(size, 7 + turn - 1 + (onDraw ? 1 : 0));
     let p = 1;
     for (const c of colors) {
@@ -1002,6 +1006,22 @@ function mean(v: readonly number[]): number {
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
 }
 
+/**
+ * The chance that a game shows enough lands for a mana value at all: that many
+ * among the cards seen by the last turn the cast model looks at. castModel takes
+ * the land drops as made, which says nothing of a colorless ten-drop.
+ */
+export function landReach(size: DeckSize, lands: number): (mv: number) => number {
+  const seen = Math.min(size, 7 + LAST_TURN - 1 + (isCommanderSize(size) ? 1 : 0));
+  const memo = new Map<number, number>();
+  return (mv) => {
+    const need = Math.ceil(mv);
+    let p = memo.get(need);
+    if (p === undefined) memo.set(need, (p = landsInHand(size, lands, lands, seen, need, 0)));
+    return p;
+  };
+}
+
 /** The pool's cards for a request: legality, copies, cast chance, and jobs. */
 export function growContext(
   request: BuildRequest,
@@ -1017,6 +1037,7 @@ export function growContext(
   const listed = listCandidates(pool, index, config, settings, colors, size);
   // The commander's pips weigh in the color split: it is cast every game.
   const cast = castModel(listed, colors, size, template.baseLands);
+  const reach = landReach(size, template.baseLands);
   const candidates = listed.filter((c) => c.facts.card.id !== lead?.id);
   // A commander's named tribes are themes of its requests, after the rules' own.
   const defs = defsFor(config, lead ? namedTribes(config, lead) : []);
@@ -1049,7 +1070,7 @@ export function growContext(
       unearned.length || priced !== f.card
         ? cardStrength(priced, config.cardStrength, new Set(unearned)).score
         : f.strength;
-    const p = cast(priced);
+    const p = cast(priced) * reach(mv);
     cards.push({
       cand,
       facts: f,
@@ -2082,7 +2103,7 @@ function castShare(ctx: GrowContext, deck: Deck): number {
     const card = ctx.index.get(dc.cardId);
     if (!card || !factsFor(ctx.index, ctx.config, card).spell) continue;
     const dem = pipDemand(card, colors);
-    const turn = Math.max(1, Math.min(10, Math.ceil(card.mv)));
+    const turn = Math.max(1, Math.min(LAST_TURN, Math.ceil(card.mv)));
     const seen = Math.min(size, 7 + turn - 1 + onDraw);
     let p = 1;
     for (const c of colors) {

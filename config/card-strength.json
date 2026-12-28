@@ -1,5 +1,5 @@
 {
-  "version": "9",
+  "version": "10",
   "base": 3,
   "min": 0,
   "max": 10,
@@ -37,7 +37,7 @@
   "effects": [
     {
       "label": "removal",
-      "value": 2,
+      "value": 1.0,
       "match": [
         {
           "anyTags": ["removal-creature", "removal-planeswalker"],
@@ -169,8 +169,169 @@
       ]
     },
     {
+      "label": "removal ready to use",
+      "value": 1.0,
+      "match": [
+        {
+          "anyTags": ["removal-creature", "removal-planeswalker"],
+          "excludeTags": ["sweeper"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any", "planeswalker"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "notKinds": ["burn", "shrink", "minus-counters"],
+          "maxCostLife": 20,
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          },
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any", "planeswalker"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "kinds": ["burn", "shrink", "minus-counters"],
+          "minAmount": 2,
+          "maxCostLife": 20,
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          },
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["removal"],
+          "sides": ["opponents"],
+          "scopes": ["one", "several"],
+          "objects": ["creature", "permanent", "any", "planeswalker"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$"
+          ],
+          "kinds": ["burn", "shrink", "minus-counters"],
+          "repeatable": true,
+          "speeds": ["instant", "sorcery"],
+          "maxCostLife": 20,
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          },
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["fight"],
+          "sides": ["opponents"],
+          "objects": ["creature", "any", "self"],
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          },
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["edict"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "planeswalker"],
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "condition": false,
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          },
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["attack-block", "freeze"],
+          "condition": false,
+          "objects": ["creature", "permanent"],
+          "notSameAbility": {
+            "anyLabels": ["pump"],
+            "sides": ["yours"]
+          },
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["lockdown"],
+          "sides": ["opponents"],
+          "kinds": ["weaken"],
+          "durations": ["while", "lasting"],
+          "stats": ["^[0-9X]+/[0-9X]+$"],
+          "condition": false,
+          "objects": ["creature", "permanent"],
+          "notSameAbility": {
+            "anyLabels": ["pump"],
+            "sides": ["yours"]
+          },
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["steal"],
+          "sides": ["opponents"],
+          "kinds": ["while", "lasting", "exchange"],
+          "condition": false,
+          "objects": ["creature", "permanent", "planeswalker"],
+          "notLimits": ["^(color|subtype|keyword|type|supertype):", "^(token|multicolored)$"],
+          "notSameAbility": {
+            "anyLabels": ["sweeper"],
+            "sides": ["opponents", "both"]
+          },
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "excludeTypeLine": ["Equipment"]
+        }
+      ]
+    },
+    {
       "label": "sweeper",
-      "value": 2,
+      "value": 1.0,
       "match": [
         {
           "allTags": ["sweeper", "removal-creature"]
@@ -193,6 +354,38 @@
             "^named:",
             "^shares-type$"
           ]
+        }
+      ]
+    },
+    {
+      "label": "sweeper ready to use",
+      "value": 1.0,
+      "match": [
+        {
+          "allTags": ["sweeper", "removal-creature"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["sweeper"],
+          "sides": ["opponents", "both"],
+          "objects": ["creature", "permanent", "any"],
+          "notNeeds": ["combat"],
+          "notLimits": [
+            "^(color|subtype|keyword|type|supertype):",
+            "^(token|multicolored)$",
+            "^in-combat-with-self$",
+            "^no-keyword:flanking$",
+            "^not-type:creature$",
+            "^same-name$",
+            "^chosen-type$",
+            "^named:",
+            "^shares-type$"
+          ],
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
         }
       ]
     },
@@ -497,7 +690,7 @@
     },
     {
       "label": "repeatable card advantage",
-      "value": 1.5,
+      "value": 0.75,
       "labels": [
         {
           "anyLabels": ["card-advantage"],
@@ -519,6 +712,42 @@
             "repeatable": true
           },
           "notObjects": ["land"]
+        }
+      ],
+      "match": [
+        {
+          "anyTags": ["draw-engine", "repeatable-card-advantage"]
+        }
+      ]
+    },
+    {
+      "label": "repeatable card advantage ready to use",
+      "value": 0.75,
+      "labels": [
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "repeatable": true,
+          "notCost": ["discard-self", "sacrifice-self", "sacrifice", "discard"],
+          "notLimits": ["^named:"],
+          "excludeTypeLine": ["Saga", "Equipment"],
+          "notObjects": ["land"],
+          "maxCostMana": 2,
+          "condition": false
+        },
+        {
+          "anyLabels": ["card-advantage"],
+          "sides": ["yours"],
+          "notCost": ["discard-self", "sacrifice", "discard"],
+          "excludeTypeLine": ["Saga", "Equipment"],
+          "sameAbility": {
+            "anyLabels": ["token-maker"],
+            "sides": ["yours"],
+            "repeatable": true
+          },
+          "notObjects": ["land"],
+          "maxCostMana": 2,
+          "condition": false
         }
       ],
       "match": [
@@ -663,7 +892,7 @@
     },
     {
       "label": "recursion",
-      "value": 0.7,
+      "value": 0.35,
       "match": [
         {
           "anyTags": ["recursion-creature", "reanimate-creature"]
@@ -680,6 +909,36 @@
           "kinds": ["regrowth"],
           "sides": ["yours"],
           "objects": ["creature", "card-in-graveyard", "card"]
+        }
+      ]
+    },
+    {
+      "label": "recursion ready to use",
+      "value": 0.35,
+      "match": [
+        {
+          "anyTags": ["recursion-creature", "reanimate-creature"]
+        }
+      ],
+      "labels": [
+        {
+          "anyLabels": ["reanimation"],
+          "sides": ["yours", "both"],
+          "objects": ["creature", "card-in-graveyard"],
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
+        },
+        {
+          "anyLabels": ["card-advantage", "card-flow"],
+          "kinds": ["regrowth"],
+          "sides": ["yours"],
+          "objects": ["creature", "card-in-graveyard", "card"],
+          "maxCostMana": 2,
+          "notCost": ["sacrifice", "discard"],
+          "condition": false,
+          "excludeTypeLine": ["Equipment"]
         }
       ]
     },

@@ -185,7 +185,7 @@ const halfChanceCache = new Map<string, number>();
  * `own` of them sources of a color, hold at least `mv` lands and `pips` of
  * those sources.
  */
-function landsInHand(
+export function landsInHand(
   deck: number,
   lands: number,
   own: number,

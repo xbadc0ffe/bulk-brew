@@ -11,7 +11,7 @@ import {
   type DeckSupply,
 } from '../src/card-needs.ts';
 import { supplyOfDeck, unsupportedCards } from '../src/deck-credits.ts';
-import { growContext, growViability } from '../src/grow.ts';
+import { growContext, growViability, landReach } from '../src/grow.ts';
 import { scanPool } from '../src/scan.ts';
 import { cardStrength } from '../src/strength.ts';
 import { landColors, landEntry, scoreNonbasic } from '../src/lands.ts';
@@ -300,12 +300,21 @@ describe('grow builder: strength the pool pays for', () => {
     const without = cardStrength(
       tombguard,
       CONFIG.cardStrength,
-      new Set(['repeatable card advantage']),
+      new Set(['repeatable card advantage', 'repeatable card advantage ready to use']),
     ).score;
     expect(without).toBeLessThan(full);
-    expect(tombguardValue(BLACK_POOL)).toBeCloseTo(without);
+    const reach = landReach(60, CONFIG.deckTemplates.templates['60']!.baseLands)(tombguard.mv);
+    expect(tombguardValue(BLACK_POOL)).toBeCloseTo(without * reach);
     const counters = poolOf([...BLACK, 'Yathan Tombguard', 'Festercreep', 'Disowned Ancestor']);
-    expect(tombguardValue(counters)).toBeCloseTo(full);
+    expect(tombguardValue(counters)).toBeCloseTo(full * reach);
+  });
+
+  it('charges a spell for the lands a game shows: nothing for a two-drop, nearly all of a ten-drop', () => {
+    const reach = landReach(60, 24);
+    expect(reach(2)).toBeGreaterThan(0.99);
+    expect(reach(5)).toBeGreaterThan(0.8);
+    expect(reach(7)).toBeLessThan(0.6);
+    expect(reach(10)).toBeLessThan(0.1);
   });
 
   it('prices an "or pay" card at its mana in mana for strength and the curve', () => {

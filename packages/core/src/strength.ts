@@ -94,6 +94,8 @@ export function cardStrength(
       if (front !== undefined && !front.toLowerCase().includes(k.toLowerCase())) continue;
       kw += cfg.keywords[k] ?? 0;
     }
+    // Evasion, deathtouch, and the like do nothing for a body that deals no damage (a 0/0 grows by its text).
+    if (p === 0 && t !== undefined && t > 0) kw = Math.min(0, kw);
     add('keywords', Math.min(cfg.keywordCap, kw));
   } else if (card.keywords.includes('Flash')) {
     add('instant speed', cfg.instantSpeed);

@@ -46,6 +46,15 @@ describe('cardStrength', () => {
     expect(cardStrength(wall, CFG).score).toBeLessThan(base);
   });
 
+  it('gives a body with no power nothing for its keywords, but a 0/0 that grows keeps them', () => {
+    const wall = card({ ...vanilla, id: 'z', name: 'Thopter', power: '0', toughness: '2' });
+    const grows = card({ ...wall, id: 'g', name: 'Hydra', toughness: '0' });
+    const gain = (c: CardRecord) =>
+      cardStrength({ ...c, keywords: ['Flying'] }, CFG).score - cardStrength(c, CFG).score;
+    expect(gain(wall)).toBe(0);
+    expect(gain(grows)).toBeGreaterThan(0);
+  });
+
   it('ranks unconditional removal above removal that only hits attackers or blockers', () => {
     const spell = { types: ['instant' as const], typeLine: 'Instant' };
     const exile = card({
