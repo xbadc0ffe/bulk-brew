@@ -2133,7 +2133,7 @@ function castShare(ctx: GrowContext, deck: Deck): number {
  * baseline), its depth above the floors, and the commander's lead
  * (commanderLead), and is divided by `picker.themeMargin`, so it ranks above
  * a plain shape only by that clear margin and never on richness noise. Aggro
- * needs the same margin over the other shapes. The
+ * needs the same margin over the other shapes at 60 and 40. The
  * score is rounded to `picker.scoreStep`, below which the parts do not tell
  * decks apart, and plans that tie go by planOrder (Midrange first).
  */
@@ -2176,7 +2176,8 @@ function pickScore(ctx: GrowContext, plan: Plan, deck: Deck): PickScore {
   }
   // Quality compares a card only with others of its mana value, so a deck of one-drops scores as
   // well as one with finishers, and judges take the Midrange deck of the same cards (26 to 6).
-  if (plan.style === 'aggro') score /= picker.themeMargin;
+  // Not at 20, where judges leaned the other way (3 to 7), nor at 100, where no panel asked.
+  if (plan.style === 'aggro' && (ctx.size === 60 || ctx.size === 40)) score /= picker.themeMargin;
   out.score =
     picker.scoreStep > 0 ? Math.round(score / picker.scoreStep) * picker.scoreStep : score;
   return out;

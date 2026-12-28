@@ -74,15 +74,27 @@ describe('the plan picker', () => {
       'artifacts',
       'tokens',
     ]);
-    // On a plain pool the shapes fill their templates alike, within a step or two of each other.
     const { pool, idx } = plainPool();
-    const r = bestFit(pool, idx, 60, ['W']);
-    expect(r.deck.archetype).toBe('midrange');
-    const ranked = r.explanation.pick!.ranked!;
-    const aggro = ranked.find((x) => x.style === 'aggro')!.score;
-    expect(ranked[0]!.score - aggro).toBeLessThanOrEqual(
-      2 * CONFIG.builderWeights.picker.scoreStep + 1e-9,
-    );
+    expect(bestFit(pool, idx, 60, ['W']).deck.archetype).toBe('midrange');
+  });
+
+  it('puts Aggro above another shape at 60 and 40 only by the clear margin', () => {
+    const { pool, idx } = plainPool();
+    const { themeMargin, scoreStep } = CONFIG.builderWeights.picker;
+    for (const [size, margin] of [
+      [60, themeMargin],
+      [40, themeMargin],
+      [20, 1],
+    ] as const) {
+      const aggro = buildDeck(
+        { size, colors: ['W'], settings: SETTINGS, style: 'aggro' },
+        pool,
+        idx,
+        CONFIG,
+      ).explanation.pick!;
+      const raw = aggro.quality * aggro.fit * aggro.clean * aggro.cast!;
+      expect(Math.abs(aggro.score - raw / margin), `${size}`).toBeLessThanOrEqual(scoreStep);
+    }
   });
 
   it('picks a plain shape from a pool no theme stands out in', () => {
