@@ -303,7 +303,7 @@ export function isAnchor(version: string): boolean {
 /** The pool kind from where the pool file lives; owner pools must be recognizable so examples skip them. */
 export function poolKindOf(source: string): string {
   const s = source.replace(/\\/g, '/');
-  const m = /(?:^|\/)data\/review\/pools\/(plain|theme|tribe|public|owner)\//.exec(s);
+  const m = /(?:^|\/)data\/review\/pools\/(plain|theme|tribe|public|owner|known)\//.exec(s);
   if (m) return m[1]!;
   if (/(?:^|\/)eval\/pools\//.test(s)) return 'public';
   if (/(?:^|\/)test-bulk\//.test(s)) return 'owner';

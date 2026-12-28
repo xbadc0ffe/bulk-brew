@@ -4,21 +4,22 @@ How to measure a builder change. How the builder works, and why, is in `docs/bui
 
 ## What to run when
 
-| Change                                        | Run                                              | Decides                                         |
-| --------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| Any builder or config change                  | `npm run eval`                                   | regressions; a new baseline when a metric moves |
-| Tuning a number against real decks            | `npm run corpus:eval`, train then test           | whether it fits real decks, not just the corpus |
-| A builder change that moves decks players see | the blind panel on new held-out pools            | whether it ships                                |
-| Beside the panel                              | `npm run review:check`, `npm run review:agree`   | sanity gates, never a decent rate               |
-| A change to the rubric, packets, or judges    | `npm run review:calibrate`, plain and `--themed` | whether the panel can be trusted                |
-| A change to the labeller or its config        | `npm run labels:diff`, the labeller's checks     | which cards moved; coverage, precision          |
-| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel     | whether the role reads labels                   |
-| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval        | whether the tag reads labels                    |
-| Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel  | whether the effect reads labels                 |
-| Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel     | whether a family's needs or supply move         |
-| A change to the card score on the reading     | `npm run score:compare`                          | whether it ranks similar cards better           |
-| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana     | whether the rule reads labels                   |
-| Moving a theme job from tags to labels        | `npm run themes:compare`, then eval and panel    | whether a style's setup or payoff reads labels  |
+| Change                                        | Run                                              | Decides                                          |
+| --------------------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| Any builder or config change                  | `npm run eval`                                   | regressions; a new baseline when a metric moves  |
+| Tuning a number against real decks            | `npm run corpus:eval`, train then test           | whether it fits real decks, not just the corpus  |
+| A builder change that moves decks players see | the blind panel on new held-out pools            | whether it ships                                 |
+| How far the builder is from real decks        | `npm run review:known`                           | where to look next, never whether a change ships |
+| Beside the panel                              | `npm run review:check`, `npm run review:agree`   | sanity gates, never a decent rate                |
+| A change to the rubric, packets, or judges    | `npm run review:calibrate`, plain and `--themed` | whether the panel can be trusted                 |
+| A change to the labeller or its config        | `npm run labels:diff`, the labeller's checks     | which cards moved; coverage, precision           |
+| Moving a role from tags to labels             | `npm run roles:compare`, then eval and panel     | whether the role reads labels                    |
+| Moving a display tag from tags to labels      | `npm run display-tags:compare`, then eval        | whether the tag reads labels                     |
+| Moving a strength effect from tags to labels  | `npm run strength:compare`, then eval and panel  | whether the effect reads labels                  |
+| Moving card needs from text to the reading    | `npm run needs:compare`, then eval and panel     | whether a family's needs or supply move          |
+| A change to the card score on the reading     | `npm run score:compare`                          | whether it ranks similar cards better            |
+| Moving a land rule from tags to labels        | `npm run lands:compare`, eval, held-out mana     | whether the rule reads labels                    |
+| Moving a theme job from tags to labels        | `npm run themes:compare`, then eval and panel    | whether a style's setup or payoff reads labels   |
 
 ## Principles
 
@@ -60,7 +61,24 @@ It reports recall, plan recall (the share of the deck's theme cards the build us
 
 **Train and test.** One deck in five is the test split (`splitOf` in `corpus.ts`). Tune on `--split train`; keep a change only if `--split test` is not worse, and record both per size in the commit body. Draft win correlations are under 0.07 either way, so they are tiebreakers, never reasons for a big change.
 
-No judge reads corpus builds. A pool that hides a real deck rewards recovering that deck, which the numbers above already measure; judges compare versions on plain bulk, the real task, in the blind panel below.
+Recall says how much of the known deck the builder rebuilt, not which deck is better. The known deck test below has judges compare the two.
+
+### The known deck test
+
+```sh
+npm run review:known -- --batch <name> --seed-prefix <p> [--split train] [--sizes 100,60,40,20] [--per-size 12] [--version head]
+npm run review:known -- --report <name>        # once every packet is answered
+```
+
+The owner's test of the builder (2026-12-28): hide a known good deck in a big pool of random cards, look at what the builder makes, and compare. Each pair is a real deck, picked by the anchor rules (Anchors, below) from one split of the corpus and spread over years, kinds, sets, or products, and the builder's best fit from 3,000 random bulk copies plus that deck, in its colors and under its commander. Judges compare the two as a blind pair by the panel's rubric. Every card of the known deck was in the pool, so a lost pair comes from the builder's choices and never from what the pool lacked.
+
+The report (`data/review/results/<name>.md`) gives three numbers per size: recall (the share of the known deck's spell copies the build plays, commander left out), how often judges prefer ours, and how often each side is a decent deck. A low recall is no failure by itself: the build can be better, equal, or worse. Below them are both sides' makeup and every judged pair with its reason, for a diagnosis.
+
+Diagnose on `--split train` and confirm on `--split test`, each time with a new prefix. It measures the gap to real decks; it does not decide whether a change ships, since a pool that hides a real deck rewards recovering that deck. The blind panel on plain bulk decides that.
+
+| Prefix | Batch       | Split | Use       |
+| ------ | ----------- | ----- | --------- |
+| `ka1`  | `known-ka1` | train | diagnosis |
 
 **sources:fit** prints how far real multi-color decks fall short of each candidate `landRules.colors.sourceCover`, per size and split, and the strictest cover at which the median train deck is short in no color. `--dev` lists what the configured covers move on the development pools.
 
@@ -494,7 +512,7 @@ npm run fixtures -- --check --ignore rank,img   # every fixture record that diff
 ## Files
 
 ```text
-data/review/pools/<kind>/<id>.json      pools, plus index.json, themes-<p>.json, tribes-<p>.json
+data/review/pools/<kind>/<id>.json      pools (known/ holds the known deck test's), plus index.json, themes-<p>.json, tribes-<p>.json
 data/review/jobs-<p>/                    main-<version>.json, small-<version>.json, index.json
 data/review/decks/<version>/             one ReviewDeck per build
 data/review/plans/<batch>.json           sampling plans
@@ -506,4 +524,4 @@ data/review/checks/                      review:check results
 data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`, `cal-rpc1`, `cal-rpt1`, `pairs-rpp1`, `themes-rpq1`, `cal-fxc1`, `cal-fxt1`, `pairs-fxp1`, `themes-fxq1`, `cal-gtc1`, `cal-gpc1`, `themes-gtp1`, `pairs-gtp1`, `themes-gtp2`, `cal-rgc1`, `cal-rgt1`, `pairs-rgp1`, `themes-rgq1`, `themes-rgr1`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`, `cal-rpc1`, `cal-rpt1`, `pairs-rpp1`, `themes-rpq1`, `cal-fxc1`, `cal-fxt1`, `pairs-fxp1`, `themes-fxq1`, `cal-gtc1`, `cal-gpc1`, `themes-gtp1`, `pairs-gtp1`, `themes-gtp2`, `cal-rgc1`, `cal-rgt1`, `pairs-rgp1`, `themes-rgq1`, `themes-rgr1`, `known-ka1`.
