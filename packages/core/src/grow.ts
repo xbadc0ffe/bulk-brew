@@ -962,7 +962,9 @@ function planJob(plan: Plan, jobs: readonly (Job | undefined)[]): Job | undefine
 const LAST_TURN = 10;
 
 /**
- * Cast chance on curve, given the deck made its land drops. Before any card
+ * The share of a card's turns, from its mana value to the last the model looks
+ * at, on which its colors are there, given the deck made its land drops: a
+ * missing color puts a spell off, it does not lose it. Before any card
  * is picked, each color's sources are its share of the pool's colored weight
  * (strength times copies of spells asking for it).
  */
@@ -989,19 +991,21 @@ function castModel(
   const memo = new Map<string, number>();
   return (card) => {
     const dem = pipDemand(card, colors);
-    const turn = Math.max(1, Math.min(LAST_TURN, Math.ceil(card.mv)));
-    const seen = Math.min(size, 7 + turn - 1 + (onDraw ? 1 : 0));
-    let p = 1;
-    for (const c of colors) {
-      const pips = dem[c] ?? 0;
-      if (pips === 0) continue;
-      const s = sources.get(c)!;
-      const key = `${s}:${pips}:${turn}`;
-      let q = memo.get(key);
-      if (q === undefined) memo.set(key, (q = castChance(size, lands, s, seen, turn, pips)));
-      p *= q;
+    const first = Math.max(1, Math.min(LAST_TURN, Math.ceil(card.mv)));
+    const key = `${first}:${colors.map((c) => dem[c] ?? 0).join()}`;
+    let share = memo.get(key);
+    if (share === undefined) {
+      share = 0;
+      for (let turn = first; turn <= LAST_TURN; turn++) {
+        const seen = Math.min(size, 7 + turn - 1 + (onDraw ? 1 : 0));
+        let p = 1;
+        for (const c of colors)
+          if (dem[c]) p *= castChance(size, lands, sources.get(c)!, seen, turn, dem[c]!);
+        share += p / (LAST_TURN - first + 1);
+      }
+      memo.set(key, share);
     }
-    return p;
+    return share;
   };
 }
 
