@@ -317,6 +317,37 @@ describe('grow builder: strength the pool pays for', () => {
     expect(reach(10)).toBeLessThan(0.1);
   });
 
+  it('charges a missing color as a delay: a little for one pip, more for two, nothing for none', () => {
+    const base = needsCard('Walking Corpse');
+    const card = (id: string, manaCost: string, identity: Color[]): CardRecord => ({
+      ...base,
+      id,
+      name: id,
+      manaCost,
+      mv: 2,
+      identity,
+    });
+    const cards = [
+      card('b1', '{1}{B}', ['B']),
+      card('b2', '{B}{B}', ['B']),
+      card('w1', '{1}{W}', ['W']),
+      card('w2', '{W}{W}', ['W']),
+      card('none', '{2}', []),
+    ];
+    const index = new CardIndex({ ...BLACK_POOL.index.pack, cardCount: 5, cards });
+    const pool: Pool = {
+      ...BLACK_POOL.pool,
+      entries: Object.fromEntries(cards.map((c) => [c.id, { cardId: c.id, qty: 4 }])),
+    };
+    const ctx = growContext({ ...request('midrange'), colors: ['W', 'B'] }, pool, index, CONFIG);
+    const cast = (id: string) =>
+      ctx.cards.find((c) => c.id === id)!.cast / ctx.cards.find((c) => c.id === 'none')!.cast;
+    // On its very turn a one-pip two-drop finds its color 89 times in 100, but it waits rather than being lost.
+    expect(cast('b1')).toBeGreaterThan(0.95);
+    expect(cast('b1')).toBeLessThan(1);
+    expect(cast('b2')).toBeLessThan(cast('b1') - 0.05);
+  });
+
   it('prices an "or pay" card at its mana in mana for strength and the curve', () => {
     const ctx = growContext(request('midrange'), BLACK_POOL.pool, BLACK_POOL.index, CONFIG);
     const exhale = needsCard('Caustic Exhale');

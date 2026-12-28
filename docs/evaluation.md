@@ -76,9 +76,10 @@ The report (`data/review/results/<name>.md`) gives three numbers per size: recal
 
 Diagnose on `--split train` and confirm on `--split test`, each time with a new prefix. It measures the gap to real decks; it does not decide whether a change ships, since a pool that hides a real deck rewards recovering that deck. The blind panel on plain bulk decides that.
 
-| Prefix | Batch       | Split | Use       |
-| ------ | ----------- | ----- | --------- |
-| `ka1`  | `known-ka1` | train | diagnosis |
+| Prefix | Batch       | Split | Use            |
+| ------ | ----------- | ----- | -------------- |
+| `ka1`  | `known-ka1` | train | diagnosis      |
+| `kb1`  | `known-kb1` | test  | after 26.0.113 |
 
 **sources:fit** prints how far real multi-color decks fall short of each candidate `landRules.colors.sourceCover`, per size and split, and the strictest cover at which the median train deck is short in no color. `--dev` lists what the configured covers move on the development pools.
 
@@ -106,80 +107,82 @@ npm run review:pools -- --seed-prefix <p> --plain 12 [--themes 1 --rotate-themes
 
 A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving a new set made the same way; a pool kind is refused as a prefix. Reruns are byte-identical. Pools record the pack and config that made them, and the command warns on a mismatch.
 
-| Set    | Pools                                   | Made with                                                             | Use                        |
-| ------ | --------------------------------------- | --------------------------------------------------------------------- | -------------------------- |
-| none   | `plain-01` to `plain-10`, theme, public | `review:pools`                                                        | development                |
-| none   | `plain-11` to `plain-30`                | `review:pools`                                                        | held out, used             |
-| `h1`   | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                         | held out, used             |
-| `h2`   | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`              | held out, used             |
-| `h3`   | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                   | held out, used             |
-| `d5a`  | 5 plain, in `data/review/pools/d5a/`    |                                                                       | development                |
-| `d5b`  | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                  | development                |
-| `cf1`  | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                             | held out, used             |
-| `lf1`  | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                             | held out, used             |
-| `sl1`  | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                             | held out, used             |
-| `ix1`  | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                             | rubric development         |
-| `ix2`  | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                             | calibration, used          |
-| `rj1`  | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                             | held out, used             |
-| `nw1`  | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                             | held out, used             |
-| `nw2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used             |
-| `kc1`  | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                             | calibration, used          |
-| `kc2`  | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                             | calibration, used          |
-| `kp1`  | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                             | held out, used             |
-| `kt1`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used             |
-| `kp2`  | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                             | held out, used             |
-| `kt2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used             |
-| `tc1`  | 12 plain                                | `--seed-prefix tc1 --plain 12 --themes 0`                             | calibration, used          |
-| `tl1`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix tl1 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used             |
-| `tc1`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix tc1 --plain 6 --themes 1 --rotate-themes --tribes 6`   | calibration, used          |
-| `pz1`  | 12 plain                                | `--seed-prefix pz1 --plain 12 --themes 0`                             | calibration, used          |
-| `rn1`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix rn1 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used             |
-| `rn2`  | 30 plain                                | `--seed-prefix rn2 --plain 30 --themes 0`                             | held out, used             |
-| `thc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix thc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `thp1` | 12 plain, 36 theme, 8 tribe             | `--seed-prefix thp1 --plain 12 --themes 2 --rotate-themes --tribes 8` | held out, used             |
-| `thq1` | 6 plain, 18 theme                       | `--seed-prefix thq1 --plain 6 --themes 1 --rotate-themes --tribes 0`  | held out, used             |
-| `zc1`  | 12 plain                                | `--seed-prefix zc1 --plain 12 --themes 0`                             | calibration, used          |
-| `zp1`  | 12 plain                                | `--seed-prefix zp1 --plain 12 --themes 0`                             | held out, used             |
-| `nd1`  | 12 plain                                | `--seed-prefix nd1 --plain 12 --themes 0`                             | calibration, used          |
-| `nd2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nd2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | calibration, used          |
-| `nd3`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix nd3 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used             |
-| `nd4`  | 30 plain                                | `--seed-prefix nd4 --plain 30 --themes 0`                             | held out, used             |
-| `zr1`  | 12 plain                                | `--seed-prefix zr1 --plain 12 --themes 0`                             | calibration, used          |
-| `zo1`  | 12 plain                                | `--seed-prefix zo1 --plain 12 --themes 0`                             | held out, used             |
-| `zb1`  | 12 plain                                | `--seed-prefix zb1 --plain 12 --themes 0`                             | held out, used             |
-| `luc1` | 12 plain                                | `--seed-prefix luc1 --plain 12 --themes 0`                            | calibration, used          |
-| `lut1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix lut1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `lup1` | 12 plain                                | `--seed-prefix lup1 --plain 12 --themes 0`                            | held out, used             |
-| `luq1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix luq1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used             |
-| `rpc1` | 12 plain                                | `--seed-prefix rpc1 --plain 12 --themes 0`                            | calibration, used          |
-| `rpt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rpt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `rpp1` | 24 plain                                | `--seed-prefix rpp1 --plain 24 --themes 0`                            | held out, used             |
-| `rpq1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rpq1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used             |
-| `fxc1` | 12 plain                                | `--seed-prefix fxc1 --plain 12 --themes 0`                            | calibration, used          |
-| `fxt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix fxt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `fxp1` | 16 plain                                | `--seed-prefix fxp1 --plain 16 --themes 0`                            | held out, used             |
-| `fxq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix fxq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used             |
-| `gtc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix gtc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `gpc1` | 12 plain                                | `--seed-prefix gpc1 --plain 12 --themes 0`                            | calibration, used          |
-| `gtp1` | 12 plain, 36 theme, 8 tribe             | `--seed-prefix gtp1 --plain 12 --themes 2 --rotate-themes --tribes 8` | held out, used             |
-| `gtp2` | 6 plain, 18 theme                       | `--seed-prefix gtp2 --plain 6 --themes 1 --rotate-themes --tribes 0`  | held out, used             |
-| `rgc1` | 12 plain                                | `--seed-prefix rgc1 --plain 12 --themes 0`                            | calibration, used          |
-| `rgt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rgt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `rgp1` | 16 plain                                | `--seed-prefix rgp1 --plain 16 --themes 0`                            | held out, used             |
-| `rgq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix rgq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used             |
-| `rgr1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rgr1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used             |
-| `pz2`  | 12 plain                                | `--seed-prefix pz2 --plain 12 --themes 0`                             | calibration, used          |
-| `suc1` | 12 plain                                | `--seed-prefix suc1 --plain 12 --themes 0`                            | calibration, used          |
-| `suc2` | 12 plain                                | `--seed-prefix suc2 --plain 12 --themes 0`                            | calibration, used          |
-| `sup1` | 16 plain                                | `--seed-prefix sup1 --plain 16 --themes 0`                            | held out, used             |
-| `sut1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix sut1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used          |
-| `suq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix suq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used             |
-| `srp1` | 20 plain, 54 theme                      | `--seed-prefix srp1 --plain 20`                                       | held out, plain pools used |
-| `sxp1` | 20 plain                                | `--seed-prefix sxp1 --plain 20 --themes 0`                            | held out, used             |
-| `sap1` | 24 plain                                | `--seed-prefix sap1 --plain 24 --themes 0`                            | held out, used             |
-| `scp1` | 24 plain                                | `--seed-prefix scp1 --plain 24 --themes 0`                            | held out, used at 100      |
-| `scq1` | 40 plain                                | `--seed-prefix scq1 --plain 40 --themes 0`                            | held out, used at 100      |
-| `sct1` | 6 plain, 36 theme, 6 tribe              | `--seed-prefix sct1 --plain 6 --themes 2 --rotate-themes --tribes 6`  | held out, used at 100      |
+| Set    | Pools                                   | Made with                                                             | Use                           |
+| ------ | --------------------------------------- | --------------------------------------------------------------------- | ----------------------------- |
+| none   | `plain-01` to `plain-10`, theme, public | `review:pools`                                                        | development                   |
+| none   | `plain-11` to `plain-30`                | `review:pools`                                                        | held out, used                |
+| `h1`   | 12 plain, 54 theme                      | `--seed-prefix h1 --plain 12`                                         | held out, used                |
+| `h2`   | 12 plain, 18 theme                      | `--seed-prefix h2 --plain 12 --themes 1 --rotate-themes`              | held out, used                |
+| `h3`   | 12 plain, 6 tribe                       | `--seed-prefix h3 --plain 12 --themes 0 --tribes 6`                   | held out, used                |
+| `d5a`  | 5 plain, in `data/review/pools/d5a/`    |                                                                       | development                   |
+| `d5b`  | 12 plain, 6 tribe                       | `--seed-prefix d5b --plain 12 --themes 0 --tribes 6`                  | development                   |
+| `cf1`  | 12 plain                                | `--seed-prefix cf1 --plain 12 --themes 0`                             | held out, used                |
+| `lf1`  | 12 plain                                | `--seed-prefix lf1 --plain 12 --themes 0`                             | held out, used                |
+| `sl1`  | 12 plain                                | `--seed-prefix sl1 --plain 12 --themes 0`                             | held out, used                |
+| `ix1`  | 12 plain                                | `--seed-prefix ix1 --plain 12 --themes 0`                             | rubric development            |
+| `ix2`  | 12 plain                                | `--seed-prefix ix2 --plain 12 --themes 0`                             | calibration, used             |
+| `rj1`  | 12 plain                                | `--seed-prefix rj1 --plain 12 --themes 0`                             | held out, used                |
+| `nw1`  | 12 plain                                | `--seed-prefix nw1 --plain 12 --themes 0`                             | held out, used                |
+| `nw2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nw2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used                |
+| `kc1`  | 12 plain                                | `--seed-prefix kc1 --plain 12 --themes 0`                             | calibration, used             |
+| `kc2`  | 12 plain                                | `--seed-prefix kc2 --plain 12 --themes 0`                             | calibration, used             |
+| `kp1`  | 12 plain                                | `--seed-prefix kp1 --plain 12 --themes 0`                             | held out, used                |
+| `kt1`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt1 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used                |
+| `kp2`  | 12 plain                                | `--seed-prefix kp2 --plain 12 --themes 0`                             | held out, used                |
+| `kt2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix kt2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | held out, used                |
+| `tc1`  | 12 plain                                | `--seed-prefix tc1 --plain 12 --themes 0`                             | calibration, used             |
+| `tl1`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix tl1 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used                |
+| `tc1`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix tc1 --plain 6 --themes 1 --rotate-themes --tribes 6`   | calibration, used             |
+| `pz1`  | 12 plain                                | `--seed-prefix pz1 --plain 12 --themes 0`                             | calibration, used             |
+| `rn1`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix rn1 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used                |
+| `rn2`  | 30 plain                                | `--seed-prefix rn2 --plain 30 --themes 0`                             | held out, used                |
+| `thc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix thc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `thp1` | 12 plain, 36 theme, 8 tribe             | `--seed-prefix thp1 --plain 12 --themes 2 --rotate-themes --tribes 8` | held out, used                |
+| `thq1` | 6 plain, 18 theme                       | `--seed-prefix thq1 --plain 6 --themes 1 --rotate-themes --tribes 0`  | held out, used                |
+| `zc1`  | 12 plain                                | `--seed-prefix zc1 --plain 12 --themes 0`                             | calibration, used             |
+| `zp1`  | 12 plain                                | `--seed-prefix zp1 --plain 12 --themes 0`                             | held out, used                |
+| `nd1`  | 12 plain                                | `--seed-prefix nd1 --plain 12 --themes 0`                             | calibration, used             |
+| `nd2`  | 6 plain, 18 theme, 6 tribe              | `--seed-prefix nd2 --plain 6 --themes 1 --rotate-themes --tribes 6`   | calibration, used             |
+| `nd3`  | 12 plain, 18 theme, 6 tribe             | `--seed-prefix nd3 --plain 12 --themes 1 --rotate-themes --tribes 6`  | held out, used                |
+| `nd4`  | 30 plain                                | `--seed-prefix nd4 --plain 30 --themes 0`                             | held out, used                |
+| `zr1`  | 12 plain                                | `--seed-prefix zr1 --plain 12 --themes 0`                             | calibration, used             |
+| `zo1`  | 12 plain                                | `--seed-prefix zo1 --plain 12 --themes 0`                             | held out, used                |
+| `zb1`  | 12 plain                                | `--seed-prefix zb1 --plain 12 --themes 0`                             | held out, used                |
+| `luc1` | 12 plain                                | `--seed-prefix luc1 --plain 12 --themes 0`                            | calibration, used             |
+| `lut1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix lut1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `lup1` | 12 plain                                | `--seed-prefix lup1 --plain 12 --themes 0`                            | held out, used                |
+| `luq1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix luq1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used                |
+| `rpc1` | 12 plain                                | `--seed-prefix rpc1 --plain 12 --themes 0`                            | calibration, used             |
+| `rpt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rpt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `rpp1` | 24 plain                                | `--seed-prefix rpp1 --plain 24 --themes 0`                            | held out, used                |
+| `rpq1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rpq1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used                |
+| `fxc1` | 12 plain                                | `--seed-prefix fxc1 --plain 12 --themes 0`                            | calibration, used             |
+| `fxt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix fxt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `fxp1` | 16 plain                                | `--seed-prefix fxp1 --plain 16 --themes 0`                            | held out, used                |
+| `fxq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix fxq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used                |
+| `gtc1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix gtc1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `gpc1` | 12 plain                                | `--seed-prefix gpc1 --plain 12 --themes 0`                            | calibration, used             |
+| `gtp1` | 12 plain, 36 theme, 8 tribe             | `--seed-prefix gtp1 --plain 12 --themes 2 --rotate-themes --tribes 8` | held out, used                |
+| `gtp2` | 6 plain, 18 theme                       | `--seed-prefix gtp2 --plain 6 --themes 1 --rotate-themes --tribes 0`  | held out, used                |
+| `rgc1` | 12 plain                                | `--seed-prefix rgc1 --plain 12 --themes 0`                            | calibration, used             |
+| `rgt1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rgt1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `rgp1` | 16 plain                                | `--seed-prefix rgp1 --plain 16 --themes 0`                            | held out, used                |
+| `rgq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix rgq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used                |
+| `rgr1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix rgr1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | held out, used                |
+| `pz2`  | 12 plain                                | `--seed-prefix pz2 --plain 12 --themes 0`                             | calibration, used             |
+| `suc1` | 12 plain                                | `--seed-prefix suc1 --plain 12 --themes 0`                            | calibration, used             |
+| `suc2` | 12 plain                                | `--seed-prefix suc2 --plain 12 --themes 0`                            | calibration, used             |
+| `sup1` | 16 plain                                | `--seed-prefix sup1 --plain 16 --themes 0`                            | held out, used                |
+| `sut1` | 6 plain, 18 theme, 6 tribe              | `--seed-prefix sut1 --plain 6 --themes 1 --rotate-themes --tribes 6`  | calibration, used             |
+| `suq1` | 6 plain, 18 theme, 18 tribe             | `--seed-prefix suq1 --plain 6 --themes 1 --rotate-themes --tribes 18` | held out, used                |
+| `srp1` | 20 plain, 54 theme                      | `--seed-prefix srp1 --plain 20`                                       | held out, used                |
+| `sxp1` | 20 plain                                | `--seed-prefix sxp1 --plain 20 --themes 0`                            | held out, used                |
+| `sap1` | 24 plain                                | `--seed-prefix sap1 --plain 24 --themes 0`                            | held out, used                |
+| `scp1` | 24 plain                                | `--seed-prefix scp1 --plain 24 --themes 0`                            | held out, used at 100         |
+| `scq1` | 40 plain                                | `--seed-prefix scq1 --plain 40 --themes 0`                            | held out, used at 100         |
+| `sct1` | 6 plain, 36 theme, 6 tribe              | `--seed-prefix sct1 --plain 6 --themes 2 --rotate-themes --tribes 6`  | held out, used at 100         |
+| `scl1` | 30 plain                                | `--seed-prefix scl1 --plain 30 --themes 0`                            | held out, used at 100, 60, 40 |
+| `sth1` | 40 plain                                | `--seed-prefix sth1 --plain 40 --themes 0`                            | held out, used at 100         |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
@@ -536,4 +539,4 @@ data/review/checks/                      review:check results
 data/review/score/                       score:compare packets, keys, and answers (batches main, second, sanity; round 2 in round-2/)
 ```
 
-Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`, `cal-rpc1`, `cal-rpt1`, `pairs-rpp1`, `themes-rpq1`, `cal-fxc1`, `cal-fxt1`, `pairs-fxp1`, `themes-fxq1`, `cal-gtc1`, `cal-gpc1`, `themes-gtp1`, `pairs-gtp1`, `themes-gtp2`, `cal-rgc1`, `cal-rgt1`, `pairs-rgp1`, `themes-rgq1`, `themes-rgr1`, `known-ka1`, `cal-pz2`, `cal-suc1`, `cal-suc2`, `pairs-sup1`, `cal-sut1`, `pairs-suq1`, `pairs-srp1`, `shapes-sxp1`, `pairs-sap1`, `pairs-scp1`, `pairs-scq1`, `pairs-sct1`.
+Batch names already used: `calib`, `main`, `small`, `tooltest`, `phase1`, `phase2`, `phase3`, `x0`, `x1`, `x3`, `cal-ix2`, `rj1`, `nw1-pairs`, `nw2-pairs`, `cal-kc1`, `cal-kc2`, `pk1`, `pt1`, `pk2`, `pt2`, `cal-zc1`, `zp1`, `cal-thc1`, `thp1-themes`, `thp1-plain`, `thq1-counters`, `cal-nd1`, `cal-nd2`, `nd3`, `nd4`, `cal-zr1`, `pairs-zo1`, `pairs-zb1`, `cal-luc1`, `cal-lut1`, `pairs-lup1`, `themes-luq1`, `cal-rpc1`, `cal-rpt1`, `pairs-rpp1`, `themes-rpq1`, `cal-fxc1`, `cal-fxt1`, `pairs-fxp1`, `themes-fxq1`, `cal-gtc1`, `cal-gpc1`, `themes-gtp1`, `pairs-gtp1`, `themes-gtp2`, `cal-rgc1`, `cal-rgt1`, `pairs-rgp1`, `themes-rgq1`, `themes-rgr1`, `known-ka1`, `cal-pz2`, `cal-suc1`, `cal-suc2`, `pairs-sup1`, `cal-sut1`, `pairs-suq1`, `pairs-srp1`, `shapes-sxp1`, `pairs-sap1`, `pairs-scp1`, `pairs-scq1`, `pairs-sct1`, `pairs-scl1`, `shapes-sth1`, `pairs-srt1` (themed, on the `srp1` theme pools).
