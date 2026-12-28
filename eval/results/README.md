@@ -55,5 +55,6 @@ Read down the table with care:
 | 2026-12-23 | The labeller reads at grammar 10, with sweepers, exchanges of control, and drawbacks fixed after its panel | 64 | 21.56 | 1.3 | 0.42 | 0.3 | 8.41 | 5.68 | | 0 |
 | 2026-12-23 | Aristocrats and Voltron jobs read the reading at grammar 10 after the third themed panel | 64 | 21.56 | 1.3 | 0.42 | 0.3 | 8.31 | 5.68 | | 0 |
 | 2026-12-23 | The labeller reads at grammar 11: from-among puts and casts, exchanges you give a permanent in, and the attacked player | 64 | 21.56 | 1.3 | 0.42 | 0.3 | 8.25 | 5.68 | | 0 |
+| 2026-12-28 | Strength prices what an effect costs to use, and a card's value its lands | 64 | 21.59 | 1.2 | 0.42 | 0.32 | 8.48 | 5.6 | | 0 |
 
-The last row is the current baseline, `2026-12-23-6d4668d.json`.
+The last row is the current baseline, `2026-12-28-85cd706.json`.
