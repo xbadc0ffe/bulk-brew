@@ -2132,7 +2132,8 @@ function castShare(ctx: GrowContext, deck: Deck): number {
  * richness over plain bulk (capped; a tribe's read from its type's own
  * baseline), its depth above the floors, and the commander's lead
  * (commanderLead), and is divided by `picker.themeMargin`, so it ranks above
- * a plain shape only by that clear margin and never on richness noise. The
+ * a plain shape only by that clear margin and never on richness noise. Aggro
+ * needs the same margin over the other shapes. The
  * score is rounded to `picker.scoreStep`, below which the parts do not tell
  * decks apart, and plans that tie go by planOrder (Midrange first).
  */
@@ -2173,6 +2174,9 @@ function pickScore(ctx: GrowContext, plan: Plan, deck: Deck): PickScore {
       ...(lead > 1 ? { lead: round3(lead) } : {}),
     });
   }
+  // Quality compares a card only with others of its mana value, so a deck of one-drops scores as
+  // well as one with finishers, and judges take the Midrange deck of the same cards (26 to 6).
+  if (plan.style === 'aggro') score /= picker.themeMargin;
   out.score =
     picker.scoreStep > 0 ? Math.round(score / picker.scoreStep) * picker.scoreStep : score;
   return out;
