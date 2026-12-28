@@ -44,6 +44,7 @@ import {
   positiveCredits,
   refSupplies,
   strengthCredit,
+  supplyCount,
   themeAbilities,
   themeCredit,
   themeOwnResources,
@@ -927,6 +928,8 @@ export interface GrowContext {
     /** Every job the pool pays for: the finished deck counts each one it earns. */
     paid: readonly (Job | undefined)[];
     gate: CardGate;
+    /** What its text asks the deck for (commanderWants). */
+    wants: readonly CommanderWant[];
   };
   /** The supply every deck of the request holds: its colors, size, and commander. */
   base: DeckSupply;
@@ -1020,6 +1023,65 @@ export function landReach(size: DeckSize, lands: number): (mv: number) => number
     if (p === undefined) memo.set(need, (p = landsInHand(size, lands, lands, seen, need, 0)));
     return p;
   };
+}
+
+/** The most a card that supplies what the commander asks for gains in value. */
+const COMMANDER_PULL = 0.5;
+/** How many times over the deck fills what a commander asks for: a need's threshold only makes it work. */
+const COMMANDER_FILL = 3;
+
+/**
+ * Wants a commander's pull leaves out: creatures or noncreature cards at large,
+ * which say nothing of which card to take, and what the deck pays for with its
+ * own cards (deaths, sacrifices, discards), whose suppliers are outlets that eat them.
+ */
+const NO_COMMANDER_PULL = new Set([
+  'type:creature',
+  'type:noncreature',
+  'cast:noncreature',
+  'death',
+  'sacrifice',
+  'sacrifice-outlet',
+  'discard',
+]);
+
+/** Something the commander asks the deck for, and the pool's cards that supply it. */
+interface CommanderWant {
+  res: string[];
+  /** The copies that make it work, and those past which more of them gain nothing. */
+  least: number;
+  fill: number;
+  by: Set<string>;
+}
+
+/**
+ * What the commander's own text asks the deck for: its needs and bonuses it
+ * does not meet by itself and the pool can, less NO_COMMANDER_PULL.
+ */
+function commanderWants(
+  ctx: Pick<GrowContext, 'cards' | 'config' | 'size' | 'base' | 'poolSupply'>,
+  cmd: CardRecord,
+): CommanderWant[] {
+  const out = new Map<string, CommanderWant>();
+  for (const a of cardNeeds(cmd, ctx.config).abilities)
+    for (const cl of a.clauses)
+      for (const ref of cl.refs) {
+        if (ref.kind === 'drawback' || ref.self) continue;
+        if (!needMet(ref, ctx.poolSupply, cmd, ctx.config)) continue;
+        const res = feedResources(ref, ctx.base, ctx.poolSupply, cmd, ctx.config);
+        if (res.length === 0 || res.some((r) => NO_COMMANDER_PULL.has(r)) || out.has(res.join()))
+          continue;
+        const least = needThreshold(res[0]!, ctx.size, ctx.config, ref.count ?? 1);
+        const by = new Set(
+          ctx.cards
+            .filter((c) =>
+              cardSupply(c.facts.card, ctx.config, ctx.size).some((r) => res.includes(r)),
+            )
+            .map((c) => c.id),
+        );
+        if (by.size > 0) out.set(res.join(), { res, least, fill: least * COMMANDER_FILL, by });
+      }
+  return [...out.values()];
 }
 
 /** The pool's cards for a request: legality, copies, cast chance, and jobs. */
@@ -1136,6 +1198,7 @@ export function growContext(
       jobs,
       paid: poolJobs(config, defs, lead, all, supply),
       gate: readGate(config, defs, lead, facts.roles, jobs, empty),
+      wants: commanderWants(ctx, lead),
     };
   }
   return ctx;
@@ -1553,6 +1616,10 @@ function fadeAbove(have: number, floor: number, target: number): number {
  * payoff the setup cannot feed gets no pull; the gate keeps it out anyway.
  */
 function planPull(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): number {
+  return themePull(ctx, plan, d, c) * wantPull(ctx, d, c);
+}
+
+function themePull(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): number {
   if (plan.kind !== 'theme') return 1;
   const job = planJob(plan, c.jobs);
   if (!job || !openPlanJob(ctx, plan, d, c)) return 1;
@@ -1568,6 +1635,22 @@ function planPull(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): numbe
   const floor = plan.floor[b.payoff] ?? 0;
   const fade = floor > 0 ? fadeAbove(floorValue(x, b.payoff), floor, ctx.k.setupTarget) : 1;
   return 1 + ctx.k.payoffPull * Math.min(1, job.weight) * fade;
+}
+
+/**
+ * Extra value for a card that supplies what the commander asks for (Vampires
+ * for Edgar Markov, artifacts for Daretti), in every plan: the commander is
+ * there each game, so its needs are the deck's. It fades out as the deck
+ * nears each want's fill, and a card that serves several counts the largest.
+ */
+function wantPull(ctx: GrowContext, d: GrowDeck, c: GrowCard): number {
+  let pull = 0;
+  for (const w of ctx.commander?.wants ?? []) {
+    if (!w.by.has(c.id)) continue;
+    const have = Math.max(...w.res.map((r) => supplyCount(d.supply, r)));
+    pull = Math.max(pull, Math.min(1, Math.max(0, (w.fill - have) / (w.fill - w.least))));
+  }
+  return 1 + COMMANDER_PULL * pull;
 }
 
 /** The highest score among cards passing the filter; ties by strength, then card id. */

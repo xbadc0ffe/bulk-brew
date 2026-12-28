@@ -19,7 +19,7 @@ import {
 } from '../src/card-needs.ts';
 import { commanderCandidates } from '../src/commander.ts';
 import { deckStyleRows } from '../src/deck-themes.ts';
-import { growBuilds, namedTribes, themeJobsOf, themeStyles } from '../src/grow.ts';
+import { growBuilds, growContext, namedTribes, themeJobsOf, themeStyles } from '../src/grow.ts';
 import { creatureTypes, typalTag } from '../src/matchers.ts';
 import { buildOption, planOptions } from '../src/options.ts';
 import { CardIndex } from '../src/pack.ts';
@@ -89,6 +89,81 @@ const pool: Pool = {
   updatedAt: 't',
 };
 const request = { size: 100 as const, colors: [], commander: LATHRIL.id, settings: SETTINGS };
+
+describe('what a commander asks the deck for', () => {
+  const context = (commander: string, more: CardRecord[] = []) => {
+    const all = [...cards, ...more];
+    const entries = Object.fromEntries(all.map((c) => [c.id, { cardId: c.id, qty: 1 }]));
+    return growContext(
+      { ...request, commander, id: 't', createdAt: 't' },
+      { entries, updatedAt: 't' },
+      new CardIndex({ ...pack, cardCount: all.length, cards: all }),
+      CONFIG,
+    );
+  };
+
+  it('is Elves for Lathril, supplied by the Elves and by no Bear', () => {
+    const elf = context(LATHRIL.id).commander!.wants.find((w) => w.res.includes('tribe:Elf'))!;
+    const type = (id: string) => index.get(id)!.typeLine;
+    expect(elf.by.size).toBeGreaterThan(5);
+    expect([...elf.by].some((id) => type(id).includes('Elf'))).toBe(true);
+    expect([...elf.by].some((id) => type(id).includes('Bear'))).toBe(false);
+    expect(elf.fill).toBeGreaterThan(elf.least);
+  });
+
+  it('draws more of them into a plain deck than a commander that asks for nothing', () => {
+    const silent: CardRecord = { ...LATHRIL, id: 'silent', name: 'Silent', text: '', keywords: [] };
+    const all = [...cards, silent];
+    const idx = new CardIndex({ ...pack, cardCount: all.length, cards: all });
+    const entries = { ...pool.entries, silent: { cardId: 'silent', qty: 1 } };
+    const elves = (commander: string) =>
+      buildDeck(
+        { ...request, commander, style: 'midrange' },
+        { ...pool, entries },
+        idx,
+        CONFIG,
+      ).deck.cards.filter(
+        (c) => c.cardId !== commander && idx.get(c.cardId)!.typeLine.includes('Elf'),
+      ).length;
+    expect(elves(LATHRIL.id)).toBeGreaterThan(elves(silent.id));
+  });
+
+  it('leaves out what the deck pays for with its own creatures', () => {
+    const judith: CardRecord = {
+      ...LATHRIL,
+      id: 'judith',
+      name: 'Judith',
+      text: 'Whenever a nontoken creature you control dies, Judith deals 1 damage to any target.',
+      keywords: [],
+      tags: [],
+    };
+    // Outlets enough in the pool to meet the want, so only the rule leaves it out.
+    const outlets = Array.from({ length: 12 }, (_, i): CardRecord => ({
+      ...LATHRIL,
+      id: `outlet${i}`,
+      name: `Outlet ${i}`,
+      typeLine: 'Creature — Zombie',
+      text: 'Sacrifice another creature: Scry 1.',
+      keywords: [],
+      tags: ['sacrifice-outlet-creature'],
+    }));
+    const ctx = context('judith', [judith, ...outlets]);
+    expect(ctx.poolSupply.counts.get('death') ?? 0).toBeGreaterThan(7);
+    expect(ctx.commander!.wants).toEqual([]);
+  });
+
+  it('is nothing for a commander with no text', () => {
+    const plain: CardRecord = {
+      ...LATHRIL,
+      id: 'plain',
+      name: 'Plain',
+      text: '',
+      keywords: [],
+      tags: [],
+    };
+    expect(context('plain', [plain]).commander!.wants).toEqual([]);
+  });
+});
 
 describe('the tribe rules', () => {
   it('are checked as written: known placeholders, no kin', () => {
