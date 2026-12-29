@@ -4,7 +4,7 @@ Pending work only, ranked within each group. An item is removed when it is built
 
 ## Now: a judge we can trust, then better decks
 
-1. **Local judge.** Today a change ships when language model judges, following a rubric written here, prefer the new deck, so the project checks itself. Build a judge from parts that can disagree and are each tested on outside truth, with pass marks fixed before looking: checks with reasons (planted flaws must be caught), a model fitted to 17Lands results, games played by the Forge computer player (a private tool, outside this repo, since Forge is GPL), and critical language model reviews. Known holes to close:
+1. **Local judge.** Today a change ships when language model judges, following a rubric written here, prefer the new deck, so the project checks itself. Build the four parts in `docs/judge.md` and put each through its exam. Known holes to close:
    - A deck is called decent far more often beside a weak deck than beside a strong one (41 against 21 of the same 54 decks), so no decent rate from pairs means anything yet.
    - Second judges saw the same deck order as the first, so their agreement proves little; swap it.
    - "Not worse" on 24 pairs catches a build that loses 60 to 40 only 10% of the time.

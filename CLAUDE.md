@@ -12,6 +12,7 @@ Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one 
 - `config/` holds every tunable number and rule. Logic lives in `packages/core`; judgment lives in config.
 - `docs/builder.md` explains how the builder works and why.
 - `docs/evaluation.md` says how to measure a builder change.
+- `docs/judge.md` says how decks are judged and how the judge itself is tested, with its pass marks.
 - `docs/DESIGN_BRIEF.md` describes the screens and flows as built.
 - `docs/ios.md` says how the iOS app is built and shipped, and lists what the owner checks on a phone.
 - `TODO.md` is the one ranked backlog, short items only. Open items go there, not into code comments; an item is removed when it is built.
