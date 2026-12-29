@@ -20,6 +20,7 @@ A part never uses another part's verdict or the builder's own strength score as 
 - **40 cards:** 17Lands draft decks. A pair is a deck that won 7 games and one that won 0 or 1, matched on set, rank, and player win rate, from players with 100 or more games. Even a perfect judge gets only about 70 to 75% of plain pairs right, because of luck. The player win rate includes the event being judged, so it is never used for players with fewer games.
 - **Wide-gap pairs:** the quarter of those pairs that a card-by-card model, fitted to earlier events of the same set, is surest about. An easier first exam. That model is an examiner only; it is no part of the judge.
 - **Every size:** a real deck against a damaged copy, with a third of its spells swapped for random cards of the same colors and mana value from a bulk box. The people who built the deck are the outside source.
+- **Winning decks, rebuilt worse (60 and 40):** added 2026-12-29, after the damaged copies turned out to have a doubtful answer at these sizes. Many official 60 and 40-card decks are old starter products, and a random modern common can be an upgrade there. So the real decks here are ones that won or were built to: at 40, draft decks with 7 wins, their swapped cards drawn from the same set; at 60, World Championship, Pro Tour, Event, and Challenger decks. The same share is swapped, by the same rules, and the same mark applies. Results on the first version stay listed.
 - **100 cards:** win rates of 29 stock precons, from Playgroup.gg's published statistics (CC BY 4.0). A small set that covers mostly the best and the worst, so it can show a large failure, not fine skill.
 - **60 and 20 cards:** no real results were found. Only the damaged copies speak there.
 
@@ -51,6 +52,7 @@ Precons and other real decks are split in half by a hash of the deck's id: one h
 | D    | Same pick when the two decks swap places                                             | 85%                              |
 | D    | Same grade for one deck on a second run                                              | 90%                              |
 | BCD  | Real deck preferred to its damaged copy, 40 of each size                             | 80% at that size                 |
+| BCD  | Winning deck preferred to its worse rebuild, 40 of each size, at 60 and 40           | 80% at that size                 |
 | BCD  | Rank correlation with the 29 precon win rates                                        | 0.37 (chance is ruled out there) |
 
 - A pick that changes when the decks swap places counts as half right.
@@ -77,4 +79,40 @@ The builder is never tuned to the judge's score. Something tuned to a score lear
 
 ## Results so far
 
-None yet. No part has sat an exam.
+Each final exam is sat once, and every sitting is listed here.
+
+### A. Checks
+
+Share of planted flaws caught on the sealed half (sat 2026-12-29). A dash means the check missed its mark at that size and is not used there.
+
+| Flaw                        | 100  | 60   | 40   | 20   |
+| --------------------------- | ---- | ---- | ---- | ---- |
+| Three lands gone            | -    | -    | 97%  | 100% |
+| Three lands too many        | -    | -    | 97%  | 100% |
+| A quarter of the lands gone | 100% | 96%  |      |      |
+| A quarter more lands        | 99%  | -    |      |      |
+| Two off-color cards         | 100% | 97%  | 98%  | -    |
+| An illegal card             | 100% | 100% | 100% | 100% |
+| A payoff with no setup      | -    | 83%  | 83%  | 87%  |
+| The four best answers gone  | -    | -    | -    | -    |
+
+False alarms: 3.9% on 7-win draft decks, 3.8% on precons. The two land rows of a quarter were a second sitting on the same decks, for a flaw not planted before. No check counts answers: real decks differ too much in how many they run. At 40 the land check mostly says that real draft decks run 16 or 17 lands, so a sound deck with 14 lands and very cheap spells would be flagged.
+
+### B. Results model
+
+| Exam (sat 2026-12-29)          | Right                | Mark        |
+| ------------------------------ | -------------------- | ----------- |
+| 4,768 plain pairs, sealed sets | 60.5% (59.1 to 61.8) | passed      |
+| Damaged copies at 100          | 92.5%                | passed      |
+| Damaged copies at 60, 40, 20   | 60%, 40%, 65%        | missed      |
+| 29 precon win rates            | 0.20                 | missed 0.37 |
+
+So it has passed at no size in full. On the same sealed pairs the builder's strength score gets 57.5%, and it does better than the model on the precons (0.55) and on the damaged copies (76%); it cannot be a judge, since the builder picks cards by it. The model gives rarity no weight: with it, results improve by three points, but the model then prefers decks whose cheap spells were swapped for random expensive rares.
+
+### C. Games
+
+Not yet examined.
+
+### D. Critics
+
+Practice data only; the final has not been sat. 65.5 of 100 wide-gap pairs (mark 70) and 68.5% of 100 plain pairs. Hidden names change nothing. The prosecutor, pilot, and opponent find as much wrong with winners as with losers and changed no pick, so they explain and never decide.
