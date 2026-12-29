@@ -37,6 +37,7 @@ import {
 } from '@bulk-brew/core';
 import { PACK_FILE } from './build.ts';
 import { labellerProblems, readLabellerFiles } from './label-pack.ts';
+import { loadTagPins, TAG_IDS_FILE } from './tag-pins.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const CONFIG_DIR = path.join(ROOT, 'config');
@@ -275,6 +276,14 @@ function main(): number {
     ...collectTagReferences(config),
     ...displayTagReferences(displayTags),
   ]);
+  const pins = loadTagPins(CONFIG_DIR);
+  const unpinned = [...referenced].filter((t) => !pins.has(t)).sort();
+  if (unpinned.length) {
+    console.error(
+      `${unpinned.length} tag(s) referenced in config have no id in config/${TAG_IDS_FILE}; run npm run tags:pin: ${unpinned.join(', ')}`,
+    );
+    return 1;
+  }
   const missing = [...referenced].filter((t) => !universe.has(t)).sort();
   if (missing.length) {
     console.error(`${missing.length} tag(s) referenced in config do not exist in the pack:`);

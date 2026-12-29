@@ -16,6 +16,7 @@ import { readJsonl, readAll } from './read.ts';
 import type { ScryfallCard, TaggerTag } from './scryfall.ts';
 import { isPlayable, toCardRecord } from './transform.ts';
 import { buildTagMap } from './tags.ts';
+import { carryTags, loadTagPins, renamedTags, tagWarnings } from './tag-pins.ts';
 import { applyOverlay, type TagOverlay } from './overlay.ts';
 import { flavorNamesFor, readPrintings } from './printings.ts';
 import { labelPack, loadPackReader } from './label-pack.ts';
@@ -26,6 +27,8 @@ export interface BuildOptions {
   overlayPath: string;
   /** The config folder: the labeller reads config/labeller.json and config/labels.json. */
   configDir: string;
+  /** The pack in use until now: cards for a tag Scryfall deleted come from here. */
+  previousPath?: string;
   /** GitHub "owner/repo" used to form the release asset URL in the manifest. */
   repo: string;
   /** Pack version (YYYY-MM-DD). Defaults to the oracle_cards date from bulk-meta.json, else today. */
@@ -42,6 +45,10 @@ export interface BuildReport {
   /** Cards with labels, cards with wants, and cards the labeller left partly unread. */
   labelled: { labels: number; wants: number; unread: number; ms: number };
   overlayUnknown: string[];
+  /** Pinned tags Scryfall renamed, one line each: handled, only news. */
+  tagsRenamed: string[];
+  /** Pinned tags Scryfall deleted or mostly emptied, one line each. */
+  tagWarnings: string[];
   packPath: string;
   gzPath: string;
   manifest: DataManifest;
@@ -76,7 +83,13 @@ export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
 
   log('reading tags');
   const tags = await readAll<TaggerTag>(path.join(opts.rawDir, 'oracle_tags.jsonl.gz'));
-  const tagMap = buildTagMap(tags);
+  const pins = loadTagPins(opts.configDir);
+  const tagMap = buildTagMap(tags, pins);
+  const previous =
+    opts.previousPath && existsSync(opts.previousPath)
+      ? (JSON.parse(await readFile(opts.previousPath, 'utf8')) as DataPack)
+      : undefined;
+  const carried = carryTags(tagMap, tags, pins, previous?.cards);
 
   const printingsPath = path.join(opts.rawDir, 'default_cards.jsonl.gz');
   let lowest: Map<string, Rarity> | undefined;
@@ -128,6 +141,8 @@ export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
   }
   cards.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1));
 
+  const warnings = tagWarnings(pins, carried, cards, previous?.cards);
+
   log('labelling cards');
   const t0 = Date.now();
   const pack: DataPack = labelPack(
@@ -177,6 +192,8 @@ export async function buildPack(opts: BuildOptions): Promise<BuildReport> {
     taggedCards,
     labelled,
     overlayUnknown: overlayReport.unknownNames,
+    tagsRenamed: renamedTags(tags, pins),
+    tagWarnings: warnings,
     packPath,
     gzPath,
     manifest,

@@ -3,7 +3,8 @@ name: Refresh card data
 # Weekly: fetch Scryfall bulk data, rebuild and label the pack, check config
 # against it, publish it as a release, pin it in data/manifest.json, rebuild the
 # bulk baseline, redeploy the web app, and put the labeller's report numbers in
-# the run's summary.
+# the run's summary. A failure, or a tag Scryfall deleted or mostly emptied, opens an
+# issue for the owner (alert.yml).
 
 on:
   schedule:
@@ -13,6 +14,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: data-refresh
@@ -21,6 +23,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    outputs:
+      warnings: ${{ steps.tags.outputs.warnings }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -29,13 +33,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run data:fetch
+      # The pack in use until now: the build takes a deleted tag's cards from it.
+      - run: npm run data:pull
+        continue-on-error: true
       # The build also labels every card (the labeller's labels, wants, and unread flag);
       # a labeller config with problems fails it here, before anything is published.
       - id: build
         run: npm run data:build
-      # Scryfall renames and drops Tagger tags. config:check reads the pack just built
-      # in data/packs/ and exits 1 when config names a tag it lacks; failing here stops
-      # the run before anything is published, pinned, or committed.
+      - id: tags
+        run: |
+          {
+            echo "warnings<<END_OF_WARNINGS"
+            cat data/packs/tag-warnings.txt 2>/dev/null || true
+            echo "END_OF_WARNINGS"
+          } >> "$GITHUB_OUTPUT"
+      # The build keeps the tag names config uses through a rename or a deletion at
+      # Scryfall (config/tag-ids.json). config:check still reads the pack just built in
+      # data/packs/ and exits 1 when config names a tag it lacks; failing here stops the
+      # run before anything is published, pinned, or committed.
       - name: Check config against the new pack
         run: npm run config:check
       - id: pack
@@ -84,3 +99,19 @@ jobs:
               echo '```'
             done
           } >> "$GITHUB_STEP_SUMMARY"
+
+  failed:
+    needs: refresh
+    if: ${{ failure() }}
+    uses: ./.github/workflows/alert.yml
+    with:
+      title: Card data refresh failed
+      text: The site keeps the card data it has until a refresh succeeds. The failing step is in the run below.
+
+  tag-warnings:
+    needs: refresh
+    if: ${{ !cancelled() && needs.refresh.outputs.warnings != '' }}
+    uses: ./.github/workflows/alert.yml
+    with:
+      title: Scryfall changed tags the builder uses
+      text: ${{ needs.refresh.outputs.warnings }}

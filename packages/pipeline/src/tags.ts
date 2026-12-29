@@ -4,14 +4,16 @@
 // Whole subtrees that describe trivia rather than function are dropped.
 
 import type { TaggerTag } from './scryfall.ts';
+import { namesFor, NO_PINS, type TagPins } from './tag-pins.ts';
 
 /** Root tags whose subtrees are not about what a card does. */
-const NOISE_ROOTS = new Set(['cycle', 'card-names', 'type-errata', 'draft-signpost']);
+export const NOISE_ROOTS = new Set(['cycle', 'card-names', 'type-errata', 'draft-signpost']);
 
 export type TagMap = Map<string, Set<string>>;
 
-export function buildTagMap(tags: TaggerTag[]): TagMap {
+export function buildTagMap(tags: TaggerTag[], pins: TagPins = NO_PINS): TagMap {
   const byId = new Map(tags.map((t) => [t.id, t]));
+  const names = namesFor(pins);
   const ancestors = new Map<string, Set<string> | null>();
 
   // Slugs of this tag and all ancestors, or null when the chain hits a noise root.
@@ -21,11 +23,12 @@ export function buildTagMap(tags: TaggerTag[]): TagMap {
     const tag = byId.get(id);
     if (!tag || seen.has(id)) return new Set();
     seen.add(id);
-    if (NOISE_ROOTS.has(tag.slug)) {
+    const own = names(tag);
+    if (own.some((n) => NOISE_ROOTS.has(n))) {
       ancestors.set(id, null);
       return null;
     }
-    const out = new Set<string>([tag.slug]);
+    const out = new Set<string>(own);
     for (const p of tag.parent_ids) {
       const up = chain(p, seen);
       if (up === null) {

@@ -1,6 +1,6 @@
 {
   "name": "bulk-brew",
-  "version": "26.0.115",
+  "version": "26.0.116",
   "private": true,
   "description": "Turn a pile of bulk Magic: The Gathering cards into playable decks of 60, 40, and 20 cards in one to five colors, and 100-card Commander decks.",
   "license": "MIT",
@@ -28,6 +28,7 @@
     "data:build": "node packages/pipeline/src/cli.ts",
     "data:pull": "node scripts/pull-data-pack.mjs",
     "symbols:fetch": "node scripts/fetch-symbols.mjs",
+    "tags:pin": "node packages/pipeline/src/pin-tags.ts",
     "config:check": "node packages/pipeline/src/check-config.ts",
     "demo:build": "node packages/pipeline/src/demo-build.ts",
     "eval": "node packages/pipeline/src/eval.ts",

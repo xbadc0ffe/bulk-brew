@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -47,3 +48,11 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  failed:
+    needs: [build, deploy]
+    if: ${{ failure() }}
+    uses: ./.github/workflows/alert.yml
+    with:
+      title: Web app deploy failed
+      text: The live site keeps the last version that deployed. The failing step is in the run below.
