@@ -1,6 +1,6 @@
 {
-  "version": "x2tnoh",
-  "dataVersion": "2026-12-21",
+  "version": "1v3u8lp",
+  "dataVersion": "2026-12-29",
   "rulesVersion": "13",
   "styles": {
     "aristocrats": {
@@ -777,8 +777,8 @@
         "payoffWeight": 0.004783
       },
       "U": {
-        "setupUnits": 0.261233,
-        "setupWeight": 0.273164,
+        "setupUnits": 0.262473,
+        "setupWeight": 0.274403,
         "repeatable": 0.00062,
         "payoffUnits": 0.019833,
         "payoffWeight": 0.019833
@@ -791,8 +791,8 @@
         "payoffWeight": 0.001519
       },
       "R": {
-        "setupUnits": 0.253487,
-        "setupWeight": 0.260537,
+        "setupUnits": 0.254397,
+        "setupWeight": 0.261446,
         "repeatable": 0,
         "payoffUnits": 0.025167,
         "payoffWeight": 0.025167
@@ -805,8 +805,8 @@
         "payoffWeight": 0.000613
       },
       "M": {
-        "setupUnits": 0.167177,
-        "setupWeight": 0.174962,
+        "setupUnits": 0.168709,
+        "setupWeight": 0.176493,
         "repeatable": 0.001531,
         "payoffUnits": 0.027565,
         "payoffWeight": 0.027565
@@ -3015,8 +3015,8 @@
           "payoffWeight": 0.004783
         },
         "U": {
-          "setupUnits": 0.261233,
-          "setupWeight": 0.273164,
+          "setupUnits": 0.262473,
+          "setupWeight": 0.274403,
           "repeatable": 0.00062,
           "payoffUnits": 0.019833,
           "payoffWeight": 0.019833
@@ -3029,8 +3029,8 @@
           "payoffWeight": 0.001519
         },
         "R": {
-          "setupUnits": 0.253487,
-          "setupWeight": 0.260537,
+          "setupUnits": 0.254397,
+          "setupWeight": 0.261446,
           "repeatable": 0,
           "payoffUnits": 0.025167,
           "payoffWeight": 0.025167
@@ -3043,8 +3043,8 @@
           "payoffWeight": 0.000613
         },
         "M": {
-          "setupUnits": 0.167177,
-          "setupWeight": 0.174962,
+          "setupUnits": 0.168709,
+          "setupWeight": 0.176493,
           "repeatable": 0.001531,
           "payoffUnits": 0.027565,
           "payoffWeight": 0.027565
