@@ -68,7 +68,8 @@
     "review:check": "node packages/pipeline/src/review/check.ts",
     "review:agree": "node packages/pipeline/src/review/agree.ts",
     "review:calibrate": "node packages/pipeline/src/review/calibrate.ts",
-    "review:known": "node packages/pipeline/src/review/known.ts"
+    "review:known": "node packages/pipeline/src/review/known.ts",
+    "judge:exams": "node packages/pipeline/src/judge/exams.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

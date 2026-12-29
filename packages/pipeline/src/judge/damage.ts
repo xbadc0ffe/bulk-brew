@@ -1,0 +1,82 @@
+// A real deck's damaged copy: a third of its nonland spells swapped for random
+// bulk cards of the same colors and the nearest mana value (docs/judge.md).
+
+import {
+  factsFor,
+  fitsColors,
+  hasColorlessPip,
+  type BulkBrewConfig,
+  type CardIndex,
+  type CardRecord,
+  type Color,
+  type DeckSize,
+  type Rarity,
+} from '@bulk-brew/core';
+import { deckColors, RARITY_SHARE, recordsOf } from '../corpus.ts';
+
+const SHARE = 1 / 3;
+
+function pickRarity(next: () => number): Rarity {
+  let roll = next();
+  for (const [rarity, share] of RARITY_SHARE) {
+    if (roll < share) return rarity;
+    roll -= share;
+  }
+  return 'common';
+}
+
+export function shuffle<T>(xs: readonly T[], next: () => number): T[] {
+  const out = [...xs];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+/** The damaged main deck, or undefined when too few of its cards have a stand-in. */
+export function damage(
+  deck: { size: DeckSize; commander?: string[]; cards: [string, number][] },
+  bulk: Map<Rarity, CardRecord[]>,
+  index: CardIndex,
+  config: BulkBrewConfig,
+  next: () => number,
+): [string, number][] | undefined {
+  const isSpell = (card: CardRecord) => {
+    const f = factsFor(index, config, card);
+    return f.spell && !f.mdfcLand;
+  };
+  const records = recordsOf(index, deck.cards);
+  const colors: Color[] = deck.commander
+    ? deck.commander.flatMap((id) => index.get(id)!.identity)
+    : deckColors(records, index, config);
+  const spells = records.filter(([card]) => isSpell(card));
+  const goal = Math.round(spells.reduce((n, [, q]) => n + q, 0) * SHARE);
+  const used = new Set([...deck.cards.map(([id]) => id), ...(deck.commander ?? [])]);
+  const swaps = new Map<string, string>();
+  let done = 0;
+  for (const [card, copies] of shuffle(spells, next)) {
+    if (done >= goal) break;
+    if (Math.abs(done + copies - goal) > goal - done) continue;
+    const same = (c: CardRecord) =>
+      isSpell(c) &&
+      !used.has(c.id) &&
+      c.colors.length === card.colors.length &&
+      c.colors.every((x) => card.colors.includes(x)) &&
+      fitsColors(c, colors, deck.size) &&
+      !hasColorlessPip(c) &&
+      !(deck.size === 100 && c.commanderLegality);
+    const first = pickRarity(next);
+    const order = [first, ...RARITY_SHARE.map(([r]) => r).filter((r) => r !== first)];
+    const pool = order.map((r) => bulk.get(r)!.filter(same)).find((list) => list.length > 0);
+    if (!pool) continue;
+    const gap = Math.min(...pool.map((c) => Math.abs(c.mv - card.mv)));
+    const near = pool.filter((c) => Math.abs(c.mv - card.mv) === gap);
+    const pick = near[Math.floor(next() * near.length)]!;
+    used.add(pick.id);
+    swaps.set(card.id, pick.id);
+    done += copies;
+  }
+  if (done < goal * 0.9) return undefined;
+  return deck.cards.map(([id, n]) => [swaps.get(id) ?? id, n]);
+}
