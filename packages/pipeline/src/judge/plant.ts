@@ -62,6 +62,18 @@ export interface Flaw {
 export const FLAWS: readonly Flaw[] = [
   { id: 'lands-out', what: '3 lands became spells', mark: 0.95, kinds: ['few-lands', 'hands'] },
   { id: 'lands-in', what: '3 spells became lands', mark: 0.95, kinds: ['many-lands', 'hands'] },
+  {
+    id: 'quarter-out',
+    what: 'a quarter of the lands became spells',
+    mark: 0.95,
+    kinds: ['broken-lands', 'few-lands'],
+  },
+  {
+    id: 'quarter-in',
+    what: 'spells became a quarter more lands',
+    mark: 0.95,
+    kinds: ['broken-lands', 'many-lands'],
+  },
   { id: 'off-color', what: '2 off-color cards', mark: 0.95, kinds: ['colors', 'identity'] },
   { id: 'illegal', what: 'an illegal card', mark: 0.95, kinds: ['copies', 'banned'] },
   { id: 'payoff', what: 'a payoff with no setup', mark: 0.8, kinds: ['needs'] },
@@ -206,9 +218,12 @@ export function plant(
   const lead = (deck.commanders ?? []).length > 0;
   const fits = (c: CardRecord) => ((lead ? identityMask(c) : costColors(c)) & ~colors) === 0;
   const own = spells.filter(fits);
+  const lands = [...d.cards].reduce((n, [c, q]) => n + (isLandCard(c) ? q : 0), 0);
+  const moved = flaw.startsWith('quarter') ? Math.round(lands / 4) : 3;
   switch (flaw) {
+    case 'quarter-out':
     case 'lands-out': {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < moved; i++) {
         const land = d.copy(isLandCard);
         const like = d.copy(nonland);
         const spell = like && d.near(own, like.mv);
@@ -218,8 +233,9 @@ export function plant(
       }
       return d.done();
     }
+    case 'quarter-in':
     case 'lands-in': {
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < moved; i++) {
         const spell = d.copy(nonland);
         const land = d.copy(isBasic);
         if (!land || !spell) return undefined;
@@ -315,9 +331,9 @@ export function plant(
       const cut = main[0];
       const to = main.at(-1);
       if (!cut || !to || cut === to || cut[1] < 4) return undefined;
-      const moved = cut[1] - 2;
-      d.add(cut[0], -moved);
-      d.add(to[0], moved);
+      const swapped = cut[1] - 2;
+      d.add(cut[0], -swapped);
+      d.add(to[0], swapped);
       return d.done();
     }
     case 'top-heavy': {

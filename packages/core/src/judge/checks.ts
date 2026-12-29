@@ -188,26 +188,42 @@ function landContext({ deck, all, judge }: Context) {
   return { count, usual, off: count.lands - usual, line: judge.lands[sizeName(deck.size)] };
 }
 
-const fewLands: Check = (x) => {
-  const { count, usual, off, line } = landContext(x);
-  if (off >= -line.under) return [];
+/** One finding for too few lands, under the check that asked. */
+function shortOfLands(x: Context, id: CheckId): Finding[] {
+  const { count, usual } = landContext(x);
   const { size } = x.deck;
   const four = drawChance(size, Math.round(count.lands), cardsSeen(4, size, size === 100), 4);
   const reason =
     `${plural(Math.round(count.lands), 'land')}, where real ${size}-card decks with costs like these run about ` +
     `${Math.round(usual)}. You would have four lands on turn 4 in ${percent(four)} of games.`;
-  return [{ id: 'few-lands', severity: 'serious', reason, cards: [] }];
-};
+  return [{ id, severity: 'serious', reason, cards: [] }];
+}
 
-const manyLands: Check = (x) => {
-  const { count, usual, off, line } = landContext(x);
-  if (off <= line.over) return [];
+function floodedWithLands(x: Context, id: CheckId): Finding[] {
+  const { count, usual } = landContext(x);
   const { size } = x.deck;
   const flood = drawChance(size, Math.round(count.lands), Math.min(size, 10), 6);
   const reason =
     `${plural(Math.round(count.lands), 'land')}, where real ${size}-card decks with costs like these run about ` +
     `${Math.round(usual)}. Six or more of your first ten cards would be lands in ${percent(flood)} of games.`;
-  return [{ id: 'many-lands', severity: 'serious', reason, cards: [] }];
+  return [{ id, severity: 'serious', reason, cards: [] }];
+}
+
+const fewLands: Check = (x) => {
+  const { off, line } = landContext(x);
+  return off < -line.under ? shortOfLands(x, 'few-lands') : [];
+};
+
+const manyLands: Check = (x) => {
+  const { off, line } = landContext(x);
+  return off > line.over ? floodedWithLands(x, 'many-lands') : [];
+};
+
+/** Real decks at 60 and 100 differ too much to call three lands wrong; a quarter of them is. */
+const brokenLands: Check = (x) => {
+  const { off, line } = landContext(x);
+  if (Math.abs(off) <= line.broken) return [];
+  return off < 0 ? shortOfLands(x, 'broken-lands') : floodedWithLands(x, 'broken-lands');
 };
 
 // ---------------------------------------------------------------- colors
@@ -445,6 +461,7 @@ const CHECKS: Record<CheckId, Check> = {
   identity,
   'few-lands': fewLands,
   'many-lands': manyLands,
+  'broken-lands': brokenLands,
   colors,
   needs,
   'few-answers': fewAnswers,

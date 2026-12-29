@@ -15,6 +15,7 @@ export const CHECK_IDS = [
   'identity',
   'few-lands',
   'many-lands',
+  'broken-lands',
   'colors',
   'needs',
   'few-answers',
@@ -31,6 +32,8 @@ export interface LandLine {
   /** Lands below the line, and above it, before a deck is flagged. */
   under: number;
   over: number;
+  /** Lands off the line either way at which the count itself is broken. */
+  broken: number;
 }
 
 export interface JudgeConfig {
@@ -115,6 +118,7 @@ export function checkJudgeConfig(data: unknown): string[] {
     number(`lands.${s}.perSource`, -10, 10);
     number(`lands.${s}.under`, 0, 100);
     number(`lands.${s}.over`, 0, 100);
+    number(`lands.${s}.broken`, 0, 100);
     number(`colors.minChance.${s}`, 0, 1);
     number(`colors.maxLack.${s}`, 0, 1);
     number(`answers.min.${s}`, 0, 100);

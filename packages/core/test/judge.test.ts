@@ -518,6 +518,17 @@ const found = (deck: JudgeDeck, all = false) => checkDeck(deck, CONFIG, JUDGE, {
 const ids = (deck: JudgeDeck, all = false) => found(deck, all).map((f) => f.id);
 
 describe('checks', () => {
+  it('calls the land count broken at 60 when a quarter of the lands are gone, not three', () => {
+    const bears = (lands: number) =>
+      deckOf(60, [
+        ['Forest', lands],
+        ['Grizzly Bears', 60 - lands],
+      ]);
+    expect(ids(bears(20))).not.toContain('broken-lands');
+    expect(ids(bears(15))).toContain('broken-lands');
+    expect(ids(bears(30))).toContain('broken-lands');
+  });
+
   it('has nothing to say about a sound deck', () => {
     expect(found(deckOf(60, SOUND['60']))).toEqual([]);
     expect(found(deckOf(40, SOUND['40']))).toEqual([]);
