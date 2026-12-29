@@ -57,3 +57,5 @@ export * from './deck-credits.ts';
 export * from './deck-themes.ts';
 export * from './replace.ts';
 export * from './agreement.ts';
+export * from './judge/traits.ts';
+export * from './judge/results.ts';

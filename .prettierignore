@@ -11,6 +11,8 @@ eval/score-winrates.json
 # Written by npm run learn:build
 config/learned
 data/learned.json
+# Written by npm run judge:fit
+config/judge-results.json
 # Agent worktrees (not part of this tree)
 .claude/worktrees
 # Native iOS project, generated and managed by Capacitor
