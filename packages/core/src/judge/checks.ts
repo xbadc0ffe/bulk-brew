@@ -220,10 +220,14 @@ const manyLands: Check = (x) => {
 };
 
 /** Real decks at 60 and 100 differ too much to call three lands wrong; a quarter of them is. */
-const brokenLands: Check = (x) => {
+const farTooFewLands: Check = (x) => {
   const { off, line } = landContext(x);
-  if (Math.abs(off) <= line.broken) return [];
-  return off < 0 ? shortOfLands(x, 'broken-lands') : floodedWithLands(x, 'broken-lands');
+  return off < -line.broken ? shortOfLands(x, 'far-too-few-lands') : [];
+};
+
+const farTooManyLands: Check = (x) => {
+  const { off, line } = landContext(x);
+  return off > line.broken ? floodedWithLands(x, 'far-too-many-lands') : [];
 };
 
 // ---------------------------------------------------------------- colors
@@ -461,7 +465,8 @@ const CHECKS: Record<CheckId, Check> = {
   identity,
   'few-lands': fewLands,
   'many-lands': manyLands,
-  'broken-lands': brokenLands,
+  'far-too-few-lands': farTooFewLands,
+  'far-too-many-lands': farTooManyLands,
   colors,
   needs,
   'few-answers': fewAnswers,

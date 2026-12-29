@@ -524,9 +524,10 @@ describe('checks', () => {
         ['Forest', lands],
         ['Grizzly Bears', 60 - lands],
       ]);
-    expect(ids(bears(20))).not.toContain('broken-lands');
-    expect(ids(bears(15))).toContain('broken-lands');
-    expect(ids(bears(30))).toContain('broken-lands');
+    expect(ids(bears(20))).not.toContain('far-too-few-lands');
+    expect(ids(bears(15))).toContain('far-too-few-lands');
+    expect(ids(bears(30))).not.toContain('far-too-many-lands');
+    expect(ids(bears(30), true)).toContain('far-too-many-lands');
   });
 
   it('has nothing to say about a sound deck', () => {
