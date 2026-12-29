@@ -4,8 +4,12 @@ Pending work only, ranked within each group. An item is removed when it is built
 
 ## Now: a judge we can trust, then better decks
 
-1. **Local judge.** Today a change ships when language model judges, following a rubric written here, prefer the new deck, so the project checks itself. Build a judge tied to outside truth: computer-played games, results of real decks, planted flaws it must catch, and a critical review of the judge itself. Pass marks are fixed before looking.
-2. **Commander decks with a shared plan.** Ours lost all 24 blind pairs against real decks. The first cause is no plan shared by the cards. Test evasive threats at 100 on their own first (they won 27 to 12 in theme pairs, seen only after the fact).
+1. **Local judge.** Today a change ships when language model judges, following a rubric written here, prefer the new deck, so the project checks itself. Build a judge from parts that can disagree and are each tested on outside truth, with pass marks fixed before looking: checks with reasons (planted flaws must be caught), a model fitted to 17Lands results, games played by the Forge computer player (a private tool, outside this repo, since Forge is GPL), and critical language model reviews. Known holes to close:
+   - A deck is called decent far more often beside a weak deck than beside a strong one (41 against 21 of the same 54 decks), so no decent rate from pairs means anything yet.
+   - Second judges saw the same deck order as the first, so their agreement proves little; swap it.
+   - "Not worse" on 24 pairs catches a build that loses 60 to 40 only 10% of the time.
+   - The strength score behind the calibration ladder ranks a 7-win draft deck over a 0 or 1-win deck only 55% of the time.
+2. **Commander decks with a shared plan.** Ours lost all 24 blind pairs against real decks. The first cause is no plan shared by the cards. Best fit takes a plain shape even where the commander's theme can be built, nothing caps removal (22 cards a deck against about 8), and the support cards rarely serve the plan. A theme deck from thin bulk is no better than a plain one, so commit only where the pool fills the plan with good cards. Before any builder change, judge the commander's theme deck against best fit and the real deck. Also untested on its own: evasive threats at 100 (27 to 12 in theme pairs, seen only after the fact).
 3. **Commander wants still missed:** tribal commanders that supply themselves (Ezuri), "creature card in your graveyard" commanders, commanders that want several kinds (Sram).
 4. **Cards strength cannot read:** Leveler, City in a Bottle, Apocalypse Chime, False Floor, Explorer's Scope, Iron Mastiff.
 5. **Weak points of the land and use prices of 26.0.111,** one at a time, each judged: split cards pay for both halves, creatures that grow lose keyword credit, costs with {X} read as nothing.
@@ -15,7 +19,8 @@ Pending work only, ranked within each group. An item is removed when it is built
 
 - Goldfishing: draw, mulligan, and play a deck alone.
 - Playing against a computer opponent. The rules engine chosen for the judge should be groundwork for both.
-- Show the judge in the app: a score for a deck with a few short reasons.
+- Engine candidate for the computer opponent: phase.rs (MIT or Apache-2.0, runs in the browser). Test it on a real iPhone first, and check its history for Forge's GPL card scripts.
+- Show the judge in the app: a score for a deck with a few short reasons. It needs no language model, and the builder never tunes itself to that score.
 
 ## App Store release
 
