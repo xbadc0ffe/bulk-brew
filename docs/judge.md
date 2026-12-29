@@ -100,14 +100,15 @@ False alarms: 3.9% on 7-win draft decks, 3.8% on precons. The two land rows of a
 
 ### B. Results model
 
-| Exam (sat 2026-12-29)          | Right                | Mark        |
-| ------------------------------ | -------------------- | ----------- |
-| 4,768 plain pairs, sealed sets | 60.5% (59.1 to 61.8) | passed      |
-| Damaged copies at 100          | 92.5%                | passed      |
-| Damaged copies at 60, 40, 20   | 60%, 40%, 65%        | missed      |
-| 29 precon win rates            | 0.20                 | missed 0.37 |
+| Exam (sat 2026-12-29)                             | Right                | Mark        |
+| ------------------------------------------------- | -------------------- | ----------- |
+| 4,768 plain pairs, sealed sets                    | 60.5% (59.1 to 61.8) | passed      |
+| Damaged copies at 100                             | 92.5%                | passed      |
+| Damaged copies at 60, 40, 20                      | 60%, 40%, 65%        | missed      |
+| 29 precon win rates                               | 0.20                 | missed 0.37 |
+| Winning decks rebuilt worse, 60 (33 pairs) and 40 | 63.6% and 47.5%      | missed      |
 
-So it has passed at no size in full. On the same sealed pairs the builder's strength score gets 57.5%, and it does better than the model on the precons (0.55) and on the damaged copies (76%); it cannot be a judge, since the builder picks cards by it. The model gives rarity no weight: with it, results improve by three points, but the model then prefers decks whose cheap spells were swapped for random expensive rares.
+So it has passed at no size in full: it may explain a deck, and never decides. On 500 further rebuilt pairs from the choosing sets it gets 63.8% at 40. A card model fitted to the very set being judged gets 82.6% there, so the 80% mark at 40 is close to the best anyone can do; it stands, and a miss by a few points should be read with that in mind. On the same sealed pairs the builder's strength score gets 57.5%, and it does better than the model on the precons (0.55) and on the damaged copies (76%); it cannot be a judge, since the builder picks cards by it. The model gives rarity no weight: with it, results improve by three points, but the model then prefers decks whose cheap spells were swapped for random expensive rares.
 
 ### C. Games
 
