@@ -14,18 +14,24 @@ import type { Size } from './ask-prompts.ts';
 export const EXAMS_DIR = path.join(JUDGE_DIR, 'exams');
 export const SHELF_FILE = path.join(ROOT, 'eval', 'judge-shelf.json');
 
-/** An exam file the asker may open. Sealed exams need a word on the command line. */
-export function examPath(name: string, sealedOk = false): string {
+/**
+ * An exam file the asker may open. The choosing exams and the sealed ones each
+ * need a word on the command line, so neither is opened by a slip.
+ */
+export function examPath(name: string, sealedOk = false, chooseOk = sealedOk): string {
   const file = path.resolve(EXAMS_DIR, name.endsWith('.json') ? name : `${name}.json`);
   if (path.dirname(file) !== EXAMS_DIR) throw new Error(`${name} is not in the exams folder`);
-  if (!path.basename(file).startsWith('design-') && !sealedOk)
-    throw new Error(`${name} is not a design exam; --sealed-exam opens it, once`);
+  const base = path.basename(file);
+  if (base.startsWith('choose-') ? !chooseOk : !base.startsWith('design-') && !sealedOk)
+    throw new Error(
+      `${name} is not a design exam; --choosing opens a choose exam, --sealed-exam a final one, once`,
+    );
   return file;
 }
 
 /** The pairs in an order that follows a hash of their ids, so the first 30 are a fair sample. */
-export function readExam(name: string, sealedOk = false): ExamPair[] {
-  const file = examPath(name, sealedOk);
+export function readExam(name: string, sealedOk = false, chooseOk = sealedOk): ExamPair[] {
+  const file = examPath(name, sealedOk, chooseOk);
   const exam = JSON.parse(readFileSync(file, 'utf8')) as { pairs: ExamPair[] };
   return [...exam.pairs].sort((x, y) => hash32(`order:${x.id}`) - hash32(`order:${y.id}`));
 }

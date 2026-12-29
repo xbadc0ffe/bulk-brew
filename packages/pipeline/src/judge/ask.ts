@@ -56,6 +56,7 @@ options
   --effort <e>      low, medium, high, xhigh, max (default low)
   --at-once <n>     calls at once, at most 4 (default 4)
   --dry             print the first question and the count, ask nothing
+  --choosing        allow a choose exam, for a choice between prompts written down before
   --sealed-exam     allow an exam that is not a design exam`;
 
 const LEDGER = path.join(ASKS_DIR, 'ledger.jsonl');
@@ -74,7 +75,7 @@ const need = (name: string): string => {
 
 function exam(): ExamPair[] {
   const size = num('size', 0);
-  return readExam(need('exam'), flag('sealed-exam'))
+  return readExam(need('exam'), flag('sealed-exam'), flag('choosing') || flag('sealed-exam'))
     .filter((p) => !size || p.size === size)
     .slice(num('from', 0), arg('to') === undefined ? undefined : num('to', 0));
 }

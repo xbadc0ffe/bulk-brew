@@ -468,6 +468,9 @@ describe('exam files', () => {
   it('never opens the keys, and sealed exams only when told', () => {
     expect(() => examPath('../keys/design-wide')).toThrow('not in the exams folder');
     expect(() => examPath('final-wide')).toThrow('not a design exam');
+    expect(() => examPath('choose-wide')).toThrow('--choosing');
+    expect(() => examPath('final-wide', false, true)).toThrow('not a design exam');
+    expect(examPath('choose-wide', false, true)).toMatch(/choose-wide\.json$/);
     expect(examPath('final-wide', true)).toMatch(/final-wide\.json$/);
     expect(examPath('design-wide')).toMatch(/design-wide\.json$/);
   });
