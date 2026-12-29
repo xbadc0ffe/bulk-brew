@@ -4,6 +4,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import type { CardIndex } from '@bulk-brew/core';
 import { arg, flag, hash32 } from '../corpus.ts';
 import { readRubric } from '../review/packets.ts';
 import { jobContext, loadCards, readExam, readShelf, SHELF_FILE } from './ask-files.ts';
@@ -34,7 +35,15 @@ import {
 } from './ask-model.ts';
 import { PAIR_SHAPES, type PairShape, type Size } from './ask-prompts.ts';
 import { rubricQuestions } from './ask-rubric.ts';
-import { commanderDecks, commanderPool, makeShelf } from './ask-shelf.ts';
+import {
+  commanderDecks,
+  commanderPool,
+  ladder,
+  shelfFrom,
+  shelfScouts,
+  type Scout,
+} from './ask-shelf.ts';
+import { gradeOf } from './ask-score.ts';
 
 const USAGE = `usage: npm run judge:ask -- <command> --run <name> --cap <most calls> [options]
   pair        which of two decks wins more, both orders (--critics <run> adds that run's findings)
@@ -44,7 +53,8 @@ const USAGE = `usage: npm run judge:ask -- <command> --run <name> --cap <most ca
   trap        a deck against its copy with cheap spells swapped for costly rares (--swaps 6)
   commander   whose deck is it? five commanders to choose from
   rubric      today's panel question, for comparison
-  shelf       write the fixed shelf (once; a new shelf makes old grades useless)
+  scout       measure the decks a shelf is chosen from (--size), in run scout-<size>
+  shelf       write the fixed shelf from the four scout runs (a new shelf makes old grades useless)
   usage       calls, tokens, and seconds of every run so far
 options
   --exam <name>     exam file in data/review/judge/exams (design-wide, ...)
@@ -96,6 +106,13 @@ function oneSize(pairs: readonly ExamPair[]): Size {
   return [...sizes][0]!;
 }
 
+function scouts(index: CardIndex, size: Size): Scout[] {
+  const taken = ['design-wide', 'design-plain', 'design-damaged', 'design-rebuilt'].flatMap((e) =>
+    readExam(e).flatMap((p) => [p.a, p.b]),
+  );
+  return shelfScouts(index, taken, size);
+}
+
 function questions(command: string): Question[] {
   const index = loadCards();
   const ctx: JobContext = jobContext(index, arg('effort') ?? 'low');
@@ -128,6 +145,15 @@ function questions(command: string): Question[] {
           : d,
       );
       return gradeQuestions(decks, size, shelf, ctx, num('repeat', 1));
+    }
+    case 'scout': {
+      const size = num('size', 0) as Size;
+      const list = scouts(index, size);
+      const decks = list.map((d, i) => ({ id: `scout-${size}-${i + 1}`, deck: d.deck }));
+      return gradeQuestions(decks, size, ladder(list, index), ctx, 1).map((q, i) => ({
+        ...q,
+        about: { ...q.about, source: list[i]!.id, group: list[i]!.group },
+      }));
     }
     case 'clones': {
       const pairs = exam();
@@ -189,10 +215,17 @@ async function main(): Promise<number> {
   if (command === 'shelf') {
     if (existsSync(SHELF_FILE))
       throw new Error(`${SHELF_FILE} exists; delete it to make a new one`);
-    const taken = ['design-wide', 'design-plain', 'design-damaged'].flatMap((e) =>
-      readExam(e).flatMap((p) => [p.a, p.b]),
-    );
-    writeFileSync(SHELF_FILE, JSON.stringify(makeShelf(loadCards(), taken), null, 1) + '\n');
+    const index = loadCards();
+    const shelf = ([100, 60, 40, 20] as const).map((size) => {
+      const wins = new Map(
+        readAnswers(path.join(ASKS_DIR, `scout-${size}`)).map((a) => [
+          String(a.about.source),
+          gradeOf(a)!.mean,
+        ]),
+      );
+      return [size, shelfFrom(scouts(index, size), wins, index)];
+    });
+    writeFileSync(SHELF_FILE, JSON.stringify(Object.fromEntries(shelf), null, 1) + '\n');
     return 0;
   }
   const list = questions(command);

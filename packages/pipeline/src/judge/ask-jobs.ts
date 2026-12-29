@@ -266,6 +266,28 @@ export function expensiveCopy(
 }
 
 /**
+ * How alike two commanders are: the creature types and function tags they
+ * share, each counting more the fewer commanders have it. It only picks
+ * rivals; the model never sees it.
+ */
+export function likeness(pool: readonly CardRecord[]): (a: CardRecord, b: CardRecord) => number {
+  const marks = (c: CardRecord) =>
+    new Set([...c.tags, ...(c.typeLine.split('—')[1] ?? '').split(/[\s/]+/).filter(Boolean)]);
+  const count = new Map<string, number>();
+  for (const c of pool) for (const m of marks(c)) count.set(m, (count.get(m) ?? 0) + 1);
+  return (a, b) => {
+    const theirs = marks(b);
+    let sum = 0;
+    for (const m of marks(a))
+      if (theirs.has(m)) sum += Math.log((pool.length + 1) / (count.get(m) ?? 1));
+    return sum;
+  };
+}
+
+/** Rivals of the real commander that share its types or theme; the rest are any of its colors. */
+const HARD_RIVALS = 2;
+
+/**
  * The deck without its commander beside five commanders of the same colors. A
  * deck whose colors have too few commanders is left out.
  */
@@ -276,6 +298,7 @@ export function commanderQuestions(
   choices = 5,
   hide = false,
 ): Question[] {
+  const alike = likeness(commanders);
   return decks.flatMap(({ id, deck }) => {
     const { cards, commanders: own } = resolveDeck(deck, ctx.source);
     if (own.length !== 1) throw new Error(`${id} needs exactly one commander`);
@@ -284,10 +307,16 @@ export function commanderQuestions(
     const held = new Set(cards.map((c) => c.card.id));
     const order = (salt: string) => (x: CardRecord, y: CardRecord) =>
       hash32(`${salt}:${id}:${x.id}`) - hash32(`${salt}:${id}:${y.id}`);
-    const others = commanders
-      .filter((c) => c.id !== real.id && !held.has(c.id) && key(c) === key(real))
-      .sort(order('other'))
-      .slice(0, choices - 1);
+    const rivals = commanders.filter(
+      (c) => c.id !== real.id && !held.has(c.id) && key(c) === key(real),
+    );
+    const hard = [...rivals]
+      .sort((x, y) => alike(real, y) - alike(real, x) || order('other')(x, y))
+      .slice(0, HARD_RIVALS);
+    const others = [...hard, ...rivals.filter((c) => !hard.includes(c)).sort(order('other'))].slice(
+      0,
+      choices - 1,
+    );
     if (others.length < choices - 1) return [];
     const list = [real, ...others].sort(order('seat'));
     const view = viewFor(
@@ -306,7 +335,13 @@ export function commanderQuestions(
           list.map((c) => cardLine(c, view)),
         ),
         effort: ctx.effort,
-        about: { ask: 'commander', deck: id, hidden: hide, right: list.indexOf(real) + 1 },
+        about: {
+          ask: 'commander',
+          deck: id,
+          hidden: hide,
+          right: list.indexOf(real) + 1,
+          hard: hard.map((c) => list.indexOf(c) + 1),
+        },
       },
     ];
   });
