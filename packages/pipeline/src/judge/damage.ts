@@ -1,5 +1,6 @@
 // A real deck's damaged copy: a third of its nonland spells swapped for random
-// bulk cards of the same colors and the nearest mana value (docs/judge.md).
+// cards of the same colors and the nearest mana value (docs/judge.md), from a
+// bulk box or, for a rebuilt draft deck, from the packs of its own set.
 
 import {
   factsFor,
@@ -16,9 +17,19 @@ import { deckColors, RARITY_SHARE, recordsOf } from '../corpus.ts';
 
 const SHARE = 1 / 3;
 
-function pickRarity(next: () => number): Rarity {
+export type RarityOdds = readonly (readonly [Rarity, number])[];
+
+/** A pack's seven commons, three uncommons, and one rare, a mythic one time in eight. */
+export const BOOSTER_ODDS: RarityOdds = [
+  ['common', 7 / 11],
+  ['uncommon', 3 / 11],
+  ['rare', 7 / 88],
+  ['mythic', 1 / 88],
+];
+
+function pickRarity(odds: RarityOdds, next: () => number): Rarity {
   let roll = next();
-  for (const [rarity, share] of RARITY_SHARE) {
+  for (const [rarity, share] of odds) {
     if (roll < share) return rarity;
     roll -= share;
   }
@@ -37,10 +48,11 @@ export function shuffle<T>(xs: readonly T[], next: () => number): T[] {
 /** The damaged main deck, or undefined when too few of its cards have a stand-in. */
 export function damage(
   deck: { size: DeckSize; commander?: string[]; cards: [string, number][] },
-  bulk: Map<Rarity, CardRecord[]>,
+  source: Map<Rarity, CardRecord[]>,
   index: CardIndex,
   config: BulkBrewConfig,
   next: () => number,
+  odds: RarityOdds = RARITY_SHARE,
 ): [string, number][] | undefined {
   const isSpell = (card: CardRecord) => {
     const f = factsFor(index, config, card);
@@ -66,9 +78,9 @@ export function damage(
       fitsColors(c, colors, deck.size) &&
       !hasColorlessPip(c) &&
       !(deck.size === 100 && c.commanderLegality);
-    const first = pickRarity(next);
-    const order = [first, ...RARITY_SHARE.map(([r]) => r).filter((r) => r !== first)];
-    const pool = order.map((r) => bulk.get(r)!.filter(same)).find((list) => list.length > 0);
+    const first = pickRarity(odds, next);
+    const order = [first, ...odds.map(([r]) => r).filter((r) => r !== first)];
+    const pool = order.map((r) => source.get(r)!.filter(same)).find((list) => list.length > 0);
     if (!pool) continue;
     const gap = Math.min(...pool.map((c) => Math.abs(c.mv - card.mv)));
     const near = pool.filter((c) => Math.abs(c.mv - card.mv) === gap);

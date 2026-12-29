@@ -17,7 +17,7 @@ export interface Deck {
 export type Side = 'a' | 'b';
 export interface Pair {
   id: string;
-  kind: 'wide' | 'plain' | 'damaged';
+  kind: 'wide' | 'plain' | 'damaged' | 'rebuilt' | 'precon';
   size: number;
   a: Deck;
   b: Deck;

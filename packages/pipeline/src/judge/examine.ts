@@ -4,7 +4,7 @@
 //        npm run judge:examine -- --exam <name> --answers <file> --part <A|B|C|D>
 //        --yardsticks   the same pairs by simple counts: lands, rarity, popularity, builder strength
 //        --reasons <n>  part B's reasons for the first n pairs (never on a sealed exam)
-//        --final        needed for final-* and precons; each part sits those once, noted in looks.json
+//        --final        needed for final-*, precons, and precon-pairs; each part sits those once, noted in looks.json
 //
 // An answers file holds { "<pair id>": "a" | "b" | "tie" }, or for precons
 // { "<deck id>": <number, higher is better> }. A tie and a pair left out count
@@ -122,7 +122,7 @@ function main(): void {
   const answersFile = arg('answers');
   const part = answersFile ? arg('part') : 'B';
   if (!part) throw new Error('--part <A|C|D> is needed with --answers');
-  const sealed = name.startsWith('final-') || name === 'precons';
+  const sealed = name.startsWith('final-') || name.startsWith('precon');
   if (sealed && arg('reasons')) throw new Error('no deck of a final exam may be shown');
   const index = loadIndex();
   const model = resultsConfig();

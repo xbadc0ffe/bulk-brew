@@ -2,7 +2,7 @@
 // data/review/judge. The sealed sets are read here and nowhere else, and only
 // counts about them are printed.
 //
-// Usage: npm run judge:exams -- [--only design|choose|final|precons]
+// Usage: npm run judge:exams -- [--only design|choose|final|precons|precon-pairs|rebuilt]
 //
 // 17Lands raw files come from data/corpus/raw; precon win rates from
 // data/review/judge/sources/precon-winrates.json, typed in by hand from
@@ -10,10 +10,20 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { BulkBrewConfig, CardIndex, DeckSize } from '@bulk-brew/core';
+import {
+  RARITIES,
+  type BulkBrewConfig,
+  type CardIndex,
+  type CardRecord,
+  type DeckSize,
+  type Rarity,
+} from '@bulk-brew/core';
 import { loadConfigDir } from '../check-config.ts';
 import { arg, hash32, loadCorpus, noiseSource, rng, ROOT, type CorpusDeck } from '../corpus.ts';
-import { damage, shuffle } from './damage.ts';
+import { rarityOf } from '../transform.ts';
+import { readJsonl } from '../read.ts';
+import type { ScryfallCard } from '../scryfall.ts';
+import { BOOSTER_ODDS, damage, shuffle } from './damage.ts';
 import {
   CHOOSING_SETS,
   DESIGN_SETS,
@@ -27,6 +37,7 @@ import {
   deckOf,
   JUDGE_DIR,
   loadIndex,
+  readJudgeFile,
   writeJudgeFile,
   type Answers,
   type Deck,
@@ -40,6 +51,18 @@ import { half } from './split.ts';
 /** The examiner's card model learns from this share of a set's events, by date, and is used on the rest. */
 const EARLY = 0.7;
 const DAMAGED_EACH = 40;
+/** 60-card decks that won or were built to, unlike starter products. */
+const TOURNAMENT_KINDS = new Set([
+  'World Championship Deck',
+  'Pro Tour Deck',
+  'Event Deck',
+  'Modern Event Deck',
+  'Challenger Deck',
+  'Pioneer Challenger Deck',
+]);
+/** Precon pairs: the least gap in win rate, in points, and how many. */
+const PRECON_GAP = 8;
+const PRECON_PAIRS = 60;
 const SIZES: readonly DeckSize[] = [100, 60, 40, 20];
 const RANKS = ['bronze', 'silver', 'gold', 'platinum', 'diamond', 'mythic'];
 
@@ -265,6 +288,156 @@ function damagedExam(
   write(name, items);
 }
 
+/**
+ * The cards of each set that its drafters played, by their rarity in that
+ * set. Tens of thousands of decks play nearly every card of the packs;
+ * Scryfall's own booster flag is still unset for the newer sets.
+ */
+async function draftedCards(
+  files: readonly EventFile[],
+  index: CardIndex,
+): Promise<Map<string, Map<Rarity, CardRecord[]>>> {
+  const played = new Map(
+    files.map((f) => [
+      f.set.toLowerCase(),
+      new Set(f.events.flatMap((e) => e.cards.map(([id]) => id))),
+    ]),
+  );
+  const found = new Map(files.map((f) => [f.set.toLowerCase(), new Map<string, Rarity>()]));
+  const file = path.join(ROOT, 'data', 'raw', 'default_cards.jsonl.gz');
+  for await (const p of readJsonl<ScryfallCard>(file)) {
+    const rarity = rarityOf(p.rarity);
+    const id = p.oracle_id;
+    if (!id || !rarity || !played.get(p.set)?.has(id)) continue;
+    const cards = found.get(p.set)!;
+    // A card printed at two rarities in one set counts at the lower.
+    const have = cards.get(id);
+    if (!have || RARITIES.indexOf(rarity) < RARITIES.indexOf(have)) cards.set(id, rarity);
+  }
+  return new Map(
+    files.map((f) => {
+      const by = new Map<Rarity, CardRecord[]>(BOOSTER_ODDS.map(([r]) => [r, []]));
+      const cards = [...found.get(f.set.toLowerCase())!];
+      for (const [id, rarity] of cards.sort((x, y) => (x[0] < y[0] ? -1 : 1)))
+        by.get(rarity)!.push(index.get(id)!);
+      return [f.set, by];
+    }),
+  );
+}
+
+/** Deck ids already used by exams on disk, so no deck comes back with another set of swaps. */
+function usedIn(names: readonly string[]): Set<string> {
+  const out = new Set<string>();
+  for (const name of names)
+    for (const { source } of Object.values(readJudgeFile<Answers>('keys', name)))
+      for (const id of [source.better, source.worse]) out.add(id.replace(/^damaged:/, ''));
+  return out;
+}
+
+/** Winning decks beside worse rebuilds: draft decks with cards of their own set, tournament decks with bulk. */
+async function rebuiltExam(
+  prefix: 'design' | 'choose' | 'final',
+  files: EventFile[],
+  precons: CorpusDeck[],
+  index: CardIndex,
+  config: BulkBrewConfig,
+): Promise<void> {
+  const name = `${prefix}-rebuilt`;
+  const earlier = ['plain', 'wide', ...(prefix === 'choose' ? [] : ['damaged'])];
+  const used = usedIn(earlier.map((e) => `${prefix}-${e}`));
+  const items: Item[] = [];
+  const add = (size: DeckSize, id: string, cards: [string, number][], worse: [string, number][]) =>
+    items.push({
+      kind: 'rebuilt',
+      size,
+      better: deckOf(index, cards),
+      worse: deckOf(index, worse),
+      source: { better: id, worse: `rebuilt:${id}` },
+    });
+
+  const packs = await draftedCards(files, index);
+  const drafted = files.map((f) => {
+    const next = seeded(`${name}:${f.set}`);
+    const source = packs.get(f.set)!;
+    const wins = f.events.filter((e) => e.wins === 7 && !used.has(e.id));
+    const out: { id: string; cards: [string, number][]; worse: [string, number][] }[] = [];
+    for (const e of shuffle(wins, next)) {
+      if (out.length === DAMAGED_EACH) break;
+      const worse = damage({ size: 40, cards: e.cards }, source, index, config, next, BOOSTER_ODDS);
+      if (worse) out.push({ id: e.id, cards: e.cards, worse });
+    }
+    const n = [...source.values()].map((c) => c.length).join('/');
+    console.log(`  ${f.set}: ${n} commons/uncommons/rares/mythics to swap in`);
+    return out;
+  });
+  for (const d of spread(drafted, DAMAGED_EACH)) add(40, d.id, d.cards, d.worse);
+
+  if (prefix !== 'choose') {
+    const side = prefix === 'design' ? 'design' : 'sealed';
+    const other = new Set(precons.filter((d) => half(d.id) !== side).map((d) => listKey(d.cards)));
+    const next = seeded(`${name}:60`);
+    const bulk = noiseSource(index);
+    const seen = new Set<string>();
+    const own = precons.filter(
+      (d) => d.size === 60 && TOURNAMENT_KINDS.has(d.kind) && half(d.id) === side,
+    );
+    const fresh = own.filter((d) => {
+      const key = listKey(d.cards);
+      if (used.has(d.id) || other.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    let made = 0;
+    for (const d of shuffle(fresh, next)) {
+      if (made === DAMAGED_EACH) break;
+      const worse = damage({ size: 60, cards: d.cards }, bulk, index, config, next);
+      if (!worse) continue;
+      made++;
+      add(60, d.id, d.cards, worse);
+    }
+    console.log(
+      `  size 60: ${made} pairs of ${own.length} tournament decks in this half, ${fresh.length} not used before`,
+    );
+  }
+  write(name, items);
+}
+
+/** Precons whose win rates lie well apart, every deck about as often as the others on its side of the gap. */
+function preconPairs(): void {
+  const { decks } = readJudgeFile<PreconExam>('exams', 'precons');
+  const key = readJudgeFile<PreconAnswers>('keys', 'precons');
+  const rate = (d: { id: string }) => key[d.id]!.winRate;
+  const next = seeded('precon-pairs');
+  let open = shuffle(
+    decks.flatMap((x) =>
+      decks.filter((y) => rate(x) - rate(y) >= PRECON_GAP).map((y) => ({ better: x, worse: y })),
+    ),
+    next,
+  );
+  const uses = new Map(decks.map((d) => [d.id, 0]));
+  const items: Item[] = [];
+  while (items.length < PRECON_PAIRS && open.length > 0) {
+    const cost = (p: (typeof open)[number]) => uses.get(p.better.id)! + uses.get(p.worse.id)!;
+    const pick = open.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+    open = open.filter((p) => p !== pick);
+    for (const d of [pick.better, pick.worse]) uses.set(d.id, uses.get(d.id)! + 1);
+    items.push({
+      kind: 'precon',
+      size: 100,
+      better: pick.better.deck,
+      worse: pick.worse.deck,
+      source: { better: pick.better.id, worse: pick.worse.id },
+    });
+  }
+  const times = (list: PreconExam['decks']) =>
+    `${Math.min(...list.map((d) => uses.get(d.id)!))} to ${Math.max(...list.map((d) => uses.get(d.id)!))} times`;
+  const top = new Set(items.map((i) => i.source.better));
+  console.log(
+    `  ${top.size} stronger decks used ${times(decks.filter((d) => top.has(d.id)))}, ${decks.length - top.size} weaker ones ${times(decks.filter((d) => !top.has(d.id)))}`,
+  );
+  write('precon-pairs', items);
+}
+
 function preconExam(precons: CorpusDeck[], index: CardIndex): void {
   const file = path.join(JUDGE_DIR, 'sources', 'precon-winrates.json');
   if (!existsSync(file)) {
@@ -316,19 +489,23 @@ async function main(): Promise<void> {
     { part: 'final', sets: SEALED_SETS, read: readEvents },
   ] as const;
   for (const { part, sets, read } of groups) {
-    if (!wanted(part)) continue;
+    if (!wanted(part) && only !== 'rebuilt') continue;
     const files: EventFile[] = [];
     for (const set of sets) {
       const f = await read(set, index);
       report(f, part === 'final');
       files.push(f);
     }
-    draftExams(part, files, index, part === 'final' ? 'final-all' : undefined);
-    if (part === 'design') damagedExam('design', files, precons, index, config);
-    if (part === 'final') damagedExam('sealed', files, precons, index, config);
+    if (wanted(part)) {
+      draftExams(part, files, index, part === 'final' ? 'final-all' : undefined);
+      if (part === 'design') damagedExam('design', files, precons, index, config);
+      if (part === 'final') damagedExam('sealed', files, precons, index, config);
+    }
+    await rebuiltExam(part, files, precons, index, config);
     files.length = 0;
   }
   if (wanted('precons')) preconExam(precons, index);
+  if (wanted('precons') || only === 'precon-pairs') preconPairs();
 }
 
 if (import.meta.main) await main();
