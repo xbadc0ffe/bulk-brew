@@ -69,7 +69,11 @@
     "review:check": "node packages/pipeline/src/review/check.ts",
     "review:agree": "node packages/pipeline/src/review/agree.ts",
     "review:calibrate": "node packages/pipeline/src/review/calibrate.ts",
-    "review:known": "node packages/pipeline/src/review/known.ts"
+    "review:known": "node packages/pipeline/src/review/known.ts",
+    "judge:exams": "node --max-old-space-size=8000 packages/pipeline/src/judge/exams.ts",
+    "judge:fit": "node --max-old-space-size=6000 packages/pipeline/src/judge/fit.ts",
+    "judge:traps": "node packages/pipeline/src/judge/traps.ts",
+    "judge:examine": "node packages/pipeline/src/judge/examine.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,2479 @@
+{
+  "version": "1",
+  "provenance": {
+    "about": "Written by npm run judge:fit, never by hand. Log-odds of winning a draft game per unit of each trait in packages/core/src/judge/traits.ts. No card or set is named.",
+    "source": "17Lands public game data, Premier Draft (https://www.17lands.com/public_datasets), CC BY 4.0",
+    "sets": [
+      "FDN",
+      "BLB",
+      "TDM",
+      "FIN",
+      "EOE",
+      "TLA",
+      "ECL",
+      "TMT"
+    ],
+    "date": "2026-12-29",
+    "events": 286280,
+    "games": 1737224,
+    "cardData": "2026-12-29.s2.l11-9-6.f1",
+    "ridge": 8000,
+    "leftOut": [
+      "rarity"
+    ],
+    "notFitted": {
+      "landsFar": -0.1
+    }
+  },
+  "weights": {
+    "kills": 0.48196,
+    "burnsCreature": 0.25739,
+    "pings": -0.46917,
+    "killsIf": 0.29541,
+    "killsOnBody": 0.56215,
+    "killsCheaply": 0.30219,
+    "killsDearly": 0.08001,
+    "killsAgain": 0.25753,
+    "answersOther": -0.12715,
+    "fights": 0.57949,
+    "sweeps": 1.02214,
+    "edict": 0.49505,
+    "locksDown": 0.2146,
+    "tempo": -0.01047,
+    "tempoOnBody": 0.34481,
+    "counters": 0.41442,
+    "discards": 0.11685,
+    "narrow": -0.227,
+    "stax": 0.45006,
+    "goad": 0,
+    "cardsGained": 0.03234,
+    "cardsOnBody": 0.28968,
+    "cardsAgain": -0.03353,
+    "cardsIf": 0.18995,
+    "replacesItself": 0.31586,
+    "cantrip": 0.24434,
+    "filters": -0.04273,
+    "tutors": 0.55892,
+    "returns": 0.06288,
+    "reanimates": -0.0444,
+    "twoSpells": -0.13749,
+    "cycling": -1.06287,
+    "millsYou": -0.19389,
+    "creature": -0.0141,
+    "power": 0.16841,
+    "toughness": 0.04795,
+    "noPower": 0.38903,
+    "variableBody": 0.41347,
+    "vanilla": 0.20388,
+    "firstStrike": 0.72183,
+    "doubleStrike": 0.15212,
+    "deathtouch": 0.13545,
+    "lifelink": 0.46159,
+    "haste": 0.05281,
+    "vigilance": 0.24414,
+    "reach": 0.01072,
+    "ward": 0.31183,
+    "hexproof": 0.52219,
+    "indestructible": -0.74001,
+    "defender": -0.79857,
+    "prowess": -0.2735,
+    "flying": 0.1495,
+    "flyingPower": 0.07475,
+    "menace": 0.31108,
+    "trample": 0.35679,
+    "tramplePower": -0.04465,
+    "slipsPast": 0.09714,
+    "grantsEvasion": 0.20673,
+    "effects": 0.17776,
+    "words": 0.21491,
+    "entersWithEffect": 0.38361,
+    "manaSink": 0.00421,
+    "xCost": -0.05885,
+    "tokenBodies": -0.05948,
+    "tokenStats": 0.22103,
+    "tokensAgain": 0.2815,
+    "tokensFly": 0.63831,
+    "otherTokens": 0.04833,
+    "copyTokens": -0.35987,
+    "copy": 0.14725,
+    "blink": -0.36881,
+    "sacrifices": -0.54745,
+    "grows": -0.1529,
+    "growsAgain": 0.08766,
+    "growsTeam": 0.11492,
+    "pumpsTeam": 0.34931,
+    "pumpsSelf": -0.11744,
+    "pumpsOne": 0.14979,
+    "trick": -0.28723,
+    "protects": 0.13798,
+    "minusCounters": -0.56757,
+    "instant": 0.06779,
+    "sorcery": -0.0759,
+    "planeswalker": 0.79155,
+    "aura": -0.35512,
+    "equipment": -0.10701,
+    "vehicle": 0.86732,
+    "saga": 1.15727,
+    "enchantment": 0.10351,
+    "artifact": 0.0312,
+    "flash": 0.07998,
+    "gainsLife": 0.19361,
+    "drains": -0.21658,
+    "burnsPlayer": -0.04431,
+    "drainsAgain": -0.14847,
+    "hurtsYou": -0.62727,
+    "millsThem": -0.17047,
+    "drawback": -0.10403,
+    "ramps": 0.01708,
+    "manaOnce": -0.11301,
+    "costReducer": -0.59273,
+    "cost1": 0.10184,
+    "cost2": 0.08664,
+    "cost3": 0.01501,
+    "cost4": -0.15611,
+    "cost5": -0.10356,
+    "cost6": -0.10017,
+    "cost7": 0.00671,
+    "extraPips": 0.39161,
+    "gold": 0.34189,
+    "colorless": -0.7622,
+    "landsUnder": 0.05208,
+    "landsOver": -0.06643,
+    "landsOverCheap": 0.03677,
+    "nonbasics": -0.07314,
+    "meanCost": -0.01917,
+    "meanCostSquared": 0.11901,
+    "cheapShare": -0.01145,
+    "cheapShareSquared": -1.28783,
+    "dearShare": 0.00795,
+    "dearShareSquared": -0.4804,
+    "creatureShare": 0.05191,
+    "creatureShareSquared": 0.28011,
+    "colors1": 0.06523,
+    "colors3": -0.07461,
+    "splash": -0.06651,
+    "colorShort": -1.4757,
+    "distinctShare": -0.20599,
+    "landsFar": -0.1
+  },
+  "ranges": {
+    "landsUnder": [
+      0,
+      1.5
+    ],
+    "landsOver": [
+      0,
+      1.5
+    ],
+    "landsOverCheap": [
+      -0.413,
+      0.6818
+    ],
+    "nonbasics": [
+      0,
+      0.4706
+    ],
+    "meanCost": [
+      2.2,
+      3.9565
+    ],
+    "meanCostSquared": [
+      0,
+      0.9184
+    ],
+    "cheapShare": [
+      0.2083,
+      0.7083
+    ],
+    "cheapShareSquared": [
+      0.0001,
+      0.0836
+    ],
+    "dearShare": [
+      0,
+      0.4348
+    ],
+    "dearShareSquared": [
+      0,
+      0.189
+    ],
+    "creatureShare": [
+      0.2917,
+      0.8696
+    ],
+    "creatureShareSquared": [
+      0,
+      0.1284
+    ],
+    "colors1": [
+      0,
+      1
+    ],
+    "colors3": [
+      0,
+      1
+    ],
+    "splash": [
+      0,
+      1
+    ],
+    "colorShort": [
+      0.0046,
+      1
+    ],
+    "distinctShare": [
+      0.5833,
+      1
+    ]
+  },
+  "reference": {
+    "20": {
+      "decks": 254,
+      "source": "official Jumpstart packets",
+      "landShare": 0.4,
+      "scores": [
+        -0.2985,
+        0.0701,
+        0.1703,
+        0.2333,
+        0.2754,
+        0.2911,
+        0.3041,
+        0.3192,
+        0.3414,
+        0.3585,
+        0.3867,
+        0.4103,
+        0.4301,
+        0.4476,
+        0.4585,
+        0.4862,
+        0.5096,
+        0.5315,
+        0.5746,
+        0.6681,
+        0.7906
+      ],
+      "traits": {
+        "uncommon": [
+          0.3173,
+          3.79
+        ],
+        "rare": [
+          0.0847,
+          1.01
+        ],
+        "mythic": [
+          0.0198,
+          0.24
+        ],
+        "legendary": [
+          0.1141,
+          1.36
+        ],
+        "kills": [
+          0.0565,
+          0.68
+        ],
+        "burnsCreature": [
+          0.0758,
+          0.83
+        ],
+        "pings": [
+          0.0167,
+          0.2
+        ],
+        "killsIf": [
+          0.0335,
+          0.4
+        ],
+        "killsOnBody": [
+          0.027,
+          0.32
+        ],
+        "killsCheaply": [
+          0.0381,
+          0.46
+        ],
+        "killsDearly": [
+          0.0135,
+          0.16
+        ],
+        "killsAgain": [
+          0.0158,
+          0.19
+        ],
+        "answersOther": [
+          0.0165,
+          0.2
+        ],
+        "fights": [
+          0.0228,
+          0.27
+        ],
+        "sweeps": [
+          0.0048,
+          0.07
+        ],
+        "edict": [
+          0.0052,
+          0.06
+        ],
+        "locksDown": [
+          0.0181,
+          0.22
+        ],
+        "tempo": [
+          0.0304,
+          0.36
+        ],
+        "tempoOnBody": [
+          0.0277,
+          0.33
+        ],
+        "counters": [
+          0.0086,
+          0.1
+        ],
+        "discards": [
+          0.0138,
+          0.17
+        ],
+        "narrow": [
+          0.0063,
+          0.07
+        ],
+        "stax": [
+          0.003,
+          0.04
+        ],
+        "goad": [
+          0.002,
+          0.02
+        ],
+        "cardsGained": [
+          0.1461,
+          1.28
+        ],
+        "cardsOnBody": [
+          0.0602,
+          0.72
+        ],
+        "cardsAgain": [
+          0.0464,
+          0.56
+        ],
+        "cardsIf": [
+          0.0109,
+          0.13
+        ],
+        "replacesItself": [
+          0.0362,
+          0.43
+        ],
+        "cantrip": [
+          0.0274,
+          0.33
+        ],
+        "filters": [
+          0.0534,
+          0.64
+        ],
+        "tutors": [
+          0.0016,
+          0.02
+        ],
+        "returns": [
+          0.0076,
+          0.09
+        ],
+        "reanimates": [
+          0.0089,
+          0.11
+        ],
+        "twoSpells": [
+          0.0013,
+          0.02
+        ],
+        "cycling": [
+          0.0155,
+          0.19
+        ],
+        "millsYou": [
+          0.0174,
+          0.21
+        ],
+        "creature": [
+          0.6283,
+          7.51
+        ],
+        "power": [
+          -0.5358,
+          -0.54
+        ],
+        "toughness": [
+          -0.4038,
+          -0.4
+        ],
+        "noPower": [
+          0.0249,
+          0.3
+        ],
+        "variableBody": [
+          0.0063,
+          0.07
+        ],
+        "vanilla": [
+          0.0128,
+          0.15
+        ],
+        "firstStrike": [
+          0.0095,
+          0.11
+        ],
+        "doubleStrike": [
+          0.0036,
+          0.04
+        ],
+        "deathtouch": [
+          0.0194,
+          0.23
+        ],
+        "lifelink": [
+          0.0164,
+          0.2
+        ],
+        "haste": [
+          0.0158,
+          0.19
+        ],
+        "vigilance": [
+          0.0241,
+          0.29
+        ],
+        "reach": [
+          0.0211,
+          0.25
+        ],
+        "ward": [
+          0.002,
+          0.02
+        ],
+        "hexproof": [
+          0.0004,
+          0
+        ],
+        "indestructible": [
+          0.0007,
+          0.01
+        ],
+        "defender": [
+          0.0125,
+          0.15
+        ],
+        "prowess": [
+          0.0072,
+          0.09
+        ],
+        "creatureShare": [
+          0.6283,
+          62.83
+        ],
+        "creatureShareSquared": [
+          0.0054,
+          7.51
+        ],
+        "flying": [
+          0.1106,
+          1.32
+        ],
+        "flyingPower": [
+          0.2696,
+          1.27
+        ],
+        "menace": [
+          0.0112,
+          0.13
+        ],
+        "trample": [
+          0.0195,
+          0.23
+        ],
+        "tramplePower": [
+          0.0818,
+          0.22
+        ],
+        "slipsPast": [
+          0.0257,
+          0.31
+        ],
+        "grantsEvasion": [
+          0.0234,
+          0.28
+        ],
+        "effects": [
+          1.445,
+          1.45
+        ],
+        "words": [
+          0.7944,
+          0.79
+        ],
+        "entersWithEffect": [
+          0.1664,
+          1.99
+        ],
+        "manaSink": [
+          0.0692,
+          0.83
+        ],
+        "xCost": [
+          0.0073,
+          0.09
+        ],
+        "tokenBodies": [
+          0.1223,
+          1.12
+        ],
+        "tokenStats": [
+          0.0883,
+          1.12
+        ],
+        "tokensAgain": [
+          0.0366,
+          0.44
+        ],
+        "tokensFly": [
+          0.0187,
+          0.22
+        ],
+        "otherTokens": [
+          0.0355,
+          0.43
+        ],
+        "copyTokens": [
+          0.0039,
+          0.05
+        ],
+        "copy": [
+          0.0105,
+          0.13
+        ],
+        "blink": [
+          0.0066,
+          0.08
+        ],
+        "sacrifices": [
+          0.0352,
+          0.42
+        ],
+        "grows": [
+          0.0804,
+          0.95
+        ],
+        "growsAgain": [
+          0.0744,
+          0.89
+        ],
+        "growsTeam": [
+          0.0181,
+          0.22
+        ],
+        "pumpsTeam": [
+          0.051,
+          0.61
+        ],
+        "pumpsSelf": [
+          0.0643,
+          0.77
+        ],
+        "pumpsOne": [
+          0.0507,
+          0.61
+        ],
+        "trick": [
+          0.0293,
+          0.35
+        ],
+        "protects": [
+          0.0261,
+          0.31
+        ],
+        "minusCounters": [
+          0,
+          0
+        ],
+        "instant": [
+          0.1648,
+          1.97
+        ],
+        "sorcery": [
+          0.0873,
+          1.04
+        ],
+        "planeswalker": [
+          0.0043,
+          0.05
+        ],
+        "aura": [
+          0.0432,
+          0.52
+        ],
+        "equipment": [
+          0.0184,
+          0.22
+        ],
+        "vehicle": [
+          0.0017,
+          0.02
+        ],
+        "saga": [
+          0.0013,
+          0.02
+        ],
+        "enchantment": [
+          0.033,
+          0.39
+        ],
+        "artifact": [
+          0.0178,
+          0.21
+        ],
+        "flash": [
+          0.0273,
+          0.33
+        ],
+        "gainsLife": [
+          0.0649,
+          0.78
+        ],
+        "drains": [
+          0.0161,
+          0.19
+        ],
+        "burnsPlayer": [
+          0.0384,
+          0.46
+        ],
+        "drainsAgain": [
+          0.0361,
+          0.43
+        ],
+        "hurtsYou": [
+          0.0144,
+          0.17
+        ],
+        "millsThem": [
+          0.0066,
+          0.08
+        ],
+        "drawback": [
+          0.0145,
+          0.17
+        ],
+        "ramps": [
+          0.0342,
+          0.41
+        ],
+        "manaOnce": [
+          0.0235,
+          0.28
+        ],
+        "costReducer": [
+          0.0106,
+          0.13
+        ],
+        "cost1": [
+          0.1169,
+          1.4
+        ],
+        "cost2": [
+          0.2928,
+          3.5
+        ],
+        "cost3": [
+          0.2569,
+          3.07
+        ],
+        "cost4": [
+          0.1722,
+          2.06
+        ],
+        "cost5": [
+          0.0994,
+          1.19
+        ],
+        "cost6": [
+          0.0459,
+          0.55
+        ],
+        "cost7": [
+          0.0159,
+          0.19
+        ],
+        "meanCost": [
+          3.0478,
+          3.05
+        ],
+        "meanCostSquared": [
+          0.1065,
+          3.05
+        ],
+        "cheapShare": [
+          0.41,
+          40.97
+        ],
+        "cheapShareSquared": [
+          0.012,
+          40.97
+        ],
+        "dearShare": [
+          0.1609,
+          16.12
+        ],
+        "dearShareSquared": [
+          0.0322,
+          16.12
+        ],
+        "landsUnder": [
+          0,
+          8.05
+        ],
+        "landsOver": [
+          0.5512,
+          8.05
+        ],
+        "landsFar": [
+          0.0576,
+          8.05
+        ],
+        "landsOverCheap": [
+          0.034,
+          8.05
+        ],
+        "nonbasics": [
+          0.1499,
+          14.99
+        ],
+        "colors1": [
+          0.9843,
+          98.43
+        ],
+        "colors3": [
+          0,
+          0
+        ],
+        "splash": [
+          0.0157,
+          1.57
+        ],
+        "colorShort": [
+          0.0047,
+          0.13
+        ],
+        "extraPips": [
+          0.1625,
+          1.89
+        ],
+        "gold": [
+          0.0036,
+          0.04
+        ],
+        "colorless": [
+          0.0411,
+          0.49
+        ],
+        "distinctShare": [
+          0.9977,
+          99.77
+        ]
+      }
+    },
+    "40": {
+      "decks": 28628,
+      "source": "draft decks",
+      "landShare": 0.425,
+      "scores": [
+        -0.1854,
+        0.2237,
+        0.2805,
+        0.3184,
+        0.3474,
+        0.3701,
+        0.3919,
+        0.4114,
+        0.429,
+        0.4468,
+        0.464,
+        0.4812,
+        0.4984,
+        0.5158,
+        0.5352,
+        0.5556,
+        0.579,
+        0.6045,
+        0.6385,
+        0.6913,
+        1.1132
+      ],
+      "traits": {
+        "uncommon": [
+          0.3224,
+          7.48
+        ],
+        "rare": [
+          0.0886,
+          2.06
+        ],
+        "mythic": [
+          0.0161,
+          0.37
+        ],
+        "legendary": [
+          0.0787,
+          1.83
+        ],
+        "kills": [
+          0.0831,
+          1.93
+        ],
+        "burnsCreature": [
+          0.0861,
+          1.81
+        ],
+        "pings": [
+          0.0061,
+          0.14
+        ],
+        "killsIf": [
+          0.0356,
+          0.83
+        ],
+        "killsOnBody": [
+          0.0165,
+          0.38
+        ],
+        "killsCheaply": [
+          0.0518,
+          1.2
+        ],
+        "killsDearly": [
+          0.0131,
+          0.3
+        ],
+        "killsAgain": [
+          0.0022,
+          0.05
+        ],
+        "answersOther": [
+          0.0196,
+          0.46
+        ],
+        "fights": [
+          0.0284,
+          0.66
+        ],
+        "sweeps": [
+          0.006,
+          0.15
+        ],
+        "edict": [
+          0.0064,
+          0.15
+        ],
+        "locksDown": [
+          0.0113,
+          0.26
+        ],
+        "tempo": [
+          0.0336,
+          0.78
+        ],
+        "tempoOnBody": [
+          0.0217,
+          0.5
+        ],
+        "counters": [
+          0.017,
+          0.39
+        ],
+        "discards": [
+          0.019,
+          0.44
+        ],
+        "narrow": [
+          0.0127,
+          0.29
+        ],
+        "stax": [
+          0.001,
+          0.02
+        ],
+        "goad": [
+          0,
+          0
+        ],
+        "cardsGained": [
+          0.1749,
+          3
+        ],
+        "cardsOnBody": [
+          0.0784,
+          1.82
+        ],
+        "cardsAgain": [
+          0.0504,
+          1.17
+        ],
+        "cardsIf": [
+          0.0198,
+          0.46
+        ],
+        "replacesItself": [
+          0.0479,
+          1.11
+        ],
+        "cantrip": [
+          0.0313,
+          0.73
+        ],
+        "filters": [
+          0.0747,
+          1.73
+        ],
+        "tutors": [
+          0.0077,
+          0.18
+        ],
+        "returns": [
+          0.0065,
+          0.15
+        ],
+        "reanimates": [
+          0.0111,
+          0.26
+        ],
+        "twoSpells": [
+          0.008,
+          0.19
+        ],
+        "cycling": [
+          0.0098,
+          0.23
+        ],
+        "millsYou": [
+          0.0296,
+          0.69
+        ],
+        "creature": [
+          0.6114,
+          14.19
+        ],
+        "power": [
+          -0.3884,
+          -0.39
+        ],
+        "toughness": [
+          -0.3102,
+          -0.31
+        ],
+        "noPower": [
+          0.0119,
+          0.28
+        ],
+        "variableBody": [
+          0.0042,
+          0.1
+        ],
+        "vanilla": [
+          0.0071,
+          0.16
+        ],
+        "firstStrike": [
+          0.0043,
+          0.1
+        ],
+        "doubleStrike": [
+          0.0021,
+          0.05
+        ],
+        "deathtouch": [
+          0.0229,
+          0.53
+        ],
+        "lifelink": [
+          0.019,
+          0.44
+        ],
+        "haste": [
+          0.0109,
+          0.25
+        ],
+        "vigilance": [
+          0.031,
+          0.72
+        ],
+        "reach": [
+          0.0296,
+          0.69
+        ],
+        "ward": [
+          0.0122,
+          0.28
+        ],
+        "hexproof": [
+          0.0008,
+          0.02
+        ],
+        "indestructible": [
+          0.0004,
+          0.01
+        ],
+        "defender": [
+          0.0041,
+          0.1
+        ],
+        "prowess": [
+          0.0085,
+          0.2
+        ],
+        "creatureShare": [
+          0.6116,
+          61.14
+        ],
+        "creatureShareSquared": [
+          0.0138,
+          14.19
+        ],
+        "flying": [
+          0.1063,
+          2.46
+        ],
+        "flyingPower": [
+          0.2659,
+          2.44
+        ],
+        "menace": [
+          0.0179,
+          0.41
+        ],
+        "trample": [
+          0.0269,
+          0.62
+        ],
+        "tramplePower": [
+          0.1082,
+          0.58
+        ],
+        "slipsPast": [
+          0.0267,
+          0.62
+        ],
+        "grantsEvasion": [
+          0.0188,
+          0.44
+        ],
+        "effects": [
+          1.5879,
+          1.59
+        ],
+        "words": [
+          1.0165,
+          1.02
+        ],
+        "entersWithEffect": [
+          0.2257,
+          5.23
+        ],
+        "manaSink": [
+          0.051,
+          1.18
+        ],
+        "xCost": [
+          0.0065,
+          0.15
+        ],
+        "tokenBodies": [
+          0.1258,
+          2.33
+        ],
+        "tokenStats": [
+          0.0847,
+          2.32
+        ],
+        "tokensAgain": [
+          0.0291,
+          0.68
+        ],
+        "tokensFly": [
+          0.0107,
+          0.25
+        ],
+        "otherTokens": [
+          0.0575,
+          1.33
+        ],
+        "copyTokens": [
+          0.0234,
+          0.54
+        ],
+        "copy": [
+          0.027,
+          0.63
+        ],
+        "blink": [
+          0.0067,
+          0.16
+        ],
+        "sacrifices": [
+          0.0252,
+          0.58
+        ],
+        "grows": [
+          0.0687,
+          1.59
+        ],
+        "growsAgain": [
+          0.0636,
+          1.48
+        ],
+        "growsTeam": [
+          0.0149,
+          0.35
+        ],
+        "pumpsTeam": [
+          0.0449,
+          1.04
+        ],
+        "pumpsSelf": [
+          0.0632,
+          1.47
+        ],
+        "pumpsOne": [
+          0.0685,
+          1.59
+        ],
+        "trick": [
+          0.0273,
+          0.64
+        ],
+        "protects": [
+          0.032,
+          0.74
+        ],
+        "minusCounters": [
+          0.0136,
+          0.32
+        ],
+        "instant": [
+          0.1836,
+          4.26
+        ],
+        "sorcery": [
+          0.0893,
+          2.07
+        ],
+        "planeswalker": [
+          0.0016,
+          0.04
+        ],
+        "aura": [
+          0.0189,
+          0.44
+        ],
+        "equipment": [
+          0.0232,
+          0.54
+        ],
+        "vehicle": [
+          0.005,
+          0.12
+        ],
+        "saga": [
+          0.0024,
+          0.06
+        ],
+        "enchantment": [
+          0.0289,
+          0.67
+        ],
+        "artifact": [
+          0.0356,
+          0.83
+        ],
+        "flash": [
+          0.0326,
+          0.76
+        ],
+        "gainsLife": [
+          0.0678,
+          1.57
+        ],
+        "drains": [
+          0.0174,
+          0.4
+        ],
+        "burnsPlayer": [
+          0.0333,
+          0.77
+        ],
+        "drainsAgain": [
+          0.0256,
+          0.59
+        ],
+        "hurtsYou": [
+          0.0145,
+          0.34
+        ],
+        "millsThem": [
+          0.0053,
+          0.12
+        ],
+        "drawback": [
+          0.0078,
+          0.18
+        ],
+        "ramps": [
+          0.0422,
+          0.98
+        ],
+        "manaOnce": [
+          0.0209,
+          0.48
+        ],
+        "costReducer": [
+          0.0064,
+          0.15
+        ],
+        "cost1": [
+          0.1147,
+          2.67
+        ],
+        "cost2": [
+          0.3266,
+          7.58
+        ],
+        "cost3": [
+          0.2467,
+          5.72
+        ],
+        "cost4": [
+          0.1588,
+          3.68
+        ],
+        "cost5": [
+          0.0938,
+          2.17
+        ],
+        "cost6": [
+          0.0418,
+          0.97
+        ],
+        "cost7": [
+          0.0175,
+          0.4
+        ],
+        "meanCost": [
+          2.9892,
+          2.99
+        ],
+        "meanCostSquared": [
+          0.1144,
+          2.99
+        ],
+        "cheapShare": [
+          0.4414,
+          44.14
+        ],
+        "cheapShareSquared": [
+          0.0103,
+          44.14
+        ],
+        "dearShare": [
+          0.1529,
+          15.31
+        ],
+        "dearShareSquared": [
+          0.0308,
+          15.31
+        ],
+        "landsUnder": [
+          0.1114,
+          16.79
+        ],
+        "landsOver": [
+          0.4069,
+          16.79
+        ],
+        "landsFar": [
+          0.001,
+          16.79
+        ],
+        "landsOverCheap": [
+          0.0281,
+          16.79
+        ],
+        "nonbasics": [
+          0.0899,
+          9.03
+        ],
+        "colors1": [
+          0.0176,
+          1.76
+        ],
+        "colors3": [
+          0.1514,
+          15.14
+        ],
+        "splash": [
+          0.2558,
+          25.58
+        ],
+        "colorShort": [
+          0.0859,
+          8.59
+        ],
+        "extraPips": [
+          0.2206,
+          4.53
+        ],
+        "gold": [
+          0.0687,
+          1.59
+        ],
+        "colorless": [
+          0.039,
+          0.9
+        ],
+        "distinctShare": [
+          0.8188,
+          81.87
+        ]
+      }
+    },
+    "60": {
+      "decks": 367,
+      "source": "official 60-card decks",
+      "landShare": 0.4,
+      "scores": [
+        -0.6409,
+        -0.1869,
+        -0.0665,
+        0.0044,
+        0.0411,
+        0.0809,
+        0.1156,
+        0.1496,
+        0.21,
+        0.2449,
+        0.2816,
+        0.3083,
+        0.3484,
+        0.3807,
+        0.4416,
+        0.4729,
+        0.5117,
+        0.57,
+        0.6399,
+        0.7918,
+        1.2707
+      ],
+      "traits": {
+        "uncommon": [
+          0.2989,
+          10.67
+        ],
+        "rare": [
+          0.1269,
+          4.56
+        ],
+        "mythic": [
+          0.0096,
+          0.34
+        ],
+        "legendary": [
+          0.0276,
+          0.98
+        ],
+        "kills": [
+          0.0462,
+          1.64
+        ],
+        "burnsCreature": [
+          0.0896,
+          3.19
+        ],
+        "pings": [
+          0.0258,
+          0.92
+        ],
+        "killsIf": [
+          0.0373,
+          1.34
+        ],
+        "killsOnBody": [
+          0.0328,
+          1.17
+        ],
+        "killsCheaply": [
+          0.0461,
+          1.66
+        ],
+        "killsDearly": [
+          0.0131,
+          0.46
+        ],
+        "killsAgain": [
+          0.0284,
+          1.02
+        ],
+        "answersOther": [
+          0.0185,
+          0.67
+        ],
+        "fights": [
+          0.0114,
+          0.4
+        ],
+        "sweeps": [
+          0.0134,
+          0.54
+        ],
+        "edict": [
+          0.0081,
+          0.29
+        ],
+        "locksDown": [
+          0.0157,
+          0.55
+        ],
+        "tempo": [
+          0.0286,
+          1.01
+        ],
+        "tempoOnBody": [
+          0.0233,
+          0.83
+        ],
+        "counters": [
+          0.0231,
+          0.82
+        ],
+        "discards": [
+          0.0192,
+          0.69
+        ],
+        "narrow": [
+          0.0133,
+          0.48
+        ],
+        "stax": [
+          0.0052,
+          0.19
+        ],
+        "goad": [
+          0.0005,
+          0.02
+        ],
+        "cardsGained": [
+          0.1144,
+          2.79
+        ],
+        "cardsOnBody": [
+          0.0411,
+          1.46
+        ],
+        "cardsAgain": [
+          0.0278,
+          0.99
+        ],
+        "cardsIf": [
+          0.0065,
+          0.23
+        ],
+        "replacesItself": [
+          0.037,
+          1.31
+        ],
+        "cantrip": [
+          0.0216,
+          0.78
+        ],
+        "filters": [
+          0.0267,
+          0.95
+        ],
+        "tutors": [
+          0.0132,
+          0.48
+        ],
+        "returns": [
+          0.0121,
+          0.43
+        ],
+        "reanimates": [
+          0.0085,
+          0.3
+        ],
+        "twoSpells": [
+          0.0084,
+          0.3
+        ],
+        "cycling": [
+          0.0128,
+          0.45
+        ],
+        "millsYou": [
+          0.0092,
+          0.33
+        ],
+        "creature": [
+          0.5977,
+          21.34
+        ],
+        "power": [
+          -0.4927,
+          -0.49
+        ],
+        "toughness": [
+          -0.4195,
+          -0.42
+        ],
+        "noPower": [
+          0.0234,
+          0.85
+        ],
+        "variableBody": [
+          0.0064,
+          0.23
+        ],
+        "vanilla": [
+          0.0454,
+          1.61
+        ],
+        "firstStrike": [
+          0.0104,
+          0.38
+        ],
+        "doubleStrike": [
+          0.0021,
+          0.08
+        ],
+        "deathtouch": [
+          0.0067,
+          0.24
+        ],
+        "lifelink": [
+          0.0085,
+          0.3
+        ],
+        "haste": [
+          0.022,
+          0.79
+        ],
+        "vigilance": [
+          0.0154,
+          0.55
+        ],
+        "reach": [
+          0.011,
+          0.39
+        ],
+        "ward": [
+          0.0012,
+          0.04
+        ],
+        "hexproof": [
+          0.002,
+          0.07
+        ],
+        "indestructible": [
+          0.0003,
+          0.01
+        ],
+        "defender": [
+          0.0111,
+          0.4
+        ],
+        "prowess": [
+          0.0023,
+          0.08
+        ],
+        "creatureShare": [
+          0.6046,
+          59.77
+        ],
+        "creatureShareSquared": [
+          0.0186,
+          21.34
+        ],
+        "flying": [
+          0.1023,
+          3.64
+        ],
+        "flyingPower": [
+          0.2421,
+          3.42
+        ],
+        "menace": [
+          0.0032,
+          0.11
+        ],
+        "trample": [
+          0.0276,
+          0.98
+        ],
+        "tramplePower": [
+          0.1104,
+          0.92
+        ],
+        "slipsPast": [
+          0.0189,
+          0.67
+        ],
+        "grantsEvasion": [
+          0.0171,
+          0.6
+        ],
+        "effects": [
+          1.2601,
+          1.26
+        ],
+        "words": [
+          0.6748,
+          0.67
+        ],
+        "entersWithEffect": [
+          0.1114,
+          3.96
+        ],
+        "manaSink": [
+          0.064,
+          2.29
+        ],
+        "xCost": [
+          0.014,
+          0.5
+        ],
+        "tokenBodies": [
+          0.0743,
+          1.94
+        ],
+        "tokenStats": [
+          0.0543,
+          1.92
+        ],
+        "tokensAgain": [
+          0.0176,
+          0.63
+        ],
+        "tokensFly": [
+          0.0108,
+          0.38
+        ],
+        "otherTokens": [
+          0.0083,
+          0.29
+        ],
+        "copyTokens": [
+          0.0012,
+          0.04
+        ],
+        "copy": [
+          0.0059,
+          0.21
+        ],
+        "blink": [
+          0.0019,
+          0.07
+        ],
+        "sacrifices": [
+          0.0238,
+          0.86
+        ],
+        "grows": [
+          0.0341,
+          1.21
+        ],
+        "growsAgain": [
+          0.0338,
+          1.2
+        ],
+        "growsTeam": [
+          0.0081,
+          0.29
+        ],
+        "pumpsTeam": [
+          0.0369,
+          1.32
+        ],
+        "pumpsSelf": [
+          0.0652,
+          2.33
+        ],
+        "pumpsOne": [
+          0.046,
+          1.65
+        ],
+        "trick": [
+          0.0265,
+          0.94
+        ],
+        "protects": [
+          0.0349,
+          1.26
+        ],
+        "minusCounters": [
+          0.0031,
+          0.11
+        ],
+        "instant": [
+          0.1791,
+          6.38
+        ],
+        "sorcery": [
+          0.1049,
+          3.74
+        ],
+        "planeswalker": [
+          0.0034,
+          0.12
+        ],
+        "aura": [
+          0.039,
+          1.39
+        ],
+        "equipment": [
+          0.0083,
+          0.3
+        ],
+        "vehicle": [
+          0.0013,
+          0.05
+        ],
+        "saga": [
+          0.0021,
+          0.07
+        ],
+        "enchantment": [
+          0.0327,
+          1.17
+        ],
+        "artifact": [
+          0.0316,
+          1.15
+        ],
+        "flash": [
+          0.0144,
+          0.51
+        ],
+        "gainsLife": [
+          0.0513,
+          1.81
+        ],
+        "drains": [
+          0.012,
+          0.42
+        ],
+        "burnsPlayer": [
+          0.0675,
+          2.43
+        ],
+        "drainsAgain": [
+          0.0365,
+          1.3
+        ],
+        "hurtsYou": [
+          0.008,
+          0.29
+        ],
+        "millsThem": [
+          0.007,
+          0.25
+        ],
+        "drawback": [
+          0.0431,
+          1.56
+        ],
+        "ramps": [
+          0.0491,
+          1.76
+        ],
+        "manaOnce": [
+          0.0104,
+          0.37
+        ],
+        "costReducer": [
+          0.007,
+          0.25
+        ],
+        "cost1": [
+          0.1572,
+          5.7
+        ],
+        "cost2": [
+          0.2812,
+          10.04
+        ],
+        "cost3": [
+          0.2363,
+          8.41
+        ],
+        "cost4": [
+          0.1657,
+          5.9
+        ],
+        "cost5": [
+          0.0903,
+          3.2
+        ],
+        "cost6": [
+          0.0455,
+          1.61
+        ],
+        "cost7": [
+          0.0238,
+          0.84
+        ],
+        "meanCost": [
+          3.0021,
+          2.98
+        ],
+        "meanCostSquared": [
+          0.1788,
+          2.98
+        ],
+        "cheapShare": [
+          0.4354,
+          43.84
+        ],
+        "cheapShareSquared": [
+          0.0169,
+          43.84
+        ],
+        "dearShare": [
+          0.1593,
+          15.96
+        ],
+        "dearShareSquared": [
+          0.0335,
+          15.96
+        ],
+        "landsUnder": [
+          0.1359,
+          24.29
+        ],
+        "landsOver": [
+          0.8029,
+          24.29
+        ],
+        "landsFar": [
+          0.1334,
+          24.29
+        ],
+        "landsOverCheap": [
+          0.1202,
+          24.29
+        ],
+        "nonbasics": [
+          0.1366,
+          14.25
+        ],
+        "colors1": [
+          0.2561,
+          25.61
+        ],
+        "colors3": [
+          0.0545,
+          5.45
+        ],
+        "splash": [
+          0.0463,
+          4.63
+        ],
+        "colorShort": [
+          0.0696,
+          6.95
+        ],
+        "extraPips": [
+          0.2919,
+          9.28
+        ],
+        "gold": [
+          0.0732,
+          2.59
+        ],
+        "colorless": [
+          0.0735,
+          2.66
+        ],
+        "distinctShare": [
+          0.6364,
+          57.94
+        ]
+      }
+    },
+    "100": {
+      "decks": 95,
+      "source": "official Commander decks",
+      "landShare": 0.38,
+      "scores": [
+        -0.4411,
+        -0.0004,
+        0.0523,
+        0.1108,
+        0.1363,
+        0.1652,
+        0.1808,
+        0.2048,
+        0.2388,
+        0.2675,
+        0.2762,
+        0.3146,
+        0.3355,
+        0.3546,
+        0.3776,
+        0.3916,
+        0.4029,
+        0.4724,
+        0.5082,
+        0.5394,
+        1.013
+      ],
+      "traits": {
+        "uncommon": [
+          0.2555,
+          15.78
+        ],
+        "rare": [
+          0.4712,
+          29.15
+        ],
+        "mythic": [
+          0.0777,
+          4.79
+        ],
+        "legendary": [
+          0.1464,
+          9.07
+        ],
+        "kills": [
+          0.0637,
+          3.94
+        ],
+        "burnsCreature": [
+          0.025,
+          1.47
+        ],
+        "pings": [
+          0.0043,
+          0.26
+        ],
+        "killsIf": [
+          0.0181,
+          1.12
+        ],
+        "killsOnBody": [
+          0.0187,
+          1.16
+        ],
+        "killsCheaply": [
+          0.0185,
+          1.15
+        ],
+        "killsDearly": [
+          0.0075,
+          0.46
+        ],
+        "killsAgain": [
+          0.0155,
+          0.96
+        ],
+        "answersOther": [
+          0.0271,
+          1.66
+        ],
+        "fights": [
+          0.0061,
+          0.38
+        ],
+        "sweeps": [
+          0.0427,
+          2.71
+        ],
+        "edict": [
+          0.0105,
+          0.65
+        ],
+        "locksDown": [
+          0.01,
+          0.62
+        ],
+        "tempo": [
+          0.0148,
+          0.92
+        ],
+        "tempoOnBody": [
+          0.0114,
+          0.71
+        ],
+        "counters": [
+          0.0121,
+          0.75
+        ],
+        "discards": [
+          0.0075,
+          0.46
+        ],
+        "narrow": [
+          0.024,
+          1.47
+        ],
+        "stax": [
+          0.0105,
+          0.65
+        ],
+        "goad": [
+          0.0149,
+          0.93
+        ],
+        "cardsGained": [
+          0.2821,
+          11.57
+        ],
+        "cardsOnBody": [
+          0.0878,
+          5.42
+        ],
+        "cardsAgain": [
+          0.1029,
+          6.37
+        ],
+        "cardsIf": [
+          0.03,
+          1.86
+        ],
+        "replacesItself": [
+          0.0359,
+          2.21
+        ],
+        "cantrip": [
+          0.024,
+          1.47
+        ],
+        "filters": [
+          0.0228,
+          1.41
+        ],
+        "tutors": [
+          0.0047,
+          0.29
+        ],
+        "returns": [
+          0.0133,
+          0.82
+        ],
+        "reanimates": [
+          0.0267,
+          1.64
+        ],
+        "twoSpells": [
+          0.0073,
+          0.45
+        ],
+        "cycling": [
+          0.012,
+          0.74
+        ],
+        "millsYou": [
+          0.0135,
+          0.82
+        ],
+        "creature": [
+          0.4726,
+          29.19
+        ],
+        "power": [
+          -0.5126,
+          -0.51
+        ],
+        "toughness": [
+          -0.3803,
+          -0.38
+        ],
+        "noPower": [
+          0.0278,
+          1.72
+        ],
+        "variableBody": [
+          0.0074,
+          0.45
+        ],
+        "vanilla": [
+          0.0021,
+          0.13
+        ],
+        "firstStrike": [
+          0.0083,
+          0.52
+        ],
+        "doubleStrike": [
+          0.0037,
+          0.23
+        ],
+        "deathtouch": [
+          0.0139,
+          0.85
+        ],
+        "lifelink": [
+          0.0108,
+          0.67
+        ],
+        "haste": [
+          0.0148,
+          0.92
+        ],
+        "vigilance": [
+          0.0226,
+          1.4
+        ],
+        "reach": [
+          0.0096,
+          0.59
+        ],
+        "ward": [
+          0.0038,
+          0.23
+        ],
+        "hexproof": [
+          0.0027,
+          0.17
+        ],
+        "indestructible": [
+          0.0029,
+          0.18
+        ],
+        "defender": [
+          0.0071,
+          0.44
+        ],
+        "prowess": [
+          0.0012,
+          0.07
+        ],
+        "creatureShare": [
+          0.474,
+          47.26
+        ],
+        "creatureShareSquared": [
+          0.0397,
+          29.19
+        ],
+        "flying": [
+          0.1116,
+          6.91
+        ],
+        "flyingPower": [
+          0.3758,
+          6.69
+        ],
+        "menace": [
+          0.0108,
+          0.67
+        ],
+        "trample": [
+          0.0264,
+          1.62
+        ],
+        "tramplePower": [
+          0.1177,
+          1.41
+        ],
+        "slipsPast": [
+          0.0118,
+          0.73
+        ],
+        "grantsEvasion": [
+          0.0217,
+          1.35
+        ],
+        "effects": [
+          1.5228,
+          1.52
+        ],
+        "words": [
+          0.9601,
+          0.96
+        ],
+        "entersWithEffect": [
+          0.0895,
+          5.51
+        ],
+        "manaSink": [
+          0.0529,
+          3.27
+        ],
+        "xCost": [
+          0.0299,
+          1.84
+        ],
+        "tokenBodies": [
+          0.1509,
+          6.6
+        ],
+        "tokenStats": [
+          0.1195,
+          6.45
+        ],
+        "tokensAgain": [
+          0.0619,
+          3.82
+        ],
+        "tokensFly": [
+          0.0255,
+          1.58
+        ],
+        "otherTokens": [
+          0.029,
+          1.81
+        ],
+        "copyTokens": [
+          0.0183,
+          1.13
+        ],
+        "copy": [
+          0.0363,
+          2.24
+        ],
+        "blink": [
+          0.0048,
+          0.29
+        ],
+        "sacrifices": [
+          0.026,
+          1.6
+        ],
+        "grows": [
+          0.0413,
+          2.55
+        ],
+        "growsAgain": [
+          0.0609,
+          3.77
+        ],
+        "growsTeam": [
+          0.0257,
+          1.59
+        ],
+        "pumpsTeam": [
+          0.0549,
+          3.4
+        ],
+        "pumpsSelf": [
+          0.0225,
+          1.39
+        ],
+        "pumpsOne": [
+          0.0429,
+          2.66
+        ],
+        "trick": [
+          0.0016,
+          0.09
+        ],
+        "protects": [
+          0.0457,
+          2.83
+        ],
+        "minusCounters": [
+          0.001,
+          0.06
+        ],
+        "instant": [
+          0.1148,
+          7.07
+        ],
+        "sorcery": [
+          0.138,
+          8.49
+        ],
+        "planeswalker": [
+          0.0096,
+          0.59
+        ],
+        "aura": [
+          0.0305,
+          1.89
+        ],
+        "equipment": [
+          0.0276,
+          1.72
+        ],
+        "vehicle": [
+          0.0027,
+          0.17
+        ],
+        "saga": [
+          0.0047,
+          0.29
+        ],
+        "enchantment": [
+          0.0643,
+          3.98
+        ],
+        "artifact": [
+          0.1352,
+          8.36
+        ],
+        "flash": [
+          0.0173,
+          1.07
+        ],
+        "gainsLife": [
+          0.0376,
+          2.32
+        ],
+        "drains": [
+          0.0093,
+          0.58
+        ],
+        "burnsPlayer": [
+          0.0194,
+          1.2
+        ],
+        "drainsAgain": [
+          0.0358,
+          2.21
+        ],
+        "hurtsYou": [
+          0.0269,
+          1.67
+        ],
+        "millsThem": [
+          0.01,
+          0.62
+        ],
+        "drawback": [
+          0.0126,
+          0.78
+        ],
+        "ramps": [
+          0.1652,
+          10.17
+        ],
+        "manaOnce": [
+          0.0243,
+          1.52
+        ],
+        "costReducer": [
+          0.0119,
+          0.74
+        ],
+        "cost1": [
+          0.0734,
+          4.55
+        ],
+        "cost2": [
+          0.2129,
+          13.16
+        ],
+        "cost3": [
+          0.2643,
+          16.34
+        ],
+        "cost4": [
+          0.1813,
+          11.22
+        ],
+        "cost5": [
+          0.1227,
+          7.57
+        ],
+        "cost6": [
+          0.0778,
+          4.79
+        ],
+        "cost7": [
+          0.0675,
+          4.14
+        ],
+        "meanCost": [
+          3.5576,
+          3.59
+        ],
+        "meanCostSquared": [
+          0.4143,
+          3.59
+        ],
+        "cheapShare": [
+          0.2902,
+          28.64
+        ],
+        "cheapShareSquared": [
+          0.0326,
+          28.64
+        ],
+        "dearShare": [
+          0.2663,
+          26.8
+        ],
+        "dearShareSquared": [
+          0.0785,
+          26.8
+        ],
+        "landsUnder": [
+          0.0391,
+          38.24
+        ],
+        "landsOver": [
+          0.5798,
+          38.24
+        ],
+        "landsFar": [
+          0.0676,
+          38.24
+        ],
+        "landsOverCheap": [
+          0.3129,
+          38.24
+        ],
+        "nonbasics": [
+          0.4109,
+          50.5
+        ],
+        "colors1": [
+          0.0737,
+          7.37
+        ],
+        "colors3": [
+          0.6211,
+          62.11
+        ],
+        "splash": [
+          0.0316,
+          3.16
+        ],
+        "colorShort": [
+          0.0821,
+          8.21
+        ],
+        "extraPips": [
+          0.4757,
+          24.25
+        ],
+        "gold": [
+          0.1579,
+          9.74
+        ],
+        "colorless": [
+          0.1836,
+          11.35
+        ],
+        "distinctShare": [
+          1,
+          100
+        ]
+      }
+    }
+  }
+}

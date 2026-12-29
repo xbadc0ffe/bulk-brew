@@ -62,3 +62,5 @@ export * from './judge/mana.ts';
 export * from './judge/odds.ts';
 export * from './judge/goldfish.ts';
 export * from './judge/checks.ts';
+export * from './judge/traits.ts';
+export * from './judge/results.ts';

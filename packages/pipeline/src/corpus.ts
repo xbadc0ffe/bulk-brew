@@ -112,7 +112,7 @@ export function splitOf(id: string): 'train' | 'test' {
 }
 
 // A bulk box is mostly commons: these shares pick each noise card's rarity.
-const RARITY_SHARE: [Rarity, number][] = [
+export const RARITY_SHARE: [Rarity, number][] = [
   ['common', 0.55],
   ['uncommon', 0.3],
   ['rare', 0.12],
