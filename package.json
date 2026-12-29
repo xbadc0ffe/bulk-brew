@@ -58,6 +58,7 @@
     "sources:fit": "node packages/pipeline/src/sources-fit.ts",
     "rules:fetch": "node scripts/fetch-comp-rules.mjs",
     "smoke": "node scripts/smoke-web.mjs",
+    "judge:checks": "node packages/pipeline/src/judge/plant.ts",
     "review:cards": "node packages/pipeline/src/review/cards.ts",
     "review:build": "node packages/pipeline/src/review/build.ts",
     "review:pools": "node packages/pipeline/src/review/pools.ts",

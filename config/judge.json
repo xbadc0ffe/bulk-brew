@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "checks": {
+    "deck-size": [100, 60, 40, 20],
+    "copies": [100, 60, 40, 20],
+    "banned": [100, 60, 40, 20],
+    "identity": [100],
+    "few-lands": [40, 20],
+    "many-lands": [40, 20],
+    "colors": [100, 60, 40, 20],
+    "needs": [60, 40, 20],
+    "few-answers": [],
+    "hands": [40, 20],
+    "stuck": [100, 60, 40, 20]
+  },
+  "maxCopies": {
+    "100": 1,
+    "60": 4,
+    "40": null,
+    "20": null
+  },
+  "lands": {
+    "maxMv": 8,
+    "sourceMaxMv": 3,
+    "spellLand": 0.7,
+    "100": {
+      "base": 32.6,
+      "perMv": 1.4,
+      "perSource": 0,
+      "under": 2.3,
+      "over": 2.5
+    },
+    "60": {
+      "base": 20,
+      "perMv": 1.53,
+      "perSource": 0.17,
+      "under": 2.5,
+      "over": 2.2
+    },
+    "40": {
+      "base": 16.1,
+      "perMv": 0.21,
+      "perSource": 0,
+      "under": 2,
+      "over": 1.5
+    },
+    "20": {
+      "base": 8,
+      "perMv": 0,
+      "perSource": 0,
+      "under": 1.9,
+      "over": 1.5
+    }
+  },
+  "colors": {
+    "turnsLate": 2,
+    "minChance": {
+      "100": 0.4,
+      "60": 0.4,
+      "40": 0.4,
+      "20": 0.7
+    },
+    "maxLack": {
+      "100": 0.115,
+      "60": 0.14,
+      "40": 0.175,
+      "20": 0.1
+    }
+  },
+  "needs": {
+    "families": [
+      "tribe",
+      "subtype",
+      "type",
+      "cast",
+      "spells",
+      "keyword",
+      "lifegain",
+      "land",
+      "discard"
+    ],
+    "except": ["type:planeswalker", "type:land", "type:creature", "land:basic"],
+    "turn": 6,
+    "minChance": 0.13
+  },
+  "answers": {
+    "labels": ["removal", "sweeper", "fight", "lockdown", "counterspell", "edict", "steal"],
+    "notObjects": ["artifact", "enchantment", "land"],
+    "min": {
+      "100": 6,
+      "60": 2,
+      "40": 2,
+      "20": 1
+    }
+  },
+  "goldfish": {
+    "games": 400,
+    "turns": 7,
+    "seed": 1
+  },
+  "hands": {
+    "100": 0.235,
+    "60": 0.25,
+    "40": 0.195,
+    "20": 0.15
+  },
+  "stuck": {
+    "100": 1.65,
+    "60": 1.6,
+    "40": 1.55,
+    "20": 1.1
+  }
+}

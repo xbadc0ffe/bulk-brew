@@ -57,3 +57,8 @@ export * from './deck-credits.ts';
 export * from './deck-themes.ts';
 export * from './replace.ts';
 export * from './agreement.ts';
+export * from './judge/config.ts';
+export * from './judge/mana.ts';
+export * from './judge/odds.ts';
+export * from './judge/goldfish.ts';
+export * from './judge/checks.ts';
