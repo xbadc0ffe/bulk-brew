@@ -962,7 +962,7 @@ export function chooseManaBase(
     sources[plan.main] = (sources[plan.main] ?? 0) + need;
   } else {
     // Past the want, basics aim at what every copy needs, then go by pips: the other
-    // splits measured moved near-tie plan picks (docs/todo.md).
+    // splits measured moved near-tie plan picks (docs/known-gaps.md).
     const every = colorWants(spells, plan, size, count, config, 1);
     // Colored pips per color, for the split once every color has what every copy needs.
     const prefer = [plan.main, ...colors.filter((c) => c !== plan.main)];

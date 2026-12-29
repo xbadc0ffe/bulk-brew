@@ -211,7 +211,7 @@ describe('mono-color mana bases', () => {
   });
 
   it('takes Realm of Koh: sometimes tapped, but its Spirit tokens beat a Swamp', () => {
-    // On its own utility, in any deck: the Evasion rules count no token makers (docs/todo.md).
+    // On its own utility, in any deck: the Evasion rules count no token makers (docs/known-gaps.md).
     const koh = [cand(land('Realm of Koh'))];
     for (const styles of [[], ['flyers']]) {
       const mana = chooseManaBase(24, koh, plan('B'), [], CONFIG, SETTINGS, 60, index, styles);

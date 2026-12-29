@@ -493,7 +493,7 @@ function spellFace(card: CardRecord, face: number): boolean {
 
 /**
  * The structure the effect layer reads: `cardStructure` with the corrections
- * the card needs reader does not see (docs/todo.md, "Reader misreads"). Spell
+ * the card needs reader does not see (docs/known-gaps.md, "Reader misreads"). Spell
  * or static follows the face's own types; a Station line is read after its
  * "N+ |" threshold; a "Choose two target creatures" line with no modes is the
  * sentence it is; a bullet with no header takes the ability before it that

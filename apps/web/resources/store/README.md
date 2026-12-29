@@ -3,7 +3,7 @@
 - `listing.md`: the listing text, the App Review notes, and the questionnaire answers.
 - `screenshots/iphone-6.9/` (1320 x 2868), `screenshots/iphone-6.3/` (1206 x 2622), and `screenshots/ipad-13/` (2064 x 2752): the store screenshots, `01.png` to `06.png` in upload order.
 - `contact-sheet-iphone.png` and `contact-sheet-ipad.png`: each set in a row, as search results and the product page line them up, for review.
-- `../../public/social-preview.png`: the 1200 x 630 link preview, not yet linked from `index.html` (`docs/todo.md`).
+- `../../public/social-preview.png`: the 1200 x 630 link preview, not yet linked from `index.html` (`TODO.md`).
 - `template.html`: the layout, the words, and which capture each image shows (the `panels` block, which the script also reads).
 - `licensed-cards.txt`: cards of the demo bulk list whose default image comes from a licensed (Universes Beyond) product, such as Marvel or The Lord of the Rings. Screenshot mode leaves them out, so no store image shows another company's characters; the script rewrites the file before each capture.
 

@@ -3,7 +3,7 @@
 Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one to five colors, and 100-card Commander. One web app for desktop and phone, on one TypeScript core; the iOS app wraps it with Capacitor and reaches the owner's phone through TestFlight. Open source, MIT.
 
 - Gate: `npm run check`. Every push to main deploys the web app to GitHub Pages, so push only commits that pass it.
-- TODO: `docs/todo.md`. Docs: `SPEC.md` and `docs/` (see Authority below).
+- TODO: `TODO.md`. Docs: `SPEC.md` and `docs/` (see Authority below).
 - Version: `version` in the root `package.json`; `apps/web` and `packages/ui` carry the same number.
 
 ## Authority
@@ -14,7 +14,8 @@ Bulk Brew: bulk Magic cards in, playable decks out: 60, 40, and 20 cards in one 
 - `docs/evaluation.md` says how to measure a builder change.
 - `docs/DESIGN_BRIEF.md` describes the screens and flows as built.
 - `docs/ios.md` says how the iOS app is built and shipped, and lists what the owner checks on a phone.
-- `docs/todo.md` is the one ranked backlog. Open items go there, not into code comments.
+- `TODO.md` is the one ranked backlog, short items only. Open items go there, not into code comments; an item is removed when it is built.
+- `docs/known-gaps.md` holds what is known about the smaller weak points (measurements, examples, what was tried).
 
 ## Tech stack
 
@@ -95,4 +96,4 @@ The smoke test imports `eval/pools/white-bulk.txt`, opens the strongest deck opt
 
 ## Session start
 
-`SPEC.md` "Status" and `docs/todo.md` say where the work stands. If `data/packs/` is empty, run `npm run data:pull` first.
+`SPEC.md` "Status" and `TODO.md` say where the work stands. If `data/packs/` is empty, run `npm run data:pull` first.

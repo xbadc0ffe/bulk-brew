@@ -27,7 +27,7 @@ Signing uses team ZWS3TP3W3Z, set in the project.
 
 ## Check on the device
 
-What the owner checks on the phone from TestFlight, known risks first. Fixes the checks call for go into `docs/todo.md`; a fix that needs a new plugin is a new dependency: ask first. The app also runs in the simulator, driven headless with `simctl`, but nothing can tap it there.
+What the owner checks on the phone from TestFlight, known risks first. Fixes the checks call for go into `TODO.md`; a fix that needs a new plugin is a new dependency: ask first. The app also runs in the simulator, driven headless with `simctl`, but nothing can tap it there.
 
 Settled in the simulator: the launch screen, no service worker in the app, the status bar following the Appearance setting, the system text size, the share sheet for exports (iPhone, and centered on iPad), Bulk Brew offered as a target in the share sheet, and opening a .txt (into Import) or a backup .json (into the Restore question) from a file URL, both on a cold start and while the app is open. Still to see on the phone: the long-press and bounce behavior (`html.native` in `apps/web/src/index.css`) and the text size following a change made in Control Center while the app is open.
 

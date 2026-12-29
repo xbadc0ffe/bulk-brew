@@ -75,7 +75,7 @@ App Store Connect takes What's New only from the second version on.
 | Price              | Free                                               |
 | Availability       | All territories                                    |
 
-When the site moves to a subdomain of badc0ffe.net (`docs/todo.md`), GitHub Pages redirects the old addresses, but update the marketing and privacy policy URLs to the new ones. The support URL can become a page on badc0ffe.net once it has a contact page.
+When the site moves to a subdomain of badc0ffe.net (`TODO.md`), GitHub Pages redirects the old addresses, but update the marketing and privacy policy URLs to the new ones. The support URL can become a page on badc0ffe.net once it has a contact page.
 
 ## App Review notes (1,813 of 4,000)
 

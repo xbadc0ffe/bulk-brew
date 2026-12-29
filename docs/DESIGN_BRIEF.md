@@ -1,6 +1,6 @@
 # Bulk Brew: Design Brief
 
-The screens and flows as built. Scope, data, and architecture are in `SPEC.md`; open design work is in `docs/todo.md`.
+The screens and flows as built. Scope, data, and architecture are in `SPEC.md`; open design work is in `TODO.md`.
 
 ## The product in one paragraph
 
@@ -126,5 +126,5 @@ Types the interface reads are in `packages/core/src/types.ts`; shared hooks and 
 
 ## Not built
 
-- A grid view with art on the Bulk List (a design grouped by mana value is noted in `docs/todo.md`).
+- A grid view with art on the Bulk List (a design grouped by mana value is noted in `TODO.md`).
 - An add-or-replace choice on Import.
