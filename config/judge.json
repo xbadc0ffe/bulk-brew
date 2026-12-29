@@ -7,7 +7,7 @@
     "identity": [100],
     "few-lands": [40, 20],
     "many-lands": [40, 20],
-    "colors": [100, 60, 40, 20],
+    "colors": [100, 60, 40],
     "needs": [60, 40, 20],
     "few-answers": [],
     "hands": [20],
