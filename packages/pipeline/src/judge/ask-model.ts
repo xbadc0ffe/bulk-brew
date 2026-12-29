@@ -219,6 +219,7 @@ export async function runQuestions(
     report.kept++;
   }
   let failsInARow = 0;
+  let answered = 0;
   const queue = [...todo];
   const worker = async () => {
     while (queue.length && !report.stopped) {
@@ -258,7 +259,7 @@ export async function runQuestions(
           opts.ledger,
           JSON.stringify({ run: path.basename(opts.dir), id: q.id, ...r.usage }) + '\n',
         );
-      if (report.asked % 20 === 0) opts.log?.(`${report.asked} asked, ${queue.length} to go`);
+      if (++answered % 20 === 0) opts.log?.(`${answered} answered`);
     }
   };
   await Promise.all(Array.from({ length: opts.atOnce }, worker));

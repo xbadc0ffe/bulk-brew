@@ -37,6 +37,7 @@ import {
   type Question,
 } from '../src/judge/ask-model.ts';
 import {
+  compareRuns,
   gradeOf,
   interval,
   pickedSide,
@@ -284,6 +285,11 @@ describe('questions', () => {
     expect(GREEN.cards.find((c) => c.id === 'bear')!.count).toBe(3);
   });
 
+  it('leaves out a deck whose colors have too few commanders', () => {
+    const lone = { id: 'd', deck: deck([['forest', 5]], ['ada-leader']) };
+    expect(commanderQuestions([lone], CARDS.slice(0, 3), ctx)).toEqual([]);
+  });
+
   it('asks for the commander among five without showing which', () => {
     const [q] = commanderQuestions(
       [
@@ -431,6 +437,18 @@ describe('scoring', () => {
       both: 2,
       same: 1,
       byConfidence: 2,
+    });
+  });
+
+  it('sets two runs side by side on the pairs and orders both hold', () => {
+    const x = verdicts([said('p1', 'ab', 'A'), said('p2', 'ab', 'A'), said('p2', 'ba', 'A')]);
+    const y = verdicts([said('p1', 'ab', 'B'), said('p2', 'ab', 'A')]);
+    expect(compareRuns(x, y, { p1: { better: 'a' }, p2: { better: 'b' } })).toEqual({
+      both: 0,
+      first: 1,
+      second: 0,
+      neither: 1,
+      samePick: 1,
     });
   });
 

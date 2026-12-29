@@ -2,7 +2,7 @@
 // an answer key is known here; what the asker itself built (a trap, the
 // commander taken out) is kept in `about`, which the model never sees.
 
-import type { CardRecord } from '@bulk-brew/core';
+import { COLORS, type CardRecord } from '@bulk-brew/core';
 import { hash32, rng } from '../corpus.ts';
 import {
   cardLine,
@@ -38,8 +38,9 @@ export interface ExamPair {
   b: JudgeDeck;
 }
 
-/** Which names the model reads: all, none, or none in every second pair of the exam file. */
-export type Names = 'shown' | 'hidden' | 'half';
+/** Which names the model reads: all, none, none in every second pair, or none in the other pairs. */
+export const NAMES = ['shown', 'hidden', 'half', 'other-half'] as const;
+export type Names = (typeof NAMES)[number];
 export const ORDERS = ['ab', 'ba'] as const;
 export type Order = (typeof ORDERS)[number];
 
@@ -51,7 +52,9 @@ export interface JobContext {
 }
 
 const hiddenAt = (names: Names, i: number) =>
-  names === 'hidden' || (names === 'half' && i % 2 === 1);
+  names === 'hidden' ||
+  (names === 'half' && i % 2 === 1) ||
+  (names === 'other-half' && i % 2 === 0);
 
 function pairView(p: ExamPair, hide: boolean, ctx: JobContext): NameView {
   return viewFor([p.a, p.b], ctx.source, hide, p.id, ctx.flavor);
@@ -224,7 +227,14 @@ export function expensiveCopy(
   seed: string,
 ): JudgeDeck {
   const { cards } = resolveDeck(deck, source);
-  const colors = new Set(cards.filter((c) => !isLand(c.card)).flatMap((c) => c.card.colors));
+  // Main colors only: a splash would make the swapped card uncastable, not costly.
+  const spells = cards.filter((c) => !isLand(c.card));
+  const copies = (list: typeof spells) => list.reduce((n, c) => n + c.count, 0);
+  const colors = new Set(
+    COLORS.filter(
+      (x) => copies(spells.filter((c) => c.card.colors.includes(x))) >= copies(spells) / 5,
+    ),
+  );
   const held = new Set(cards.map((c) => c.card.id));
   const costly = pool.filter(
     (c) =>
@@ -239,8 +249,8 @@ export function expensiveCopy(
       c.identity.every((x) => colors.has(x)),
   );
   const next = rng(hash32(`trap:${seed}`));
-  const cheap = cards
-    .filter((c) => !isLand(c.card) && c.card.mv <= 2)
+  const cheap = spells
+    .filter((c) => c.card.mv <= 2)
     .flatMap((c) => Array.from({ length: c.count }, () => c.card))
     .sort((a, b) => a.mv - b.mv || (a.id < b.id ? -1 : 1))
     .slice(0, swaps);
@@ -255,7 +265,10 @@ export function expensiveCopy(
   return { ...deck, cards: [...count.values()] };
 }
 
-/** The deck without its commander beside five commanders of the same colors. */
+/**
+ * The deck without its commander beside five commanders of the same colors. A
+ * deck whose colors have too few commanders is left out.
+ */
 export function commanderQuestions(
   decks: readonly GradedDeck[],
   commanders: readonly CardRecord[],
@@ -263,7 +276,7 @@ export function commanderQuestions(
   choices = 5,
   hide = false,
 ): Question[] {
-  return decks.map(({ id, deck }) => {
+  return decks.flatMap(({ id, deck }) => {
     const { cards, commanders: own } = resolveDeck(deck, ctx.source);
     if (own.length !== 1) throw new Error(`${id} needs exactly one commander`);
     const real = own[0]!;
@@ -275,7 +288,7 @@ export function commanderQuestions(
       .filter((c) => c.id !== real.id && !held.has(c.id) && key(c) === key(real))
       .sort(order('other'))
       .slice(0, choices - 1);
-    if (others.length < choices - 1) throw new Error(`${id}: too few commanders of its colors`);
+    if (others.length < choices - 1) return [];
     const list = [real, ...others].sort(order('seat'));
     const view = viewFor(
       [deck, { cards: others.map((c) => ({ id: c.id, name: c.name, count: 1 })) }],
@@ -284,16 +297,18 @@ export function commanderQuestions(
       id,
       ctx.flavor,
     );
-    return {
-      id: `${id}-commander`,
-      system: commanderSystem(choices),
-      user: commanderUser(
-        showDeck(deck, ctx.source, { view, hideCommander: true }),
-        list.map((c) => cardLine(c, view)),
-      ),
-      effort: ctx.effort,
-      about: { ask: 'commander', deck: id, hidden: hide, right: list.indexOf(real) + 1 },
-    };
+    return [
+      {
+        id: `${id}-commander`,
+        system: commanderSystem(choices),
+        user: commanderUser(
+          showDeck(deck, ctx.source, { view, hideCommander: true }),
+          list.map((c) => cardLine(c, view)),
+        ),
+        effort: ctx.effort,
+        about: { ask: 'commander', deck: id, hidden: hide, right: list.indexOf(real) + 1 },
+      },
+    ];
   });
 }
 

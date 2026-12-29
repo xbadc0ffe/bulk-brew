@@ -1,7 +1,8 @@
 // Score saved answers. The only part of the asker that opens an answer key,
 // and it writes nothing the asker reads: run it after a run's last answer.
 // Usage: npm run judge:ask-score -- <run> [<run> ...] [--key design-wide]
-//   [--from n --to n] [--exam design-wide]
+//   [--from n --to n] [--exam design-wide], or with --against <run> to set two
+//   runs on the same pairs side by side
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -206,10 +207,30 @@ function pairReport(run: string, answers: Answer[], keyName: string | undefined)
   const examName = arg('exam') ?? keyName;
   if (!examName || list.some((v) => v.pair.endsWith('-trap'))) return;
   const pairs = new Map(readExam(examName, true).map((p) => [p.id, p]));
-  for (const l of leanings(list, key, pairs, loadCards()))
+  for (const l of leanings(list, key, pairs, loadCards()).filter((x) => x.n))
     console.log(
       `  ${l.look}: judge sides with it ${pct(l.judge / l.n)}, results ${pct(l.results / l.n)} (${l.n} pairs)`,
     );
+}
+
+/** Two runs on the same pairs in the same order: where only one of them is right is all that tells them apart. */
+export function compareRuns(
+  x: readonly PairVerdict[],
+  y: readonly PairVerdict[],
+  key: Key,
+): { both: number; first: number; second: number; neither: number; samePick: number } {
+  const out = { both: 0, first: 0, second: 0, neither: 0, samePick: 0 };
+  const others = new Map(y.flatMap((v) => v.picks.map((p) => [`${v.pair}:${p.order}`, p.side])));
+  for (const v of x)
+    for (const p of v.picks) {
+      const other = others.get(`${v.pair}:${p.order}`);
+      if (!other) continue;
+      const better = key[v.pair]!.better;
+      if (p.side === other) out.samePick++;
+      if (p.side === better) out[other === better ? 'both' : 'first']++;
+      else out[other === better ? 'second' : 'neither']++;
+    }
+  return out;
 }
 
 /** Grade: how many shelf decks it is given more than half the games against. */
@@ -269,8 +290,7 @@ function criticReport(run: string, answers: Answer[]): void {
       findings++;
       for (const c of f.cards) {
         named++;
-        // Names must be spelled as in the deck the critic saw; the deck is in its question, not here.
-        if (!KNOWN(a, c)) unknown++;
+        if (!inDeck(a, c)) unknown++;
       }
     }
   console.log(
@@ -278,7 +298,7 @@ function criticReport(run: string, answers: Answer[]): void {
   );
 }
 let decksSeen: Map<string, Set<string>> | undefined;
-function KNOWN(a: Answer, name: string): boolean {
+function inDeck(a: Answer, name: string): boolean {
   if (!decksSeen) {
     const exam = readExam(arg('exam') ?? 'design-wide', true);
     decksSeen = new Map(
@@ -328,6 +348,15 @@ function main(): number {
             )
             .map((p) => p.id),
         );
+  const against = arg('against');
+  if (against) {
+    const [x, y] = [runs[0]!, against].map((r) => verdicts(readAnswers(path.join(ASKS_DIR, r))));
+    const c = compareRuns(x!, y!, keyFor(x!, arg('key')));
+    console.log(
+      `${runs[0]} against ${against}: both right ${c.both}, only the first ${c.first}, only the second ${c.second}, both wrong ${c.neither}; same pick ${c.samePick}`,
+    );
+    return 0;
+  }
   for (const run of runs) {
     const dir = path.join(ASKS_DIR, run);
     if (!existsSync(dir)) throw new Error(`no run ${run}`);

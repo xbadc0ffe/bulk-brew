@@ -13,12 +13,15 @@ import {
   criticQuestions,
   expensiveCopy,
   gradeQuestions,
+  NAMES,
   notesOf,
+  ORDERS,
   pairQuestions,
   type ExamPair,
   type GradedDeck,
   type JobContext,
   type Names,
+  type Order,
 } from './ask-jobs.ts';
 import {
   askClaude,
@@ -48,7 +51,8 @@ options
   --from, --to <n>  pairs of the exam, in its fixed mixed order (default: all)
   --size <n>        only pairs of this size
   --shape <s>       ${PAIR_SHAPES.join(', ')} (default ${PAIR_SHAPES[0]})
-  --names <n>       shown, hidden, or half (default shown)
+  --names <n>       ${NAMES.join(', ')} (default shown); half hides them in every second pair
+  --one-order       ask each pair once, in the file's order (cheaper, when the order is known not to matter)
   --effort <e>      low, medium, high, xhigh, max (default low)
   --at-once <n>     calls at once, at most 4 (default 4)
   --dry             print the first question and the count, ask nothing
@@ -95,14 +99,15 @@ function questions(command: string): Question[] {
   const index = loadCards();
   const ctx: JobContext = jobContext(index, arg('effort') ?? 'low');
   const names = (arg('names') ?? 'shown') as Names;
-  if (!['shown', 'hidden', 'half'].includes(names)) throw new Error(`no --names ${names}`);
+  if (!NAMES.includes(names)) throw new Error(`no --names ${names}`);
   const shape = (arg('shape') ?? PAIR_SHAPES[0]) as PairShape;
   if (!PAIR_SHAPES.includes(shape)) throw new Error(`no --shape ${shape}`);
+  const orders: readonly Order[] = flag('one-order') ? ['ab'] : ORDERS;
   switch (command) {
     case 'pair': {
       const critics = arg('critics');
       const notes = critics && notesOf(readAnswers(path.join(ASKS_DIR, critics)));
-      return pairQuestions(exam(), ctx, { shape, names, ...(notes ? { notes } : {}) });
+      return pairQuestions(exam(), ctx, { shape, names, orders, ...(notes ? { notes } : {}) });
     }
     case 'critics':
       return criticQuestions(exam(), ctx, names);
@@ -137,7 +142,7 @@ function questions(command: string): Question[] {
         a: d.deck,
         b: expensiveCopy(d.deck, index, pool, swaps, d.id),
       }));
-      return pairQuestions(traps, ctx, { shape, names });
+      return pairQuestions(traps, ctx, { shape, names, orders });
     }
     case 'commander':
       return commanderQuestions(
@@ -148,7 +153,7 @@ function questions(command: string): Question[] {
         names === 'hidden',
       );
     case 'rubric':
-      return rubricQuestions(exam(), index, ctx, readRubric(false));
+      return rubricQuestions(exam(), index, ctx, readRubric(false), orders);
     default:
       throw new Error(USAGE);
   }

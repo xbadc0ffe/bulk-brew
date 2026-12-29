@@ -5,7 +5,7 @@ import { COLORS, type CardIndex, type Color } from '@bulk-brew/core';
 import { renderPairPacket } from '../review/packets.ts';
 import type { ReviewDeck } from '../review/version.ts';
 import { isBasic, isLand, resolveDeck, type JudgeDeck } from './ask-deck.ts';
-import { ORDERS, type ExamPair, type JobContext } from './ask-jobs.ts';
+import { ORDERS, type ExamPair, type JobContext, type Order } from './ask-jobs.ts';
 import type { Question } from './ask-model.ts';
 import { rubricSystem, type Size } from './ask-prompts.ts';
 
@@ -56,11 +56,12 @@ export function rubricQuestions(
   index: CardIndex,
   ctx: JobContext,
   rubric: string,
+  orders: readonly Order[] = ORDERS,
 ): Question[] {
   const system = rubricSystem(rubric);
   return pairs.flatMap((p) => {
     const deck = { a: reviewDeck(p.a, p.size, index), b: reviewDeck(p.b, p.size, index) };
-    return ORDERS.map((order) => ({
+    return orders.map((order) => ({
       id: `${p.id}-${order}`,
       system,
       user: renderPairPacket(
