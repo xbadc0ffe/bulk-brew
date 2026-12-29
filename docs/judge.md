@@ -37,24 +37,26 @@ Precons and other real decks are split in half by a hash of the deck's id: one h
 
 ## Pass marks
 
-| Part | Exam                                                                      | Pass                             |
-| ---- | ------------------------------------------------------------------------- | -------------------------------- |
-| A    | Planted land, color, and legality flaws, 50 of each on real decks         | 95% caught                       |
-| A    | Other planted flaws (payoff with no setup, the four best answers removed) | 80% caught                       |
-| A    | False alarms on 7-win draft decks and on precons, all checks together     | at most 5%                       |
-| B    | Plain pairs from sets it was not fitted to                                | lower 95% limit above 57%        |
-| C    | 200 games: same seed, same game; games with no result                     | all; at most 2%                  |
-| C    | 100 wide-gap pairs                                                        | 65 right                         |
-| D    | 100 wide-gap pairs                                                        | 70 right                         |
-| D    | 200 plain pairs                                                           | 60% right, lower limit above 53% |
-| D    | Same pick when the two decks swap places                                  | 85%                              |
-| D    | Same grade for one deck on a second run                                   | 90%                              |
-| BCD  | Real deck preferred to its damaged copy, 40 of each size                  | 80% at that size                 |
-| BCD  | Rank correlation with the 29 precon win rates                             | 0.37 (chance is ruled out there) |
+| Part | Exam                                                                                 | Pass                             |
+| ---- | ------------------------------------------------------------------------------------ | -------------------------------- |
+| A    | Planted land, color, and legality flaws, 50 of each on real decks                    | 95% caught                       |
+| A    | A quarter of the lands gone, or a quarter too many, at 60 and 100 (added 2026-12-29) | 95% caught                       |
+| A    | Other planted flaws (payoff with no setup, the four best answers removed)            | 80% caught                       |
+| A    | False alarms on 7-win draft decks and on precons, all checks together                | at most 5%                       |
+| B    | Plain pairs from sets it was not fitted to                                           | lower 95% limit above 57%        |
+| C    | 200 games: same seed, same game; games with no result                                | all; at most 2%                  |
+| C    | 100 wide-gap pairs                                                                   | 65 right                         |
+| D    | 100 wide-gap pairs                                                                   | 70 right                         |
+| D    | 200 plain pairs                                                                      | 60% right, lower limit above 53% |
+| D    | Same pick when the two decks swap places                                             | 85%                              |
+| D    | Same grade for one deck on a second run                                              | 90%                              |
+| BCD  | Real deck preferred to its damaged copy, 40 of each size                             | 80% at that size                 |
+| BCD  | Rank correlation with the 29 precon win rates                                        | 0.37 (chance is ruled out there) |
 
 - A pick that changes when the decks swap places counts as half right.
 - A part is used only at the sizes where it passes. A part that misses its mark on real results may still explain, but never decides. A critic below 55% on plain pairs is dropped as evidence of strength.
 - A single check in part A that cannot meet its mark is left out.
+- The quarter-of-the-lands mark was added after three missing lands proved too few to see at 60 and 100, where real decks differ by more than that. It was written before that check was built, and does not replace the mark the first one missed.
 - Language models see card names in half of the pairs and hidden names in the other half. If names help by 10 points or more, only hidden names are used.
 
 ## Auditing the judge
