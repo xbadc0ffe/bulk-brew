@@ -21,14 +21,7 @@ import type { BulkBrewConfig } from '../config.ts';
 import type { CardIndex } from '../pack.ts';
 import { cardLabelsOf } from '../reading.ts';
 import { commanderCopies } from '../matchers.ts';
-import {
-  COLORS,
-  COLOR_LABELS,
-  type CardRecord,
-  type Color,
-  type Deck,
-  type DeckSize,
-} from '../types.ts';
+import { COLORS, type CardRecord, type Color, type Deck, type DeckSize } from '../types.ts';
 import { sizeName, type CheckId, type JudgeConfig } from './config.ts';
 import { goldfishDeck, playGames, type GoldfishReport } from './goldfish.ts';
 import {

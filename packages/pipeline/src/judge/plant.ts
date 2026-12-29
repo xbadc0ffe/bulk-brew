@@ -379,7 +379,7 @@ export function interval(hit: number, n: number): string {
   const p = hit / n;
   const mid = (p + (z * z) / (2 * n)) / (1 + (z * z) / n);
   const half = (z / (1 + (z * z) / n)) * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
-  return `${(100 * (mid - half)).toFixed(0)} to ${(100 * (mid + half)).toFixed(0)}`;
+  return `${(100 * Math.max(0, mid - half)).toFixed(0)} to ${(100 * (mid + half)).toFixed(0)}`;
 }
 
 /** Least squares by the normal equations; the columns are few and never collinear here. */

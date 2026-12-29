@@ -146,7 +146,7 @@ function addEffect(e: GoldfishEffect, l: ReadLabel, card: CardRecord, all: ReadL
       const toHand = all.some((o) => o.kind === 'search' && o.object?.includes('land'));
       e.lands = (e.lands ?? 0) + landsFound(card, toHand);
       e.finds = (e.finds ?? 0) | (manaMaker(card)?.mask || ANY_COLOR);
-      if (/onto the battlefield tapped|tapped/i.test(card.text)) e.landsTapped = true;
+      if (/battlefield tapped/i.test(card.text)) e.landsTapped = true;
       return true;
     }
     case 'mana-token': {
@@ -463,6 +463,10 @@ export function canCast(deck: GoldfishDeck, s: GoldfishState, card: number): boo
   return !c.land && payment(c.cost, manaUnits(s)) !== undefined;
 }
 
+/** Whether a mulligan would still leave a card in hand. */
+const canMulligan = (deck: GoldfishDeck, s: GoldfishState): boolean =>
+  s.hand.length + deck.freeMulligans > s.mulligans + 1;
+
 /** Everything the player may do now. */
 export function legalActions(deck: GoldfishDeck, s: GoldfishState): GoldfishAction[] {
   if (s.phase === 'over') return [];
@@ -479,9 +483,7 @@ export function legalActions(deck: GoldfishDeck, s: GoldfishState): GoldfishActi
     return [...new Set(s.hand)].map((card) => ({ type, card }));
   }
   if (s.phase === 'opening')
-    return s.hand.length + deck.freeMulligans > s.mulligans + 1
-      ? [{ type: 'keep' }, { type: 'mulligan' }]
-      : [{ type: 'keep' }];
+    return canMulligan(deck, s) ? [{ type: 'keep' }, { type: 'mulligan' }] : [{ type: 'keep' }];
   const out: GoldfishAction[] = [];
   const hand = [...new Set(s.hand)];
   if (!s.landPlayed)
@@ -610,12 +612,12 @@ export function applyAction(
   const owed = s.owed[0];
   switch (a.type) {
     case 'mulligan': {
-      if (s.phase !== 'opening' || owed) return s;
+      if (s.phase !== 'opening' || owed || !canMulligan(deck, s)) return s;
       return dealt(deck, { ...s, mulligans: s.mulligans + 1 });
     }
     case 'keep': {
       if (s.phase !== 'opening' || owed) return s;
-      const count = Math.max(0, s.mulligans - deck.freeMulligans);
+      const count = Math.min(s.hand.length, Math.max(0, s.mulligans - deck.freeMulligans));
       if (count === 0) return startTurn(deck, s);
       return { ...s, owed: [{ kind: 'bottom', count }] };
     }
@@ -708,7 +710,7 @@ export function applyAction(
 
 /** Whether the automatic player keeps a hand: from two to five lands, or any hand once down to five cards. */
 export function keepsHand(deck: GoldfishDeck, s: GoldfishState): boolean {
-  if (s.mulligans - deck.freeMulligans >= 2) return true;
+  if (s.mulligans - deck.freeMulligans >= 2 || !canMulligan(deck, s)) return true;
   const lands = s.hand.filter((i) => deck.cards[i]!.land).length;
   return lands >= 2 && lands <= 5;
 }
