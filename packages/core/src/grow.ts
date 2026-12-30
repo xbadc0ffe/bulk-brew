@@ -3188,7 +3188,7 @@ function finish(
     roles[id] = { have, want: q.target };
   }
   const roleNotes: string[] = [];
-  for (const [id, q] of Object.entries(shape.quotas)) {
+  for (const [id, q] of Object.entries(quotas)) {
     if ((roles[id]?.have ?? 0) >= q.min) continue;
     let inPool = 0;
     for (const c of ctx.cards)

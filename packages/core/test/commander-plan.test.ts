@@ -43,8 +43,10 @@ const SPELL = {
   types: ['instant' as const],
 };
 
+const EARLY_MIN = CONFIG.deckTemplates.templates['100']!.roles.earlyCreature!.min!;
+
 /** Plain creatures at every cost, removal and card draw that also count as spells, and lands. */
-function pool(spells: number, payoffs: number, weak = false) {
+function pool(spells: number, payoffs: number, weak = false, lead = ADELIZ) {
   const cards: CardRecord[] = [];
   for (const color of COLORS)
     for (let mv = 1; mv <= 7; mv++)
@@ -76,7 +78,7 @@ function pool(spells: number, payoffs: number, weak = false) {
       produces: [color],
     }),
   );
-  const all = [ADELIZ, ...cards, ...basics];
+  const all = [lead, ...cards, ...basics];
   const pack: DataPack = {
     schema: 2,
     version: 't',
@@ -84,16 +86,14 @@ function pool(spells: number, payoffs: number, weak = false) {
     cardCount: all.length,
     cards: all,
   };
-  const entries = Object.fromEntries(
-    [ADELIZ, ...cards].map((c) => [c.id, { cardId: c.id, qty: 1 }]),
-  );
-  return { index: new CardIndex(pack), pool: { entries, updatedAt: 't' } satisfies Pool };
+  const entries = Object.fromEntries([lead, ...cards].map((c) => [c.id, { cardId: c.id, qty: 1 }]));
+  return { lead, index: new CardIndex(pack), pool: { entries, updatedAt: 't' } satisfies Pool };
 }
 
 type Fixture = ReturnType<typeof pool>;
 const build = (f: Fixture, more: { style?: string; requireStyle?: boolean } = {}): BuildResult =>
   buildDeck(
-    { size: 100, colors: [], commander: ADELIZ.id, settings: SETTINGS, ...more },
+    { size: 100, colors: [], commander: f.lead.id, settings: SETTINGS, ...more },
     f.pool,
     f.index,
     CONFIG,
@@ -140,6 +140,19 @@ describe("a commander's own plan", () => {
     const first = search.state().options[0]!;
     expect(first.result.deck.cards).toEqual(build(rich).deck.cards);
     expect(first.result.explanation.notes[0]).toContain('Built around what Adeliz does');
+  });
+
+  it('counts a cheap commander toward the early creatures before calling the deck short', () => {
+    // The role fill stops one early creature sooner under it; the notes must too.
+    const novice = made('Novice', 'R', 2, {
+      typeLine: 'Legendary Creature — Human Wizard',
+      text: ADELIZ.text,
+      identity: [...COLORS],
+    });
+    const cheap = pool(48, 14, false, novice);
+    const r = build(cheap);
+    expect(r.explanation.roles.earlyCreature!.have).toBe(EARLY_MIN - 1);
+    expect(r.explanation.notes.filter((n) => n.includes('early creature'))).toEqual([]);
   });
 
   it('leaves a style the player picks to its own floors', () => {
