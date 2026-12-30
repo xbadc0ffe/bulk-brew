@@ -77,6 +77,20 @@ Run again whenever a model, prompt, or line of judge code changes:
 
 A change ships when at least two of B, C, and D favor the new build, none is significantly against it, and A finds no new flaw. "No worse" means the 95% interval for the new build's share of wins lies above 45%, which takes several hundred pairs, so it comes from the cheap parts. Where fewer than two of B, C, and D have passed at a size, the judge cannot approve a change there by itself; the report says so.
 
+### At 100 cards
+
+The owner decided two things on 2026-12-30, after the exams: a Commander deck follows its commander's plan where the pool supports it, because such a deck is more fun to play, even if it wins no more; and the games may decide alone at 100, with the critics only checking that the plan is there. This is looser than the rule above, which asks for two parts.
+
+A Commander change ships when all of these hold on new plain pools that nobody looked at while building, over at least 48 requests where the decks differ, 100 games each:
+
+- **Games:** the new build is no worse than the shipped one, so the 95% interval of its share of wins, drawn over pairs, lies above 45%.
+- **Critics:** they pick the new build more often than not, asked in both orders, with the lower 95% limit above 50%. This shows the plan, not strength.
+- **Checks:** no more decks with a finding than the shipped build has.
+- **Sabotage:** the same build with its plan cards swapped for the weakest ones the pool has must fail the games line. If it passes, the games could not have seen a loss, and the approval does not count.
+- `npm run eval` has no new failure, and decks at 60, 40, and 20 do not change.
+
+The share of requests that get a plan is reported beside it. A commander whose plan the pool cannot fill well keeps the plain deck.
+
 The builder is never tuned to the judge's score. Something tuned to a score learns to please it.
 
 ## Results so far

@@ -4,10 +4,10 @@ Pending work only, ranked within each group. An item is removed when it is built
 
 ## Now: better decks, by a judge we can trust
 
-The judge is built and examined (`docs/judge.md`, "What may decide"). It can approve a change alone at 60 cards only.
+The judge is built and examined (`docs/judge.md`, "What may decide"). It can approve a change at 60 cards, and at 100 by the owner's rule.
 
-1. **A second trusted judge at 100, and any at 40 and 20.** The games are the only part that passed on Commander, and a change needs two. A second try for any part needs new outside results, not a second look at the old ones. Holes left in the blind panel: it calls a deck decent more often beside a weak deck than beside a strong one, its second judges see the same deck order as the first, and 24 pairs catch a build that loses 60 to 40 only 10% of the time.
-2. **Commander decks that follow their commander's plan.** Judges always prefer the real deck and always prefer plan cards to strong loose ones; games show no gain from either. So this is about how a deck feels to play, not a proven way to win, and waits for the owner's choice. If wanted: commit only where the pool fills the plan with good cards (about 28 to 32), stay plain where it is thin, and hold it to "no worse" in games on new plain pools. Not worth trying again: swapping removal for the strongest loose cards, which lost in games and to the critics.
+1. **Commander decks that follow their commander's plan** (owner, 2026-12-30: more fun to play, even if it wins no more). Commit where the pool fills the plan with good cards (about 28 to 32), with fewer removal and loose cards; stay plain where it is thin. The test it must pass is in `docs/judge.md` ("At 100 cards"). Not worth trying again: swapping removal for the strongest loose cards, which lost in games and to the critics.
+2. **A trusted judge at 40 and 20, and a second one at 100.** A second try for any part needs new outside results, not a second look at the old ones. Holes left in the blind panel: it calls a deck decent more often beside a weak deck than beside a strong one, its second judges see the same deck order as the first, and 24 pairs catch a build that loses 60 to 40 only 10% of the time.
 3. **Commander wants still missed:** tribal commanders that supply themselves (Ezuri), "creature card in your graveyard" commanders, commanders that want several kinds (Sram).
 4. **Cards strength cannot read:** Leveler, City in a Bottle, Apocalypse Chime, False Floor, Explorer's Scope, Iron Mastiff.
 5. **Weak points of the land and use prices of 26.0.111,** one at a time, each judged: split cards pay for both halves, creatures that grow lose keyword credit, costs with {X} read as nothing.
@@ -18,7 +18,7 @@ The judge is built and examined (`docs/judge.md`, "What may decide"). It can app
 - Goldfishing: draw, mulligan, and play a deck alone.
 - Playing against a computer opponent. The rules engine chosen for the judge should be groundwork for both.
 - Engine candidate for the computer opponent: phase.rs (MIT or Apache-2.0, runs in the browser). Test it on a real iPhone first, and check its history for Forge's GPL card scripts.
-- Show the judge in the app: the checks' short reasons. No part has earned a score yet, so none is shown. First teach the setup check to spare a card that is good without its setup, and sit its exam again on new decks.
+- Show the judge in the app: the checks' short reasons, with no score (owner, 2026-12-30), since no part has earned one. First teach the setup check to spare a card that is good without its setup, and sit its exam again on new decks.
 
 ## App Store release
 
