@@ -910,6 +910,8 @@ type Plan =
        */
       led?: {
         budget: readonly [role: string, target: number][];
+        /** Creatures the deck wants; loose ones past it are worth less. */
+        bodies: number;
         /** The rules' own floor, whose ratio of setup per payoff the payoffs keep to. */
         cover: ThemeFloor;
       };
@@ -1045,12 +1047,13 @@ const COMMANDER_FILL = 3;
 
 /**
  * The commander's own plan (tryCommanderPlan). A card of the plan is worth a
- * third more than its strength, because strength reads each card alone. The
- * same number says how weak a plan card may be: at PLAN_GOOD of its slot's best
- * cards the pull makes it their equal, and a weaker one is no part of the plan,
- * however well it fits.
+ * quarter more than its strength, because strength reads each card alone. The
+ * same number says how weak a plan card may be: at PLAN_GOOD (0.8) of its slot's
+ * best cards the pull makes it their equal, and a weaker one is no part of the
+ * plan, however well it fits. At a quarter the plan's cards end up as strong as
+ * their slots' best cards on average; at a third they fall short.
  */
-const PLAN_PULL = 1 / 3;
+const PLAN_PULL = 0.25;
 const PLAN_GOOD = 1 / (1 + PLAN_PULL);
 /** The part of its side's floor a commander stands for in its own plan (besideCommander). */
 const COMMANDER_SHARE = 0.5;
@@ -1060,7 +1063,7 @@ const PLAN_CARDS = 30;
  * Theme jobs a commander holds that say nothing of the rest of the deck: what
  * it is (a flyer, a big body), or a trigger only it can meet. They lead no plan.
  */
-const OWN_JOBS = new Set([
+export const OWN_JOBS = new Set([
   'flyers:evasive attacker with its own combat damage trigger',
   'flyers:evasive attacker, power 2 or more',
   'flyers:fake flying, power 2 or more',
@@ -1382,6 +1385,8 @@ function themePlan(ctx: GrowContext, style: string, led = false): ThemePlan | un
   const { floor, margin } = bestFloor(poolTally(ctx, index, true), mine);
   const cover = floors[mine.indexOf(floor)]!;
   const budget = planBudget(ctx, archetype);
+  const mix: TypeMix = { ...ctx.template.typeMix, ...(archetype.typeMixOverrides ?? {}) };
+  const bodies = creatureShare(ctx, { kind: 'plain' }, mix) * ctx.slots0;
   return {
     kind: 'theme',
     style,
@@ -1389,7 +1394,7 @@ function themePlan(ctx: GrowContext, style: string, led = false): ThemePlan | un
     archetype,
     floor,
     poolMargin: margin,
-    led: { budget, cover },
+    led: { budget, bodies, cover },
   };
 }
 
@@ -1676,7 +1681,9 @@ function gateOpen(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): boole
   if (plan.kind === 'theme' && own?.as === 'payoff' && !coversPlan(ctx, plan, x.plan, own))
     return false;
   // Setup and spell roles open the gate only when the deck pays for them.
-  if (own?.as === 'setup' && openPlanJob(ctx, plan, d, c)) return true;
+  // In the commander's plan a payoff it covers does too, whatever other style also pays it off.
+  const led = plan.kind === 'theme' && plan.led !== undefined;
+  if ((own?.as === 'setup' || (led && own)) && openPlanJob(ctx, plan, d, c)) return true;
   if (c.facts.roles.some((r) => SPELL_JOBS.includes(r) && earnsRole(ctx, d, c, r))) return true;
   for (let i = 0; i < c.jobs.length; i++) {
     const j = c.jobs[i];
@@ -1752,9 +1759,10 @@ function ledPull(ctx: GrowContext, plan: ThemePlan, d: GrowDeck, c: GrowCard): n
  * What a card outside the plan's own is worth to it. A removal spell, a
  * sweeper, card advantage, or ramp counts in full up to its role's target and
  * less and less past it, down to PLAN_GOOD at twice the target; with two such
- * roles, the one the deck needs more decides. A noncreature card with no role
- * and no part in the plan is never more than PLAN_GOOD: beside a plan it is
- * only strong by itself.
+ * roles, the one the deck needs more decides. A card with none of these roles
+ * and no part in the plan is only strong by itself: a creature counts in full
+ * until the deck has the creatures a plain deck aims for, and past them, like a
+ * noncreature card with no role at all, at PLAN_GOOD.
  */
 function spare(ctx: GrowContext, plan: ThemePlan, d: GrowDeck, c: GrowCard): number {
   let most = -Infinity;
@@ -1764,8 +1772,10 @@ function spare(ctx: GrowContext, plan: ThemePlan, d: GrowDeck, c: GrowCard): num
     most = Math.max(most, 1 - Math.min(1, Math.max(0, over)) * (1 - PLAN_GOOD));
   }
   if (most > -Infinity) return most;
-  const idle =
-    !c.facts.creature && !c.jobs[plan.index] && !c.facts.roles.some((r) => earnsRole(ctx, d, c, r));
+  if (c.jobs[plan.index]) return 1;
+  const idle = c.facts.creature
+    ? d.creatures >= (plan.led?.bodies ?? Infinity)
+    : !c.facts.roles.some((r) => earnsRole(ctx, d, c, r));
   return idle && wantPull(ctx, d, c) === 1 ? PLAN_GOOD : 1;
 }
 
