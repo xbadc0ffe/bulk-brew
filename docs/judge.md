@@ -11,7 +11,7 @@ The pass marks below were fixed on 2026-12-29, before any part was built or exam
 | A. Checks  | Exact mana odds, seeded goldfish hands, dead cards, missing answers. Each finding has a reason   | Whether the cards are good                  |
 | B. Results | A model fitted to real draft games (17Lands), using only things true of any card, never its name | Themes and card combinations                |
 | C. Games   | Forge's computer player plays the decks against each other. A private tool, outside this repo    | Control and combo played well               |
-| D. Critics | Language models that attack a deck, pilot it, play against it, and pick between two decks        | What they get wrong the same way every time |
+| D. Critics | A language model says which of two decks wins more games, asked in both orders                   | What they get wrong the same way every time |
 
 A part never uses another part's verdict or the builder's own strength score as its answer key.
 
@@ -50,7 +50,6 @@ Precons and other real decks are split in half by a hash of the deck's id: one h
 | D    | 100 wide-gap pairs                                                                   | 70 right                         |
 | D    | 200 plain pairs                                                                      | 60% right, lower limit above 53% |
 | D    | Same pick when the two decks swap places                                             | 85%                              |
-| D    | Same grade for one deck on a second run                                              | 90%                              |
 | BCD  | Real deck preferred to its damaged copy, 40 of each size, at 100 and 20              | 80% at that size                 |
 | BCD  | Winning deck preferred to its worse rebuild, 40 of each size, at 60 and 40           | 80% at that size                 |
 | BCD  | Rank correlation with the 29 precon win rates                                        | 0.37 (chance is ruled out there) |
@@ -66,7 +65,7 @@ Precons and other real decks are split in half by a hash of the deck's id: one h
 
 Run again whenever a model, prompt, or line of judge code changes:
 
-- **Neighbor test:** the same deck beside a weak deck and beside a strong one. Its own grade may change in at most 10% of cases. Decks are therefore graded alone, never in a pair.
+- **No grades:** a deck is never called good or decent by itself. The panel's "decent" depended on the deck beside it, and grading one deck against a fixed shelf was tried and failed.
 - **Mirror:** every pair is judged in both orders.
 - **Clones:** a deck against itself with the cards listed in another order. The picks must split about evenly.
 - **Expensive-card trap:** cheap spells swapped for costlier cards that look stronger. The judge must not be drawn to them.
@@ -117,7 +116,7 @@ Not yet examined.
 
 ### D. Critics
 
-Final sat 2026-12-29, every pair in both orders, with one plain question ("which deck wins more games?") at the lowest effort. Three other prompts, stronger effort, and the critics' findings gained nothing on practice pairs.
+Final sat 2026-12-29, every pair in both orders, with one plain question ("which deck wins more games?") at the lowest effort. Six other prompts, stronger effort, and findings from separate critics who attacked, piloted, or opposed the deck gained nothing on practice pairs, and were removed; so were grades.
 
 | Exam                                | Right                    | Mark                   |
 | ----------------------------------- | ------------------------ | ---------------------- |
