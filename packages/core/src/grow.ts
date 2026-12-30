@@ -904,6 +904,17 @@ type Plan =
       floor: ThemeFloor;
       /** The pool's own margin for this floor. */
       poolMargin: Margin;
+      /**
+       * The commander's own plan (tryCommanderPlan): only good cards count for it,
+       * and the fills spend a budget on it (planPull).
+       */
+      led?: {
+        budget: readonly [role: string, target: number][];
+        /** Creatures the deck wants; loose ones past it are worth less. */
+        bodies: number;
+        /** The rules' own floor, whose ratio of setup per payoff the payoffs keep to. */
+        cover: ThemeFloor;
+      };
     };
 
 type ThemePlan = Extract<Plan, { kind: 'theme' }>;
@@ -1033,6 +1044,59 @@ export function landReach(size: DeckSize, lands: number): (mv: number) => number
 const COMMANDER_PULL = 0.5;
 /** How many times over the deck fills what a commander asks for: a need's threshold only makes it work. */
 const COMMANDER_FILL = 3;
+
+/**
+ * The commander's own plan (tryCommanderPlan). A card of the plan is worth a
+ * quarter more than its strength, because strength reads each card alone. The
+ * same number says how weak a plan card may be: at PLAN_GOOD (0.8) of its slot's
+ * best cards the pull makes it their equal, and a weaker one is no part of the
+ * plan, however well it fits. At a quarter the plan's cards end up as strong as
+ * their slots' best cards on average; at a third they fall short.
+ */
+const PLAN_PULL = 0.25;
+const PLAN_GOOD = 1 / (1 + PLAN_PULL);
+/** The part of its side's floor a commander stands for in its own plan (besideCommander). */
+const COMMANDER_SHARE = 0.5;
+/** Cards a deck gives its commander's plan, near half its spells: what good decks do (28 to 32). */
+const PLAN_CARDS = 30;
+/**
+ * Theme jobs a commander holds that say nothing of the rest of the deck: what
+ * it is (a flyer, a big body), or a trigger only it can meet. They lead no plan.
+ */
+export const OWN_JOBS = new Set([
+  'flyers:evasive attacker with its own combat damage trigger',
+  'flyers:evasive attacker, power 2 or more',
+  'flyers:fake flying, power 2 or more',
+  'flyers:unblockable, power 2 or more',
+  'auras:carrier',
+  'auras:carrier with power 0',
+  'graveyard:self-recursion or flashback',
+  'lifegain:lifelink body',
+  'bigCreatures:five-drop threat',
+  'bigCreatures:evasive five-drop',
+  'bigCreatures:five-drop with an enters trigger',
+  'bigCreatures:big creature at 6+',
+  'bigCreatures:big creature at 6+ with an enters trigger',
+  'bigCreatures:big evasive creature at 6+',
+  'bigCreatures:X spell or X creature',
+  // Fed by every spell cast, not by damage: the Spellslinger job says the same.
+  'burn:prowess',
+  'burn:prowess-like pump',
+  'burn:tokens on cast',
+]);
+/** The fewest cards that make a plan of it: below this the deck is a plain one with a theme on top. */
+const PLAN_LEAST = 24;
+/** What a commander's plan scores times, before its text share: more than any other plan can reach. */
+const PLAN_FIRST = 2;
+/** A theme is the commander's plan when at least this share of its text does the theme's work. */
+const PLAN_TEXT = 0.5;
+/** Roles whose cards are worth less once the deck holds their target, in the commander's plan (spare). */
+const BUDGET_ROLES = ['removal', 'sweeper', 'cardAdvantage', 'ramp'] as const;
+
+/** Whether a card is good enough for the commander's plan: as good, with the pull, as its slot's best. */
+function goodForPlan(c: GrowCard): boolean {
+  return c.q + EPS >= PLAN_GOOD;
+}
 
 /**
  * Wants a commander's pull leaves out: creatures or noncreature cards at large,
@@ -1298,23 +1362,60 @@ function archetypeOf(config: BulkBrewConfig, id: string): Archetype | undefined 
   return config.archetypes.archetypes.find((a) => a.id === id);
 }
 
-/** The pool's tally for a style: every copy the builder may use, the commander credited. */
-function poolTally(ctx: GrowContext, index: number): Tally {
+/** The pool's tally for a style: every copy the builder may use, the commander credited; `good` counts only good cards. */
+function poolTally(ctx: GrowContext, index: number, good = false): Tally {
   const t = emptyTally();
   const cmd = ctx.commander;
   if (cmd) addJob(t, cmd.jobs[index], ctx.k.commanderCredit);
-  for (const c of ctx.cards) addJob(t, c.jobs[index], c.max);
+  for (const c of ctx.cards) if (!good || goodForPlan(c)) addJob(t, c.jobs[index], c.max);
   return t;
 }
 
 /** A themed plan with the floor alternative the pool meets best; undefined when the rules give no floors. */
-function themePlan(ctx: GrowContext, style: string): ThemePlan | undefined {
+function themePlan(ctx: GrowContext, style: string, led = false): ThemePlan | undefined {
   const index = ctx.defs.styles.indexOf(style);
   const archetype = archetypeOf(ctx.config, style);
   const floors = index >= 0 ? floorsFor(ctx.defs, index, ctx.size) : undefined;
   if (!archetype || !floors?.length) return undefined;
-  const { floor, margin } = bestFloor(poolTally(ctx, index), floors);
-  return { kind: 'theme', style, index, archetype, floor, poolMargin: margin };
+  if (!led) {
+    const { floor, margin } = bestFloor(poolTally(ctx, index), floors);
+    return { kind: 'theme', style, index, archetype, floor, poolMargin: margin };
+  }
+  const mine = floors.map((f) => besideCommander(f, ctx.commander?.paid[index]));
+  const { floor, margin } = bestFloor(poolTally(ctx, index, true), mine);
+  const cover = floors[mine.indexOf(floor)]!;
+  const budget = planBudget(ctx, archetype);
+  const mix: TypeMix = { ...ctx.template.typeMix, ...(archetype.typeMixOverrides ?? {}) };
+  const bodies = creatureShare(ctx, { kind: 'plain' }, mix) * ctx.slots0;
+  return {
+    kind: 'theme',
+    style,
+    index,
+    archetype,
+    floor,
+    poolMargin: margin,
+    led: { budget, bodies, cover },
+  };
+}
+
+/**
+ * A floor beside a commander that does its job every game: a commander that
+ * pays the theme off stands for half the payoffs, one that is its engine for
+ * half the lasting setup. The other side, which the deck must bring, stays whole.
+ */
+function besideCommander(floor: ThemeFloor, job: Job | undefined): ThemeFloor {
+  const keys: readonly FloorKey[] = job?.as === 'payoff' ? PAYOFF_KEYS : ['repeatable'];
+  const out = { ...floor };
+  for (const k of keys) if (out[k] !== undefined) out[k] = out[k]! * COMMANDER_SHARE;
+  return out;
+}
+
+/** The roles the commander's plan spends no more than it needs on, and the copies it needs (spare). */
+function planBudget(ctx: GrowContext, archetype: Archetype): [role: string, target: number][] {
+  const quotas = effectiveQuotas(ctx.template, archetype, ctx.onLabels);
+  return BUDGET_ROLES.map((r): [string, number] => [r, quotas[r]?.target ?? 0]).filter(
+    ([, target]) => target > 0,
+  );
 }
 
 function plainPlan(ctx: GrowContext, style: string): Plan | undefined {
@@ -1362,6 +1463,8 @@ interface Derived {
   tallies: Tally[];
   /** The plan's own tally, the commander credited. */
   plan: Tally;
+  /** Copies that hold a job of the plan, the commander credited. */
+  planCards: number;
   /** Role copies, the commander included. */
   roles: Map<string, number>;
   /** Copies per curve slot, index 1 to 7. */
@@ -1372,6 +1475,7 @@ function emptyDerived(ctx: GrowContext): Derived {
   return {
     tallies: ctx.defs.styles.map(emptyTally),
     plan: emptyTally(),
+    planCards: 0,
     roles: new Map(),
     slots: [0, 0, 0, 0, 0, 0, 0, 0],
   };
@@ -1381,6 +1485,7 @@ function cloneDerived(x: Derived): Derived {
   return {
     tallies: x.tallies.map((t) => ({ ...t })),
     plan: { ...x.plan },
+    planCards: x.planCards,
     roles: new Map(x.roles),
     slots: [...x.slots],
   };
@@ -1424,7 +1529,9 @@ function contribute(
   jobs.forEach((j, i) => {
     if (!j || !ok(themeCredit(ctx.defs.styles[i]!, j.as), i)) return;
     addJob(x.tallies[i]!, j, jobCopies);
-    if (i === planIndex) addJob(x.plan, j, jobCopies);
+    if (i !== planIndex) return;
+    addJob(x.plan, j, jobCopies);
+    x.planCards += jobCopies;
   });
   for (const r of roles) if (ok(r)) x.roles.set(r, (x.roles.get(r) ?? 0) + copies);
   if (slot !== undefined) x.slots[slot]! += copies;
@@ -1574,7 +1681,9 @@ function gateOpen(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): boole
   if (plan.kind === 'theme' && own?.as === 'payoff' && !coversPlan(ctx, plan, x.plan, own))
     return false;
   // Setup and spell roles open the gate only when the deck pays for them.
-  if (own?.as === 'setup' && openPlanJob(ctx, plan, d, c)) return true;
+  // In the commander's plan a payoff it covers does too, whatever other style also pays it off.
+  const led = plan.kind === 'theme' && plan.led !== undefined;
+  if ((own?.as === 'setup' || (led && own)) && openPlanJob(ctx, plan, d, c)) return true;
   if (c.facts.roles.some((r) => SPELL_JOBS.includes(r) && earnsRole(ctx, d, c, r))) return true;
   for (let i = 0; i < c.jobs.length; i++) {
     const j = c.jobs[i];
@@ -1603,7 +1712,12 @@ function planGateOnly(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): b
 
 /** Whether a theme plan's setup covers its payoffs plus `extra` (covered, with the style's own rule). */
 function coversPlan(ctx: GrowContext, plan: ThemePlan, t: Tally, extra: Job | undefined): boolean {
-  return covered(t, plan.floor, extra, ctx.defs.compiled[plan.index]!.payoffSupplies);
+  return covered(
+    t,
+    plan.led?.cover ?? plan.floor,
+    extra,
+    ctx.defs.compiled[plan.index]!.payoffSupplies,
+  );
 }
 
 /** 1 at a floor, fading to 0 at `target` times it. */
@@ -1620,7 +1734,49 @@ function fadeAbove(have: number, floor: number, target: number): number {
  * payoff the setup cannot feed gets no pull; the gate keeps it out anyway.
  */
 function planPull(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): number {
+  if (plan.kind === 'theme' && plan.led)
+    return Math.max(ledPull(ctx, plan, d, c), wantPull(ctx, d, c)) * spare(ctx, plan, d, c);
   return themePull(ctx, plan, d, c) * wantPull(ctx, d, c);
+}
+
+/**
+ * The commander's plan: each of its cards is worth more until the deck holds
+ * PLAN_CARDS of them, and its payoffs until it holds the theme's usual floor
+ * of them, though the commander stands for half (besideCommander).
+ */
+function ledPull(ctx: GrowContext, plan: ThemePlan, d: GrowDeck, c: GrowCard): number {
+  if (!goodForPlan(c)) return 1;
+  const job = openPlanJob(ctx, plan, d, c);
+  if (!job) return 1;
+  const x = cur(ctx, d);
+  if (x.planCards < PLAN_CARDS) return 1 + PLAN_PULL;
+  const { payoff } = balance(plan.floor);
+  const usual = plan.led?.cover[payoff] ?? 0;
+  return job.as === 'payoff' && floorValue(x.plan, payoff) < usual ? 1 + PLAN_PULL : 1;
+}
+
+/**
+ * What a card outside the plan's own is worth to it. A removal spell, a
+ * sweeper, card advantage, or ramp counts in full up to its role's target and
+ * less and less past it, down to PLAN_GOOD at twice the target; with two such
+ * roles, the one the deck needs more decides. A card with none of these roles
+ * and no part in the plan is only strong by itself: a creature counts in full
+ * until the deck has the creatures a plain deck aims for, and past them, like a
+ * noncreature card with no role at all, at PLAN_GOOD.
+ */
+function spare(ctx: GrowContext, plan: ThemePlan, d: GrowDeck, c: GrowCard): number {
+  let most = -Infinity;
+  for (const [role, target] of plan.led?.budget ?? []) {
+    if (!c.facts.roles.includes(role) || !earnsRole(ctx, d, c, role)) continue;
+    const over = ((cur(ctx, d).roles.get(role) ?? 0) + 1 - target) / target;
+    most = Math.max(most, 1 - Math.min(1, Math.max(0, over)) * (1 - PLAN_GOOD));
+  }
+  if (most > -Infinity) return most;
+  if (c.jobs[plan.index]) return 1;
+  const idle = c.facts.creature
+    ? d.creatures >= (plan.led?.bodies ?? Infinity)
+    : !c.facts.roles.some((r) => earnsRole(ctx, d, c, r));
+  return idle && wantPull(ctx, d, c) === 1 ? PLAN_GOOD : 1;
 }
 
 function themePull(ctx: GrowContext, plan: Plan, d: GrowDeck, c: GrowCard): number {
@@ -1738,7 +1894,10 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     have(d, c) < c.max &&
     jobOf(c)?.as === as &&
     jobOpen(ctx, d, c, plan.index) &&
+    (!plan.led || goodForPlan(c)) &&
     (loose || supported(ctx, d, c));
+  // The commander's plan spends its budget from the first card (spare).
+  const worth = (c: GrowCard) => (c.q + EPS) * room(c) * (plan.led ? spare(ctx, plan, d, c) : 1);
   const rich = plan.poolMargin.setup >= 2 && plan.poolMargin.payoff >= 2;
   const payoffTargets = sideTargets(plan.floor, PAYOFF_KEYS, rich ? ctx.k.richSeed : 1);
   for (;;) {
@@ -1746,7 +1905,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     const pick = best(
       ctx.cards,
       (c) => open(c, 'payoff'),
-      (c) => gain(cur(ctx, d).plan, jobOf(c), payoffTargets) * (c.q + EPS) * room(c),
+      (c) => gain(cur(ctx, d).plan, jobOf(c), payoffTargets) * worth(c),
     );
     if (!pick) break;
     add(ctx, d, pick, `Payoff: ${jobOf(pick)!.job}`);
@@ -1754,7 +1913,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
   }
 
   const b = balance(plan.floor);
-  const payoffNeed = plan.floor[b.payoff] ?? 0;
+  const payoffNeed = (plan.led?.cover ?? plan.floor)[b.payoff] ?? 0;
   const scale =
     payoffNeed > 0 ? Math.max(1, floorValue(cur(ctx, d).plan, b.payoff) / payoffNeed) : 1;
   // Repeatable setup counts toward a floor of repeatable setup or payoffs (Burn's), as the scan counts it.
@@ -1767,7 +1926,7 @@ function themeCoreOnce(ctx: GrowContext, plan: ThemePlan, loose: boolean): CoreR
     const pick = best(
       ctx.cards,
       (c) => open(c, 'setup'),
-      (c) => gain(cur(ctx, d).plan, jobOf(c), setupTargets) * (c.q + EPS) * room(c),
+      (c) => gain(cur(ctx, d).plan, jobOf(c), setupTargets) * worth(c),
     );
     if (!pick) break;
     add(ctx, d, pick, `Setup: ${jobOf(pick)!.job}`);
@@ -1915,8 +2074,11 @@ function fillCurve(
       }
     }
     const inSlot = (c: GrowCard) => slot < 0 || c.slot === slot;
-    // Within a slot, strength; across slots, quality among peers, so price does not decide.
-    const score = (c: GrowCard) => (slot >= 0 ? c.value : c.q) * planPull(ctx, plan, d, c);
+    // Within a slot, strength; across slots, quality among peers, so price does not decide. The
+    // commander's plan reads peers in a slot too: a creature that serves it is weighed against
+    // creatures, not against the removal it stands in for.
+    const byPeers = slot < 0 || (plan.kind === 'theme' && plan.led !== undefined);
+    const score = (c: GrowCard) => (byPeers ? c.q : c.value) * planPull(ctx, plan, d, c);
     const pick =
       (wantCreature
         ? best(ctx.cards, (c) => base(c) && inSlot(c) && c.facts.creature, score)
@@ -2126,6 +2288,21 @@ export function commanderTextShare(
   return text.size > 0 ? read.size / text.size : body ? 1 : 0;
 }
 
+/**
+ * How central a theme is to what the commander asks of the deck: its text
+ * share times its job's weight up to 1. 0 when the pool pays for no job of
+ * its own there, when the job is about the commander alone (OWN_JOBS), or
+ * when it feeds the theme only in passing: setup counts from an engine (a
+ * lasting source at weight 2), or beside a payoff in the same text.
+ */
+function commanderCentral(ctx: GrowContext, style: string): number {
+  const cmd = ctx.commander;
+  const job = cmd?.paid[ctx.defs.styles.indexOf(style)];
+  if (!cmd || !job || OWN_JOBS.has(`${style}:${job.job}`)) return 0;
+  if (job.as === 'setup' && !job.dual && !(job.repeatable && job.weight >= 2)) return 0;
+  return commanderTextShare(ctx.config, cmd.card, style, ctx.size) * Math.min(1, job.weight);
+}
+
 /** How far a side stands above its floor: 0 at the floor, 1 at `picker.depthFull` times it. */
 function deepShare(ctx: GrowContext, have: number, need: number): number {
   if (need <= 0) return 1;
@@ -2256,7 +2433,14 @@ function pickScore(ctx: GrowContext, plan: Plan, deck: Deck): PickScore {
   const colorFactor = (1 - picker.colorCost) ** extra;
   if (extra > 0) out.colors = round3(colorFactor);
   let score = quality * fit * clean * cast ** picker.castWeight * colorFactor;
-  if (plan.kind === 'theme') {
+  if (plan.kind === 'theme' && plan.led) {
+    // The commander's own plan, built on good cards, goes before every other deck; of two, the
+    // one more of its text is about.
+    const lead = PLAN_FIRST + commanderCentral(ctx, plan.style);
+    score *= lead;
+    out.lead = round3(lead);
+    out.plan = true;
+  } else if (plan.kind === 'theme') {
     const k = ctx.k;
     const margin = Math.min(1, plan.poolMargin.margin / k.marginFull);
     const rich = richness(ctx, plan, poolTally(ctx, plan.index));
@@ -2312,6 +2496,8 @@ function planResult(
   lead: readonly string[],
 ): BuildResult | undefined {
   if (plan.kind === 'theme') {
+    const led = tryCommanderPlan(ctx, plan.style);
+    if (led) return finish(ctx, led.plan, led.built, lead);
     const t = tryTheme(ctx, plan.style);
     return 'built' in t ? finish(ctx, t.plan, t.built, lead) : undefined;
   }
@@ -2438,9 +2624,13 @@ function bestFit(ctx: GrowContext, pool: Pool): BuildResult {
   const shown = rest.slice(0, 3);
   if (rest.length > 3) shown.push(`${rest.length - 3} more`);
   const label = labelOf(ctx.config, top.style);
+  const why =
+    top.result.explanation.pick?.plan && ctx.commander
+      ? `the plan ${commanderShortName(ctx.commander.card.name)} asks for`
+      : 'the best fit for this bulk list';
   const note =
     ranked.length > 1
-      ? `Compared ${ranked.length} archetypes and kept ${label}, the best fit for this bulk list. Next: ${shown.join(', ')}.`
+      ? `Compared ${ranked.length} archetypes and kept ${label}, ${why}. Next: ${shown.join(', ')}.`
       : `Built ${label}, the only archetype this bulk list fills.`;
   const r = top.result;
   const explanation: BuildExplanation = {
@@ -2666,7 +2856,10 @@ function replacementFor(
     const pick = best(
       ctx.cards,
       (c) =>
-        c.jobs[plan.index]?.as === as && ok(c) && earns(ctx, d, c.facts.card, c.gate, credit, 1),
+        c.jobs[plan.index]?.as === as &&
+        (!plan.led || goodForPlan(c)) &&
+        ok(c) &&
+        earns(ctx, d, c.facts.card, c.gate, credit, 1),
       (c) => c.jobs[plan.index]!.weight * c.q,
     );
     if (pick) return { c: pick, why: `${side[1]}: ${pick.jobs[plan.index]!.job}` };
@@ -2877,7 +3070,13 @@ function settle(ctx: GrowContext, plan: Plan, built: Built): Built | { lacks: st
         const holds = supported(ctx, d, c, 0, true);
         if (holds && whyEarned(ctx, plan, d, c, why)) break;
         // A theme card the pool pays for but the deck does not: feed its needs first.
-        if (plan.kind === 'theme' && minimum && feedNeeds(ctx, plan, d, c, why, minimum)) {
+        // Not in the commander's plan: a card that takes others to work is no good card of it.
+        if (
+          plan.kind === 'theme' &&
+          !plan.led &&
+          minimum &&
+          feedNeeds(ctx, plan, d, c, why, minimum)
+        ) {
           swapped = true;
           continue;
         }
@@ -2989,7 +3188,7 @@ function finish(
     roles[id] = { have, want: q.target };
   }
   const roleNotes: string[] = [];
-  for (const [id, q] of Object.entries(shape.quotas)) {
+  for (const [id, q] of Object.entries(quotas)) {
     if ((roles[id]?.have ?? 0) >= q.min) continue;
     let inPool = 0;
     for (const c of ctx.cards)
@@ -2999,6 +3198,12 @@ function finish(
   }
 
   const notes = [...lead];
+  if (plan.kind === 'theme' && plan.led && commander) {
+    const serving = ctx.cards.reduce((n, c) => n + (c.jobs[plan.index] ? have(d, c) : 0), 0);
+    notes.push(
+      `Built around what ${commanderShortName(commander.name)} does: ${serving} cards serve ${plan.archetype.label}.`,
+    );
+  }
   // The theme as the finished deck earns it, against the floor alternative the deck was built to.
   const theme =
     plan.kind === 'theme'
@@ -3122,6 +3327,25 @@ function tryTheme(ctx: GrowContext, style: string): ThemeTry {
 }
 
 /**
+ * The commander's own plan in a style, or undefined when the style is no
+ * plan of its text, or the pool cannot fill it with good cards: then the
+ * request gets what it would without a plan.
+ */
+function tryCommanderPlan(
+  ctx: GrowContext,
+  style: string,
+): { plan: ThemePlan; built: Built } | undefined {
+  if (commanderCentral(ctx, style) < PLAN_TEXT - EPS) return undefined;
+  const plan = themePlan(ctx, style, true);
+  if (!plan || plan.poolMargin.margin < 1 - EPS) return undefined;
+  const core = themeCore(ctx, plan);
+  if (!core.ok) return undefined;
+  const built = buildPlan(ctx, plan, core);
+  if ('lacks' in built || cur(ctx, built.d).planCards < PLAN_LEAST) return undefined;
+  return { plan, built };
+}
+
+/**
  * The grow builder for a request growBuilds accepts.
  *
  * - No style: best fit, the first deck of the plan picker's list.
@@ -3174,6 +3398,9 @@ export function buildGrowDeck(
     return r;
   }
 
+  // One plan of a list is built as best fit builds it; a style the player asked for, to its floors.
+  const led = asked ? undefined : tryCommanderPlan(ctx, style);
+  if (led) return finish(ctx, led.plan, led.built, []);
   const theme = tryTheme(ctx, style);
   if ('built' in theme)
     return finish(ctx, theme.plan, theme.built, asked ? [`Built ${label} as asked.`] : []);

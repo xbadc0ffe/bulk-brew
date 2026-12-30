@@ -120,7 +120,15 @@ describe("a commander's lead", () => {
     const tribe = scanPool(pool, index, CONFIG, SETTINGS, 100, ['U', 'R'], ADELIZ).leadTribes!;
     expect(tribe.map((t) => [t.style, t.rules.viable])).toEqual([['tribal:Wizard', true]]);
     const built = buildDeck(
-      { size: 100, colors: [], commander: ADELIZ.id, settings: SETTINGS, style: 'tribal:Wizard' },
+      {
+        size: 100,
+        colors: [],
+        commander: ADELIZ.id,
+        settings: SETTINGS,
+        style: 'tribal:Wizard',
+        // As asked for: one plan of a list would be Adeliz's own plan, which scores higher still.
+        requireStyle: true,
+      },
       pool,
       index,
       CONFIG,
