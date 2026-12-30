@@ -2856,7 +2856,10 @@ function replacementFor(
     const pick = best(
       ctx.cards,
       (c) =>
-        c.jobs[plan.index]?.as === as && ok(c) && earns(ctx, d, c.facts.card, c.gate, credit, 1),
+        c.jobs[plan.index]?.as === as &&
+        (!plan.led || goodForPlan(c)) &&
+        ok(c) &&
+        earns(ctx, d, c.facts.card, c.gate, credit, 1),
       (c) => c.jobs[plan.index]!.weight * c.q,
     );
     if (pick) return { c: pick, why: `${side[1]}: ${pick.jobs[plan.index]!.job}` };

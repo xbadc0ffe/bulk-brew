@@ -186,6 +186,9 @@ A prefix changes the seed text (`hash32('review:<prefix>:plain:' + n)`), giving 
 | `scl1` | 30 plain                                | `--seed-prefix scl1 --plain 30 --themes 0`                            | held out, used at 100, 60, 40 |
 | `sth1` | 40 plain                                | `--seed-prefix sth1 --plain 40 --themes 0`                            | held out, used at 100         |
 | `sti1` | 40 plain                                | `--seed-prefix sti1 --plain 40 --themes 0`                            | held out, used at 100         |
+| `cpd1` | 12 plain                                | `--seed-prefix cpd1 --plain 12 --themes 0`                            | development                   |
+| `cpd2` | 12 plain                                | `--seed-prefix cpd2 --plain 12 --themes 0`                            | development                   |
+| `cpd3` | 30 plain                                | `--seed-prefix cpd3 --plain 30 --themes 0`                            | development                   |
 
 **The held-out rule.** While building, never open, print, or summarize a held-out pool (h1, h2, h3, and any new set) beyond its file name and card count, and leave its `themes-<p>.json` and `tribes-<p>.json` unread. Never tune on a set a panel has used; each new panel takes a new prefix, and so does each calibration. A tool that must run on held-out pools during a step, such as `review:agree`, prints counts and style ids only.
 
