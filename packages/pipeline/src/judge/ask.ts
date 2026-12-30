@@ -33,7 +33,7 @@ import {
   type CallUsage,
   type Question,
 } from './ask-model.ts';
-import { PAIR_SHAPES, type PairShape, type Size } from './ask-prompts.ts';
+import type { Size } from './ask-prompts.ts';
 import { rubricQuestions } from './ask-rubric.ts';
 import {
   commanderDecks,
@@ -61,7 +61,6 @@ options
   --exam <name>     exam file in data/review/judge/exams (design-wide, ...)
   --from, --to <n>  pairs of the exam, in its fixed mixed order (default: all)
   --size <n>        only pairs of this size
-  --shape <s>       ${PAIR_SHAPES.join(', ')} (default ${PAIR_SHAPES[0]})
   --names <n>       ${NAMES.join(', ')} (default shown); half hides them in every second pair
   --one-order       ask each pair once, in the file's order (cheaper, when the order is known not to matter)
   --effort <e>      low, medium, high, xhigh, max (default low)
@@ -121,14 +120,12 @@ function questions(command: string): Question[] {
   const ctx: JobContext = jobContext(index, arg('effort') ?? 'low');
   const names = (arg('names') ?? 'shown') as Names;
   if (!NAMES.includes(names)) throw new Error(`no --names ${names}`);
-  const shape = (arg('shape') ?? PAIR_SHAPES[0]) as PairShape;
-  if (!PAIR_SHAPES.includes(shape)) throw new Error(`no --shape ${shape}`);
   const orders: readonly Order[] = flag('one-order') ? ['ab'] : ORDERS;
   switch (command) {
     case 'pair': {
       const critics = arg('critics');
       const notes = critics && notesOf(readAnswers(path.join(ASKS_DIR, critics)));
-      return pairQuestions(exam(), ctx, { shape, names, orders, ...(notes ? { notes } : {}) });
+      return pairQuestions(exam(), ctx, { names, orders, ...(notes ? { notes } : {}) });
     }
     case 'critics':
       return criticQuestions(exam(), ctx, names);
@@ -160,7 +157,7 @@ function questions(command: string): Question[] {
     }
     case 'clones': {
       const pairs = exam();
-      return cloneQuestions(decksOf(pairs), oneSize(pairs), ctx, shape);
+      return cloneQuestions(decksOf(pairs), oneSize(pairs), ctx);
     }
     case 'trap': {
       const pool = index.pack.cards;
@@ -172,7 +169,7 @@ function questions(command: string): Question[] {
         a: d.deck,
         b: expensiveCopy(d.deck, index, pool, swaps, d.id),
       }));
-      return pairQuestions(traps, ctx, { shape, names, orders });
+      return pairQuestions(traps, ctx, { names, orders });
     }
     case 'commander':
       return commanderQuestions(

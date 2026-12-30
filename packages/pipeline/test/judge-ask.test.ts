@@ -13,7 +13,6 @@ import {
   type CardSource,
   type JudgeDeck,
 } from '../src/judge/ask-deck.ts';
-import { likeness } from '../src/judge/ask-jobs.ts';
 import { shelfFrom, type Scout } from '../src/judge/ask-shelf.ts';
 import { examPath } from '../src/judge/ask-files.ts';
 import {
@@ -22,6 +21,7 @@ import {
   criticQuestions,
   expensiveCopy,
   gradeQuestions,
+  likeness,
   notesOf,
   pairQuestions,
   type ExamPair,
@@ -213,7 +213,7 @@ describe('showing a deck', () => {
 
 describe('questions', () => {
   it('asks every pair in both orders, with the pair id kept from the model', () => {
-    const [ab, ba] = pairQuestions([PAIR], ctx, { shape: 'plain', names: 'shown' });
+    const [ab, ba] = pairQuestions([PAIR], ctx, { names: 'shown' });
     expect(ab!.user.indexOf('Bear')).toBeLessThan(ab!.user.indexOf('Red Bolt'));
     expect(ba!.user.indexOf('Bear')).toBeGreaterThan(ba!.user.indexOf('Red Bolt'));
     expect(ab!.system).toBe(ba!.system);
@@ -221,7 +221,7 @@ describe('questions', () => {
   });
 
   it('hides names in every second pair with --names half', () => {
-    const qs = pairQuestions([PAIR, { ...PAIR, id: 'p2' }], ctx, { shape: 'plain', names: 'half' });
+    const qs = pairQuestions([PAIR, { ...PAIR, id: 'p2' }], ctx, { names: 'half' });
     expect(qs.map((q) => q.about.hidden)).toEqual([false, false, true, true]);
   });
 
@@ -234,15 +234,14 @@ describe('questions', () => {
         }) as unknown as Answer,
     );
     const [ab, ba] = pairQuestions([PAIR], ctx, {
-      shape: 'plain',
       names: 'shown',
       notes: notesOf(answers),
     });
     expect(ab!.user.indexOf('weak a')).toBeLessThan(ab!.user.indexOf('# Deck B'));
     expect(ba!.user.indexOf('weak a')).toBeGreaterThan(ba!.user.indexOf('# Deck B'));
-    expect(() =>
-      pairQuestions([PAIR], ctx, { shape: 'plain', names: 'shown', notes: new Map() }),
-    ).toThrow('no critics');
+    expect(() => pairQuestions([PAIR], ctx, { names: 'shown', notes: new Map() })).toThrow(
+      'no critics',
+    );
   });
 
   it('shows a critic one deck only', () => {
@@ -268,7 +267,7 @@ describe('questions', () => {
   });
 
   it('shows the same cards twice in the clone test', () => {
-    const [q] = cloneQuestions([{ id: 'd', deck: GREEN }], 40, ctx, 'plain');
+    const [q] = cloneQuestions([{ id: 'd', deck: GREEN }], 40, ctx);
     const [a, b] = q!.user.split('# Deck B');
     const lines = (s: string) =>
       s

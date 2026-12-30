@@ -17,52 +17,20 @@ const READ =
 
 const JSON_ONLY = 'Answer with one JSON object and nothing else, in this shape:';
 
-export const PAIR_SHAPES = ['plain', 'cards', 'games', 'facts', 'form', 'looks'] as const;
-export type PairShape = (typeof PAIR_SHAPES)[number];
-
 const PAIR_ASK =
   'Which deck wins more games? Count games against the other deck and games against a normal field of decks of this size, played by equally good players. The letters mean nothing, and neither does the order. There is no tie: pick the likelier one, and give your confidence as the percent chance that you are right, from 50 (a coin flip) to 99.';
 
-const PLAIN_ANSWER = `${JSON_ONLY}
+/**
+ * Frozen on 2026-12-29. Five longer prompts were tried against it, two that
+ * tell the model what to watch for and three that make it work in steps; none
+ * changed more than a few picks in a hundred.
+ */
+const PAIR_ANSWER = `${JSON_ONLY}
 {"reason": "one or two sentences: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`;
-
-/**
- * What Part B learned from the design sets (config/judge-results.json), in
- * words: only signs and rough order, no card, set, or number. Using it makes
- * parts B and D share a source, so their agreement would then say less.
- */
-const FACTS =
-  'What the results of more than a million draft games say, whatever the set: the costliest fault is lands that do not pay for the colors on time. Cards of one or two mana win more than their looks suggest, and cards of four mana and up win less. Creatures that do something when they enter, remove another creature, or replace themselves are worth more than their size; for size, power matters far more than toughness. Removal helps most when it is cheap or comes with a body, and little when it costs five or more. Auras, combat tricks, creatures that cannot attack, sacrifice outlets, and cards that answer only rare things win less than average. A third color costs little when the lands support it.';
-
-/**
- * The first exam's confident mistakes as one general rule: the judge marked
- * down decks with few creatures or many colors, passed over cheap spells, and
- * was drawn to costly cards that read well.
- */
-const LOOKS =
-  'People who judge a deck by reading its list make the same mistakes: they are drawn to the few cards that read best and to expensive ones, they pass over cheap plain cards that let a deck use all its mana in the first four turns, and they mark a deck down for its looks, such as few creatures, an extra color, or an unusual mix, without checking whether it costs games. So weigh the whole list, not its best cards; ask how much of its mana each deck really spends by turn five; and hold few creatures or an extra color against a deck only when the counts show it will fail to block or to cast its spells.';
-
-const PAIR_WORK: Record<PairShape, string> = {
-  plain: PLAIN_ANSWER,
-  facts: `${FACTS}\n\n${PLAIN_ANSWER}`,
-  looks: `${LOOKS}\n\n${PLAIN_ANSWER}`,
-  form: `Before you pick, compare the decks on four points, each on its own: early plays (what they do with their mana on turns one to four), removal, late game, and mana (do the lands cast the spells on time). Name the deck that is ahead on each point, or "even".
-
-${JSON_ONLY}
-{"early": "A", "B" or "even", "removal": "A", "B" or "even", "late": "A", "B" or "even", "mana": "A", "B" or "even", "reason": "one or two sentences: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`,
-  cards: `First rate every card that is not a land, in each deck, by how much drawing it helps this deck win compared with an average playable card: a whole number from -3 (a card that loses games) through 0 (average) to 3 (wins games alone). Rate it in this deck, with this deck's lands and other cards. Then weigh the copies, the lands and colors, and the curve, and pick.
-
-${JSON_ONLY}
-{"A": {"card name": rating, ...}, "B": {"card name": rating, ...}, "reason": "one or two sentences: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`,
-  games: `Before you answer, play it through in your head: what each deck does on its first five turns with an ordinary draw, what happens when it draws badly, which deck is ahead on turn six, and which one wins a long game.
-
-${JSON_ONLY}
-{"early": "one sentence: who is ahead by turn five and why", "late": "one sentence: who wins a long game and why", "bad_draws": "one sentence: which deck fails more often by itself and why", "reason": "one sentence: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`,
-};
 
 const EXPERT = 'You are an expert Magic: The Gathering player who judges how often decks win.';
 
-export function pairSystem(size: Size, shape: PairShape, critics = false): string {
+export function pairSystem(size: Size, critics = false): string {
   return [
     `${EXPERT} You compare two decks of ${size} cards. ${GAME[size]}`,
     READ,
@@ -72,7 +40,7 @@ export function pairSystem(size: Size, shape: PairShape, critics = false): strin
         ]
       : []),
     PAIR_ASK,
-    PAIR_WORK[shape],
+    PAIR_ANSWER,
   ].join('\n\n');
 }
 

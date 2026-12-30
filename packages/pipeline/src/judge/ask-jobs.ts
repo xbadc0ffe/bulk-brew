@@ -26,7 +26,6 @@ import {
   gradeUser,
   pairSystem,
   pairUser,
-  type PairShape,
   type Size,
 } from './ask-prompts.ts';
 
@@ -65,7 +64,6 @@ export function pairQuestions(
   pairs: readonly ExamPair[],
   ctx: JobContext,
   opts: {
-    shape: PairShape;
     names: Names;
     orders?: readonly Order[];
     notes?: ReadonlyMap<string, string>;
@@ -84,7 +82,7 @@ export function pairQuestions(
       const [first, second] = order === 'ab' ? (['a', 'b'] as const) : (['b', 'a'] as const);
       return {
         id: `${p.id}-${order}`,
-        system: pairSystem(p.size, opts.shape, !!opts.notes),
+        system: pairSystem(p.size, !!opts.notes),
         user: pairUser(
           text[first],
           text[second],
@@ -198,11 +196,10 @@ export function cloneQuestions(
   decks: readonly GradedDeck[],
   size: Size,
   ctx: JobContext,
-  shape: PairShape,
 ): Question[] {
   return decks.map(({ id, deck }) => ({
     id: `${id}-clone`,
-    system: pairSystem(size, shape),
+    system: pairSystem(size),
     user: pairUser(
       showDeck(deck, ctx.source, { orderSeed: `${id}:1` }),
       showDeck(deck, ctx.source, { orderSeed: `${id}:2` }),
