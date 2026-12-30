@@ -1,9 +1,9 @@
-// The fixed shelf a deck is graded against: per size, one real deck from the
-// design half and copies of it with a third, two thirds, and all of its spells
-// swapped for bulk cards of the same colors and nearest cost. The order is
-// known because each step only does more harm. Written once to
-// eval/judge-shelf.json and then left alone, so grades stay comparable.
-// Also the Commander decks and candidates of the commander question.
+// The fixed shelf a deck is graded against, and how it was chosen: real decks
+// of the design half, winners and losers, are first measured on a plain ladder
+// (one deck and its copies with more and more spells swapped for bulk), then
+// the weakest, the middle, and the strongest are kept, with two damaged copies
+// below them. Written to eval/judge-shelf.json and then left alone, so grades
+// stay comparable. Also the decks and candidates of the commander question.
 
 import type { CardIndex, CardRecord } from '@bulk-brew/core';
 import { hash32, loadCorpus, noiseSource, rng, type CorpusDeck } from '../corpus.ts';
@@ -71,43 +71,109 @@ const listKey = (cards: readonly { id: string; count: number }[]) =>
     .sort()
     .join();
 
-/** Product kinds that stand for an ordinary good deck of each size. */
-const SHELF_KINDS: Record<Size, readonly string[]> = {
-  100: ['Commander Deck'],
-  60: ['Challenger Deck', 'Pioneer Challenger Deck', 'Event Deck'],
-  40: ['Draft'],
-  20: ['Jumpstart'],
+/** Where a shelf's real decks come from: one group known or built to win, one that lost or was made for beginners. */
+const SCOUTED: Record<
+  Size,
+  { strong: (d: CorpusDeck) => boolean; weak: (d: CorpusDeck) => boolean }
+> = {
+  // Nothing outside says which of these are better, so both groups are the same.
+  100: { strong: (d) => d.kind === 'Commander Deck', weak: (d) => d.kind === 'Commander Deck' },
+  60: {
+    strong: (d) =>
+      /^(World Championship|Pro Tour|Challenger|Pioneer Challenger) Deck$/.test(d.kind),
+    weak: (d) => /^(Theme Deck|Intro Pack|Planeswalker Deck)$/.test(d.kind),
+  },
+  40: {
+    strong: (d) => d.source === 'draft' && d.wins === 7 && d.games === 7,
+    weak: (d) => d.source === 'draft' && d.wins === 0 && d.games === 3,
+  },
+  20: { strong: (d) => d.kind === 'Jumpstart', weak: (d) => d.kind === 'Jumpstart' },
 };
+export const SCOUTS_EACH: Record<Size, number> = { 100: 4, 60: 8, 40: 8, 20: 6 };
 
-/** Every size's shelf, weakest first. `taken` are decks of the exams, which no shelf may hold. */
-export function makeShelf(
-  index: CardIndex,
-  taken: readonly JudgeDeck[],
-): Record<string, JudgeDeck[]> {
-  const bulk = [...noiseSource(index).entries()]
+export interface Scout {
+  id: string;
+  group: 'strong' | 'weak';
+  /** False where nothing outside says which group is better: either end may then come from either. */
+  known: boolean;
+  deck: JudgeDeck;
+}
+
+/** Design-half decks to choose a shelf from, none of them in the exams `taken` holds. */
+export function shelfScouts(index: CardIndex, taken: readonly JudgeDeck[], size: Size): Scout[] {
+  const seen = new Set(taken.map((d) => listKey(d.cards)));
+  const all = loadCorpus()
+    .decks.filter(
+      (d) =>
+        d.size === size &&
+        half(d.id) === 'design' &&
+        [...(d.commander ?? []), ...d.cards.map(([id]) => id)].every((id) => index.get(id)) &&
+        !seen.has(listKey(judgeDeckOf(d, index).cards)),
+    )
+    .sort((a, b) => hash32(`shelf:${a.id}`) - hash32(`shelf:${b.id}`));
+  const used = new Set<string>();
+  return (['strong', 'weak'] as const).flatMap((group) => {
+    const picks = all
+      .filter((d) => SCOUTED[size][group](d) && !used.has(d.id))
+      .slice(0, SCOUTS_EACH[size]);
+    for (const d of picks) used.add(d.id);
+    return picks.map((d) => ({
+      id: d.id,
+      group,
+      known: size === 60 || size === 40,
+      deck: judgeDeckOf(d, index),
+    }));
+  });
+}
+
+const bulkCards = (index: CardIndex) =>
+  [...noiseSource(index).entries()]
     .filter(([rarity]) => rarity === 'common' || rarity === 'uncommon')
     .flatMap(([, cards]) => cards);
-  const seen = new Set(taken.map((d) => listKey(d.cards)));
-  const corpus = loadCorpus().decks;
-  const out: Record<string, JudgeDeck[]> = {};
-  for (const size of [100, 60, 40, 20] as const) {
-    const real = corpus
-      .filter(
-        (d) =>
-          d.size === size &&
-          SHELF_KINDS[size].includes(d.kind) &&
-          half(d.id) === 'design' &&
-          (d.source !== 'draft' || d.wins === 7) &&
-          d.cards.every(([id]) => index.get(id)) &&
-          !seen.has(listKey(judgeDeckOf(d, index).cards)),
-      )
-      .sort((a, b) => hash32(`shelf:${a.id}`) - hash32(`shelf:${b.id}`))[0];
-    if (!real) throw new Error(`no design deck left for the ${size}-card shelf`);
-    const deck = judgeDeckOf(real, index);
-    // One seed for every share, so a deck lower on the shelf keeps the harm of the one above.
-    out[size] = SHELF_SHARES.map((share) => swappedCopy(deck, index, bulk, share, real.id));
-  }
-  return out;
+
+/** A plain ladder to measure the scouts on: one of them, and copies with more and more of it swapped. */
+export function ladder(scouts: readonly Scout[], index: CardIndex): JudgeDeck[] {
+  const bulk = bulkCards(index);
+  const { deck, id } = scouts[0]!;
+  return SHELF_SHARES.map((share) => swappedCopy(deck, index, bulk, share, id));
+}
+
+export interface ShelfDeck extends JudgeDeck {
+  /** Where it comes from. Never shown to the model. */
+  from: string;
+}
+
+/**
+ * The shelf, weakest first: the weakest scout with every spell swapped, the
+ * same with two thirds swapped, that scout itself, the one nearest halfway,
+ * and the strongest of the strong group. `wins` is each scout's mean on the
+ * ladder, so the two ends are decks that both their record and the judge put
+ * there.
+ */
+export function shelfFrom(
+  scouts: readonly Scout[],
+  wins: ReadonlyMap<string, number>,
+  index: CardIndex,
+): ShelfDeck[] {
+  const bulk = bulkCards(index);
+  const by = (list: readonly Scout[]) =>
+    [...list].sort((a, b) => wins.get(a.id)! - wins.get(b.id)! || (a.id < b.id ? -1 : 1));
+  const all = by(scouts);
+  const weak = by(scouts.filter((s) => !s.known || s.group === 'weak'))[0]!;
+  const top = by(scouts.filter((s) => !s.known || s.group === 'strong')).at(-1)!;
+  const between = (wins.get(weak.id)! + wins.get(top.id)!) / 2;
+  const off = (s: Scout) => Math.abs(wins.get(s.id)! - between);
+  const middle = all.filter((s) => s !== weak && s !== top).sort((a, b) => off(a) - off(b))[0]!;
+  return [
+    { from: `${weak.id}, every spell swapped`, ...swappedCopy(weak.deck, index, bulk, 1, weak.id) },
+    {
+      from: `${weak.id}, two thirds swapped`,
+      ...swappedCopy(weak.deck, index, bulk, 2 / 3, weak.id),
+    },
+    { from: weak.id, ...weak.deck },
+    { from: middle.id, ...middle.deck },
+    { from: top.id, ...top.deck },
+  ];
 }
 
 /** Official Commander decks of the design half with one commander, in a fixed mixed order. */

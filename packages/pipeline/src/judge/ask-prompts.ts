@@ -17,28 +17,20 @@ const READ =
 
 const JSON_ONLY = 'Answer with one JSON object and nothing else, in this shape:';
 
-export const PAIR_SHAPES = ['plain', 'cards', 'games'] as const;
-export type PairShape = (typeof PAIR_SHAPES)[number];
-
 const PAIR_ASK =
   'Which deck wins more games? Count games against the other deck and games against a normal field of decks of this size, played by equally good players. The letters mean nothing, and neither does the order. There is no tie: pick the likelier one, and give your confidence as the percent chance that you are right, from 50 (a coin flip) to 99.';
 
-const PAIR_WORK: Record<PairShape, string> = {
-  plain: `${JSON_ONLY}
-{"reason": "one or two sentences: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`,
-  cards: `First rate every card that is not a land, in each deck, by how much drawing it helps this deck win compared with an average playable card: a whole number from -3 (a card that loses games) through 0 (average) to 3 (wins games alone). Rate it in this deck, with this deck's lands and other cards. Then weigh the copies, the lands and colors, and the curve, and pick.
-
-${JSON_ONLY}
-{"A": {"card name": rating, ...}, "B": {"card name": rating, ...}, "reason": "one or two sentences: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`,
-  games: `Before you answer, play it through in your head: what each deck does on its first five turns with an ordinary draw, what happens when it draws badly, which deck is ahead on turn six, and which one wins a long game.
-
-${JSON_ONLY}
-{"early": "one sentence: who is ahead by turn five and why", "late": "one sentence: who wins a long game and why", "bad_draws": "one sentence: which deck fails more often by itself and why", "reason": "one sentence: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`,
-};
+/**
+ * Frozen on 2026-12-29. Five longer prompts were tried against it, two that
+ * tell the model what to watch for and three that make it work in steps; none
+ * changed more than a few picks in a hundred.
+ */
+const PAIR_ANSWER = `${JSON_ONLY}
+{"reason": "one or two sentences: what decides it", "pick": "A" or "B", "confidence": 50 to 99}`;
 
 const EXPERT = 'You are an expert Magic: The Gathering player who judges how often decks win.';
 
-export function pairSystem(size: Size, shape: PairShape, critics = false): string {
+export function pairSystem(size: Size, critics = false): string {
   return [
     `${EXPERT} You compare two decks of ${size} cards. ${GAME[size]}`,
     READ,
@@ -48,7 +40,7 @@ export function pairSystem(size: Size, shape: PairShape, critics = false): strin
         ]
       : []),
     PAIR_ASK,
-    PAIR_WORK[shape],
+    PAIR_ANSWER,
   ].join('\n\n');
 }
 

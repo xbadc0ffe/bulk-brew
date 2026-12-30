@@ -4,6 +4,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import type { CardIndex } from '@bulk-brew/core';
 import { arg, flag, hash32 } from '../corpus.ts';
 import { readRubric } from '../review/packets.ts';
 import { jobContext, loadCards, readExam, readShelf, SHELF_FILE } from './ask-files.ts';
@@ -32,30 +33,40 @@ import {
   type CallUsage,
   type Question,
 } from './ask-model.ts';
-import { PAIR_SHAPES, type PairShape, type Size } from './ask-prompts.ts';
+import type { Size } from './ask-prompts.ts';
 import { rubricQuestions } from './ask-rubric.ts';
-import { commanderDecks, commanderPool, makeShelf } from './ask-shelf.ts';
+import {
+  commanderDecks,
+  commanderPool,
+  ladder,
+  shelfFrom,
+  shelfScouts,
+  type Scout,
+} from './ask-shelf.ts';
+import { gradeOf } from './ask-score.ts';
 
 const USAGE = `usage: npm run judge:ask -- <command> --run <name> --cap <most calls> [options]
   pair        which of two decks wins more, both orders (--critics <run> adds that run's findings)
   critics     prosecutor, pilot, and opponent on each deck of each pair
-  grade       one deck alone against the fixed shelf (--repeat 2 asks twice; --neighbors adds the neighbor test)
+  grade       one deck alone against the fixed shelf (--repeat 2 asks twice; --neighbors adds the neighbor test;
+              --both-sides grades both decks of each pair)
   clones      a deck against itself, listed in another order
   trap        a deck against its copy with cheap spells swapped for costly rares (--swaps 6)
   commander   whose deck is it? five commanders to choose from
   rubric      today's panel question, for comparison
-  shelf       write the fixed shelf (once; a new shelf makes old grades useless)
+  scout       measure the decks a shelf is chosen from (--size), in run scout-<size>
+  shelf       write the fixed shelf from the four scout runs (a new shelf makes old grades useless)
   usage       calls, tokens, and seconds of every run so far
 options
   --exam <name>     exam file in data/review/judge/exams (design-wide, ...)
   --from, --to <n>  pairs of the exam, in its fixed mixed order (default: all)
   --size <n>        only pairs of this size
-  --shape <s>       ${PAIR_SHAPES.join(', ')} (default ${PAIR_SHAPES[0]})
   --names <n>       ${NAMES.join(', ')} (default shown); half hides them in every second pair
   --one-order       ask each pair once, in the file's order (cheaper, when the order is known not to matter)
   --effort <e>      low, medium, high, xhigh, max (default low)
   --at-once <n>     calls at once, at most 4 (default 4)
   --dry             print the first question and the count, ask nothing
+  --choosing        allow a choose exam, for a choice between prompts written down before
   --sealed-exam     allow an exam that is not a design exam`;
 
 const LEDGER = path.join(ASKS_DIR, 'ledger.jsonl');
@@ -74,18 +85,20 @@ const need = (name: string): string => {
 
 function exam(): ExamPair[] {
   const size = num('size', 0);
-  return readExam(need('exam'), flag('sealed-exam'))
+  return readExam(need('exam'), flag('sealed-exam'), flag('choosing') || flag('sealed-exam'))
     .filter((p) => !size || p.size === size)
     .slice(num('from', 0), arg('to') === undefined ? undefined : num('to', 0));
 }
 
-/** One deck per pair, by a coin that knows nothing of the answers. */
-function oneDeckEach(
+/** One deck per pair, by a coin that knows nothing of the answers, or both. */
+function decksOf(
   pairs: readonly ExamPair[],
+  both = false,
 ): { id: string; deck: ExamPair['a']; size: Size }[] {
-  return pairs.map((p) => {
-    const side = hash32(`side:${p.id}`) % 2 ? 'a' : 'b';
-    return { id: `${p.id}${side}`, deck: p[side], size: p.size };
+  return pairs.flatMap((p) => {
+    const coin = hash32(`side:${p.id}`) % 2 ? ('a' as const) : ('b' as const);
+    const sides = both ? (['a', 'b'] as const) : [coin];
+    return sides.map((side) => ({ id: `${p.id}${side}`, deck: p[side], size: p.size }));
   });
 }
 
@@ -95,19 +108,24 @@ function oneSize(pairs: readonly ExamPair[]): Size {
   return [...sizes][0]!;
 }
 
+function scouts(index: CardIndex, size: Size): Scout[] {
+  const taken = ['design-wide', 'design-plain', 'design-damaged', 'design-rebuilt'].flatMap((e) =>
+    readExam(e).flatMap((p) => [p.a, p.b]),
+  );
+  return shelfScouts(index, taken, size);
+}
+
 function questions(command: string): Question[] {
   const index = loadCards();
   const ctx: JobContext = jobContext(index, arg('effort') ?? 'low');
   const names = (arg('names') ?? 'shown') as Names;
   if (!NAMES.includes(names)) throw new Error(`no --names ${names}`);
-  const shape = (arg('shape') ?? PAIR_SHAPES[0]) as PairShape;
-  if (!PAIR_SHAPES.includes(shape)) throw new Error(`no --shape ${shape}`);
   const orders: readonly Order[] = flag('one-order') ? ['ab'] : ORDERS;
   switch (command) {
     case 'pair': {
       const critics = arg('critics');
       const notes = critics && notesOf(readAnswers(path.join(ASKS_DIR, critics)));
-      return pairQuestions(exam(), ctx, { shape, names, orders, ...(notes ? { notes } : {}) });
+      return pairQuestions(exam(), ctx, { names, orders, ...(notes ? { notes } : {}) });
     }
     case 'critics':
       return criticQuestions(exam(), ctx, names);
@@ -115,7 +133,7 @@ function questions(command: string): Question[] {
       const pairs = exam();
       const size = oneSize(pairs);
       const shelf = readShelf(size);
-      const decks: GradedDeck[] = oneDeckEach(pairs).map((d) =>
+      const decks: GradedDeck[] = decksOf(pairs, flag('both-sides')).map((d) =>
         flag('neighbors')
           ? {
               ...d,
@@ -128,21 +146,30 @@ function questions(command: string): Question[] {
       );
       return gradeQuestions(decks, size, shelf, ctx, num('repeat', 1));
     }
+    case 'scout': {
+      const size = num('size', 0) as Size;
+      const list = scouts(index, size);
+      const decks = list.map((d, i) => ({ id: `scout-${size}-${i + 1}`, deck: d.deck }));
+      return gradeQuestions(decks, size, ladder(list, index), ctx, 1).map((q, i) => ({
+        ...q,
+        about: { ...q.about, source: list[i]!.id, group: list[i]!.group },
+      }));
+    }
     case 'clones': {
       const pairs = exam();
-      return cloneQuestions(oneDeckEach(pairs), oneSize(pairs), ctx, shape);
+      return cloneQuestions(decksOf(pairs), oneSize(pairs), ctx);
     }
     case 'trap': {
       const pool = index.pack.cards;
       const swaps = num('swaps', 6);
-      const traps = oneDeckEach(exam()).map((d): ExamPair => ({
+      const traps = decksOf(exam()).map((d): ExamPair => ({
         id: `${d.id}-trap`,
         kind: 'trap',
         size: d.size,
         a: d.deck,
         b: expensiveCopy(d.deck, index, pool, swaps, d.id),
       }));
-      return pairQuestions(traps, ctx, { shape, names, orders });
+      return pairQuestions(traps, ctx, { names, orders });
     }
     case 'commander':
       return commanderQuestions(
@@ -188,10 +215,17 @@ async function main(): Promise<number> {
   if (command === 'shelf') {
     if (existsSync(SHELF_FILE))
       throw new Error(`${SHELF_FILE} exists; delete it to make a new one`);
-    const taken = ['design-wide', 'design-plain', 'design-damaged'].flatMap((e) =>
-      readExam(e).flatMap((p) => [p.a, p.b]),
-    );
-    writeFileSync(SHELF_FILE, JSON.stringify(makeShelf(loadCards(), taken), null, 1) + '\n');
+    const index = loadCards();
+    const shelf = ([100, 60, 40, 20] as const).map((size) => {
+      const wins = new Map(
+        readAnswers(path.join(ASKS_DIR, `scout-${size}`)).map((a) => [
+          String(a.about.source),
+          gradeOf(a)!.mean,
+        ]),
+      );
+      return [size, shelfFrom(scouts(index, size), wins, index)];
+    });
+    writeFileSync(SHELF_FILE, JSON.stringify(Object.fromEntries(shelf), null, 2) + '\n');
     return 0;
   }
   const list = questions(command);

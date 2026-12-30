@@ -233,19 +233,38 @@ export function compareRuns(
   return out;
 }
 
-/** Grade: how many shelf decks it is given more than half the games against. */
-export function gradeOf(a: Answer): { grade: number; mean: number } | undefined {
+function winsOf(a: Answer): number[] | undefined {
   const wins = a.answer?.wins;
-  if (!Array.isArray(wins) || !wins.length || !wins.every((w) => typeof w === 'number'))
-    return undefined;
-  const list = wins as number[];
+  const ok = Array.isArray(wins) && wins.length && wins.every((w) => typeof w === 'number');
+  return ok ? (wins as number[]) : undefined;
+}
+
+/** How many shelf decks a deck is given more than half the games against. */
+const gradeFrom = (wins: readonly number[]) => wins.filter((w) => w > 50).length;
+const meanWins = (...lists: number[][]) =>
+  lists[0]!.map((_, i) => lists.reduce((n, l) => n + l[i]!, 0) / lists.length);
+
+/** The wins given to each graded deck, by version of the question. */
+function answersBy(answers: readonly Answer[]): Map<string, Record<string, number[]>> {
+  const out = new Map<string, Record<string, number[]>>();
+  for (const a of answers) {
+    const wins = winsOf(a);
+    const id = String(a.about.deck);
+    if (wins) out.set(id, { ...out.get(id), [String(a.about.version)]: wins });
+  }
+  return out;
+}
+
+export function gradeOf(a: Answer): { grade: number; mean: number } | undefined {
+  const list = winsOf(a);
+  if (!list) return undefined;
   return {
-    grade: list.filter((w) => w > 50).length,
+    grade: gradeFrom(list),
     mean: list.reduce((n, w) => n + w, 0) / list.length,
   };
 }
 
-function gradeReport(run: string, answers: Answer[]): void {
+function gradeReport(run: string, answers: Answer[], keyName: string | undefined): void {
   const by = new Map<string, Record<string, { grade: number; mean: number }>>();
   for (const a of answers) {
     const g = gradeOf(a);
@@ -268,6 +287,41 @@ function gradeReport(run: string, answers: Answer[]): void {
   compare('weak', 'strong', 'beside a weak and a strong deck');
   compare('r1', 'weak', 'alone and beside a weak deck');
   compare('r1', 'strong', 'alone and beside a strong deck');
+  // A grade read from the mean of two asks, with the four asks split evenly.
+  const halves = [...answersBy(answers).values()].flatMap((v) => {
+    const { r1, r2, weak, strong } = v;
+    if (!r1 || !r2 || !weak || !strong) return [];
+    return [gradeFrom(meanWins(r1, weak)) === gradeFrom(meanWins(r2, strong))];
+  });
+  if (halves.length)
+    console.log(
+      `  grades from two asks each, half of them beside a neighbor: same ${shareText(halves.filter(Boolean).length, halves.length)}`,
+    );
+  if (keyName) {
+    const key = readKey(keyName);
+    const all = answersBy(answers);
+    let n = 0;
+    let right = 0;
+    let gradesDiffer = 0;
+    let gradesRight = 0;
+    for (const [pair, k] of Object.entries(key)) {
+      const [w, l] = [k.better, k.better === 'a' ? 'b' : 'a'].map((side) => {
+        const asks = Object.values(all.get(`${pair}${side}`) ?? {});
+        return asks.length ? meanWins(...asks) : undefined;
+      });
+      if (!w || !l) continue;
+      const mean = (x: number[]) => x.reduce((t, y) => t + y, 0);
+      n++;
+      right += mean(w) > mean(l) ? 1 : mean(w) === mean(l) ? 0.5 : 0;
+      if (gradeFrom(w) !== gradeFrom(l)) {
+        gradesDiffer++;
+        if (gradeFrom(w) > gradeFrom(l)) gradesRight++;
+      }
+    }
+    console.log(
+      `  better deck of a pair has the higher mean ${shareText(right, n)}; where the grades differ, the higher one ${shareText(gradesRight, gradesDiffer)}`,
+    );
+  }
   const spread = new Map<number, number>();
   for (const v of by.values()) {
     const g = (v.r1 ?? Object.values(v)[0]!).grade;
@@ -363,7 +417,7 @@ function main(): number {
     const answers = readAnswers(dir).filter((a) => !only || only.has(String(a.about.pair)));
     const ask = String(answers[0]?.about.ask);
     if (ask === 'pair' || ask === 'rubric') pairReport(run, answers, arg('key'));
-    else if (ask === 'grade') gradeReport(run, answers);
+    else if (ask === 'grade') gradeReport(run, answers, arg('key'));
     else if (ask === 'critic') criticReport(run, answers);
     else if (ask === 'clone') cloneReport(run, answers);
     else if (ask === 'commander') commanderReport(run, answers);
