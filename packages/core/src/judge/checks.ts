@@ -13,6 +13,7 @@ import {
   cardSupply,
   deckSupply,
   needMet,
+  pluralOf,
   refSupplies,
   type DeckSupply,
   type NeedRef,
@@ -52,7 +53,10 @@ export type Severity = 'illegal' | 'serious' | 'weak';
 export interface Finding {
   id: CheckId;
   severity: Severity;
-  /** One plain sentence or two, always with a number. */
+  /**
+   * One plain sentence or two for the person who owns the deck, with a number that says how much.
+   * Cards are named by their front face, so an app can link the names of `cards`.
+   */
   reason: string;
   /** Oracle ids of the cards it is about; empty when it is about the whole deck. */
   cards: string[];
@@ -76,12 +80,13 @@ export function judgeDeckOf(deck: Deck, index: CardIndex, config: BulkBrewConfig
 
 const percent = (p: number): string => `${Math.round(p * 100)}%`;
 const nameOf = (card: CardRecord): string => card.name.split(' // ')[0]!;
-const names = (cards: readonly CardRecord[]): string => {
-  const list = cards.map(nameOf);
-  return list.length > 3
-    ? `${list.slice(0, 3).join(', ')} and ${list.length - 3} more`
-    : list.join(', ');
+/** "A", "A and B", "A, B, and C", or the first three "and 4 more". */
+const listed = (list: readonly string[]): string => {
+  if (list.length > 3) return `${list.slice(0, 3).join(', ')}, and ${list.length - 3} more`;
+  if (list.length < 3) return list.join(' and ');
+  return `${list[0]}, ${list[1]}, and ${list[2]}`;
 };
+const names = (cards: readonly CardRecord[]): string => listed(cards.map(nameOf));
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 const isBasic = (card: CardRecord): boolean => /^Basic\b/.test(card.typeLine);
 
@@ -128,7 +133,7 @@ const banned: Check = ({ deck, all }) => {
     .map((c) => c.card);
   if (!out.length) return [];
   const where = deck.size === 100 ? 'in Commander' : 'in a regular game';
-  const reason = `${plural(out.length, 'card')} not allowed ${where}: ${names(out)}.`;
+  const reason = `${plural(out.length, 'card is', 'cards are')} not allowed ${where}: ${names(out)}.`;
   return [{ id: 'banned', severity: 'illegal', reason, cards: out.map((c) => c.id) }];
 };
 
@@ -138,7 +143,7 @@ const identity: Check = ({ deck }) => {
   const own = new Set(commanders.flatMap((c) => c.identity));
   const out = deck.cards.map((c) => c.card).filter((c) => c.identity.some((i) => !own.has(i)));
   if (!out.length) return [];
-  const reason = `${plural(out.length, 'card')} outside the commander's colors: ${names(out)}.`;
+  const reason = `${plural(out.length, 'card is', 'cards are')} outside the commander's colors: ${names(out)}.`;
   return [{ id: 'identity', severity: 'illegal', reason, cards: out.map((c) => c.id) }];
 };
 
@@ -191,21 +196,17 @@ function landContext({ deck, all, judge }: Context) {
 /** One finding for too few lands, under the check that asked. */
 function shortOfLands(x: Context, id: CheckId): Finding[] {
   const { count, usual } = landContext(x);
-  const { size } = x.deck;
-  const four = drawChance(size, Math.round(count.lands), cardsSeen(4, size, size === 100), 4);
   const reason =
-    `${plural(Math.round(count.lands), 'land')}, where real ${size}-card decks with costs like these run about ` +
-    `${Math.round(usual)}. You would have four lands on turn 4 in ${percent(four)} of games.`;
+    `${plural(Math.round(count.lands), 'land')} is low: real decks with costs like these run about ` +
+    `${Math.round(usual)}. You will often be short of mana.`;
   return [{ id, severity: 'serious', reason, cards: [] }];
 }
 
 function floodedWithLands(x: Context, id: CheckId): Finding[] {
   const { count, usual } = landContext(x);
-  const { size } = x.deck;
-  const flood = drawChance(size, Math.round(count.lands), Math.min(size, 10), 6);
   const reason =
-    `${plural(Math.round(count.lands), 'land')}, where real ${size}-card decks with costs like these run about ` +
-    `${Math.round(usual)}. Six or more of your first ten cards would be lands in ${percent(flood)} of games.`;
+    `${plural(Math.round(count.lands), 'land')} is a lot: real decks with costs like these run about ` +
+    `${Math.round(usual)}. You will often draw a land when you want a spell.`;
   return [{ id, severity: 'serious', reason, cards: [] }];
 }
 
@@ -290,14 +291,18 @@ export function colorOdds(
 
 const colors: Check = ({ deck, judge }) => {
   const size = sizeName(deck.size);
-  const wait = `${judge.colors.turnsLate} turns after you have the mana`;
   const odds = colorOdds(deck, judge).sort((a, b) => a.chance - b.chance);
   const late = odds.filter((c) => c.chance < judge.colors.minChance[size]);
   if (late.length) {
-    const worst = late[0]!;
+    const one = late.length === 1;
+    const what = one
+      ? `${nameOf(late[0]!.card)} is hard to cast`
+      : `${late.length} cards are hard to cast: ${names(late.map((c) => c.card))}`;
+    const chance = late[0]!.chance;
+    const often = chance < 0.05 ? 'almost no games' : `only about ${percent(chance)} of games`;
     const reason =
-      `${plural(late.length, 'card')} you can rarely cast: ${names(late.map((c) => c.card))}. ` +
-      `Even ${wait}, the colors for ${nameOf(worst.card)} are there in only ${percent(worst.chance)} of games.`;
+      `${what}. The deck has the colors for ${one ? 'it' : 'the first'} in ${often}, ` +
+      'even with time to spare.';
     return [{ id: 'colors', severity: 'serious', reason, cards: late.map((c) => c.card.id) }];
   }
   // No single card is hopeless, but too many wait at once.
@@ -306,8 +311,8 @@ const colors: Check = ({ deck, judge }) => {
   if (lack <= judge.colors.maxLack[size]) return [];
   const worst = odds.filter((c) => 1 - c.chance > lack);
   const reason =
-    `Too few lands for one of the colors: even ${wait}, ${percent(lack)} of your spells ` +
-    `still lack theirs, such as ${names(worst.map((c) => c.card))}.`;
+    `The lands do not fit the colors of the spells well: about ${percent(lack)} of your spells would ` +
+    `wait for a color. The hardest to cast: ${names(worst.map((c) => c.card))}.`;
   return [{ id: 'colors', severity: 'serious', reason, cards: worst.map((c) => c.card.id) }];
 };
 
@@ -422,6 +427,39 @@ export function soundAlone(card: CardRecord, body: JudgeConfig['needs']['body'])
   return over !== undefined && over >= body.margin && power >= body.minPower;
 }
 
+/** Plurals the card needs vocabulary lacks; a word added there would change every deck's config version. */
+const PLURALS = { Hero: 'Heroes', Kavu: 'Kavu', Myr: 'Myr' };
+const TOKEN_WORDS = ['Food', 'Treasure', 'Clue', 'Blood', 'Equipment'];
+const TYPE_WORDS: Record<string, string> = {
+  'type:artifact': 'artifacts',
+  'type:enchantment': 'enchantments',
+  'type:instant-sorcery': 'instants and sorceries',
+  'type:legendary': 'legendary cards',
+  'type:snow': 'snow cards',
+  'type:historic': 'historic cards',
+  spells: 'instants and sorceries',
+  discard: 'a way to discard',
+  lifegain: 'a way to gain life',
+};
+
+/** A resource in plain words, for "wants ..."; undefined for one with no short name. */
+function wantText(resource: string, plurals: Record<string, string>): string | undefined {
+  const cast = resource.startsWith('cast:');
+  const [family, name, more] = (cast ? resource.slice(5) : resource).split(':');
+  if (more !== undefined || /&/.test(resource)) return undefined;
+  if (family === 'tribe' || family === 'subtype' || family === 'land') {
+    if (cast) return `${name} spells`;
+    if (family === 'subtype') return TOKEN_WORDS.includes(name!) ? name : `${name} cards`;
+    return pluralOf(name!, { ...PLURALS, ...plurals });
+  }
+  if (family === 'keyword') return `cards with ${name}`;
+  if (!cast) return TYPE_WORDS[resource];
+  return name === undefined &&
+    /^(?:noncreature|artifact|enchantment|planeswalker|legendary|historic)$/.test(family!)
+    ? `${family} spells`
+    : undefined;
+}
+
 const needs: Check = (x) => {
   const { deck, all, config, judge } = x;
   const rule = judge.needs;
@@ -438,7 +476,7 @@ const needs: Check = (x) => {
   const brought = (resource: string) =>
     rule.families.includes(familyOf(resource)) && !rule.except.includes(resource);
   const seen = cardsSeen(rule.turn, deck.size, deck.size === 100);
-  const lone: { card: CardRecord; chance: number }[] = [];
+  const lone: { card: CardRecord; chance: number; wants: string }[] = [];
   for (const { card } of deck.cards) {
     if (isLandCard(card)) continue;
     // The best chance among the abilities that wait on cards the deck must bring; undefined
@@ -447,6 +485,8 @@ const needs: Check = (x) => {
     let works = false;
     // An ability that hurts or stops the card itself while its need is not met.
     let held = false;
+    // What the first ability left waiting asks for, in words.
+    let wants = '';
     const { abilities } = builderNeeds(card, config);
     const aimsAt = aimsAtKin(abilities.flatMap((a) => a.refs));
     for (const a of abilities) {
@@ -477,6 +517,13 @@ const needs: Check = (x) => {
         ...musts.map(have),
       );
       const chance = n === Infinity ? 1 : drawChance(deck.size, Math.max(0, n), seen);
+      if (!wants && chance < rule.minChance) {
+        const missing = musts.find((r) => have(r) <= n);
+        const asks = (missing ? [missing] : counts).flatMap((r) => r.anyOf);
+        const plurals = config.cardNeeds.vocabulary.plurals ?? {};
+        const words = [...new Set(asks.map((r) => wantText(r, plurals)))];
+        if (words.length <= 3 && words.every((w) => w !== undefined)) wants = words.join(' or ');
+      }
       // A cost the deck cannot pay stops the whole card, whatever else it does.
       if (a.shape === 'additionalCost' && a.kind === 'need' && chance < rule.minChance) {
         best = chance;
@@ -489,15 +536,14 @@ const needs: Check = (x) => {
       best = Math.max(best ?? 0, chance);
     }
     if (works || best === undefined || best >= rule.minChance) continue;
-    if (held || !soundAlone(card, rule.body)) lone.push({ card, chance: best });
+    if (held || !soundAlone(card, rule.body)) lone.push({ card, chance: best, wants });
   }
   if (!lone.length) return [];
   lone.sort((a, b) => a.chance - b.chance);
-  const verb = lone.length === 1 ? 'needs' : 'need';
+  const help = lone.some((c) => c.chance > 0) ? 'little' : 'nothing';
   const reason =
-    `${plural(lone.length, 'card')} ${verb} other cards this deck hardly has: ${names(lone.map((c) => c.card))}. ` +
-    `By turn ${rule.turn} you would have seen one that helps ${nameOf(lone[0]!.card)} in ` +
-    `${percent(lone[0]!.chance)} of games.`;
+    `${plural(lone.length, 'card has', 'cards have')} ${help} to work with in this deck: ` +
+    `${listed(lone.map((c) => nameOf(c.card) + (c.wants ? ` (wants ${c.wants})` : '')))}.`;
   return [{ id: 'needs', severity: 'weak', reason, cards: lone.map((c) => c.card.id) }];
 };
 
@@ -527,14 +573,15 @@ const fewAnswers: Check = ({ deck, all, judge }) => {
 const hands: Check = ({ deck, judge, goldfish }) => {
   const { badHands } = goldfish();
   if (badHands <= judge.hands[sizeName(deck.size)]) return [];
-  const reason = `${percent(badHands)} of opening hands have fewer than two or more than five lands.`;
+  const reason = `About 1 opening hand in ${Math.round(1 / badHands)} has too few or too many lands to keep.`;
   return [{ id: 'hands', severity: 'serious', reason, cards: [] }];
 };
 
 const stuck: Check = ({ deck, judge, goldfish }) => {
   const r = goldfish();
   if (r.stuck <= judge.stuck[sizeName(deck.size)]) return [];
-  const reason = `After ${r.turns} turns, ${r.stuck.toFixed(1)} cards on average are still in hand because the lands cannot pay for them.`;
+  const cards = plural(Math.round(r.stuck), 'card');
+  const reason = `The costs are high for the lands: by turn ${r.turns} you would still hold about ${cards} you cannot pay for.`;
   return [{ id: 'stuck', severity: 'serious', reason, cards: [] }];
 };
 

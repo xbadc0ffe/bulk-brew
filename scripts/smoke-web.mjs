@@ -6,7 +6,8 @@
 // view), replace it from the picker (whose picked card shows large), check
 // that Back asks before it drops the change, accept the deck (which removes
 // its cards), confirm the list shrank, see the deck on Decks and its Export
-// popup, then open the Analyze pane and open its strongest deck.
+// popup, then open the Analyze pane and open its strongest deck. The Deck check must show on
+// the fresh, the changed, and the saved deck.
 //
 // Usage: node scripts/smoke-web.mjs [appUrl] [poolFile] [outDir]
 //   appUrl   default http://localhost:4173/ (a `vite preview` of the web build)
@@ -212,6 +213,33 @@ try {
     log('text-size', `${textSize}%: root text ${want}px, kept after a reload`);
   }
 
+  // The deck view's Deck check: reasons with their cards, or one line that it found nothing.
+  const deckCheck = async (where) => {
+    let got;
+    for (let i = 0; i < 40 && !got; i++) {
+      got = await evaluate(`(() => {
+        const s = document.querySelector('section[aria-label="Deck check"][aria-busy="false"]');
+        if (!s) return undefined;
+        return {
+          reasons: [...s.querySelectorAll('li')].map((li) => li.textContent),
+          names: s.querySelectorAll('li button').length,
+          line: s.querySelector('p')?.textContent ?? '',
+          wide: document.documentElement.scrollWidth > innerWidth,
+        };
+      })()`);
+      if (!got) await sleep(100);
+    }
+    if (!got) throw new Error(`no finished Deck check on ${where}`);
+    if (got.wide) throw new Error(`${where} scrolls sideways with its Deck check`);
+    if (!got.reasons.length && !/^Checked .*nothing to point out/.test(got.line))
+      throw new Error(`the Deck check on ${where} says neither reasons nor none: "${got.line}"`);
+    const text = got.reasons.join(' ') || got.line;
+    if (/[\u2013\u2014]|\b(good|decent|strong|score|grade)\b/i.test(text))
+      throw new Error(`the Deck check on ${where} reads like a grade: "${text}"`);
+    log('deck-check', `${where}: ${text} (${got.names} card links)`);
+    return got;
+  };
+
   const phone = process.env.SMOKE_PHONE === '1';
   const pool = readFileSync(poolFile, 'utf8');
   // The sidebar reads "Bulk List 1,234".
@@ -403,6 +431,7 @@ try {
     return waitForText(/Accept/, 30000);
   };
   log('deck', oneLine(await openStrongest(), 160));
+  await deckCheck('a fresh deck');
   await shot('3-deck');
   if (process.env.SMOKE_EXPECT_NOTE === '1') {
     const note = (await pageText()).match(
@@ -502,6 +531,9 @@ try {
     'replace',
     (await waitForText(/Replaced [^\n]+ with [^\n]+\./, 5000)).match(/Replaced[^\n]*/)[0],
   );
+  // The changed deck is looked at again.
+  await sleep(300);
+  await deckCheck('the changed deck');
   // Back asks before it drops the change, and a header button closes the card detail.
   // On a phone the card's sheet covers the actions, so it is closed first.
   if (phone) {
@@ -577,7 +609,18 @@ try {
     if (!(await evaluate(`!!document.querySelector('h1 button[aria-label^="Rename"]')`)))
       throw new Error('tapping a deck name did not open the deck');
     log('phone-decks', `a ${Math.round(row.height)}px row; tapping its name opened the deck`);
+    await deckCheck('the saved deck');
     await shot('4-deck');
+  }
+
+  // On a desktop a row of the table opens the deck.
+  if (!phone) {
+    await evaluate(`document.querySelector('tbody tr td:last-child')?.closest('tr').click()`);
+    await sleep(500);
+    await deckCheck('the saved deck');
+    await shot('4-deck');
+    await click('^‹');
+    await waitForText(/1 saved/, 5000);
   }
 
   // Export asks in a popup, as Remove does, and a choice there leaves the list (or, on a

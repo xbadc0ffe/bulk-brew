@@ -580,14 +580,14 @@ describe('checks', () => {
     );
     const legal = found(deck).filter((f) => f.severity === 'illegal');
     expect(legal.map((f) => f.id)).toEqual(['copies', 'banned', 'identity']);
-    expect(legal[2]!.reason).toBe("1 card outside the commander's colors: Grizzly Bears.");
+    expect(legal[2]!.reason).toBe("1 card is outside the commander's colors: Grizzly Bears.");
   });
 
-  it('finds too few and too many lands, with the odds in the reason', () => {
+  it('finds too few and too many lands, with what real decks run in the reason', () => {
     const few = found(deckOf(40, change(SOUND['40'], ['Forest', -3], ['Grizzly Bears', 3])));
     expect(few.map((f) => f.id)).toContain('few-lands');
-    expect(few[0]!.reason).toMatch(
-      /^14 lands, where real 40-card decks .* about 17\. .* \d+% of games\.$/,
+    expect(few[0]!.reason).toBe(
+      '14 lands is low: real decks with costs like these run about 17. You will often be short of mana.',
     );
     expect(ids(deckOf(40, change(SOUND['40'], ['Forest', 3], ['Grizzly Bears', -3])))).toEqual([
       'many-lands',
@@ -608,7 +608,7 @@ describe('checks', () => {
     const deck = deckOf(60, change(SOUND['60'], ['Murder', 2], ['Disenchant', -2]));
     const [f] = found(deck);
     expect(f).toMatchObject({ id: 'colors', severity: 'serious', cards: [card('Murder').id] });
-    expect(f!.reason).toContain('0% of games');
+    expect(f!.reason).toContain('almost no games');
     // Sources of both colors: every spell of the sound deck is on time.
     for (const c of colorOdds(deckOf(60, SOUND['60']), JUDGE))
       expect(c.chance).toBeGreaterThan(0.75);
@@ -626,6 +626,9 @@ describe('checks', () => {
     const f = found(deckOf(60, lone));
     expect(f.map((x) => x.id)).toEqual(['needs']);
     expect(f[0]!.cards).toEqual([card('Elvish Archdruid').id]);
+    expect(f[0]!.reason).toBe(
+      '1 card has nothing to work with in this deck: Elvish Archdruid (wants Elves).',
+    );
     // With its Elves back it works.
     const fed = change(SOUND['60'], ['Elvish Archdruid', 1], ['Grizzly Bears', -1]);
     expect(ids(deckOf(60, fed))).toEqual([]);
@@ -694,7 +697,7 @@ describe('checks', () => {
     expect(heavy.map((f) => f.id)).toContain('stuck');
   });
 
-  it('gives a number in every reason, in plain words without long dashes', () => {
+  it('gives a number in the reasons, names their cards, and uses no long dashes', () => {
     const broken = deckOf(40, [
       ['Island', 9],
       ['Colossal Dreadmaw', 29],
@@ -705,6 +708,8 @@ describe('checks', () => {
     for (const f of all) {
       expect(f.reason).toMatch(/\d/);
       expect(f.reason).not.toMatch(/[\u2013\u2014]/);
+      // The app links names to cards, so the first card of a finding is in its text.
+      if (f.cards.length) expect(f.reason).toContain(index.get(f.cards[0]!)!.name);
     }
   });
 

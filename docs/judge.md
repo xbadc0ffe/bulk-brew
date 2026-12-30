@@ -99,6 +99,8 @@ Each final exam is sat once, and every sitting is listed here.
 
 ### A. Checks
 
+The app shows the findings of the checks in use on every finished deck, as reasons without a grade (`docs/DESIGN_BRIEF.md`, Deck view). `config/judge.json` lists the sizes of each check, so a check that is off at a size shows nowhere there.
+
 Share of planted flaws caught on the sealed half (sat 2026-12-29, the setup check before its rule for sound creatures). A dash means the check missed its mark at that size and is not used there.
 
 | Flaw                        | 100  | 60   | 40   | 20   |

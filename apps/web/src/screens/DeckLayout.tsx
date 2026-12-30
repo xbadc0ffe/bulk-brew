@@ -248,7 +248,7 @@ export function DeckLayout(props: {
             </div>
             <div className="px-4 py-4">{list}</div>
             <aside aria-label="Deck details" className="border-t border-line bg-surface px-4 py-5">
-              <DeckExplanation deck={deck} config={config} index={index} />
+              <DeckExplanation deck={deck} config={config} index={index} onOpenCard={detail.open} />
             </aside>
           </div>
           <footer
@@ -311,7 +311,13 @@ export function DeckLayout(props: {
                   wide ? 'lg:w-1/2' : 'lg:w-[320px]'
                 }`}
               >
-                <DeckExplanation deck={deck} config={config} index={index} detailed={wide} />
+                <DeckExplanation
+                  deck={deck}
+                  config={config}
+                  index={index}
+                  detailed={wide}
+                  onOpenCard={detail.open}
+                />
               </aside>
             </div>
             {cardPanel}
