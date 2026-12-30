@@ -114,17 +114,42 @@ So it has passed at no size in full: it may explain a deck, and never decides. O
 
 ### C. Games
 
-Practice exams, 24 to 60 games a pair (the sealed exam is still to come):
+Final sat 2026-12-29, 60 games a pair. The practice column is the same kind of exam on the design data.
 
-| Practice exam                   | Right, all pairs | Right, pairs it judges | Mark |
-| ------------------------------- | ---------------- | ---------------------- | ---- |
-| 100 wide-gap pairs, 40          | 73.5%            | the same               | 65   |
-| Winning decks rebuilt worse, 60 | 76% of 40        | 93% of 28              | 80   |
-| Winning decks rebuilt worse, 40 | 79% of 40        | the same               | 80   |
-| Damaged copies at 100           | 87.5% of 40      | 89% of 36              | 80   |
-| Damaged copies at 20            | 66% of 40        | 64% of 38              | 80   |
+| Exam                            | Right                           | Practice | Mark        |
+| ------------------------------- | ------------------------------- | -------- | ----------- |
+| 100 wide-gap pairs, 40          | 63% (53 to 72)                  | 73.5%    | missed 65   |
+| Winning decks rebuilt worse, 60 | 87% of 27 judged, 86% of all 33 | 93%      | passed      |
+| Winning decks rebuilt worse, 40 | 72.5% of 40                     | 79%      | missed 80   |
+| Damaged copies at 100           | 89.5% of 38 judged, 89% of 40   | 89%      | passed      |
+| Damaged copies at 20            | 66% of 37 judged                | 64%      | missed 80   |
+| 29 precon win rates             | 0.45                            |          | passed 0.37 |
+| Same seed, same game; no result | 682 of 682; under 1%            |          | passed      |
 
-The same seed gives the same game in every replay (682 games). Apart from pairs Forge cannot load, under 1% of games end with no result.
+So the games are used at 100 and 60, and not at 40 or 20. They are the only part that has passed on real Commander results. That exam is small: 29 decks, two players a game, where the win rates come from tables of four. The games also favor what a simple computer player does well, which is attacking with creatures.
+
+**Does a plan win games?** The practice sets that the critics judged below, played out. These are shares of games, with intervals over pairs. The first two rows are real decks against a copy with that share of the spells swapped for equally popular cards that ignore the plan. The others start from 16 or 17 of the builder's own decks.
+
+| Commander                                                     | Games won            | Critics |
+| ------------------------------------------------------------- | -------------------- | ------- |
+| Real deck against its copy 15% off plan                       | 49.3% (46.5 to 52.1) | 93%     |
+| Real deck against its copy 33% off plan                       | 54.5% (51.7 to 57.3) | 95%     |
+| Ten plan cards swapped in, against the untouched deck         | 49.1% (45.6 to 52.2) | 88%     |
+| Ten strong loose cards swapped in, against the untouched deck | 45.2% (40.8 to 49.9) | 32%     |
+| Ten plan cards against ten strong loose cards                 | 51.7% (48.7 to 54.6) | 100%    |
+| The builder's theme deck against its best fit                 | 47.0% (41.3 to 53.0) | 72%     |
+| The builder's theme deck against the real deck                | 44.7% (39.1 to 50.6) | 0%      |
+
+The critics see a plan and reward it; the games barely do. Losing a third of a plan costs about 4.5 points in 100, and moving ten cards toward one gains nothing that shows. Two readings fit: the critics reward a look that does not win, or Forge's computer player cannot use a plan as a person would. Nothing here tells them apart, so a plan is not shown to win games.
+
+### What may decide
+
+| Size | Parts that passed there                   | Can the judge approve a change alone?     |
+| ---- | ----------------------------------------- | ----------------------------------------- |
+| 100  | C. Critics passed only the damaged copies | No: one part. The games can still veto it |
+| 60   | C and D, on the rebuilt decks alone       | Yes, with no real results behind it       |
+| 40   | None in full. D passed the plain pairs    | No                                        |
+| 20   | D, on the damaged copies alone            | No                                        |
 
 ### D. Critics
 
