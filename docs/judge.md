@@ -51,10 +51,11 @@ Precons and other real decks are split in half by a hash of the deck's id: one h
 | D    | 200 plain pairs                                                                      | 60% right, lower limit above 53% |
 | D    | Same pick when the two decks swap places                                             | 85%                              |
 | D    | Same grade for one deck on a second run                                              | 90%                              |
-| BCD  | Real deck preferred to its damaged copy, 40 of each size                             | 80% at that size                 |
+| BCD  | Real deck preferred to its damaged copy, 40 of each size, at 100 and 20              | 80% at that size                 |
 | BCD  | Winning deck preferred to its worse rebuild, 40 of each size, at 60 and 40           | 80% at that size                 |
 | BCD  | Rank correlation with the 29 precon win rates                                        | 0.37 (chance is ruled out there) |
 
+- For the precons, a part that compares two decks meets each of the 29 with six others drawn by a seed (`judge:precon-round`), and the picks are turned into one strength a deck.
 - A pick that changes when the decks swap places counts as half right.
 - A part is used only at the sizes where it passes. A part that misses its mark on real results may still explain, but never decides. A critic below 55% on plain pairs is dropped as evidence of strength.
 - A single check in part A that cannot meet its mark is left out.
