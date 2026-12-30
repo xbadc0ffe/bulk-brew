@@ -99,7 +99,7 @@ Each final exam is sat once, and every sitting is listed here.
 
 ### A. Checks
 
-Share of planted flaws caught on the sealed half (sat 2026-12-29). A dash means the check missed its mark at that size and is not used there.
+Share of planted flaws caught on the sealed half (sat 2026-12-29, the setup check before its rule for sound creatures). A dash means the check missed its mark at that size and is not used there.
 
 | Flaw                        | 100  | 60   | 40   | 20   |
 | --------------------------- | ---- | ---- | ---- | ---- |
@@ -116,12 +116,21 @@ False alarms: 3.9% on 7-win draft decks, 3.8% on precons. The two land rows of a
 
 **The setup check** names a card whose needs the deck does not meet, unless the card is a sound play alone. Sound means a creature with at least 2 power whose power plus toughness, with its always-on keywords priced in the same points, is at least 0.15 above what a plain creature gives for the mana (0.9 + 1.55 a mana). The line and the prices are fitted to the 903 printed creatures whose text is only such keywords (`npm run judge:checks -- --fit`), so they come from the cards, not from decks or from the builder's strength score. A card that is hurt or held back while its need is not met ("can't attack unless you control a Knight") is named however big it is. A need the reader could not place in its sentence is no ground for a finding.
 
-**Second sitting of the setup check: rule and draw, written before it was sat (2026-12-30).** The marks are the ones above: 80% of the planted payoffs caught at each of 60, 40, and 20, and at most 5% false alarms on 7-win draft decks and on precons, all checks together. The check is off at a size where it misses. The decks come from the sealed half (`npm run judge:checks -- --half sealed --new --flaw payoff`), and none is a deck a flaw was planted in before, by id or by list:
+**Second sitting of the setup check (2026-12-30).** The rule and this draw were written down before it was sat. The marks are the ones above: 80% of the planted payoffs caught at each of 60, 40, and 20, and at most 5% false alarms on 7-win draft decks and on precons, all checks together. The check is off at a size where it misses. The decks come from the sealed half (`npm run judge:checks -- --half sealed --new --flaw payoff`), and none is a deck a flaw was planted in before, by id or by list:
 
 - 142 decks at 60 and 100 at 20: every precon past the 150 used before, less those held twice or read in the known deck test. Their untouched lists were already counted once, in the first false alarm row.
 - 523 at 40: 23 precons, and the first 500 of 12,370 draft decks with 7 wins from seven sets the checks never read (FIN, EOE, TLA, ECL, TMT, SOS, MSH).
 - None at 100: all 96 were used, and the check is off there.
 - A payoff is planted in the first 150 of a size, or in all there are. The list of payoffs is the one used before.
+
+| Second sitting                     | 60           | 40           | 20           |
+| ---------------------------------- | ------------ | ------------ | ------------ |
+| A payoff with no setup, caught     | 84.5% of 142 | 85.3% of 150 | 88.0% of 100 |
+| False alarms, 7-win drafts, all    |              | 5.0% of 500  |              |
+| False alarms, precons, all         | 3.5% of 142  | 0 of 23      | 2.0% of 100  |
+| False alarms, the setup check only | 0 of 142     | 1.7% of 523  | 0 of 100     |
+
+It passed at all three sizes, so the check stays on there. The draft decks stand exactly at the 5% limit (25 of 500; precons together 2.6% of 265), mostly from the color check (3.0%). The planted payoffs are the same cards in both sittings and on the design half, so this shows that the check holds on new decks, not on payoffs it never met.
 
 ### B. Results model
 
