@@ -8,7 +8,8 @@
 //
 // An answers file holds { "<pair id>": "a" | "b" | "tie" }, or for precons
 // { "<deck id>": <number, higher is better> }. A tie and a pair left out count
-// as half right.
+// as half right. "skip:a" is a pick on a pair the part does not judge
+// (docs/judge.md says which): it counts only in the row over all pairs.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -153,9 +154,14 @@ function main(): void {
     return;
   }
 
-  const { pairs } = readJudgeFile<Exam>('exams', name);
+  const { pairs: all } = readJudgeFile<Exam>('exams', name);
   const key = readJudgeFile<Answers>('keys', name);
-  const picks = (given as Record<string, Pick> | undefined) ?? pickBy(pairs, partB);
+  const answers =
+    (given as Record<string, Pick | `skip:${Pick}`> | undefined) ?? pickBy(all, partB);
+  const pairs = all.filter((p) => !answers[p.id]?.startsWith('skip:'));
+  const picks = Object.fromEntries(
+    Object.entries(answers).map(([id, pick]) => [id, pick.replace('skip:', '') as Pick]),
+  );
   const marks = (list: readonly Pair[], by: Record<string, Pick>) =>
     list.map((p) => mark(by[p.id], key[p.id]!.better));
   const missing = pairs.filter((p) => !(p.id in picks)).length;
@@ -164,6 +170,12 @@ function main(): void {
     `${name}: right, with its 95% interval${missing ? `; ${missing} pairs not answered` : ''}${ties ? `; ${ties} ties` : ''}`,
   );
   console.log(row(`part ${part}`, marks(pairs, picks)));
+  if (pairs.length < all.length)
+    for (const size of new Set(all.map((p) => p.size))) {
+      const list = all.filter((p) => p.size === size);
+      const judged = pairs.filter((p) => p.size === size).length;
+      console.log(row(`  size ${size}, all pairs`, marks(list, picks)) + `, ${judged} judged`);
+    }
   const split = (label: (p: Pair) => string | undefined) => {
     const names = [...new Set(pairs.map(label))].filter((x) => x !== undefined).sort();
     if (names.length > 1)

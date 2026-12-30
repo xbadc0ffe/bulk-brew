@@ -56,6 +56,8 @@ Precons and other real decks are split in half by a hash of the deck's id: one h
 
 - For the precons, a part that compares two decks meets each of the 29 with six others drawn by a seed (`judge:precon-round`), and the picks are turned into one strength a deck.
 - A pick that changes when the decks swap places counts as half right.
+- **What the games do not judge** (added 2026-12-29, after the practice exams and before the sealed one): Forge's computer player almost never casts the cards Forge marks as too hard for it. A pair in which such cards are more than an eighth of either deck's spells, or which holds a card Forge cannot load, is not judged by part C, in an exam or on a builder change. Its mark then counts the pairs it does judge, which must be at least two thirds of them at that size; the result over all pairs is listed beside it. The precon exam leaves nothing out, and a pair Forge cannot play counts as a tie there.
+- Every pair of a sealed exam gets 60 games.
 - A part is used only at the sizes where it passes. A part that misses its mark on real results may still explain, but never decides. A critic below 55% on plain pairs is dropped as evidence of strength.
 - A single check in part A that cannot meet its mark is left out.
 - The quarter-of-the-lands mark was added after three missing lands proved too few to see at 60 and 100, where real decks differ by more than that. It was written before that check was built, and does not replace the mark the first one missed.
@@ -112,7 +114,17 @@ So it has passed at no size in full: it may explain a deck, and never decides. O
 
 ### C. Games
 
-Not yet examined.
+Practice exams, 24 to 60 games a pair (the sealed exam is still to come):
+
+| Practice exam                   | Right, all pairs | Right, pairs it judges | Mark |
+| ------------------------------- | ---------------- | ---------------------- | ---- |
+| 100 wide-gap pairs, 40          | 73.5%            | the same               | 65   |
+| Winning decks rebuilt worse, 60 | 76% of 40        | 93% of 28              | 80   |
+| Winning decks rebuilt worse, 40 | 79% of 40        | the same               | 80   |
+| Damaged copies at 100           | 87.5% of 40      | 89% of 36              | 80   |
+| Damaged copies at 20            | 66% of 40        | 64% of 38              | 80   |
+
+The same seed gives the same game in every replay (682 games). Apart from pairs Forge cannot load, under 1% of games end with no result.
 
 ### D. Critics
 
