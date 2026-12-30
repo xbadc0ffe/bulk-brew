@@ -494,8 +494,10 @@ export interface PickScore {
   richness?: number;
   /** Themes: setup and payoff depth above the floors. */
   depth?: number;
-  /** A theme or tribe the commander rewards. */
+  /** A theme or tribe the commander rewards; above 2 for the commander's own plan (`plan`). */
   lead?: number;
+  /** The deck follows its commander's own plan, on good cards, which ranks it before every other deck. */
+  plan?: true;
   /** Best fit only: every plan it compared, best first. */
   ranked?: { style: string; score: number }[];
 }

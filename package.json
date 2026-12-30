@@ -75,6 +75,7 @@
     "judge:traps": "node packages/pipeline/src/judge/traps.ts",
     "judge:examine": "node packages/pipeline/src/judge/examine.ts",
     "judge:precon-round": "node packages/pipeline/src/judge/precon-round.ts",
+    "judge:builds-exam": "node packages/pipeline/src/judge/builds-exam.ts",
     "judge:ask": "node packages/pipeline/src/judge/ask.ts",
     "judge:ask-score": "node packages/pipeline/src/judge/ask-score.ts"
   },
