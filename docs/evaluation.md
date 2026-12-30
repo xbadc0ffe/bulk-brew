@@ -81,6 +81,8 @@ Diagnose on `--split train` and confirm on `--split test`, each time with a new 
 | `ka1`  | `known-ka1` | train | diagnosis      |
 | `kb1`  | `known-kb1` | test  | after 26.0.113 |
 
+The same pairs were also played out as games, with a different answer at 100 (`docs/judge.md`, C. Games).
+
 **sources:fit** prints how far real multi-color decks fall short of each candidate `landRules.colors.sourceCover`, per size and split, and the strictest cover at which the median train deck is short in no color. `--dev` lists what the configured covers move on the development pools.
 
 ## The blind panel

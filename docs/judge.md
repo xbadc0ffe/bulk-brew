@@ -98,7 +98,7 @@ Share of planted flaws caught on the sealed half (sat 2026-12-29). A dash means 
 | A payoff with no setup      | -    | 83%  | 83%  | 87%  |
 | The four best answers gone  | -    | -    | -    | -    |
 
-False alarms: 3.9% on 7-win draft decks, 3.8% on precons. The two land rows of a quarter were a second sitting on the same decks, for a flaw not planted before. No check counts answers: real decks differ too much in how many they run. At 40 the land check mostly says that real draft decks run 16 or 17 lands, so a sound deck with 14 lands and very cheap spells would be flagged.
+False alarms: 3.9% on 7-win draft decks, 3.8% on precons. The two land rows of a quarter were a second sitting on the same decks, for a flaw not planted before. No check counts answers: real decks differ too much in how many they run. At 40 the land check mostly says that real draft decks run 16 or 17 lands, so a sound deck with 14 lands and very cheap spells would be flagged. The setup check ignores how good a card is without its setup: it names a 5/5 trampler for four mana because no other Dinosaur is there. It flagged 14 of the builder's 72 decks at 60, 40, and 20 and none of the 72 real ones, mostly for such cards, so read it as a hint, not a fault.
 
 ### B. Results model
 
@@ -141,6 +141,17 @@ So the games are used at 100 and 60, and not at 40 or 20. They are the only part
 | The builder's theme deck against the real deck                | 44.7% (39.1 to 50.6) | 0%      |
 
 The critics see a plan and reward it; the games barely do. Losing a third of a plan costs about 4.5 points in 100, and moving ten cards toward one gains nothing that shows. Two readings fit: the critics reward a look that does not win, or Forge's computer player cannot use a plan as a person would. Nothing here tells them apart, so a plan is not shown to win games.
+
+**The builder's decks against real ones.** The 96 pairs of the known deck test (`docs/evaluation.md`), built on 26.0.117, 100 games each: the builder's best fit against the real deck hidden in the same pool.
+
+| Size | Ours won             | Real decks         | The games passed here |
+| ---- | -------------------- | ------------------ | --------------------- |
+| 100  | 47.4% (43.8 to 51.0) | precons            | yes                   |
+| 60   | 59.5% (52.6 to 65.9) | precons of any age | yes                   |
+| 40   | 42.4% (34.4 to 50.4) | 7-win draft decks  | no                    |
+| 20   | 53.1% (42.2 to 63.8) | Jumpstart packets  | no                    |
+
+Blind judges had picked the real deck in all 24 pairs at 100 (on builds up to 26.0.113). In games the builder's Commander decks are at most a little behind: a precon beats a copy of itself with a third of its spells swapped for bulk 63% of the time, and beats ours 53%. Real decks hold more cards the computer player never casts, but where the two sides are about even in them the result is the same at 100 (46.8%) and closer at 60 (56.3%). A pool that hides a real deck flatters the builder, so on plain bulk the gap is wider by an unknown amount.
 
 ### What may decide
 
