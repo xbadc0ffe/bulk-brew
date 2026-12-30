@@ -470,6 +470,31 @@ function planExam(precons: CorpusDeck[], index: CardIndex, config: BulkBrewConfi
     }
   }
   write('design-offplan', items);
+
+  // Decks the critics cannot know by heart: out since their training ended, each harmed several ways.
+  const fresh: Item[] = [];
+  const recent = new Map(
+    precons
+      .filter((x) => x.size === 100 && x.commander && (x.released ?? '') >= '2026-10-01')
+      .map((x) => [x.name.replace(/ Collector.*$/, ''), x]),
+  );
+  for (const [name, d] of [...recent].sort((x, y) => (x[0] < y[0] ? -1 : 1))) {
+    const next = seeded(`recent-offplan:${name}`);
+    const deck = { size: 100 as const, cards: d.cards, commander: d.commander! };
+    for (let i = 0; i < 4; i++) {
+      const worse = damage(deck, bulk, index, config, next, undefined, 0.15, true);
+      if (!worse) continue;
+      fresh.push({
+        kind: 'damaged',
+        size: 100,
+        set: (d.released ?? '') >= '2026-11-01' ? 'out in November' : 'out in October',
+        better: deckOf(index, d.cards, d.commander),
+        worse: deckOf(index, worse, d.commander),
+        source: { better: d.id, worse: `offplan:${d.id}:${i}` },
+      });
+    }
+  }
+  write('design-offplan-recent', fresh);
 }
 
 /** Precons whose win rates lie well apart, every deck about as often as the others on its side of the gap. */
