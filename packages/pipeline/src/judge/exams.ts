@@ -2,7 +2,7 @@
 // data/review/judge. The sealed sets are read here and nowhere else, and only
 // counts about them are printed.
 //
-// Usage: npm run judge:exams -- [--only design|choose|final|precons|precon-pairs|rebuilt]
+// Usage: npm run judge:exams -- [--only design|choose|final|precons|precon-pairs|rebuilt|dose|offplan]
 //
 // 17Lands raw files come from data/corpus/raw; precon win rates from
 // data/review/judge/sources/precon-winrates.json, typed in by hand from
@@ -402,6 +402,76 @@ async function rebuiltExam(
   write(name, items);
 }
 
+/**
+ * How small a harm a judge still sees: real design-half decks beside copies
+ * with 5%, 10%, and 20% of the spells swapped. No exam; a scale for reading one.
+ */
+function doseExam(precons: CorpusDeck[], index: CardIndex, config: BulkBrewConfig): void {
+  const bulk = noiseSource(index);
+  const items: Item[] = [];
+  for (const size of [100, 60] as const) {
+    const own = precons.filter(
+      (d) =>
+        d.size === size &&
+        half(d.id) === 'design' &&
+        (size === 100 || TOURNAMENT_KINDS.has(d.kind)),
+    );
+    for (const share of [0.05, 0.1, 0.2]) {
+      const next = seeded(`design-dose:${size}:${share}`);
+      let made = 0;
+      for (const d of shuffle(own, next)) {
+        if (made === DAMAGED_EACH) break;
+        const deck = { size, cards: d.cards, ...(d.commander ? { commander: d.commander } : {}) };
+        const worse = damage(deck, bulk, index, config, next, undefined, share);
+        if (!worse) continue;
+        made++;
+        items.push({
+          kind: 'damaged',
+          size,
+          set: `${size} cards, ${Math.round(100 * share)}% swapped`,
+          better: deckOf(index, d.cards, d.commander),
+          worse: deckOf(index, worse, d.commander),
+          source: { better: d.id, worse: `dose:${d.id}` },
+        });
+      }
+    }
+  }
+  write('design-dose', items);
+}
+
+/**
+ * Does a judge see a plan, or only good cards? Real design-half Commander
+ * decks beside copies whose swapped cards are as popular as the ones they
+ * replace, but chosen without the deck in mind.
+ */
+function planExam(precons: CorpusDeck[], index: CardIndex, config: BulkBrewConfig): void {
+  const bulk = noiseSource(index);
+  const items: Item[] = [];
+  for (const share of [0.15, 1 / 3]) {
+    const next = seeded(`design-offplan:${share}`);
+    let made = 0;
+    for (const d of shuffle(
+      precons.filter((x) => x.size === 100 && x.commander && half(x.id) === 'design'),
+      next,
+    )) {
+      if (made === DAMAGED_EACH) break;
+      const deck = { size: 100 as const, cards: d.cards, commander: d.commander! };
+      const worse = damage(deck, bulk, index, config, next, undefined, share, true);
+      if (!worse) continue;
+      made++;
+      items.push({
+        kind: 'damaged',
+        size: 100,
+        set: `${Math.round(100 * share)}% off plan`,
+        better: deckOf(index, d.cards, d.commander),
+        worse: deckOf(index, worse, d.commander),
+        source: { better: d.id, worse: `offplan:${d.id}` },
+      });
+    }
+  }
+  write('design-offplan', items);
+}
+
 /** Precons whose win rates lie well apart, every deck about as often as the others on its side of the gap. */
 function preconPairs(): void {
   const { decks } = readJudgeFile<PreconExam>('exams', 'precons');
@@ -504,6 +574,8 @@ async function main(): Promise<void> {
     await rebuiltExam(part, files, precons, index, config);
     files.length = 0;
   }
+  if (only === 'dose') doseExam(precons, index, config);
+  if (only === 'offplan') planExam(precons, index, config);
   if (wanted('precons')) preconExam(precons, index);
   if (wanted('precons') || only === 'precon-pairs') preconPairs();
 }

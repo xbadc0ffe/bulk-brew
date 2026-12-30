@@ -15,7 +15,8 @@ import {
 } from '@bulk-brew/core';
 import { deckColors, RARITY_SHARE, recordsOf } from '../corpus.ts';
 
-const SHARE = 1 / 3;
+/** What the exams swap; docs/judge.md. */
+export const SHARE = 1 / 3;
 
 export type RarityOdds = readonly (readonly [Rarity, number])[];
 
@@ -45,6 +46,21 @@ export function shuffle<T>(xs: readonly T[], next: () => number): T[] {
   return out;
 }
 
+/** One of the ten cards nearest in popularity within one mana; undefined when none is near. */
+function likePopular(
+  card: CardRecord,
+  pool: readonly CardRecord[],
+  next: () => number,
+): CardRecord | undefined {
+  if (card.rank === undefined) return undefined;
+  const far = (c: CardRecord) => Math.abs(Math.log(c.rank! / card.rank!));
+  const close = pool
+    .filter((c) => c.rank !== undefined && Math.abs(c.mv - card.mv) <= 1 && far(c) < Math.log(1.5))
+    .sort((a, b) => far(a) - far(b))
+    .slice(0, 10);
+  return close[Math.floor(next() * close.length)];
+}
+
 /** The damaged main deck, or undefined when too few of its cards have a stand-in. */
 export function damage(
   deck: { size: DeckSize; commander?: string[]; cards: [string, number][] },
@@ -53,6 +69,9 @@ export function damage(
   config: BulkBrewConfig,
   next: () => number,
   odds: RarityOdds = RARITY_SHARE,
+  share = SHARE,
+  /** Swap in cards about as popular in Commander as the ones they replace, so only the deck's plan is lost. */
+  samePopularity = false,
 ): [string, number][] | undefined {
   const isSpell = (card: CardRecord) => {
     const f = factsFor(index, config, card);
@@ -63,7 +82,7 @@ export function damage(
     ? deck.commander.flatMap((id) => index.get(id)!.identity)
     : deckColors(records, index, config);
   const spells = records.filter(([card]) => isSpell(card));
-  const goal = Math.round(spells.reduce((n, [, q]) => n + q, 0) * SHARE);
+  const goal = Math.round(spells.reduce((n, [, q]) => n + q, 0) * share);
   const used = new Set([...deck.cards.map(([id]) => id), ...(deck.commander ?? [])]);
   const swaps = new Map<string, string>();
   let done = 0;
@@ -84,7 +103,14 @@ export function damage(
     if (!pool) continue;
     const gap = Math.min(...pool.map((c) => Math.abs(c.mv - card.mv)));
     const near = pool.filter((c) => Math.abs(c.mv - card.mv) === gap);
-    const pick = near[Math.floor(next() * near.length)]!;
+    const pick = samePopularity
+      ? likePopular(
+          card,
+          order.flatMap((r) => source.get(r)!.filter(same)),
+          next,
+        )
+      : near[Math.floor(next() * near.length)]!;
+    if (!pick) continue;
     used.add(pick.id);
     swaps.set(card.id, pick.id);
     done += copies;
