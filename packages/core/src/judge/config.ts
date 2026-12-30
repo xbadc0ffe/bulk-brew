@@ -66,6 +66,19 @@ export interface JudgeConfig {
     /** The turn by which a card should have met one of the cards it needs, and the least chance of it. */
     turn: number;
     minChance: number;
+    /**
+     * A creature is worth naming only when its body is no sound play alone. What a plain
+     * creature gives for its mana, in power plus toughness: base + perMv x mana value. An
+     * always-on keyword counts as `keywords` points. Sound is at least `margin` above that,
+     * with `minPower` or more.
+     */
+    body: {
+      base: number;
+      perMv: number;
+      margin: number;
+      minPower: number;
+      keywords: Record<string, number>;
+    };
   };
   answers: {
     /** Labels that answer an opposing card. */
@@ -131,6 +144,13 @@ export function checkJudgeConfig(data: unknown): string[] {
   strings('needs.except');
   number('needs.turn', 1, 20);
   number('needs.minChance', 0, 1);
+  number('needs.body.base', -10, 10);
+  number('needs.body.perMv', 0, 10);
+  number('needs.body.margin', 0, 10);
+  number('needs.body.minPower', 0, 20);
+  const keywords = at('needs.body.keywords');
+  if (!isObject(keywords)) problems.push('needs.body.keywords must be an object');
+  else for (const k of Object.keys(keywords)) number(`needs.body.keywords.${k}`, -10, 10);
   strings('answers.labels');
   strings('answers.notObjects');
   number('goldfish.games', 1, 1e5);

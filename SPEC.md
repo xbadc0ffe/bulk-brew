@@ -244,6 +244,7 @@ A deck with cards grouped by type, basics by color, and a `BuildExplanation`: ar
 - A grow deck records each floor of its theme alternative with the builder's count (`explanation.theme`, such as "Voltron setup cards 13/12"). The deck views count it again from the saved deck, each card's job once, only where earned, the commander once (`deckStyleRows`), and under a commander also its tribes (`deckTribes`). Its key synergies are the themes the deck earns both setup and payoff for. It carries no classic deck score.
 - A classic deck (secondary styles, and older saved decks) shows the `archetypes.json` enablers and payoffs against their minimums (`styleCounts`), each card counted only where earned, and the synergy rules' lines.
 - The Roles bars count each spell under the roles it earns in the deck (`deckRoleCounts`), against the targets the build recorded.
+- The deck check shows what the judge's checks find in the deck on screen (`checkDeck`, limits in `config/judge.json`, bundled with the app): reasons with their cards, never a grade, and only from checks that passed their exam at that size (`docs/judge.md`). It runs on the device just after the deck shows. The builder never reads it, and `config/judge.json` is no part of the config version, so a change there marks no deck as built by another version.
 
 ## Evaluation
 
@@ -285,7 +286,7 @@ The version is in the root `package.json`. Ranked open items are in `TODO.md`.
 
 **Built**
 
-- Web app on GitHub Pages, offline after first load: import with a live check, the Bulk List with filters and the Analyze pane, ranked deck options at 100, 60, 40, and 20 cards in one to five colors, the commander list, Replace, Accept or keep, Decks with packet pairing and Merge, backup and restore by part, appearance and text size, About with the credits.
+- Web app on GitHub Pages, offline after first load: import with a live check, the Bulk List with filters and the Analyze pane, ranked deck options at 100, 60, 40, and 20 cards in one to five colors, the commander list, Replace, the deck check, Accept or keep, Decks with packet pairing and Merge, backup and restore by part, appearance and text size, About with the credits.
 - Phone layout below 768 px: folder tabs, two-line rows, and sheets on every screen (`docs/DESIGN_BRIEF.md`, "Phone layout").
 - Data pipeline, weekly data refresh and release, learned data, reference corpus tools.
 - Builder: the grow builder (theme rules, card needs reader, plan picker, one-color land rules) for every request without a secondary style; the classic builder for secondary styles.
@@ -327,6 +328,7 @@ Resolved questions, kept so they are not reopened by accident.
 
 - The app says archetype where the code and config say style (`style`, `secondary`, styleBonus). Labels can change freely; ids stay, so saved decks and eval results keep working.
 - Deck scores stay internal: no strength number on screen or in builder notes, since raw scores invite the wrong comparisons. A score ranks options; it is not a measure of power.
+- The judge shows its reasons on a deck, with no score or grade, since no part of it has earned one (owner decision, 2026-12-30).
 - The deck list groups cards by exact type (creatures, planeswalkers, instants, sorceries, artifacts, enchantments, battles, lands), the same groups the Card types breakdown counts. A Commander deck lists its commander first in a group of its own; Card types still counts it under its type.
 - Card detail in a deck view (a fresh build, a saved deck, a packet pairing) opens over the deck details, below the deck's header, so Accept, Back, and Export stay in view; a click on any header button closes it. The Bulk List keeps its own panel.
 - Short display tags live in `config/display-tags.json`: role and style references first, then the roles' matcher format, with label clauses read as a role's are (the labels where the pack carries the reading, the matcher on a pack without it and for a card not read whole). A clause may read the card's wants as well as its labels, so a tag such as Sacrifice can mean a card that does the thing or rewards it, and a tag may take a role's label clauses by name (`roleLabels`), as Card advantage takes the card advantage role's. Which tags read labels was decided by blind judging (`eval/display-tags-on-labels.md`); the format is in `config/README.md`, "Display tags". Card advantage (cards gained) and Card flow (cantrips, looting, rummaging) replace the Draw tag, which lumped them together. They are for showing and filtering only; the builder never reads them, so they are not part of the config version a deck records.

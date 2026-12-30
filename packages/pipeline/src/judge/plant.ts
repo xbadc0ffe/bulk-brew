@@ -3,10 +3,14 @@
 // untouched decks.
 //
 // Usage: npm run judge:checks -- [--half design|sealed] [--decks 150] [--fit]
-//          [--misses <flaw>] [--false]
+//          [--misses <flaw>] [--false] [--new] [--draw] [--flaw <flaw>]
 //   --half    which half of the decks to read (split.ts); the design half unless said
 //   --decks   most decks of each size a flaw is planted in
-//   --fit     print the land line fitted to these decks, for config/judge.json
+//   --fit     print the land line fitted to these decks, and what a plain creature
+//             gives for its mana over the pack, for config/judge.json
+//   --new     only decks no flaw was planted in by a run without it (newDecks)
+//   --draw    say which decks a run would read, and stop before any check
+//   --flaw    plant only this flaw
 //   --misses  list the decks a flaw was planted in and not caught
 //   --false   list the findings on untouched decks
 //
@@ -29,6 +33,7 @@ import {
   MANA_BITS,
   parseCost,
   parsePack,
+  standingKeywords,
   type BulkBrewConfig,
   type CardRecord,
   type CheckId,
@@ -39,6 +44,8 @@ import {
 import { PACK_FILE } from '../build.ts';
 import { loadConfigDir } from '../check-config.ts';
 import { arg, flag, hash32, loadCorpus, rng, ROOT, SIZES, type CorpusDeck } from '../corpus.ts';
+import { CHOOSING_SETS, DESIGN_SETS, openEvents } from './events.ts';
+import { readJudgeFile, type Exam } from './exam-files.ts';
 import { PAYOFFS } from './payoffs.ts';
 import { half } from './split.ts';
 
@@ -446,14 +453,118 @@ function fitLands(decks: { deck: JudgeDeck }[], judge: JudgeConfig): void {
   }
 }
 
-interface Case {
-  name: string;
-  deck: JudgeDeck;
-  source: CorpusDeck;
+/**
+ * What a creature costs its mana for: a line through the power plus toughness of
+ * every creature whose text is only priced keywords, with a price for each keyword.
+ */
+function fitBodies(index: CardIndex, judge: JudgeConfig): void {
+  const priced = Object.keys(judge.needs.body.keywords);
+  const rows = index.pack.cards.flatMap((card) => {
+    const size = Number(card.power ?? NaN) + Number(card.toughness ?? NaN);
+    if (card.unset || card.faces?.length || !card.manaCost || Number.isNaN(size)) return [];
+    if (!card.types.includes('creature')) return [];
+    const has = standingKeywords(card.text);
+    const lines = card.text.replace(/\([^)]*\)/g, '').trim();
+    const plain = !lines || lines.split('\n').every((l) => standingKeywords(l).length > 0);
+    return plain && has.every((k) => priced.includes(k))
+      ? [{ x: [1, card.mv, ...priced.map((k) => (has.includes(k) ? -1 : 0))], size }]
+      : [];
+  });
+  const b = leastSquares(
+    rows.map((r) => r.x),
+    rows.map((r) => r.size),
+  );
+  console.log(
+    `plain creature: base ${b[0]!.toFixed(2)}, perMv ${b[1]!.toFixed(2)}; ` +
+      priced.map((k, i) => `${k} ${b[i + 2]!.toFixed(2)}`).join(', ') +
+      ` (${rows.length} creatures)`,
+  );
+}
+
+const NEW_DRAFTS = 500;
+
+type Drawn = { source: CorpusDeck; deck: JudgeDeck; name: string };
+
+const listOf = (d: Pick<CorpusDeck, 'cards'>): string =>
+  d.cards
+    .map(([id, n]) => `${id}x${n}`)
+    .sort()
+    .join();
+
+/**
+ * Decks for a second sitting: precons past the first `used` of their size, which had flaws
+ * planted in them, and 7-win draft decks of sets the corpus does not hold. A deck with the
+ * same list as any other of the corpus is left out, and so are the real decks of the
+ * known deck test, whose findings were read while the checks were changed.
+ */
+async function newDecks(drawn: readonly Drawn[], side: string, used: number, index: CardIndex) {
+  const seen = new Map<number, number>();
+  const kept: Drawn[] = [];
+  const old: Drawn[] = [];
+  for (const d of drawn) {
+    const n = (seen.get(d.deck.size) ?? 0) + 1;
+    seen.set(d.deck.size, n);
+    (n > used && d.source.source === 'precon' ? kept : old).push(d);
+  }
+  const corpus = loadCorpus().decks;
+  const lists = new Map<string, number>();
+  for (const d of corpus) lists.set(listOf(d), (lists.get(listOf(d)) ?? 0) + 1);
+  const known = new Set(
+    readJudgeFile<Exam>('exams', 'design-known').pairs.flatMap((p) =>
+      [p.a, p.b].map((d) => listOf({ cards: d.cards.map((c) => [c.id, c.count]) })),
+    ),
+  );
+  const fresh = kept.filter((d) => {
+    const list = listOf(d.source);
+    return lists.get(list) === 1 && !known.has(list);
+  });
+  const inCorpus = new Set(corpus.map((d) => d.id.split(':').slice(0, 2).join(':')));
+  const drafts: Drawn[] = [];
+  for (const set of [...DESIGN_SETS, ...CHOOSING_SETS]) {
+    if (inCorpus.has(`draft:${set}`)) continue;
+    for (const e of (await openEvents(set, index)).events) {
+      const id = `draft:${set}:${e.id}`;
+      if (e.wins < 7 || half(id) !== side) continue;
+      const source: CorpusDeck = {
+        id,
+        source: 'draft',
+        kind: 'Draft',
+        name: `${set} draft`,
+        size: 40,
+        cards: e.cards,
+        wins: e.wins,
+      };
+      const deck = toJudgeDeck(source, index);
+      if (deck && !lists.has(listOf(source))) drafts.push({ source, deck, name: id });
+    }
+  }
+  // The other draft decks stay unread, for a sitting after this one.
+  const all = [...fresh, ...inExamOrder(drafts).slice(0, NEW_DRAFTS)];
+  const ids = new Set(old.map((d) => d.source.id));
+  const oldLists = new Set(old.map((d) => listOf(d.source)));
+  console.log(
+    `new decks: ${SIZES.map((s) => `${all.filter((d) => d.deck.size === s).length} at ${s}`).join(', ')};` +
+      ` left out as held twice or known: ${kept.length - fresh.length};` +
+      ` draft decks to draw from: ${drafts.length};` +
+      ` shared with the ${old.length} decks used before: ${all.filter((d) => ids.has(d.source.id)).length} by id,` +
+      ` ${all.filter((d) => oldLists.has(listOf(d.source))).length} by list`,
+  );
+  return all;
+}
+
+/** The order flaws are planted in: fixed by the deck's id, and by nothing it holds. */
+const inExamOrder = <T extends { source: CorpusDeck }>(list: readonly T[]): T[] => {
+  const key = new Map(list.map((d) => [d, hash32(`order:${d.source.id}`)]));
+  return [...list].sort(
+    (a, b) => key.get(a)! - key.get(b)! || (a.source.id < b.source.id ? -1 : 1),
+  );
+};
+
+interface Case extends Drawn {
   before: Finding[];
 }
 
-function main(): number {
+async function main(): Promise<number> {
   const which = arg('half') ?? 'design';
   if (which !== 'design' && which !== 'sealed') {
     console.error('--half is design or sealed');
@@ -467,15 +578,17 @@ function main(): number {
   const judge = loadJudge();
   const mine = loadCorpus().decks.filter((d) => half(d.id) === which);
   const from = sourcesOf(mine, index);
-  const decks = mine
-    .filter(isExamDeck)
-    .sort((a, b) => hash32(`order:${a.id}`) - hash32(`order:${b.id}`) || (a.id < b.id ? -1 : 1))
-    .flatMap((source) => {
+  let decks: Drawn[] = inExamOrder(mine.filter(isExamDeck).map((source) => ({ source }))).flatMap(
+    ({ source }) => {
       const deck = toJudgeDeck(source, index);
       return deck ? [{ source, deck, name: `${source.name} (${source.id})` }] : [];
-    });
+    },
+  );
+  if (flag('new')) decks = await newDecks(decks, which, 150, index);
+  if (flag('draw')) return 0;
   if (flag('fit')) {
     fitLands(decks, judge);
+    fitBodies(index, judge);
     return 0;
   }
 
@@ -535,7 +648,7 @@ function main(): number {
 
   console.log('\nPlanted flaws caught: by every check, then by the checks in use');
   line('', SIZES.map(String).concat('all sizes'));
-  for (const flaw of FLAWS) {
+  for (const flaw of FLAWS.filter((f) => !arg('flaw') || f.id === arg('flaw'))) {
     const cells: string[] = [];
     const inUse: string[] = [];
     const sum = { n: 0, all: 0, used: 0 };
@@ -581,4 +694,4 @@ function main(): number {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  process.exitCode = main();
+  process.exitCode = await main();
