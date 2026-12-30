@@ -13,6 +13,7 @@ import {
 import { CardImage } from './CardImage.tsx';
 import { CurveChart, RoleBar, RoleBars } from './controls.tsx';
 import { ColorBreakdown, CountColumns, TypeBreakdown } from './DeckStats.tsx';
+import { DeckFindings } from './DeckFindings.tsx';
 import { ManaCost } from '../ManaCost.tsx';
 import { archetypeInfo, deckGroups, nearestNote } from '../data/deckGroups.ts';
 import { deckColorShares, deckStyleRows, deckTypeCounts } from '../data/deckStats.ts';
@@ -165,7 +166,7 @@ export function DeckCounts({
 }
 
 /**
- * Archetype, colors, card types, curve, roles, synergies, and the builder
+ * Archetype, the deck check, colors, card types, curve, roles, synergies, and the builder
  * notes behind a disclosure. `detailed` shows more: role descriptions, why
  * each card was picked, and the notes open. Colors and types need `index`.
  */
@@ -174,11 +175,13 @@ export function DeckExplanation({
   config,
   index,
   detailed = false,
+  onOpenCard,
 }: {
   deck: Deck;
   config: BulkBrewConfig;
   index?: CardIndex | undefined;
   detailed?: boolean;
+  onOpenCard?: DeckListProps['onOpenCard'];
 }) {
   const [notesOpen, setNotes] = useState(false);
   const shares = useMemo(() => (index ? deckColorShares(deck, index) : undefined), [deck, index]);
@@ -204,14 +207,20 @@ export function DeckExplanation({
   const small = 'text-[0.75rem] text-fg-1';
   // A style asked for that the bulk list could not support: say so before what was built.
   const nearest = nearestNote(config, deck);
+  const check = index && (
+    <DeckFindings deck={deck} index={index} config={config} onOpenCard={onOpenCard} />
+  );
   if (!e) {
     return (
-      <div className="flex flex-col gap-1 text-[0.8125rem]">
-        <h3 className={label}>Archetype</h3>
-        <span className="text-[0.875rem] font-semibold">{info.label}</span>
-        <p className="leading-[1.5] text-fg-1">
-          {info.description || 'This deck was saved without an explanation.'}
-        </p>
+      <div className="flex flex-col gap-[18px] text-[0.8125rem]">
+        <section className="flex flex-col gap-1">
+          <h3 className={label}>Archetype</h3>
+          <span className="text-[0.875rem] font-semibold">{info.label}</span>
+          <p className="leading-[1.5] text-fg-1">
+            {info.description || 'This deck was saved without an explanation.'}
+          </p>
+        </section>
+        {check}
       </div>
     );
   }
@@ -223,6 +232,7 @@ export function DeckExplanation({
         {nearest && <p className={ui.error}>{nearest}</p>}
         {info.description && <p className="leading-[1.5] text-fg-1">{info.description}</p>}
       </section>
+      {check}
       {shares && (
         <section className="flex flex-col gap-2">
           <h3 className={label}>Colors</h3>

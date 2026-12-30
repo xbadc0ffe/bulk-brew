@@ -3,10 +3,12 @@
 // build. Only the card data and learned data update by themselves (packUpdate.ts).
 
 import {
+  checkJudgeConfig,
   validateConfig,
   validateDisplayTags,
   type BulkBrewConfig,
   type DisplayTagsConfig,
+  type JudgeConfig,
   type Settings,
 } from '@bulk-brew/core';
 import deckTemplates from '../../../../config/deck-templates.json';
@@ -22,6 +24,7 @@ import cardNeeds from '../../../../config/card-needs.json';
 import themeBulk from '../../../../config/theme-bulk.json';
 import settingsDefaults from '../../../../config/settings.defaults.json';
 import displayTags from '../../../../config/display-tags.json';
+import judge from '../../../../config/judge.json';
 import learnedPlans from '../../../../config/learned/plans.json';
 import learnedTags from '../../../../config/learned/tags.json';
 
@@ -43,10 +46,14 @@ export const CONFIG: BulkBrewConfig = {
 /** The short tags shown on cards and offered as filters. Never read by the builder. */
 export const DISPLAY_TAGS = displayTags as unknown as DisplayTagsConfig;
 
+/** The judge's limits, for the deck check. Not in CONFIG: no builder reads it, and no deck records it. */
+export const JUDGE = judge as unknown as JudgeConfig;
+
 /** Problems found in the shipped config; empty when it is valid. */
 export const CONFIG_PROBLEMS: string[] = [
   ...validateConfig(CONFIG),
   ...validateDisplayTags(DISPLAY_TAGS, CONFIG),
+  ...checkJudgeConfig(JUDGE),
 ];
 
 if (CONFIG_PROBLEMS.length > 0) {
