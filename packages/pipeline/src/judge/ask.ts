@@ -48,7 +48,8 @@ import { gradeOf } from './ask-score.ts';
 const USAGE = `usage: npm run judge:ask -- <command> --run <name> --cap <most calls> [options]
   pair        which of two decks wins more, both orders (--critics <run> adds that run's findings)
   critics     prosecutor, pilot, and opponent on each deck of each pair
-  grade       one deck alone against the fixed shelf (--repeat 2 asks twice; --neighbors adds the neighbor test)
+  grade       one deck alone against the fixed shelf (--repeat 2 asks twice; --neighbors adds the neighbor test;
+              --both-sides grades both decks of each pair)
   clones      a deck against itself, listed in another order
   trap        a deck against its copy with cheap spells swapped for costly rares (--swaps 6)
   commander   whose deck is it? five commanders to choose from
@@ -90,13 +91,15 @@ function exam(): ExamPair[] {
     .slice(num('from', 0), arg('to') === undefined ? undefined : num('to', 0));
 }
 
-/** One deck per pair, by a coin that knows nothing of the answers. */
-function oneDeckEach(
+/** One deck per pair, by a coin that knows nothing of the answers, or both. */
+function decksOf(
   pairs: readonly ExamPair[],
+  both = false,
 ): { id: string; deck: ExamPair['a']; size: Size }[] {
-  return pairs.map((p) => {
-    const side = hash32(`side:${p.id}`) % 2 ? 'a' : 'b';
-    return { id: `${p.id}${side}`, deck: p[side], size: p.size };
+  return pairs.flatMap((p) => {
+    const coin = hash32(`side:${p.id}`) % 2 ? ('a' as const) : ('b' as const);
+    const sides = both ? (['a', 'b'] as const) : [coin];
+    return sides.map((side) => ({ id: `${p.id}${side}`, deck: p[side], size: p.size }));
   });
 }
 
@@ -133,7 +136,7 @@ function questions(command: string): Question[] {
       const pairs = exam();
       const size = oneSize(pairs);
       const shelf = readShelf(size);
-      const decks: GradedDeck[] = oneDeckEach(pairs).map((d) =>
+      const decks: GradedDeck[] = decksOf(pairs, flag('both-sides')).map((d) =>
         flag('neighbors')
           ? {
               ...d,
@@ -157,12 +160,12 @@ function questions(command: string): Question[] {
     }
     case 'clones': {
       const pairs = exam();
-      return cloneQuestions(oneDeckEach(pairs), oneSize(pairs), ctx, shape);
+      return cloneQuestions(decksOf(pairs), oneSize(pairs), ctx, shape);
     }
     case 'trap': {
       const pool = index.pack.cards;
       const swaps = num('swaps', 6);
-      const traps = oneDeckEach(exam()).map((d): ExamPair => ({
+      const traps = decksOf(exam()).map((d): ExamPair => ({
         id: `${d.id}-trap`,
         kind: 'trap',
         size: d.size,
@@ -225,7 +228,7 @@ async function main(): Promise<number> {
       );
       return [size, shelfFrom(scouts(index, size), wins, index)];
     });
-    writeFileSync(SHELF_FILE, JSON.stringify(Object.fromEntries(shelf), null, 1) + '\n');
+    writeFileSync(SHELF_FILE, JSON.stringify(Object.fromEntries(shelf), null, 2) + '\n');
     return 0;
   }
   const list = questions(command);

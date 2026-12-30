@@ -94,6 +94,8 @@ export const SCOUTS_EACH: Record<Size, number> = { 100: 4, 60: 8, 40: 8, 20: 6 }
 export interface Scout {
   id: string;
   group: 'strong' | 'weak';
+  /** False where nothing outside says which group is better: either end may then come from either. */
+  known: boolean;
   deck: JudgeDeck;
 }
 
@@ -115,7 +117,12 @@ export function shelfScouts(index: CardIndex, taken: readonly JudgeDeck[], size:
       .filter((d) => SCOUTED[size][group](d) && !used.has(d.id))
       .slice(0, SCOUTS_EACH[size]);
     for (const d of picks) used.add(d.id);
-    return picks.map((d) => ({ id: d.id, group, deck: judgeDeckOf(d, index) }));
+    return picks.map((d) => ({
+      id: d.id,
+      group,
+      known: size === 60 || size === 40,
+      deck: judgeDeckOf(d, index),
+    }));
   });
 }
 
@@ -138,8 +145,8 @@ export interface ShelfDeck extends JudgeDeck {
 
 /**
  * The shelf, weakest first: the weakest scout with every spell swapped, the
- * same with two thirds swapped, that scout itself, the middle one of all, and
- * the strongest of the strong group. `wins` is each scout's mean on the
+ * same with two thirds swapped, that scout itself, the one nearest halfway,
+ * and the strongest of the strong group. `wins` is each scout's mean on the
  * ladder, so the two ends are decks that both their record and the judge put
  * there.
  */
@@ -152,9 +159,11 @@ export function shelfFrom(
   const by = (list: readonly Scout[]) =>
     [...list].sort((a, b) => wins.get(a.id)! - wins.get(b.id)! || (a.id < b.id ? -1 : 1));
   const all = by(scouts);
-  const weak = by(scouts.filter((s) => s.group === 'weak'))[0]!;
-  const top = by(scouts.filter((s) => s.group === 'strong')).at(-1)!;
-  const middle = all.filter((s) => s !== weak && s !== top)[Math.floor((all.length - 2) / 2)]!;
+  const weak = by(scouts.filter((s) => !s.known || s.group === 'weak'))[0]!;
+  const top = by(scouts.filter((s) => !s.known || s.group === 'strong')).at(-1)!;
+  const between = (wins.get(weak.id)! + wins.get(top.id)!) / 2;
+  const off = (s: Scout) => Math.abs(wins.get(s.id)! - between);
+  const middle = all.filter((s) => s !== weak && s !== top).sort((a, b) => off(a) - off(b))[0]!;
   return [
     { from: `${weak.id}, every spell swapped`, ...swappedCopy(weak.deck, index, bulk, 1, weak.id) },
     {

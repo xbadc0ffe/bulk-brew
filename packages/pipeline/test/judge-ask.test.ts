@@ -13,6 +13,8 @@ import {
   type CardSource,
   type JudgeDeck,
 } from '../src/judge/ask-deck.ts';
+import { likeness } from '../src/judge/ask-jobs.ts';
+import { shelfFrom, type Scout } from '../src/judge/ask-shelf.ts';
 import { examPath } from '../src/judge/ask-files.ts';
 import {
   cloneQuestions,
@@ -310,6 +312,57 @@ describe('questions', () => {
     const right = Number(q!.about.right);
     expect(q!.user).toContain(`${right}. Ada Leader`);
     expect(q!.user.split('# The commanders')[0]).not.toContain('Leader');
+  });
+});
+
+describe('rivals and the shelf', () => {
+  it('counts a rare shared type or tag for more than a common one', () => {
+    const c = (name: string, type: string, tags: string[]) =>
+      card({ name, typeLine: `Legendary Creature — ${type}`, tags });
+    const pool = [
+      c('One', 'Elf', ['ramp', 'proliferate']),
+      c('Two', 'Goblin', ['ramp']),
+      c('Three', 'Goblin', ['ramp', 'proliferate']),
+      c('Four', 'Elf', ['ramp']),
+      c('Five', 'Goblin', ['ramp']),
+    ];
+    const alike = likeness(pool);
+    expect(alike(pool[0]!, pool[2]!)).toBeGreaterThan(alike(pool[0]!, pool[1]!));
+    expect(alike(pool[0]!, pool[3]!)).toBeGreaterThan(alike(pool[0]!, pool[1]!));
+  });
+
+  it('puts a loser at the low end and a winner at the top, whatever else the judge says', () => {
+    const index = { pack: { cards: CARDS }, ...source } as unknown as Parameters<
+      typeof shelfFrom
+    >[2];
+    const scout = (id: string, group: 'strong' | 'weak', known = true): Scout => ({
+      id,
+      group,
+      known,
+      deck: GREEN,
+    });
+    const list = [
+      scout('w1', 'weak'),
+      scout('w2', 'weak'),
+      scout('s1', 'strong'),
+      scout('s2', 'strong'),
+      scout('s3', 'strong'),
+    ];
+    const wins = new Map([
+      ['w1', 40],
+      ['w2', 90],
+      ['s1', 20],
+      ['s2', 62],
+      ['s3', 80],
+    ]);
+    const ends = (scouts: Scout[]) =>
+      shelfFrom(scouts, wins, index)
+        .slice(2)
+        .map((d) => d.from);
+    expect(ends(list)).toEqual(['w1', 's2', 's3']);
+    // Nothing known of the groups: the ends come from all of them.
+    const [first, , last] = ends(list.map((s) => ({ ...s, known: false })));
+    expect([first, last]).toEqual(['s1', 'w2']);
   });
 });
 
