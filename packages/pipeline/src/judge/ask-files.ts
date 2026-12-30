@@ -6,13 +6,11 @@ import path from 'node:path';
 import { CardIndex, parsePack } from '@bulk-brew/core';
 import { PACK_FILE } from '../build.ts';
 import { hash32, ROOT } from '../corpus.ts';
-import { rareFlavorWords, type JudgeDeck } from './ask-deck.ts';
+import { rareFlavorWords } from './ask-deck.ts';
 import type { ExamPair, JobContext } from './ask-jobs.ts';
 import { EFFORTS, JUDGE_DIR, type Effort } from './ask-model.ts';
-import type { Size } from './ask-prompts.ts';
 
 export const EXAMS_DIR = path.join(JUDGE_DIR, 'exams');
-export const SHELF_FILE = path.join(ROOT, 'eval', 'judge-shelf.json');
 
 /**
  * An exam file the asker may open. The choosing exams and the sealed ones each
@@ -46,12 +44,4 @@ export function jobContext(index: CardIndex, effort: string): JobContext {
   if (!(EFFORTS as readonly string[]).includes(effort))
     throw new Error(`--effort must be one of ${EFFORTS.join(', ')}`);
   return { source: index, flavor: rareFlavorWords(index.pack.cards), effort: effort as Effort };
-}
-
-/** The fixed shelf, weakest deck first. */
-export function readShelf(size: Size): JudgeDeck[] {
-  const all = JSON.parse(readFileSync(SHELF_FILE, 'utf8')) as Record<string, JudgeDeck[]>;
-  const shelf = all[String(size)];
-  if (!shelf?.length) throw new Error(`no shelf for ${size} cards in ${SHELF_FILE}`);
-  return shelf;
 }

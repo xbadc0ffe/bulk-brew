@@ -5,7 +5,7 @@
 // to test whether a model judges cards or remembers them.
 
 import type { CardFace, CardIndex, CardRecord } from '@bulk-brew/core';
-import { hash32, rng } from '../corpus.ts';
+import { hash32 } from '../corpus.ts';
 
 export interface DeckCard {
   name: string;
@@ -175,7 +175,7 @@ function faceLine(card: CardRecord, view: NameView, i?: number): string {
 }
 
 /** One card on one line; each face of a two-faced card after "//". */
-export function cardLine(card: CardRecord, view: NameView = SHOWN): string {
+function cardLine(card: CardRecord, view: NameView = SHOWN): string {
   if (!card.faces?.length) return faceLine(card, view);
   return card.faces.map((_, i) => faceLine(card, view, i)).join(' // ');
 }
@@ -257,22 +257,19 @@ export interface ShowOptions {
   view?: NameView;
   /** Lists the cards of each group in another order, for the clone test. */
   orderSeed?: string;
-  /** Leaves the commander out, for the commander question. */
-  hideCommander?: boolean;
 }
 
 /** The whole deck as the model reads it. */
 export function showDeck(deck: JudgeDeck, source: CardSource, opts: ShowOptions = {}): string {
   const view = opts.view ?? SHOWN;
   const { cards, commanders } = resolveDeck(deck, source);
-  const shown = opts.hideCommander ? [] : commanders;
   const ordered = [...cards].sort((a, b) =>
     opts.orderSeed === undefined
       ? a.card.mv - b.card.mv || (a.card.id < b.card.id ? -1 : 1)
       : hash32(opts.orderSeed + a.card.id) - hash32(opts.orderSeed + b.card.id),
   );
-  const lines = factLines(cards, shown);
-  if (shown.length) lines.push('', 'Commander:', ...shown.map((c) => cardLine(c, view)));
+  const lines = factLines(cards, commanders);
+  if (commanders.length) lines.push('', 'Commander:', ...commanders.map((c) => cardLine(c, view)));
   const line = (c: ShownCard) =>
     `${c.count}x ${isBasic(c.card) ? c.card.name : cardLine(c.card, view)}`;
   for (const g of GROUPS) {
@@ -299,28 +296,4 @@ export function viewFor(
     return [...r.commanders, ...r.cards.map((c) => c.card)];
   });
   return hiddenNames(all, salt, flavor);
-}
-
-/** Seeded opening hands: seven cards and the draws that follow. */
-export function openingHands(
-  deck: JudgeDeck,
-  source: CardSource,
-  view: NameView,
-  seed: string,
-  hands: number,
-  draws: number,
-): { hand: string[]; draws: string[] }[] {
-  const library = resolveDeck(deck, source).cards.flatMap((c) =>
-    Array.from({ length: c.count }, () => c.card),
-  );
-  return Array.from({ length: hands }, (_, h) => {
-    const next = rng(hash32(`hand:${seed}:${h}`));
-    const order = [...library];
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(next() * (i + 1));
-      [order[i], order[j]] = [order[j]!, order[i]!];
-    }
-    const names = order.map((c) => view.name(c));
-    return { hand: names.slice(0, 7), draws: names.slice(7, 7 + draws) };
-  });
 }

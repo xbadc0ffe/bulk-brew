@@ -5,24 +5,16 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CardRecord } from '@bulk-brew/core';
 import {
   hiddenNames,
-  openingHands,
   shortNames,
   showDeck,
-  SHOWN,
   viewFor,
   type CardSource,
   type JudgeDeck,
 } from '../src/judge/ask-deck.ts';
-import { shelfFrom, type Scout } from '../src/judge/ask-shelf.ts';
 import { examPath } from '../src/judge/ask-files.ts';
 import {
   cloneQuestions,
-  commanderQuestions,
-  criticQuestions,
   expensiveCopy,
-  gradeQuestions,
-  likeness,
-  notesOf,
   pairQuestions,
   type ExamPair,
   type JobContext,
@@ -38,15 +30,7 @@ import {
   type AskModel,
   type Question,
 } from '../src/judge/ask-model.ts';
-import {
-  compareRuns,
-  gradeOf,
-  interval,
-  pickedSide,
-  points,
-  scorePairs,
-  verdicts,
-} from '../src/judge/ask-score.ts';
+import { compareRuns, pickedSide, points, scorePairs, verdicts } from '../src/judge/ask-score.ts';
 
 const card = (c: Partial<CardRecord> & { name: string; typeLine: string }): CardRecord => ({
   id: c.name.toLowerCase().replace(/\W+/g, '-'),
@@ -118,9 +102,6 @@ const CARDS = [
     identity: ['G'],
     rarity: 'mythic',
   }),
-  ...['Ada', 'Bo', 'Cy', 'Di', 'Ed'].map((n) =>
-    card({ name: `${n} Leader`, typeLine: 'Legendary Creature — Elf', mv: 3, identity: ['G'] }),
-  ),
 ];
 const byId = new Map(CARDS.map((c) => [c.id, c]));
 const source: CardSource = {
@@ -168,9 +149,6 @@ describe('showing a deck', () => {
     );
     expect(inside).toBe(outside);
     expect(inside.match(/Mira, the Quiet Storm/g)).toHaveLength(1);
-    expect(showDeck({ ...GREEN, commander: [id] }, source, { hideCommander: true })).not.toContain(
-      'Mira',
-    );
   });
 
   it('refuses a card the pack lacks', () => {
@@ -202,13 +180,6 @@ describe('showing a deck', () => {
     expect(shortNames('Goblin King', 'Legendary Creature — Goblin')).toEqual(['King']);
     expect(shortNames('Aang, the Last Airbender', 'Legendary Creature — Human')).toContain('Aang');
   });
-
-  it('deals the same hands for the same seed', () => {
-    const hands = openingHands(GREEN, source, SHOWN, 'x', 2, 2);
-    expect(hands).toEqual(openingHands(GREEN, source, SHOWN, 'x', 2, 2));
-    expect(hands.map((h) => h.hand.length)).toEqual([7, 7]);
-    expect(hands[0]!.draws).toHaveLength(2);
-  });
 });
 
 describe('questions', () => {
@@ -223,47 +194,6 @@ describe('questions', () => {
   it('hides names in every second pair with --names half', () => {
     const qs = pairQuestions([PAIR, { ...PAIR, id: 'p2' }], ctx, { names: 'half' });
     expect(qs.map((q) => q.about.hidden)).toEqual([false, false, true, true]);
-  });
-
-  it('puts each deck’s notes under that deck in both orders', () => {
-    const answers = ['a', 'b'].map(
-      (side) =>
-        ({
-          about: { ask: 'critic', critic: 'prosecutor', pair: 'p1', side },
-          answer: { findings: [{ finding: `weak ${side}`, cards: [], cost: 'high' }] },
-        }) as unknown as Answer,
-    );
-    const [ab, ba] = pairQuestions([PAIR], ctx, {
-      names: 'shown',
-      notes: notesOf(answers),
-    });
-    expect(ab!.user.indexOf('weak a')).toBeLessThan(ab!.user.indexOf('# Deck B'));
-    expect(ba!.user.indexOf('weak a')).toBeGreaterThan(ba!.user.indexOf('# Deck B'));
-    expect(() => pairQuestions([PAIR], ctx, { names: 'shown', notes: new Map() })).toThrow(
-      'no critics',
-    );
-  });
-
-  it('shows a critic one deck only', () => {
-    const qs = criticQuestions([PAIR], ctx, 'shown');
-    expect(qs).toHaveLength(6);
-    for (const q of qs.filter((x) => x.about.side === 'a'))
-      expect(q.user).not.toContain('Red Bolt');
-    expect(qs.filter((q) => q.user.includes('Opening hand'))).toHaveLength(2);
-  });
-
-  it('grades a deck alone, with a neighbor only in the neighbor test', () => {
-    const qs = gradeQuestions(
-      [{ id: 'd', deck: GREEN, neighbors: [{ name: 'weak', deck: RED }] }],
-      40,
-      [RED, GREEN],
-      ctx,
-      2,
-    );
-    expect(qs.map((q) => q.id)).toEqual(['d-r1', 'd-r2', 'd-weak']);
-    expect(qs[0]!.user).toBe(qs[1]!.user);
-    expect(qs[0]!.user).not.toContain('Another new deck');
-    expect(qs[2]!.user).toContain('Another new deck');
   });
 
   it('shows the same cards twice in the clone test', () => {
@@ -284,84 +214,6 @@ describe('questions', () => {
       1, 1, 1, 5,
     ]);
     expect(GREEN.cards.find((c) => c.id === 'bear')!.count).toBe(3);
-  });
-
-  it('leaves out a deck whose colors have too few commanders', () => {
-    const lone = { id: 'd', deck: deck([['forest', 5]], ['ada-leader']) };
-    expect(commanderQuestions([lone], CARDS.slice(0, 3), ctx)).toEqual([]);
-  });
-
-  it('asks for the commander among five without showing which', () => {
-    const [q] = commanderQuestions(
-      [
-        {
-          id: 'd',
-          deck: deck(
-            [
-              ['forest', 5],
-              ['bear', 3],
-            ],
-            ['ada-leader'],
-          ),
-        },
-      ],
-      CARDS,
-      ctx,
-    );
-    const right = Number(q!.about.right);
-    expect(q!.user).toContain(`${right}. Ada Leader`);
-    expect(q!.user.split('# The commanders')[0]).not.toContain('Leader');
-  });
-});
-
-describe('rivals and the shelf', () => {
-  it('counts a rare shared type or tag for more than a common one', () => {
-    const c = (name: string, type: string, tags: string[]) =>
-      card({ name, typeLine: `Legendary Creature — ${type}`, tags });
-    const pool = [
-      c('One', 'Elf', ['ramp', 'proliferate']),
-      c('Two', 'Goblin', ['ramp']),
-      c('Three', 'Goblin', ['ramp', 'proliferate']),
-      c('Four', 'Elf', ['ramp']),
-      c('Five', 'Goblin', ['ramp']),
-    ];
-    const alike = likeness(pool);
-    expect(alike(pool[0]!, pool[2]!)).toBeGreaterThan(alike(pool[0]!, pool[1]!));
-    expect(alike(pool[0]!, pool[3]!)).toBeGreaterThan(alike(pool[0]!, pool[1]!));
-  });
-
-  it('puts a loser at the low end and a winner at the top, whatever else the judge says', () => {
-    const index = { pack: { cards: CARDS }, ...source } as unknown as Parameters<
-      typeof shelfFrom
-    >[2];
-    const scout = (id: string, group: 'strong' | 'weak', known = true): Scout => ({
-      id,
-      group,
-      known,
-      deck: GREEN,
-    });
-    const list = [
-      scout('w1', 'weak'),
-      scout('w2', 'weak'),
-      scout('s1', 'strong'),
-      scout('s2', 'strong'),
-      scout('s3', 'strong'),
-    ];
-    const wins = new Map([
-      ['w1', 40],
-      ['w2', 90],
-      ['s1', 20],
-      ['s2', 62],
-      ['s3', 80],
-    ]);
-    const ends = (scouts: Scout[]) =>
-      shelfFrom(scouts, wins, index)
-        .slice(2)
-        .map((d) => d.from);
-    expect(ends(list)).toEqual(['w1', 's2', 's3']);
-    // Nothing known of the groups: the ends come from all of them.
-    const [first, , last] = ends(list.map((s) => ({ ...s, known: false })));
-    expect([first, last]).toEqual(['s1', 'w2']);
   });
 });
 
@@ -502,17 +354,6 @@ describe('scoring', () => {
       neither: 1,
       samePick: 1,
     });
-  });
-
-  it('gives Wilson intervals', () => {
-    const [lo, hi] = interval(70, 100);
-    expect(lo).toBeCloseTo(0.604, 2);
-    expect(hi).toBeCloseTo(0.781, 2);
-  });
-
-  it('grades by the shelf decks beaten', () => {
-    expect(gradeOf({ answer: { wins: [80, 60, 50, 20] } } as unknown as Answer)?.grade).toBe(2);
-    expect(gradeOf({ answer: { wins: 'x' } } as unknown as Answer)).toBeUndefined();
   });
 });
 

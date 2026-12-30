@@ -10,8 +10,9 @@ import type { CardIndex } from '@bulk-brew/core';
 import { arg } from '../corpus.ts';
 import { isLand, resolveDeck, type JudgeDeck } from './ask-deck.ts';
 import { loadCards, readExam } from './ask-files.ts';
-import { findingsOf, type ExamPair, type Order } from './ask-jobs.ts';
+import type { ExamPair, Order } from './ask-jobs.ts';
 import { ASKS_DIR, JUDGE_DIR, readAnswers, usageOf, type Answer } from './ask-model.ts';
+import { wilson } from './stats.ts';
 
 type Side = 'a' | 'b';
 export type Key = Record<string, { better: Side }>;
@@ -61,19 +62,10 @@ export function points(v: PairVerdict, better: Side): number {
   return v.picks.filter((p) => p.side === better).length / v.picks.length;
 }
 
-/** Wilson's 95% interval; half points count as half a success. */
-export function interval(right: number, n: number): [number, number] {
-  if (!n) return [0, 1];
-  const z = 1.96;
-  const p = right / n;
-  const mid = (p + (z * z) / (2 * n)) / (1 + (z * z) / n);
-  const half = (z / (1 + (z * z) / n)) * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
-  return [Math.max(0, mid - half), Math.min(1, mid + half)];
-}
-
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
-export function shareText(right: number, n: number): string {
-  const [lo, hi] = interval(right, n);
+/** Half points count as half a success. */
+function shareText(right: number, n: number): string {
+  const [lo, hi] = wilson(right, n);
   return `${right} of ${n} (${n ? pct(right / n) : 'none'}, ${pct(lo)} to ${pct(hi)})`;
 }
 
@@ -233,154 +225,12 @@ export function compareRuns(
   return out;
 }
 
-function winsOf(a: Answer): number[] | undefined {
-  const wins = a.answer?.wins;
-  const ok = Array.isArray(wins) && wins.length && wins.every((w) => typeof w === 'number');
-  return ok ? (wins as number[]) : undefined;
-}
-
-/** How many shelf decks a deck is given more than half the games against. */
-const gradeFrom = (wins: readonly number[]) => wins.filter((w) => w > 50).length;
-const meanWins = (...lists: number[][]) =>
-  lists[0]!.map((_, i) => lists.reduce((n, l) => n + l[i]!, 0) / lists.length);
-
-/** The wins given to each graded deck, by version of the question. */
-function answersBy(answers: readonly Answer[]): Map<string, Record<string, number[]>> {
-  const out = new Map<string, Record<string, number[]>>();
-  for (const a of answers) {
-    const wins = winsOf(a);
-    const id = String(a.about.deck);
-    if (wins) out.set(id, { ...out.get(id), [String(a.about.version)]: wins });
-  }
-  return out;
-}
-
-export function gradeOf(a: Answer): { grade: number; mean: number } | undefined {
-  const list = winsOf(a);
-  if (!list) return undefined;
-  return {
-    grade: gradeFrom(list),
-    mean: list.reduce((n, w) => n + w, 0) / list.length,
-  };
-}
-
-function gradeReport(run: string, answers: Answer[], keyName: string | undefined): void {
-  const by = new Map<string, Record<string, { grade: number; mean: number }>>();
-  for (const a of answers) {
-    const g = gradeOf(a);
-    if (!g) continue;
-    const id = String(a.about.deck);
-    by.set(id, { ...by.get(id), [String(a.about.version)]: g });
-  }
-  console.log(`${run}: ${answers.length} answers for ${by.size} decks`);
-  const compare = (x: string, y: string, what: string) => {
-    const both = [...by.values()].filter((v) => v[x] && v[y]);
-    if (!both.length) return;
-    const same = both.filter((v) => v[x]!.grade === v[y]!.grade).length;
-    const shift = both.reduce((n, v) => n + v[y]!.mean - v[x]!.mean, 0) / both.length;
-    const size = both.reduce((n, v) => n + Math.abs(v[y]!.mean - v[x]!.mean), 0) / both.length;
-    console.log(
-      `  ${what}: same grade ${shareText(same, both.length)}; mean wins move ${shift.toFixed(1)}, ${size.toFixed(1)} either way`,
-    );
-  };
-  compare('r1', 'r2', 'asked twice');
-  compare('weak', 'strong', 'beside a weak and a strong deck');
-  compare('r1', 'weak', 'alone and beside a weak deck');
-  compare('r1', 'strong', 'alone and beside a strong deck');
-  // A grade read from the mean of two asks, with the four asks split evenly.
-  const halves = [...answersBy(answers).values()].flatMap((v) => {
-    const { r1, r2, weak, strong } = v;
-    if (!r1 || !r2 || !weak || !strong) return [];
-    return [gradeFrom(meanWins(r1, weak)) === gradeFrom(meanWins(r2, strong))];
-  });
-  if (halves.length)
-    console.log(
-      `  grades from two asks each, half of them beside a neighbor: same ${shareText(halves.filter(Boolean).length, halves.length)}`,
-    );
-  if (keyName) {
-    const key = readKey(keyName);
-    const all = answersBy(answers);
-    let n = 0;
-    let right = 0;
-    let gradesDiffer = 0;
-    let gradesRight = 0;
-    for (const [pair, k] of Object.entries(key)) {
-      const [w, l] = [k.better, k.better === 'a' ? 'b' : 'a'].map((side) => {
-        const asks = Object.values(all.get(`${pair}${side}`) ?? {});
-        return asks.length ? meanWins(...asks) : undefined;
-      });
-      if (!w || !l) continue;
-      const mean = (x: number[]) => x.reduce((t, y) => t + y, 0);
-      n++;
-      right += mean(w) > mean(l) ? 1 : mean(w) === mean(l) ? 0.5 : 0;
-      if (gradeFrom(w) !== gradeFrom(l)) {
-        gradesDiffer++;
-        if (gradeFrom(w) > gradeFrom(l)) gradesRight++;
-      }
-    }
-    console.log(
-      `  better deck of a pair has the higher mean ${shareText(right, n)}; where the grades differ, the higher one ${shareText(gradesRight, gradesDiffer)}`,
-    );
-  }
-  const spread = new Map<number, number>();
-  for (const v of by.values()) {
-    const g = (v.r1 ?? Object.values(v)[0]!).grade;
-    spread.set(g, (spread.get(g) ?? 0) + 1);
-  }
-  console.log(
-    `  grades given: ${[...spread]
-      .sort(([a], [b]) => a - b)
-      .map(([g, n]) => `${g}: ${n}`)
-      .join(', ')}`,
-  );
-}
-
-function criticReport(run: string, answers: Answer[]): void {
-  let findings = 0;
-  let named = 0;
-  let unknown = 0;
-  for (const a of answers)
-    for (const f of findingsOf(a)) {
-      findings++;
-      for (const c of f.cards) {
-        named++;
-        if (!inDeck(a, c)) unknown++;
-      }
-    }
-  console.log(
-    `${run}: ${answers.length} answers, ${findings} findings, ${named} card names, ${unknown} not in the deck`,
-  );
-}
-let decksSeen: Map<string, Set<string>> | undefined;
-function inDeck(a: Answer, name: string): boolean {
-  if (!decksSeen) {
-    const exam = readExam(arg('exam') ?? 'design-wide', true);
-    decksSeen = new Map(
-      exam.flatMap((p) =>
-        (['a', 'b'] as const).map(
-          (s) =>
-            [
-              `${p.id}:${s}`,
-              new Set(p[s].cards.flatMap((c) => [c.name, ...c.name.split(' // ')])),
-            ] as const,
-        ),
-      ),
-    );
-  }
-  return decksSeen.get(`${String(a.about.pair)}:${String(a.about.side)}`)?.has(name) ?? false;
-}
-
 function cloneReport(run: string, answers: Answer[]): void {
   const first = answers.filter((a) => a.answer?.pick === 'A').length;
   const sure = answers.reduce((n, a) => n + confidenceOf(a), 0) / answers.length;
   console.log(
     `${run}: picked the first of two equal decks ${shareText(first, answers.length)}, mean confidence ${sure.toFixed(0)}`,
   );
-}
-
-function commanderReport(run: string, answers: Answer[]): void {
-  const right = answers.filter((a) => a.answer?.pick === a.about.right).length;
-  console.log(`${run}: named the right commander ${shareText(right, answers.length)}`);
 }
 
 function main(): number {
@@ -417,10 +267,8 @@ function main(): number {
     const answers = readAnswers(dir).filter((a) => !only || only.has(String(a.about.pair)));
     const ask = String(answers[0]?.about.ask);
     if (ask === 'pair' || ask === 'rubric') pairReport(run, answers, arg('key'));
-    else if (ask === 'grade') gradeReport(run, answers, arg('key'));
-    else if (ask === 'critic') criticReport(run, answers);
     else if (ask === 'clone') cloneReport(run, answers);
-    else if (ask === 'commander') commanderReport(run, answers);
+    else console.log(`${run}: no scoring for ${ask} questions`);
     const u = usageOf(answers.map((a) => a.usage));
     console.log(
       `  ${u.calls} calls, ${u.tokensPerCall} tokens each (${u.outPerCall} out), ${u.secondsPerCall} s`,
