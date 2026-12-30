@@ -117,4 +117,29 @@ Not yet examined.
 
 ### D. Critics
 
-Practice data only; the final has not been sat. 65.5 of 100 wide-gap pairs (mark 70) and 68.5% of 100 plain pairs. Hidden names change nothing. The prosecutor, pilot, and opponent find as much wrong with winners as with losers and changed no pick, so they explain and never decide.
+Final sat 2026-12-29, every pair in both orders, with one plain question ("which deck wins more games?") at the lowest effort. Three other prompts, stronger effort, and the critics' findings gained nothing on practice pairs.
+
+| Exam                                | Right                    | Mark                   |
+| ----------------------------------- | ------------------------ | ---------------------- |
+| 200 plain pairs                     | 61.0% (54.1 to 67.5)     | passed                 |
+| 100 wide-gap pairs                  | 66.5%                    | missed 70              |
+| Same pick when swapped, plain, wide | 81%, 83%                 | missed 85%             |
+| Winning decks rebuilt worse, 60, 40 | 98.5% of 33, 66.3% of 40 | passed, missed         |
+| Damaged copies at 100 and 20        | 100%, 94%                | passed                 |
+| 29 precon win rates                 | 0.17                     | missed 0.37            |
+| Same grade on a second run          | 87%                      | missed, grades dropped |
+
+Star Trek pairs, from after the models' training, go as well as the others, and hidden names change nothing, so the picks do not come from memory.
+
+**What they can see.** Two practice sets show where the critics are strong. They are no exam, since the harm is ours by construction.
+
+| Commander, one real deck and its copy with                  | Critics  | Builder's strength score |
+| ----------------------------------------------------------- | -------- | ------------------------ |
+| 5% of the spells swapped for random bulk                    | 40 of 40 | 95% (all three shares)   |
+| 15% swapped for equally popular cards that ignore the plan  | 37 of 40 | 49% (both shares)        |
+| 33% the same way                                            | 38 of 40 |                          |
+| 15% the same way, decks released after the models' training | 40 of 40 | 60%                      |
+
+So they see a lost plan that the strength score cannot, and they tell two versions of one deck apart. They cannot rank different good decks by how often they win. That a plan wins games is not shown by this; the games are for that.
+
+A single deck cannot be graded: the 7-win deck got the higher grade in 21 of 40 pairs, a coin toss. So nothing here says whether a deck is "decent".
