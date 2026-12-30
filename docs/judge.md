@@ -187,6 +187,18 @@ The critics see a plan and reward it; the games barely do. Losing a third of a p
 
 Blind judges had picked the real deck in all 24 pairs at 100 (on builds up to 26.0.113). In games the builder's Commander decks are at most a little behind: a precon beats a copy of itself with a third of its spells swapped for bulk 63% of the time, and beats ours 53%. Real decks hold more cards the computer player never casts, but where the two sides are about even in them the result is the same at 100 (46.8%) and closer at 60 (56.3%). A pool that hides a real deck flatters the builder, so on plain bulk the gap is wider by an unknown amount.
 
+**The commander's plan, final test (2026-12-30).** The first change judged by the rule for 100 cards, on 84 new plain pools (`cpf1`), four commanders each, against 26.0.119. The new build gave 102 of 336 requests (30%) a deck that follows its commander's plan; the other 234 kept their deck card for card.
+
+| Line                                | Result                                               | Mark                |        |
+| ----------------------------------- | ---------------------------------------------------- | ------------------- | ------ |
+| Games, 87 of 102 pairs judged       | 48.2% (46.5 to 50.0)                                 | above 45%           | passed |
+| Critics, 102 pairs in both orders   | 60.3% (50.6 to 69.2)                                 | above 50%           | passed |
+| Checks                              | no deck with a finding on either side                | no more than before | passed |
+| Sabotage, 81 of 102 pairs judged    | 36.5% (34.6 to 38.3)                                 | must miss 45%       | missed |
+| `npm run eval`, and the other sizes | no new failure; 504 decks at 60, 40, and 20 the same | the same            | passed |
+
+So a plan is no gain in games: it more likely costs a point or two in 100 than nothing. The cost sits in Spellslinger, 46 of the 87 judged pairs, at 46.3% (43.8 to 48.9); the other 41 pairs come out even, at 50.4%. Forge's computer player may be poor at a spell deck, or the plan may give up too many creatures for it; the games cannot say which. The critics passed by under one point. Requests from one pool are not fully independent; drawn over the 57 pools instead of the pairs, the games' interval is the same to a tenth or two (46.4 to 50.1).
+
 ### What may decide
 
 | Size | Parts that passed there                   | Can the judge approve a change alone?     |

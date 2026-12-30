@@ -6,12 +6,12 @@ Pending work only, ranked within each group. An item is removed when it is built
 
 The judge is built and examined (`docs/judge.md`, "What may decide"). It can approve a change at 60 cards, and at 100 by the owner's rule.
 
-1. **Commander decks that follow their commander's plan** (owner, 2026-12-30: more fun to play, even if it wins no more). Commit where the pool fills the plan with good cards (about 28 to 32), with fewer removal and loose cards; stay plain where it is thin. The test it must pass is in `docs/judge.md` ("At 100 cards"). Not worth trying again: swapping removal for the strongest loose cards, which lost in games and to the critics.
+1. **The commander's plan, what is left.** Spellslinger plans are half of all plans and win only 46% of games against the plain deck: find out whether they give up too many creatures or the computer player is poor at them. The plan follows the theme, not the commander's exact words (Feather, Anax, Prompto). About a quarter of commanders have no theme the rules can read. Test on new pools (`docs/judge.md`, "At 100 cards").
 2. **A trusted judge at 40 and 20, and a second one at 100.** A second try for any part needs new outside results, not a second look at the old ones. Holes left in the blind panel: it calls a deck decent more often beside a weak deck than beside a strong one, its second judges see the same deck order as the first, and 24 pairs catch a build that loses 60 to 40 only 10% of the time.
 3. **Commander wants still missed:** tribal commanders that supply themselves (Ezuri), "creature card in your graveyard" commanders, commanders that want several kinds (Sram).
 4. **Cards strength cannot read:** Leveler, City in a Bottle, Apocalypse Chime, False Floor, Explorer's Scope, Iron Mastiff.
 5. **Weak points of the land and use prices of 26.0.111,** one at a time, each judged: split cards pay for both halves, creatures that grow lose keyword credit, costs with {X} read as nothing.
-6. **Ask judges the known deck test again** on the current builder; they last saw 26.0.113, before the missing color fix. The games have played it on 26.0.117.
+6. **Ask judges the known deck test again** on the current builder; they last saw 26.0.113, before the missing color fix. The games have played it on 26.0.117, before Commander decks followed a plan.
 
 ## Next: playing Magic in the app
 
