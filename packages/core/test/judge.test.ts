@@ -8,7 +8,15 @@ import labeller from '../../../config/labeller.json';
 import labelsConfig from '../../../config/labels.json';
 import type { CardNeedsConfig } from '../src/card-needs.ts';
 import { configVersion } from '../src/config.ts';
-import { checkDeck, colorOdds, judgeDeckOf, type JudgeDeck } from '../src/judge/checks.ts';
+import {
+  bodyOverPlain,
+  checkDeck,
+  colorOdds,
+  judgeDeckOf,
+  soundAlone,
+  standingKeywords,
+  type JudgeDeck,
+} from '../src/judge/checks.ts';
 import { checkJudgeConfig, CHECK_IDS, loadJudgeConfig } from '../src/judge/config.ts';
 import {
   applyAction,
@@ -623,6 +631,46 @@ describe('checks', () => {
     expect(ids(deckOf(60, fed))).toEqual([]);
   });
 
+  /** The cards the setup check names when each is alone among 39 Forests. */
+  const named = (name: string) =>
+    found(
+      deckOf(40, [
+        ['Forest', 39],
+        [name, 1],
+      ]),
+      true,
+    ).some((f) => f.id === 'needs');
+
+  it('does not name a creature that is a sound play with nothing to help it', () => {
+    // A 5/5 trampler for four, and a 2/4 flyer for four.
+    expect(named('Devil Dinosaur')).toBe(false);
+    expect(named('Moonstone, Harsh Mistress')).toBe(false);
+    // Plain bodies, and one with too little power to win a game.
+    expect(named('Myr Galvanizer')).toBe(true);
+    expect(named('Elvish Archdruid')).toBe(true);
+    expect(named('Youthful Valkyrie')).toBe(true);
+    // A 2/1 flyer for one, which cannot attack without a Knight or Soldier.
+    expect(named('War Falcon')).toBe(true);
+  });
+
+  it('knows what is no help: the lord itself as a target, or as a card from the hand', () => {
+    expect(named('Merfolk Sovereign')).toBe(true);
+    expect(named('Incandescent Soulstoke')).toBe(true);
+    // "A Food token or a Treasure token": nothing the deck has to bring.
+    expect(named('Tireless Provisioner')).toBe(false);
+  });
+
+  it('prices a body against a plain creature of its mana value', () => {
+    const { body } = JUDGE.needs;
+    expect(standingKeywords(card('Serra Angel').text)).toEqual(['flying', 'vigilance']);
+    // Keywords given to others, or on a line with other words, are not its own.
+    expect(standingKeywords(card('Devil Dinosaur').text)).toEqual(['trample']);
+    expect(bodyOverPlain(card('Grizzly Bears'), body)).toBeCloseTo(0, 5);
+    expect(bodyOverPlain(card('Murder'), body)).toBeUndefined();
+    expect(soundAlone(card('Serra Angel'), body)).toBe(true);
+    expect(soundAlone(card('Grizzly Bears'), body)).toBe(false);
+  });
+
   it('finds a cost the deck cannot pay', () => {
     const red = change(
       [
@@ -709,11 +757,13 @@ describe('config/judge.json', () => {
       ...judgeFile,
       checks: { ...judgeFile.checks, 'few-lands': [50], made: [60] },
       stuck: { '100': 1 },
+      needs: { ...judgeFile.needs, body: { ...judgeFile.needs.body, keywords: { flying: 'x' } } },
     };
     const problems = checkJudgeConfig(broken);
     expect(problems).toContain('checks.few-lands must list deck sizes');
     expect(problems).toContain('checks.made is no check');
     expect(problems).toContain('stuck.60 must be a number from 0 to 100');
+    expect(problems).toContain('needs.body.keywords.flying must be a number from -10 to 10');
     expect(() => loadJudgeConfig(broken)).toThrow(/config\/judge\.json/);
     expect(checkJudgeConfig(null)).toEqual(['judge config is not an object']);
   });

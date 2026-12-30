@@ -87,7 +87,30 @@
     ],
     "except": ["type:planeswalker", "type:land", "type:creature", "land:basic"],
     "turn": 6,
-    "minChance": 0.13
+    "minChance": 0.13,
+    "body": {
+      "base": 0.9,
+      "perMv": 1.55,
+      "margin": 0.15,
+      "minPower": 2,
+      "keywords": {
+        "flying": 1.3,
+        "first strike": 1.4,
+        "double strike": 1.7,
+        "deathtouch": 0.5,
+        "lifelink": 0.4,
+        "menace": 0.4,
+        "trample": 0,
+        "vigilance": 0,
+        "haste": 0.6,
+        "reach": 0.2,
+        "hexproof": 0.2,
+        "indestructible": 2.7,
+        "flash": 0.9,
+        "prowess": 0.5,
+        "defender": -1.6
+      }
+    }
   },
   "answers": {
     "labels": ["removal", "sweeper", "fight", "lockdown", "counterspell", "edict", "steal"],

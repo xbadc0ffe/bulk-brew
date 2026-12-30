@@ -328,12 +328,34 @@ const isPermanent = (card: CardRecord): boolean =>
   !/\b(Instant|Sorcery)\b/.test(card.typeLine.split('//')[0]!);
 
 /**
+ * Matches an ability that can only point at the tribe the card counts others of: "Target Merfolk
+ * creature can't be blocked", on a Merfolk lord, is no use of its own beside the need.
+ */
+function aimsAtKin(refs: readonly NeedRef[]): RegExp | undefined {
+  const kin = refs
+    .filter((r) => r.other || r.notSelf)
+    .flatMap((r) => r.anyOf)
+    .filter((resource) => /^tribe:\w+$/.test(resource))
+    .map((resource) => resource.split(':')[1]!);
+  return kin.length ? new RegExp(`\\b[Tt]arget (?:${kin.join('|')})\\b`) : undefined;
+}
+
+/** A card already in play is not in the hand or library its own ability takes from. */
+const ELSEWHERE = /\bfrom your hand\b|\bsearch your library\b/i;
+
+/**
  * Cards in the deck that supply a need, itself left out: Infinity when the
  * deck always has it. A card that can be its own supply (an Elf that counts
  * your Elves) is met, unless the text asks for more than one, for another, or
  * for a spell cast after it.
  */
-function supplied(ref: NeedRef, supply: DeckSupply, card: CardRecord, x: Context): number {
+function supplied(
+  ref: NeedRef,
+  supply: DeckSupply,
+  card: CardRecord,
+  x: Context,
+  text: string,
+): number {
   if (ref.self) return Infinity;
   let best = 0;
   for (const resource of ref.anyOf) {
@@ -347,13 +369,57 @@ function supplied(ref: NeedRef, supply: DeckSupply, card: CardRecord, x: Context
     let n = 0;
     for (const r of from) n += supply.counts.get(r) ?? 0;
     if (cardSupply(card, x.config, supply.size).some((r) => from.has(r))) {
-      const itself = !ref.other && !ref.notSelf && (ref.count ?? 1) <= 1 && isPermanent(card);
+      const itself =
+        !ref.other &&
+        !ref.notSelf &&
+        (ref.count ?? 1) <= 1 &&
+        isPermanent(card) &&
+        !(ref.place === 'selection' && ELSEWHERE.test(text));
       if (itself && !resource.startsWith('cast:')) return Infinity;
       n--;
     }
     best = Math.max(best, n);
   }
   return best;
+}
+
+const HOLDS_BACK = /^This creature can't (?:attack|block)|\bIf you can't\b/;
+
+/** The keywords a card always has: those on lines of its text that hold nothing else. */
+export function standingKeywords(text: string): string[] {
+  return text
+    .replace(/\([^)]*\)/g, '')
+    .split('\n')
+    .flatMap((line) => {
+      const parts = line.split(/[,;]/).map((part) => part.trim().toLowerCase());
+      return parts.every((part) => KEYWORD.test(part)) ? parts : [];
+    });
+}
+const KEYWORD =
+  /^(?:flying|first strike|double strike|deathtouch|lifelink|trample|vigilance|haste|reach|menace|hexproof|indestructible|flash|defender|prowess|shroud|fear|intimidate|skulk|shadow|horsemanship|(?:ward|protection|hexproof from|cycling|equip|toxic|\w+walk)\b.*)$/;
+
+/**
+ * Power and toughness, with its keywords priced in the same points, above what a
+ * plain creature gives for the mana: how good a card is while the rest of its text does nothing.
+ */
+export function bodyOverPlain(
+  card: CardRecord,
+  body: JudgeConfig['needs']['body'],
+): number | undefined {
+  const front = card.faces?.[0];
+  const { typeLine, text = '' } = front ?? card;
+  const power = Number(front?.power ?? card.power ?? NaN);
+  const toughness = Number(front?.toughness ?? card.toughness ?? NaN);
+  if (!/\bCreature\b/.test(typeLine) || Number.isNaN(power + toughness)) return undefined;
+  const keywords = standingKeywords(text).reduce((sum, k) => sum + (body.keywords[k] ?? 0), 0);
+  return power + toughness + keywords - body.base - body.perMv * card.mv;
+}
+
+/** Whether a creature is a sound play with nothing to help it: it hits, and it beats a plain one. */
+export function soundAlone(card: CardRecord, body: JudgeConfig['needs']['body']): boolean {
+  const over = bodyOverPlain(card, body);
+  const power = Number(card.faces?.[0]?.power ?? card.power);
+  return over !== undefined && over >= body.margin && power >= body.minPower;
 }
 
 const needs: Check = (x) => {
@@ -379,23 +445,33 @@ const needs: Check = (x) => {
     // when one of the others works anyway.
     let best: number | undefined;
     let works = false;
-    for (const a of builderNeeds(card, config).abilities) {
+    // An ability that hurts or stops the card itself while its need is not met.
+    let held = false;
+    const { abilities } = builderNeeds(card, config);
+    const aimsAt = aimsAtKin(abilities.flatMap((a) => a.refs));
+    for (const a of abilities) {
       // A spell with a bonus works without it; a creature that only grows with your Auras does not.
       const waits = a.kind === 'need' || (a.kind === 'bonus' && a.shape === 'static');
-      const refs = waits
+      const asked = waits
         ? a.refs.filter((r) => r.kind !== 'drawback' && r.anyOf.every(brought))
         : [];
+      // A need the reader could not place in its sentence is a guess, and no ground for a finding.
+      const refs = asked.filter((r) => r.place !== 'unparsed');
+      if (asked.length && !refs.length) {
+        works = true;
+        continue;
+      }
       if (!refs.length) {
         // A trigger any game brings (a death) neither saves the card nor counts against it.
         const event = a.shape === 'triggered' && a.kind === 'need' && a.refs.length > 0;
-        if (a.shape !== 'keyword' && !event) works = true;
+        if (a.shape !== 'keyword' && !event && !aimsAt?.test(a.text)) works = true;
         continue;
       }
       // "Skeletons and other Zombies": any thing it counts will do. A condition, trigger, or cost
       // must hold beside that.
       const counts = refs.filter((r) => r.place === 'count' || r.place === 'selection');
       const musts = refs.filter((r) => !counts.includes(r));
-      const have = (r: NeedRef) => supplied(r, supply, card, x);
+      const have = (r: NeedRef) => supplied(r, supply, card, x, a.text);
       const n = Math.min(
         ...(counts.length ? [Math.max(...counts.map(have))] : []),
         ...musts.map(have),
@@ -405,11 +481,15 @@ const needs: Check = (x) => {
       if (a.shape === 'additionalCost' && a.kind === 'need' && chance < rule.minChance) {
         best = chance;
         works = false;
+        held = true;
         break;
       }
+      if (chance < rule.minChance && (a.refs.some((r) => r.harm) || HOLDS_BACK.test(a.text)))
+        held = true;
       best = Math.max(best ?? 0, chance);
     }
-    if (!works && best !== undefined && best < rule.minChance) lone.push({ card, chance: best });
+    if (works || best === undefined || best >= rule.minChance) continue;
+    if (held || !soundAlone(card, rule.body)) lone.push({ card, chance: best });
   }
   if (!lone.length) return [];
   lone.sort((a, b) => a.chance - b.chance);
