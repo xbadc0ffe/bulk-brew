@@ -10,14 +10,15 @@ Done means:
 
 - A Play button on a fresh deck, a saved deck, and a packet pairing opens the table, on desktop and phone, with card art on or off, offline.
 - The owner has it on the live site.
-- The engine test has an answer: it fits on an iPhone, or it does not, with numbers.
+- A deck from outside can be imported and played, and the table has a sideways layout on a phone.
+- The engine test has its desktop and simulator numbers, ready for the test on the owner's phone.
 
 ## Read first, in this order
 
 1. `CLAUDE.md`: binding.
 2. `SPEC.md`, Decisions, "Playing decks": the owner's decisions, in full, every line. Also "Images" and "Compliance".
 3. `docs/known-gaps.md`, "Playing Magic in the app": what is known about engines, tokens, and imported decks.
-4. `TODO.md`, "Next: playing Magic in the app": items 1 and 2 are this work.
+4. `TODO.md`, "Next: playing Magic in the app": items 1 to 4 are this work.
 5. `docs/DESIGN_BRIEF.md`: "Look", "Phone layout", "Deck view", "Constraints".
 6. Code: `apps/web/src/nav.ts`, `App.tsx`, and `screens/DeckLayout.tsx` (where Play goes); `packages/ui/src/components/Sheet.tsx`, `overlay.ts`, `CardImage.tsx`, `TextCard.tsx`; `packages/core/src/decks.ts` (`deckEntries`), `packages/core/src/judge/goldfish.ts` and `mana.ts`.
 7. `git log --oneline -20`: check what landed before assuming anything below. If a new year has started, card data will have moved on too: run `npm run data:pull`.
@@ -33,7 +34,7 @@ Done means:
 The lasting ones are in `SPEC.md` (Playing decks). For this work alone:
 
 - **Version:** the owner has approved the new major. The first release with the table is `26.1.0`, or `27.1.0` if it ships in 2027. Set it in every file that carries the version: the root, `apps/web`, and `packages/ui` `package.json`, the lock file, and `MARKETING_VERSION` in the Xcode project.
-- **Importing a deck** is wanted, and is TODO item 3: not part of this work.
+- **Importing a deck** and **a sideways table** (TODO items 3 and 4) come after the first release, in wave 4.
 - **TestFlight:** the owner tries it on the live site first. Upload when they ask.
 
 ## The plan
@@ -75,7 +76,7 @@ The owner asked on 2026-12-30 for this work to start by itself at that time and 
 - Files must not overlap. The contract gives each agent its own files; `App.tsx`, `nav.ts`, `DeckLayout.tsx`, `packages/ui/src/index.ts`, version files, and docs are the main session's alone.
 - Give each agent its own ports (dev server 5181 and up, browser 9351 and up) and its own output folder. An agent commits on its branch as it goes, stages by explicit path, and never pushes. Linked data folders in a worktree are never staged, and the links are removed before the worktree is.
 - As soon as an agent finishes, review its diff, merge it, and start the next piece that is ready. Do not wait for a whole wave when the next piece does not need it.
-- Usage: aim to have waves 1 to 3 done by 16:00. After 16:00 start no new agents: finish, fix, and release with what is there. If a usage limit stops the run, carry on from git when it resumes.
+- Time: get as much of the work as possible done before 16:00, so keep all five places filled and start the next piece the moment one is free. 16:00 is not a stop: carry on after it, with new agents where they are needed, until this phase is finished.
 
 ### Wave 0: the contract (main session alone, short)
 
@@ -119,13 +120,20 @@ Fix what they find, then have the ones who found something serious look again.
 
 Plan step 5. The version is `27.1.0`. Push to main once the gate and all smoke runs pass; pushing the site is approved. No TestFlight upload and no GitHub release.
 
+### Wave 4: the rest of the phase (after the first release)
+
+TODO items 3 and 4, two agents together, each reviewed by a fresh one and released with the next minor version. Either may start earlier in a free place, as long as its files do not overlap with work in progress.
+
+- **Import a deck to play it.** Paste or open a decklist, name it, and it is a saved deck marked as imported. Its cards never enter the bulk list and never leave it: no Accept, no "Cards in bulk list" badge, and Remove only deletes. Reuse the parser and the live check of Import. A commander is read from the list where it is marked, else asked for. A list of an odd size is still playable. Any new field on a saved deck is optional, so decks and backups saved before still read, and a test shows it.
+- **A sideways layout for the table on a phone,** about 844 by 390 px, with room left for an opponent's side later.
+
 ### Decisions already made
 
 - A choice of layout, wording, icon, or gesture: take the simplest that follows `docs/DESIGN_BRIEF.md`, and list it in the report.
 - A new dependency, a pack schema or config format change, `ATTRIBUTION.md`, `LICENSE`: not in this run. Work without it and note it.
-- If the time runs short: phone before desktop, then tokens, then dragging. A smaller table that works is released; a broken one is not, and stays on a pushed branch.
+- The order when places are short: phone before desktop, then tokens, then dragging. Release the table as soon as it works, then go on. A broken one is not released, and stays on a pushed branch.
 - Question 1 below waits for the owner.
-- Finished early: stop. The other TODO items are not part of this run.
+- The phase ends with wave 4. The computer opponent waits for the test on the owner's phone, and the rest of `TODO.md` is not part of this run.
 
 ### When something fails
 
