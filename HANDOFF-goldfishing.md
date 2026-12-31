@@ -64,6 +64,77 @@ Push each step that passes the gate. The Play button appears only from step 2, w
 
 Plan the screen before building it, and have a fresh agent review the screenshots at 390, 768, 1280, and 3440 px, dark and light, at 100% and 140% text.
 
+## Overnight run: Sunday 3 January 2027, 07:01
+
+The owner asked on 2026-12-30 for this work to start by itself at that time and to use parallel agents as fully as it can. No one is there to ask. The plan above says what to build; this section says who builds what, and when. If anything here is already done, start at the first part that is not.
+
+### How to run it
+
+- The main session coordinates: it writes the contract, briefs, reviews, merges, runs the full gate, and pushes. Agents build. Use the Agent tool with `model: "opus"`, each in its own worktree, all of a wave launched in one message.
+- **Up to five agents at once.** The Mac has 12 cores and 16 GB, and other projects may be building on it. Agents run only the tests of what they touch, plus typecheck and lint; the full `npm run check` belongs to the main session, one at a time.
+- Files must not overlap. The contract gives each agent its own files; `App.tsx`, `nav.ts`, `DeckLayout.tsx`, `packages/ui/src/index.ts`, version files, and docs are the main session's alone.
+- Give each agent its own ports (dev server 5181 and up, browser 9351 and up) and its own output folder. An agent commits on its branch as it goes, stages by explicit path, and never pushes. Linked data folders in a worktree are never staged, and the links are removed before the worktree is.
+- As soon as an agent finishes, review its diff, merge it, and start the next piece that is ready. Do not wait for a whole wave when the next piece does not need it.
+- Usage: aim to have waves 1 to 3 done by 16:00. After 16:00 start no new agents: finish, fix, and release with what is there. If a usage limit stops the run, carry on from git when it resumes.
+
+### Wave 0: the contract (main session alone, short)
+
+`git fetch`, pull, `npm run data:pull`, `npm run rules:fetch`, and the gate. Then commit to a local branch, not to main:
+
+- `packages/core/src/play/types.ts`: state, card object, zones, every action, and the signatures of `newTable`, `applyTable`, `undo`, `manaAvailable`, and `tokensOf`.
+- A sample state (a 60-card game on turn 5, and a Commander game) that the screens can be built on before the real code lands.
+- The component props of the shared pieces in wave 1 C.
+- One page on the screen, upright and desktop: what sits where, what a tap does, what each sheet holds. It becomes the `docs/DESIGN_BRIEF.md` section.
+
+Every wave 1 agent starts from this commit. If the contract has to change, the main session changes it and tells the agents it affects.
+
+### Wave 1: five agents together
+
+| Agent | Builds                                                                                                                                   | Plan step |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| A     | The table's state and its tests, `packages/core/src/play/table.ts`                                                                       | 1         |
+| B     | The phone screen, upright, `apps/web/src/screens/play/PlayPhone.tsx`, and what happens when the phone is turned                          | 2         |
+| C     | The shared pieces, `packages/ui/src/play/`: the card on the table (text and art, tapped, counters), piles, zone sheet, card action sheet | 2, 3      |
+| D     | The desktop screen, `PlayDesktop.tsx`, with dragging, 1280 and 3440 px                                                                   | 3         |
+| E     | The engine test, outside this repository: the search for Forge scripts, then desktop and simulator numbers                               | 6         |
+
+B and D use plain stand-ins for C's pieces until C is merged, so C commits its props and a first version early. When A is done, start F in its place: tokens, `play/tokens.ts` and the token form (plan step 4).
+
+For E: read and search the code, and measure the project's own published web build in a headless browser. This Mac has no Rust; do not install a toolchain or run the project's build scripts. What cannot be measured that way is noted, not forced.
+
+### Wave 2: join it up (main session)
+
+Merge, wire the Play button and navigation, extend `npm run smoke`, run the full gate.
+
+### Wave 3: fresh reviewers together, given the code and not the conclusions
+
+1. Code review of the whole change: lost or doubled cards, undo, a saved deck with a card the pack lacks, two-sided cards, partners, packets.
+2. Phone screenshots: 390 px, dark and light, 100% and 140% text, art on and off, long names, 10 or more cards in hand, 25 permanents.
+3. Desktop screenshots: 768, 1280, and 3440 px, the same cases, and Firefox.
+4. A player: drives the real app for five full games at each of 100, 60, 40, and 20 cards, counts every card after every turn, and notes each thing that takes too many taps.
+
+Fix what they find, then have the ones who found something serious look again.
+
+### Release
+
+Plan step 5. The version is `27.1.0`. Push to main once the gate and all smoke runs pass; pushing the site is approved. No TestFlight upload and no GitHub release.
+
+### Decisions already made
+
+- A choice of layout, wording, icon, or gesture: take the simplest that follows `docs/DESIGN_BRIEF.md`, and list it in the report.
+- A new dependency, a pack schema or config format change, `ATTRIBUTION.md`, `LICENSE`: not in this run. Work without it and note it.
+- If the time runs short: phone before desktop, then tokens, then dragging. A smaller table that works is released; a broken one is not, and stays on a pushed branch.
+- Question 1 below waits for the owner.
+- Finished early: stop. The other TODO items are not part of this run.
+
+### When something fails
+
+Find the cause and fix it if the fix is small and inside the plan. Otherwise undo that step's own edits (`git restore -- <its files>`, and delete the files it made; never `git reset --hard`, `git checkout .`, or `git clean`), note it, and go on with what does not depend on it. Never weaken a test or the gate. A refused or unanswered permission is noted and worked around by leaving that step out, not by another route to the same thing.
+
+### Report
+
+In plain words, as the last message: whether it is live and which version, two or three things to try first, what was left out or failed and why, the engine's numbers, and the questions for the owner. If work is left, add its state to this file and commit it; if not, delete this file once everything in it has a home. Remove the run's worktrees, branches, and scratch files.
+
 ## What not to do
 
 - Do not enforce rules, refuse a play, or automate what cards do.
@@ -76,7 +147,7 @@ Plan the screen before building it, and have a fresh agent review the screenshot
 
 - `npm run check` before every push; pushing to main publishes the site.
 - `npm run smoke` on desktop and with `SMOKE_PHONE=1`, and a check in Firefox (`npm run smoke` cannot drive it).
-- One commit per step, with its docs.
+- One commit or merge per step, with its docs.
 
 ## Questions for the owner
 
