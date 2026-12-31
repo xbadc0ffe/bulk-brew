@@ -19,9 +19,9 @@ What is settled is in `SPEC.md` (Decisions, Playing decks); what is known about 
 
 1. **Goldfishing:** a Play button on every deck and a free table to play it alone. Upright on a phone first. Its first release raises the major version to 1.
 2. **Test phase.rs on a real iPhone**, the engine candidate for a computer opponent: load, memory, one full game. First check its history for Forge's GPL card scripts.
-3. **Import a deck to play it** (owner, 2026-12-30): bring in a decklist from outside as a deck, without adding its cards to the bulk list.
-4. **A sideways layout for the table on a phone.** The owner wants both in the end; an opponent's side of the table needs it most.
-5. **Playing against a computer opponent**, if the engine test passes.
+3. **Import a deck** (owner, 2026-12-30): bring in a decklist from outside as a deck like any other, without adding its cards to the bulk list. Playing it comes with that.
+4. **A sideways layout for the table on a phone.** The owner wants both in the end. The whole screen is the player's own side.
+5. **Playing against a computer opponent**, if the engine test passes. On a phone, both sides at once would likely be too small to read: the owner's idea is separate views to switch between (player, opponent, stack, combat), with one open field on desktop and iPad, and perhaps zooming.
 6. **More help at the table** (owner: "we will want more in the future"): collect wishes from playing with the first version.
 
 Think about later: having the app play a deck alone and report how it runs. The owner left it out on 2026-12-30: first work out how it would work and what it is worth, as part of the opponent.

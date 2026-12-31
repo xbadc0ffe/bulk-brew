@@ -340,7 +340,7 @@ Resolved questions, kept so they are not reopened by accident.
 Owner decisions, 2026-12-30. Not built yet (`TODO.md`).
 
 - Goldfishing is a free table, as with real cards: the player moves, taps, and counts anything. The app shuffles, untaps, draws, and shows the mana available, but never refuses a play. Rules enforcement belongs to a rules engine and comes with a computer opponent, not before.
-- On a phone the table is upright first. Sideways is to be supported later.
+- On a phone the table is upright first. Sideways is to be supported later. The whole screen is the player's own side: no room is held back for an opponent.
 - The app does not play a deck by itself or report how it runs.
 - Playing changes nothing: not the bulk list, not the deck.
 - We write no full rules engine of our own, and no Forge code or card script goes into the app (GPL, which the App Store's terms are held to conflict with).

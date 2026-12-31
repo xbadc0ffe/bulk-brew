@@ -10,7 +10,7 @@ Done means:
 
 - A Play button on a fresh deck, a saved deck, and a packet pairing opens the table, on desktop and phone, with card art on or off, offline.
 - The owner has it on the live site.
-- A deck from outside can be imported and played, and the table has a sideways layout on a phone.
+- A deck from outside can be imported, and the table has a sideways layout on a phone.
 - The engine test has its desktop and simulator numbers, ready for the test on the owner's phone.
 
 ## Read first, in this order
@@ -35,7 +35,7 @@ The lasting ones are in `SPEC.md` (Playing decks). For this work alone:
 
 - **Version:** the owner has approved the new major. The first release with the table is `26.1.0`, or `27.1.0` if it ships in 2027. Set it in every file that carries the version: the root, `apps/web`, and `packages/ui` `package.json`, the lock file, and `MARKETING_VERSION` in the Xcode project.
 - **Importing a deck** and **a sideways table** (TODO items 3 and 4) come after the first release, in wave 4.
-- **TestFlight:** the owner tries it on the live site first. Upload when they ask.
+- **TestFlight:** upload without asking once a version passes all its tests (`/workflow:apple-ship`): after the first release with the table, and after the last of the phase.
 
 ## The plan
 
@@ -118,14 +118,14 @@ Fix what they find, then have the ones who found something serious look again.
 
 ### Release
 
-Plan step 5. The version is `27.1.0`. Push to main once the gate and all smoke runs pass; pushing the site is approved. No TestFlight upload and no GitHub release.
+Plan step 5. The version is `27.1.0`. Push to main once the gate and all smoke runs pass; pushing the site is approved. Then upload it to TestFlight with `/workflow:apple-ship`; if the signing keychain is locked, note it and go on. No GitHub release.
 
 ### Wave 4: the rest of the phase (after the first release)
 
 TODO items 3 and 4, two agents together, each reviewed by a fresh one and released with the next minor version. Either may start earlier in a free place, as long as its files do not overlap with work in progress.
 
-- **Import a deck to play it.** Paste or open a decklist, name it, and it is a saved deck marked as imported. Its cards never enter the bulk list and never leave it: no Accept, no "Cards in bulk list" badge, and Remove only deletes. Reuse the parser and the live check of Import. A commander is read from the list where it is marked, else asked for. A list of an odd size is still playable. Any new field on a saved deck is optional, so decks and backups saved before still read, and a test shows it.
-- **A sideways layout for the table on a phone,** about 844 by 390 px, with room left for an opponent's side later.
+- **Import a deck.** It becomes a deck like any other, so it needs nothing special to be played. Paste or open a decklist, name it, and it is a saved deck marked as imported. Its cards never enter the bulk list and never leave it: no Accept, no "Cards in bulk list" badge, and Remove only deletes. Reuse the parser and the live check of Import. A commander is read from the list where it is marked, else asked for. A list of an odd size is still playable. Any new field on a saved deck is optional, so decks and backups saved before still read, and a test shows it.
+- **A sideways layout for the table on a phone,** about 844 by 390 px. All of it is the player's own side: leave no room for an opponent (`TODO.md`, item 5, says how that may look one day; build none of it now).
 
 ### Decisions already made
 
