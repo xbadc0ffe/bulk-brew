@@ -100,3 +100,19 @@ Our own card parser and labeller, replacing Scryfall's tags as the source of car
 ## Grow build speed
 
 - Grow build speed: skipping the supply copy when a card supplies nothing its own refs read was tried on 2026-12-18 and not kept. It left 1,110 builds over the eval pools card for card the same, but saved only about 5 to 7% at 60, 40, and 20 (CPU time, the two versions alternating in one process), nothing at 100 (Lathril over `elf-tribe`, median of 41: 52 ms either way), and 2% on one `npm run eval` run's build ms (667 to 652). A larger lever found on the way: `readGate`'s gate cache works only for the first card of each build, since a checked copy leaves zero counts in the base and `base.counts.size === 0` turns false. Letting it work saved about 6% at 60, 40, and 20 (none at 100) and kept about 15 MB more heap after those 1,110 builds; with the skip, about 10%. Weigh the memory on the phone first.
+
+## Playing Magic in the app
+
+What a survey of engines on 2026-12-29 found. Claims marked "claimed" come from the project's own pages.
+
+- **phase.rs** (github.com/phase-rs/phase, MIT or Apache-2.0) is the candidate for a computer opponent. It is Rust compiled for the browser, with a computer player at four levels, and its own client is React and TypeScript like ours.
+  - It reads 29,073 of the 32,655 cards it shares with our pack (89%; 92.9% of commons and uncommons). That means read without gaps, not proven right.
+  - Size, compressed: engine 17.8 MB, card data 8.2 MB. It needs no special page headers, so GitHub Pages could host it.
+  - Memory is the main risk on an iPhone: about 540 MB with every card loaded, where Safari has been seen to stop pages at 300 to 800 MB. It can export only the cards of one game, 1 to 2 MB (claimed). Give it up if a game needs over about 300 MB, or crashes.
+  - The project is ten months old and rests on one person. How well its computer player plays is unproven.
+  - From March to December 2026 its repo held an optional feature that translated Forge's GPL card scripts, since removed. The files read show none, but the tree and its history were not searched in full. Do that before anything of it ships.
+- **manabrew** (Forge compiled for the browser, AGPL) and **Forge** itself cannot go in the app: licence, size, and page headers GitHub Pages cannot set.
+- **Our own one-player game** (`packages/core/src/judge/goldfish.ts`) plays lands, mana, creatures, card draw, and tokens, and treats any other spell as mana spent. It allows only what it understands, so it is not a table for a person. The judge's checks rest on it: do not bend it to the app's needs.
+- **Tokens:** the pack holds no token cards or images. A label says what token a card makes where the reader understood it (`PackToken` in `types.ts`). Token records in the pack would change its schema: ask first.
+- **An imported deck** has no home yet. Import only adds to the bulk list, and a kept deck (`committed: false`) offers Accept, which takes its cards from a bulk list that may not hold them.
+- Playable Magic cards in a free app rest on Wizards' Fan Content Policy. Its wording on games was not checked.

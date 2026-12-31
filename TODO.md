@@ -15,10 +15,16 @@ The judge is built and examined (`docs/judge.md`, "What may decide"). It can app
 
 ## Next: playing Magic in the app
 
-- Goldfishing: draw, mulligan, and play a deck alone.
-- Playing against a computer opponent. The rules engine chosen for the judge should be groundwork for both.
-- Engine candidate for the computer opponent: phase.rs (MIT or Apache-2.0, runs in the browser). Test it on a real iPhone first, and check its history for Forge's GPL card scripts.
-- The deck check: its section sits below the card list on a phone, so a serious finding needs a scroll. It names a lone payoff in about one of eight of our decks at 60 and 40, against one in a hundred real ones: have the builder pass over a payoff whose setup the deck lacks when its body is no sound play.
+What is settled is in `SPEC.md` (Decisions, Playing decks); what is known about engines is in `docs/known-gaps.md` (Playing Magic in the app).
+
+1. **Goldfishing:** a Play button on every deck and a free table to play it alone. Upright on a phone first. Its first release raises the major version to 1.
+2. **Test phase.rs on a real iPhone**, the engine candidate for a computer opponent: load, memory, one full game. First check its history for Forge's GPL card scripts.
+3. **Import a deck to play it** (owner, 2026-12-30): bring in a decklist from outside as a deck, without adding its cards to the bulk list.
+4. **A sideways layout for the table on a phone.** The owner wants both in the end; an opponent's side of the table needs it most.
+5. **Playing against a computer opponent**, if the engine test passes.
+6. **More help at the table** (owner: "we will want more in the future"): collect wishes from playing with the first version.
+
+Think about later: having the app play a deck alone and report how it runs. The owner left it out on 2026-12-30: first work out how it would work and what it is worth, as part of the opponent.
 
 ## App Store release
 
@@ -35,6 +41,7 @@ What the owner checks on the phone is in `docs/ios.md` ("Check on the device").
 
 ## Builder
 
+- The deck check: its section sits below the card list on a phone, so a serious finding needs a scroll. It names a lone payoff in about one of eight of our decks at 60 and 40, against one in a hundred real ones: have the builder pass over a payoff whose setup the deck lacks when its body is no sound play.
 - Secondary styles in the grow builder (the owner wants them kept), as a second, smaller set of floors; then remove the classic builder and what only it uses (config formats and `ATTRIBUTION.md`: ask first).
 - The picker: near ties flip on the last few basics, and plain shapes score too close together to rank.
 - The scan can plan a style the deck cannot hold; the last-resort best fit can name a theme the rules call short.

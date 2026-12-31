@@ -293,7 +293,7 @@ The version is in the root `package.json`. Ranked open items are in `TODO.md`.
 - Evaluation: `npm run eval`, `corpus:eval`, and the blind panel tooling.
 - iOS app: a Capacitor project around the web app with the bundled data pack and config, card data that updates itself, the share sheet, opened files, and haptics, on TestFlight.
 
-**Next**: the App Store release: the checks on a real phone and the listing (`docs/ios.md`), and the site on its own subdomain (`TODO.md`).
+**Next**: playing a deck alone in the app (`TODO.md`), and the App Store release: the checks on a real phone and the listing (`docs/ios.md`), and the site on its own subdomain (`TODO.md`).
 
 **Later**: retire the classic builder by building secondary styles in the grow builder, batch balanced mode, image download for offline use.
 
@@ -334,6 +334,16 @@ Resolved questions, kept so they are not reopened by accident.
 - Short display tags live in `config/display-tags.json`: role and style references first, then the roles' matcher format, with label clauses read as a role's are (the labels where the pack carries the reading, the matcher on a pack without it and for a card not read whole). A clause may read the card's wants as well as its labels, so a tag such as Sacrifice can mean a card that does the thing or rewards it, and a tag may take a role's label clauses by name (`roleLabels`), as Card advantage takes the card advantage role's. Which tags read labels was decided by blind judging (`eval/display-tags-on-labels.md`); the format is in `config/README.md`, "Display tags". Card advantage (cards gained) and Card flow (cantrips, looting, rummaging) replace the Draw tag, which lumped them together. They are for showing and filtering only; the builder never reads them, so they are not part of the config version a deck records.
 - Plain-language card tags are the config's role and style labels, not raw Scryfall tags; the raw tags stay behind a disclosure.
 - Near miss is a display label only: not viable, the size is buildable, and at most 3 cards short in total (`NEAR_MISS_SHORTFALL` in `packages/ui/src/data/analysis.ts`). The builder never reads it.
+
+### Playing decks
+
+Owner decisions, 2026-12-30. Not built yet (`TODO.md`).
+
+- Goldfishing is a free table, as with real cards: the player moves, taps, and counts anything. The app shuffles, untaps, draws, and shows the mana available, but never refuses a play. Rules enforcement belongs to a rules engine and comes with a computer opponent, not before.
+- On a phone the table is upright first. Sideways is to be supported later.
+- The app does not play a deck by itself or report how it runs.
+- Playing changes nothing: not the bulk list, not the deck.
+- We write no full rules engine of our own, and no Forge code or card script goes into the app (GPL, which the App Store's terms are held to conflict with).
 
 ### Deckbuilding rules
 
